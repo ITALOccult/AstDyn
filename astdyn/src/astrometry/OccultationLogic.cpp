@@ -1,4 +1,5 @@
 #include "astdyn/astrometry/OccultationLogic.hpp"
+#include <stdexcept>
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
 #include "astdyn/propagation/StateTransitionTensor.hpp"
 #include "astdyn/astrometry/StellarCovariance.hpp"
@@ -703,12 +704,33 @@ void OccultationLogic::apply_uncertainty(
     const auto tr = stt.propagate(initial_state, params.t_ca);
 
     // ---- 2. Geometry at the event, in AU, ecliptic ---------------------------
+    // PlanetaryEphemeris returns J2000 EQUATORIAL states -- its return type says
+    // so, math::Vector3<core::GCRF, ...> -- while the tensor propagates in the
+    // ecliptic. Calling to_eigen_au_aud() strips the tag, and once the numbers
+    // are bare Eigen the compiler cannot help: subtracting an equatorial vector
+    // from an ecliptic one is a perfectly valid subtraction of six doubles, and
+    // it silently scaled the whole error ellipse by a factor of 1.6.
+    const Matrix3d eq2ecl_frame = coordinates::ReferenceFrame::j2000_to_ecliptic();
     const auto x_ast = tr.final_state.to_eigen_au_aud();
     const auto earth = engine.getEphemeris()->getState(ephemeris::CelestialBody::EARTH,
                                                        params.t_ca);
-    const auto x_obs = earth.to_eigen_au_aud();
     const Vector3d r_ast = x_ast.head<3>();
-    const Vector3d r_obs = x_obs.head<3>();
+    const Vector3d r_obs = eq2ecl_frame * earth.to_eigen_au_aud().head<3>();
+
+    // Cheap check, expensive bug: the geometric distance must reproduce the one
+    // the Chebyshev ephemeris already reported. A frame or unit slip shows up
+    // here immediately, where it costs nothing to notice.
+    if (params.geocentric_distance.to_au() > 0.0) {
+        const double rho_check = (r_ast - r_obs).norm();
+        const double rel = std::abs(rho_check / params.geocentric_distance.to_au() - 1.0);
+        if (rel > 1e-3) {
+            throw std::runtime_error(
+                "apply_uncertainty: geocentric distance mismatch, " +
+                std::to_string(rho_check) + " AU against " +
+                std::to_string(params.geocentric_distance.to_au()) +
+                " AU from the ephemeris — a frame or unit slip upstream");
+        }
+    }
 
     // ---- 3. Plane-of-sky basis ----------------------------------------------
     // The star direction is equatorial, the dynamics is ecliptic, so the line of
@@ -721,9 +743,8 @@ void OccultationLogic::apply_uncertainty(
     const Vector3d s_eq(std::cos(sd) * std::cos(sa),
                         std::cos(sd) * std::sin(sa),
                         std::sin(sd));
-    const Matrix3d eq2ecl = coordinates::ReferenceFrame::j2000_to_ecliptic();
-    const Vector3d s_hat    = eq2ecl * s_eq;
-    const Vector3d pole_ecl = eq2ecl * Vector3d::UnitZ();
+    const Vector3d s_hat    = eq2ecl_frame * s_eq;
+    const Vector3d pole_ecl = eq2ecl_frame * Vector3d::UnitZ();
     const auto basis = tangent_basis(s_hat, pole_ecl);
 
     // ---- 4. Composite map and moments ---------------------------------------
@@ -733,15 +754,35 @@ void OccultationLogic::apply_uncertainty(
 
     // ---- 5. The star's own uncertainty (Eq. 17) ------------------------------
     // Independent of the orbit, so the plane-of-sky covariances simply add.
-    Eigen::Matrix<double, 5, 1> serr;
-    serr << star.ra_error_mas, star.dec_error_mas, star.parallax_error_mas,
-            star.pmra_error_mas_yr, star.pmdec_error_mas_yr;
     Eigen::Matrix2d C_total = m.C_xi;
-    if ((serr.array() > 0.0).any()) {
-        const double dt_yr = dt_from_epoch(2000.0 + (params.t_ca.mjd() - constants::MJD2000)
-                                                    / 365.25);
-        C_total += stellar_covariance(build_c5(serr), dt_yr);
+    if (star.astrometric_params_solved >= 5) {
+        Eigen::Matrix<double, 5, 1> serr;
+        serr << star.ra_error_mas, star.dec_error_mas, star.parallax_error_mas,
+                star.pmra_error_mas_yr, star.pmdec_error_mas_yr;
+        // All ten correlations, not a diagonal approximation: Gaia publishes
+        // them because the ellipse is wrong without them.
+        GaiaCorrelations gc;
+        gc.ra_dec         = star.ra_dec_corr;
+        gc.ra_parallax    = star.ra_parallax_corr;
+        gc.ra_pmra        = star.ra_pmra_corr;
+        gc.ra_pmdec       = star.ra_pmdec_corr;
+        gc.dec_parallax   = star.dec_parallax_corr;
+        gc.dec_pmra       = star.dec_pmra_corr;
+        gc.dec_pmdec      = star.dec_pmdec_corr;
+        gc.parallax_pmra  = star.parallax_pmra_corr;
+        gc.parallax_pmdec = star.parallax_pmdec_corr;
+        gc.pmra_pmdec     = star.pmra_pmdec_corr;
+
+        // Julian year of the event, against Gaia's 2016.0 reference epoch. The
+        // dt term is not a detail: ten years of proper-motion uncertainty
+        // typically dwarfs the catalogue position error.
+        const double dt_yr = dt_from_epoch(
+            2000.0 + (params.t_ca.mjd() - constants::MJD2000) / 365.25);
+        C_total += stellar_covariance(build_c5(serr, gc), dt_yr);
     }
+    // A 2-parameter Gaia solution has no proper motion, hence no C_star: the
+    // star's contribution is then unknown, not zero. Left out deliberately
+    // rather than silently approximated.
 
     // ---- 6. Cross-track direction, in the plane of sky ------------------------
     // The shadow moves along (dxi/dt, deta/dt); cross-track is perpendicular to

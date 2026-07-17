@@ -12,6 +12,8 @@
 #include "astdyn/math/MultivariateSampler.hpp"
 #include "astdyn/core/IOCConfig.hpp"
 #include "astdyn/time/TimeScale.hpp"
+#include <optional>
+#include "astdyn/coordinates/EquinoctialElements.hpp"
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
 #include <cstdio>
 #include <chrono>
@@ -126,20 +128,51 @@ OccultationEvent candidate_to_event(const OccultationCandidate& cand, const std:
     ev.coeff_log_r = 5.0;           // standard for asteroids
     ev.g_param     = 0.15;
 
-    // ---- <Errors> ---------------------------------------------------------
-    // Placeholder until SCOPE fills these: the cross-track sigma is the only
-    // uncertainty currently propagated, and the ellipse is not yet computed.
-    ev.err_path_widths = (diameter_km > 0.0)
-                       ? pr.cross_track_uncertainty.to_km() / diameter_km : 0.0;
-    ev.err_major_as = 0.0;
-    ev.err_minor_as = 0.0;
-    ev.err_pa_deg   = 0.0;
-    ev.err_1sigma_as = 0.0;
-    ev.error_basis   = "Assumed";
-    ev.reliability   = (cand.star.ruwe > 0.0) ? cand.star.ruwe : -1.0;
+    // ---- <Errors> : this is where SCOPE surfaces --------------------------
+    // These fields are only meaningful when a covariance was supplied and
+    // apply_uncertainty ran; an ellipse of zero means "not computed", not
+    // "certain", and the error basis says which.
+    const bool have_cov = pr.err_major.to_rad() > 0.0;
+
+    ev.err_major_as = pr.err_major.to_arcsec();
+    ev.err_minor_as = pr.err_minor.to_arcsec();
+    ev.err_pa_deg   = pr.err_pa.to_deg();
+    // Occult4's field 5 is the quadrature sum of the two semi-axes: its
+    // 0.0790 is sqrt(0.0690^2 + 0.0387^2) = 0.0791.
+    ev.err_1sigma_as = std::hypot(ev.err_major_as, ev.err_minor_as);
+
+    // Path location uncertainty as a fraction of the path width. Only the
+    // CROSS-TRACK component displaces the path, which is why apply_uncertainty
+    // projects the ellipse onto the direction perpendicular to the motion.
+    //
+    // NOTE: reconstructing Occult4's own numbers gives 59.1 against the 59.015
+    // shown on its prediction page, but its <Errors> record carries 60.015 --
+    // exactly one more. The specification does not explain the offset, so the
+    // physical quantity is written here and the discrepancy left visible rather
+    // than papered over with a fudge.
+    ev.err_path_widths = (have_cov && diameter_km > 0.0)
+                       ? pr.cross_track_uncertainty.to_km() / diameter_km
+                       : 0.0;
+
+    // "Known errors" means both the star and the object have measured
+    // covariances. The star half is only true for a full Gaia solution.
+    ev.error_basis = have_cov
+                   ? (cand.star.astrometric_params_solved >= 5 ? "Known errors" : "Star+PEU")
+                   : "Assumed";
+
+    ev.reliability = (cand.star.ruwe > 0.0) ? cand.star.ruwe : -1.0;
     ev.duplicate_source    = -1;
     ev.non_gaia_pm         = -1;
     ev.pm_added_from_ucac4 = -1;
+
+    // The nonlinearity index has no home in the occelmnt format -- it is a SCOPE
+    // quantity, not an Occult4 one -- so it is recorded in the source string,
+    // where it travels with the prediction and stays visible.
+    if (have_cov && pr.nonlinearity_index > 0.0) {
+        char nbuf[64];
+        std::snprintf(nbuf, sizeof(nbuf), "AstDyn-SCOPE-N%.2e", pr.nonlinearity_index);
+        ev.elements_source = nbuf;
+    }
 
     // ---- <ID> -------------------------------------------------------------
     // Format: yyyymmdd_xxxxxx -- the event date plus the tail of the star id.
@@ -204,7 +237,7 @@ int main(int argc, char** argv) {
     po::options_description desc("ioccultcalc: AstDyn Occultation Tool CLI\nUsage: ioccultcalc --asteroid <num1,num2,start-end...> --jd-start <jd> --duration <days>");
     desc.add_options()
         ("help,h", "produce help message")
-        ("conf", po::value<std::string>(), "JSON configuration file for AstDynEngine")
+        ("conf", po::value<std::string>(), "YAML or JSON configuration file")
         ("asteroid", po::value<std::string>(), "asteroid designations (comma-separated, ranges like '1-100', or '@file')")
         ("jd-start", po::value<double>(), "start Julian Date for searching (TDB)")
         ("duration", po::value<double>()->default_value(1.0), "search duration in days")
@@ -348,9 +381,9 @@ int main(int argc, char** argv) {
                 // Convert Keplerian elements to Cartesian state in GCRF for uncertainty calculation
                 auto state_eclip = propagation::keplerian_to_cartesian(elements);
                 // The state IS heliocentric ecliptic -- the variable is even named for it.
-                // It was relabelled GCRF through cast_frame, which renames without
-                // converting; nothing downstream noticed because everything treated it
-                // as ecliptic anyway. Say what it is.
+                // Relabelling it GCRF through cast_frame renamed without converting;
+                // nothing downstream noticed because everything treated it as ecliptic
+                // anyway. Say what it is.
                 stored_states[id] = state_eclip;
                 
                 std::cout << "[ioccultcalc] '" << id << "' caricato da Horizons OK\n";
@@ -436,10 +469,62 @@ int main(int argc, char** argv) {
     std::string cov_file = vm.count("covariance") ? vm["covariance"].as<std::string>() : adv_cfg.get<std::string>("covariance", "");
     if (!cov_file.empty() && !results.empty()) {
         try {
-            astdyn::Matrix6d cov_t0 = CovarianceIO::read_file(cov_file);
+            constexpr double kAuKm = 149597870.700;
+            astdyn::Matrix6d cov_t0;
+            std::optional<physics::CartesianStateTyped<core::ECLIPJ2000>> x0;
+
+            if (cov_file.size() > 4 && cov_file.substr(cov_file.size() - 4) == ".eq1") {
+                // AstDyS publishes the elements AND their covariance at the SAME
+                // epoch, and both must be used: taking the covariance from the .eq1
+                // while leaving the state at the Horizons epoch silently propagates
+                // C(t0) from the wrong t0 -- 48 days out, in this case.
+                auto orb = CovarianceIO::read_eq1(cov_file);
+                CovarianceIO::to_si(orb);          // a -> km, lambda -> rad
+                coordinates::EquinoctialElements eq(orb.elements(0), orb.elements(1),
+                                                    orb.elements(2), orb.elements(3),
+                                                    orb.elements(4), orb.elements(5));
+
+                // The covariance lives in equinoctial elements; the tensor propagates
+                // in Cartesian. Nothing complains if you skip this rotation, because
+                // both are 6x6 -- hence the Jacobian.
+                const astdyn::Matrix6d J = eq.jacobian_to_cartesian();
+                const astdyn::Matrix6d C_km = J * orb.covariance * J.transpose();
+
+                // ... and the tensor works in AU and days.
+                Eigen::Matrix<double, 6, 1> d;
+                d << 1.0 / kAuKm, 1.0 / kAuKm, 1.0 / kAuKm,
+                     86400.0 / kAuKm, 86400.0 / kAuKm, 86400.0 / kAuKm;
+                cov_t0 = d.asDiagonal() * C_km * d.asDiagonal();
+
+                const auto st = eq.to_cartesian();
+                const auto t0 = time::to_tdb(time::EpochTT::from_mjd(orb.epoch_mjd_tt));
+                x0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
+                    t0, st.position()(0) * 1e3, st.position()(1) * 1e3, st.position()(2) * 1e3,
+                        st.velocity()(0) * 1e3, st.velocity()(1) * 1e3, st.velocity()(2) * 1e3,
+                    constants::GMS_SI);
+
+                std::cout << "[ioccultcalc] AstDyS: epoca MJD " << orb.epoch_mjd_tt
+                          << " TT, H=" << orb.h_mag << "\n";
+            } else {
+                // A bare 6x6: assumed already Cartesian, in AU and days, at the epoch
+                // of the stored state.
+                cov_t0 = CovarianceIO::read_file(cov_file);
+            }
+
             for (auto& res : results) {
-                if (stored_states.count(res.asteroid_id)) {
-                    OccultationLogic::apply_uncertainty(res.params, res.star, cov_t0, stored_states[res.asteroid_id], engine);
+                if (x0) {
+                    OccultationLogic::apply_uncertainty(res.params, res.star, cov_t0, *x0, engine);
+                } else if (stored_states.count(res.asteroid_id)) {
+                    OccultationLogic::apply_uncertainty(res.params, res.star, cov_t0,
+                                                        stored_states[res.asteroid_id], engine);
+                }
+                if (res.params.nonlinearity_index > 0.0) {
+                    std::cout << "[ioccultcalc] " << res.asteroid_id
+                              << ": ellisse 1-sigma " << res.params.err_major.to_arcsec()
+                              << "\" x " << res.params.err_minor.to_arcsec()
+                              << "\" @ PA " << res.params.err_pa.to_deg()
+                              << "   cross-track " << res.params.cross_track_uncertainty.to_km()
+                              << " km   N=" << res.params.nonlinearity_index << "\n";
                 }
             }
         } catch (const std::exception& e) {
