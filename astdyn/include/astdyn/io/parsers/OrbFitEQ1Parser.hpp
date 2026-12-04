@@ -41,7 +41,12 @@ public:
                     double Omega = std::atan2(p, q);
                     double w_bar = std::atan2(h, k);
                     double omega = w_bar - Omega;
-                    double M = lambda - w_bar;
+                    // La longitudine media nel file e' in GRADI, mentre w_bar
+                    // esce da atan2 in radianti: senza conversione M risultava
+                    // sbagliata di decine di gradi (per (26224) 1997 XF2:
+                    // 259.3 invece di 239.0), e ogni predizione partiva da
+                    // un'orbita diversa da quella degli elementi.
+                    double M = lambda * M_PI / 180.0 - w_bar;
 
                     // Normalize angles
                     auto norm = [](double ang) {

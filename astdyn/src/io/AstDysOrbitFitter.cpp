@@ -326,8 +326,10 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> AstDysOrbitFitter::equinoctial_to
     double omega = omega_plus_Omega - Omega;
     if (omega < 0) omega += 2.0 * constants::PI;
     
-    // Mean anomaly
-    double M = lambda - omega_plus_Omega;
+    // Mean anomaly. `lambda` arriva in GRADI (formato OEF2.0), mentre
+    // omega_plus_Omega e' in radianti: senza la conversione M usciva
+    // sbagliata di decine di gradi.
+    double M = lambda * constants::DEG_TO_RAD - omega_plus_Omega;
     while (M < 0) M += 2.0 * constants::PI;
     while (M >= 2.0*constants::PI) M -= 2.0 * constants::PI;
     
