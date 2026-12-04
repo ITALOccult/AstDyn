@@ -780,14 +780,25 @@ std::vector<GaiaStar> UnifiedGaiaCatalog::queryCorridor(const CorridorQueryParam
     
     // Heuristic: query radius >= 0.5 deg, scala con la larghezza del corridoio.
     // Raggio piu' grande = meno coni ma piu' filtraggio.
-    double chunk_radius = std::max(params.width * 2.0, 0.5);
+    // Il costo di una query cresce col quadrato del raggio, mentre il numero
+    // di coni cresce con la lunghezza del corridoio: per i NEO veloci il
+    // corridoio copre decine di gradi e allargare i coni costa piu' di quanto
+    // faccia risparmiare. Raggio piccolo + molti coni e' la scelta migliore.
+    double chunk_radius = std::max(params.width * 2.0, 0.35);
 
     // Cap sul numero di coni: un path lungo/veloce puo' generarne centinaia
     // (visto fino a 377), rendendo la ricerca lentissima. Se si supera il cap,
     // si ALLARGA il raggio e si rigenera: il path resta coperto per intero
     // (coni piu' grandi, piu' sovrapposti), con molte meno query. Nessun evento
     // perso, a differenza di troncare o saltare.
-    const size_t max_cones = (params.max_cones > 0) ? static_cast<size_t>(params.max_cones) : 200;
+    const size_t max_cones = (params.max_cones > 0) ? static_cast<size_t>(params.max_cones) : 4000;
+
+    // Tetto al raggio dei coni. Allargare il raggio per ridurre i coni e' un
+    // pessimo affare: il costo di una query cresce col quadrato del raggio,
+    // quindi un asteroide veloce (path lungo) finiva con coni di 9.4 gradi e
+    // una singola stella costava minuti di scansione del catalogo. Meglio
+    // molti coni piccoli.
+    const double max_chunk_radius = 0.8;
 
     // Lambda che genera i coni per un dato chunk_radius.
     auto generate_cones = [&](double radius) {
@@ -827,7 +838,8 @@ std::vector<GaiaStar> UnifiedGaiaCatalog::queryCorridor(const CorridorQueryParam
     // Troppi coni: allarga il raggio (x1.8) e rigenera, fino al cap o a un
     // tetto di tentativi (evita loop infiniti su path degeneri).
     for (int attempt = 0; attempt < 8 && search_cones.size() > max_cones; ++attempt) {
-        chunk_radius *= 1.8;
+        if (chunk_radius >= max_chunk_radius) break;
+        chunk_radius = std::min(chunk_radius * 1.8, max_chunk_radius);
         generate_cones(chunk_radius);
     }
 

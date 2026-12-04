@@ -4,6 +4,8 @@
 #include <iostream>
 #include <sstream>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 
 namespace ioc::gaia {
 
@@ -59,57 +61,93 @@ static GaiaStar rowToStar(sqlite3_stmt* stmt) {
 }
 
 std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec, double radius, double max_mag) {
-    if (!db_) return {};
+    if (!db_ || radius <= 0.0) return {};
 
     std::vector<GaiaStar> results;
-    
-    // 1. Precise bounding box for R*Tree
-    double min_ra = ra - radius / std::cos(dec * M_PI / 180.0);
-    double max_ra = ra + radius / std::cos(dec * M_PI / 180.0);
-    double min_dec = dec - radius;
-    double max_dec = dec + radius;
 
-    // Handle RA wrap-around if needed (simplified here for broad regions)
-    // For narrow searches typical of occultations, wrap-around is rare 
-    // but should be handled by two queries if cross 0/360 boundary.
-    
-    std::string sql;
-    if (min_ra < 0 || max_ra > 360) {
-        // Simple wrap-around handling
-        sql = "SELECT s.* FROM stars s JOIN stars_spatial sp ON s.sid = sp.id "
-              "WHERE ((sp.min_ra >= ? AND sp.max_ra <= 360) OR (sp.min_ra >= 0 AND sp.max_ra <= ?)) "
-              "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ?";
-    } else {
-        sql = "SELECT s.* FROM stars s JOIN stars_spatial sp ON s.sid = sp.id "
-              "WHERE sp.min_ra >= ? AND sp.max_ra <= ? AND sp.min_dec >= ? AND sp.max_dec <= ? "
-              "AND s.mag <= ?";
+    // Il riquadro in AR si allarga come 1/cos(dec): vicino ai poli esplode e
+    // la query degenera in una scansione dell'intero catalogo (minuti per una
+    // sola stella). Limitiamo il semilato a 180 gradi; oltre, si filtra solo
+    // in declinazione.
+    const double cos_dec = std::max(std::cos(dec * M_PI / 180.0), 1e-6);
+    const double half_ra = std::min(radius / cos_dec, 180.0);
+    const double pad = 0.3;  // margine per le celle R*Tree a cavallo del bordo
+    double min_dec = std::max(dec - radius - pad, -90.0);
+    double max_dec = std::min(dec + radius + pad, 90.0);
+
+    double min_ra = ra - half_ra - pad;
+    double max_ra = ra + half_ra + pad;
+    const bool full_ra = half_ra >= 180.0;
+    const bool wraps = !full_ra && (min_ra < 0.0 || max_ra > 360.0);
+    if (min_ra < 0.0) min_ra += 360.0;
+    if (max_ra > 360.0) max_ra -= 360.0;
+
+    // Ricerca polare: l'AR copre tutto il cielo, quindi l'R*Tree deve
+    // scorrere l'intera fascia di declinazione. La fascia viene arrotondata a
+    // mezzo grado e messa in cache: i segmenti successivi dello stesso
+    // corridoio la riusano filtrando in memoria.
+    if (full_ra) {
+        const double bucket = 0.5;
+        min_dec = std::max(std::floor(min_dec / bucket) * bucket, -90.0);
+        max_dec = std::min(std::ceil(max_dec / bucket) * bucket, 90.0);
+
+        if (band_cache_.valid &&
+            band_cache_.dec_min == min_dec &&
+            band_cache_.dec_max == max_dec &&
+            band_cache_.max_mag == max_mag) {
+            for (const auto& star : band_cache_.stars) {
+                if (angularDistance({ra, dec}, {star.ra, star.dec}) <= radius) {
+                    results.push_back(star);
+                }
+            }
+            return results;
+        }
     }
 
-    sqlite3_stmt* stmt;
+    // L'R*Tree si interroga per sovrapposizione (x1 <= qx2 AND x2 >= qx1):
+    // questo usa l'indice e non perde le celle a cavallo del bordo.
+    std::string sql;
+    if (full_ra) {
+        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
+              "WHERE sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+    } else if (wraps) {
+        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
+              "WHERE ((sp.min_ra >= ? AND sp.max_ra <= 360) OR (sp.min_ra >= 0 AND sp.max_ra <= ?)) "
+              "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+    } else {
+        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
+              "WHERE sp.min_ra >= ? AND sp.max_ra <= ? "
+              "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+    }
+
+    sqlite3_stmt* stmt = nullptr;
     if (sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
         return {};
     }
-    
-    if (min_ra < 0 || max_ra > 360) {
-        double wrapped_min = (min_ra < 0) ? min_ra + 360 : min_ra;
-        double wrapped_max = (max_ra > 360) ? max_ra - 360 : max_ra;
-        sqlite3_bind_double(stmt, 1, wrapped_min);
-        sqlite3_bind_double(stmt, 2, wrapped_max);
-        sqlite3_bind_double(stmt, 3, min_dec);
-        sqlite3_bind_double(stmt, 4, max_dec);
-        sqlite3_bind_double(stmt, 5, max_mag);
+
+    int idx = 1;
+    if (full_ra) {
+        sqlite3_bind_double(stmt, idx++, min_dec);
+        sqlite3_bind_double(stmt, idx++, max_dec);
+        sqlite3_bind_double(stmt, idx++, max_mag);
+    } else if (wraps) {
+        sqlite3_bind_double(stmt, idx++, min_ra);
+        sqlite3_bind_double(stmt, idx++, max_ra);
+        sqlite3_bind_double(stmt, idx++, min_dec);
+        sqlite3_bind_double(stmt, idx++, max_dec);
+        sqlite3_bind_double(stmt, idx++, max_mag);
     } else {
-        sqlite3_bind_double(stmt, 1, min_ra);
-        sqlite3_bind_double(stmt, 2, max_ra);
-        sqlite3_bind_double(stmt, 3, min_dec);
-        sqlite3_bind_double(stmt, 4, max_dec);
-        sqlite3_bind_double(stmt, 5, max_mag);
+        sqlite3_bind_double(stmt, idx++, min_ra);
+        sqlite3_bind_double(stmt, idx++, max_ra);
+        sqlite3_bind_double(stmt, idx++, min_dec);
+        sqlite3_bind_double(stmt, idx++, max_dec);
+        sqlite3_bind_double(stmt, idx++, max_mag);
     }
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         GaiaStar star = rowToStar(stmt);
-        
-        // Final angular distance filter
+
+        // Filtro finale sulla distanza angolare reale.
         double dist = angularDistance({ra, dec}, {star.ra, star.dec});
         if (dist <= radius) {
             results.push_back(star);
@@ -117,6 +155,14 @@ std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec, double
     }
 
     sqlite3_finalize(stmt);
+
+    if (full_ra) {
+        band_cache_.valid = true;
+        band_cache_.dec_min = min_dec;
+        band_cache_.dec_max = max_dec;
+        band_cache_.max_mag = max_mag;
+        band_cache_.stars = results;
+    }
     return results;
 }
 

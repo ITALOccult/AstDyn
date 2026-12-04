@@ -61,6 +61,20 @@ private:
     sqlite3* db_ = nullptr;
     std::string db_path_;
 
+    // Cache dell'ultima fascia di declinazione interrogata quando la ricerca
+    // e' polare (l'AR copre tutto il cielo): in quel caso l'R*Tree deve
+    // scorrere l'intera fascia e ripeterlo per ogni segmento del corridoio
+    // costa decine di secondi. Le stelle della fascia restano in memoria e
+    // vengono filtrate per distanza angolare.
+    struct BandCache {
+        bool valid = false;
+        double dec_min = 0.0;
+        double dec_max = 0.0;
+        double max_mag = 0.0;
+        std::vector<GaiaStar> stars;
+    };
+    BandCache band_cache_;
+
     void openDatabase();
     void closeDatabase();
 };
