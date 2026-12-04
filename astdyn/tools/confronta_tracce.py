@@ -20,6 +20,7 @@ altrimenti si prende il primo che tutti i file hanno in comune.
 """
 
 import argparse
+import math
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -240,6 +241,18 @@ def marcatori(ax, pred, t_ore, lat, lon, colore, passo_min=10.0):
     return segnati
 
 
+def da_dms(testo):
+    """'43 28 21.6' oppure '43.4727' -> gradi decimali."""
+    parti = str(testo).replace(":", " ").split()
+    if len(parti) == 1:
+        return float(parti[0])
+    segno = -1.0 if parti[0].strip().startswith("-") else 1.0
+    g = abs(float(parti[0]))
+    m = float(parti[1]) if len(parti) > 1 else 0.0
+    sec = float(parti[2]) if len(parti) > 2 else 0.0
+    return segno * (g + m/60.0 + sec/3600.0)
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Confronta su mappa le tracce d'ombra di piu' predizioni")
@@ -265,6 +278,19 @@ def main():
                          "(default -12, crepuscolo nautico)")
     ap.add_argument("--terminatore", action="store_true",
                     help="ombreggia la parte di Terra in luce")
+    ap.add_argument("--per-data", type=float, default=None, dest="per_data",
+                    metavar="UT_ORE",
+                    help="accoppia gli eventi per istante invece che per ID, "
+                         "utile quando le predizioni nominano la stella da "
+                         "cataloghi diversi")
+    ap.add_argument("--etichette", nargs="+", default=None,
+                    help="nomi da usare in legenda, uno per file, al posto "
+                         "della sorgente letta dal file")
+    ap.add_argument("--osservatore", action="append", default=None,
+                    metavar="NOME,LAT,LON,DURATA_S",
+                    help="stazione con corda osservata; lat/lon in gradi decimali "
+                         "o 'g m s'. La corda si disegna perpendicolare alla "
+                         "traccia, lunga quanto la durata misurata.")
     ap.add_argument("--titolo", default=None)
     args = ap.parse_args()
 
@@ -282,7 +308,19 @@ def main():
         sys.exit("nessuna predizione da disegnare")
 
     # scelta dell'evento
-    if args.evento:
+    if args.per_data:
+        # Accoppia gli eventi per ISTANTE invece che per ID: predizioni che
+        # nominano la stella da cataloghi diversi hanno identificativi diversi
+        # pur descrivendo lo stesso evento.
+        primo = list(per_file.values())[0]
+        base = min(primo, key=lambda p: abs(p.ut_ca_h - args.per_data))
+        predizioni = [base]
+        for pp in list(per_file.values())[1:]:
+            vicino = min(pp, key=lambda p: abs(p.ut_ca_h - base.ut_ca_h))
+            if abs(vicino.ut_ca_h - base.ut_ca_h) * 60 < 30:   # entro mezz'ora
+                predizioni.append(vicino)
+        scelto = base.evento_id
+    elif args.evento:
         scelto = args.evento
     else:
         insiemi = [set(p.evento_id for p in pp) for pp in per_file.values()]
@@ -296,11 +334,12 @@ def main():
             sys.exit(1)
         scelto = sorted(comuni)[0]
 
-    predizioni = []
-    for pp in per_file.values():
-        for p in pp:
-            if p.evento_id == scelto:
-                predizioni.append(p)
+    if not args.per_data:
+        predizioni = []
+        for pp in per_file.values():
+            for p in pp:
+                if p.evento_id == scelto:
+                    predizioni.append(p)
 
     if not predizioni:
         sys.exit(f"evento {scelto} non trovato")
@@ -342,7 +381,8 @@ def main():
         lon_p = lon.copy()
         lon_p[:-1][salto] = np.nan
 
-        etichetta = f"{p.sorgente[:34]}"
+        etichetta = (args.etichette[i] if args.etichette and i < len(args.etichette)
+                     else p.sorgente[:34])
         if p.larghezze_percorso:
             etichetta += f"  (err {p.larghezze_percorso:.2f} pw)"
 
@@ -467,6 +507,42 @@ def main():
                   f"massimo {d_km.max():.0f} km")
             if rifer.diametro_km > 0:
                 print(f"        ({d_km.mean() / rifer.diametro_km:.1f} larghezze d'ombra)")
+
+    # --- corde osservate ---------------------------------------------------
+    # Una corda misura dove l'ombra E' PASSATA. Si disegna perpendicolare alla
+    # traccia, lunga quanto la durata registrata rapportata a quella massima.
+    if args.osservatore:
+        for spec in args.osservatore:
+            campi = [x.strip() for x in spec.split(",")]
+            nome = campi[0]
+            lat_o, lon_o = da_dms(campi[1]), da_dms(campi[2])
+            durata = float(campi[3]) if len(campi) > 3 else 0.0
+
+            ax.plot(lon_o, lat_o, "o", color="black", markersize=7,
+                    markeredgecolor="white", markeredgewidth=1.2,
+                    transform=ccrs.PlateCarree(), zorder=10)
+            ax.text(lon_o, lat_o, "  " + nome, fontsize=8, fontweight="bold",
+                    transform=ccrs.PlateCarree(), ha="left", va="center", zorder=10,
+                    bbox=dict(boxstyle="round,pad=0.18", facecolor="white",
+                              edgecolor="none", alpha=0.8))
+
+            if durata > 0 and rif.durata_s > 0 and rif.diametro_km > 0:
+                # lunghezza della corda, in km
+                L = rif.diametro_km * durata / rif.durata_s
+                # direzione perpendicolare alla traccia: la si prende dalla
+                # velocita' dell'ombra sul piano fondamentale
+                vx, vy = rif.dx, rif.dy
+                n = math.hypot(vx, vy)
+                if n > 0:
+                    # perpendicolare in coordinate del piano; sulla mappa si
+                    # approssima con la direzione locale nord-est
+                    px, py = -vy/n, vx/n
+                    dlat = L/2.0 / 111.0 * py
+                    dlon = L/2.0 / (111.0 * max(0.15, math.cos(math.radians(lat_o)))) * px
+                    ax.plot([lon_o-dlon, lon_o+dlon], [lat_o-dlat, lat_o+dlat],
+                            color="black", linewidth=2.6, solid_capstyle="butt",
+                            transform=ccrs.PlateCarree(), zorder=9)
+                    print(f"       corda {nome}: {durata:.2f} s = {L:.1f} km")
 
     titolo = args.titolo or (
         f"({rif.oggetto}) occulta {rif.stella}\n"
