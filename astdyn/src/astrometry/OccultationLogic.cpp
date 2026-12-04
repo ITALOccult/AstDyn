@@ -26,6 +26,7 @@
 #include "astdyn/AstDynEngine.hpp"
 #include "astdyn/astrometry/SPKChebyshevEphemeris.hpp"
 #include "astdyn/astrometry/ClosestApproachFinder.hpp"
+#include <atomic>
 #include <cmath>
 #include <iostream>
 #include <algorithm>
@@ -779,7 +780,8 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
     time::EpochTDB end,
     const OccultationConfig& config,
     AstDynEngine& engine,
-    OccultationRefinementMode mode)
+    OccultationRefinementMode mode,
+    const std::function<void(double)>& progress)
 {
     std::vector<OccultationCandidate> results;
     std::vector<double> days;
@@ -787,6 +789,9 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
     for (double jd = start.jd(); jd < end.jd(); jd += 1.0) {
         segment_starts.push_back(jd);
     }
+
+    const double total = static_cast<double>(segment_starts.size());
+    std::atomic<int> done{0};
 
     #pragma omp parallel
     {
@@ -815,6 +820,10 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
                 }
             } catch (...) {
                 // Skip segment
+            }
+            if (progress && total > 0) {
+                const int n = done.fetch_add(1, std::memory_order_relaxed) + 1;
+                progress(std::min(1.0, static_cast<double>(n) / total));
             }
         }
         #pragma omp critical

@@ -6,6 +6,7 @@
 #include "astdyn/catalog/CatalogTypes.hpp"
 #include "astdyn/astrometry/ClosestApproachFinder.hpp"
 #include <Eigen/Dense>
+#include <functional>
 #include <vector>
 #include <string>
 #include <memory>
@@ -156,7 +157,8 @@ public:
         time::EpochTDB end,
         const struct OccultationConfig& config,
         AstDynEngine& engine,
-        OccultationRefinementMode mode = OccultationRefinementMode::ChebyshevDaily);
+        OccultationRefinementMode mode = OccultationRefinementMode::ChebyshevDaily,
+        const std::function<void(double)>& progress = nullptr);
 
     static std::vector<OccultationSystemCandidate> find_system_occultations(
         const std::vector<std::string>& body_ids,
