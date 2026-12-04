@@ -25,6 +25,11 @@ public:
     int load_mpc(const std::string& filename);
 
     /**
+     * @brief Load observations from an OrbFit .rwo file
+     */
+    int load_rwo(const std::string& filename);
+
+    /**
      * @brief Add a single observation
      */
     void add(const OpticalObservation& obs);

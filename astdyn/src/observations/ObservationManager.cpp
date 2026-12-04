@@ -1,5 +1,6 @@
 #include "astdyn/observations/ObservationManager.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/observations/RWOReader.hpp"
 #include "astdyn/core/Constants.hpp"
 #include <algorithm>
 #include <fstream>
@@ -10,6 +11,14 @@ namespace astdyn::observations {
 
 int ObservationManager::load_mpc(const std::string& filename) {
     auto new_obs = MPCReader::readFile(filename);
+    for (const auto& obs : new_obs) {
+        observations_.push_back(obs);
+    }
+    return static_cast<int>(new_obs.size());
+}
+
+int ObservationManager::load_rwo(const std::string& filename) {
+    auto new_obs = RWOReader::readFile(filename);
     for (const auto& obs : new_obs) {
         observations_.push_back(obs);
     }

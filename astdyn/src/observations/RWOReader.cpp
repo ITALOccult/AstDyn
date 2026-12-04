@@ -12,6 +12,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <cstdlib>
 #include <iomanip>
 #include <cmath>
 #include <algorithm>
@@ -23,11 +24,16 @@ namespace observations {
 
 namespace {
 
+/// Diagnostica opzionale: ASTDYN_RWO_DEBUG=1 nelle variabili d'ambiente.
+const bool g_debug = std::getenv("ASTDYN_RWO_DEBUG") != nullptr;
+
 constexpr size_t RWO_RA_FIELDS = 50;          // hh mm ss acc rms F bias resid
 constexpr size_t RWO_DEC_FIELDS = 103;        // sdd mm ss acc rms F bias resid
 constexpr size_t RWO_FIELDS_WIDTH = 53;
 constexpr size_t RWO_BIAS_TOKEN = 6;
 constexpr size_t RWO_OBSERVATORY_COLUMN = 180;
+constexpr size_t RWO_MAG_COLUMN = 156;        // Val: mag apparente
+constexpr size_t RWO_MAG_WIDTH = 4;
 constexpr size_t RWO_SPACE_UNIT_COLUMN = 34;     // 1 = km, 2 = AU
 
 bool is_satellite_line(const std::string& line) {
@@ -113,12 +119,14 @@ std::vector<OpticalObservation> RWOReader::readStream(std::istream& stream) {
             observations.push_back(*obs);
         } else {
              // Only report failure for lines that look like observations (have 'O' or 'R' in the right place)
-             if (line.length() > 12 && (line[11] == 'O' || line[11] == 'R')) {
-                 std::cerr << "RWOReader Debug: Line " << line_num << " parseLine failed.\n";
+             if (g_debug && line.length() > 12 && (line[11] == 'O' || line[11] == 'R')) {
+                 std::cerr << "RWOReader: riga " << line_num << " non interpretabile.\n";
              }
         }
     }
-    std::cerr << "RWOReader Debug: Total lines " << line_num << ". Total obs " << observations.size() << "\n";
+    if (g_debug) {
+        std::cerr << "RWOReader: " << observations.size() << " osservazioni da " << line_num << " righe.\n";
+    }
     
     return observations;
 }
@@ -154,7 +162,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
         obs.object_designation = trim(line.substr(1, 9));
         
         if (line.length() < 12 || (line[11] != 'O' && !is_satellite_line(line))) {
-             std::cerr << "RWOReader Debug: Not Optical ('O' at 11): '" << line[11] << "'\n";
+             if (g_debug) std::cerr << "RWOReader: non ottica ('O' at 11): '" << line[11] << "'\n";
              return std::nullopt;
         }
         
@@ -376,32 +384,21 @@ std::string RWOReader::parseObservatory(const std::string& line) {
 }
 
 std::optional<double> RWOReader::parseMagnitude(const std::string& line) {
-    // Magnitude is typically around column 120-125
-    // Format: "13.67o" or "14.1 R" etc.
-    
-    // Search for a number followed by optional magnitude band
-    for (size_t i = 110; i < line.length() - 5 && i < 140; i++) {
-        if (std::isdigit(line[i]) && i + 4 < line.length()) {
-            std::string mag_str;
-            size_t j = i;
-            while (j < line.length() && (std::isdigit(line[j]) || line[j] == '.' || line[j] == '-')) {
-                mag_str += line[j];
-                j++;
-            }
-            
-            if (!mag_str.empty()) {
-                try {
-                    double mag = std::stod(mag_str);
-                    if (mag >= 0.0 && mag < 30.0) {  // Reasonable range
-                        return mag;
-                    }
-                } catch (...) {
-                    // Continue searching
-                }
-            }
-        }
+    // Campo "Val" a colonna 156 (0-based), 4 caratteri: "18.1", "19.13" troncato
+    // dal formato stesso. La ricerca a tappeto partiva da colonna 110 e trovava
+    // i secondi di declinazione, restituendo 26.5 come magnitudine.
+    if (line.length() <= RWO_MAG_COLUMN) return std::nullopt;
+    std::string mag_str = trim(line.substr(RWO_MAG_COLUMN, RWO_MAG_WIDTH));
+    if (mag_str.empty()) return std::nullopt;
+    mag_str.erase(std::remove_if(mag_str.begin(), mag_str.end(),
+                                 [](unsigned char c) { return !std::isdigit(c) && c != '.'; }),
+                  mag_str.end());
+    if (mag_str.empty()) return std::nullopt;
+    try {
+        const double mag = std::stod(mag_str);
+        if (mag >= 0.0 && mag < 30.0) return mag;  // intervallo plausibile
+    } catch (...) {
     }
-    
     return std::nullopt;
 }
 

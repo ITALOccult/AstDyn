@@ -40,6 +40,28 @@ using namespace observations;
 using namespace orbit_determination;
 using namespace close_approach;
 
+namespace {
+
+/// Le osservazioni arrivano in due dialetti: MPC 80 colonne e OrbFit .rwo.
+/// RWOReader e MPCReader hanno offset di colonna incompatibili, quindi il
+/// formato va riconosciuto: l'estensione da sola non basta (i file scaricati
+/// dai mirror a volte non ne hanno una).
+bool looks_like_rwo(const std::string& filename) {
+    if (filename.size() >= 4 && filename.compare(filename.size() - 4, 4, ".rwo") == 0) {
+        return true;
+    }
+    std::ifstream file(filename);
+    std::string line;
+    for (int i = 0; i < 8 && std::getline(file, line); ++i) {
+        if (line.rfind("version", 0) == 0 || line.find("END_OF_HEADER") != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
 // ============================================================================
 // Construction and Initialization
 // ============================================================================
@@ -201,7 +223,8 @@ void AstDynEngine::load_config(const std::string& config_file) {
 // ============================================================================
 
 int AstDynEngine::load_observations(const std::string& filename) {
-    int count = obs_context_.load_mpc(filename);
+    int count = looks_like_rwo(filename) ? obs_context_.load_rwo(filename)
+                                         : obs_context_.load_mpc(filename);
     obs_context_.sort_by_time();
     return count;
 }
