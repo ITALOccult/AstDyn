@@ -6,13 +6,14 @@ Compares: OrbFit Fortran, AstDyn C++, JPL Horizons
 Uses ONLY real data - no approximations
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-import requests
-from datetime import datetime
-import sys
 import os
+import sys
+from datetime import datetime
+
+import matplotlib.pyplot as plt
+import numpy as np
+import requests
+from matplotlib.backends.backend_pdf import PdfPages
 
 # Constants
 AU_KM = 149597870.7
@@ -83,7 +84,7 @@ def query_jpl_horizons_elements(target='203'):
         'MAKE_EPHEM': 'NO',  # Just get object data, not ephemeris
     }
     
-    print(f"Querying JPL Horizons for orbital elements...")
+    print("Querying JPL Horizons for orbital elements...")
     response = requests.get(url, params=params)
     
     if response.status_code == 200:
@@ -124,7 +125,7 @@ def query_jpl_horizons_elements(target='203'):
         
         # Check if we got the critical values
         if None in [e, i, Omega, omega, M]:
-            print(f"Warning: Could not parse all elements from Horizons response")
+            print("Warning: Could not parse all elements from Horizons response")
             return None
         
         # Calculate semi-major axis if not found
@@ -235,7 +236,7 @@ def query_jpl_horizons_observer(target='203', start='2027-01-01', stop='2027-01-
         'ANG_FORMAT': 'HMS',
     }
     
-    print(f"Querying JPL Horizons for observer ephemeris...")
+    print("Querying JPL Horizons for observer ephemeris...")
     response = requests.get(url, params=params)
     
     if response.status_code == 200:

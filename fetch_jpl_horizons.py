@@ -4,11 +4,10 @@ Scarica e formatta dati JPL Horizons per asteroide 17030 (Sierks)
 Genera tabella di confronto AstDyn vs Chebyshev vs JPL
 """
 
-import urllib.request
-import urllib.parse
 import json
-from datetime import datetime, timedelta
-import sys
+import urllib.parse
+import urllib.request
+
 
 def get_jpl_horizons_data():
     """
@@ -164,8 +163,7 @@ if __name__ == '__main__':
             # Salva CSV
             with open('jpl_horizons_17030.csv', 'w') as f:
                 f.write("Date,X_AU,Y_AU,Z_AU,VX_AU_d,VY_AU_d,VZ_AU_d,MJD_TDB\n")
-                for entry in data:
-                    f.write(f"{entry['date']},{entry['x']},{entry['y']},{entry['z']},"
-                           f"{entry['vx']},{entry['vy']},{entry['vz']},{entry['mjd']:.4f}\n")
+                f.writelines(f"{entry['date']},{entry['x']},{entry['y']},{entry['z']},"
+                           f"{entry['vx']},{entry['vy']},{entry['vz']},{entry['mjd']:.4f}\n" for entry in data)
             
             print("\n✓ Dati salvati in jpl_horizons_17030.csv")

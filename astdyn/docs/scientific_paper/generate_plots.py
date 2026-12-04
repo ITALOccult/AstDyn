@@ -1,5 +1,5 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 # Setup style for scientific publication
 plt.style.use('seaborn-v0_8-paper')

@@ -7,15 +7,14 @@ Requirements:
     pip install matplotlib numpy requests reportlab pandas
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-import requests
-import json
-from datetime import datetime, timedelta
-import sys
-import subprocess
 import os
+import sys
+from datetime import datetime
+
+import matplotlib.pyplot as plt
+import numpy as np
+import requests
+from matplotlib.backends.backend_pdf import PdfPages
 
 # Constants
 AU = 149597870.7  # km

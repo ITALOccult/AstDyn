@@ -3,9 +3,10 @@
 Convert Markdown report to PDF using built-in tools
 """
 
+import os
 import subprocess
 import sys
-import os
+
 
 def md_to_pdf_mac(md_file, pdf_file):
     """Convert MD to PDF on macOS using textutil and cupsfilter"""
@@ -17,106 +18,106 @@ def md_to_pdf_mac(md_file, pdf_file):
         md_content = f.read()
     
     # Simple HTML wrapper with better styling
-    html_content = f"""
+    html_content = """
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <style>
-        body {{
+        body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             line-height: 1.6;
             max-width: 210mm;
             margin: 0 auto;
             padding: 20mm;
             font-size: 11pt;
-        }}
-        h1 {{
+        }
+        h1 {
             color: #2c3e50;
             border-bottom: 3px solid #3498db;
             padding-bottom: 10px;
             page-break-before: always;
-        }}
-        h1:first-of-type {{
+        }
+        h1:first-of-type {
             page-break-before: avoid;
-        }}
-        h2 {{
+        }
+        h2 {
             color: #34495e;
             border-bottom: 2px solid #95a5a6;
             padding-bottom: 5px;
             margin-top: 30px;
-        }}
-        h3 {{
+        }
+        h3 {
             color: #7f8c8d;
             margin-top: 20px;
-        }}
-        table {{
+        }
+        table {
             border-collapse: collapse;
             width: 100%;
             margin: 15px 0;
             font-size: 10pt;
-        }}
-        th, td {{
+        }
+        th, td {
             border: 1px solid #bdc3c7;
             padding: 8px;
             text-align: left;
-        }}
-        th {{
+        }
+        th {
             background-color: #ecf0f1;
             font-weight: bold;
-        }}
-        tr:nth-child(even) {{
+        }
+        tr:nth-child(even) {
             background-color: #f9f9f9;
-        }}
-        code {{
+        }
+        code {
             background-color: #f4f4f4;
             padding: 2px 5px;
             border-radius: 3px;
             font-family: 'Monaco', 'Courier New', monospace;
             font-size: 9pt;
-        }}
-        pre {{
+        }
+        pre {
             background-color: #2c3e50;
             color: #ecf0f1;
             padding: 15px;
             border-radius: 5px;
             overflow-x: auto;
             font-size: 9pt;
-        }}
-        pre code {{
+        }
+        pre code {
             background-color: transparent;
             color: inherit;
-        }}
-        blockquote {{
+        }
+        blockquote {
             border-left: 4px solid #3498db;
             padding-left: 15px;
             color: #7f8c8d;
             margin: 15px 0;
-        }}
-        .check {{
+        }
+        .check {
             color: #27ae60;
             font-weight: bold;
-        }}
-        .cross {{
+        }
+        .cross {
             color: #e74c3c;
             font-weight: bold;
-        }}
-        hr {{
+        }
+        hr {
             border: none;
             border-top: 2px solid #bdc3c7;
             margin: 30px 0;
-        }}
-        @media print {{
-            body {{
+        }
+        @media print {
+            body {
                 font-size: 10pt;
-            }}
-            h1 {{
+            }
+            h1 {
                 page-break-after: avoid;
-            }}
-            table {{
+            }
+            table {
                 page-break-inside: avoid;
-            }}
-        }}
+            }
+        }
     </style>
 </head>
 <body>
@@ -248,7 +249,7 @@ def md_to_pdf_mac(md_file, pdf_file):
     
     # Fallback: Just keep HTML
     print(f"⚠ PDF generation failed, but HTML is available: {html_file}")
-    print(f"  You can open the HTML file in Safari and print to PDF manually")
+    print("  You can open the HTML file in Safari and print to PDF manually")
     return False
 
 if __name__ == '__main__':

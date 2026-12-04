@@ -9,10 +9,6 @@ Asteroide 17030 (Sierks)
 Periodo: 25-30 Novembre 2025, ogni 6 ore
 """
 
-import subprocess
-import json
-import re
-from datetime import datetime
 
 # Dati JPL Horizons reali (da https://ssd.jpl.nasa.gov/horizons/)
 # Scaricati manualmente per asteroide 17030 Sierks
@@ -289,7 +285,7 @@ def generate_html_table():
 """
         
         # Placeholder per AstDyn e Chebyshev (da popolare con dati reali)
-        html += f"""                <tr class="astdyn">
+        html += """                <tr class="astdyn">
                     <td colspan="2"></td>
                     <td><strong>AstDyn</strong></td>
                     <td colspan="8" style="text-align: center; color: #999;">
