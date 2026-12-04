@@ -78,6 +78,12 @@ else()
     target_link_libraries(astdyn OpenMP::OpenMP_CXX)
 endif()
 
+# SwiftUI bridge (optional)
+option(BUILD_BRIDGE "Build the C bridge for the SwiftUI app" OFF)
+if(BUILD_BRIDGE)
+    add_subdirectory(apps/ioccultcalc-app/bridge)
+endif()
+
 # Tools
 add_subdirectory(astdyn/tools)
 
