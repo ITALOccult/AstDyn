@@ -150,6 +150,14 @@ public:
         const time::EpochTDB& t_ca,
         std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem);
 
+    /**
+     * @brief Cerca le occultazioni di un asteroide contro il catalogo.
+     *
+     * @param progress Callback opzionale chiamato con l'avanzamento 0..1 di
+     *                 ogni segmento giornaliero elaborato. Restituire `false`
+     *                 annulla la ricerca: i segmenti restanti vengono saltati
+     *                 e la funzione torna i risultati trovati finora.
+     */
     static std::vector<OccultationCandidate> find_occultations(
         const std::string& asteroid_id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
@@ -158,7 +166,7 @@ public:
         const struct OccultationConfig& config,
         AstDynEngine& engine,
         OccultationRefinementMode mode = OccultationRefinementMode::ChebyshevDaily,
-        const std::function<void(double)>& progress = nullptr);
+        const std::function<bool(double)>& progress = nullptr);
 
     static std::vector<OccultationSystemCandidate> find_system_occultations(
         const std::vector<std::string>& body_ids,

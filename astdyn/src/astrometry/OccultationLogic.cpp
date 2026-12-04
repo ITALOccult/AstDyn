@@ -781,7 +781,7 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
     const OccultationConfig& config,
     AstDynEngine& engine,
     OccultationRefinementMode mode,
-    const std::function<void(double)>& progress)
+    const std::function<bool(double)>& progress)
 {
     std::vector<OccultationCandidate> results;
     std::vector<double> days;
@@ -792,12 +792,15 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
 
     const double total = static_cast<double>(segment_starts.size());
     std::atomic<int> done{0};
+    std::atomic<bool> aborted{false};
 
     #pragma omp parallel
     {
         std::vector<OccultationCandidate> thread_results;
         #pragma omp for schedule(dynamic)
         for (size_t i = 0; i < segment_starts.size(); ++i) {
+            // Ricerca annullata: salta i segmenti restanti senza lavoro.
+            if (aborted.load(std::memory_order_relaxed)) continue;
             try {
                 double jd = segment_starts[i];
                 double segment_duration = std::min(jd + 1.0, end.jd()) - jd;
@@ -823,7 +826,9 @@ std::vector<OccultationCandidate> OccultationLogic::find_occultations(
             }
             if (progress && total > 0) {
                 const int n = done.fetch_add(1, std::memory_order_relaxed) + 1;
-                progress(std::min(1.0, static_cast<double>(n) / total));
+                if (!progress(std::min(1.0, static_cast<double>(n) / total))) {
+                    aborted.store(true, std::memory_order_relaxed);
+                }
             }
         }
         #pragma omp critical
