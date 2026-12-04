@@ -8,6 +8,7 @@
 #include "astdyn/orbit_determination/GaussIOD.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/coordinates/KeplerianElements.hpp"
+#include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include <cmath>
 #include <iostream>
@@ -109,29 +110,38 @@ GaussIODResult GaussIOD::compute_from_three(
                   << ", tau=" << tau << " days\n";
     }
     
-    // Convert UTC to TDB
+    // Convert UTC to TDB (MJD)
     double t1_tdb = time::utc_to_tdb(t1);
     double t2_tdb = time::utc_to_tdb(t2);
     double t3_tdb = time::utc_to_tdb(t3);
     
     result.epoch_mjd_tdb = t2_tdb;
     
-    // Get Earth positions at observation times (heliocentric, ecliptic J2000)
+    // PlanetaryEphemeris expects Julian Date TDB
+    constexpr double MJD_TO_JD = constants::JD2000 - constants::MJD2000;
+    double jd1_tdb = t1_tdb + MJD_TO_JD;
+    double jd2_tdb = t2_tdb + MJD_TO_JD;
+    double jd3_tdb = t3_tdb + MJD_TO_JD;
+    
+    // Get Earth positions at observation times.
+    // PlanetaryEphemeris returns heliocentric positions in J2000 equatorial.
     auto earth1 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, t1_tdb);
+        ephemeris::CelestialBody::EARTH, jd1_tdb);
     auto earth2 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, t2_tdb);
+        ephemeris::CelestialBody::EARTH, jd2_tdb);
     auto earth3 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, t3_tdb);
+        ephemeris::CelestialBody::EARTH, jd3_tdb);
     
-    Vector3d R1 = earth1.position();
-    Vector3d R2 = earth2.position();
-    Vector3d R3 = earth3.position();
+    // Work consistently in Ecliptic J2000: transform both Earth positions and
+    // the line-of-sight vectors from J2000 equatorial to Ecliptic J2000.
+    Matrix3d eq_to_ecl = ReferenceFrame::j2000_to_ecliptic();
+    Vector3d R1 = eq_to_ecl * earth1.position();
+    Vector3d R2 = eq_to_ecl * earth2.position();
+    Vector3d R3 = eq_to_ecl * earth3.position();
     
-    // Compute line-of-sight unit vectors
-    Vector3d los1 = compute_line_of_sight(obs1.ra, obs1.dec);
-    Vector3d los2 = compute_line_of_sight(obs2.ra, obs2.dec);
-    Vector3d los3 = compute_line_of_sight(obs3.ra, obs3.dec);
+    Vector3d los1 = eq_to_ecl * compute_line_of_sight(obs1.ra, obs1.dec);
+    Vector3d los2 = eq_to_ecl * compute_line_of_sight(obs2.ra, obs2.dec);
+    Vector3d los3 = eq_to_ecl * compute_line_of_sight(obs3.ra, obs3.dec);
     
     // Solve for slant ranges
     double rho1, rho2, rho3;
@@ -160,13 +170,14 @@ GaussIODResult GaussIOD::compute_from_three(
     Vector3d r1 = R1 + rho1 * los1;
     Vector3d r3 = R3 + rho3 * los3;
     
-    // Use Gibbs method or simple finite differences for velocity
-    // Simple approach: v2 ≈ (r3 - r1) / (t3 - t1)
-    Vector3d v2_approx = (r3 - r1) / tau;
-    
-    // Refine using f,g series
-    // For now use approximation - full implementation would iterate
-    Vector3d v2 = v2_approx;
+    // Compute velocity v2 using f,g series: r1 = f1*r2 + g1*v2, r3 = f3*r2 + g3*v2
+    double r2_mag = r2.norm();
+    double u2 = GMS / (r2_mag * r2_mag * r2_mag);
+    double f1 = 1.0 - 0.5 * u2 * tau1 * tau1;
+    double g1 = tau1 - (1.0 / 6.0) * u2 * tau1 * tau1 * tau1;
+    double f3 = 1.0 - 0.5 * u2 * tau3 * tau3;
+    double g3 = tau3 - (1.0 / 6.0) * u2 * tau3 * tau3 * tau3;
+    Vector3d v2 = (f3 * r1 - f1 * r3) / (f3 * g1 - f1 * g3);
     
     // Store result
     result.state.position = r2;
@@ -238,82 +249,112 @@ bool GaussIOD::solve_slant_ranges(
     const Vector3d& R1, const Vector3d& R2, const Vector3d& R3,
     double& rho1, double& rho2, double& rho3,
     int& iterations) {
-    
-    // Gauss method with 8th order polynomial
-    // Reference: Bate, Mueller & White, Ch. 5
-    
-    // Initial guess for rho2 (distance to object at middle observation)
-    rho2 = 1.0;  // AU
-    
-    double tau_sq = tau3 - tau1;
-    tau_sq = tau_sq * tau_sq;
-    
-    // Scalar triple products
-    auto D0 = los1.dot(los2.cross(los3));
-    if (std::abs(D0) < 1e-10) {
+
+    // Gauss method with 8th-order polynomial (Vallado Alg. 52 / BMW Ch. 5)
+    // Note: in Cramer's rule with p2 = los1 x los3, los2 . (los1 x los3) = -D0
+    double D0 = los1.dot(los2.cross(los3));
+    if (std::abs(D0) < 1e-12) {
         iterations = 0;
         return false;  // Observations are coplanar
     }
-    
-    // Precompute some values
-    auto D11 = R1.dot(los2.cross(los3)) / D0;
-    auto D21 = R2.dot(los2.cross(los3)) / D0;
-    auto D31 = R3.dot(los2.cross(los3)) / D0;
-    
-    auto D12 = R1.dot(los1.cross(los3)) / D0;
-    auto D22 = R2.dot(los1.cross(los3)) / D0;
-    auto D32 = R3.dot(los1.cross(los3)) / D0;
-    
-    auto D13 = R1.dot(los1.cross(los2)) / D0;
-    auto D23 = R2.dot(los1.cross(los2)) / D0;
-    auto D33 = R3.dot(los1.cross(los2)) / D0;
-    
-    // Iteration loop
-    for (iterations = 0; iterations < settings_.max_iterations; ++iterations) {
-        // Approximate position at middle time
-        Vector3d r2 = R2 + rho2 * los2;
-        double r2_mag = r2.norm();
-        
-        if (r2_mag < 0.01) {  // Too close to Sun
+
+    Vector3d p1 = los2.cross(los3);
+    Vector3d p2 = los1.cross(los3);
+    Vector3d p3 = los1.cross(los2);
+
+    double D11 = R1.dot(p1), D21 = R2.dot(p1), D31 = R3.dot(p1);
+    double D12 = R1.dot(p2), D22 = R2.dot(p2), D32 = R3.dot(p2);
+    double D13 = R1.dot(p3), D23 = R2.dot(p3), D33 = R3.dot(p3);
+
+    double tau = tau3 - tau1;
+    double a1 = tau3 / tau;
+    double b1 = a1 * (tau * tau - tau3 * tau3) / 6.0;
+    double a3 = -tau1 / tau;
+    double b3 = a3 * (tau * tau - tau1 * tau1) / 6.0;
+
+    // From r2 = c1*r1 + c3*r3 with c1 = g3/(f1*g3-f3*g1), c3 = -g1/(f1*g3-f3*g1):
+    //   c1*rho1*L1 - rho2*L2 + c3*rho3*L3 = -c1*R1 + R2 - c3*R3
+    // Solving by Cramer's rule gives, with rho2 = A + B*u (u = mu/r2^3):
+    double A = (-a1 * D12 + D22 - a3 * D32) / D0;
+    double B = (-b1 * D12 - b3 * D32) / D0;
+
+    double E = los2.dot(R2);
+    double R2_sq = R2.squaredNorm();
+
+    // r2^8 + a_coef*r2^6 + b_coef*r2^3 + c_coef = 0
+    double a_coef = -(A * A + 2.0 * A * E + R2_sq);
+    double b_coef = -2.0 * GMS * B * (A + E);
+    double c_coef = -GMS * GMS * B * B;
+
+    // Solve the 8th-order polynomial for r2 via Newton-Raphson.
+    // Start from a main-belt-like heliocentric distance.
+    double r2_est = 2.5;  // AU
+    for (int k = 0; k < 50; ++k) {
+        double r2 = r2_est * r2_est;
+        double r3 = r2 * r2_est;
+        double r5 = r3 * r2;
+        double r6 = r3 * r3;
+        double r7 = r6 * r2_est;
+        double r8 = r6 * r2;
+
+        double f_val = r8 + a_coef * r6 + b_coef * r3 + c_coef;
+        double df_val = 8.0 * r7 + 6.0 * a_coef * r5 + 3.0 * b_coef * r2;
+        if (std::abs(df_val) < 1e-14) break;
+
+        double step = f_val / df_val;
+        r2_est -= step;
+        if (r2_est <= 0.1) r2_est = 0.5;
+        if (std::abs(step) < 1e-12) break;
+    }
+
+    double u0 = GMS / (r2_est * r2_est * r2_est);
+    rho2 = A + B * u0;
+    if (rho2 <= 0.0) {
+        iterations = 0;
+        return false;
+    }
+
+    // Refine slant ranges iteratively using the f,g series.
+    for (iterations = 1; iterations <= settings_.max_iterations; ++iterations) {
+        Vector3d r2_vec = R2 + rho2 * los2;
+        double r2_mag = r2_vec.norm();
+        if (r2_mag < 0.01) {
             return false;
         }
-        
-        // Compute f,g series coefficients (2nd order approximation)
+
         double u = GMS / (r2_mag * r2_mag * r2_mag);
-        
         double f1 = 1.0 - 0.5 * u * tau1 * tau1;
-        double g1 = tau1 - (1.0/6.0) * u * tau1 * tau1 * tau1;
-        
+        double g1 = tau1 - (1.0 / 6.0) * u * tau1 * tau1 * tau1;
         double f3 = 1.0 - 0.5 * u * tau3 * tau3;
-        double g3 = tau3 - (1.0/6.0) * u * tau3 * tau3 * tau3;
-        
-        // Compute c1 and c3
-        double c1 = g3 / (f1 * g3 - f3 * g1);
-        double c3 = -g1 / (f1 * g3 - f3 * g1);
-        
-        // New rho values
-        double rho1_new = (1.0/D0) * (D11 + c1 * D21 + c3 * D31);
-        double rho2_new = (1.0/D0) * (D12 + c1 * D22 + c3 * D32);
-        double rho3_new = (1.0/D0) * (D13 + c1 * D23 + c3 * D33);
-        
-        // Check for negative ranges
-        if (rho1_new < 0 || rho2_new < 0 || rho3_new < 0) {
+        double g3 = tau3 - (1.0 / 6.0) * u * tau3 * tau3 * tau3;
+
+        double denom = f1 * g3 - f3 * g1;
+        if (std::abs(denom) < 1e-14) {
             return false;
         }
-        
-        // Check convergence
+
+        double c1 = g3 / denom;
+        double c3 = -g1 / denom;
+
+        double rho1_new = (-c1 * D11 + D21 - c3 * D31) / (c1 * D0);
+        double rho2_new = (-c1 * D12 + D22 - c3 * D32) / D0;
+        double rho3_new = (-c1 * D13 + D23 - c3 * D33) / (c3 * D0);
+
+        if (rho1_new <= 0.0 || rho2_new <= 0.0 || rho3_new <= 0.0) {
+            return false;
+        }
+
         double delta = std::abs(rho2_new - rho2);
-        
         rho1 = rho1_new;
         rho2 = rho2_new;
         rho3 = rho3_new;
-        
+
         if (delta < settings_.tolerance) {
-            return true;  // Converged
+            return true;
         }
     }
-    
-    return false;  // Did not converge
+
+    return false;
 }
 
 std::pair<double, double> GaussIOD::compute_f_g_coefficients(
