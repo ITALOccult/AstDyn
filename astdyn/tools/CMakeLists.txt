@@ -72,3 +72,7 @@ add_executable(bsp_info bsp_info.cpp)
 target_link_libraries(bsp_info PRIVATE ${OCCULT_LIBS} Boost::program_options)
 add_executable(namaka_mapper namaka_mapper.cpp)
 target_link_libraries(namaka_mapper PRIVATE ${OCCULT_LIBS} Boost::program_options)
+
+add_executable(test_integrators_comparison test_integrators_comparison.cpp)
+target_link_libraries(test_integrators_comparison PRIVATE astdyn)
+set_target_properties(test_integrators_comparison PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
