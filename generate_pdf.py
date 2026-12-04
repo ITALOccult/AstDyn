@@ -221,14 +221,11 @@ def md_to_pdf_mac(md_file, pdf_file):
     # Step 2: HTML → PDF using macOS built-in tools
     try:
         # Try cupsfilter (best quality)
-        subprocess.run([
-            'cupsfilter',
-            html_file,
-            '>', pdf_file
-        ], check=True, shell=True)
+        with open(pdf_file, "wb") as out_pdf:
+            subprocess.run(["cupsfilter", html_file], stdout=out_pdf, check=True)
         print(f"✓ Generated PDF: {pdf_file}")
         return True
-    except:
+    except (OSError, subprocess.SubprocessError):
         pass
     
     try:
@@ -244,7 +241,7 @@ def md_to_pdf_mac(md_file, pdf_file):
         ], check=True)
         print(f"✓ Generated PDF: {pdf_file}")
         return True
-    except:
+    except (OSError, subprocess.SubprocessError):
         pass
     
     # Fallback: Just keep HTML

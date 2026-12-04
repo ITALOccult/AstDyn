@@ -98,7 +98,7 @@ Eigen::Vector3d DE441Provider::getPosition(CelestialBody body, double jd_tdb) {
              Eigen::VectorXd s_emb_ssb = reader_->getState(3, et);
              state = s_moon_emb + s_emb_ssb;
         }
-        else if (target < 10 && target > 0) {
+        else if ((target > 0 && target < 10) || (target >= 199 && target <= 999)) {
              // Barycenters 1..9 are usually relative to SSB (0) directly in DE4xx?
              // Actually, usually headers say: 1, 2, 3 (EMB), 4, 5, 6... relative to 0.
              // But we used 199, 299... in bodyToNAIFId for Barycenters in CSPICE code?

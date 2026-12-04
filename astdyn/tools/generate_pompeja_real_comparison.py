@@ -490,8 +490,10 @@ Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
              f'{np.linalg.norm(astdyn_pos):.7f}', f'{np.linalg.norm(astdyn_vel):.8f}'],
         ]
         
-        if horizons_vec:
-            horizons_mjd = horizons_vec['jd'] - 2400000.5
+        horizons_mjd: float | None = None
+        if horizons_vec is not None:
+            jd_val = float(horizons_vec['jd'])  # type: ignore[arg-type]
+            horizons_mjd = jd_val - 2400000.5
             state_table_data.append(['JPL', f'{horizons_mjd:.1f}',
                                     f'{horizons_vec["position"][0]:.7f}',
                                     f'{horizons_vec["position"][1]:.7f}',
@@ -555,7 +557,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
              f'{np.linalg.norm(astdyn_pos_eq):.7f}', f'{np.linalg.norm(astdyn_vel_eq):.8f}'],
         ]
         
-        if horizons_vec:
+        if horizons_vec is not None and horizons_mjd is not None:
             eq_state_data.append(['JPL', f'{horizons_mjd:.1f}',
                                 f'{horizons_pos_eq[0]:.7f}',
                                 f'{horizons_pos_eq[1]:.7f}',
