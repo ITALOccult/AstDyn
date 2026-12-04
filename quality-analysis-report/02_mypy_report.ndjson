@@ -1,1 +1,1 @@
-
+{"file": "astdyn/tools/generate_pompeja_real_comparison.py", "line": 493, "column": 8, "end_line": 493, "end_column": 41, "message": "By default the bodies of untyped functions are not checked, consider using --check-untyped-defs", "hint": null, "code": "annotation-unchecked", "severity": "note"}

@@ -340,7 +340,7 @@ def generate_comprehensive_report(orbfit_file, output_pdf='pompeja_full_comparis
     horizons_elem = query_jpl_horizons_elements('203')
     # MJD 61192 = JD 2461192.5 = 2026-06-01 00:00 UTC
     horizons_vec = query_jpl_horizons_vectors('203', '2026-06-01')
-    horizons_obs = query_jpl_horizons_observer('203', '2026-06-01', '2026-06-11', '1d')
+    query_jpl_horizons_observer('203', '2026-06-01', '2026-06-11', '1d')
     
     if horizons_elem:
         print(f"   ✓ {horizons_elem}")
@@ -467,7 +467,7 @@ Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         
         fig.text(0.05, 0.20, info_text, fontsize=8, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#E8F5E9', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#E8F5E9', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -535,7 +535,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
         
         fig.text(0.05, 0.30, info_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#E3F2FD', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#E3F2FD', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -587,7 +587,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
             eq_table[(0, i)].set_text_props(weight='bold', color='white')
         
         # Add transformation info
-        transform_text = """
+        transform_text = f"""
 COORDINATE TRANSFORMATION (Ecliptic → Equatorial J2000):
 
 Rotation matrix around X-axis by obliquity ε₀ = 23.43928° (J2000.0):
@@ -599,17 +599,16 @@ The Z-component changes significantly due to ~23.4° tilt of Earth's equator
 relative to the ecliptic plane. Position and velocity magnitudes are preserved.
 
 DIFFERENCES AT SAME EPOCH (MJD 61192, OrbFit vs AstDyn):
-  Δr = %.1f km  (position difference)
-  Δv = %.3f km/s  (velocity difference)
+  Δr = {np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM:.1f} km  (position difference)
+  Δv = {np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0:.3f} km/s  (velocity difference)
   
 This excellent agreement validates that AstDyn C++ correctly replicates
 the OrbFit Fortran dynamical model.
-        """ % (np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM,
-               np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0)
+        """
         
         fig.text(0.05, 0.30, transform_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#FFEBEE', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#FFEBEE', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -704,7 +703,7 @@ INTERPRETATION:
         ax.axis('off')
         ax.text(0.05, 0.95, diff_text, fontsize=9, family='monospace',
                verticalalignment='top', transform=ax.transAxes,
-               bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+               bbox={"boxstyle": 'round', "facecolor": 'wheat', "alpha": 0.5})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()

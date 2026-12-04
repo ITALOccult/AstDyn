@@ -1,1031 +1,10 @@
 [
   {
     "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/docs/generate_validation_pdf.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 4,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 25,
-      "row": 8
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/docs/generate_validation_pdf.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "from pathlib import Path\n\nimport markdown\nfrom weasyprint import CSS, HTML\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 10
-          },
-          "location": {
-            "column": 1,
-            "row": 6
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 6
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 6,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 32,
-      "row": 2
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/docs/scientific_paper/generate_plots.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import matplotlib.pyplot as plt\nimport numpy as np\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 4
-          },
-          "location": {
-            "column": 1,
-            "row": 1
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 1,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_earth.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 4,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 19,
-      "row": 8
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_earth.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import numpy as np\nfrom astropy.coordinates import get_body_barycentric, solar_system_ephemeris\nfrom astropy.time import Time\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 10
-          },
-          "location": {
-            "column": 1,
-            "row": 6
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 6
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 6,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 46,
-      "row": 21
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_earth.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nEarth position (ICRS barycentric):\"",
-          "end_location": {
-            "column": 46,
-            "row": 21
-          },
-          "location": {
-            "column": 7,
-            "row": 21
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 21
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 21,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 58,
-      "row": 28
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_earth.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nOur code (ecliptic): [-0.466, 0.866, -0.00005]\"",
-          "end_location": {
-            "column": 58,
-            "row": 28
-          },
-          "location": {
-            "column": 7,
-            "row": 28
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 28
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 28,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 42,
-      "row": 45
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_earth.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"Astropy (converted to ecliptic):\"",
-          "end_location": {
-            "column": 42,
-            "row": 45
-          },
-          "location": {
-            "column": 7,
-            "row": 45
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 45
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 45,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 5,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 53,
-      "row": 35
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n2. VETTORE TOPOCENTRICO (ECLIPTIC J2000):\"",
-          "end_location": {
-            "column": 53,
-            "row": 35
-          },
-          "location": {
-            "column": 7,
-            "row": 35
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 35
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 35,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 55,
-      "row": 54
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n3. VETTORE TOPOCENTRICO (EQUATORIAL J2000):\"",
-          "end_location": {
-            "column": 55,
-            "row": 54
-          },
-          "location": {
-            "column": 7,
-            "row": 54
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 54
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 54,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 32,
-      "row": 67
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n4. RA/DEC CALCOLATE:\"",
-          "end_location": {
-            "column": 32,
-            "row": 67
-          },
-          "location": {
-            "column": 7,
-            "row": 67
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 67
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 67,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 32,
-      "row": 75
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n5. RA/DEC OSSERVATE:\"",
-          "end_location": {
-            "column": 32,
-            "row": 75
-          },
-          "location": {
-            "column": 7,
-            "row": 75
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 75
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 75,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 29,
-      "row": 83
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/check_residual_fortran_style.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n6. RESIDUI (O-C):\"",
-          "end_location": {
-            "column": 29,
-            "row": 83
-          },
-          "location": {
-            "column": 7,
-            "row": 83
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 83
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 83,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 5,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 48,
-      "row": 41
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 1: Geocentric vector (ecliptic)\"",
-          "end_location": {
-            "column": 48,
-            "row": 41
-          },
-          "location": {
-            "column": 7,
-            "row": 41
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 41
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 41,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 60,
-      "row": 45
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 2: Topocentric correction (geocenter, skip)\"",
-          "end_location": {
-            "column": 60,
-            "row": 45
-          },
-          "location": {
-            "column": 7,
-            "row": 45
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 45
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 45,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 28,
-      "row": 49
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 3: Distance\"",
-          "end_location": {
-            "column": 28,
-            "row": 49
-          },
-          "location": {
-            "column": 7,
-            "row": 49
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 49
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 49,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 42,
-      "row": 55
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 4: Rotation to EQUATORIAL\"",
-          "end_location": {
-            "column": 42,
-            "row": 55
-          },
-          "location": {
-            "column": 7,
-            "row": 55
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 55
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 55,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 29,
-      "row": 64
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 5: Normalize\"",
-          "end_location": {
-            "column": 29,
-            "row": 64
-          },
-          "location": {
-            "column": 7,
-            "row": 64
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 64
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 64,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 38,
-      "row": 74
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\nStep 6: Compute RA and Dec\"",
-          "end_location": {
-            "column": 38,
-            "row": 74
-          },
-          "location": {
-            "column": 7,
-            "row": 74
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 74
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 74,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 70,
-      "row": 81
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n╔════════════════════════════════════════════════════════╗\"",
-          "end_location": {
-            "column": 70,
-            "row": 81
-          },
-          "location": {
-            "column": 7,
-            "row": 81
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 81
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 81,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 68,
-      "row": 82
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"║ COMPARISON                                             ║\"",
-          "end_location": {
-            "column": 68,
-            "row": 82
-          },
-          "location": {
-            "column": 7,
-            "row": 82
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 82
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 82,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 68,
-      "row": 83
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"╚════════════════════════════════════════════════════════╝\"",
-          "end_location": {
-            "column": 68,
-            "row": 83
-          },
-          "location": {
-            "column": 7,
-            "row": 83
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 83
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 83,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 70,
-      "row": 89
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\\n╔════════════════════════════════════════════════════════╗\"",
-          "end_location": {
-            "column": 70,
-            "row": 89
-          },
-          "location": {
-            "column": 7,
-            "row": 89
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 89
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 89,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 67,
-      "row": 90
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"║ TEST: What if we use WRONG rotation R_x(-ε)?          ║\"",
-          "end_location": {
-            "column": 67,
-            "row": 90
-          },
-          "location": {
-            "column": 7,
-            "row": 90
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 90
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 90,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 68,
-      "row": 91
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/debug_coordinates.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"╚════════════════════════════════════════════════════════╝\"",
-          "end_location": {
-            "column": 68,
-            "row": 91
-          },
-          "location": {
-            "column": 7,
-            "row": 91
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 91
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 91,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 10,
-      "row": 18
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import json\nimport os\nimport subprocess\nimport sys\nfrom datetime import datetime, timedelta\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport requests\nfrom matplotlib.backends.backend_pdf import PdfPages\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 20
-          },
-          "location": {
-            "column": 1,
-            "row": 10
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 10
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 10,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 12,
-      "row": 14
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 15
-          },
-          "location": {
-            "column": 1,
-            "row": 14
-          }
-        }
-      ],
-      "message": "Remove unused import: `json`"
-    },
-    "location": {
-      "column": 8,
-      "row": 14
-    },
-    "message": "`json` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 14,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 41,
-      "row": 15
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "from datetime import datetime",
-          "end_location": {
-            "column": 41,
-            "row": 15
-          },
-          "location": {
-            "column": 1,
-            "row": 15
-          }
-        }
-      ],
-      "message": "Remove unused import: `datetime.timedelta`"
-    },
-    "location": {
-      "column": 32,
-      "row": 15
-    },
-    "message": "`datetime.timedelta` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 15,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 18,
-      "row": 17
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 18
-          },
-          "location": {
-            "column": 1,
-            "row": 17
-          }
-        }
-      ],
-      "message": "Remove unused import: `subprocess`"
-    },
-    "location": {
-      "column": 8,
-      "row": 17
-    },
-    "message": "`subprocess` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 17,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
     "code": "F841",
     "end_location": {
       "column": 18,
-      "row": 200
+      "row": 199
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
     "fix": {
@@ -1035,11 +14,11 @@
           "content": "",
           "end_location": {
             "column": 21,
-            "row": 200
+            "row": 199
           },
           "location": {
             "column": 5,
-            "row": 200
+            "row": 199
           }
         }
       ],
@@ -1047,11 +26,11 @@
     },
     "location": {
       "column": 5,
-      "row": 200
+      "row": 199
     },
     "message": "Local variable `horizons_data` is assigned to but never used",
     "name": "unused-variable",
-    "noqa_row": 200,
+    "noqa_row": 199,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unused-variable"
   },
@@ -1060,7 +39,7 @@
     "code": "C408",
     "end_location": {
       "column": 74,
-      "row": 260
+      "row": 259
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
     "fix": {
@@ -1070,11 +49,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": 'wheat', \"alpha\": 0.3}",
           "end_location": {
             "column": 74,
-            "row": 260
+            "row": 259
           },
           "location": {
             "column": 22,
-            "row": 260
+            "row": 259
           }
         }
       ],
@@ -1082,11 +61,11 @@
     },
     "location": {
       "column": 22,
-      "row": 260
+      "row": 259
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 260,
+    "noqa_row": 259,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
   },
@@ -1095,7 +74,7 @@
     "code": "F841",
     "end_location": {
       "column": 17,
-      "row": 269
+      "row": 268
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
     "fix": {
@@ -1105,11 +84,11 @@
           "content": "",
           "end_location": {
             "column": 1,
-            "row": 270
+            "row": 269
           },
           "location": {
             "column": 1,
-            "row": 269
+            "row": 268
           }
         }
       ],
@@ -1117,11 +96,11 @@
     },
     "location": {
       "column": 9,
-      "row": 269
+      "row": 268
     },
     "message": "Local variable `elements` is assigned to but never used",
     "name": "unused-variable",
-    "noqa_row": 269,
+    "noqa_row": 268,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unused-variable"
   },
@@ -1130,7 +109,7 @@
     "code": "C408",
     "end_location": {
       "column": 76,
-      "row": 374
+      "row": 373
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
     "fix": {
@@ -1140,11 +119,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": '#FFE5E5', \"alpha\": 0.5}",
           "end_location": {
             "column": 76,
-            "row": 374
+            "row": 373
           },
           "location": {
             "column": 22,
-            "row": 374
+            "row": 373
           }
         }
       ],
@@ -1152,11 +131,11 @@
     },
     "location": {
       "column": 22,
-      "row": 374
+      "row": 373
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 374,
+    "noqa_row": 373,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
   },
@@ -1165,7 +144,7 @@
     "code": "C408",
     "end_location": {
       "column": 76,
-      "row": 413
+      "row": 412
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
     "fix": {
@@ -1175,11 +154,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": '#E8F5E9', \"alpha\": 0.5}",
           "end_location": {
             "column": 76,
-            "row": 413
+            "row": 412
           },
           "location": {
             "column": 22,
-            "row": 413
+            "row": 412
           }
         }
       ],
@@ -1187,157 +166,30 @@
     },
     "location": {
       "column": 22,
-      "row": 413
+      "row": 412
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 413,
+    "noqa_row": 412,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 7,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 10,
-      "row": 15
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import os\nimport sys\nfrom datetime import datetime\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport requests\nfrom matplotlib.backends.backend_pdf import PdfPages\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 17
-          },
-          "location": {
-            "column": 1,
-            "row": 9
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 9
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 9,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 59,
-      "row": 86
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"Querying JPL Horizons for orbital elements...\"",
-          "end_location": {
-            "column": 59,
-            "row": 86
-          },
-          "location": {
-            "column": 11,
-            "row": 86
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 11,
-      "row": 86
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 86,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
   },
   {
     "cell": null,
     "code": "E722",
     "end_location": {
       "column": 23,
-      "row": 103
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": null,
-    "location": {
-      "column": 17,
-      "row": 103
-    },
-    "message": "Do not use bare `except`",
-    "name": "bare-except",
-    "noqa_row": 103,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/bare-except"
-  },
-  {
-    "cell": null,
-    "code": "S110",
-    "end_location": {
-      "column": 25,
       "row": 104
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": null,
     "location": {
       "column": 17,
-      "row": 103
-    },
-    "message": "`try`-`except`-`pass` detected, consider logging the exception",
-    "name": "try-except-pass",
-    "noqa_row": 103,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
-  },
-  {
-    "cell": null,
-    "code": "E722",
-    "end_location": {
-      "column": 23,
-      "row": 122
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": null,
-    "location": {
-      "column": 17,
-      "row": 122
+      "row": 104
     },
     "message": "Do not use bare `except`",
     "name": "bare-except",
-    "noqa_row": 122,
+    "noqa_row": 104,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/bare-except"
   },
@@ -1346,96 +198,64 @@
     "code": "S110",
     "end_location": {
       "column": 25,
+      "row": 105
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 104
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 104,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "E722",
+    "end_location": {
+      "column": 23,
       "row": 123
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": null,
     "location": {
       "column": 17,
-      "row": 122
+      "row": 123
+    },
+    "message": "Do not use bare `except`",
+    "name": "bare-except",
+    "noqa_row": 123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bare-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 25,
+      "row": 124
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 123
     },
     "message": "`try`-`except`-`pass` detected, consider logging the exception",
     "name": "try-except-pass",
-    "noqa_row": 122,
+    "noqa_row": 123,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 82,
-      "row": 127
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"Warning: Could not parse all elements from Horizons response\"",
-          "end_location": {
-            "column": 82,
-            "row": 127
-          },
-          "location": {
-            "column": 19,
-            "row": 127
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 19,
-      "row": 127
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 127,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 61,
-      "row": 238
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"Querying JPL Horizons for observer ephemeris...\"",
-          "end_location": {
-            "column": 61,
-            "row": 238
-          },
-          "location": {
-            "column": 11,
-            "row": 238
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 11,
-      "row": 238
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 238,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
   },
   {
     "cell": null,
     "code": "F841",
     "end_location": {
       "column": 17,
-      "row": 342
+      "row": 343
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1445,11 +265,11 @@
           "content": "",
           "end_location": {
             "column": 20,
-            "row": 342
+            "row": 343
           },
           "location": {
             "column": 5,
-            "row": 342
+            "row": 343
           }
         }
       ],
@@ -1457,11 +277,11 @@
     },
     "location": {
       "column": 5,
-      "row": 342
+      "row": 343
     },
     "message": "Local variable `horizons_obs` is assigned to but never used",
     "name": "unused-variable",
-    "noqa_row": 342,
+    "noqa_row": 343,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unused-variable"
   },
@@ -1470,7 +290,7 @@
     "code": "C408",
     "end_location": {
       "column": 76,
-      "row": 469
+      "row": 470
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1480,11 +300,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": '#E8F5E9', \"alpha\": 0.7}",
           "end_location": {
             "column": 76,
-            "row": 469
+            "row": 470
           },
           "location": {
             "column": 22,
-            "row": 469
+            "row": 470
           }
         }
       ],
@@ -1492,11 +312,11 @@
     },
     "location": {
       "column": 22,
-      "row": 469
+      "row": 470
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 469,
+    "noqa_row": 470,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
   },
@@ -1505,7 +325,7 @@
     "code": "C408",
     "end_location": {
       "column": 76,
-      "row": 535
+      "row": 538
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1515,11 +335,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": '#E3F2FD', \"alpha\": 0.7}",
           "end_location": {
             "column": 76,
-            "row": 535
+            "row": 538
           },
           "location": {
             "column": 22,
-            "row": 535
+            "row": 538
           }
         }
       ],
@@ -1527,11 +347,11 @@
     },
     "location": {
       "column": 22,
-      "row": 535
+      "row": 538
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 535,
+    "noqa_row": 538,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
   },
@@ -1540,7 +360,7 @@
     "code": "UP031",
     "end_location": {
       "column": 74,
-      "row": 605
+      "row": 608
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1550,11 +370,11 @@
           "content": "\"\"\"\nCOORDINATE TRANSFORMATION (Ecliptic → Equatorial J2000):\n\nRotation matrix around X-axis by obliquity ε₀ = 23.43928° (J2000.0):\n    ⎡  1        0           0       ⎤\nR = ⎢  0     cos(ε₀)   -sin(ε₀)   ⎥\n    ⎣  0     sin(ε₀)    cos(ε₀)   ⎦\n\nThe Z-component changes significantly due to ~23.4° tilt of Earth's equator\nrelative to the ecliptic plane. Position and velocity magnitudes are preserved.\n\nDIFFERENCES AT SAME EPOCH (MJD 61192, OrbFit vs AstDyn):\n  Δr = {:.1f} km  (position difference)\n  Δv = {:.3f} km/s  (velocity difference)\n  \nThis excellent agreement validates that AstDyn C++ correctly replicates\nthe OrbFit Fortran dynamical model.\n        \"\"\".format(np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM,\n               np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0)",
           "end_location": {
             "column": 74,
-            "row": 605
+            "row": 608
           },
           "location": {
             "column": 26,
-            "row": 587
+            "row": 590
           }
         }
       ],
@@ -1562,11 +382,11 @@
     },
     "location": {
       "column": 26,
-      "row": 587
+      "row": 590
     },
     "message": "Use format specifiers instead of percent format",
     "name": "printf-string-formatting",
-    "noqa_row": 604,
+    "noqa_row": 607,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/printf-string-formatting"
   },
@@ -1575,7 +395,7 @@
     "code": "C408",
     "end_location": {
       "column": 76,
-      "row": 609
+      "row": 612
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1585,11 +405,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": '#FFEBEE', \"alpha\": 0.7}",
           "end_location": {
             "column": 76,
-            "row": 609
+            "row": 612
           },
           "location": {
             "column": 22,
-            "row": 609
+            "row": 612
           }
         }
       ],
@@ -1597,11 +417,11 @@
     },
     "location": {
       "column": 22,
-      "row": 609
+      "row": 612
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 609,
+    "noqa_row": 612,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
   },
@@ -1610,7 +430,7 @@
     "code": "C408",
     "end_location": {
       "column": 73,
-      "row": 704
+      "row": 707
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
     "fix": {
@@ -1620,11 +440,11 @@
           "content": "{\"boxstyle\": 'round', \"facecolor\": 'wheat', \"alpha\": 0.5}",
           "end_location": {
             "column": 73,
-            "row": 704
+            "row": 707
           },
           "location": {
             "column": 21,
-            "row": 704
+            "row": 707
           }
         }
       ],
@@ -1632,867 +452,50 @@
     },
     "location": {
       "column": 21,
-      "row": 704
+      "row": 707
     },
     "message": "Unnecessary `dict()` call (rewrite as a literal)",
     "name": "unnecessary-collection-call",
-    "noqa_row": 704,
+    "noqa_row": 707,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 5,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 11,
-      "row": 7
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 8
-          },
-          "location": {
-            "column": 1,
-            "row": 7
-          }
-        }
-      ],
-      "message": "Remove unused import: `sys`"
-    },
-    "location": {
-      "column": 8,
-      "row": 7
-    },
-    "message": "`sys` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 7,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 27,
-      "row": 27
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"  Posizione (AU):\"",
-          "end_location": {
-            "column": 27,
-            "row": 27
-          },
-          "location": {
-            "column": 7,
-            "row": 27
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 27
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 27,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 30,
-      "row": 31
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"  Velocità (AU/day):\"",
-          "end_location": {
-            "column": 30,
-            "row": 31
-          },
-          "location": {
-            "column": 7,
-            "row": 31
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 7,
-      "row": 31
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 31,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 31,
-      "row": 84
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"  Posizione (AU):\"",
-          "end_location": {
-            "column": 31,
-            "row": 84
-          },
-          "location": {
-            "column": 11,
-            "row": 84
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 11,
-      "row": 84
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 84,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 34,
-      "row": 88
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"  Velocità (AU/day):\"",
-          "end_location": {
-            "column": 34,
-            "row": 88
-          },
-          "location": {
-            "column": 11,
-            "row": 88
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 11,
-      "row": 88
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 88,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
   },
   {
     "cell": null,
     "code": "BLE001",
     "end_location": {
       "column": 17,
-      "row": 154
+      "row": 153
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
     "fix": null,
     "location": {
       "column": 8,
-      "row": 154
+      "row": 153
     },
     "message": "Do not catch blind exception: `Exception`",
     "name": "blind-except",
-    "noqa_row": 154,
+    "noqa_row": 153,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/blind-except"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 5,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 11,
-      "row": 11
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import json\nimport sys\nimport urllib.parse\nimport urllib.request\nfrom datetime import datetime, timedelta\n\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 13
-          },
-          "location": {
-            "column": 1,
-            "row": 7
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 7
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 7,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 30,
-      "row": 10
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 11
-          },
-          "location": {
-            "column": 1,
-            "row": 10
-          }
-        }
-      ],
-      "message": "Remove unused import"
-    },
-    "location": {
-      "column": 22,
-      "row": 10
-    },
-    "message": "`datetime.datetime` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 10,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 41,
-      "row": 10
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 11
-          },
-          "location": {
-            "column": 1,
-            "row": 10
-          }
-        }
-      ],
-      "message": "Remove unused import"
-    },
-    "location": {
-      "column": 32,
-      "row": 10
-    },
-    "message": "`datetime.timedelta` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 10,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 11,
-      "row": 11
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 12
-          },
-          "location": {
-            "column": 1,
-            "row": 11
-          }
-        }
-      ],
-      "message": "Remove unused import: `sys`"
-    },
-    "location": {
-      "column": 8,
-      "row": 11
-    },
-    "message": "`sys` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 11,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
   },
   {
     "cell": null,
     "code": "BLE001",
     "end_location": {
       "column": 21,
-      "row": 58
+      "row": 57
     },
     "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
     "fix": null,
     "location": {
       "column": 12,
-      "row": 58
+      "row": 57
     },
     "message": "Do not catch blind exception: `Exception`",
     "name": "blind-except",
-    "noqa_row": 58,
+    "noqa_row": 57,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/blind-except"
-  },
-  {
-    "cell": null,
-    "code": "FURB122",
-    "end_location": {
-      "column": 94,
-      "row": 169
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "f.writelines(f\"{entry['date']},{entry['x']},{entry['y']},{entry['z']},\"\n                           f\"{entry['vx']},{entry['vy']},{entry['vz']},{entry['mjd']:.4f}\\n\" for entry in data)",
-          "end_location": {
-            "column": 94,
-            "row": 169
-          },
-          "location": {
-            "column": 17,
-            "row": 167
-          }
-        }
-      ],
-      "message": "Replace with `f.writelines`"
-    },
-    "location": {
-      "column": 17,
-      "row": 167
-    },
-    "message": "Use of `f.write` in a for loop",
-    "name": "for-loop-writes",
-    "noqa_row": 167,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/for-loop-writes"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 10,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 30,
-      "row": 15
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import json\nimport re\nimport subprocess\nfrom datetime import datetime\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 17
-          },
-          "location": {
-            "column": 1,
-            "row": 12
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 12
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 12,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 18,
-      "row": 12
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 13
-          },
-          "location": {
-            "column": 1,
-            "row": 12
-          }
-        }
-      ],
-      "message": "Remove unused import: `subprocess`"
-    },
-    "location": {
-      "column": 8,
-      "row": 12
-    },
-    "message": "`subprocess` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 12,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 12,
-      "row": 13
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 14
-          },
-          "location": {
-            "column": 1,
-            "row": 13
-          }
-        }
-      ],
-      "message": "Remove unused import: `json`"
-    },
-    "location": {
-      "column": 8,
-      "row": 13
-    },
-    "message": "`json` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 13,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 10,
-      "row": 14
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 15
-          },
-          "location": {
-            "column": 1,
-            "row": 14
-          }
-        }
-      ],
-      "message": "Remove unused import: `re`"
-    },
-    "location": {
-      "column": 8,
-      "row": 14
-    },
-    "message": "`re` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 14,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F401",
-    "end_location": {
-      "column": 30,
-      "row": 15
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 16
-          },
-          "location": {
-            "column": 1,
-            "row": 15
-          }
-        }
-      ],
-      "message": "Remove unused import: `datetime.datetime`"
-    },
-    "location": {
-      "column": 22,
-      "row": 15
-    },
-    "message": "`datetime.datetime` imported but unused",
-    "name": "unused-import",
-    "noqa_row": 15,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unused-import"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 4,
-      "row": 306
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_ephemeris_tables.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\"\"                <tr class=\"astdyn\">\n                    <td colspan=\"2\"></td>\n                    <td><strong>AstDyn</strong></td>\n                    <td colspan=\"8\" style=\"text-align: center; color: #999;\">\n                        <em>Dati disponibili dopo esecuzione propagazione</em>\n                    </td>\n                </tr>\n                <tr class=\"chebyshev\">\n                    <td colspan=\"2\"></td>\n                    <td><strong>Chebyshev</strong></td>\n                    <td colspan=\"8\" style=\"text-align: center; color: #999;\">\n                        <em>Dati disponibili dopo esecuzione interpolazione</em>\n                    </td>\n                </tr>\n\"\"\"",
-          "end_location": {
-            "column": 4,
-            "row": 306
-          },
-          "location": {
-            "column": 17,
-            "row": 292
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 17,
-      "row": 292
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 306,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "I001",
-    "end_location": {
-      "column": 10,
-      "row": 8
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "import os\nimport subprocess\nimport sys\n\n\n",
-          "end_location": {
-            "column": 1,
-            "row": 10
-          },
-          "location": {
-            "column": 1,
-            "row": 6
-          }
-        }
-      ],
-      "message": "Organize imports"
-    },
-    "location": {
-      "column": 1,
-      "row": 6
-    },
-    "message": "Import block is un-sorted or un-formatted",
-    "name": "unsorted-imports",
-    "noqa_row": 6,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 4,
-      "row": 123
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"\"\"\n<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;\n            line-height: 1.6;\n            max-width: 210mm;\n            margin: 0 auto;\n            padding: 20mm;\n            font-size: 11pt;\n        }\n        h1 {\n            color: #2c3e50;\n            border-bottom: 3px solid #3498db;\n            padding-bottom: 10px;\n            page-break-before: always;\n        }\n        h1:first-of-type {\n            page-break-before: avoid;\n        }\n        h2 {\n            color: #34495e;\n            border-bottom: 2px solid #95a5a6;\n            padding-bottom: 5px;\n            margin-top: 30px;\n        }\n        h3 {\n            color: #7f8c8d;\n            margin-top: 20px;\n        }\n        table {\n            border-collapse: collapse;\n            width: 100%;\n            margin: 15px 0;\n            font-size: 10pt;\n        }\n        th, td {\n            border: 1px solid #bdc3c7;\n            padding: 8px;\n            text-align: left;\n        }\n        th {\n            background-color: #ecf0f1;\n            font-weight: bold;\n        }\n        tr:nth-child(even) {\n            background-color: #f9f9f9;\n        }\n        code {\n            background-color: #f4f4f4;\n            padding: 2px 5px;\n            border-radius: 3px;\n            font-family: 'Monaco', 'Courier New', monospace;\n            font-size: 9pt;\n        }\n        pre {\n            background-color: #2c3e50;\n            color: #ecf0f1;\n            padding: 15px;\n            border-radius: 5px;\n            overflow-x: auto;\n            font-size: 9pt;\n        }\n        pre code {\n            background-color: transparent;\n            color: inherit;\n        }\n        blockquote {\n            border-left: 4px solid #3498db;\n            padding-left: 15px;\n            color: #7f8c8d;\n            margin: 15px 0;\n        }\n        .check {\n            color: #27ae60;\n            font-weight: bold;\n        }\n        .cross {\n            color: #e74c3c;\n            font-weight: bold;\n        }\n        hr {\n            border: none;\n            border-top: 2px solid #bdc3c7;\n            margin: 30px 0;\n        }\n        @media print {\n            body {\n                font-size: 10pt;\n            }\n            h1 {\n                page-break-after: avoid;\n            }\n            table {\n                page-break-inside: avoid;\n            }\n        }\n    </style>\n</head>\n<body>\n\"\"\"",
-          "end_location": {
-            "column": 4,
-            "row": 123
-          },
-          "location": {
-            "column": 20,
-            "row": 20
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 20,
-      "row": 20
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 123,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "E722",
-    "end_location": {
-      "column": 11,
-      "row": 230
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": null,
-    "location": {
-      "column": 5,
-      "row": 230
-    },
-    "message": "Do not use bare `except`",
-    "name": "bare-except",
-    "noqa_row": 230,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/bare-except"
-  },
-  {
-    "cell": null,
-    "code": "S110",
-    "end_location": {
-      "column": 13,
-      "row": 231
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": null,
-    "location": {
-      "column": 5,
-      "row": 230
-    },
-    "message": "`try`-`except`-`pass` detected, consider logging the exception",
-    "name": "try-except-pass",
-    "noqa_row": 230,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
-  },
-  {
-    "cell": null,
-    "code": "E722",
-    "end_location": {
-      "column": 11,
-      "row": 246
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": null,
-    "location": {
-      "column": 5,
-      "row": 246
-    },
-    "message": "Do not use bare `except`",
-    "name": "bare-except",
-    "noqa_row": 246,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/bare-except"
-  },
-  {
-    "cell": null,
-    "code": "S110",
-    "end_location": {
-      "column": 13,
-      "row": 247
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": null,
-    "location": {
-      "column": 5,
-      "row": 246
-    },
-    "message": "`try`-`except`-`pass` detected, consider logging the exception",
-    "name": "try-except-pass",
-    "noqa_row": 246,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
-  },
-  {
-    "cell": null,
-    "code": "F541",
-    "end_location": {
-      "column": 78,
-      "row": 251
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf.py",
-    "fix": {
-      "applicability": "safe",
-      "edits": [
-        {
-          "content": "\"  You can open the HTML file in Safari and print to PDF manually\"",
-          "end_location": {
-            "column": 78,
-            "row": 251
-          },
-          "location": {
-            "column": 11,
-            "row": 251
-          }
-        }
-      ],
-      "message": "Remove extraneous `f` prefix"
-    },
-    "location": {
-      "column": 11,
-      "row": 251
-    },
-    "message": "f-string without any placeholders",
-    "name": "f-string-missing-placeholders",
-    "noqa_row": 251,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
-  },
-  {
-    "cell": null,
-    "code": "EXE001",
-    "end_location": {
-      "column": 23,
-      "row": 1
-    },
-    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/generate_pdf_corrected.py",
-    "fix": null,
-    "location": {
-      "column": 1,
-      "row": 1
-    },
-    "message": "Shebang is present but file is not executable",
-    "name": "shebang-not-executable",
-    "noqa_row": 2,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/shebang-not-executable"
   }
 ]

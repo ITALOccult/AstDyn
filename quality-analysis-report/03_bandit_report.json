@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-04T10:20:16Z",
+  "generated_at": "2026-12-04T10:38:31Z",
   "metrics": {
     "./astdyn/docs/generate_validation_pdf.py": {
       "CONFIDENCE.HIGH": 0,
@@ -81,15 +81,15 @@
       "skipped_tests": 0
     },
     "./astdyn/tools/generate_pompeja_comparison.py": {
-      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 1,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 1,
+      "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 1,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 326,
+      "loc": 324,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -102,7 +102,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 3,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 549,
+      "loc": 551,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -141,7 +141,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 132,
+      "loc": 131,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -154,33 +154,33 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 1,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 127,
+      "loc": 124,
       "nosec": 0,
       "skipped_tests": 0
     },
     "./generate_ephemeris_tables.py": {
-      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 1,
+      "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 365,
+      "loc": 361,
       "nosec": 0,
       "skipped_tests": 0
     },
     "./generate_pdf.py": {
-      "CONFIDENCE.HIGH": 7,
+      "CONFIDENCE.HIGH": 5,
       "CONFIDENCE.LOW": 0,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 1,
-      "SEVERITY.LOW": 6,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 5,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 218,
+      "loc": 215,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -198,15 +198,15 @@
       "skipped_tests": 0
     },
     "_totals": {
-      "CONFIDENCE.HIGH": 17,
+      "CONFIDENCE.HIGH": 13,
       "CONFIDENCE.LOW": 6,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 1,
-      "SEVERITY.LOW": 15,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 12,
       "SEVERITY.MEDIUM": 7,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2456,
+      "loc": 2445,
       "nosec": 0,
       "skipped_tests": 0
     }
@@ -313,27 +313,7 @@
       "test_name": "subprocess_without_shell_equals_true"
     },
     {
-      "code": "16 import sys\n17 import subprocess\n18 import os\n",
-      "col_offset": 0,
-      "end_col_offset": 17,
-      "filename": "./astdyn/tools/generate_pompeja_comparison.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 78,
-        "link": "https://cwe.mitre.org/data/definitions/78.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 17,
-      "line_range": [
-        17
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
-      "test_id": "B404",
-      "test_name": "blacklist"
-    },
-    {
-      "code": "110     print(f\"Querying JPL Horizons for {target_id}...\")\n111     response = requests.get(url, params=params)\n112     \n",
+      "code": "109     print(f\"Querying JPL Horizons for {target_id}...\")\n110     response = requests.get(url, params=params)\n111     \n",
       "col_offset": 15,
       "end_col_offset": 47,
       "filename": "./astdyn/tools/generate_pompeja_comparison.py",
@@ -344,16 +324,16 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Call to requests without timeout",
-      "line_number": 111,
+      "line_number": 110,
       "line_range": [
-        111
+        110
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b113_request_without_timeout.html",
       "test_id": "B113",
       "test_name": "request_without_timeout"
     },
     {
-      "code": "86     print(f\"Querying JPL Horizons for orbital elements...\")\n87     response = requests.get(url, params=params)\n88     \n",
+      "code": "87     print(\"Querying JPL Horizons for orbital elements...\")\n88     response = requests.get(url, params=params)\n89     \n",
       "col_offset": 15,
       "end_col_offset": 47,
       "filename": "./astdyn/tools/generate_pompeja_real_comparison.py",
@@ -364,16 +344,16 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Call to requests without timeout",
-      "line_number": 87,
+      "line_number": 88,
       "line_range": [
-        87
+        88
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b113_request_without_timeout.html",
       "test_id": "B113",
       "test_name": "request_without_timeout"
     },
     {
-      "code": "102                     epoch_jd = float(epoch_str)\n103                 except:\n104                     pass\n105             if 'EC=' in line:\n",
+      "code": "103                     epoch_jd = float(epoch_str)\n104                 except:\n105                     pass\n106             if 'EC=' in line:\n",
       "col_offset": 16,
       "end_col_offset": 24,
       "filename": "./astdyn/tools/generate_pompeja_real_comparison.py",
@@ -384,17 +364,17 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Try, Except, Pass detected.",
-      "line_number": 103,
+      "line_number": 104,
       "line_range": [
-        103,
-        104
+        104,
+        105
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
       "test_id": "B110",
       "test_name": "try_except_pass"
     },
     {
-      "code": "121                     a = float(a_str)\n122                 except:\n123                     pass\n124         \n",
+      "code": "122                     a = float(a_str)\n123                 except:\n124                     pass\n125         \n",
       "col_offset": 16,
       "end_col_offset": 24,
       "filename": "./astdyn/tools/generate_pompeja_real_comparison.py",
@@ -405,17 +385,17 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Try, Except, Pass detected.",
-      "line_number": 122,
+      "line_number": 123,
       "line_range": [
-        122,
-        123
+        123,
+        124
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
       "test_id": "B110",
       "test_name": "try_except_pass"
     },
     {
-      "code": "177     print(f\"Querying JPL Horizons for state vectors at {epoch}...\")\n178     response = requests.get(url, params=params)\n179     \n",
+      "code": "178     print(f\"Querying JPL Horizons for state vectors at {epoch}...\")\n179     response = requests.get(url, params=params)\n180     \n",
       "col_offset": 15,
       "end_col_offset": 47,
       "filename": "./astdyn/tools/generate_pompeja_real_comparison.py",
@@ -426,16 +406,16 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Call to requests without timeout",
-      "line_number": 178,
+      "line_number": 179,
       "line_range": [
-        178
+        179
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b113_request_without_timeout.html",
       "test_id": "B113",
       "test_name": "request_without_timeout"
     },
     {
-      "code": "238     print(f\"Querying JPL Horizons for observer ephemeris...\")\n239     response = requests.get(url, params=params)\n240     \n",
+      "code": "239     print(\"Querying JPL Horizons for observer ephemeris...\")\n240     response = requests.get(url, params=params)\n241     \n",
       "col_offset": 15,
       "end_col_offset": 47,
       "filename": "./astdyn/tools/generate_pompeja_real_comparison.py",
@@ -446,9 +426,9 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Call to requests without timeout",
-      "line_number": 239,
+      "line_number": 240,
       "line_range": [
-        239
+        240
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b113_request_without_timeout.html",
       "test_id": "B113",
@@ -495,7 +475,7 @@
       "test_name": "request_without_timeout"
     },
     {
-      "code": "51         # Scarica dati\n52         with urllib.request.urlopen(full_url, context=ctx, timeout=30) as response:\n53             data = response.read().decode('utf-8')\n",
+      "code": "50         # Scarica dati\n51         with urllib.request.urlopen(full_url, context=ctx, timeout=30) as response:\n52             data = response.read().decode('utf-8')\n",
       "col_offset": 13,
       "end_col_offset": 70,
       "filename": "./fetch_jpl_horizons.py",
@@ -506,36 +486,16 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
-      "line_number": 52,
+      "line_number": 51,
       "line_range": [
-        52
+        51
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen",
       "test_id": "B310",
       "test_name": "blacklist"
     },
     {
-      "code": "11 \n12 import subprocess\n13 import json\n",
-      "col_offset": 0,
-      "end_col_offset": 17,
-      "filename": "./generate_ephemeris_tables.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 78,
-        "link": "https://cwe.mitre.org/data/definitions/78.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 12,
-      "line_range": [
-        12
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
-      "test_id": "B404",
-      "test_name": "blacklist"
-    },
-    {
-      "code": "5 \n6 import subprocess\n7 import sys\n",
+      "code": "6 import os\n7 import subprocess\n8 import sys\n",
       "col_offset": 0,
       "end_col_offset": 17,
       "filename": "./generate_pdf.py",
@@ -546,18 +506,18 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 6,
+      "line_number": 7,
       "line_range": [
-        6
+        7
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
       "test_id": "B404",
       "test_name": "blacklist"
     },
     {
-      "code": "222         # Try cupsfilter (best quality)\n223         subprocess.run([\n224             'cupsfilter',\n225             html_file,\n226             '>', pdf_file\n227         ], check=True, shell=True)\n228         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
-      "col_offset": 8,
-      "end_col_offset": 34,
+      "code": "224         with open(pdf_file, \"wb\") as out_pdf:\n225             subprocess.run([\"cupsfilter\", html_file], stdout=out_pdf, check=True)\n226         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
+      "col_offset": 12,
+      "end_col_offset": 81,
       "filename": "./generate_pdf.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
@@ -566,65 +526,36 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Starting a process with a partial executable path",
-      "line_number": 223,
+      "line_number": 225,
       "line_range": [
-        223,
-        224,
-        225,
-        226,
-        227
+        225
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html",
       "test_id": "B607",
       "test_name": "start_process_with_partial_path"
     },
     {
-      "code": "226             '>', pdf_file\n227         ], check=True, shell=True)\n228         print(f\"\u2713 Generated PDF: {pdf_file}\")\n229         return True\n230     except:\n231         pass\n232     \n",
-      "col_offset": 8,
-      "end_col_offset": 34,
+      "code": "224         with open(pdf_file, \"wb\") as out_pdf:\n225             subprocess.run([\"cupsfilter\", html_file], stdout=out_pdf, check=True)\n226         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
+      "col_offset": 12,
+      "end_col_offset": 81,
       "filename": "./generate_pdf.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
         "id": 78,
         "link": "https://cwe.mitre.org/data/definitions/78.html"
       },
-      "issue_severity": "HIGH",
-      "issue_text": "subprocess call with shell=True identified, security issue.",
-      "line_number": 227,
-      "line_range": [
-        223,
-        224,
-        225,
-        226,
-        227
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html",
-      "test_id": "B602",
-      "test_name": "subprocess_popen_with_shell_equals_true"
-    },
-    {
-      "code": "229         return True\n230     except:\n231         pass\n232     \n",
-      "col_offset": 4,
-      "end_col_offset": 12,
-      "filename": "./generate_pdf.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 703,
-        "link": "https://cwe.mitre.org/data/definitions/703.html"
-      },
       "issue_severity": "LOW",
-      "issue_text": "Try, Except, Pass detected.",
-      "line_number": 230,
+      "issue_text": "subprocess call - check for execution of untrusted input.",
+      "line_number": 225,
       "line_range": [
-        230,
-        231
+        225
       ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
-      "test_id": "B110",
-      "test_name": "try_except_pass"
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
+      "test_id": "B603",
+      "test_name": "subprocess_without_shell_equals_true"
     },
     {
-      "code": "234         # Try wkhtmltopdf if available\n235         subprocess.run([\n236             'wkhtmltopdf',\n237             '--enable-local-file-access',\n238             '--page-size', 'A4',\n239             '--margin-top', '20mm',\n240             '--margin-bottom', '20mm',\n241             html_file,\n242             pdf_file\n243         ], check=True)\n244         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
+      "code": "232         # Try wkhtmltopdf if available\n233         subprocess.run([\n234             'wkhtmltopdf',\n235             '--enable-local-file-access',\n236             '--page-size', 'A4',\n237             '--margin-top', '20mm',\n238             '--margin-bottom', '20mm',\n239             html_file,\n240             pdf_file\n241         ], check=True)\n242         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
       "col_offset": 8,
       "end_col_offset": 22,
       "filename": "./generate_pdf.py",
@@ -635,24 +566,24 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Starting a process with a partial executable path",
-      "line_number": 235,
+      "line_number": 233,
       "line_range": [
+        233,
+        234,
         235,
         236,
         237,
         238,
         239,
         240,
-        241,
-        242,
-        243
+        241
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html",
       "test_id": "B607",
       "test_name": "start_process_with_partial_path"
     },
     {
-      "code": "234         # Try wkhtmltopdf if available\n235         subprocess.run([\n236             'wkhtmltopdf',\n237             '--enable-local-file-access',\n238             '--page-size', 'A4',\n239             '--margin-top', '20mm',\n240             '--margin-bottom', '20mm',\n241             html_file,\n242             pdf_file\n243         ], check=True)\n244         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
+      "code": "232         # Try wkhtmltopdf if available\n233         subprocess.run([\n234             'wkhtmltopdf',\n235             '--enable-local-file-access',\n236             '--page-size', 'A4',\n237             '--margin-top', '20mm',\n238             '--margin-bottom', '20mm',\n239             html_file,\n240             pdf_file\n241         ], check=True)\n242         print(f\"\u2713 Generated PDF: {pdf_file}\")\n",
       "col_offset": 8,
       "end_col_offset": 22,
       "filename": "./generate_pdf.py",
@@ -663,42 +594,21 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 235,
+      "line_number": 233,
       "line_range": [
+        233,
+        234,
         235,
         236,
         237,
         238,
         239,
         240,
-        241,
-        242,
-        243
+        241
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",
       "test_name": "subprocess_without_shell_equals_true"
-    },
-    {
-      "code": "245         return True\n246     except:\n247         pass\n248     \n",
-      "col_offset": 4,
-      "end_col_offset": 12,
-      "filename": "./generate_pdf.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 703,
-        "link": "https://cwe.mitre.org/data/definitions/703.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Try, Except, Pass detected.",
-      "line_number": 246,
-      "line_range": [
-        246,
-        247
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
-      "test_id": "B110",
-      "test_name": "try_except_pass"
     }
   ]
 }
