@@ -239,6 +239,13 @@ prepared.
 
 ---
 
+## History
+
+This repository supersedes the earlier standalone tool repository
+[`ITALOccult/ITALOccultCalc`](https://github.com/ITALOccult/ITALOccultCalc),
+which is now **archived**. The engine and the `ioccultcalc` CLI were merged
+into this repository.
+
 ## Citing
 
 If this software contributes to work you publish, please cite the archived
