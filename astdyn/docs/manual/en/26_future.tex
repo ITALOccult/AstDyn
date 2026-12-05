@@ -9,7 +9,7 @@ This chapter outlines planned enhancements and future research directions for As
 
 \subsection{Yarkovsky and YORP Effects}
 
-\textbf{Status}: the empirical JPL model with $A_1$ and $A_2$ is implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}, \texttt{physics.yarkovsky.a2}). The IOccultCalc app has no input for $A_1$, $A_2$ yet, so its Yarkovsky switch has no effect.
+\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.radiation\_pressure.enabled}, \texttt{physics.radiation\_pressure.area\_to\_mass}, \texttt{physics.radiation\_pressure.cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models and the comet delay DT.
 
 \textbf{Planned}:
 \begin{itemize}

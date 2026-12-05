@@ -171,7 +171,7 @@ AstDyn also includes the effect of the Sun's oblateness, which is critical for l
 
 \section{Solar Radiation Pressure}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} The rest of this section is background theory.
+AstDyn applies a radial solar radiation pressure (switch \texttt{include\_radiation\_pressure}, \path{src/propagation/ForceField.cpp}); the implemented formula and its check against Horizons are at the end of this section.
 
 \subsection{Physical Mechanism}
 
@@ -197,6 +197,12 @@ The acceleration depends on the \textbf{area-to-mass ratio}:
 \begin{equation}
     \mathbf{a}_{\text{SRP}} = P_\odot \frac{A}{m} C_R \left(\frac{r_0}{r}\right)^2 \hat{\mathbf{r}}_\odot
 \end{equation}
+
+\subsection{Implementation in AstDyn}
+
+AstDyn uses $P_\odot = S_\odot / c$ with the nominal total solar irradiance $S_\odot = 1361$~W/m$^2$ (IAU 2015 Resolution B3), i.e.\ $P_\odot = 4.540\times10^{-6}$~N/m$^2$ (\texttt{constants::SOLAR\_PRESSURE\_1AU\_PA}), $r_0 = 1$~AU and $\hat{\mathbf{r}}_\odot$ the heliocentric direction of the body. The parameters are $A/m$ in m$^2$/kg (\texttt{PropagatorSettings::\allowbreak{}srp\_area\_to\_mass\_m2\_kg}) and $C_R$ (\texttt{srp\_reflectivity\_coefficient}, default 1). The JPL parameter AMRAT has the same meaning with total absorption: the Horizons manual states that a non-zero AMRAT activates the solar radiation pressure, that total absorption is assumed, and that the value must be scaled by $1 + \rho$ for a reflectivity $\rho$. A JPL AMRAT is therefore used with $C_R = 1$. The value of the solar constant used internally by Horizons is not given in its manual.
+
+Check against Horizons (test \texttt{ValidazioneEsterna.\allowbreak{}PressioneRadiazioneBennuControJPL118}): (101955) Bennu, Horizons trajectory \texttt{sb-101955-118\_long} (JPL\#118), AMRAT $= 2.635943157\times10^{-6}$~m$^2$/kg from JPL SBDB, propagated from the Horizons state of JD 2461200.5 to $-180$, $-90$, $+90$ and $+180$ days. Largest distance from Horizons: 2.31~km without the term, 0.59~km with it (0.58~km with the 343 perturbers of \path{sb441-n373s.bsp}). The Horizons header of the same object prints AMRAT as \texttt{.00000026}, ten times smaller than the SBDB value; the SBDB value is the one that reproduces Horizons (test A of the validation, $-180$ days: 1.85~mas without the term, 1.71~mas with $2.6\times10^{-7}$, 0.47~mas with the SBDB value). The remaining 0.6~km comes from the thermophysical Yarkovsky model of that solution (Farnocchia et al.\ 2021), which is not published as $A_1$, $A_2$ and is not reproduced here.
 
 Small objects (dust, small asteroids) are more affected than large ones.
 
@@ -231,11 +237,13 @@ This is important for small asteroids ($< 20$ km) over long timescales (millions
 
 The sign depends on the sense of rotation (prograde vs retrograde).
 
-For orbit propagation AstDyn uses the empirical model of JPL (Marsden et al., 1973, with the parameters of the JPL Small-Body Database: $R_0 = 1$~AU, $m = 2$, $k = 0$):
+For orbit propagation AstDyn uses the empirical non-gravitational model of JPL (Marsden et al., 1973), as described in the Horizons manual:
 \begin{equation}
-    \mathbf{a}_{\mathrm{NG}} = \left(\frac{1\,\mathrm{AU}}{r}\right)^{2}\left(A_1\,\hat{\mathbf{r}} + A_2\,\hat{\mathbf{t}}\right),
+    \mathbf{a}_{\mathrm{NG}} = g(r)\left(A_1\,\hat{\mathbf{r}} + A_2\,\hat{\mathbf{t}} + A_3\,\hat{\mathbf{n}}\right),\qquad
+    g(r) = \mathrm{ALN}\left(\frac{r}{R_0}\right)^{-\mathrm{NM}}\left[1 + \left(\frac{r}{R_0}\right)^{\mathrm{NN}}\right]^{-\mathrm{NK}},
 \end{equation}
-with $\mathbf{r}$, $\mathbf{v}$ heliocentric, $\hat{\mathbf{r}} = \mathbf{r}/r$, $\hat{\mathbf{n}} = \mathbf{r}\times\mathbf{v}/|\mathbf{r}\times\mathbf{v}|$ and $\hat{\mathbf{t}} = \hat{\mathbf{n}}\times\hat{\mathbf{r}}$ (in the orbital plane, on the side of the motion). $A_1$ and $A_2$ are in AU/day$^2$, as published by JPL (\texttt{PropagatorSettings::\allowbreak{}yarkovsky\_a1}, \texttt{yarkovsky\_a2}, switch \texttt{include\_yarkovsky}; \path{src/propagation/ForceField.cpp}). Check (test \texttt{ValidazioneEsterna.YarkovskyApophisControJPL220}): (99942) Apophis from the Horizons state of JD 2461200.5, solution JPL\#220 ($A_1 = 5.0\times10^{-13}$, $A_2 = -2.90\times10^{-14}$ AU/day$^2$), propagated 1 and 2 years backward and forward: largest distance from Horizons 8.90~km without the term, 0.063~km with it. The term is not yet included in the state transition matrix.
+where for asteroids the JPL Small-Body Database uses $R_0 = 1$~AU, ALN $= 1$, NM $= 2$, NK $= 0$, i.e.\ $g(r) = (1\,\mathrm{AU}/r)^2$ (the AstDyn default, \texttt{nongrav\_r0\_au}, \texttt{nongrav\_aln}, \texttt{nongrav\_nm}, \texttt{nongrav\_nn}, \texttt{nongrav\_nk}); for comets SBDB publishes its own constants. The comet delay parameter DT is not implemented.
+with $\mathbf{r}$, $\mathbf{v}$ heliocentric, $\hat{\mathbf{r}} = \mathbf{r}/r$, $\hat{\mathbf{n}} = \mathbf{r}\times\mathbf{v}/|\mathbf{r}\times\mathbf{v}|$ and $\hat{\mathbf{t}} = \hat{\mathbf{n}}\times\hat{\mathbf{r}}$ (in the orbital plane, on the side of the motion). $A_1$, $A_2$, $A_3$ are in AU/day$^2$, as published by JPL (\texttt{PropagatorSettings::\allowbreak{}yarkovsky\_a1}, \texttt{yarkovsky\_a2}, \texttt{yarkovsky\_a3}, switch \texttt{include\_yarkovsky}; \path{src/propagation/ForceField.cpp}). Check (test \texttt{ValidazioneEsterna.YarkovskyApophisControJPL220}): (99942) Apophis from the Horizons state of JD 2461200.5, solution JPL\#220 ($A_1 = 5.0\times10^{-13}$, $A_2 = -2.90\times10^{-14}$ AU/day$^2$), propagated 1 and 2 years backward and forward: largest distance from Horizons 8.90~km without the term, 0.063~km with it. The term is not yet included in the state transition matrix.
 
 \section{Relativistic Effects}
 
@@ -395,7 +403,7 @@ Modern orbit determination often uses:
 
 \section{AstDyn Implementation}
 
-AstDyn provides a modular perturbation framework centered around the \texttt{PropagatorSettings} and \texttt{ForceField} classes. An explicit \texttt{include\_asteroids\_list} or \texttt{asteroid\_count} overrides the default asteroid set, and \texttt{PlanetaryEphemeris} must be given an ephemeris provider, otherwise the planetary terms are silently omitted (\path{src/propagation/ForceField.cpp}). Solar radiation pressure, Yarkovsky and drag are not modelled.
+AstDyn provides a modular perturbation framework centered around the \texttt{PropagatorSettings} and \texttt{ForceField} classes. An explicit \texttt{include\_asteroids\_list} or \texttt{asteroid\_count} overrides the default asteroid set, and \texttt{PlanetaryEphemeris} must be given an ephemeris provider, otherwise the planetary terms are silently omitted (\path{src/propagation/ForceField.cpp}). The JPL non-gravitational model ($A_1$, $A_2$, $A_3$) and a radial solar radiation pressure are available (switches \texttt{include\_yarkovsky}, \texttt{include\_radiation\_pressure}); drag is not modelled.
 
 \begin{lstlisting}[language=C++,caption={Configuring Perturbations via PropagatorSettings}]
 using namespace astdyn::propagation;
