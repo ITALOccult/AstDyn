@@ -7,9 +7,10 @@ Codice controllato:
 - IOccultCalc-app (ITALOccult/IOccultCalc-app, branch `feature/jpl-orbit-source`, PR #1): commit `d4befba`,
   submodule `external/AstDyn` a `0ca1a7d`.
 
-**Due giri.** Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
-erano. La sezione 7 è il **secondo giro**, rifatto con gli stessi controlli dopo le correzioni del
-codice (AstDyn `6660635`, app con submodule a `6660635`).
+**Tre giri.** Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
+erano. La sezione 7 è il **secondo giro**, dopo le correzioni del codice (AstDyn `6660635`). La
+sezione 8 è il **terzo giro**, dopo l'aggiunta di pressione di radiazione, modello JPL A1–A3 e
+configurazione YAML (AstDyn `46f2f17`, app `51d46d8`).
 
 Ogni numero di questo rapporto è stato misurato con i comandi e gli script in `scripts/`; i dati
 grezzi sono in `data/`, i log in `log/`. Nessun valore è stato ricostruito o arrotondato a mano.
@@ -200,4 +201,67 @@ ancora nel Cellar (pulizia disattivata). Log: `log/giro2/brew_install_llvm.log`.
 
 **Esito del secondo giro.** Tutti i controlli eseguiti passano e nessun numero della validazione
 peggiora. **Non è una certificazione**: restano i punti aperti di §7.4.
+
+## 8. Terzo giro — forze non gravitazionali e configurazione YAML (5 dicembre 2026, 19:40–20:00 UTC)
+
+Codice controllato: AstDyn `46f2f17` (libreria) e `c983b7b` (test del file YAML dell'app); app
+`51d46d8` con submodule a `46f2f17`, XCFramework ricostruito e non committato. Log in `log/giro3/`,
+dati in `data/campagna_giro3/` e `data/forze_non_gravitazionali/`.
+
+### 8.1 Cosa è stato aggiunto
+
+| Aggiunta | Verifica | Commit |
+|---|---|---|
+| Modello JPL completo: A1, A2, A3 con g(r) = ALN (r/R0)^−NM (1 + (r/R0)^NN)^−NK (default asteroidi SBDB) | test analitici RTN e legge cometaria del manuale di Horizons | AstDyn `1da286b` |
+| Pressione di radiazione radiale Cr·(A/m)·P(1 AU)·(1 AU/r)², P = 1361 W/m² / c (IAU 2015 B3); AMRAT di JPL = assorbimento totale (manuale di Horizons) | valore a 1 AU, 1/r², Cr (entro 1e-7: limite di arrotondamento sul termine solare) | AstDyn `1da286b` |
+| Bennu contro Horizons JPL#118 (stato a JD 2461200.5, ±90 e ±180 g) | scarto massimo **2,31 → 0,59 km** (343 perturbatori: 0,58 km) | AstDyn `1da286b` |
+| Bridge (ABI cambiata: campi in fondo a `IOC_OccultationConfig`) e app: interruttori Yarkovsky e pressione di radiazione nella scheda "Propagatore e forza", valori JPL SBDB per oggetto o manuali, pulsante "Carica da JPL SBDB" | test A attraverso il bridge, tabella sotto | app `307cfab` |
+| Configurazione completa in YAML: 52 chiavi in un'unica tabella, salva/carica dal menu File e dal pannello, errori e avvisi con il nome della chiave | 11 test Swift (nuovo target); la libreria legge lo stesso file (test `LibraryReadsTheAppConfigurationFile`) | app `6a06f36`, AstDyn `c983b7b` |
+| Manuali e help: capitolo YAML con tabella delle chiavi generata dal codice ed esempio reale; formule delle forze non gravitazionali | entrambi i manuali compilano (300 e 160 pagine); help 53 pagine, 0 note | AstDyn `46f2f17`, app `51d46d8` |
+
+Test A con elementi JPL contro Horizons (mas; `scripts/nongrav_test_a.sh`, valori JPL SBDB letti il
+2026-12-05):
+
+| Oggetto | Modello | −180 g | −90 g | +90 g | +180 g |
+|---|---|---:|---:|---:|---:|
+| (101955) Bennu | solo gravità | 1,85 | 0,50 | 0,24 | 0,90 |
+| (101955) Bennu | + pressione di radiazione, AMRAT 2,635943157e-6 m²/kg (SBDB #118) | **0,47** | 0,10 | 0,04 | **0,11** |
+| (101955) Bennu | + pressione di radiazione, AMRAT 2,6e-7 (valore stampato dall'header di Horizons) | 1,71 | — | — | 0,83 |
+| (99942) Apophis | solo gravità | 1,50 | 0,32 | 0,27 | 1,87 |
+| (99942) Apophis | + A1, A2 (SBDB #220) | **0,01** | 0,00 | 0,00 | **0,02** |
+
+### 8.2 Tabella dei controlli, terzo giro
+
+| # | Controllo | Secondo giro | Terzo giro | Log | Durata |
+|---|---|---|---|---|---|
+| 1 | Suite gtest con dati reali | 241/241 | **247/247, 0 saltati** | `log/giro3/gtest_completo.log` | 1,2 s |
+| 2 | ctest | 241/241 | **247/247** | `log/giro3/ctest.log` | 2,4 s |
+| 3 | Senza variabili d'ambiente | 233 + 8 saltati | 237 passati, **10 saltati** (validazioni esterne e lettura del file YAML) | `log/giro3/gtest_senza_env.log` | — |
+| 4 | ASan + UBSan | 241/241 | **247/247, 0 errori** | `log/giro3/asan_run.log` | build 60 s, esecuzione 6 s |
+| 5 | Warning `-Wall -Wextra` | nessuno su righe nuove | **nessuno** nei file toccati da questo giro (ricompilazione incrementale) | `log/giro3/warnings_unici.txt` | 32 s |
+| 6 | clang-tidy | 45 avvisi di stile su righe nuove | file toccati da `c850b7d`: 1066 avvisi distinti, quasi tutti in codice preesistente; **32 su righe nuove**, tutti di stile o dimensione (14 tipo di ritorno in coda, 11 inizializzatori designati, 4 `nodiscard`, 3 dimensione/complessità), **0 bugprone, 0 errori** | `scripts/clang_tidy_giro3.sh`, `log/giro3/clang_tidy_righe_di_questa_revisione.txt` | 10 s |
+| 7 | `test_integrator_comparative.cpp` | non compila | **non compila** (stesso errore) | `log/giro3/test_integrator_comparative.log` | — |
+| 8 | `bridge_smoke` | identico | **identico byte per byte** | `log/giro3/bridge_smoke.log` | — |
+| 9 | `swift build` da zero | OK | **OK**, stesso warning preesistente | `log/giro3/swift_build_pulita.log` | 10 s |
+| 10 | Test Swift | nessun target | **11/11** (nuovo target `IOccultCalcTests`) | `log/giro3/swift_test.log` | 7 s |
+| 11–15 | Campagna di validazione (test A, B, C, Gauss), eventi, confronto AstDyS | identici al primo giro | **identici al secondo giro**: nessuna riga diversa in nessun file (forze non gravitazionali spente per default) | `scripts/campaign7.sh`, `data/campagna_giro3/` | 4 min 42 s |
+
+### 8.3 Punti aperti dopo il terzo giro
+
+1. **OWC, evento (9091)**: 15–17 km, causa non identificata.
+2. **Bennu**: resta 0,47 mas a −180 g con la pressione di radiazione: è il modello termofisico di
+   Yarkovsky di JPL#118, non pubblicato come A1/A2 e non riprodotto.
+3. Il parametro DT (ritardo cometario) non è implementato; le forze non gravitazionali non sono
+   nella matrice di transizione (STT) né in `MultiBodyPropagator::Dynamics`.
+4. Le chiavi YAML che la libreria e l'app scrivono in modo diverso: `diffcorr.window_days`
+   (app, giorni) contro `diffcorr.obs_years` (libreria, anni; l'app lo legge e lo converte);
+   `physics.asteroids.count`, `physics.force_preset`, `physics.yarkovsky.source`, `r0`…`nk`,
+   `orbit.use_jpl_horizons`, `occultation.max_diameter`, `occultation.compute_uncertainty`,
+   `occultation.covariance_eq1` esistono solo nell'app. I default della libreria sono diversi da
+   quelli dell'app (es. `min_sun_alt` −12 contro −6): il file salvato dall'app li scrive tutti.
+5. Restano i punti 4–7 della §5 e le note "Known code issue" ancora nei manuali; i comandi YAML e la
+   scheda delle forze non sono stati provati dall'interfaccia grafica, solo con i test e il build.
+
+**Esito del terzo giro.** Tutti i controlli eseguiti passano; nessun numero della validazione
+cambia a forze non gravitazionali spente. **Non è una certificazione**: restano i punti di §8.3.
 

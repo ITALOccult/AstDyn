@@ -144,11 +144,33 @@ di ciascuna epoca.
 | (420248) 2011 JW2 | 2,25–4,34 | 0,14 | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,07 | 0,55 |
 
 Cinque asteroidi su sei stanno **sotto 0,6 mas** fino a ±180 giorni, e sotto
-0,1 mas fino a ±90 giorni. Bennu è il caso peggiore (1,85 mas a −180 giorni).
-Horizons usa per Bennu la soluzione JPL#118 con A1 = A2 = A3 = 0 e con i
-parametri fisici AMRAT (rapporto area/massa, 2,636e-6 m²/kg) e RHO (densità):
-cioè un modello di pressione di radiazione e termico che AstDyn non ha. Il
-modello A1/A2 aggiunto con la correzione 20 non si applica a questa soluzione.
+0,1 mas fino a ±90 giorni. Bennu è il caso peggiore (1,85 mas a −180 giorni) perché
+qui le forze non gravitazionali sono spente: con la pressione di radiazione
+(AMRAT di JPL SBDB) scende a 0,47 mas (§3.1-bis).
+
+### 3.1-bis Forze non gravitazionali (Bennu, Apophis)
+
+Stesso test A, con le forze non gravitazionali attivate con i valori che JPL
+SBDB pubblica (letti il 2026-12-05): (101955) Bennu, soluzione JPL#118, solo
+pressione di radiazione con AMRAT = 2,635943157e-6 m²/kg; (99942) Apophis,
+soluzione JPL#220, A1 = 4,999999873689e-13 e A2 = −2,901766720242e-14 AU/d²
+(`.eq1` di Apophis da AstDyS, epoca MJD 61200). Δpos in mas. Comando:
+`astdyn/docs/qc/2026-12-05/scripts/nongrav_test_a.sh`, dati in
+`data/forze_non_gravitazionali/`.
+
+| Oggetto | Modello | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| (101955) Bennu | solo gravità | 1,85 | 0,50 | 0,20 | 0,04 | 0,03 | 0,11 | 0,24 | 0,90 |
+| (101955) Bennu | + pressione di radiazione | **0,47** | 0,10 | 0,04 | 0,01 | 0,01 | 0,02 | 0,04 | **0,11** |
+| (99942) Apophis | solo gravità | 1,50 | 0,32 | 0,12 | 0,02 | 0,02 | 0,10 | 0,27 | 1,87 |
+| (99942) Apophis | + A1, A2 (Yarkovsky) | **0,01** | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | **0,02** |
+
+Per Bennu, l'header di Horizons stampa AMRAT = .00000026 (dieci volte meno di
+SBDB): con quel valore il test A a −180 g dà 1,71 mas, con quello di SBDB
+0,47 mas. Il residuo di Bennu viene dal modello termofisico di Yarkovsky della
+soluzione JPL#118 (Farnocchia et al. 2021), che JPL non pubblica come A1/A2 e
+che AstDyn non riproduce. Nella campagna dei sei asteroidi (tabella sopra) le
+forze non gravitazionali restano spente, come nei default dell'app.
 
 ### 3.2 Dettaglio su (9091) Ishidatakaki
 
@@ -528,10 +550,9 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    revisione, ma è un modello a due corpi dall'epoca MJD 61200: rispetto a
    sb441-n16 sbaglia di 6e-3 AU dopo un anno e fino a 0,06 AU nel 2030 (a
    J2000 fino a 1 AU). Per archi lunghi serve l'SPK.
-3. **Bennu**: 1,85 mas a −180 giorni anche con l'SPK; la soluzione JPL#118
-   usa un modello fisico (AMRAT, RHO) di pressione di radiazione che AstDyn
-   non ha. Il modello empirico A1/A2 di JPL è invece implementato e verificato
-   su (99942) Apophis (correzione 20); l'app non ha ancora un campo per A1, A2.
+3. **Bennu**: 1,85 mas a −180 giorni a forze non gravitazionali spente;
+   0,47 mas con la pressione di radiazione (AMRAT di SBDB). Il resto è il
+   modello termofisico di Yarkovsky di JPL#118, non riprodotto (§3.1-bis).
 4. **Tolleranza di RKF78**: il default 1e-12 lascia su (9091) fino a 0,07 mas a
    ±180 giorni; con 1e-13 (o con l'integratore Gauss) il residuo scende a
    0,00 mas (§2). Non cambiata.
@@ -559,6 +580,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Scarto con la nostra `.eq1` contro Horizons, a parità di AstDyn | massimo per oggetto **da 31,8 a 490 mas**; all'epoca degli elementi da 10,5 a 396 mas |
 | AstDyS (servizio di effemeridi) contro AstDyn con la stessa `.eq1` | Eros e Bennu 0,6–11 mas (risoluzione del servizio); altri quattro oggetti: orbita del servizio diversa dalla `.eq1` |
 | Yarkovsky, (99942) Apophis contro Horizons JPL#220, ±1 e ±2 anni | **0,063 km** (8,90 km senza il termine) |
+| Test A con forze non gravitazionali da JPL SBDB, ±180 g | Bennu (pressione di radiazione) **≤ 0,47 mas** (1,85 senza); Apophis (A1, A2) **≤ 0,02 mas** (1,87 senza) |
 | Occultazione 6.1: AstDyn (elementi JPL) contro calcolo indipendente | **0,3 km**, 0,01 s |
 | Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,2 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn (`.eq1`) contro OWC | −15,3 km (**−11,6 mas**), 0,66σ nostro; con elementi JPL −17,1 km |
