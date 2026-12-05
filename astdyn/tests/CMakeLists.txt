@@ -12,7 +12,7 @@ add_executable(astdyn_unit_tests
     test_propagation.cpp
     test_astdyn_engine.cpp
     test_rigorous_validation.cpp
-    # test_integrator_comparative.cpp
+    test_integrator_comparative.cpp
     test_occultation.cpp
     test_occelmnt_occult4.cpp
     test_gaia_to_johnson.cpp

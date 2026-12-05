@@ -73,6 +73,7 @@ private:
     Eigen::VectorXd join_state(const Eigen::VectorXd& q, const Eigen::VectorXd& p) const;
     Eigen::MatrixXd init_phi_from_state(const Eigen::VectorXd& y0) const;
     Eigen::VectorXd finalize_state_phi(const Eigen::VectorXd& q, const Eigen::VectorXd& p, const Eigen::MatrixXd& phi) const;
+    void throw_if_not_reached(double t, double target) const;
 
     double precision_;
     std::vector<double> gms_;

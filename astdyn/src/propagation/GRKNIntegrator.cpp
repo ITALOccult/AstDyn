@@ -71,10 +71,16 @@ void GRKNIntegrator::rkn_step(const DerivativeFunction& f, double t, const Vec3&
     // Stage evaluation
     for (int i = 0; i < GRKN_S; ++i) {
         Vec3 Ri = stage_pos(r, v, h, i, K);
-        // Specialised force evaluation: velocity is zero
-        Eigen::VectorXd y_dummy = Eigen::VectorXd::Zero(6);
-        y_dummy.head<3>() = Ri;
-        K[i] = f(t + c_[i] * h, y_dummy).tail<3>();
+        // The RKN pair is built for r'' = f(t, r), but the force model has small
+        // velocity-dependent terms (relativity, Yarkovsky). They were evaluated with
+        // v = 0, which on (1566) Icarus gave 108 km after perihelion. The stage velocity
+        // v + c_i h K_0 is first-order accurate; its error enters only through those
+        // terms (relative size 1e-8 or less), far below the error of the pair.
+        const Vec3 Vi = (i == 0) ? v : Vec3(v + c_[i] * h * K[0]);
+        Eigen::VectorXd stage_state(6);
+        stage_state.head<3>() = Ri;
+        stage_state.tail<3>() = Vi;
+        K[i] = f(t + c_[i] * h, stage_state).tail<3>();
     }
     
     // Position/Velocity updates

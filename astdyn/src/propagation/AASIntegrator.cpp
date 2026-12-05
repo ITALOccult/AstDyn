@@ -3,6 +3,7 @@
  * @brief AAS Adaptive Symplectic Integrator Implementation (Time-Transformed)
  */
 
+#include <stdexcept>
 #include "astdyn/propagation/AASIntegrator.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/utils/Atomics.hpp"
@@ -143,8 +144,14 @@ double AASIntegrator::compute_modified_hamiltonian(const Eigen::VectorXd& q,
 }
 
 void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen::VectorXd& q, Eigen::VectorXd& p, Eigen::MatrixXd& phi, double ds) {
+    // Time advances with the drifts (it is the coordinate conjugate to the energy
+    // in the extended phase space): each kick sees the planets at its own epoch.
+    // Before 2026-12-05 every kick used the start of the step: on (9091), one year
+    // with precision 1e-4, 4.87 km from Horizons.
+    double stage_time = t;
     auto drift = [&](double h) {
         q += p * h;
+        stage_time += h;
         if (phi.size() > 0) {
             const size_t n6 = n_bodies_ * 6;
             const size_t n3 = n_bodies_ * 3;
@@ -152,7 +159,7 @@ void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen
         }
     };
     auto kick = [&](double h) {
-        Eigen::VectorXd force = f(t, join_state(q, p)).tail(n_bodies_ * 3);
+        Eigen::VectorXd force = f(stage_time, join_state(q, p)).tail(n_bodies_ * 3);
         p += force * h;
         if (phi.size() > 0) {
             const size_t n3 = n_bodies_ * 3;
@@ -221,6 +228,7 @@ Eigen::VectorXd AASIntegrator::integrate(const DerivativeFunction& f, const Eige
         t += dt * dir; stats_.num_steps++;
     }
     stats_.final_time = t;
+    throw_if_not_reached(t, tf);
     return (phi.size() > 0) ? finalize_state_phi(q, p, phi) : join_state(q, p);
 }
 
@@ -237,6 +245,7 @@ void AASIntegrator::integrate_steps(const DerivativeFunction& f, const Eigen::Ve
         t_out.push_back(t);
         y_out.push_back((phi.size() > 0) ? finalize_state_phi(q, p, phi) : join_state(q, p));
     }
+    throw_if_not_reached(t, tf);
 }
 
 std::vector<Eigen::VectorXd> AASIntegrator::integrate_at(const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0, const std::vector<double>& t_targets) {
@@ -251,9 +260,20 @@ std::vector<Eigen::VectorXd> AASIntegrator::integrate_at(const DerivativeFunctio
             double dt = estimate_step_size(q, p, std::abs(target - t));
             symplectic_step(f, t, q, p, phi, dt * dir); t += dt * dir; stats_.num_steps++;
         }
+        throw_if_not_reached(t, target);
         res.push_back((phi.size() > 0) ? finalize_state_phi(q, p, phi) : join_state(q, p));
     }
     return res;
+}
+
+// The step limit used to end the loop silently and return the state at an earlier
+// time labelled with the requested one: a two-body orbit with precision 1e-6 stopped
+// after ~3300 days and came back 110 degrees behind in mean anomaly.
+void AASIntegrator::throw_if_not_reached(double t, double target) const {
+    if (std::abs(target - t) <= constants::DEFAULT_TOLERANCE) return;
+    throw std::runtime_error("AASIntegrator: step limit (" + std::to_string(MAX_INTEGRATION_STEPS)
+        + ") reached at t = " + std::to_string(t) + " before the requested t = " + std::to_string(target)
+        + "; use a larger precision parameter (e.g. 1e-4) or a shorter arc");
 }
 
 } // namespace astdyn::propagation
