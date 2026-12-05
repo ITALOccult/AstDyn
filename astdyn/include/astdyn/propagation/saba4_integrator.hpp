@@ -1,7 +1,12 @@
 /**
  * @file saba4_integrator.hpp
- * @brief SABA4 (Symmetric Adaptive BAsed, order 4) symplectic integrator
- * @author Hybrid design: RKF78 adaptivity + Gauss symplectic structure
+ * @brief SABA4 (Laskar & Robutel 2001) with a Keplerian drift and an adaptive step
+ *
+ * H = H_Kepler(Sun) + eps H_pert. The drift is the exact two-body flow about the
+ * central mass (GM = constants::GMS), the kick is the rest of the force model.
+ * The error is O(eps h^8 + eps^2 h^2), so the method is high order only because
+ * eps (planets, relativity, ...) is small; with a free-particle drift it would be
+ * second order. State: one body, 6 components (no variational equations).
  */
 
 #ifndef SABA4_INTEGRATOR_HPP
@@ -39,7 +44,7 @@ public:
     // Use base class statistics() and reset_statistics()
 
 private:
-    static constexpr int num_c_ = 5;
+    static constexpr int num_c_ = 4;
     static constexpr int num_d_ = 4;
     static const double c_coeffs_[num_c_];
     static const double d_coeffs_[num_d_];
@@ -67,6 +72,13 @@ private:
                           bool last_accepted);
 
     double compute_energy(const Eigen::VectorXd& y) const;
+
+    /// Exact two-body flow (elliptic orbits) about the origin for dt days.
+    void kepler_drift(Eigen::VectorXd& q, Eigen::VectorXd& p, double dt) const;
+    /// Force minus the central two-body term (the part integrated by the kicks).
+    Eigen::VectorXd perturbing_force(const DerivativeFunction& f, double t,
+                                     const Eigen::VectorXd& q, const Eigen::VectorXd& p) const;
+    Eigen::VectorXd advance(const DerivativeFunction& f, const Eigen::VectorXd& y, double& t, double& h, double target);
 
     double h_initial_;
     double tolerance_;
