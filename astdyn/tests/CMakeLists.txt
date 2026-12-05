@@ -25,6 +25,7 @@ add_executable(astdyn_unit_tests
     test_frame_types.cpp
     test_external_validation.cpp
     test_light_deflection.cpp
+    test_horizons_client.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

@@ -73,6 +73,15 @@ public:
     std::expected<PhysicalProperties, HorizonsError> 
     query_physical_properties(const std::string& target);
 
+    /**
+     * @brief Julian date as sent to Horizons ("JD2461200.500800741").
+     *
+     * Nine decimals = 86 us. With six (86 ms) an epoch at integer MJD TDB,
+     * converted to UTC, was moved by ~22 ms: ~0.4 mas along track for a
+     * main-belt asteroid, the same order as the residuals being measured.
+     */
+    static std::string format_julian_date(double julian_date);
+
 private:
     Config config_;
     
