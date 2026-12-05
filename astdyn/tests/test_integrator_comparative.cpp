@@ -316,3 +316,23 @@ TEST(IntegratorComparative, GaussRefusesToStopEarlySilently) {
     const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
     EXPECT_ANY_THROW(prop.propagate_cartesian(start, time::EpochTDB::from_jd(orbit.epoch_jd + 1000.0)));
 }
+
+// AAS with velocity-dependent forces: (1566) Icarus, one year, full model with
+// relativity, against RKF78 at tolerance 1e-14. The kick used the velocity at
+// its start, which made AAS first order in those terms: 2.50 km at precision
+// 1e-4, 0.24 km at 1e-5. With the midpoint velocity: 0.0003 km (2026-12-05).
+TEST(IntegratorComparative, AASWithRelativityOnIcarus) {
+    if (!is_readable(ephemeris_path()) || !is_readable(asteroid_spk())) GTEST_SKIP() << "ephemerides not set";
+    const HorizonsState start{2461200.5, {7.670755802854614E-01, -2.730873511117681E-01, -3.263776658387058E-01},
+                              {-1.100205046233919E-02, 1.598341538427160E-02, 4.862772617478283E-03}};
+    const auto k0 = elements_of(start);
+    RunOptions reference;
+    reference.type = IntegratorType::RKF78;
+    reference.tolerance = 1e-14;
+    RunOptions aas;
+    aas.type = IntegratorType::AAS;
+    aas.aas_precision = 1e-4;
+    const double diff_km = (propagate_au(k0, 2461565.5, aas) - propagate_au(k0, 2461565.5, reference)).norm() * AU_KM;
+    std::cout << "[AAS Icarus 1 y] AAS - RKF78 " << std::scientific << diff_km << " km\n";
+    EXPECT_LT(diff_km, 0.01);
+}

@@ -158,8 +158,17 @@ void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen
             phi.block(0, 0, n3, n6) += h * phi.block(n3, 0, n3, n6);
         }
     };
+    // The force model has velocity-dependent terms (relativity, Yarkovsky).
+    // Evaluated with the velocity at the start of the kick they make the whole
+    // scheme first order: (1566) Icarus, one year, AAS - RKF78 was 2.50 km at
+    // precision 1e-4 and 0.24 km at 1e-5 (0.0004 km without relativity). The kick
+    // uses the velocity at its midpoint (one predictor evaluation), second order
+    // and symmetric, so the Yoshida composition stays fourth order.
     auto kick = [&](double h) {
-        Eigen::VectorXd force = f(stage_time, join_state(q, p)).tail(n_bodies_ * 3);
+        const Eigen::VectorXd force_start = f(stage_time, join_state(q, p)).tail(n_bodies_ * 3);
+        const Eigen::VectorXd p_mid = p + 0.5 * h * force_start;
+        const Eigen::VectorXd force = f(stage_time, join_state(q, p_mid)).tail(n_bodies_ * 3);
+        stats_.num_function_evals++;
         p += force * h;
         if (phi.size() > 0) {
             const size_t n3 = n_bodies_ * 3;
