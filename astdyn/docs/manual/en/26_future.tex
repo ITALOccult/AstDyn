@@ -9,7 +9,7 @@ This chapter outlines planned enhancements and future research directions for As
 
 \subsection{Yarkovsky and YORP Effects}
 
-\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.radiation\_pressure.enabled}, \texttt{physics.radiation\_pressure.area\_to\_mass}, \texttt{physics.radiation\_pressure.cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models and the comet delay DT.
+\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.radiation\_pressure.enabled}, \texttt{physics.radiation\_pressure.area\_to\_mass}, \texttt{physics.radiation\_pressure.cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models, the comet delay DT (it needs the heliocentric distance at $t - \mathrm{DT}$, i.e.\ the past trajectory inside the integrator), and the non-gravitational terms in the state transition matrix (their gradient is about $2\times10^{-10}$ of the solar one for Bennu's radiation pressure at 1~AU).
 
 \textbf{Planned}:
 \begin{itemize}

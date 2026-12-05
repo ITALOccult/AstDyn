@@ -204,7 +204,7 @@ Implicit methods solve a system of nonlinear equations at each step, providing s
 
 \subsection{Radau IIA (3 Stages, Order 5) - Radau}
 
-Radau IIA methods are implicit Runge-Kutta methods with excellent stability properties, particularly suited for stiff differential equations. AstDyn implements the 3-stage Radau IIA method of order 5 (\texttt{src/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.cpp}).\footnote{Known code issue (2026-12-05): \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.hpp}:3,25--37, header comments still describe a 15th-order, 8-stage method; the code is 3-stage, order 5.}
+Radau IIA methods are implicit Runge-Kutta methods with excellent stability properties, particularly suited for stiff differential equations. AstDyn implements the 3-stage Radau IIA method of order 5 (\texttt{src/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.cpp}). Measured on a two-body orbit ($a = 2.5$~AU, $e = 0.1$) over ten years with tolerance $10^{-13}$, its error against the exact solution is 5.1~km, against $6\times10^{-4}$~km for RKF78 and $1.5\times10^{-4}$~km for Gauss (test \texttt{IntegratorComparative.\allowbreak{}TwoBodyTenYearsAgainstKepler}): its step control does not reach the requested tolerance on long arcs.\footnote{Known code issue (2026-12-05): \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.hpp}:3,25--37, header comments still describe a 15th-order, 8-stage method; the code is 3-stage, order 5.}
 
 \subsubsection{Algorithm}
 
@@ -355,7 +355,7 @@ where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-4}$, \tex
 
 \subsubsection{Algorithm}
 
-Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$: three force evaluations per step. The measured convergence order of the coded scheme (Python replica, Kepler orbit $e=0.5$, fixed step) is 4.0.\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}propagation/\allowbreak{}AASIntegrator.cpp}:144--165, the time argument is not advanced inside the step, so time-dependent perturbations (planet positions) are evaluated at the start of the step for all three kicks.}
+Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$: three force evaluations per step. The measured convergence order of the coded scheme (Python replica, Kepler orbit $e=0.5$, fixed step) is 4.0. The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
 
 \subsubsection{Properties}
 
@@ -385,7 +385,7 @@ AstDyn includes specialized integrators for specific mathematical structures, su
 \subsection{Gauss-Runge-Kutta-Nystr\"om (GRKN)}
 \label{subsec:grkn_integrator}
 
-The GRKN method (\texttt{src/\allowbreak{}propagation/\allowbreak{}GRKNIntegrator.cpp}) is the RKN6(4)6FM Runge-Kutta-Nystr\"om pair of Dormand, El-Mikkawy \& Prince (1987), designed for second-order differential equations of the form $\ddot{\mathbf{r}} = \mathbf{f}(\mathbf{r}, t)$, where the acceleration does not depend on velocity.\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}propagation/\allowbreak{}GRKNIntegrator.cpp}:75--77, the force is evaluated with velocity set to zero, so velocity-dependent terms (relativistic correction) are not computed correctly; \texttt{integrate\_\allowbreak{}at} (lines 189--193) returns end-of-step states instead of interpolating to the requested epochs.}
+The GRKN method (\texttt{src/\allowbreak{}propagation/\allowbreak{}GRKNIntegrator.cpp}) is the RKN6(4)6FM Runge-Kutta-Nystr\"om pair of Dormand, El-Mikkawy \& Prince (1987), designed for second-order differential equations of the form $\ddot{\mathbf{r}} = \mathbf{f}(\mathbf{r}, t)$, where the acceleration does not depend on velocity. The velocity-dependent terms of the force model (relativity, Yarkovsky) are evaluated with the stage velocity $\mathbf{v}_n + c_i h\,\mathbf{K}_0$ (corrected on 2026-12-05: before, with zero velocity; (1566) Icarus 35 days after perihelion went from 108~km to 0.046~km from Horizons).\footnote{Known code issue (2026-12-05): \texttt{GRKNIntegrator::\allowbreak{}integrate\_\allowbreak{}at} returns end-of-step states instead of interpolating to the requested epochs.}
 
 \subsubsection{Key Features}
 
