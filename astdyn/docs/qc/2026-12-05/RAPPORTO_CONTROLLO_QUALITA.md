@@ -7,7 +7,7 @@ Codice controllato:
 - IOccultCalc-app (ITALOccult/IOccultCalc-app, branch `feature/jpl-orbit-source`, PR #1): commit `d4befba`,
   submodule `external/AstDyn` a `0ca1a7d`.
 
-**Cinque giri.** La sezione 10 è il **quinto giro** (verifica degli integratori uno a uno; AstDyn `9315e6f`). La sezione 9 è il **quarto giro** (integratori, OWC, chiave YAML; AstDyn
+**Sei giri.** La sezione 11 è il **sesto giro** (tolleranza di default 1e-14 e AAS; AstDyn `e70681d`). La sezione 10 è il **quinto giro** (verifica degli integratori uno a uno; AstDyn `9315e6f`). La sezione 9 è il **quarto giro** (integratori, OWC, chiave YAML; AstDyn
 `a6e6eb3`, app `01bbe3b`). Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
 erano. La sezione 7 è il **secondo giro**, dopo le correzioni del codice (AstDyn `6660635`). La
 sezione 8 è il **terzo giro**, dopo l'aggiunta di pressione di radiazione, modello JPL A1–A3 e
@@ -437,4 +437,95 @@ del passo.
 3. **AAS**: la STM usa solo l'Hessiano del corpo centrale; il passo di Sundman usa solo il Sole (non
    rallenta negli incontri ravvicinati con i pianeti); è 30–150 volte più lento degli altri.
 4. **SABA4**: solo orbite legate (deriva kepleriana ellittica) e senza STM.
+
+## 11. Sesto giro — tolleranza di default 1e-14 e AAS (5 dicembre 2026, 23:20–00:40 UTC)
+
+Codice controllato: AstDyn `e70681d`; app `339dabe` (campagna con XCFramework costruito da AstDyn
+`a7ac655`, che contiene la nuova tolleranza; le modifiche successive toccano solo AAS, non usato
+dalla campagna). Log in `log/giro6/`, dati in `data/campagna_giro6/` e `data/integratori/`.
+
+### 11.1 Tolleranza di default 1e-14 (scelta di Michele)
+
+AstDynConfig e chiave `integrator.tolerance` da 1e-13 a 1e-14 (AstDyn `a7ac655`), bridge e app da
+1e-12 a 1e-14 (app `339dabe`); le impostazioni salvate dell'app con il vecchio default 1e-12
+passano una volta a 1e-14, una tolleranza scelta diversa resta (test). Campagna rifatta
+(`scripts/campaign10.sh`, 4 min 38 s contro 4 min 27 s del quinto giro: +4 %).
+
+Test A (elementi JPL contro Horizons, mas) con tolleranza 1e-14:
+
+| Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| (1) Ceres | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (2) Pallas | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (433) Eros | 0,04 | 0,01 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (101955) Bennu | 1,85 | 0,50 | 0,20 | 0,04 | 0,03 | 0,11 | 0,24 | 0,90 |
+| (9091) Ishidatakaki | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (420248) 2011 JW2 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+
+Prima (tolleranza 1e-12, §2): Ceres fino a 0,08, Pallas 0,34, (9091) 0,07, 2011 JW2 0,55 mas; ora
+**0,00** per tutti e tre i casi, Eros invariato (0,04 a −180 g), Bennu invariato (forze non
+gravitazionali spente). Test B (motore, elementi JPL): massimo per oggetto Ceres 0,05 → 0,01,
+Pallas 0,32 → 0,01, (9091) 0,07 → 0,01, 2011 JW2 0,18 → 0,01 mas; **Eros 0,03 → 0,04 mas
+(peggiora di 0,01 mas)**; Bennu 1,87 invariato. Gauss su (9091): 0,00 invariato.
+
+Eventi (elementi JPL): (9091) 1563,9 km e TCA invariati (0,0000001 MJD); **(420248) 847,6 → 847,4 km,
+cioè 0,4 km dal calcolo indipendente (847,8 km) invece di 0,2 km: peggiora di 0,2 km**. Con la
+`.eq1`: (420248) 812,5 → 812,3 km, (9091) invariato. Confronto con AstDyS: differenze ≤ 0,1 mas.
+Tempo di una propagazione di ±180 g: 0,08–0,21 s.
+
+### 11.2 AAS reso competitivo
+
+| Passo | Misura (prima → dopo) | Commit |
+|---|---|---|
+| Somma compensata (Kahan) di q, p, t | due corpi 1000 g: precisione 1e-4 2,1e-4 → 6,9e-7 km; 1e-6 3,9e-3 → 2,1e-6 km (l'errore ora scende con la precisione) | `4850e2b` |
+| Precisione 1e-3 invece di 1e-4 (ordine 4) | (9091) 3000 g 0,139 km in 2,7 s invece di 0,14 km in 30 s; Icarus 0,90 km in 12,6 s invece di 155 s | (misura) |
+| Ordine 6 (triplo salto di Yoshida), predefinito, precisione 1e-2 | ordine misurato 5,93–6,00; (9091) 3000 g **0,138 km in 0,83 s**; Icarus **0,90 km in 3,6 s**; due corpi 3000 g 2,5e-3 km | `4850e2b` |
+| Passo simmetrico nel tempo (opzione) | vedi 11.3 | `e70681d` |
+
+Confronto a 3000 giorni con i default (`data/integratori/aas_final.txt`): GRKN64 0,14 km in 0,27 s e
+0,53 km in 1,06 s; RKF78 a 1e-14 0,067 km in 0,18 s e 0,91 km in 0,64 s. **AAS ora ha la stessa
+accuratezza ma resta 3–5 volte più lento** di GRKN e RKF78: per lo stesso errore fa circa 35 000
+valutazioni di forza su (9091) contro circa 3 000 di RKF78 (24 µs l'una). Il passo considera solo
+il Sole (non rallenta negli incontri con i pianeti) e la STM usa solo l'Hessiano del Sole:
+non modificati.
+
+### 11.3 Simpletticità di AAS (misurata)
+
+Orbita a due corpi, 200 orbite (288 761 giorni), energia e momento angolare relativi agli
+stessi istanti di fase (`scripts/integratori/energy_drift.cpp`, `data/integratori/drift_*.txt`):
+
+| Caso (e = 0,6, passi grandi: troncamento dominante) | dE/E a 50 / 100 / 150 / 200 orbite | Comportamento |
+|---|---|---|
+| AAS, passo adattivo (precisione 0,08) | −7,2e-9 / −1,4e-8 / −2,2e-8 / −2,9e-8 | **deriva lineare: non simplettico** |
+| AAS, passo simmetrico nel tempo (0,08) | +5,7e-11 / +7,4e-11 / +7,2e-11 / +6,1e-11 | limitato, oscillante |
+| AAS, passo simmetrico con 2 iterazioni | +8,6e-9 / … / +7,3e-8 | deriva (il punto fisso va risolto) |
+| AAS, passo fisso 40 g | 2,3e-3 / 2,9e-4 / 8,6e-4 / 4,8e-3 | nessuna deriva, ma impreciso al perielio |
+| RKF78 1e-9 | +1,8e-7 / +3,5e-7 / +5,3e-7 / +7,1e-7 | deriva lineare |
+| GRKN 1e-9 | −6,2e-9 / −1,2e-8 / −1,8e-8 / −2,5e-8 | deriva lineare |
+
+Con e = 0,3 e passi piccoli (default): AAS adattivo resta al livello dell'arrotondamento (≤ 4e-15)
+in 200 orbite, RKF78 a 1e-12 deriva linearmente (1,6e-12 → 6,4e-12; momento angolare 3,9e-11 →
+1,6e-10), RKF78 a 1e-14 −4,7e-13 → −2,0e-12. Con la relatività del Sole (dipende dalla velocità,
+kick al punto medio non simplettico) energia e momento angolare newtoniani non sono più invarianti:
+variazioni 1,7–9,8e-13 per AAS e 4,7e-12 per RKF78 a 1e-14 in 200 orbite. Costo del passo
+simmetrico: circa 4 volte ((9091) 3000 g 3,6 s, Icarus 19,6 s, stessi errori). Opzione
+`integrator.aas_time_symmetric`, predefinita **false**.
+
+### 11.4 Controlli del sesto giro
+
+| # | Controllo | Esito | Log |
+|---|---|---|---|
+| 1 | Suite gtest con dati reali | **260/260, 0 saltati** (22,8 s) | `log/giro6/gtest_completo.log` |
+| 2 | ctest | **260/260** | `log/giro6/ctest.log` |
+| 3 | Senza variabili d'ambiente | 246 passati, 14 saltati | `log/giro6/gtest_senza_env.log` |
+| 4 | ASan + UBSan | **260/260, 0 errori** (build 30 s, esecuzione 214 s) | `log/giro6/asan_run.log` |
+| 5 | Test Swift | **15/15** (1 saltato: istantanee dell'interfaccia) | — |
+| 6 | Campagna di validazione | rifatta, risultati in 11.1 | `data/campagna_giro6/` |
+
+### 11.5 Punti aperti
+
+1. (420248): con 1e-14 l'impatto si allontana di 0,2 km dal calcolo indipendente (da 0,2 a 0,4 km).
+2. AAS: 3–5 volte più lento di GRKN/RKF78; passo e STM con il solo Sole; passo simmetrico 4 volte
+   più costoso, non predefinito.
+3. Con le forze dipendenti dalla velocità nessun integratore è simplettico in senso stretto.
 

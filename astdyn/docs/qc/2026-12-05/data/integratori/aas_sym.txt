@@ -1,0 +1,15 @@
+(9091) vs Horizons | AAS | +  30 d | 5.958e-05 km | 0.04 s | valutazioni 1728
+(9091) vs Horizons | AAS | + 100 d | 0.00065 km | 0.13 s | valutazioni 5454
+(9091) vs Horizons | AAS | + 365 d | 0.0101 km | 0.37 s | valutazioni 15318
+(9091) vs Horizons | AAS | +1000 d | 0.1134 km | 1.07 s | valutazioni 43704
+(9091) vs Horizons | AAS | +3000 d | 0.138 km | 3.58 s | valutazioni 145206
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.001477 km | 0.51 s | valutazioni 21240
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.06783 km | 1.72 s | valutazioni 71172
+(1566) Icarus vs Horizons | AAS | + 365 d | 0.0848 km | 2.36 s | valutazioni 95076
+(1566) Icarus vs Horizons | AAS | +1000 d | 0.314 km | 7.18 s | valutazioni 288000
+(1566) Icarus vs Horizons | AAS | +3000 d | 0.9028 km | 19.63 s | valutazioni 803826
+due corpi esatto | AAS | +  30 d | 4.526e-06 km | 0.00 s | valutazioni 1152
+due corpi esatto | AAS | + 100 d | 1.111e-05 km | 0.00 s | valutazioni 4662
+due corpi esatto | AAS | + 365 d | 0.0001359 km | 0.00 s | valutazioni 17262
+due corpi esatto | AAS | +1000 d | 0.0008959 km | 0.00 s | valutazioni 41562
+due corpi esatto | AAS | +3000 d | 0.002466 km | 0.02 s | valutazioni 129564

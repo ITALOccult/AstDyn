@@ -1,0 +1,45 @@
+(9091) vs Horizons | AAS | +  30 d | 5.962e-05 km | 0.01 s | valutazioni 360
+(9091) vs Horizons | AAS | + 100 d | 0.0006507 km | 0.03 s | valutazioni 1116
+(9091) vs Horizons | AAS | + 365 d | 0.0101 km | 0.08 s | valutazioni 3582
+(9091) vs Horizons | AAS | +1000 d | 0.1134 km | 0.24 s | valutazioni 10278
+(9091) vs Horizons | AAS | +3000 d | 0.138 km | 0.83 s | valutazioni 34434
+(9091) vs Horizons | GRKN64 | +  30 d | 5.756e-05 km | 0.00 s | valutazioni 0
+(9091) vs Horizons | GRKN64 | + 100 d | 0.0006702 km | 0.01 s | valutazioni 0
+(9091) vs Horizons | GRKN64 | + 365 d | 0.01043 km | 0.02 s | valutazioni 0
+(9091) vs Horizons | GRKN64 | +1000 d | 0.1169 km | 0.06 s | valutazioni 0
+(9091) vs Horizons | GRKN64 | +3000 d | 0.1395 km | 0.27 s | valutazioni 0
+(9091) vs Horizons | RKF78 | +  30 d | 5.734e-05 km | 0.01 s | valutazioni 65
+(9091) vs Horizons | RKF78 | + 100 d | 0.001028 km | 0.01 s | valutazioni 143
+(9091) vs Horizons | RKF78 | + 365 d | 0.01108 km | 0.02 s | valutazioni 403
+(9091) vs Horizons | RKF78 | +1000 d | 0.1646 km | 0.06 s | valutazioni 1040
+(9091) vs Horizons | RKF78 | +3000 d | 0.06743 km | 0.18 s | valutazioni 3250
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.001491 km | 0.09 s | valutazioni 3636
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.06783 km | 0.31 s | valutazioni 13032
+(1566) Icarus vs Horizons | AAS | + 365 d | 0.0848 km | 0.43 s | valutazioni 18072
+(1566) Icarus vs Horizons | AAS | +1000 d | 0.314 km | 1.33 s | valutazioni 54036
+(1566) Icarus vs Horizons | AAS | +3000 d | 0.9028 km | 3.59 s | valutazioni 151290
+(1566) Icarus vs Horizons | GRKN64 | +  30 d | 0.001795 km | 0.03 s | valutazioni 0
+(1566) Icarus vs Horizons | GRKN64 | + 100 d | 0.06688 km | 0.09 s | valutazioni 0
+(1566) Icarus vs Horizons | GRKN64 | + 365 d | 0.07094 km | 0.13 s | valutazioni 0
+(1566) Icarus vs Horizons | GRKN64 | +1000 d | 0.2737 km | 0.38 s | valutazioni 0
+(1566) Icarus vs Horizons | GRKN64 | +3000 d | 0.5294 km | 1.06 s | valutazioni 0
+(1566) Icarus vs Horizons | RKF78 | +  30 d | 0.001588 km | 0.02 s | valutazioni 364
+(1566) Icarus vs Horizons | RKF78 | + 100 d | 0.06781 km | 0.06 s | valutazioni 1222
+(1566) Icarus vs Horizons | RKF78 | + 365 d | 0.08543 km | 0.08 s | valutazioni 1716
+(1566) Icarus vs Horizons | RKF78 | +1000 d | 0.3138 km | 0.23 s | valutazioni 5070
+(1566) Icarus vs Horizons | RKF78 | +3000 d | 0.905 km | 0.64 s | valutazioni 14118
+due corpi esatto | AAS | +  30 d | 8.54e-07 km | 0.00 s | valutazioni 396
+due corpi esatto | AAS | + 100 d | 7.961e-06 km | 0.00 s | valutazioni 1296
+due corpi esatto | AAS | + 365 d | 0.0001431 km | 0.00 s | valutazioni 4446
+due corpi esatto | AAS | +1000 d | 0.0008922 km | 0.00 s | valutazioni 10764
+due corpi esatto | AAS | +3000 d | 0.002468 km | 0.00 s | valutazioni 33498
+due corpi esatto | GRKN64 | +  30 d | 2.037e-05 km | 0.00 s | valutazioni 0
+due corpi esatto | GRKN64 | + 100 d | 5.037e-06 km | 0.00 s | valutazioni 0
+due corpi esatto | GRKN64 | + 365 d | 1.552e-05 km | 0.00 s | valutazioni 0
+due corpi esatto | GRKN64 | +1000 d | 5.551e-05 km | 0.00 s | valutazioni 0
+due corpi esatto | GRKN64 | +3000 d | 0.0001529 km | 0.00 s | valutazioni 0
+due corpi esatto | RKF78 | +  30 d | 7.297e-06 km | 0.00 s | valutazioni 91
+due corpi esatto | RKF78 | + 100 d | 1.943e-05 km | 0.00 s | valutazioni 169
+due corpi esatto | RKF78 | + 365 d | 4.146e-06 km | 0.00 s | valutazioni 442
+due corpi esatto | RKF78 | +1000 d | 6.381e-05 km | 0.00 s | valutazioni 962
+due corpi esatto | RKF78 | +3000 d | 0.0001125 km | 0.00 s | valutazioni 2886

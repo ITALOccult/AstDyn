@@ -343,7 +343,7 @@ The variable step used in AstDyn breaks exact symplecticity.
 \subsection{Adaptive Adaptive Symplectic (AAS)}
 \label{subsec:aas_integrator}
 
-The AAS integrator (\texttt{src/\allowbreak{}propagation/\allowbreak{}AASIntegrator.cpp}) is a 4th-order symplectic splitting method with a step size chosen from the local curvature of the potential.
+The AAS integrator (\texttt{src/\allowbreak{}propagation/\allowbreak{}AASIntegrator.cpp}) is a splitting method (drift-kick compositions of Yoshida, order 6 by default, 4 on request) with a step size chosen from the local curvature of the Sun's potential. Each step is a symplectic map for a Hamiltonian force; whether the whole integration is symplectic depends on the step rule (see Properties).
 
 \subsubsection{Step-Size Rule}
 
@@ -351,19 +351,20 @@ The step is chosen from the spectral radius of the potential Hessian:
 \begin{equation}
     \Delta t = \frac{\varepsilon}{\sqrt{\rho_H}}, \quad \rho_H = \max_i \frac{2 GM_i}{r_i^3}\ (+\text{J2 term})
 \end{equation}
-where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-4}$, \texttt{AstDynEngine.hpp}). The value is symmetrised with the harmonic mean of the start-point and predicted end-point estimates, capped at $T_{\text{local}}/20$ (local Keplerian period), clamped to $[10^{-8}, 100]$ days, and limited to one minute inside $2R_\odot$. This is a state-dependent variable step, not a time transformation of the Hamiltonian.
+where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-2}$ since 2026-12-05, \texttt{AstDynConfig::aas\_precision}; it was $10^{-4}$ with order 4). By default the value is the harmonic mean of the estimates at the start point and at a predicted end point; it is capped at $T_{\text{local}}/20$ (local Keplerian period), clamped to $[10^{-8}, 100]$ days, and limited to one minute inside $2R_\odot$. Only the Sun enters $\rho_H$: the step does not shrink in close approaches to planets. With \texttt{aas\_time\_symmetric} (configuration key \texttt{integrator.aas\_time\_symmetric}) the step solves $\Delta t = \tfrac12[g(\mathbf q_n) + g(\mathbf q_{n+1})]$ by fixed-point iteration (Hut, Makino \& McMillan 1995), which makes the map time-reversible; \texttt{set\_fixed\_step} gives a constant step. Position, velocity and time are accumulated with compensated (Kahan) summation.
 
 \subsubsection{Algorithm}
 
-Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$: three force evaluations per step. The measured convergence order of the coded scheme (Python replica, Kepler orbit $e=0.5$, fixed step) is 4.0. Velocity-dependent forces (relativity, Yarkovsky) are evaluated with the velocity at the midpoint of each kick (one predictor evaluation): with the velocity at the start of the kick the scheme was first order in those terms ((1566) Icarus, one year: 2.50~km from RKF78 at precision $10^{-4}$, 0.0003~km now). The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
+The 4th-order step is the Yoshida (1990) triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$; the default 6th-order step is the triple jump of that step with $z_1 = 1/(2-2^{1/5})$, $z_0 = 1-2z_1$ (nine kicks). Measured orders at fixed step on a two-body orbit: 4.00 and 5.93--6.00 (test \texttt{IntegratorComparative.\allowbreak{}OrderOfConvergenceAtFixedStep}). Velocity-dependent forces (relativity, Yarkovsky) are evaluated with the velocity at the midpoint of each kick (one predictor evaluation): with the velocity at the start of the kick the scheme was first order in those terms ((1566) Icarus, one year: 2.50~km from RKF78 at precision $10^{-4}$, 0.0003~km now). The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
 
 \subsubsection{Properties}
 
 \begin{itemize}
-    \item \textbf{Order}: 4
-    \item \textbf{Symplectic}: each step is symplectic; with the variable step, only approximately
-    \item \textbf{Adaptivity}: from the potential curvature, no error estimate
-    \item \textbf{Function evaluations}: 3 per step
+    \item \textbf{Order}: 6 (default) or 4
+    \item \textbf{Symplectic}: measured on a two-body orbit ($e = 0.6$, 200 orbits, $\varepsilon = 0.08$): with the default step the energy \emph{drifts linearly} ($-7.2\times10^{-9}$ every 50 orbits), so the integration is not symplectic; with the time-symmetric step it stays bounded ($5.5$--$5.7\times10^{-11}$, no growth), at about four times the cost; with a fixed step it does not drift either, but on eccentric orbits a fixed step is inaccurate at perihelion. RKF78 and GRKN drift linearly. Angular momentum is conserved to rounding by AAS for central forces.
+    \item \textbf{Velocity-dependent forces}: relativity and Yarkovsky are not Hamiltonian in this form; the midpoint-velocity kick keeps the order but is not a symplectic map. With the Sun's relativistic term the Newtonian energy and angular momentum are no longer invariants; over 200 orbits their changes are $1.7$--$9.8\times10^{-13}$ for AAS (default, time-symmetric, fixed step) and $4.7\times10^{-12}$ for RKF78 at $10^{-14}$.
+    \item \textbf{Adaptivity}: from the Sun's potential curvature, no error estimate
+    \item \textbf{Cost} (against Horizons, 3000 days, defaults): (9091) 0.138~km in 0.83~s, (1566) Icarus 0.90~km in 3.6~s; time-symmetric 3.6~s and 19.6~s. GRKN: 0.14~km in 0.27~s and 0.53~km in 1.06~s; RKF78 ($10^{-14}$): 0.067~km in 0.18~s and 0.91~km in 0.64~s.
 \end{itemize}
 
 \subsection{SABA4: Symplectic Order-4 Adaptive}
@@ -406,11 +407,7 @@ with $\mathbf{A}$ limited to the central-body (+J2) gravity gradient. The orbit-
 \subsection{Performance Comparison: RKF78 vs AAS}
 \label{subsec:rkf78_vs_aas}
 
-Recent benchmarks involving the propagation of TNOs and their satellite systems (e.g., Haumea) have highlighted the distinct advantages of the Adaptive Adaptive Symplectic (AAS) integrator compared to the general-purpose RKF78.
-
-While RKF78 remains the robust default for arbitrary force models, AAS demonstrates superior accuracy in determining the \textbf{Time of Closest Approach (TCA)} during occultation events. When propagating Haumea's orbit using full numerical integration (bypassing native SPK ephemerides), AAS achieved a TCA reconciliation \textit{[value not reproducible, removed 2026-12-05]}.
-
-The AAS step rule concentrates steps near periapsis and close encounters, with three force evaluations per step against the 13 of RKF78.
+Measured on 2026-12-05 (QC report, sections 10--11): with the defaults AAS reaches the same distance from Horizons as RKF78, Gauss, Radau and GRKN on (9091) and (1566) Icarus up to 3000 days, at 3--5 times the computing time of GRKN and RKF78. An earlier statement in this section about better times of closest approach with AAS for Haumea could not be reproduced and was removed. The AAS step concentrates steps near perihelion; it does not react to close approaches to planets.
 
 \section{Comparison and Selection Guide}
 
@@ -429,7 +426,7 @@ RK4 & 4 & Explicit & 4 & -- & -- & Testing, debug \\
 RKF78 & 8(7) & Explicit & 13 & -- & -- & General purpose (default) \\
 Radau & 5 & Implicit & $3\times$Newton & -- & -- & Stiff problems \\
 Gauss & 6 & Implicit, symplectic & $3\times$iterations & -- & -- & Long-term \\
-AAS & 4 & Symplectic & 3 & -- & -- & Planets, moons \\
+AAS & 6 (or 4) & Splitting; symplectic only with fixed or time-symmetric step & 9 (or 3) kicks & -- & -- & Long arcs with energy control \\
 SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & -- & -- & Long arcs, bound orbits \\
 GRKN & 6(4) & Nystr\"om & 6 & -- & -- & 2nd-order systems \\
 \bottomrule
@@ -556,9 +553,9 @@ SABA4 is selected with \texttt{IntegratorType::SABA4}; it uses \texttt{initial\_
 Key points about numerical integration in AstDyn:
 
 \begin{enumerate}
-    \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit: 4.0, 8.2, 5.7, 6.0, 4.0, 5.9 (SABA4 exact on two bodies)
+    \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit: 4.0, 8.2, 5.7, 6.0, 6.0 (AAS default; 4.0 for order 4), 5.9 (SABA4 exact on two bodies)
     \item \textbf{RKF78} is the default choice for general-purpose asteroid propagation
-    \item \textbf{AAS} is the recommended choice for high-precision symplectic propagation of planetary/satellite systems
+    \item \textbf{AAS} gives the same accuracy as the others at 3--5 times the cost; it conserves energy without secular drift only with the time-symmetric (or fixed) step
     \item \textbf{Radau} (order 5, A-stable) is suited to stiff problems
     \item \textbf{Gauss} is ideal for long-term, energy-conserving scientific simulations
     \item \textbf{GRKN} provides specialized performance for second-order systems and STM propagation

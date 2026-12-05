@@ -152,6 +152,24 @@ Cinque asteroidi su sei stanno **sotto 0,6 mas** fino a ±180 giorni, e sotto
 qui le forze non gravitazionali sono spente: con la pressione di radiazione
 (AMRAT di JPL SBDB) scende a 0,47 mas (§3.1-bis).
 
+### 3.1-quater Tolleranza di default 1e-14 (2026-12-05, sesto giro QC)
+
+Dal 2026-12-05 la tolleranza di default è 1e-14 (prima 1e-12 nell'app). Stesso test A con la
+nuova tolleranza (`astdyn/docs/qc/2026-12-05/data/campagna_giro6/`):
+
+| Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| (1) Ceres | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (2) Pallas | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (433) Eros | 0,04 | 0,01 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (101955) Bennu | 1,85 | 0,50 | 0,20 | 0,04 | 0,03 | 0,11 | 0,24 | 0,90 |
+| (9091) Ishidatakaki | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (420248) 2011 JW2 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+
+Rispetto alla tabella sopra (1e-12) cinque asteroidi scendono a 0,00 mas, salvo Eros (0,04 a
+−180 g, invariato); Bennu non cambia. Eventi: (9091) invariato; (420248) con elementi JPL
+847,4 km (0,4 km dal calcolo indipendente, prima 0,2 km).
+
 ### 3.1-bis Forze non gravitazionali (Bennu, Apophis)
 
 Stesso test A, con le forze non gravitazionali attivate con i valori che JPL
@@ -596,8 +614,8 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 | Grandezza | Risultato |
 |---|---|
-| Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL; distanza 3D, limite superiore) | **≤ 0,08 mas**, Bennu ≤ 0,50 mas |
-| Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 0,55 mas**, Bennu ≤ 1,85 mas ((9091) a +180 g: 0,07 mas, era 4,83) |
+| Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL; distanza 3D, limite superiore) | **≤ 0,08 mas** a tolleranza 1e-12; **≤ 0,01 mas** a 1e-14 (default dal 2026-12-05); Bennu ≤ 0,50 mas |
+| Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 0,55 mas** a 1e-12; **≤ 0,04 mas** a 1e-14; Bennu ≤ 1,85 mas ((9091) a +180 g: 0,00 mas, era 4,83) |
 | Posizione astrometrica AstDyn contro Horizons, elementi JPL, 6 asteroidi, −180…+180 g | **0,00–0,32 mas**, Bennu ≤ 1,87 mas |
 | Idem, all'epoca degli elementi (nessuna propagazione) | **≤ 0,01 mas**, Bennu 0,14 mas |
 | Scarto con la nostra `.eq1` contro Horizons, a parità di AstDyn | massimo per oggetto **da 31,8 a 490 mas**; all'epoca degli elementi da 10,5 a 396 mas |

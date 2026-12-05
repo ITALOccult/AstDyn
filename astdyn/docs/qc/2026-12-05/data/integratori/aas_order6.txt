@@ -1,0 +1,32 @@
+== ordine 6, precisione 1e-2
+(9091) vs Horizons | AAS | +  30 d | 5.962e-05 km | 0.01 s | valutazioni 360
+(9091) vs Horizons | AAS | + 100 d | 0.0006507 km | 0.03 s | valutazioni 1116
+(9091) vs Horizons | AAS | + 365 d | 0.0101 km | 0.09 s | valutazioni 3582
+(9091) vs Horizons | AAS | +1000 d | 0.1134 km | 0.25 s | valutazioni 10278
+(9091) vs Horizons | AAS | +3000 d | 0.138 km | 0.81 s | valutazioni 34434
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.001491 km | 0.08 s | valutazioni 3636
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.06783 km | 0.31 s | valutazioni 13032
+(1566) Icarus vs Horizons | AAS | + 365 d | 0.0848 km | 0.42 s | valutazioni 18072
+(1566) Icarus vs Horizons | AAS | +1000 d | 0.314 km | 1.30 s | valutazioni 54036
+(1566) Icarus vs Horizons | AAS | +3000 d | 0.9028 km | 4.05 s | valutazioni 151290
+due corpi esatto | AAS | +  30 d | 8.54e-07 km | 0.00 s | valutazioni 396
+due corpi esatto | AAS | + 100 d | 7.961e-06 km | 0.00 s | valutazioni 1296
+due corpi esatto | AAS | + 365 d | 0.0001431 km | 0.00 s | valutazioni 4446
+due corpi esatto | AAS | +1000 d | 0.0008922 km | 0.00 s | valutazioni 10764
+due corpi esatto | AAS | +3000 d | 0.002468 km | 0.00 s | valutazioni 33498
+== ordine 6, precisione 5e-3
+(9091) vs Horizons | AAS | +  30 d | 5.983e-05 km | 0.02 s | valutazioni 702
+(9091) vs Horizons | AAS | + 100 d | 0.0006584 km | 0.06 s | valutazioni 2214
+(9091) vs Horizons | AAS | + 365 d | 0.01021 km | 0.19 s | valutazioni 7164
+(9091) vs Horizons | AAS | +1000 d | 0.1145 km | 0.63 s | valutazioni 20556
+(9091) vs Horizons | AAS | +3000 d | 0.1396 km | 1.88 s | valutazioni 68868
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.001509 km | 0.20 s | valutazioni 7272
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.06787 km | 0.69 s | valutazioni 26064
+(1566) Icarus vs Horizons | AAS | + 365 d | 0.08519 km | 0.94 s | valutazioni 36126
+(1566) Icarus vs Horizons | AAS | +1000 d | 0.3145 km | 2.75 s | valutazioni 108072
+(1566) Icarus vs Horizons | AAS | +3000 d | 0.9052 km | 9.67 s | valutazioni 302562
+due corpi esatto | AAS | +  30 d | 5.173e-07 km | 0.00 s | valutazioni 792
+due corpi esatto | AAS | + 100 d | 4.008e-06 km | 0.00 s | valutazioni 2592
+due corpi esatto | AAS | + 365 d | 6.942e-06 km | 0.00 s | valutazioni 8874
+due corpi esatto | AAS | +1000 d | 1.074e-05 km | 0.00 s | valutazioni 21528
+due corpi esatto | AAS | +3000 d | 3.358e-05 km | 0.01 s | valutazioni 66996

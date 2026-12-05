@@ -24,6 +24,7 @@ using namespace astdyn::propagation;
 
 constexpr double AU_M = constants::AU * 1000.0;
 constexpr double EPOCH = 2461200.5;
+int last_evals = 0;
 const double DAYS[] = {30, 100, 365, 1000, 3000};
 
 struct Vec6 { Eigen::Vector3d r, v; };
@@ -50,7 +51,7 @@ physics::CartesianStateTyped<core::ECLIPJ2000> state_of(const Vec6& s, double jd
 std::shared_ptr<Integrator> make(const std::string& name) {
     if (name == "RKF78") return std::make_shared<RKF78Integrator>(0.1, std::getenv("RKF_TOL") ? std::atof(std::getenv("RKF_TOL")) : 1e-12, 1e-6, std::getenv("RKF_HMAX") ? std::atof(std::getenv("RKF_HMAX")) : 100.0);
     if (name == "GRKN64") return std::make_shared<GRKNIntegrator>(1e-12, 0.1);
-    if (name == "AAS") return std::make_shared<AASIntegrator>(1e-4, std::vector<double>{constants::GMS});
+    if (name == "AAS") { auto a = std::make_shared<AASIntegrator>(std::getenv("AAS_PREC") ? std::atof(std::getenv("AAS_PREC")) : 1e-2, std::vector<double>{constants::GMS}); a->set_time_symmetric_step(std::getenv("AAS_SYM") != nullptr); return a; }
     if (name == "RADAU") return std::make_shared<RadauIntegrator>(0.1, 1e-12);
     if (name == "GAUSS") return std::make_shared<GaussIntegrator>(0.1, 1e-12);
     if (name == "RK4") return std::make_shared<RK4Integrator>(0.1);
@@ -74,11 +75,12 @@ void run_case(const char* label, const physics::CartesianStateTyped<core::ECLIPJ
                 Propagator prop(make(integ), ephem, settings);
                 const auto end = prop.propagate_cartesian(start, time::EpochTDB::from_jd(EPOCH + DAYS[k]));
                 const Eigen::Vector3d r = end.position.to_eigen_si() / AU_M;
+                last_evals = prop.statistics().num_function_evals;
                 char buf[64]; std::snprintf(buf, sizeof buf, "%.4g km", (r - reference_au[k]).norm() * constants::AU);
                 result = buf;
             } catch (const std::exception& e) { result = std::string("ERRORE: ") + e.what(); }
             const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-            std::printf("%s | %s | +%4.0f d | %s | %.2f s\n", label, integ, DAYS[k], result.c_str(), s);
+            std::printf("%s | %s | +%4.0f d | %s | %.2f s | valutazioni %d\n", label, integ, DAYS[k], result.c_str(), s, last_evals);
             std::fflush(stdout);
         }
     }
