@@ -71,6 +71,7 @@ public:
     double tolerance() const override { return tolerance_; }
     
 private:
+    [[noreturn]] void throw_not_reached(double t, double target, const char* reason) const;
     double h_initial_;
     double tolerance_;
     double h_min_;

@@ -15,6 +15,7 @@
 #include "astdyn/core/Constants.hpp"
 #include <cmath>
 #include <stdexcept>
+#include <string>
 #include <algorithm>
 #include "astdyn/utils/Atomics.hpp"
 
@@ -81,7 +82,9 @@ Eigen::VectorXd GaussIntegrator::integrate(const DerivativeFunction& f,
         
         if (!converged || !y.allFinite()) {
             h *= 0.5;
-            if (std::abs(h) < h_min_) break;
+            // Before 2026-12-05 this was a silent break: the state of time t was
+            // returned for the requested tf.
+            if (std::abs(h) < h_min_) throw_not_reached(t, tf, "step below h_min");
             stats_.num_rejected_steps++;
             continue;
         }
@@ -111,7 +114,7 @@ Eigen::VectorXd GaussIntegrator::integrate(const DerivativeFunction& f,
         else stats_.min_step_size = std::min(stats_.min_step_size, std::abs(h));
         stats_.max_step_size = std::max(stats_.max_step_size, std::abs(h));
         
-        if (stats_.num_steps > 1000000) break;
+        if (stats_.num_steps > 1000000) throw_not_reached(t, tf, "more than 1e6 steps");
     }
     
     stats_.final_time = t;
@@ -202,7 +205,7 @@ std::vector<Eigen::VectorXd> GaussIntegrator::integrate_at(const DerivativeFunct
             bool converged = solve_implicit_system_with_iters(f, t, y, h, k, iters);
             
             if (!converged) {
-                if (std::abs(h) <= h_min_) break;
+                if (std::abs(h) <= h_min_) throw_not_reached(t, tf, "step below h_min");
                 h *= 0.5;
                 stats_.num_rejected_steps++;
                 continue;
@@ -224,6 +227,11 @@ std::vector<Eigen::VectorXd> GaussIntegrator::integrate_at(const DerivativeFunct
     
     stats_.final_time = t;
     return results;
+}
+
+void GaussIntegrator::throw_not_reached(double t, double target, const char* reason) const {
+    throw std::runtime_error(std::string("GaussIntegrator: ") + reason + " at t = " + std::to_string(t)
+                             + " before t = " + std::to_string(target));
 }
 
 bool GaussIntegrator::solve_implicit_system(const DerivativeFunction& f,

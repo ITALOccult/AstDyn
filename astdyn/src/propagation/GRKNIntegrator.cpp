@@ -1,3 +1,5 @@
+#include <string>
+#include <stdexcept>
 #include "astdyn/propagation/GRKNIntegrator.hpp"
 #include <cmath>
 #include <algorithm>
@@ -170,15 +172,25 @@ void GRKNIntegrator::adaptive_loop(const DerivativeFunction& f, Vec3& r, Vec3& v
     err_prev_ = 1.0;
 
     while (std::abs(t_end - t) > 1e-14) {
-        if (std::abs(h) > std::abs(t_end - t)) h = t_end - t;
-        
+        // Steps end exactly on each requested epoch. Before 2026-12-05 the state at
+        // the end of the step that passed a checkpoint was returned for it.
+        const double next_stop = (cp_idx < static_cast<int>(checkpoints.size())) ? checkpoints[cp_idx] : t_end;
+        if (std::abs(h) > std::abs(next_stop - t)) h = next_stop - t;
+        if (std::abs(h) < 1e-14) {   // a checkpoint at the current time
+            t_out.push_back(checkpoints[cp_idx]);
+            y_out.push_back(join(r, v, has_stm ? &phi : nullptr));
+            cp_idx++;
+            h = h_initial_ * ((t_end > t) ? 1.0 : -1.0);
+            continue;
+        }
+
         Vec3 r6, v6, r4, v4;
         rkn_step(f, t, r, v, h, r6, v6, r4, v4, K);
         
         if (!r6.allFinite() || !v6.allFinite()) {
             stats_.num_rejected_steps++;
             h *= 0.5;
-            if (std::abs(h) < h_min_) break;
+            if (std::abs(h) < h_min_) throw std::runtime_error("GRKNIntegrator: non-finite state below h_min at t = " + std::to_string(t));
             continue;
         }
 
@@ -207,7 +219,14 @@ void GRKNIntegrator::adaptive_loop(const DerivativeFunction& f, Vec3& r, Vec3& v
             if (std::abs(h) < h_min_) h = h_min_ * ((t_end > t) ? 1.0 : -1.0);
         }
         
-        if (stats_.num_steps > 1000000) break;
+        if (stats_.num_steps > 1000000) {
+            throw std::runtime_error("GRKNIntegrator: more than 1e6 steps at t = " + std::to_string(t)
+                                     + " before t = " + std::to_string(t_end));
+        }
+    }
+    while (cp_idx < static_cast<int>(checkpoints.size())) {   // checkpoints equal to t_end
+        t_out.push_back(checkpoints[cp_idx++]);
+        y_out.push_back(join(r, v, has_stm ? &phi : nullptr));
     }
 }
 

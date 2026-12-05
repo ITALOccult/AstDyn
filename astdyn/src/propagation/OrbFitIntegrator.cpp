@@ -1,3 +1,5 @@
+#include <string>
+#include <stdexcept>
 #include "astdyn/propagation/OrbFitIntegrator.hpp"
 #include <cmath>
 #include <algorithm>
@@ -95,6 +97,11 @@ void OrbFitDPIntegrator::integrate_steps(const DerivativeFunction& f,
         h  = std::copysign(std::max(std::abs(h), h_min_), sign);
     }
     stats_.final_time = t;
+    // The step limit used to end the loop in silence, short of tf.
+    if (sign * (tf - t) > 1e-12) {
+        throw std::runtime_error("OrbFit integrator: step limit reached at t = " + std::to_string(t)
+                                 + " before t = " + std::to_string(tf));
+    }
 }
 
 std::vector<Eigen::VectorXd> OrbFitDPIntegrator::integrate_at(const DerivativeFunction& f,
@@ -176,6 +183,11 @@ void OrbFitRK4Integrator::integrate_steps(const DerivativeFunction& f,
         y_out.push_back(y);
     }
     stats_.final_time = t;
+    // The step limit used to end the loop in silence, short of tf.
+    if (sign * (tf - t) > 1e-12) {
+        throw std::runtime_error("OrbFit integrator: step limit reached at t = " + std::to_string(t)
+                                 + " before t = " + std::to_string(tf));
+    }
 }
 
 std::vector<Eigen::VectorXd> OrbFitRK4Integrator::integrate_at(const DerivativeFunction& f,
