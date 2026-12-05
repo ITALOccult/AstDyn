@@ -37,8 +37,11 @@ Eigen::Vector3d deflessione_relativistica(
     
     Eigen::Vector3d e = q / q_dist;
     double u_dot_e = u.dot(e);
-    // Schwarzschild Sun constant factor: 2*GM/c^2
-    double fac = SCHWARZSCHILD_SUN / q_dist * (1.0 + u_dot_e);
+    // Schwarzschild radius of the Sun, 2*GM/c^2. The constant is in km while
+    // q_dist is in metres (SI): without the conversion the deflection came out
+    // 1000 times too small (~4 uas instead of ~4 mas at 90 deg from the Sun).
+    constexpr double rs_m = SCHWARZSCHILD_SUN * 1000.0;
+    double fac = rs_m / q_dist * (1.0 + u_dot_e);
     
     return (u + fac * (e - u_dot_e * u)).normalized() * r;
 }
