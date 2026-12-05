@@ -261,6 +261,11 @@ constexpr double GMS_SI = GM_SUN;
 /// Speed of light in AU/day
 constexpr double SPEED_OF_LIGHT_AU_PER_DAY = C_LIGHT * SECONDS_PER_DAY / AU;
 
+/// Total solar irradiance at 1 AU [W/m^2], IAU 2015 Resolution B3 nominal value.
+constexpr double SOLAR_IRRADIANCE_1AU_W_M2 = 1361.0;
+/// Solar radiation pressure on a totally absorbing surface at 1 AU [N/m^2 = Pa].
+constexpr double SOLAR_PRESSURE_1AU_PA = SOLAR_IRRADIANCE_1AU_W_M2 / (C_LIGHT * 1000.0);
+
 // ============================================================================
 // Mass Ratios (Planet/Sun)
 // ============================================================================

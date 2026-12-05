@@ -26,6 +26,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <cmath>
+#include <iomanip>
+#include <iostream>
 
 using namespace astdyn;
 
@@ -384,29 +386,23 @@ TEST(ValidazioneEsterna, J2TerrestreValoreAnalitico) {
 
 namespace {
 
-struct ApophisOracle { double jd; Eigen::Vector3d pos_au; };
+struct HorizonsOracle { double jd; Eigen::Vector3d pos_au; };
 
-const Eigen::Vector3d APOPHIS_POS0_AU(-9.239966398806005E-01, 5.912206763635087E-01, -5.340428779469323E-02);
-const Eigen::Vector3d APOPHIS_VEL0_AU_D(-8.138789687781776E-03, -1.231260540349406E-02, 4.647358984542194E-04);
-constexpr double APOPHIS_EPOCH_JD = 2461200.5;
-constexpr double APOPHIS_A1_AU_D2 = 4.999999873689E-13;
-constexpr double APOPHIS_A2_AU_D2 = -2.901766720242E-14;
+struct HorizonsCase {
+    double epoch_jd;
+    Eigen::Vector3d pos0_au;
+    Eigen::Vector3d vel0_au_d;
+    std::vector<HorizonsOracle> oracles;
+};
 
-const std::vector<ApophisOracle>& apophis_oracles() {
-    static const std::vector<ApophisOracle> oracles = {
-        {2460470.5, { 2.338600864890857E-01,  9.040928054311317E-01, -4.271874970150146E-02}},
-        {2460835.5, {-4.329284593634027E-01,  9.554553288136780E-01, -6.123302174135316E-02}},
-        {2461565.5, {-1.066180332980567E+00,  2.357576465296908E-03, -2.533249764493086E-02}},
-        {2461930.5, {-7.689951549478548E-01, -5.786146110029923E-01,  1.271596895141167E-02}},
-    };
-    return oracles;
-}
+using SettingsEdit = void (*)(propagation::PropagatorSettings&);
 
-/// Largest distance from Horizons over the four dates, in km.
-double apophis_max_error_km(bool is_yarkovsky_on, const char* asteroid_spk) {
+/// Propagates the Horizons state of the case to each oracle date; returns the distances in km.
+std::vector<double> horizons_errors_km(const HorizonsCase& c, const char* asteroid_spk, int asteroid_count,
+                                       SettingsEdit edit) {
     constexpr double AU_M = AU_KM * 1000.0;
-    double max_error_km = 0.0;
-    for (const auto& oracle : apophis_oracles()) {
+    std::vector<double> errors_km;
+    for (const auto& oracle : c.oracles) {
         AstDynEngine engine;
         AstDynConfig cfg = engine.config();
         cfg.verbose = false;
@@ -417,27 +413,71 @@ double apophis_max_error_km(bool is_yarkovsky_on, const char* asteroid_spk) {
         cfg.asteroid_ephemeris_file = asteroid_spk;
         cfg.propagator_settings.include_planets = true;
         cfg.propagator_settings.include_asteroids = true;
-        cfg.propagator_settings.asteroid_count = 16;
+        cfg.propagator_settings.asteroid_count = asteroid_count;
         cfg.propagator_settings.asteroid_ephemeris_file = asteroid_spk;
-        cfg.propagator_settings.include_yarkovsky = is_yarkovsky_on;
-        cfg.propagator_settings.yarkovsky_a1 = APOPHIS_A1_AU_D2;
-        cfg.propagator_settings.yarkovsky_a2 = APOPHIS_A2_AU_D2;
+        if (edit) edit(cfg.propagator_settings);
         engine.set_config(cfg);
-        const Eigen::Vector3d pos_m = APOPHIS_POS0_AU * AU_M;
-        const Eigen::Vector3d vel_m_s = APOPHIS_VEL0_AU_D * (AU_M / constants::SECONDS_PER_DAY);
+        const Eigen::Vector3d pos_m = c.pos0_au * AU_M;
+        const Eigen::Vector3d vel_m_s = c.vel0_au_d * (AU_M / constants::SECONDS_PER_DAY);
         const auto start = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
-            time::EpochTDB::from_jd(APOPHIS_EPOCH_JD), pos_m.x(), pos_m.y(), pos_m.z(),
+            time::EpochTDB::from_jd(c.epoch_jd), pos_m.x(), pos_m.y(), pos_m.z(),
             vel_m_s.x(), vel_m_s.y(), vel_m_s.z());
         engine.set_initial_orbit(propagation::cartesian_to_keplerian<core::ECLIPJ2000>(start));
         const auto k = engine.propagate_to(time::EpochTDB::from_jd(oracle.jd));
         const Eigen::Vector3d pos_au =
             propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k).position.to_eigen_si() / AU_M;
-        const double error_km = (pos_au - oracle.pos_au).norm() * AU_KM;
-        std::cout << "[apophis] yarkovsky=" << is_yarkovsky_on << " JD " << oracle.jd
-                  << " error " << error_km << " km\n";
-        max_error_km = std::max(max_error_km, error_km);
+        errors_km.push_back((pos_au - oracle.pos_au).norm() * AU_KM);
     }
-    return max_error_km;
+    return errors_km;
+}
+
+double print_errors(const char* label, const HorizonsCase& c, const std::vector<double>& errors_km) {
+    double max_km = 0.0;
+    for (size_t i = 0; i < errors_km.size(); ++i) {
+        std::cout << "[" << label << "] JD " << std::fixed << std::setprecision(1) << c.oracles[i].jd
+                  << " error " << std::setprecision(4) << errors_km[i] << " km\n";
+        max_km = std::max(max_km, errors_km[i]);
+    }
+    return max_km;
+}
+
+// (99942) Apophis, Horizons JPL#220 (A1 = 4.999999873689e-13, A2 = -2.901766720242e-14 AU/d^2,
+// SB441-N16), heliocentric ecliptic J2000 vectors downloaded 2026-12-05.
+const HorizonsCase& apophis_case() {
+    static const HorizonsCase c{2461200.5,
+        {-9.239966398806005E-01, 5.912206763635087E-01, -5.340428779469323E-02},
+        {-8.138789687781776E-03, -1.231260540349406E-02, 4.647358984542194E-04},
+        {{2460470.5, { 2.338600864890857E-01,  9.040928054311317E-01, -4.271874970150146E-02}},
+         {2460835.5, {-4.329284593634027E-01,  9.554553288136780E-01, -6.123302174135316E-02}},
+         {2461565.5, {-1.066180332980567E+00,  2.357576465296908E-03, -2.533249764493086E-02}},
+         {2461930.5, {-7.689951549478548E-01, -5.786146110029923E-01,  1.271596895141167E-02}}}};
+    return c;
+}
+
+void apophis_yarkovsky(propagation::PropagatorSettings& s) {
+    s.include_yarkovsky = true;
+    s.yarkovsky_a1 = 4.999999873689E-13;
+    s.yarkovsky_a2 = -2.901766720242E-14;
+}
+
+// (101955) Bennu, Horizons trajectory sb-101955-118_long (JPL#118, OSIRIS-REx), vectors
+// downloaded 2026-12-05. JPL SBDB 118: AMRAT = 2.635943157e-6 m^2/kg, RHO = 1191.53 kg/m^3;
+// the Horizons header prints AMRAT = .00000026 and A1 = A2 = A3 = 0.
+const HorizonsCase& bennu_case() {
+    static const HorizonsCase c{2461200.5,
+        {-1.060773470000052E+00, 2.973104222572990E-01, 3.525022137468389E-02},
+        {-7.632470150069474E-03, -1.461429727418587E-02, -1.515935669674371E-03},
+        {{2461020.5, { 9.560350511431600E-01, -5.736578204833933E-01, -6.406152681247249E-02}},
+         {2461110.5, { 3.705110170950757E-01,  8.123066229752239E-01,  8.445209270100293E-02}},
+         {2461290.5, {-9.302619217075528E-01, -9.438081036109940E-01, -9.631554564621524E-02}},
+         {2461380.5, { 1.510982110130489E-01, -1.299207517907966E+00, -1.377754584076211E-01}}}};
+    return c;
+}
+
+void bennu_radiation_pressure(propagation::PropagatorSettings& s) {
+    s.include_radiation_pressure = true;
+    s.srp_area_to_mass_m2_kg = 2.635943157E-6;
+    s.srp_reflectivity_coefficient = 1.0;
 }
 
 } // namespace
@@ -446,10 +486,33 @@ TEST(ValidazioneEsterna, YarkovskyApophisControJPL220) {
     const char* spk = std::getenv("ASTDYN_ASTEROID_SPK");
     if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
     if (!spk || !file_esiste(spk)) GTEST_SKIP() << "ASTDYN_ASTEROID_SPK non impostata";
-    const double without_km = apophis_max_error_km(false, spk);
-    const double with_km = apophis_max_error_km(true, spk);
+    const auto& c = apophis_case();
+    const double without_km = print_errors("apophis senza", c, horizons_errors_km(c, spk, 16, nullptr));
+    const double with_km = print_errors("apophis A1/A2", c, horizons_errors_km(c, spk, 16, apophis_yarkovsky));
     std::cout << "[apophis] max error without " << without_km << " km, with " << with_km << " km\n";
     // Measured 2026-12-05: without 8.90 km, with 0.063 km (worst of the four dates).
     EXPECT_GT(without_km, 1.0);
     EXPECT_LT(with_km, 0.2);
+}
+
+// Radiation pressure on Bennu: Horizons' Bennu trajectory also contains a thermophysical
+// Yarkovsky model (Farnocchia et al. 2021) and 343 perturbers on DE424, which AstDyn does not
+// reproduce; the test records the measured effect and only checks that it is not worse.
+TEST(ValidazioneEsterna, PressioneRadiazioneBennuControJPL118) {
+    const char* spk = std::getenv("ASTDYN_ASTEROID_SPK");
+    if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
+    if (!spk || !file_esiste(spk)) GTEST_SKIP() << "ASTDYN_ASTEROID_SPK non impostata";
+    const auto& c = bennu_case();
+    const double without_km = print_errors("bennu senza", c, horizons_errors_km(c, spk, 16, nullptr));
+    const double with_km = print_errors("bennu SRP", c, horizons_errors_km(c, spk, 16, bennu_radiation_pressure));
+    std::cout << "[bennu] max error without " << without_km << " km, with SRP " << with_km << " km\n";
+    const char* full = std::getenv("ASTDYN_ASTEROID_SPK_FULL");
+    if (full && file_esiste(full)) {
+        print_errors("bennu SRP 343", c, horizons_errors_km(c, full, 343, bennu_radiation_pressure));
+        print_errors("bennu 343", c, horizons_errors_km(c, full, 343, nullptr));
+    }
+    // Measured 2026-12-05 (16 perturbers): worst date -180 d, 2.31 km without, 0.59 km with
+    // radiation pressure; with the 343 perturbers of sb441-n373s 0.58 km.
+    EXPECT_GT(without_km, 2.0);
+    EXPECT_LT(with_km, 0.8);
 }

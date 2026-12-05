@@ -90,37 +90,57 @@ Eigen::Vector3d ForceField::total_acceleration(
     // 5. Harmonic Corrections (J2)
     acc += j2_correction(t, pos_au);
 
-    // 6. Non-gravitational (Yarkovsky) acceleration
-    if (settings_.include_yarkovsky) {
-        acc += yarkovsky_acceleration(t, pos_au, vel_au_d);
+    // 6. Non-gravitational accelerations (Yarkovsky / Marsden, solar radiation pressure)
+    if (settings_.include_yarkovsky || settings_.include_radiation_pressure) {
+        const HeliocentricState helio = heliocentric_state(t, pos_au, vel_au_d);
+        if (settings_.include_yarkovsky) acc += yarkovsky_acceleration(helio);
+        if (settings_.include_radiation_pressure) acc += radiation_pressure_acceleration(helio);
     }
 
     return acc;
 }
 
-// Marsden model as used by JPL (SBDB model_pars A1, A2 with R0 = 1 AU, NM = 2, NK = 0):
-// a = (1 AU / r)^2 * (A1 r_hat + A2 t_hat), with r and v heliocentric and t_hat the
-// in-plane direction perpendicular to r_hat, on the side of the motion.
-Eigen::Vector3d ForceField::yarkovsky_acceleration(time::EpochTDB t, const Eigen::Vector3d& pos_au,
-                                                   const Eigen::Vector3d& vel_au_d) const {
-    Eigen::Vector3d helio_pos_au = pos_au;
-    Eigen::Vector3d helio_vel_au_d = vel_au_d;
-    if (settings_.baricentric_integration && ephemeris_ && ephemeris_->getProvider()) {
-        const Eigen::Matrix3d R_work = settings_.integrate_in_ecliptic
-            ? coordinates::ReferenceFrame::j2000_to_ecliptic(t) : Eigen::Matrix3d::Identity();
-        constexpr double AU_M = constants::AU * 1000.0;
-        const Eigen::Vector3d sun_pos_au = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / AU_M;
-        const Eigen::Vector3d sun_vel_au_d = ephemeris_->getProvider()
-            ->getVelocity(ephemeris::CelestialBody::SUN, t).to_eigen_si() * (constants::SECONDS_PER_DAY / AU_M);
-        helio_pos_au -= R_work * sun_pos_au;
-        helio_vel_au_d -= R_work * sun_vel_au_d;
-    }
-    const double dist_au = helio_pos_au.norm();
-    const Eigen::Vector3d radial_dir = helio_pos_au / dist_au;
-    const Eigen::Vector3d normal_dir = helio_pos_au.cross(helio_vel_au_d).normalized();
+ForceField::HeliocentricState ForceField::heliocentric_state(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                                                             const Eigen::Vector3d& vel_au_d) const {
+    HeliocentricState helio{pos_au, vel_au_d};
+    if (!settings_.baricentric_integration || !ephemeris_ || !ephemeris_->getProvider()) return helio;
+    const Eigen::Matrix3d R_work = settings_.integrate_in_ecliptic
+        ? coordinates::ReferenceFrame::j2000_to_ecliptic(t) : Eigen::Matrix3d::Identity();
+    constexpr double AU_M = constants::AU * 1000.0;
+    const Eigen::Vector3d sun_pos_au = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / AU_M;
+    const Eigen::Vector3d sun_vel_au_d = ephemeris_->getProvider()
+        ->getVelocity(ephemeris::CelestialBody::SUN, t).to_eigen_si() * (constants::SECONDS_PER_DAY / AU_M);
+    helio.pos_au -= R_work * sun_pos_au;
+    helio.vel_au_d -= R_work * sun_vel_au_d;
+    return helio;
+}
+
+// g(r) of the JPL non-gravitational model (Marsden et al. 1973; Horizons manual):
+// ALN (r/R0)^-NM (1 + (r/R0)^NN)^-NK.
+double ForceField::nongrav_g(double dist_au) const {
+    const double scaled = dist_au / settings_.nongrav_r0_au;
+    return settings_.nongrav_aln * std::pow(scaled, -settings_.nongrav_nm)
+         * std::pow(1.0 + std::pow(scaled, settings_.nongrav_nn), -settings_.nongrav_nk);
+}
+
+// a = g(r) (A1 r_hat + A2 t_hat + A3 n_hat), r and v heliocentric; t_hat lies in the
+// orbital plane, perpendicular to r_hat, on the side of the motion.
+Eigen::Vector3d ForceField::yarkovsky_acceleration(const HeliocentricState& helio) const {
+    const double dist_au = helio.pos_au.norm();
+    const Eigen::Vector3d radial_dir = helio.pos_au / dist_au;
+    const Eigen::Vector3d normal_dir = helio.pos_au.cross(helio.vel_au_d).normalized();
     const Eigen::Vector3d transverse_dir = normal_dir.cross(radial_dir);
-    const double g_of_r = 1.0 / (dist_au * dist_au);
-    return g_of_r * (settings_.yarkovsky_a1 * radial_dir + settings_.yarkovsky_a2 * transverse_dir);
+    return nongrav_g(dist_au) * (settings_.yarkovsky_a1 * radial_dir + settings_.yarkovsky_a2 * transverse_dir
+                                 + settings_.yarkovsky_a3 * normal_dir);
+}
+
+// Radial push away from the Sun: Cr (A/m) P(1 AU) (1 AU / r)^2, converted from m/s^2 to AU/day^2.
+Eigen::Vector3d ForceField::radiation_pressure_acceleration(const HeliocentricState& helio) const {
+    constexpr double MS2_TO_AU_D2 = constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY / (constants::AU * 1000.0);
+    const double dist_au = helio.pos_au.norm();
+    const double accel_1au_m_s2 = settings_.srp_reflectivity_coefficient * settings_.srp_area_to_mass_m2_kg
+                                * constants::SOLAR_PRESSURE_1AU_PA;
+    return (accel_1au_m_s2 * MS2_TO_AU_D2 / (dist_au * dist_au)) * (helio.pos_au / dist_au);
 }
 
 Eigen::Vector3d ForceField::n_body_perturbation(time::EpochTDB t, const Eigen::Vector3d& pos_au) const {

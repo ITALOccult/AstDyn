@@ -1,0 +1,97 @@
+/**
+ * @file test_nongravitational.cpp
+ * @brief Non-gravitational accelerations of ForceField against their analytic values.
+ *
+ * Only the selected term is switched on (no planets, no relativity, no J2), so the
+ * total acceleration minus the solar term is the term under test. The solar term is
+ * ~3e-4 AU/d^2, so its rounding (~1e-20) limits the check to ~1e-7 relative.
+ */
+#include <gtest/gtest.h>
+#include <astdyn/propagation/ForceField.hpp>
+#include <astdyn/core/Constants.hpp>
+#include <cmath>
+
+using namespace astdyn;
+
+namespace {
+
+propagation::PropagatorSettings bare_settings() {
+    propagation::PropagatorSettings settings;
+    settings.include_planets = false;
+    settings.include_moon = false;
+    settings.include_asteroids = false;
+    settings.include_relativity = false;
+    settings.include_sun_j2 = false;
+    settings.include_earth_j2 = false;
+    return settings;
+}
+
+Eigen::Vector3d extra_acceleration(const propagation::PropagatorSettings& settings,
+                                   const Eigen::Vector3d& pos_au, const Eigen::Vector3d& vel_au_d) {
+    const propagation::ForceField field(settings);
+    const auto t = time::EpochTDB::from_mjd(61200.0);
+    const Eigen::Vector3d central = -settings.central_body_gm * pos_au / std::pow(pos_au.norm(), 3);
+    return field.total_acceleration(t, pos_au, vel_au_d) - central;
+}
+
+constexpr double MS2_TO_AU_D2 = constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY / (constants::AU * 1000.0);
+
+} // namespace
+
+TEST(Nongravitational, RadiationPressureAtOneAU) {
+    auto settings = bare_settings();
+    settings.include_radiation_pressure = true;
+    settings.srp_area_to_mass_m2_kg = 2.635943157E-6;   // (101955) Bennu, JPL SBDB solution 118
+    settings.srp_reflectivity_coefficient = 1.0;
+    const Eigen::Vector3d pos_au(1.0, 0.0, 0.0);
+    const Eigen::Vector3d acc = extra_acceleration(settings, pos_au, Eigen::Vector3d(0.0, 0.0172, 0.0));
+    // 1361 W/m^2 / c * A/m, radial and away from the Sun
+    const double expected_m_s2 = 1361.0 / 299792458.0 * 2.635943157E-6;
+    EXPECT_NEAR(acc.x() / (expected_m_s2 * MS2_TO_AU_D2), 1.0, 1e-7);
+    EXPECT_NEAR(acc.y(), 0.0, 1e-19);
+    EXPECT_NEAR(acc.z(), 0.0, 1e-19);
+}
+
+TEST(Nongravitational, RadiationPressureScalesAsInverseSquareAndCr) {
+    auto settings = bare_settings();
+    settings.include_radiation_pressure = true;
+    settings.srp_area_to_mass_m2_kg = 1e-3;
+    const Eigen::Vector3d v(0.0, 0.01, 0.0);
+    const double at_1au = extra_acceleration(settings, Eigen::Vector3d(1.0, 0.0, 0.0), v).norm();
+    const double at_2au = extra_acceleration(settings, Eigen::Vector3d(0.0, 2.0, 0.0), Eigen::Vector3d(-0.01, 0.0, 0.0)).norm();
+    EXPECT_NEAR(at_2au / at_1au, 0.25, 1e-7);
+    settings.srp_reflectivity_coefficient = 1.15;
+    const double reflective = extra_acceleration(settings, Eigen::Vector3d(1.0, 0.0, 0.0), v).norm();
+    EXPECT_NEAR(reflective / at_1au, 1.15, 1e-7);
+}
+
+TEST(Nongravitational, MarsdenComponentsAlongRTN) {
+    auto settings = bare_settings();
+    settings.include_yarkovsky = true;
+    settings.yarkovsky_a1 = 1e-12;
+    settings.yarkovsky_a2 = -2e-13;
+    settings.yarkovsky_a3 = 3e-14;
+    // r along x at 2 AU, motion along +y: r_hat = x, t_hat = y, n_hat = z; g = (1/2)^2
+    const Eigen::Vector3d acc = extra_acceleration(settings, Eigen::Vector3d(2.0, 0.0, 0.0), Eigen::Vector3d(0.0, 0.01, 0.0));
+    EXPECT_NEAR(acc.x(), 0.25 * 1e-12, 1e-19);
+    EXPECT_NEAR(acc.y(), 0.25 * -2e-13, 1e-19);
+    EXPECT_NEAR(acc.z(), 0.25 * 3e-14, 1e-19);
+}
+
+TEST(Nongravitational, CometLawOfHorizonsManual) {
+    // Default comet constants of the Horizons manual (R0 = 2.808 AU, ALN = 0.1112620426,
+    // NM = 2.15, NN = 5.093, NK = 4.6142): g(R0) = ALN * 2^-NK, and g(1 AU) = 1 by construction.
+    auto settings = bare_settings();
+    settings.include_yarkovsky = true;
+    settings.yarkovsky_a1 = 1e-8;
+    settings.nongrav_r0_au = 2.808;
+    settings.nongrav_aln = 0.1112620426;
+    settings.nongrav_nm = 2.15;
+    settings.nongrav_nn = 5.093;
+    settings.nongrav_nk = 4.6142;
+    const Eigen::Vector3d v(0.0, 0.01, 0.0);
+    const double at_1au = extra_acceleration(settings, Eigen::Vector3d(1.0, 0.0, 0.0), v).x();
+    EXPECT_NEAR(at_1au / 1e-8, 1.0, 1e-4);
+    const double at_r0 = extra_acceleration(settings, Eigen::Vector3d(2.808, 0.0, 0.0), v).x();
+    EXPECT_NEAR(at_r0 / 1e-8, 0.1112620426 * std::pow(2.0, -4.6142), 1e-12);
+}

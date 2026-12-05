@@ -153,8 +153,12 @@ private:
     Eigen::Vector3d n_body_perturbation(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
     Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r, const Eigen::Vector3d& v) const;
     Eigen::Vector3d j2_correction(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d yarkovsky_acceleration(time::EpochTDB t, const Eigen::Vector3d& pos_au,
-                                           const Eigen::Vector3d& vel_au_d) const;
+    struct HeliocentricState { Eigen::Vector3d pos_au; Eigen::Vector3d vel_au_d; };
+    HeliocentricState heliocentric_state(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                                         const Eigen::Vector3d& vel_au_d) const;
+    double nongrav_g(double dist_au) const;
+    Eigen::Vector3d yarkovsky_acceleration(const HeliocentricState& helio) const;
+    Eigen::Vector3d radiation_pressure_acceleration(const HeliocentricState& helio) const;
 };
 
 } // namespace astdyn::propagation

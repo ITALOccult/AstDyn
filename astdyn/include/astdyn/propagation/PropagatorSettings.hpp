@@ -43,11 +43,26 @@ struct PropagatorSettings {
 
     bool integrate_in_ecliptic = true;
 
-    /// Non-gravitational acceleration in the Marsden form used by JPL (g(r) = (1 AU / r)^2):
-    /// A1 radial and A2 transverse, in AU/day^2, as published by the JPL SBDB orbit solution.
+    /// Non-gravitational acceleration in the Marsden form used by JPL Horizons/SBDB:
+    /// a = g(r) (A1 r_hat + A2 t_hat + A3 n_hat), A1..A3 in AU/day^2,
+    /// g(r) = ALN (r/R0)^-NM (1 + (r/R0)^NN)^-NK. The defaults are the asteroid law
+    /// of the SBDB solutions (R0 = 1 AU, ALN = 1, NM = 2, NK = 0, i.e. g = (1 AU/r)^2);
+    /// for comets SBDB publishes its own constants.
     bool include_yarkovsky = false;
     double yarkovsky_a1 = 0.0;
     double yarkovsky_a2 = 0.0;
+    double yarkovsky_a3 = 0.0;
+    double nongrav_r0_au = 1.0;
+    double nongrav_aln = 1.0;
+    double nongrav_nm = 2.0;
+    double nongrav_nn = 0.0;
+    double nongrav_nk = 0.0;
+
+    /// Solar radiation pressure, radial: a = Cr * (A/m) * P(1 AU) * (1 AU / r)^2.
+    /// Horizons' AMRAT assumes total absorption (Cr = 1); with reflectivity rho, Cr = 1 + rho.
+    bool include_radiation_pressure = false;
+    double srp_area_to_mass_m2_kg = 0.0;
+    double srp_reflectivity_coefficient = 1.0;
 
     bool baricentric_integration = false;
 
@@ -85,6 +100,10 @@ struct PropagatorSettings {
         s.include_yarkovsky       = cfg.get<bool>  ("physics.yarkovsky.enabled",     s.include_yarkovsky);
         s.yarkovsky_a1            = cfg.get<double>("physics.yarkovsky.a1",          s.yarkovsky_a1);
         s.yarkovsky_a2            = cfg.get<double>("physics.yarkovsky.a2",          s.yarkovsky_a2);
+        s.yarkovsky_a3            = cfg.get<double>("physics.yarkovsky.a3",          s.yarkovsky_a3);
+        s.include_radiation_pressure   = cfg.get<bool>  ("physics.radiation_pressure.enabled", s.include_radiation_pressure);
+        s.srp_area_to_mass_m2_kg       = cfg.get<double>("physics.radiation_pressure.area_to_mass", s.srp_area_to_mass_m2_kg);
+        s.srp_reflectivity_coefficient = cfg.get<double>("physics.radiation_pressure.cr", s.srp_reflectivity_coefficient);
         s.baricentric_integration = cfg.get<bool>  ("integrator.barycentric",        s.baricentric_integration);
         s.integrate_in_ecliptic   = cfg.get<bool>  ("integrator.ecliptic_frame",     s.integrate_in_ecliptic);
         return s;

@@ -47,6 +47,10 @@ propagation::PropagatorSettings Configurator::parsePropagatorSettings(const json
         if (p.contains("include_yarkovsky")) s.include_yarkovsky = p["include_yarkovsky"].get<bool>();
         if (p.contains("yarkovsky_a1")) s.yarkovsky_a1 = p["yarkovsky_a1"].get<double>();
         if (p.contains("yarkovsky_a2")) s.yarkovsky_a2 = p["yarkovsky_a2"].get<double>();
+        if (p.contains("yarkovsky_a3")) s.yarkovsky_a3 = p["yarkovsky_a3"].get<double>();
+        if (p.contains("include_radiation_pressure")) s.include_radiation_pressure = p["include_radiation_pressure"].get<bool>();
+        if (p.contains("srp_area_to_mass_m2_kg")) s.srp_area_to_mass_m2_kg = p["srp_area_to_mass_m2_kg"].get<double>();
+        if (p.contains("srp_reflectivity_coefficient")) s.srp_reflectivity_coefficient = p["srp_reflectivity_coefficient"].get<double>();
     }
     return s;
 }

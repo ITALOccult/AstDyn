@@ -155,7 +155,11 @@ PYBIND11_MODULE(pyastdyn, m) {
         .def_readwrite("integrate_in_ecliptic", &propagation::PropagatorSettings::integrate_in_ecliptic)
         .def_readwrite("include_yarkovsky", &propagation::PropagatorSettings::include_yarkovsky)
         .def_readwrite("yarkovsky_a1", &propagation::PropagatorSettings::yarkovsky_a1)
-        .def_readwrite("yarkovsky_a2", &propagation::PropagatorSettings::yarkovsky_a2);
+        .def_readwrite("yarkovsky_a2", &propagation::PropagatorSettings::yarkovsky_a2)
+        .def_readwrite("yarkovsky_a3", &propagation::PropagatorSettings::yarkovsky_a3)
+        .def_readwrite("include_radiation_pressure", &propagation::PropagatorSettings::include_radiation_pressure)
+        .def_readwrite("srp_area_to_mass_m2_kg", &propagation::PropagatorSettings::srp_area_to_mass_m2_kg)
+        .def_readwrite("srp_reflectivity_coefficient", &propagation::PropagatorSettings::srp_reflectivity_coefficient);
 
     py::class_<propagation::Integrator, std::shared_ptr<propagation::Integrator>>(m, "Integrator")
         .def("reset_statistics", &propagation::Integrator::reset_statistics);
