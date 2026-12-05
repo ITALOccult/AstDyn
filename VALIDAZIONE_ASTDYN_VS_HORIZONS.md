@@ -203,6 +203,21 @@ soluzioni orbitali indipendenti (AstDyS e JPL), che alla stessa epoca vale già
 ~10 mas e cresce nel tempo perché le due orbite hanno elementi leggermente
 diversi. A parità di orbita AstDyn sta a **0,4 mas**.
 
+### 5.2 Sensibilità al modello di forze
+
+Lo stesso confronto di §4 ripetuto sull'app cambiando **solo** il force field,
+stessi elementi (`.eq1`) e stesse cinque epoche (5–9 dicembre 2026, (9091)):
+
+| force field | scarto medio | scarto massimo | Δ distanza |
+|---|---:|---:|---:|
+| Due corpi | 13,79″ | 14,28″ | −4060 km |
+| Completo | 0,028″ | 0,029″ | −7 km |
+
+Senza pianeti la propagazione deriva di **14 secondi d'arco** in cinque giorni
+di arco (circa 20 000 km alla distanza dell'oggetto): il modello di forze è
+dunque la scelta più pesante dell'intera catena dopo l'orbita di partenza, e
+va sempre dichiarato quando si pubblicano dei numeri.
+
 Conseguenza pratica: per un confronto con OWC o con Horizons che voglia
 misurare AstDyn, si devono usare gli elementi di JPL; per un confronto che
 misura la catena completa (quella che l'app usa davvero, cioè `.eq1` da AstDyS)
