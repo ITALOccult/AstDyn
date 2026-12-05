@@ -264,8 +264,10 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 | Durata centrale | 0,31 s | non pubblicata | — |
 | Diametro | 4,624 ± 0,21 km | 4,62 km | +0,004 km |
 | Velocità relativa | 14,76 km/s | 14,76 km/s | 0,00 km/s |
+| 1σ trasversale | 102,2 km | 100 km (0,0647″) | +2 km |
 
-- Distanza geocentrica all'evento: **2,1281 AU**; i 16 km valgono **10,4 mas**.
+- Distanza geocentrica all'evento: **2,1281 AU**; i 16 km valgono **10,4 mas**,
+  cioè **0,16σ** sull'incertezza dichiarata.
 - Attenzione: ricostruendo l'evento dagli **elementi `<Orbit>`** pubblicati da
   OWC nello stesso XML si ottiene un impatto di ~1426 km, cioè ~600 km
   distante dal loro stesso vettore di miss. I due blocchi dell'XML di OWC non
@@ -305,10 +307,23 @@ e il conto torna: √(0,0590² + 0,0267²) = 0,0648″ = **64,8 mas**, cioè
 (4,6 km), cioè ~70–100 km: coerente con `sigma1_as`, non un campo da
 moltiplicare per gli altri.
 
-I 16 km di differenza fra AstDyn e OWC sull'impatto valgono **0,16σ** rispetto
-all'incertezza dichiarata da OWC. Per AstDyn la 1σ trasversale si ricava dalla
-covarianza del `.eq1` propagata con il motore: per l'evento 6.1 vale **23 km**,
-cioè 20 km di scarto = **0,9σ** del nostro.
+### Confronto delle incertezze
+
+La 1σ trasversale di AstDyn si ricava dalla covarianza del `.eq1` propagata con
+il motore (`apply_uncertainty`, campo `cross_track_sigma_km`), la stessa strada
+che usa l'app.
+
+| Evento | 1σ AstDyn | 1σ OWC | Scarto sull'impatto | In unità di σ |
+|---|---:|---:|---:|---:|
+| 6.1 (9091) | 23,2 km | non disponibile qui | 20 km | 0,9σ (nostra) |
+| 6.2 (420248) | 102,2 km | 100 km (0,0647″) | 16 km | 0,16σ |
+
+Sull'evento 6.2 i due enti dichiarano la stessa incertezza (102 km contro
+100 km) e le due previsioni cadono a **0,16σ** l'una dall'altra: l'accordo è
+molto migliore dell'incertezza dichiarata, quindi entrambe le stime sono, se
+mai, conservative. Per l'evento 6.1 il record `<Errors>` di OWC non è
+disponibile in questo documento, quindi il confronto delle incertezze è
+completo solo sul 6.2.
 
 > Correzione rispetto alla prima stesura: la 1σ di OWC era stata letta come
 > prodotto fra i due campi (15,817 × 0,0647″ = 1,02″), da cui l'errato
@@ -344,6 +359,9 @@ for n in 1 2 433 101955 9091 420248; do
 done
 ```
 
+La 1σ trasversale è quella che l'app mostra nel confronto OWC (campo `1σ`)
+e corrisponde a `cross_track_sigma_km` dell'evento.
+
 Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 **Strumenti** (AstDyn vs Horizons):
 
@@ -361,9 +379,8 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    ravvicinato (< 0,1 AU) e oggetti con perturbazioni asteroidali forti.
 3. **Due eventi** nella tabella delle occultazioni. Servono altri eventi OWC
    per una statistica; la tabella è predisposta per l'aggiunta.
-4. La 1σ di AstDyn è disponibile per l'evento 6.1 ma non ancora calcolata per
-   il 6.2: il confronto delle incertezze (§6.3) è quindi completo solo su un
-   evento.
+4. Il confronto delle incertezze (§6.3) è completo solo sull'evento 6.2: per
+   il 6.1 manca il record `<Errors>` di OWC in questo documento.
 5. La durata centrale è calcolata come Ø/v con il diametro misurato del
    catalogo, che per questi due oggetti è di provenienza JPL.
 
@@ -376,7 +393,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Modello di osservazione AstDyn (posizione astrometrica), 6 asteroidi | **0,04–0,89 mas** |
 | Scarto dovuto alla sola orbita di partenza (nostra `.eq1` vs JPL), a parità di AstDyn | **da 3 a 477 mas** secondo l'oggetto |
 | Occultazione 6.1: impatto AstDyn contro OWC | −20 km (**−15 mas**), 0,9σ nostro |
-| Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**), 0,16σ OWC |
+| Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**), 0,16σ (1σ: 102 km contro 100 km) |
 
 AstDyn propaga e trasforma le posizioni al livello del decimo di mas, su tutti
 e sei gli asteroidi della campagna (NEA in avvicinamento compresi). Gli scarti
