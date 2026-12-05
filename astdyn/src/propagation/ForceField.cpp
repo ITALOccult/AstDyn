@@ -16,10 +16,22 @@ ForceField::ForceField(const PropagatorSettings& settings,
 {
     if (settings_.include_asteroids) {
         asteroids_ = std::make_shared<ephemeris::AsteroidPerturbations>();
-        if (settings_.use_default_asteroid_set) asteroids_->loadAstDynDefaultSet();
-        else if (settings_.use_default_30_set) asteroids_->loadDefault30Asteroids();
+        const bool is_selection = !settings_.include_asteroids_list.empty() || settings_.asteroid_count > 0;
+        if (is_selection) {
+            asteroids_->loadSelection(settings_.asteroid_count, settings_.include_asteroids_list);
+        } else if (settings_.use_default_asteroid_set) {
+            asteroids_->loadAstDynDefaultSet();
+        } else if (settings_.use_default_30_set) {
+            asteroids_->loadDefault30Asteroids();
+        }
         if (!settings_.asteroid_ephemeris_file.empty()) {
             asteroids_->loadSPK(settings_.asteroid_ephemeris_file);
+        }
+        asteroids_->dropBodiesWithoutPositions();
+        // The body being propagated must never attract itself: propagating
+        // (1) Ceres with Ceres among the perturbers is a singular force.
+        for (int number : settings_.exclude_asteroids_list) {
+            asteroids_->setAsteroidEnabled(number, false);
         }
         // Un modello di forze che dichiara i perturbatori e poi non ne carica
         // nessuno e' peggio di uno che non li dichiara: silenziosamente
@@ -50,7 +62,7 @@ Eigen::Vector3d ForceField::total_acceleration(
     
     if (settings_.baricentric_integration && ephemeris_) {
         // Absolute SSB integration: attraction from Sun
-        auto sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
+        Eigen::Vector3d sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
         Eigen::Vector3d ds = sun_ssb - pos_au;
         acc = (constants::GMS / std::pow(ds.norm(), 3)) * ds;
     } else {
@@ -66,7 +78,7 @@ Eigen::Vector3d ForceField::total_acceleration(
 
     // 3. Asteroid Perturbations
     if (settings_.include_asteroids && asteroids_ && ephemeris_) {
-        auto sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
+        Eigen::Vector3d sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
         acc += asteroids_->computePerturbationRaw(pos_au, t.mjd(), sun_ssb, settings_.integrate_in_ecliptic);
     }
 

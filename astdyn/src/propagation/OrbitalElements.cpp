@@ -67,8 +67,8 @@ double CartesianElements::energy() const {
 }
 
 Eigen::Vector3d CartesianElements::angular_momentum() const {
-    auto r_au = position.to_eigen_si() / (constants::AU * 1000.0);
-    auto v_aud = velocity.to_eigen_si() * (86400.0 / (constants::AU * 1000.0));
+    Eigen::Vector3d r_au = position.to_eigen_si() / (constants::AU * 1000.0);
+    Eigen::Vector3d v_aud = velocity.to_eigen_si() * (86400.0 / (constants::AU * 1000.0));
     return r_au.cross(v_aud);
 }
 

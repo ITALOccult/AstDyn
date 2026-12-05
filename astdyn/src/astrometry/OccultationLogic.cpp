@@ -1043,7 +1043,13 @@ void OccultationLogic::apply_uncertainty(
     // gradients still omit those terms (~1e-8 of the Keplerian one), so the
     // cost of Phi and Psi is unchanged.
     propagation::PropagatorSettings stt_settings = engine.config().propagator_settings;
-    stt_settings.asteroid_ephemeris_file = engine.config().asteroid_ephemeris_file;
+    // Same rule as AstDynEngine::update_propagator: the top-level field only
+    // overrides when set. Copying it unconditionally emptied the SPK the
+    // caller had put in propagator_settings, and the nominal trajectory of the
+    // uncertainty propagation lost every perturber without an SPK position.
+    if (!engine.config().asteroid_ephemeris_file.empty()) {
+        stt_settings.asteroid_ephemeris_file = engine.config().asteroid_ephemeris_file;
+    }
     stt_settings.integrate_in_ecliptic   = true;
     stt_settings.baricentric_integration = false;
     auto stt_force = std::make_shared<propagation::ForceField>(

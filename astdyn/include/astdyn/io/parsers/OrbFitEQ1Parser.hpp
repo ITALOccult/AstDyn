@@ -6,6 +6,7 @@
 #include <sstream>
 #include <cmath>
 #include <algorithm>
+#include <cctype>
 
 namespace astdyn::io::parsers {
 
@@ -20,6 +21,8 @@ public:
 
         OrbitalElements elem;
         std::string line;
+        std::string designation;
+        bool is_after_header = false;
         
         while (std::getline(file, line)) {
             // Trim leading/trailing whitespace for easier detection
@@ -27,7 +30,12 @@ public:
             trimmed.erase(0, trimmed.find_first_not_of(" \t\r\n"));
             trimmed.erase(trimmed.find_last_not_of(" \t\r\n") + 1);
 
-            if (trimmed.starts_with("! Object")) {
+            if (trimmed == "END_OF_HEADER") {
+                is_after_header = true;
+            } else if (is_after_header && designation.empty() && is_designation_line(trimmed)) {
+                // OEF2.0: the record starts with the designation line ("9091").
+                designation = unquote(trimmed);
+            } else if (trimmed.starts_with("! Object")) {
                 elem.object_name = trimmed.substr(8);
                 elem.object_name.erase(0, elem.object_name.find_first_not_of(" "));
             } else if (trimmed.starts_with("EQU")) {
@@ -72,11 +80,36 @@ public:
                 iss >> elem.magnitude >> elem.mag_slope;
             }
         }
+        if (elem.object_name.empty()) elem.object_name = designation;
+        if (elem.object_name.empty()) elem.object_name = numeric_file_stem(filepath);
         return elem;
     }
 
     std::string name() const override { return "OrbFit EQ1 Parser (OEF2.0)"; }
     
+    /** Designation line of an OEF2.0 record: not a comment, not a keyword. */
+    static bool is_designation_line(const std::string& trimmed) {
+        if (trimmed.empty() || trimmed.starts_with("!")) return false;
+        for (const char* keyword : {"EQU", "KEP", "CAR", "COM", "MJD", "MAG", "LSP", "COV", "NOR", "RMS", "EIG", "WEA"}) {
+            if (trimmed.starts_with(keyword)) return false;
+        }
+        return trimmed.find('=') == std::string::npos;
+    }
+
+    static std::string unquote(std::string text) {
+        std::erase(text, '\'');
+        return text;
+    }
+
+    /** "…/9091.eq1" -> "9091"; anything that is not a plain number -> "". */
+    static std::string numeric_file_stem(const std::string& filepath) {
+        const auto slash = filepath.find_last_of("/\\");
+        std::string stem = filepath.substr(slash == std::string::npos ? 0 : slash + 1);
+        stem = stem.substr(0, stem.find('.'));
+        const bool is_number = !stem.empty() && std::all_of(stem.begin(), stem.end(), ::isdigit);
+        return is_number ? stem : std::string();
+    }
+
     bool can_handle(const std::string& filepath) const override {
         return filepath.ends_with(".eq1") || filepath.ends_with(".oel");
     }

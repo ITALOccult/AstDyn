@@ -20,7 +20,7 @@ Eigen::Vector3d aberrazione_differenziale(
  * @brief Applica la deflessione relativistica (Gravitational Light Deflection).
  * 
  * @param rho_eq Vettore posizione geocentrico (Equatoriale J2000).
- * @param observer_to_sun_eq Vettore dall'osservatore al Sole (Equatoriale J2000).
+ * @param observer_to_sun_eq Vettore dall'osservatore al Sole (Equatoriale J2000), in metri.
  * @return Vettore corretto per la deflessione gravitazionale.
  */
 Eigen::Vector3d deflessione_relativistica(

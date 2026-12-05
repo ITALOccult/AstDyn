@@ -181,12 +181,18 @@ HorizonsClient::query_observation(const std::string& target, const time::EpochTD
 
 // --- URL Builders ---
 
+std::string HorizonsClient::format_julian_date(double julian_date) {
+    std::ostringstream ss;
+    ss << "JD" << std::fixed << std::setprecision(9) << julian_date;
+    return ss.str();
+}
+
 std::string HorizonsClient::build_elements_url(const std::string& target, const time::EpochTDB& epoch) {
     std::stringstream ss;
     ss << config_.base_url << "?format=json&COMMAND='" << url_encode(format_command(target)) << "'"
        << "&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='ELEMENTS'&CENTER='500@10'"
-       << "&START_TIME='JD" << std::fixed << std::setprecision(6) << (epoch.mjd() + 2400000.5) << "'"
-       << "&STOP_TIME='JD" << (epoch.mjd() + 2400000.6) << "'"
+       << "&START_TIME='" << format_julian_date(epoch.mjd() + 2400000.5) << "'"
+       << "&STOP_TIME='" << format_julian_date(epoch.mjd() + 2400000.6) << "'"
        << "&STEP_SIZE='1d'&OUT_UNITS='AU-D'";
     return ss.str();
 }
@@ -196,8 +202,8 @@ std::string HorizonsClient::build_vectors_url(const std::string& target, const t
     ss << config_.base_url << "?format=json&COMMAND='" << url_encode(format_command(target)) << "'"
        << "&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'"
        << "&CENTER='" << url_encode(center) << "'"
-       << "&START_TIME='JD" << std::fixed << std::setprecision(6) << (epoch.mjd() + 2400000.5) << "'"
-       << "&STOP_TIME='JD" << std::fixed << std::setprecision(6) << (epoch.mjd() + 2400000.6) << "'"
+       << "&START_TIME='" << format_julian_date(epoch.mjd() + 2400000.5) << "'"
+       << "&STOP_TIME='" << format_julian_date(epoch.mjd() + 2400000.6) << "'"
        << "&STEP_SIZE='1d'&REF_PLANE='FRAME'&REF_SYSTEM='ICRF'&CSV_FORMAT='NO'&VEC_TABLE='2'";
     
     std::cout << "[Horizons] Query URL: " << ss.str() << "\n";
@@ -209,8 +215,8 @@ std::string HorizonsClient::build_observer_url(const std::string& target, const 
     auto epoch_utc = time::to_utc(epoch);
     ss << config_.base_url << "?format=json&COMMAND='" << url_encode(format_command(target)) << "'"
        << "&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='" << observer << "'"
-       << "&START_TIME='JD" << std::fixed << std::setprecision(6) << (epoch_utc.mjd() + 2400000.5) << "'"
-       << "&STOP_TIME='JD" << (epoch_utc.mjd() + 2400000.6) << "'"
+       << "&START_TIME='" << format_julian_date(epoch_utc.mjd() + 2400000.5) << "'"
+       << "&STOP_TIME='" << format_julian_date(epoch_utc.mjd() + 2400000.6) << "'"
        << "&STEP_SIZE='1d'&QUANTITIES='1,20'&EXTRA_PREC='YES'";
     return ss.str();
 }

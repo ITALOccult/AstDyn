@@ -274,9 +274,9 @@ bool GaussIOD::solve_slant_ranges(
     double tau1_days = tau1.to_days();
     double tau3_days = tau3.to_days();
 
-    auto r1_au = R1.to_eigen_si() / constants::AU;
-    auto r2_au = R2.to_eigen_si() / constants::AU;
-    auto r3_au = R3.to_eigen_si() / constants::AU;
+    Eigen::Vector3d r1_au = R1.to_eigen_si() / constants::AU;
+    Eigen::Vector3d r2_au = R2.to_eigen_si() / constants::AU;
+    Eigen::Vector3d r3_au = R3.to_eigen_si() / constants::AU;
 
     double rho2_au = 1.0; 
     

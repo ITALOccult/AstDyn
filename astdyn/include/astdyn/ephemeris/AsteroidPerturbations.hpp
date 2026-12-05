@@ -54,6 +54,8 @@ struct AsteroidData {
     astrometry::Angle M0;                 ///< Mean anomaly at epoch
     time::EpochTDB epoch;                 ///< Epoch
     double mean_motion_deg_day;           ///< Mean motion [deg/day]
+    /// False for bodies known only through an SPK (no elements to fall back on).
+    bool has_analytic_elements = true;
     
     /**
      * @brief Construct from raw values (for compatibility with existing data tables)
@@ -176,10 +178,26 @@ public:
     void loadDefaultAsteroids();
 
     /**
-     * @brief Load the specific AstDyn default set of 17 asteroids (Pluto + 16 massive asteroids)
-     * with custom numbering 10-26 as requested.
+     * @brief Load the AstDyn default set: Pluto + the 16 most massive asteroids
+     * (number = asteroid number, Pluto = 134340).
      */
     void loadAstDynDefaultSet();
+
+    /**
+     * @brief Perturbers chosen from the DE441 list (De441Perturbers.hpp).
+     *
+     * With a non-empty list of asteroid numbers that list is used, otherwise
+     * the first most_massive_count bodies of the DE441 list. Pluto is always
+     * added. GM from the DE441 list; positions from the SPK, or from the
+     * default-set elements for the 17 bodies that have them.
+     */
+    void loadSelection(int most_massive_count, const std::vector<int>& numbers);
+
+    /**
+     * @brief Drops the bodies with neither an SPK segment nor elements.
+     * @return how many were dropped.
+     */
+    int dropBodiesWithoutPositions();
 
     /**
      * @brief Load the top 30 most massive asteroids
@@ -226,23 +244,24 @@ namespace ast17 {
      */
     std::vector<AsteroidData> getDefaultAsteroids();
     
-    // Constants for most massive asteroids (GM in km³/s²)
-    constexpr double GM_CERES = 62.6284;         // (1) Ceres (dwarf planet)
-    constexpr double GM_PALLAS = 13.8;           // (2) Pallas
-    constexpr double GM_VESTA = 17.8;            // (4) Vesta
-    constexpr double GM_HYGIEA = 5.78;           // (10) Hygiea
-    constexpr double GM_EUNOMIA = 2.1;           // (15) Eunomia
-    constexpr double GM_PSYCHE = 1.8;            // (16) Psyche
-    constexpr double GM_EUPHROSYNE = 1.7;        // (31) Euphrosyne
-    constexpr double GM_EUROPA = 1.59;           // (52) Europa
-    constexpr double GM_CYBELE = 1.58;           // (65) Cybele
-    constexpr double GM_SYLVIA = 1.50;           // (87) Sylvia
-    constexpr double GM_THISBE = 1.3;            // (88) Thisbe
-    constexpr double GM_DAVIDA = 2.0;            // (511) Davida
-    constexpr double GM_INTERAMNIA = 2.1;        // (704) Interamnia
-    constexpr double GM_BAMBERGA = 0.7;          // (324) Bamberga
-    constexpr double GM_PATIENTIA = 0.8;         // (451) Patientia
-    constexpr double GM_CAMILLA = 1.12;          // (107) Camilla
+    // GM in km^3/s^2 from JPL IOM 392R-21-005 (Farnocchia 2021) Table 1,
+    // the values used for DE441 (previous values were 1-68% off).
+    constexpr double GM_CERES = 62.628889;         // (1) Ceres (dwarf planet)
+    constexpr double GM_PALLAS = 13.665878;           // (2) Pallas
+    constexpr double GM_VESTA = 17.288233;            // (4) Vesta
+    constexpr double GM_HYGIEA = 5.625148;           // (10) Hygiea
+    constexpr double GM_EUNOMIA = 2.023021;           // (15) Eunomia
+    constexpr double GM_PSYCHE = 1.589658;            // (16) Psyche
+    constexpr double GM_EUPHROSYNE = 1.079371;        // (31) Euphrosyne
+    constexpr double GM_EUROPA = 2.683036;           // (52) Europa
+    constexpr double GM_CYBELE = 0.938106;           // (65) Cybele
+    constexpr double GM_SYLVIA = 2.168232;           // (87) Sylvia
+    constexpr double GM_THISBE = 1.189808;            // (88) Thisbe
+    constexpr double GM_DAVIDA = 3.894483;            // (511) Davida
+    constexpr double GM_INTERAMNIA = 2.830410;        // (704) Interamnia
+    constexpr double GM_BAMBERGA = 0.619300;          // (324) Bamberga
+    constexpr double GM_PATIENTIA = 0.581856;         // (451) Patientia
+    constexpr double GM_CAMILLA = 1.443738;          // (107) Camilla
 }
 
 } // namespace ephemeris
