@@ -37,7 +37,7 @@ separate per poter dire qualcosa di sensato:
 |---|---|---|
 | A | **Propagazione** (integratore + modello di forze) | si parte dagli elementi di JPL e si propaga con AstDyn |
 | B | **Modello di osservazione di AstDyn** (frame, tempo di luce, efemeridi planetarie) | si confrontano posizioni astrometriche a parità di orbita |
-| C | **Soluzione orbitale** (elementi `.eq1` di AstDyS contro quelli di JPL) | si confrontano le due orbite di partenza, entrambe propagate da AstDyn |
+| C | **Orbita di partenza** (la nostra `.eq1` contro gli elementi di JPL) | si confrontano le due orbite di partenza, entrambe propagate da AstDyn |
 | D | **Geometria dell'occultazione** (impatto, durata, diametro) | si confronta l'evento con quello pubblicato da OWC |
 
 Riferimenti indipendenti usati: **JPL Horizons** (effemeridi da DE441) e **OWC**
@@ -159,11 +159,12 @@ stessa data), non dal modello di osservazione.
 
 ## 5. Test C — Effetto dell'orbita di partenza
 
-Stesse epoche, stesso AstDyn, cambia solo l'orbita di partenza: il `.eq1` di
-AstDyS oppure gli elementi di JPL. **La propagazione è in ogni caso di AstDyn**:
-cambia solo da dove partono le condizioni iniziali.
+Stesse epoche, stesso AstDyn, cambia solo l'orbita di partenza: la **nostra**
+`.eq1` (il file OEF2.0 che l'app scarica da AstDyS) oppure gli elementi
+osculatori di JPL. **La propagazione è in ogni caso di AstDyn**: cambia solo da
+dove partono le condizioni iniziali.
 
-| MJD | Partenza `.eq1` AstDyS, propagata da AstDyn [mas] | Partenza elementi JPL, propagata da AstDyn [mas] | Scarto dovuto all'orbita di partenza [mas] |
+| MJD | Nostra orbita (`.eq1`), propagata da AstDyn [mas] | Elementi JPL, propagati da AstDyn [mas] | Scarto dovuto all'orbita di partenza [mas] |
 |---:|---:|---:|---:|
 | 61020.0 | 8,71 | 0,34 | 8,4 |
 | 61110.0 | 1,94 | 0,31 | 1,6 |
@@ -178,8 +179,8 @@ cambia solo da dove partono le condizioni iniziali.
 ### 5.1 Campagna su sei asteroidi
 
 Stesse epoche e stesso AstDyn: cambia solo l'orbita di partenza. La tabella
-riporta lo scarto **AstDyn + `.eq1` AstDyS** contro **Horizons** (cioè orbita
-AstDyS + motore), in **mas**.
+riporta lo scarto **AstDyn che parte dalla nostra `.eq1`** contro **Horizons**,
+in **mas**.
 
 | Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g | massimo |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -191,15 +192,16 @@ AstDyS + motore), in **mas**.
 | (420248) 2011 JW2 | 22,4 | 15,6 | 18,6 | 24,3 | 11,9 | 19,8 | 27,0 | 25,8 | **27,0** |
 
 Da confrontare riga per riga con la tabella §4.1: il motore sta sotto il mas,
-questi scarti vanno da **3 mas** a **477 mas** a seconda di quanto la soluzione
-di AstDyS si discosta da quella di JPL per quell'oggetto. Per (101955) Bennu —
+questi scarti vanno da **3 mas** a **477 mas** a seconda di quanto la nostra
+orbita di partenza si discosta da quella di JPL per quell'oggetto. Per (101955) Bennu —
 un NEA con osservazioni radar e una soluzione JPL molto vincolata — la
 differenza fra le due orbite arriva a **0,48″**, due ordini di grandezza sopra
 qualsiasi errore del motore.
 
 **Conclusione centrale del documento**: lo scarto di 28 mas che si osserva
 usando il `.eq1` **non è un errore di AstDyn**. È la differenza fra due
-soluzioni orbitali indipendenti (AstDyS e JPL), che alla stessa epoca vale già
+soluzioni orbitali indipendenti (la nostra, che arriva da AstDyS, e quella di
+JPL), che alla stessa epoca vale già
 ~10 mas e cresce nel tempo perché le due orbite hanno elementi leggermente
 diversi. A parità di orbita AstDyn sta a **0,4 mas**.
 
@@ -220,7 +222,7 @@ va sempre dichiarato quando si pubblicano dei numeri.
 
 Conseguenza pratica: per un confronto con OWC o con Horizons che voglia
 misurare AstDyn, si devono usare gli elementi di JPL; per un confronto che
-misura la catena completa (quella che l'app usa davvero, cioè `.eq1` da AstDyS)
+misura la catena completa (quella che l'app usa davvero, cioè la nostra `.eq1`)
 lo scarto atteso è dell'ordine di 10–30 mas.
 
 ## 6. Test D — Occultazioni previste contro OWC
@@ -346,7 +348,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 **Strumenti** (AstDyn vs Horizons):
 
 - **Posizioni**: confronto con Horizons, con selettore della sorgente degli
-  elementi (AstDyS `.eq1` oppure JPL) e del modello di forze;
+  elementi (nostra `.eq1` oppure JPL) e del modello di forze;
 - **Elementi**: tre tabelle — elementi all'epoca del `.eq1`, elementi
   propagati da noi, e *solo propagazione* partendo dagli elementi di JPL.
 
@@ -372,13 +374,13 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL) | **≤ 0,56 mas** (peggiore della campagna) |
 | Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 4,83 mas** (peggiore: (9091) a +180 g) |
 | Modello di osservazione AstDyn (posizione astrometrica), 6 asteroidi | **0,04–0,89 mas** |
-| Scarto dovuto alla sola orbita di partenza (AstDyS vs JPL), a parità di AstDyn | **da 3 a 477 mas** secondo l'oggetto |
+| Scarto dovuto alla sola orbita di partenza (nostra `.eq1` vs JPL), a parità di AstDyn | **da 3 a 477 mas** secondo l'oggetto |
 | Occultazione 6.1: impatto AstDyn contro OWC | −20 km (**−15 mas**), 0,9σ nostro |
 | Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**), 0,16σ OWC |
 
 AstDyn propaga e trasforma le posizioni al livello del decimo di mas, su tutti
 e sei gli asteroidi della campagna (NEA in avvicinamento compresi). Gli scarti
 di decine o centinaia di mas che si vedono nei confronti con OWC e con Horizons
-usando il `.eq1` vengono dalla **soluzione orbitale di partenza**, e sono
+usando la nostra `.eq1` vengono dalla **soluzione orbitale di partenza**, e sono
 quantificati separatamente al §5: la scelta dell'orbita pesa fino a tre ordini
 di grandezza più del motore.
