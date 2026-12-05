@@ -274,9 +274,13 @@ bool GaussIOD::solve_slant_ranges(
     double tau1_days = tau1.to_days();
     double tau3_days = tau3.to_days();
 
-    Eigen::Vector3d r1_au = R1.to_eigen_si() / constants::AU;
-    Eigen::Vector3d r2_au = R2.to_eigen_si() / constants::AU;
-    Eigen::Vector3d r3_au = R3.to_eigen_si() / constants::AU;
+    // to_eigen_si() is in metres, constants::AU in km: dividing by AU alone
+    // left the observer vectors 1000 times too large (IOD on real (203)
+    // Pompeja observations gave a = -1e-6 AU, e = 1.8e9).
+    constexpr double AU_M = constants::AU * 1000.0;
+    Eigen::Vector3d r1_au = R1.to_eigen_si() / AU_M;
+    Eigen::Vector3d r2_au = R2.to_eigen_si() / AU_M;
+    Eigen::Vector3d r3_au = R3.to_eigen_si() / AU_M;
 
     double rho2_au = 1.0; 
     

@@ -296,3 +296,33 @@ TEST(ValidazioneEsterna, CerereDalloSPKInEclitticaComeJPL) {
     // quella attuale. L'errore di frame valeva ~1.5e8 km.
     EXPECT_LT((nostro_km - jpl_km).norm(), 50.0) << "scarto " << (nostro_km - jpl_km).norm() << " km";
 }
+
+// ===========================================================================
+// IOD di Gauss su osservazioni reali di (203) Pompeja (AstDyS .rwo).
+// Regressione: GaussIOD divideva i vettori dell'osservatore (metri) per
+// constants::AU (km), quindi 1000 volte troppo grandi: a = -1e-6 AU,
+// e = 1.8e9. Con la correzione: a = 2.487 AU, e = 0.016, i = 3.215 deg
+// (orbita AstDyS: 2.7385 AU, 0.0611, 3.1721 deg). La IOD da tre
+// osservazioni e' approssimata: le soglie controllano un'orbita fisica,
+// non la precisione di un fit.
+// ===========================================================================
+TEST(ValidazioneEsterna, IODGaussPompejaOrbitaFisica) {
+    if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
+    std::string rwo;
+    if (const char* d = std::getenv("ASTDYN_TEST_DATA")) rwo = std::string(d) + "/pompeja_203_recent100.rwo";
+    if (!file_esiste(rwo)) GTEST_SKIP() << "fixture mancante: " << rwo;
+    if (const char* oc = std::getenv("ASTDYN_OBSCODES")) {
+        observations::ObservatoryDatabase::getInstance().loadFromMPCFile(oc);
+    }
+    AstDynEngine engine;
+    AstDynConfig cfg = engine.config();
+    cfg.ephemeris_type = EphemerisType::DE441;
+    cfg.ephemeris_file = ephemeris_path();
+    cfg.verbose = false;
+    engine.set_config(cfg);
+    ASSERT_GE(engine.load_observations(rwo), 3);
+    const auto k = engine.initial_orbit_determination();
+    EXPECT_NEAR(k.a.to_au(), 2.7385, 0.3);
+    EXPECT_LT(k.e, 0.2);
+    EXPECT_NEAR(k.i.to_deg(), 3.1721, 0.2);
+}
