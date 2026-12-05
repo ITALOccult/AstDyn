@@ -95,3 +95,34 @@ TEST(Nongravitational, CometLawOfHorizonsManual) {
     const double at_r0 = extra_acceleration(settings, Eigen::Vector3d(2.808, 0.0, 0.0), v).x();
     EXPECT_NEAR(at_r0 / 1e-8, 0.1112620426 * std::pow(2.0, -4.6142), 1e-12);
 }
+
+// The YAML file written by the IOccultCalc app ("Save configuration", example of
+// the Bennu radiation-pressure check) is read by the library with the same keys.
+#include <astdyn/AstDynEngine.hpp>
+#include <cstdlib>
+
+TEST(Nongravitational, LibraryReadsTheAppConfigurationFile) {
+    const char* data = std::getenv("ASTDYN_TEST_DATA");
+    if (!data) GTEST_SKIP() << "ASTDYN_TEST_DATA non impostata";
+    AstDynEngine engine;
+    engine.load_config(std::string(data) + "/app_config_bennu.yaml");
+    const auto& cfg = engine.config();
+    const auto& s = cfg.propagator_settings;
+    EXPECT_EQ(cfg.integrator_type, IntegratorType::RKF78);
+    EXPECT_DOUBLE_EQ(cfg.tolerance, 1e-12);
+    EXPECT_DOUBLE_EQ(cfg.initial_step_size, 0.1);
+    EXPECT_TRUE(s.include_planets);
+    EXPECT_TRUE(s.include_moon);
+    EXPECT_TRUE(s.include_asteroids);
+    EXPECT_TRUE(s.include_relativity);
+    EXPECT_TRUE(s.include_earth_j2);
+    EXPECT_TRUE(s.include_sun_j2);
+    EXPECT_FALSE(s.include_yarkovsky);
+    EXPECT_TRUE(s.include_radiation_pressure);
+    EXPECT_DOUBLE_EQ(s.srp_area_to_mass_m2_kg, 2.635943157e-6);
+    EXPECT_DOUBLE_EQ(s.srp_reflectivity_coefficient, 1.0);
+    EXPECT_DOUBLE_EQ(cfg.occultation_settings.max_mag_star, 14.0);
+    EXPECT_DOUBLE_EQ(cfg.occultation_settings.min_sun_altitude, -6.0);
+    EXPECT_DOUBLE_EQ(cfg.occultation_settings.min_moon_dist, 3.0);
+    EXPECT_EQ(cfg.asteroid_ephemeris_file.find("sb441-n16.bsp") != std::string::npos, true);
+}
