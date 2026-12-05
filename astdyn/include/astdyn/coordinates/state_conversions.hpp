@@ -1,6 +1,7 @@
 #ifndef ASTDYN_COORDINATES_STATE_CONVERSIONS_HPP
 #define ASTDYN_COORDINATES_STATE_CONVERSIONS_HPP
 
+#include <limits>
 #include "astdyn/types/orbital_state.hpp"
 #include "astdyn/math/kepler_solver.hpp"
 #include "astdyn/math/anomaly_conversions.hpp"
@@ -26,8 +27,10 @@ template <typename Frame>
     const OrbitalState<Frame, KeplerianTag>& state, 
     const double mu = constants::GM_EARTH) {
     const double a = state.a(), e = state.e();
+    // The safeguarded solver always converges for 0 <= e < 1; for e >= 1 there
+    // is no elliptic solution and the result is NaN rather than a silent E = M.
     const auto E_opt = math::solve_kepler_elliptic(Radian(state.m_anomaly()), math::KeplerSolverOptions{e});
-    const double E = E_opt.has_value() ? E_opt->value : state.m_anomaly();
+    const double E = E_opt.has_value() ? E_opt->value : std::numeric_limits<double>::quiet_NaN();
     const double nu = math::eccentric_to_true_anomaly(Radian(E), e).value;
 
     const double r = a * (1.0 - e * std::cos(E)), v_f = std::sqrt(mu * a) / r;

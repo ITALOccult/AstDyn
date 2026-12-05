@@ -3,6 +3,7 @@
  * @brief Unit tests for Kepler equation solvers (elliptic, hyperbolic, parabolic edge cases)
  */
 
+#include <algorithm>
 #include <gtest/gtest.h>
 #include "astdyn/math/kepler_solver.hpp"
 #include <cmath>
@@ -38,6 +39,34 @@ TEST(KeplerEllipticTest, HighEccentricity) {
     ASSERT_TRUE(E.has_value());
     double residual = E->value - 0.95 * std::sin(E->value) - 0.1;
     EXPECT_NEAR(residual, 0.0, 1e-11);
+}
+
+// Regression: plain Newton from E = M failed for e >= 0.98 at some M
+// (259 of 36000 values at e = 0.99) and the caller used E = M silently.
+TEST(KeplerEllipticTest, ConvergesForNearParabolicOrbits) {
+    for (double e : {0.98, 0.99, 0.995, 0.999}) {
+        int failures = 0;
+        double worst_residual = 0.0;
+        for (int k = 0; k < 36000; ++k) {
+            const double M = 2.0 * M_PI * k / 36000.0;
+            const auto E = solve_kepler_elliptic(Radian(M), KeplerSolverOptions{e});
+            if (!E.has_value()) { ++failures; continue; }
+            worst_residual = std::max(worst_residual, std::abs(E->value - e * std::sin(E->value) - M));
+        }
+        EXPECT_EQ(failures, 0) << "e = " << e;
+        EXPECT_LT(worst_residual, 1e-13) << "e = " << e;
+    }
+}
+
+// Reference: 200-step bisection in Python on [0, 2pi], independent of this code.
+TEST(KeplerEllipticTest, MatchesIndependentBisection) {
+    struct Case { double e, M, E; };
+    for (const auto& c : {Case{0.99, 0.01, 0.342270316491775}, Case{0.999, 0.001, 0.170850956323579},
+                          Case{0.98, 3.1, 3.120585498169024}, Case{0.995, 6.2, 5.493229313176686}}) {
+        const auto E = solve_kepler_elliptic(Radian(c.M), KeplerSolverOptions{c.e});
+        ASSERT_TRUE(E.has_value());
+        EXPECT_NEAR(E->value, c.E, 1e-11) << "e = " << c.e << " M = " << c.M;
+    }
 }
 
 TEST(KeplerEllipticTest, RejectsHyperbolicEccentricity) {
