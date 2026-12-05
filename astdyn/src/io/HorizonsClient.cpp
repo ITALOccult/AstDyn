@@ -39,6 +39,13 @@ static std::string url_encode(const std::string& value) {
 }
 
 static std::string format_command(const std::string& target) {
+    // Un numero secco puo' essere letto da Horizons come corpo maggiore:
+    // COMMAND='1' e' Mercurio, COMMAND='1;' e' (1) Ceres. Il punto e virgola
+    // finale forza la ricerca fra i corpi minori.
+    if (!target.empty() &&
+        target.find_first_not_of("0123456789") == std::string::npos) {
+        return target + ";";
+    }
     return target;
 }
 
