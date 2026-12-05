@@ -25,7 +25,7 @@ The Julian Day Number (JD) is the number of days elapsed since the epoch JD 0.0 
 For example:
 \begin{itemize}
     \item January 1, 2000, 12:00 TT = JD 2451545.0
-    \item November 26, 2025, 00:00 UTC $\approx$ JD 2460638.5
+    \item November 26, 2025, 00:00 UTC = JD 2461005.5
 \end{itemize}
 
 \subsection{Modified Julian Day}
@@ -61,6 +61,8 @@ UT1 corrects UT0 for polar motion effects:
 \end{equation}
 
 where $\Delta\lambda$ accounts for the shift in observer's longitude due to polar motion. UT1 represents the true rotational angle of the Earth.
+
+In AstDyn, $\text{UT1}-\text{UTC}$ is returned by \texttt{time::get\_dut1} (\texttt{src/time/TimeScale.cpp}), which interpolates a table read with \texttt{load\_dut1\_data(path)} from an IERS \texttt{finals} file. Without a file, a built-in table of six values (2020--2025) is used.\footnote{Known code issue (2026-12-05): src/time/TimeScale.cpp:206-211 and 292-295, without an IERS file DUT1 after 2025-01-01 is the constant $-0.15$~s, and no caller loads a file; 0.1~s of DUT1 error is about 46~m of Earth rotation at the equator.}
 
 \subsection{UTC (Coordinated Universal Time)}
 
@@ -126,7 +128,7 @@ The 32.184-second offset was chosen to maintain continuity with the old Ephemeri
 
 Barycentric Dynamical Time is the time scale for calculations at the solar system barycenter (center of mass). Due to general relativistic effects, time flows at different rates in different gravitational potentials.
 
-The relationship between TDB and TT includes both periodic and secular terms:
+The relationship between TDB and TT is, to the precision used in AstDyn, purely periodic (Fairhead \& Bretagnon approximation, \texttt{tt\_to\_tdb} in \texttt{src/time/TimeScale.cpp}):
 
 \begin{equation}
 \text{TDB} = \text{TT} + 0.001658 \sin(g) + 0.000014 \sin(2g) \text{ seconds}
@@ -138,7 +140,7 @@ where $g$ is the mean anomaly of Earth's orbit around the Sun:
 g = 357.53^\circ + 0.9856003^\circ(JD - 2451545.0)
 \end{equation}
 
-This correction is typically a few milliseconds but accumulates over long time spans.
+The difference is bounded by about 1.7~ms and does not accumulate. Over MJD 40000--70000 this formula differs from the ERFA routine \texttt{eraDtdb} (geocentre) by at most $3.6\times10^{-5}$~s (measured 2026-12-05).
 
 \section{Time Scale Relationships}
 
@@ -190,12 +192,13 @@ double mjd_tai = tt_to_tai(mjd_tt);
 // UT1 to UTC (requires Delta_UT from IERS)
 double delta_ut = 0.15;  // seconds
 double mjd_ut1 = 61000.0;
-double mjd_utc_computed = mjd_ut1 - delta_ut / 86400.0;
+double mjd_utc_computed = mjd_ut1 - delta_ut / astdyn::constants::SECONDS_PER_DAY;
+// Or, from a typed UTC epoch: EpochUT1 t_ut1 = to_ut1(t_utc);
 \end{lstlisting}
 
 \subsection{Leap Second Table}
 
-AstDyn maintains an internal table of leap seconds, updated periodically:
+AstDyn has a built-in table of all leap seconds from 1972 to 2017 (\texttt{load\_leap\_seconds} in \texttt{src/time/TimeScale.cpp}); further entries can be added at run time from a file with lines ``MJD TAI$-$UTC'' via \texttt{load\_leap\_seconds(path)}:
 
 \begin{table}[H]
 \centering
@@ -214,21 +217,14 @@ AstDyn maintains an internal table of leap seconds, updated periodically:
 
 \subsection{Delta T Approximations}
 
-For historical dates or future predictions where leap seconds are unknown, empirical formulas approximate $\Delta T = \text{TT} - \text{UT}$:
+Before 1972 UTC had no integer leap seconds, and AstDyn reconstructs $\text{TAI}-\text{UTC}$ as follows (\texttt{tai\_minus\_utc\_seconds} in \texttt{src/time/TimeScale.cpp}):
 
-\textbf{Before 1972} (polynomial fit):
-\begin{equation}
-\Delta T \approx -20 + 32t^2 \text{ seconds}
-\end{equation}
-where $t$ is centuries from 1820.
+\begin{itemize}
+    \item \textbf{1961--1971}: from the USNO table of offsets and rates, $\text{TAI}-\text{UTC} = \text{offset} + (\text{MJD} - \text{MJD}_0)\times\text{rate}$ (agrees with ERFA \texttt{eraDat} to $2\times10^{-15}$~s, measured 2026-12-05);
+    \item \textbf{before 1961}: the time is taken as UT and converted with the Espenak--Meeus polynomials for $\Delta T = \text{TT}-\text{UT}$ (1860--1961), and a constant $\Delta T = 13.7$~s before 1860.
+\end{itemize}
 
-\textbf{After 2015} (linear extrapolation):
-\begin{equation}
-\Delta T \approx 69.2 + 0.4 \times (y - 2015) \text{ seconds}
-\end{equation}
-where $y$ is the year.
-
-These approximations have uncertainties of several seconds and should not be used for precise work.
+No extrapolation is applied after the last tabulated leap second: $\text{TAI}-\text{UTC}$ stays at 37~s.
 
 \section{Practical Considerations}
 
@@ -247,7 +243,7 @@ For typical asteroid orbit determination:
 \begin{itemize}
     \item Position accuracy: $\sim 0.1''$ (arcsecond)
     \item Time accuracy needed: $\sim 0.01$ s
-    \item Effect of 1-second time error: $\sim 15''$ in RA for main-belt asteroid
+    \item Effect of 1-second time error: \textit{[value not reproducible, removed 2026-12-05]}
 \end{itemize}
 
 Therefore, using the correct time scale and accounting for leap seconds is essential.
@@ -258,6 +254,8 @@ Complete conversion from civil date to TDB:
 
 \begin{lstlisting}[style=cpp,caption={Converting calendar date to TDB}]
 #include <astdyn/time/TimeScale.hpp>
+#include <iomanip>
+#include <iostream>
 using namespace astdyn::time;
 
 // Input: UTC civil date
@@ -273,7 +271,7 @@ EpochTDB t_tdb = to_tdb(t_utc);
 
 std::cout << "MJD (TDB): " << std::fixed << std::setprecision(6) 
           << t_tdb.mjd() << std::endl;
-// Output: MJD (TDB): 61000.520833
+// Output: MJD (TDB): 61005.521634
 \end{lstlisting}
 
 \section{Further Reading}

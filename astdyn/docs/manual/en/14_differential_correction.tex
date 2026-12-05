@@ -64,7 +64,7 @@ Define:
     \mathbf{b} &= \mathbf{H}^T \mathbf{W} (\mathbf{o} - \mathbf{c}) \quad \text{(right-hand side)}
 \end{align}
 
-Solution: $\mathbf{N} \Delta\mathbf{y}_0 = \mathbf{b}$
+Solution: $\mathbf{N} \Delta\mathbf{y}_0 = \mathbf{b}$ (solved in AstDyn by $LDL^T$ factorisation, \texttt{DifferentialCorrector.hpp})
 
 Covariance: $\mathbf{C} = \mathbf{N}^{-1}$
 
@@ -103,7 +103,7 @@ Partials:
 \subsection{Frame Rotation and Coordinate Systems}
 
 A critical aspect of practical implementation is handling different coordinate systems.
-Typically, numerical integration and STM propagation are performed in the \textbf{Heliocentric Ecliptic J2000} frame (to align with planetary ephemerides like VSOP87), while observations are reported in the \textbf{Topocentric Equatorial J2000} frame (RA/Dec).
+Typically, numerical integration and STM propagation are performed in the \textbf{Heliocentric Ecliptic J2000} frame (the default integration frame of AstDyn, \texttt{PropagatorSettings::\allowbreak{}integrate\_\allowbreak{}in\_\allowbreak{}ecliptic}; planetary positions come from JPL DE441), while observations are reported in the \textbf{Topocentric Equatorial J2000} frame (RA/Dec).
 
 Therefore, the chain rule must include a rotation matrix $\mathbf{R}_{\text{ecl}\to\text{eq}}$:
 
@@ -147,9 +147,9 @@ Note: RA/Dec depend only on position, not velocity, in geometric partials. Veloc
 To ensure stability even when starting from poor initial orbit guesses (e.g., RMS $> 1000$ arcsec), AstDyn implements specific safeguards:
 
 \begin{description}
-    \item[Trust Region (Step Limiting)] The correction vector $\Delta\mathbf{y}_0$ is clamped to a maximum magnitude (0.1 AU for position) per iteration. This prevents "overshooting" into physically invalid regions (e.g., hyperbolic escape) due to linearity breakdown.
+    \item[Line Search (Step Limiting)] The correction is applied as $\mathbf{y}_0 + \alpha\Delta\mathbf{y}_0$, starting with $\alpha = 1$ and halving $\alpha$ (at most 5 times, never below $10^{-4}$) until the weighted RMS $\sqrt{\chi^2_{\text{red}}}$ decreases. If no step improves the fit at the first iteration the fit is declared not started and the initial orbit is kept; at later iterations it is taken as the minimum. This prevents "overshooting" into physically invalid regions due to linearity breakdown.
     
-    \item[Outlier Safety] Outlier rejection is disabled if the global RMS is very high ($> 100$ arcsec). This prevents the algorithm from discarding valid observations when the model is still far from convergence, allowing it to "walk" towards the solution first.
+    \item[Outlier Safety] Outlier rejection is disabled at the first iteration and while the RMS is very high ($\geq 1000$ arcsec); the rejection threshold then decreases from $10\sigma$ to $3\sigma$ over three iterations. This prevents the algorithm from discarding valid observations when the model is still far from convergence, allowing it to "walk" towards the solution first.
 \end{description}
 
 \section{Algorithm}
@@ -170,10 +170,10 @@ The differential correction algorithm implemented in AstDyn is detailed below.
         \STATE Accumulate: $\mathbf{b} \leftarrow \mathbf{b} + \mathbf{H}_i^T \mathbf{W}_i \boldsymbol{\xi}_i$
     \ENDFOR
     \STATE Solve $\mathbf{N} \Delta \mathbf{y}_0 = \mathbf{b}$
-    \STATE Update $\mathbf{y}_0^{(k+1)} \leftarrow \mathbf{y}_0^{(k)} + \Delta \mathbf{y}_0$
-    \STATE Compute new RMS $\sigma_{post}$
+    \STATE Line search: $\mathbf{y}_0^{(k+1)} \leftarrow \mathbf{y}_0^{(k)} + \alpha \Delta \mathbf{y}_0$, $\alpha \in \{1, 1/2, \ldots\}$, first $\alpha$ that lowers $\sqrt{\chi^2_{\text{red}}}$
+    \STATE Compute new RMS $\sigma_{post}$; flag outliers with the current threshold
     \STATE $k \leftarrow k+1$
-\UNTIL{Converged ($\|\Delta \mathbf{y}_0\| < \epsilon$) OR $k \ge k_{max}$}
+\UNTIL{Converged ($\|\Delta \mathbf{y}_0\| < 10^{-12}$ or $|\Delta\,\text{RMS}| < 0.001''$) OR $k \ge k_{max}$}
 \RETURN $\mathbf{y}_0^{(k)}$, Covariance $\mathbf{C} = \mathbf{N}^{-1}$
 \end{algorithmic}
 \end{algorithm}
@@ -183,18 +183,19 @@ The differential correction algorithm implemented in AstDyn is detailed below.
 \subsection{State Correction}
 
 \begin{equation}
-    ||\Delta\mathbf{y}_0|| < 10^{-8} \text{ AU, AU/day}
+    ||\Delta\mathbf{y}_0|| < 10^{-12} \text{ (AU, AU/day)}
 \end{equation}
 
 \subsection{RMS Change}
 
 \begin{equation}
-    \frac{|\text{RMS}^{(k+1)} - \text{RMS}^{(k)}|}{\text{RMS}^{(k)}} < 10^{-6}
+    |\text{RMS}^{(k+1)} - \text{RMS}^{(k)}| < 0.001 \text{ arcsec}
 \end{equation}
+(absolute, \texttt{rms\_\allowbreak{}tolerance\_\allowbreak{}arcsec}; either criterion ends the iteration).
 
 \subsection{Maximum Iterations}
 
-Typically converges in 3-10 iterations. If not converged after 20 iterations, suspect:
+The default maximum is 20 iterations (\texttt{DifferentialCorrectorSettings::\allowbreak{}max\_\allowbreak{}iterations}). If not converged after 20 iterations, suspect:
 \begin{itemize}
     \item Poor initial orbit
     \item Bad observations (outliers)
@@ -220,7 +221,7 @@ Typical $\sigma$:
 
 \subsection{Robust Weighting}
 
-Downweight outliers using Huber weights:
+\textit{[Not implemented in the current library (verified 2026-12-05).]} AstDyn rejects outliers instead (Chapter~\ref{ch:observations}). For reference, Huber weights are:
 
 \begin{equation}
     w_i' = \begin{cases}
@@ -243,11 +244,9 @@ From normal matrix:
 
 Diagonal elements: $\sigma_i = \sqrt{C_{ii}}$
 
-\textbf{Example} (asteroid with 100 observations over 30 days):
-\begin{itemize}
-    \item $\sigma_x \sim 10^{-7}$ AU (15 km)
-    \item $\sigma_v \sim 10^{-9}$ AU/day (1.7 mm/s)
-\end{itemize}
+\textbf{Example} (asteroid with 100 observations over 30 days): \textit{[value not reproducible, removed 2026-12-05]}.
+
+In AstDyn the covariance is the unscaled $(\mathbf{H}^T \mathbf{W} \mathbf{H})^{-1}$ computed at the final state, in Cartesian coordinates of the fit frame.
 
 \subsection{Correlation}
 
@@ -271,93 +270,7 @@ Uncertainty grows with time. For short-arc solutions, $\sigma$ can increase expo
 
 \section{Implementation}
 
-\begin{lstlisting}[language=C++,caption={Differential correction implementation}]
-using namespace astdyn;
-using namespace astdyn::physics;
-
-struct DCResult {
-    CartesianStateTyped<core::ECLIPJ2000> state;
-    CovarianceMatrixAU<core::ECLIPJ2000> covariance;
-    double rms;
-    int iterations;
-    std::vector<double> residuals;
-};
-
-DCResult differential_correction(
-    const Vector6d& initial_state,
-    double epoch,
-    const std::vector<Observation>& observations,
-    const ForceModel& forces,
-    const EphemerisInterface& ephemeris,
-    int max_iterations = 20,
-    double tol = 1e-8)
-{
-    Vector6d y0 = initial_state;
-    double prev_rms = 1e10;
-    
-    for (int iter = 0; iter < max_iterations; ++iter) {
-        // Accumulate normal matrix and RHS
-        Matrix6d N = Matrix6d::Zero();
-        Vector6d b = Vector6d::Zero();
-        double chi2 = 0.0;
-        std::vector<double> residuals;
-        
-        for (const auto& obs : observations) {
-            // Propagate with STM
-            auto [y_obs, Phi] = propagate_with_stm(y0, epoch, obs.epoch, forces);
-            
-            // Predict observation
-            Vector2d computed = predict_observation(y_obs, obs.epoch, obs.obs_code, ephemeris);
-            
-            // Residual (O-C)
-            Vector2d residual;
-            residual(0) = (obs.ra - computed(0)) * cos(obs.dec);  // RA cos(Dec)
-            residual(1) = obs.dec - computed(1);  // Dec
-            
-            residuals.push_back(residual.norm() * RAD_TO_ARCSEC);
-            
-            // Geometric partials
-            Matrix<double, 2, 3> geom_partials = compute_ra_dec_partials(y_obs, obs, ephemeris);
-            
-            // Full partials via STM
-            Matrix<double, 2, 6> H;
-            H.block<2, 3>(0, 0) = geom_partials;
-            H.block<2, 3>(0, 3).setZero();
-            H = H * Phi;  // Chain rule
-            
-            // Weights
-            double w_ra = 1.0 / (obs.sigma_ra * obs.sigma_ra);
-            double w_dec = 1.0 / (obs.sigma_dec * obs.sigma_dec);
-            Matrix2d W = Vector2d(w_ra, w_dec).asDiagonal();
-            
-            // Accumulate normal equations
-            N += H.transpose() * W * H;
-            b += H.transpose() * W * residual;
-            chi2 += residual.transpose() * W * residual;
-        }
-        
-        // Solve normal equations
-        Vector6d delta_y0 = N.ldlt().solve(b);
-        
-        // Update state
-        y0 += delta_y0;
-        
-        // Compute RMS
-        int dof = 2 * observations.size() - 6;  // degrees of freedom
-        double rms = sqrt(chi2 / dof) * RAD_TO_ARCSEC;
-        
-        // Check convergence
-        if (delta_y0.norm() < tol && abs(rms - prev_rms) < 1e-6) {
-            Matrix6d covariance = N.inverse();
-            return {y0, covariance, rms, iter + 1, residuals};
-        }
-        
-        prev_rms = rms;
-    }
-    
-    throw std::runtime_error("DC did not converge");
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The implementation is \texttt{DifferentialCorrector<Frame>::\allowbreak{}fit(observations, initial\_\allowbreak{}state, settings)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}DifferentialCorrector.hpp}), called by \texttt{AstDynEngine::\allowbreak{}fit\_\allowbreak{}orbit}.
 
 \section{Example: Asteroid 203 Pompeja}
 
@@ -373,79 +286,11 @@ DCResult differential_correction(
 
 \subsection{Results}
 
-\begin{lstlisting}[language=C++,caption={Running DC on Pompeja}]
-// Load observations from MPC format file
-std::vector<Observation> obs = load_mpc_observations("pompeja.obs");
-std::cout << "Loaded " << obs.size() << " observations\n";
-
-// Initial orbit from Horizons
-Vector6d y0_initial = /* ... from JPL ... */;
-double epoch = 2460000.5;  // JD
-
-// Force model
-auto forces = std::make_shared<ForceModel>();
-forces->add_perturbation(std::make_shared<SunGravity>());
-forces->add_perturbation(std::make_shared<JupiterPerturbation>());
-forces->add_perturbation(std::make_shared<SaturnPerturbation>());
-
-// Ephemeris
-SpiceInterface spice;
-spice.load_kernel("de440.bsp");
-
-// Run differential correction
-try {
-    auto result = differential_correction(y0_initial, epoch, obs, *forces, spice);
-    
-    std::cout << "Converged in " << result.iterations << " iterations\n";
-    std::cout << "RMS = " << result.rms << " arcsec\n";
-    
-    // Print orbital elements
-    OrbitalElements elem = OrbitalElements::from_cartesian(result.state, epoch);
-    std::cout << "\nImproved orbit:\n";
-    std::cout << "a = " << elem.a << " +/- " << sqrt(result.covariance(0,0)) << " AU\n";
-    std::cout << "e = " << elem.e << " +/- " << sqrt(result.covariance(1,1)) << "\n";
-    std::cout << "i = " << elem.i * RAD_TO_DEG << " deg\n";
-    
-    // Largest residuals
-    std::sort(result.residuals.begin(), result.residuals.end(), std::greater<>());
-    std::cout << "\nTop 5 residuals:\n";
-    for (int i = 0; i < 5; ++i) {
-        std::cout << i+1 << ". " << result.residuals[i] << " arcsec\n";
-    }
-    
-} catch (const std::exception& e) {
-    std::cerr << "Error: " << e.what() << "\n";
-}
-\end{lstlisting}
-
-\textbf{Typical output}:
-\begin{verbatim}
-Loaded 100 observations
-Converged in 5 iterations
-RMS = 0.658 arcsec
-
-Improved orbit:
-a = 2.7436 +/- 0.000001 AU
-e = 0.0624 +/- 0.000005
-i = 11.743 deg
-
-Top 5 residuals:
-1. 2.34 arcsec
-2. 1.98 arcsec
-3. 1.76 arcsec
-4. 1.65 arcsec
-5. 1.54 arcsec
-\end{verbatim}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Results: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \subsection{Interpretation}
 
-\begin{itemize}
-    \item \textbf{RMS = 0.658"}: Excellent fit, consistent with CCD astrometry precision
-    \item \textbf{5 iterations}: Rapid convergence indicates good initial orbit
-    \item \textbf{$\sigma_a = 10^{-6}$ AU}: Semimajor axis determined to ~150 km
-    \item \textbf{Top residuals $<$2.5"}: No obvious outliers
-    \item \textbf{Covariance}: Formal uncertainty, propagate for ephemeris error
-\end{itemize}
+\textit{[value not reproducible, removed 2026-12-05]}
 
 \section{Troubleshooting}
 
@@ -500,11 +345,10 @@ Key points about differential correction:
     \item \textbf{Normal equations} $\mathbf{N}\Delta\mathbf{y}_0 = \mathbf{b}$ solved iteratively
     \item \textbf{Observation partials} computed via chain rule with STM
     \item \textbf{Geometric partials} relate RA/Dec to topocentric position
-    \item \textbf{Convergence} typically in 3-10 iterations
+    \item \textbf{Convergence} when the correction or the RMS change becomes negligible (at most 20 iterations by default)
     \item \textbf{Covariance matrix} $\mathbf{C} = \mathbf{N}^{-1}$ gives formal uncertainty
     \item \textbf{RMS} indicates fit quality; target $<$1" for modern CCD
-    \item \textbf{Robust weighting} downweights outliers
-    \item \textbf{Pompeja example} demonstrates complete workflow
+    \item \textbf{Outlier rejection} with a threshold decreasing from $10\sigma$ to $3\sigma$, and a line search on each correction
 \end{enumerate}
 
 Next chapter covers residual analysis for quality assessment and outlier detection.

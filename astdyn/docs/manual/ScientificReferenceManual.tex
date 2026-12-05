@@ -42,8 +42,10 @@ The total acceleration $\ba$ is the sum of:
 \begin{itemize}
     \item \textbf{Central Newtonian Gravity}: $\ba_{2B} = -\frac{\mu}{r^3}\br$
     \item \textbf{N-Body Perturbations}: Sum of direct and indirect terms from planets.
-    \item \textbf{Relativistic Corrections (1PN)}: Einstein-Infeld-Hoffmann equation approximation.
-    \item \textbf{Solar Radiation Pressure}: Cannonball model.
+    \item \textbf{Asteroid Perturbations}: massive asteroids (default set: Pluto and 16 asteroids, \texttt{loadAstDynDefaultSet}), \texttt{src/ephemeris/AsteroidPerturbations.cpp}.
+    \item \textbf{Relativistic Corrections (1PN)}: Schwarzschild PPN term of the Sun, $\beta=\gamma=1$ by default (\texttt{ForceField::relativistic\_correction}).
+    \item \textbf{Solar $J_2$} (optional).
+    \item \textbf{Solar Radiation Pressure}: \textit{[Not implemented in the current library (verified 2026-12-05).]}
 \end{itemize}
 
 \chapter{Numerical Integration Algorithms}
@@ -62,13 +64,15 @@ The RKF78 integrator is an explicit method with adaptive step size control. It u
     \STATE $\mathbf{Y}_i = \mathbf{y}_n + h \sum_{j=1}^{i-1} a_{ij} \mathbf{k}_j$
     \STATE $\mathbf{k}_i = \mathbf{f}(T_i, \mathbf{Y}_i)$
 \ENDFOR
-\STATE \textbf{Update State}: $\mathbf{y}_{n+1} = \mathbf{y}_n + h \sum_{i=1}^{13} b_i \mathbf{k}_i$
-\STATE \textbf{Error Estimation}: $\hat{\mathbf{y}}_{n+1} = \mathbf{y}_n + h \sum_{i=1}^{13} \hat{b}_i \mathbf{k}_i$
-\STATE $\epsilon = \norm{\mathbf{y}_{n+1} - \hat{\mathbf{y}}_{n+1}}_\infty$
+\STATE \textbf{7th-order solution}: $\mathbf{y}^{(7)} = \mathbf{y}_n + h \sum_{i=1}^{13} b_i \mathbf{k}_i$
+\STATE \textbf{8th-order solution}: $\mathbf{y}^{(8)} = \mathbf{y}_n + h \sum_{i=1}^{13} \hat{b}_i \mathbf{k}_i$
+\STATE $\epsilon = \max_j |y^{(8)}_j - y^{(7)}_j| / \max(|y_{n,j}|, |y^{(8)}_j|, 1)$
 \STATE \textbf{Step Size Control}:
 \IF{$\epsilon \le TOL$}
-    \STATE Accept step: $t_{n+1} = t_n + h$
+    \STATE Accept step: $t_{n+1} = t_n + h$, $\mathbf{y}_{n+1} = \mathbf{y}^{(8)}$ (local extrapolation)
     \STATE $h_{new} = h \cdot 0.9 \cdot \left(\frac{TOL}{\epsilon}\right)^{1/8}$
+\ELSIF{$|h| \le h_{min}$}
+    \STATE Accept step anyway (step at minimum size)
 \ELSE
     \STATE Reject step: $t_{n+1} = t_n$
     \STATE $h_{new} = h \cdot 0.9 \cdot \left(\frac{TOL}{\epsilon}\right)^{1/8}$
@@ -78,19 +82,18 @@ The RKF78 integrator is an explicit method with adaptive step size control. It u
 \end{algorithm}
 
 \section{Implicit Gauss-Legendre Integrator}
-For symplectic integration, we solve the implicit Runge-Kutta equations using a simplified Newton-Raphson iteration.
+For symplectic integration, we solve the implicit Runge-Kutta equations (3 stages, order 6) by fixed-point (Picard) iteration on the stage derivatives (\texttt{src/propagation/GaussIntegrator.cpp}).
 
 \begin{algorithm}
 \caption{Implicit Gauss-Legendre Step (Order $2s$)}
 \begin{algorithmic}[1]
-\REQUIRE $t_n, \mathbf{y}_n, h$, Stages $s=4$
+\REQUIRE $t_n, \mathbf{y}_n, h$, Stages $s=3$
 \STATE Initialize stages $\mathbf{Z}_i^{(0)} = \mathbf{0}$ (or extrapolate from previous step)
-\STATE \textbf{Newton Iteration} $k=0 \dots k_{max}$:
+\STATE \textbf{Fixed-point Iteration} $k=0 \dots k_{max}$:
 \FOR{$i=1$ to $s$}
     \STATE $\mathbf{Y}_i = \mathbf{y}_n + \mathbf{Z}_i^{(k)}$
     \STATE $\mathbf{R}_i = \mathbf{Z}_i^{(k)} - h \sum_{j=1}^s a_{ij} \mathbf{f}(t_n + c_j h, \mathbf{y}_n + \mathbf{Z}_j^{(k)})$
-    \STATE Solve linear system (approx Jacobian $\mathbf{J} \approx \mathbf{I} - h \mathbf{A} \otimes \frac{\partial \mathbf{f}}{\partial \mathbf{y}}$) to find corrections $\Delta \mathbf{Z}$
-    \STATE $\mathbf{Z}^{(k+1)} = \mathbf{Z}^{(k)} - \Delta \mathbf{Z}$
+    \STATE $\mathbf{Z}_i^{(k+1)} = h \sum_{j=1}^s a_{ij} \mathbf{f}(t_n + c_j h, \mathbf{y}_n + \mathbf{Z}_j^{(k)})$, \quad $\Delta \mathbf{Z}_i = \mathbf{Z}_i^{(k+1)} - \mathbf{Z}_i^{(k)}$
 \ENDFOR
 \IF{$\norm{\Delta \mathbf{Z}} < TOL$}
     \STATE \textbf{Converged}
@@ -131,7 +134,7 @@ The iterative least-squares procedure to correct the initial orbit.
 \begin{algorithmic}[1]
 \REQUIRE Initial Guess $\mathbf{y}_0$, Observations $\{\mathcal{O}_k\}$
 \STATE $iter = 0$
-\WHILE{$iter < MAX\_ITER$}
+\WHILE{$iter < MAX\_ITER$ (default 20)}
     \STATE Initialize Normal Matrix $\mathbf{B} = \mathbf{0}$, Gradient $\mathbf{D} = \mathbf{0}$
     \STATE \textbf{Propagate} state and STM to all observation epochs $t_k$
     \FOR{each observation $k$}
@@ -143,8 +146,8 @@ The iterative least-squares procedure to correct the initial orbit.
         \STATE $\mathbf{D} \leftarrow \mathbf{D} + \mathbf{H}_k^T W_k \boldsymbol{\xi}_k$
     \ENDFOR
     \STATE \textbf{Solve}: $\delta \mathbf{y}_0 = \mathbf{B}^{-1} \mathbf{D}$
-    \STATE \textbf{Update}: $\mathbf{y}_0 \leftarrow \mathbf{y}_0 + \delta \mathbf{y}_0$
-    \IF{$\text{RMS}(\boldsymbol{\xi})$ converged OR $\norm{\delta \mathbf{y}_0} < \epsilon$}
+    \STATE \textbf{Update}: $\mathbf{y}_0 \leftarrow \mathbf{y}_0 + \delta \mathbf{y}_0$ (with line search, enabled by default)
+    \IF{$|\Delta\text{RMS}| < 0.001''$ OR $\norm{\delta \mathbf{y}_0} < 10^{-12}$}
         \RETURN $\mathbf{y}_0, \mathbf{P}_{cov} = \mathbf{B}^{-1}$
     \ENDIF
     \STATE $iter \leftarrow iter + 1$

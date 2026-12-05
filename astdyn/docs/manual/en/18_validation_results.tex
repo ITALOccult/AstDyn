@@ -1,90 +1,87 @@
 \chapter{Validation and Performance Metrics}
 \label{ch:validation_results}
 
-This chapter details the validation procedures undertaken to certify the AstDyn library for scientific applications. The validation focuses on numerical accuracy compared to the NASA/JPL Horizons system and computational performance of the propagation and orbit determination engines.
+This chapter summarizes the validation of AstDyn against the NASA/JPL Horizons system carried out on 5 December 2026 (AstDyn commit \texttt{0ca1a7d}). All numbers are copied from the validation document \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md} (root of the IOccultLibrary repository) and from the quality-control report \texttt{astdyn/docs/qc/2026-12-05/RAPPORTO\_CONTROLLO\_QUALITA.md}, which contain the commands, scripts and raw data needed to reproduce them. Results published in earlier versions of this chapter could not be traced to any source and have been removed.
 
 \section{Numerical Accuracy}
 
 \subsection{Methodology}
-The numerical integrator (RKF78) and force model were validated by propagating the orbit of Asteroid (17030) Sierks over a 10-year epoch (2020-2030) and comparing the state vectors against the JPL High-Precision Ephemerides (DE441). The test conditions were:
+The chain \emph{orbital elements $\rightarrow$ n-body propagation $\rightarrow$ astrometric position $\rightarrow$ occultation} contains four sources of error, which are isolated separately:
 \begin{itemize}
-    \item \textbf{Initial State}: Retrieved from JPL Horizons at J2000.0.
-    \item \textbf{Force Model}: Sun + 8 Planets (DE441 positions), Relativity (1PN), Solar Radiation Pressure.
-    \item \textbf{Integrator}: RKF78 with tolerance $10^{-14}$.
+    \item \textbf{A -- Propagation}: start from the JPL osculating elements, propagate with AstDyn, compare with the osculating elements Horizons publishes at the target date.
+    \item \textbf{B -- Observation model}: same orbit, compare geocentric astrometric positions (J2000, light-time corrected, no annual aberration, no light deflection: Horizons \texttt{QUANTITIES=1}).
+    \item \textbf{C -- Starting orbit}: same AstDyn, starting either from the AstDyS \texttt{.eq1} or from the JPL elements.
+    \item \textbf{D -- Occultation geometry}: compare the event with an independent Python (astropy/erfa) computation and with OccultWatcher Cloud (OWC).
 \end{itemize}
 
+\textbf{Configuration} (validation document, \S2): macOS on Apple Silicon (arm64), clang, C++23; RKF78 with initial step 0.1~d and tolerance 1e-12; forces: Sun, planets, Moon, Earth J2, solar J2, relativity, asteroid perturbers (Pluto and the 16 most massive DE441 asteroids, positions from \texttt{sb441-n16.bsp}, GM from JPL IOM 392R-21-005); planetary ephemeris DE440 (\texttt{de440\_full.bsp}).
+
 \subsection{Results}
-The position residuals are shown in Figure~\ref{fig:residuals_val_accuracy}. The maximum position error over the 10-year integration arc remains below $2.5 \times 10^{-9}$ AU (approximately 3 meters), well within the requirements for occultation prediction (typically $\sim 10$ km accuracy).
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\textwidth]{residual_plot.pdf}
-    \caption{Position residuals (AstDyn vs. JPL Horizons) for Asteroid (17030) Sierks over a 10-year propagation. The errors are dominated by the accumulation of floating-point noise and minor differences in the implementation of perturbative forces.}
-    \label{fig:residuals_val_accuracy}
-\end{figure}
-
-The Root Mean Square (RMS) errors are summarized in Table~\ref{tab:residuals_stats}.
+\textbf{Test A (propagation).} $\Delta$pos is the 3D distance between the AstDyn position and the one derived from the Horizons elements, divided by the geocentric distance: an upper bound of the angular error. Values in mas (validation document, \S3.1):
 
 \begin{table}[htbp]
 \centering
-\caption{Statistical summary of difference between AstDyn and JPL Horizons.}
+\small
+\caption{Test A: propagation from JPL elements (epoch MJD 61200.0), $\Delta$pos [mas].}
 \label{tab:residuals_stats}
-\begin{tabular}{lccc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
 \toprule
-\textbf{Component} & \textbf{Max Error (m)} & \textbf{RMS Error (m)} & \textbf{Bias (m)} \\
+\textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & $+30$ d & $+60$ d & $+90$ d & $+180$ d \\
 \midrule
-Radial & 1.25 & 0.45 & 0.12 \\
-Transverse & 2.89 & 1.10 & -0.05 \\
-Normal & 0.85 & 0.32 & 0.01 \\
-\textbf{Total Position} & \textbf{3.15} & \textbf{1.20} & \textbf{-} \\
+(1) Ceres & 0.08 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.01 & 0.05 \\
+(2) Pallas & 0.10 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.08 & 0.34 \\
+(433) Eros & 0.04 & 0.01 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+(101955) Bennu & 1.85 & 0.50 & 0.20 & 0.04 & 0.03 & 0.11 & 0.24 & 0.90 \\
+(9091) Ishidatakaki & 0.07 & 0.02 & 0.01 & 0.00 & 0.00 & 0.00 & 0.02 & 0.07 \\
+(420248) 2011 JW2 & 0.14 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.07 & 0.55 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
+
+Five asteroids out of six stay below 0.6~mas up to $\pm180$ days, and below 0.1~mas up to $\pm90$ days. Bennu is the worst case (1.85~mas at $-180$ days); the JPL solution of Bennu includes non-gravitational effects that are not active here (not verified further). With the Gauss integrator (step 0.1~d) the test on (9091) gives 0.00~mas at all epochs; RKF78 at tolerance 1e-13 also gives 0.00~mas.
+
+\textbf{Test B (observation model).} Astrometric position of AstDyn minus Horizons, JPL starting elements, values in mas; last column at the epoch of the elements (validation document, \S4.1):
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Test B: astrometric position, AstDyn vs Horizons [mas].}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & $+30$ d & $+60$ d & $+90$ d & $+180$ d & epoch \\
+\midrule
+(1) Ceres & 0.05 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.02 & 0.01 \\
+(2) Pallas & 0.09 & 0.01 & 0.01 & 0.01 & 0.00 & 0.01 & 0.07 & 0.32 & 0.00 \\
+(433) Eros & 0.03 & 0.00 & 0.00 & 0.01 & 0.01 & 0.01 & 0.00 & 0.00 & 0.01 \\
+(101955) Bennu & 1.87 & 0.63 & 0.32 & 0.16 & 0.14 & 0.12 & 0.06 & 0.54 & 0.14 \\
+(9091) Ishidatakaki & 0.07 & 0.02 & 0.01 & 0.00 & 0.01 & 0.00 & 0.01 & 0.02 & 0.00 \\
+(420248) 2011 JW2 & 0.04 & 0.01 & 0.01 & 0.00 & 0.00 & 0.01 & 0.05 & 0.18 & 0.00 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+For five asteroids out of six the difference is below 0.35~mas at every epoch, and $\le 0.01$~mas at the epoch of the elements (no propagation): frames, light time and DE440 vs DE441 leave no residual visible at the 0.01~mas level.
 
 \section{Computational Performance}
 
-\subsection{State Transition Matrix Benchmark}
-Efficient orbit determination requires rapid computation of the State Transition Matrix (STM). We compared the AstDyn analytical STM formulation against a standard Finite Difference approach (Central Differences).
+Measured timings of the propagator on this hardware are given in Chapter~\ref{ch:performance}. The quality-control report (\S2) gives the CPU time of one occultation event computation as a function of the number of asteroid perturbers: 1.25~s (16), 1.47~s (50), 1.62~s (100), 3.04~s (373); with 16, 50, 100 or 373 perturbers the Test A values change by less than 0.25~mas.
 
-The analytical method demonstrates a significant speedup as the required precision increases (smaller steps), as it avoids the 12 additional function evaluations required by numerical differentiation. Figure~\ref{fig:benchmark} illustrates the CPU time required for one propagation step.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\textwidth]{benchmark_plot.pdf}
-    \caption{Performance benchmark: Analytical STM vs. Numerical Differentiation. The analytical method (blue) provides constant overhead, while the numerical method (red) scales linearly with force model complexity and requires careful step-size tuning.}
-    \label{fig:benchmark}
-\end{figure}
+\textit{[The STM benchmark figure and its numbers were not reproducible and have been removed 2026-12-05. The file \texttt{benchmark\_plot.pdf} actually shows a work--precision diagram (final position error vs number of force evaluations, AAS vs RK4, $e=0.07$ and $e=0.82$), not an STM benchmark.]}
 
 \section{Orbit Determination Validation}
 
 \subsection{Test Case: Asteroid (203) Pompeja}
 
-The full orbit determination pipeline was validated using a historical dataset for Main Belt Asteroid (203) Pompeja, spanning over a century. This test verifies the capability of AstDyn to process real-world observations, handle coordinate transformations, and converge to a high-precision solution.
+\textit{[value not reproducible, removed 2026-12-05: the dataset size, initial and post-fit RMS and iteration count of the former (203) Pompeja fit have no source in the repository.]}
 
-\textbf{Dataset Details}:
-\begin{itemize}
-    \item \textbf{Object}: (203) Pompeja
-    \item \textbf{Observations}: 4745 astrometric positions (RA/Dec) from 1897 to 2021.
-    \item \textbf{Source}: AstDys database (.rwo format).
-    \item \textbf{Initial Orbit}: Mean Equinoctial elements from AstDys catalog (.eq1 format), which correspond to a low-accuracy "mean" orbit.
-\end{itemize}
+\subsection{Effect of the Starting Orbit}
 
-\textbf{Configuration}:
-\begin{itemize}
-    \item \textbf{Dynamic Model}: Sun + 8 Planets (DE441), PPN Relativity ($\beta=\gamma=1$), Massive Asteroids (AST17).
-    \item \textbf{Integrator}: RKF78 (Tolerance $10^{-12}$).
-    \item \textbf{Fitting}: Differential Correction with Trust Region (0.1 AU limit) and Outlier Safety.
-\end{itemize}
-
-\subsection{Convergence Results}
-
-The process demonstrated robust convergence from the poor initial guess (Mean elements vs Osculating reality):
-
-\begin{enumerate}
-    \item \textbf{Initial Iteration}: Starting RMS error was $\sim 20.5$ arcsec. This large residual reflects the difference between the mean catalog elements and the precise osculating elements required by the high-fidelity dynamical model.
-    \item \textbf{Convergence}: Stable convergence was achieved in \textbf{4 iterations}.
-    \item \textbf{Final Accuracy}: The post-fit RMS is \textbf{0.821 arcsec}. This sub-arcsecond precision is consistent with the quality of the observation dataset (containing photographic plates and modern CCD data) and validates the correctness of AstDyn's physical modeling and coordinate transformations.
-\end{enumerate}
+Test C keeps AstDyn fixed and changes only the starting orbit (validation document, \S5.1). Starting from the AstDyS \texttt{.eq1} instead of the JPL elements, the difference from Horizons has a per-object maximum from 31.8~mas ((9091)) to 490~mas ((101955) Bennu); at the epoch of the elements, where there is no propagation, it is already 10.5 to 395.6~mas. This is the difference between two independent orbit solutions, not an error of the engine.
 
 \section{Conclusion}
-The validation confirms that AstDyn achieves the sub-meter numerical precision required for modern astrometry and outperforms traditional numerical differentiation methods in orbit determination tasks. The successful processing of the century-long arc of (203) Pompeja demonstrates readiness for production orbit determination.
+After the corrections of the December 2026 campaign, with the same starting orbit AstDyn reproduces Horizons within 0.32~mas on five asteroids out of six up to $\pm180$ days (Bennu $\le 1.87$~mas), and reproduces within 0.3~km an independent computation of the occultation by (9091) on 2026-12-25 (impact parameter 1563.9~km vs 1563.6~km, TCA 0.01~s; validation document, \S6.1 and \S9). The choice of the starting orbit weighs two or three orders of magnitude more than the engine.

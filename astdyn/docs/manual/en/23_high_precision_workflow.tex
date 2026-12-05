@@ -1,17 +1,17 @@
 \chapter{High-Precision Workflow}
 \label{chap:high_precision}
 
-Achieving sub-arcsecond accuracy in asteroid orbit propagation requires rigorous attention to detail in initialization, physical modeling, and coordinate frame definition. This chapter outlines the workflow verified to match JPL Horizons trajectories to within $\sim 0.2$ arcseconds.
+Achieving sub-arcsecond accuracy in asteroid orbit propagation requires rigorous attention to detail in initialization, physical modeling, and coordinate frame definition. This chapter outlines the workflow used in the December 2026 validation, where, with the same starting orbit, AstDyn reproduced the JPL Horizons astrometric positions within 0.32~mas on five asteroids out of six up to $\pm180$ days (Bennu $\le 1.87$~mas; \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S9).
 
 \section{Prerequisites}
 To follow this workflow, ensure the following ephemeris files are available to the engine:
 \begin{itemize}
-    \item \textbf{Planetary Ephemeris}: JPL DE441 (e.g., \texttt{de441\_part-2.bsp}).
-    \item \textbf{Asteroid Ephemerides}: SPK kernels for perturbing asteroids (e.g., \texttt{codes\_300ast.bsp}).
+    \item \textbf{Planetary Ephemeris}: a JPL DE SPK file. \texttt{AstDynConfig} looks for \texttt{\$ASTDYN\_EPHEMERIS\_PATH}, then \texttt{\textasciitilde/.ioccultcalc/ephemerides/de441.bsp} (\texttt{AstDynEngine.hpp}); the validation used \texttt{de440\_full.bsp}.
+    \item \textbf{Asteroid Ephemerides}: SPK for the perturbing asteroids, \texttt{sb441-n16.bsp} (Pluto and the 16 most massive DE441 asteroids) or \texttt{sb441-n373s.bsp} (all 373), set in \texttt{PropagatorSettings::asteroid\_ephemeris\_file}. Without an SPK the perturber positions come from two-body elements, which drift with time.
 \end{itemize}
 
 \section{Precise Initialization}
-Standard analytical Keplerian elements, often provided with 6-7 decimal places, are insufficient for high-precision validation. A precision limit of $10^{-7}$ AU in the semi-major axis can accumulate to arcsecond-level discrepancies over integration periods of several years.
+Standard analytical Keplerian elements, often provided with 6-7 decimal places, are insufficient for high-precision validation: the rounding error in the semi-major axis accumulates along the orbit over integration periods of several years.
 
 \textbf{Best Practice}: Initialize the propagator using a \textbf{Heliocentric Cartesian State Vector} (Position and Velocity) with full double precision (16 digits).
 
@@ -25,7 +25,7 @@ curl -sG "https://ssd.jpl.nasa.gov/api/horizons.api" \
     --data-urlencode "OBJ_DATA='NO'" \
     --data-urlencode "MAKE_EPHEM='YES'" \
     --data-urlencode "EPHEM_TYPE='VECTORS'" \
-    --data-urlencode "CENTER='@10'" \ 
+    --data-urlencode "CENTER='@10'" \
     --data-urlencode "START_TIME='JD2458749.5'" \
     --data-urlencode "STOP_TIME='JD2458749.6'" \
     --data-urlencode "STEP_SIZE='1 d'" \
@@ -47,7 +47,7 @@ using namespace astdyn;
 // 1. Configure the engine
 AstDynConfig config;
 config.ephemeris_file = "de441.bsp";
-config.propagator_settings.include_planets = {"Jupiter", "Saturn", "Mars", "Earth"};
+config.propagator_settings.include_planets = true;
 config.light_time_correction = true;
 config.aberrazione_differenziale = true;
 
@@ -74,24 +74,9 @@ The \texttt{RelativeMultiBodyPropagator} integrates the coupled equations of mot
 
 \subsection{Case Study: Namaka Occultation (May 4, 2026)}
 
-A flagship validation was performed against recent literature (\textit{arXiv:2603.15049}) for the Haumea system. AstDyn successfully detected a rare occultation by the smaller moon, **Namaka**.
+A search for occultations by Haumea and its moons Namaka and Hi'iaka on 4 May 2026 was carried out with the tools in \texttt{tools/haumea\_*.cpp} and \texttt{tools/namaka\_mapper.cpp}.
 
-\begin{table}[htbp]
-\centering
-\begin{tabular}{lccc}
-\toprule
-\textbf{Body} & \textbf{Min Separation} & \textbf{Event Time (UT)} & \textbf{Result} \\
-\midrule
-Haumea & 0.1214'' & 20:19:06 & Graze \\
-Namaka & \textbf{0.0092''} & 20:24:43 & \textbf{Direct Hit} \\
-Hi'iaka & 1.0491'' & 20:18:14 & Miss \\
-\bottomrule
-\end{tabular}
-\caption{Haumea system occultation search results for May 4, 2026.}
-\label{tab:haumea_results}
-\end{table}
-
-The calculated TCA of 20:19:06 UT for Haumea shows a shift of only +64 seconds compared to the paper, validating the fidelity of AstDyn's planetary and multi-body perturbation models.
+\textit{[value not reproducible, removed 2026-12-05: the separations, event times and the comparison with arXiv:2603.15049 have no recorded output in the repository.]}
 
 \subsection{Implementation}
 
@@ -112,8 +97,8 @@ auto final_states = mb_prop->propagate(initial, t0, tf);
 The high-precision workflow in AstDyn is built on three pillars:
 \begin{enumerate}
     \item \textbf{High-fidelity initialization}: Using double-precision heliocentric vectors.
-    \item \textbf{Rigorous Force Modeling}: DE441 ephemerides and 17-body asteroid perturbations.
-    \item \textbf{System-wide Analysis}: Leveraging \texttt{MultiBodyPropagator} for satellite systems.
+    \item \textbf{Rigorous Force Modeling}: JPL DE ephemerides and the asteroid perturbers (Pluto and the 16 most massive DE441 asteroids by default).
+    \item \textbf{System-wide Analysis}: Leveraging \texttt{RelativeMultiBodyPropagator} for satellite systems.
 \end{enumerate}
 
-By following these principles, AstDyn achieves sub-milliarcsecond consistency with international standards, enabling reliable professional-grade occultation predictions.
+By following these principles, AstDyn reproduces JPL Horizons at the sub-milliarcsecond level when started from the same orbit (Chapter~\ref{ch:validation_results}); the accuracy of a prediction is then dominated by the starting orbit.

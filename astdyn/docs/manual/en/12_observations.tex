@@ -41,6 +41,8 @@ where:
 
 \subsection{Radar Observations}
 
+AstDyn defines radar observation types (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/\allowbreak{}Observation.hpp}), but the differential corrector fits only optical RA/Dec observations (verified 2026-12-05).
+
 Planetary radar provides range and Doppler measurements:
 
 \begin{equation}
@@ -68,7 +70,7 @@ Radar is 1000$\times$ more precise than optical astrometry in range but limited 
 
 \subsection{Spacecraft Tracking}
 
-Deep space missions tracked via:
+\textit{[Not implemented in the current library (verified 2026-12-05).]} For reference, deep space missions are tracked via:
 \begin{itemize}
     \item Two-way Doppler (mm/s precision)
     \item Range measurements (meter-level)
@@ -111,27 +113,13 @@ Observation time $t_{\text{obs}}$ is when photons arrive at Earth. Object was at
     t_{\text{emit}} = t_{\text{obs}} - \frac{\rho}{c}
 \end{equation}
 
-where $\rho$ is geocentric distance.
+where $\rho$ is the distance from the observer (topocentric in AstDyn).
 
-Iterate to find $t_{\text{emit}}$:
-\begin{lstlisting}[language=C++,caption={Light-time iteration}]
-using namespace astdyn;
-using namespace astdyn::physics;
-using namespace astdyn::time;
-
-TimeDuration tau = TimeDuration::zero();  // Initial guess
-for (int iter = 0; iter < 5; ++iter) {
-    auto t_emit = t_obs - tau;
-    auto state_emit = propagator.propagate(y0, t_emit);
-    auto r_earth = ephemeris.get_position<core::GCRF>("Earth", t_obs);
-    
-    Distance rho = (state_emit.position - r_earth).norm();
-    TimeDuration tau_new = TimeDuration::from_seconds(rho.to_m() / constants::SPEED_OF_LIGHT);
-    
-    if (std::abs((tau_new - tau).to_seconds()) < 1e-6) break;
-    tau = tau_new;
-}
-\end{lstlisting}
+AstDyn iterates to find $t_{\text{emit}}$ in two places:
+\begin{itemize}
+    \item \textbf{Fit residuals} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}): at most 5 iterations, stop when $\tau$ changes by less than $10^{-8}$~s; the emission position is $\mathbf{r}(t) - \mathbf{v}\,\tau$ plus the barycentric motion of the Sun during $\tau$ (both vectors are heliocentric).
+    \item \textbf{Predictions} (\texttt{src/\allowbreak{}astrometry/\allowbreak{}Astrometry.cpp}): 5 fixed iterations, each with a full re-propagation to $t_{\text{obs}} - \tau$, again including the motion of the Sun.
+\end{itemize}
 
 Typical correction: 4--30 minutes for asteroids.
 
@@ -146,6 +134,8 @@ Earth's orbital motion causes apparent displacement:
 where $\mathbf{v}_{\text{Earth}}$ is Earth's velocity.
 
 Maximum effect: $\pm 20.5$ arcsec (annual aberration).
+
+AstDyn applies the full relativistic form of this correction (as in ERFA \texttt{eraAb}, \texttt{AstrometricCorrections.cpp}). In orbit determination it is switched off, because astrometric observations are compared with astrometric (not apparent) positions (\texttt{AstDynEngine.hpp}, \texttt{run\_\allowbreak{}fit\_\allowbreak{}in\_\allowbreak{}frame}).
 
 \subsection{Atmospheric Refraction}
 
@@ -165,7 +155,7 @@ For precise work, use wavelength-dependent model:
 
 where $P$ is pressure (mbar), $T$ is temperature (K), $\lambda$ is wavelength ($\mu$m).
 
-Modern astrometry corrects to "above atmosphere" by:
+AstDyn does not model refraction: observations are assumed to be reduced to "above atmosphere" by the observer. Modern astrometry does this by:
 \begin{itemize}
     \item Fitting catalog stars in field
     \item Measuring local refraction empirically
@@ -187,12 +177,12 @@ The International Terrestrial Reference Frame (ITRF) provides precise coordinate
     \item G96: Mt. Lemmon Survey (Arizona)
 \end{itemize}
 
-Example entry for observatory 703:
+Example entry for observatory 703 (values of the built-in table in \texttt{ObservatoryDatabase.cpp}):
 \begin{verbatim}
-703  Catalina  4.215500  0.759260  0.648764  -31.67
+703 249.20611 0.77071 +0.63098 Catalina Sky Survey
 \end{verbatim}
 
-Format: code, name, $\rho \cos\phi'$, $\rho \sin\phi'$, longitude (deg), altitude (m).
+Format (MPC \texttt{ObsCodes}, as parsed by \texttt{ObservatoryDatabase.cpp}): code (columns 1--3), east longitude in degrees (5--13), $\rho \cos\phi'$ (14--21), $\rho \sin\phi'$ (22--30), name (from column 31). $\rho$ is in units of the Earth's equatorial radius.
 
 \subsection{Geocentric Observatory Position}
 
@@ -213,6 +203,11 @@ where:
 
 and $a = 6378.137$ km (WGS84 equatorial radius), $e = 0.08181919$ (eccentricity).
 
+For MPC observatory codes AstDyn uses the parallax constants directly, without converting them to a geodetic latitude:
+\begin{equation}
+    \mathbf{r}_{\text{obs}} = a \begin{bmatrix} \rho\cos\phi' \cos\lambda \\ \rho\cos\phi' \sin\lambda \\ \rho\sin\phi' \end{bmatrix}
+\end{equation}
+
 \subsection{Rotation to Inertial Frame}
 
 Observatory position rotates with Earth. Transformation involves:
@@ -220,17 +215,14 @@ Observatory position rotates with Earth. Transformation involves:
 \begin{enumerate}
     \item Polar motion ($x_p, y_p$)
     \item UT1-UTC correction (Earth rotation angle)
-    \item Precession-nutation (IAU 2006/2000A)
-    \item Frame bias (ICRS to J2000)
+    \item Frame bias, precession and nutation (IAU 2006/2000B in AstDyn)
 \end{enumerate}
 
-\textbf{Simplified rotation}:
-
+AstDyn uses the CIO-based form (\texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.cpp}):
 \begin{equation}
-    \mathbf{r}_{\text{inertial}} = \mathbf{R}_3(\text{GAST}) \mathbf{r}_{\text{ITRF}}
+    [\text{ITRF}] = \mathbf{W} \, \mathbf{R}_3(\text{ERA}) \, \mathbf{Q}(t) \, [\text{GCRF}]
 \end{equation}
-
-where GAST is Greenwich Apparent Sidereal Time.
+where ERA is the Earth Rotation Angle (from UT1), $\mathbf{Q}(t)$ is the bias-precession-nutation matrix (IAU 2006/2000B), and the polar-motion matrix $\mathbf{W}$ is the identity (polar motion is not applied).
 
 \section{Earth Orientation Parameters}
 
@@ -244,7 +236,7 @@ Earth's rotation axis moves relative to crust (Chandler wobble, annual motion):
 
 Amplitude: $\sim$0.3 arcsec ($\sim$10 meters at surface).
 
-Data from IERS: \texttt{finals2000A.all} bulletin.
+Data from IERS: \texttt{finals2000A.all} bulletin. AstDyn does not apply polar motion ($\mathbf{W} = \mathbf{I}$).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.cpp}:148--150, \texttt{polar\_\allowbreak{}motion\_\allowbreak{}rotation()} returns the identity.}
 
 \subsection{UT1-UTC}
 
@@ -258,13 +250,15 @@ $|\text{UT1-UTC}| < 0.9$ seconds (leap seconds added when needed).
 
 Prediction: available from IERS with $\sim$10 ms accuracy for 1 year ahead.
 
+AstDyn reads UT1-UTC from an IERS \texttt{finals} file (\texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.cpp}, \texttt{load\_\allowbreak{}dut1\_\allowbreak{}data}) and interpolates linearly. Without a file it falls back to six built-in yearly values (2020--2025); outside the table the nearest value is held.
+
 \subsection{Precession and Nutation}
 
 Earth's rotation axis precesses (26,000 year period) and nutates (18.6 year main period).
 
 \textbf{IAU 2006 precession} + \textbf{IAU 2000A nutation} = high-precision model.
 
-Simplified for asteroid work: use mean pole (J2000) and ignore nutation ($\sim$15 arcsec effect).
+AstDyn applies the full IAU 2006/2000B bias-precession-nutation matrix when rotating observatory positions to GCRF (\texttt{ObservatoryDatabase.cpp}, \texttt{getPositionGCRF}).
 
 \section{MPC Observation Format}
 
@@ -278,21 +272,22 @@ Standard format for optical astrometry:
 
 Fields:
 \begin{itemize}
-    \item Columns 1-5: Temporary designation or number
-    \item Column 12: Discovery asterisk (*)
-    \item Column 13: Note (e.g., photometry)
-    \item Column 14: Publication reference
-    \item Columns 15-32: Observation date (YYYY MM DD.ddddd)
+    \item Columns 1-12: Packed number (1-5) and provisional designation (6-12)
+    \item Column 13: Discovery asterisk (*)
+    \item Column 14: Note 1
+    \item Column 15: Note 2 (observation type, e.g. C = CCD)
+    \item Columns 16-32: Observation date (YYYY MM DD.ddddd)
     \item Columns 33-44: Right ascension (HH MM SS.sss)
     \item Columns 45-56: Declination (sDD MM SS.ss)
     \item Columns 66-70: Magnitude
     \item Column 71: Mag band (V, R, I, etc.)
+    \item Column 72: Astrometric catalogue code
     \item Columns 78-80: Observatory code
 \end{itemize}
 
 \subsection{ADES Format}
 
-Astrometry Data Exchange Standard (modern XML/JSON format):
+\textit{[Not implemented in the current library (verified 2026-12-05).]} AstDyn has no ADES reader; it reads MPC 80-column files (\texttt{MPCReader}), AstDyS/NEODyS \texttt{.rwo} files (\texttt{RWOReader}) and Gaia solar-system object data (\texttt{GaiaSSOReader}). For reference, the Astrometry Data Exchange Standard (modern XML/JSON format):
 
 \begin{lstlisting}[language=XML,caption={ADES XML example}]
 <obsBlock>
@@ -364,15 +359,15 @@ Radar Doppler & -- & 1 mm/s \\
 \label{tab:obs_uncertainties}
 \end{table}
 
+In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.cpp}); \texttt{.rwo} files carry their own $\sigma$. Two corrections are then applied:
+\begin{itemize}
+    \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightlyDeweighting.cpp}): when a station has $N > 4$ observations in the same night, its $\sigma$ are multiplied by $\sqrt{N/4}$.
+    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[0.5, 10]$, for stations with at least 20 observations (\texttt{StationWeights.hpp}).
+\end{itemize}
+
 \subsection{Downweighting Outliers}
 
-After initial fit, identify outliers (residual $> 3\sigma$) and reduce weight:
-
-\begin{equation}
-    w_{\text{new}} = w_{\text{old}} \times \exp\left(-\frac{r^2}{2\sigma^2}\right)
-\end{equation}
-
-where $r$ is residual. This is "robust least squares" or "Huber weighting."
+AstDyn does not downweight outliers: it rejects them. At each iteration an observation is flagged if its normalized residual in RA or in Dec exceeds a threshold $k$, and flagged observations are excluded from the normal equations. The threshold starts at $k = 10$ and decreases linearly to $k = 3$ over three iterations (\texttt{DifferentialCorrector.hpp}, \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps}). Rejection is suspended while the RMS exceeds 1000 arcsec. Flags are recomputed at every iteration, so a rejected observation can be readmitted.
 
 \section{Observation Partials}
 
@@ -418,33 +413,7 @@ For topocentric position $\mathbf{r} = (x, y, z)$ in equatorial frame:
 
 \subsection{Implementation}
 
-\begin{lstlisting}[language=C++,caption={Computing observation partials}]
-Matrix<2,6> compute_partials_radec(
-    const Vector6d& state,
-    const Matrix6d& stm,
-    const Vector3d& obs_pos)
-{
-    Vector3d r = state.head<3>() - obs_pos;
-    double x = r(0), y = r(1), z = r(2);
-    double rho = r.norm();
-    double rho_xy = std::sqrt(x*x + y*y);
-    
-    // Partials w.r.t. position
-    Matrix<2,3> dobs_dr;
-    dobs_dr(0,0) = -y / (x*x + y*y);  // d(RA)/dx
-    dobs_dr(0,1) =  x / (x*x + y*y);  // d(RA)/dy
-    dobs_dr(0,2) =  0.0;              // d(RA)/dz
-    
-    dobs_dr(1,0) = -x*z / (rho*rho*rho_xy);  // d(Dec)/dx
-    dobs_dr(1,1) = -y*z / (rho*rho*rho_xy);  // d(Dec)/dy
-    dobs_dr(1,2) =  rho_xy / (rho*rho);      // d(Dec)/dz
-    
-    // Chain with STM
-    Matrix<2,6> partials = dobs_dr * stm.block<3,6>(0,0);
-    
-    return partials;
-}
-\end{lstlisting}
+AstDyn computes these partials in \texttt{StateTransitionMatrix.cpp} (\texttt{compute\_\allowbreak{}observation\_\allowbreak{}partials}) in GCRF, with two differences from the formulas above: the RA row is the partial of $\alpha\cos\delta$ (it is multiplied by $\cos\delta$, consistently with the residuals), and it is rotated to the integration frame and multiplied by the STM; light-time is neglected in the partials.
 
 \section{Data Quality}
 
@@ -493,60 +462,11 @@ MPC maintains quality flags, but user must validate data.
 
 \subsection{Loading MPC Observations}
 
-\begin{lstlisting}[language=C++,caption={Parsing MPC observations}]
-#include <astdyn/observations/MPCObservation.hpp>
-
-std::vector<Observation> load_mpc_file(const std::string& filename) {
-    std::vector<Observation> observations;
-    std::ifstream file(filename);
-    std::string line;
-    
-    while (std::getline(file, line)) {
-        if (line.length() < 80) continue;
-        
-        MPCObservation obs;
-        if (obs.parse(line)) {
-            observations.push_back(obs);
-        }
-    }
-    
-    std::cout << "Loaded " << observations.size() << " observations\n";
-    return observations;
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} MPC files are read with \texttt{MPCReader} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/\allowbreak{}MPCReader.hpp}).
 
 \subsection{Computing Predicted Observations}
 
-\begin{lstlisting}[language=C++,caption={Predicting observations}]
-Vector2d predict_observation(
-    const Vector6d& state,
-    double epoch,
-    const std::string& obs_code,
-    const EphemerisInterface& ephemeris)
-{
-    // Get Earth position
-    Vector3d earth_pos = ephemeris.get_position("Earth", epoch);
-    
-    // Get observatory position (ITRF -> inertial)
-    Vector3d obs_pos_geo = observatory_db.get_geocentric(obs_code);
-    Matrix3d R_itrf_to_j2000 = earth_rotation(epoch);
-    Vector3d obs_pos = earth_pos + R_itrf_to_j2000 * obs_pos_geo;
-    
-    // Topocentric position
-    Vector3d r_topo = state.head<3>() - obs_pos;
-    
-    // Ecliptic to equatorial
-    Vector3d r_eq = R_ecl_to_eq * r_topo;
-    
-    // Compute RA/Dec
-    double alpha = std::atan2(r_eq(1), r_eq(0));
-    double delta = std::asin(r_eq(2) / r_eq.norm());
-    
-    if (alpha < 0) alpha += 2*M_PI;
-    
-    return Vector2d(alpha, delta);
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Computed observations and residuals are produced by \texttt{ResidualCalculator} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}).
 
 \section{Summary}
 

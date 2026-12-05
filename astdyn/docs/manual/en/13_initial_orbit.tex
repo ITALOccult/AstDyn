@@ -74,7 +74,7 @@ The three position vectors lie in the orbital plane. Using coplanarity:
     \mathbf{r}_1 \cdot (\mathbf{r}_2 \times \mathbf{r}_3) = 0
 \end{equation}
 
-This gives a scalar equation for $\rho_2$ (the "8th degree polynomial" after manipulation).
+This gives a scalar equation for $\rho_2$ (the "8th degree polynomial" after manipulation). The AstDyn implementation (\texttt{GaussIOD.cpp}) does not solve the polynomial: it iterates the linear system described below.
 
 \subsection{Algorithm}
 
@@ -82,66 +82,33 @@ This gives a scalar equation for $\rho_2$ (the "8th degree polynomial" after man
 
 \textbf{Steps}:
 \begin{enumerate}
-    \item Compute line-of-sight vectors $\hat{\rho}_i$
-    \item Initial guess: $\rho_2 = |\mathbf{R}_2|$ (Earth-Sun distance)
-    \item Iterate:
+    \item Select three observations with mutual separation of at least 1 day and a total arc of at most 60 days
+    \item Compute line-of-sight vectors $\hat{\rho}_i$ and the determinants $D_0 = \hat{\rho}_1 \cdot (\hat{\rho}_2 \times \hat{\rho}_3)$ and $D_{ij}$ ($\mathbf{R}_i$ dotted with the cross products of the lines of sight)
+    \item Initial guess: $\rho_2 = 1$ AU
+    \item Iterate (at most 50 times):
     \begin{enumerate}
-        \item Compute $\mathbf{r}_2 = \mathbf{R}_2 + \rho_2 \hat{\rho}_2$
-        \item Compute $r_2 = |\mathbf{r}_2|$
-        \item Estimate $f, g$ coefficients
-        \item Solve for $\mathbf{v}_2$ from $\mathbf{r}_1, \mathbf{r}_3$
-        \item Refine $\rho_2$ using Lagrange scalar equation
-        \item Check convergence: $|\Delta\rho_2| < 10^{-6}$ AU
+        \item Compute $\mathbf{r}_2 = \mathbf{R}_2 + \rho_2 \hat{\rho}_2$ and $r_2 = |\mathbf{r}_2|$
+        \item Compute $f_i = 1 - \frac{\mu}{2r_2^3}\tau_i^2$, $g_i = \tau_i - \frac{\mu}{6r_2^3}\tau_i^3$ ($i = 1, 3$)
+        \item Compute $c_1 = g_3/(f_1 g_3 - f_3 g_1)$, $c_3 = -g_1/(f_1 g_3 - f_3 g_1)$
+        \item Solve the linear relations for $\rho_1, \rho_2, \rho_3$
+        \item Check convergence: $|\Delta\rho_2| < 10^{-8}$ AU; all ranges must be positive
     \end{enumerate}
+    \item Velocity: $\mathbf{v}_2 = (f_1 \mathbf{r}_3 - f_3 \mathbf{r}_1)/(f_1 g_3 - f_3 g_1)$
     \item Return state $(\mathbf{r}_2, \mathbf{v}_2)$ at epoch $t_2$
 \end{enumerate}
 
-\textbf{Convergence}: Typically 5-10 iterations for well-observed objects.
+\textbf{Convergence}: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \section{Implementation}
 
-\begin{lstlisting}[language=C++,caption={Gauss method implementation}]
-using namespace astdyn;
-using namespace astdyn::physics;
-using namespace astdyn::time;
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
 
-template <typename Frame>
-CartesianStateTyped<Frame> gauss_iod(
-    const std::array<Observation, 3>& obs,
-    const EphemerisInterface& ephemeris)
-{
-    // Extract times (Strongly Typed)
-    EpochTDB t1 = obs[0].epoch;
-    EpochTDB t2 = obs[1].epoch;
-    EpochTDB t3 = obs[2].epoch;
-    
-    auto rho_hat1 = obs[0].line_of_sight<Frame>();
-    auto rho_hat2 = obs[1].line_of_sight<Frame>();
-    auto rho_hat3 = obs[2].line_of_sight<Frame>();
-    
-    // Observatory positions [Distance]
-    auto R1 = ephemeris.get_observer_position<Frame>(obs[0]);
-    auto R2 = ephemeris.get_observer_position<Frame>(obs[1]);
-    auto R3 = ephemeris.get_observer_position<Frame>(obs[2]);
-    
-    // Time intervals [TimeDuration]
-    auto tau1 = t1 - t2;
-    auto tau3 = t3 - t2;
-    
-    // Initial guess for middle range
-    Distance rho2 = R2.norm();
-    
-    // Iterative refinement
-    for (int iter = 0; iter < 20; ++iter) {
-        auto r2_pos = R2 + (rho_hat2 * rho2.to_au()); 
-        Distance r2_mag = r2_pos.norm();
-        
-        // ... (Compute f,g coefficients and solve for v2)
-    }
-    
-    return result_state;
-}
-\end{lstlisting}
+AstDyn provides two implementations:
+\begin{itemize}
+    \item \texttt{GaussIOD} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}GaussIOD.cpp}): the algorithm above, called by \texttt{AstDynEngine::\allowbreak{}initial\_\allowbreak{}orbit\_\allowbreak{}determination}. Observer positions are the heliocentric Earth position plus the observatory offset rotated to GCRF.\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}GaussIOD.cpp}:277--279, observer positions in metres are divided by \texttt{constants::\allowbreak{}AU} in km, so they enter the solver 1000 times too large and the resulting orbit is wrong (shown with a Python replica of \texttt{solve\_\allowbreak{}slant\_\allowbreak{}ranges}).}
+    \item \texttt{OrbFitIOD} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}OrbFitIOD.cpp}): uses the OrbFit-derived Gauss method, or the Laplace method when the arc is shorter than 2 days.
+\end{itemize}
+A Gooding-type solver is also present (\texttt{GoodingIOD.cpp}).
 
 \section{Too-Short Arc Problem}
 
@@ -193,6 +160,8 @@ From $\mathbf{r} = \mathbf{R} + \rho\hat{\rho}$, differentiate twice:
 
 This gives 3 equations in 3 unknowns ($\rho, \dot{\rho}, \ddot{\rho}$) at one epoch.
 
+In AstDyn the Laplace method is used by \texttt{OrbFitIOD} for arcs shorter than 2 days.
+
 \section{Modern Methods}
 
 \subsection{Admissible Region}
@@ -206,6 +175,8 @@ For very short arcs, solve for all admissible orbits satisfying:
 
 Produces a region in orbital element space, not a single solution.
 
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
+
 \subsection{Constrained Least Squares}
 
 Minimize:
@@ -216,18 +187,15 @@ Minimize:
 
 where $P(\mathbf{e})$ is a prior on elements (e.g., prefer $e < 0.3$).
 
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
+
 \section{Quality Assessment}
 
 \subsection{Orbit Uncertainty}
 
-From 3 observations, uncertainty is large:
-\begin{itemize}
-    \item Position at epoch: $\sim$0.001 AU (150,000 km)
-    \item Velocity: $\sim$0.01 AU/day (17 km/s)
-    \item Semimajor axis: $\pm$0.5 AU
-\end{itemize}
+From 3 observations, uncertainty is large: \textit{[value not reproducible, removed 2026-12-05]}.
 
-\textbf{Propagation uncertainty grows rapidly!} After 1 month, position error $>$1 AU.
+\textbf{Propagation uncertainty grows rapidly!}
 
 \subsection{Validation}
 
@@ -241,46 +209,7 @@ Check orbit quality:
 
 \section{Example: Newly Discovered Asteroid}
 
-\begin{lstlisting}[language=C++,caption={IOD from discovery observations}]
-// Three observations from MPC
-std::vector<Observation> obs = {
-    {"2024-01-15T03:15:00Z", 185.234, +12.567, "F51"},
-    {"2024-01-15T04:30:00Z", 185.189, +12.592, "F51"},
-    {"2024-01-15T05:45:00Z", 185.144, +12.617, "F51"}
-};
-
-// Load planetary ephemeris
-SpiceInterface spice;
-spice.load_kernel("de440.bsp");
-
-// Perform Gauss IOD
-try {
-    Vector6d state = gauss_iod(obs, spice);
-    double epoch = obs[1].epoch;
-    
-    // Convert to orbital elements
-    OrbitalElements elements = OrbitalElements::from_cartesian(state, epoch);
-    
-    std::cout << "Initial orbit determination:\n";
-    std::cout << "a = " << elements.a << " AU\n";
-    std::cout << "e = " << elements.e << "\n";
-    std::cout << "i = " << elements.i * RAD_TO_DEG << " deg\n";
-    std::cout << "Omega = " << elements.Omega * RAD_TO_DEG << " deg\n";
-    std::cout << "omega = " << elements.omega * RAD_TO_DEG << " deg\n";
-    std::cout << "M = " << elements.M * RAD_TO_DEG << " deg\n";
-    
-    // Compute residuals
-    for (const auto& ob : obs) {
-        Vector2d predicted = predict_observation(state, ob.epoch, ob.obs_code, spice);
-        double dRA = (predicted(0) - ob.ra) * cos(ob.dec) * RAD_TO_ARCSEC;
-        double dDec = (predicted(1) - ob.dec) * RAD_TO_ARCSEC;
-        std::cout << "Residual: " << dRA << ", " << dDec << " arcsec\n";
-    }
-    
-} catch (const std::exception& e) {
-    std::cerr << "IOD failed: " << e.what() << "\n";
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} See \texttt{AstDynEngine::\allowbreak{}initial\_\allowbreak{}orbit\_\allowbreak{}determination} (\texttt{src/\allowbreak{}AstDynEngine.cpp}).
 
 \section{Summary}
 

@@ -22,7 +22,7 @@ This chapter covers methods for generating, storing, and interpolating ephemerid
 Major planets require the highest accuracy:
 
 \begin{description}
-    \item[JPL Development Ephemerides (DE)] Numerical integration of solar system, including Moon and large asteroids. Current: \path{DE440} (Earth-Moon optimization), \path{DE441} (outer solar system).
+    \item[JPL Development Ephemerides (DE)] Numerical integration of solar system, including Moon and large asteroids. Current: \path{DE440} and \path{DE441} (longer time span). AstDyn reads either as a binary SPK file.
     
     \item[VSOP87] Analytical theory by Bureau des Longitudes. Series expansion in orbital elements. Accuracy: $\sim$1 arcsec over millennia.
     
@@ -35,7 +35,7 @@ Asteroids and comets:
 \begin{itemize}
     \item Computed from orbital elements via propagation
     \item Archived in MPC (Minor Planet Center) database
-    \item Precision varies: 0.1 arcsec (well-observed) to 10 arcmin (single-opposition)
+    \item Precision varies from well-observed to single-opposition objects: \textit{[value not reproducible, removed 2026-12-05]}
 \end{itemize}
 
 \subsection{Spacecraft Ephemerides}
@@ -153,7 +153,7 @@ where the Lagrange basis polynomials are:
 
 \textbf{Typical choice}: $n = 6$ to 10 (7th to 11th order).
 
-\textbf{Accuracy}: For 8th-order with 1-day spacing, error $\sim$10 m for typical asteroid orbits.
+\textbf{Accuracy}: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \subsection{Hermite Interpolation}
 
@@ -179,7 +179,7 @@ where $s = (t - t_1)/h$, $h = t_2 - t_1$, and the Hermite basis functions are:
     \item Only requires two points
 \end{itemize}
 
-\textbf{Accuracy}: With 1-day spacing, error $\sim$1 m for well-behaved orbits.
+\textbf{Accuracy}: \textit{[value not reproducible, removed 2026-12-05]}. AstDyn's SPK reader evaluates SPK type 13 segments with this two-point cubic Hermite form (\path{src/io/SPKReader.cpp}).
 
 \subsection{Spline Interpolation}
 
@@ -197,7 +197,7 @@ For points $(t_i, \mathbf{r}_i)$, $i = 0, \ldots, n$, construct piecewise cubics
 
 \section{Native Ephemeris Provider}
 
-AstDyn includes a high-performance, native \texttt{DE441Provider} that reads JPL binary SPK kernels directly. This provider is usually accessed through the \texttt{PlanetaryEphemeris} gateway.
+AstDyn includes a high-performance, native \texttt{DE441Provider} that reads JPL binary SPK kernels directly. This provider is usually accessed through the \texttt{PlanetaryEphemeris} gateway. \texttt{DE441Provider} returns barycentric states (any JPL SPK of type 2, 13 or 21 can be used, e.g.\ DE440 or DE441); the gateway returns heliocentric ICRF positions and velocities (\path{src/ephemeris/PlanetaryEphemeris.cpp}). Planets are the system barycenters; Earth and Moon are composed from the Earth-Moon barycenter (\path{src/ephemeris/DE441Provider.cpp}).\footnote{Known code issue (2026-12-05): \path{src/ephemeris/DE441Provider.cpp:66-78}, if body 399 or 301 is missing from the SPK the Earth-Moon barycenter is silently used for the Earth or the Moon.}
 
 \begin{lstlisting}[language=C++,caption={Using the PlanetaryEphemeris gateway}]
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
@@ -215,47 +215,24 @@ PlanetaryEphemeris ephem(provider);
 using namespace astdyn::time;
 auto t = EpochTDB::from_mjd(60000.0);
 
-// Returns math::Vector3<core::GCRF, physics::Distance>
-auto jupiter_pos = ephem.getPosition(CelestialBody::Jupiter, t);
+// Returns math::Vector3<core::GCRF, physics::Distance>, heliocentric
+auto jupiter_pos = ephem.getPosition(CelestialBody::JUPITER, t);
 
 std::cout << "Jupiter distance: " << jupiter_pos.norm().to_au() << " AU\n";
 
 // Get full state (CartesianStateTyped)
-auto earth_state = ephem.getState(CelestialBody::Earth, t);
+auto earth_state = ephem.getState(CelestialBody::EARTH, t);
 \end{lstlisting}
 
 \subsection{Note on Analytical Models (VSOP87)}
 
-Previous versions of AstDyn included internal VSOP87 analytical models. These are now \textbf{deprecated} and disabled for high-precision workflows (occultations, close approaches) because they do not match the accuracy of JPL's DE441 (centimeter vs kilometer level). For precision work, the \texttt{DE441Provider} or \texttt{HorizonsProvider} should always be used.
+Previous versions of AstDyn included internal VSOP87 analytical models. These are now \textbf{deprecated} and disabled for high-precision workflows (occultations, close approaches) because they do not match the accuracy of JPL's DE441 (\textit{[value not reproducible, removed 2026-12-05]}). There is no analytical fallback: without a provider \texttt{PlanetaryEphemeris} throws. For precision work, the \texttt{DE441Provider} (any JPL SPK) must be used.
 
 \section{Light-Time Corrections}
 
 Light-time correction is essential for comparing predicted ephemeris positions with optical or radar observations.
 
-\begin{lstlisting}[language=C++,caption={Type-safe Light-time correction}]
-physics::CartesianStateTyped<core::GCRF> compute_apparent_state(
-    const PlanetaryEphemeris& ephem,
-    CelestialBody target,
-    time::EpochTDB t_obs,
-    const math::Vector3<core::GCRF, physics::Distance>& observer_pos)
-{
-    // 1. Geometric position (geometric at t_obs)
-    auto state_geom = ephem.getState(target, t_obs);
-    
-    // 2. Initial light-time estimate
-    auto diff = state_geom.position - observer_pos;
-    time::Duration tau = diff.norm() / constants::SPEED_OF_LIGHT;
-    
-    // 3. Iterate (converges in ~2 iterations)
-    for (int i = 0; i < 3; ++i) {
-        auto state_retarded = ephem.getState(target, t_obs - tau);
-        auto new_diff = state_retarded.position - observer_pos;
-        tau = new_diff.norm() / constants::SPEED_OF_LIGHT;
-    }
-    
-    return ephem.getState(target, t_obs - tau);
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} AstDyn computes the light time for asteroids in \path{src/astrometry/Astrometry.cpp}: 5 fixed iterations, each re-propagating the asteroid to $t_{\text{obs}} - \tau$, adding the motion of the Sun during $\tau$, and setting $\tau = |\boldsymbol{\rho}|/c$ with $c$ = \texttt{constants::C\_LIGHT}.
 
 \subsection{Aberration}
 
@@ -273,6 +250,8 @@ Correction:
     \hat{\mathbf{r}}_{\text{aberrated}} = \hat{\mathbf{r}} + \frac{\mathbf{v}_{\text{obs}}}{c}
 \end{equation}
 
+This is the first-order form. AstDyn uses the full relativistic formula with the Earth's barycentric velocity (\path{src/astrometry/AstrometricCorrections.cpp}).
+
 \section{Practical Ephemeris Generation}
 
 \subsection{Design Considerations}
@@ -285,45 +264,19 @@ Choose ephemeris parameters based on requirements:
 \toprule
 \textbf{Application} & \textbf{Spacing} & \textbf{Interpolation} & \textbf{Accuracy} \\
 \midrule
-Visual magnitude & 10 days & Linear & 0.1 mag \\
-Telescope pointing & 1 day & Hermite & 1 arcsec \\
-Orbit determination & 1 hour & Lagrange-9 & 0.01 arcsec \\
-Close approach & 1 minute & Chebyshev & 1 meter \\
+Visual magnitude & 10 days & Linear & -- \\
+Telescope pointing & 1 day & Hermite & -- \\
+Orbit determination & 1 hour & Lagrange-9 & -- \\
+Close approach & 1 minute & Chebyshev & -- \\
 \bottomrule
 \end{tabular}
-\caption{Ephemeris requirements for different applications.}
+\caption{Ephemeris requirements for different applications. Accuracy: \textit{[value not reproducible, removed 2026-12-05]}}
 \label{tab:ephemeris_req}
 \end{table}
 
 \subsection{Generation Workflow}
 
-\begin{lstlisting}[language=C++,caption={Ephemeris generation}]
-#include <astdyn/ephemeris/EphemerisGenerator.hpp>
-
-// Define time span
-double t_start = 60000.0;  // MJD
-double t_end = 60365.0;    // 1 year
-double dt = 1.0;           // 1-day spacing
-
-// Setup propagator
-ForceModel forces;
-forces.enable_planets({"Jupiter", "Saturn", "Mars"});
-Propagator prop(forces);
-
-// Initial state from orbital elements
-OrbitalElements elem = load_orbit("203_Pompeja.oe");
-Vector6d y0 = elem.to_cartesian();
-
-// Generate ephemeris
-EphemerisGenerator gen(prop);
-auto ephem = gen.generate(y0, elem.epoch, t_start, t_end, dt);
-
-// Save to file
-ephem.save("pompeja_ephemeris.txt");
-
-// Later: interpolate to arbitrary time
-Vector6d state_interp = ephem.interpolate(60123.456, HERMITE);
-\end{lstlisting}
+The former \texttt{EphemerisGenerator} interface no longer exists. AstDyn generates asteroid ephemerides with \texttt{astrometry::AsteroidChebyshevEphemeris} (\path{include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp}): it propagates the orbit from Keplerian elements over a time interval with the configured force model, fits one Chebyshev polynomial per day (degree 12 by default), and \texttt{evaluate(epoch)} returns right ascension and declination in degrees and distance in AU.
 
 \subsection{Validation}
 
@@ -348,12 +301,9 @@ For large ephemerides, use binary:
     \item Custom binary: Maximum efficiency, requires documentation
 \end{itemize}
 
-\textbf{Example sizes} (1 year, 1-day spacing):
-\begin{itemize}
-    \item ASCII: 350 KB
-    \item Binary (doubles): 18 KB
-    \item Compressed binary: 5 KB
-\end{itemize}
+\textbf{Example sizes} (1 year, 1-day spacing): \textit{[value not reproducible, removed 2026-12-05]}.
+
+AstDyn itself does not write HDF5 or FITS ephemeris files.
 
 \subsection{Adaptive Spacing}
 
@@ -387,10 +337,10 @@ Key concepts about ephemeris computation:
 
 Practical recommendations:
 \begin{itemize}
-    \item Use DE440/441 for planets (via SPICE)
-    \item Use VSOP87 if SPICE unavailable or for historical epochs
+    \item Use DE440/441 for planets (binary SPK, read by AstDyn's own SPK reader)
+    \item VSOP87 is no longer available in AstDyn (no analytical fallback)
     \item Generate custom ephemerides for asteroids
-    \item Hermite interpolation for 1-meter accuracy with 1-day spacing
+    \item Hermite interpolation uses positions and velocities at two points
     \item Always apply light-time corrections for precise work
 \end{itemize}
 

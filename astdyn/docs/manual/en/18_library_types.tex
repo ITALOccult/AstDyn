@@ -74,6 +74,7 @@ The most powerful feature of AstDyn's type system is the binding of states to th
 A Cartesian state is template-tagged with its reference frame (e.g., \texttt{ECLIPJ2000}, \texttt{GCRF}, \texttt{ITRF}).
 
 \begin{lstlisting}[style=cpp, caption={Frame-safe Cartesian states}]
+using namespace astdyn::physics;
 using namespace astdyn::core;
 
 // A state in Ecliptic J2000
@@ -88,7 +89,7 @@ auto state_equatorial = state_ecl.cast_frame<GCRF>();
 
 \subsection{KeplerianStateTyped<Frame>}
 
-Similarly, Keplerian elements are bound to a frame. This is crucial when loading elements from databases like AstDyS (which uses Ecliptic) versus the MPC (which uses Equatorial).
+Similarly, Keplerian elements are bound to a frame. This is crucial when loading elements from databases: AstDyS \texttt{.eq1} files are referred to the ecliptic J2000 (\texttt{refsys = ECLM J2000} in the file header).
 
 \begin{lstlisting}[style=cpp, caption={Frame-safe Keplerian elements}]
 auto k = KeplerianStateTyped<ECLIPJ2000>::from_traditional(

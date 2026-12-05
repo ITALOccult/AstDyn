@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-AstDyn is designed as a modern C++17 library for astrodynamics and orbit determination. The architecture emphasizes:
+AstDyn is designed as a modern C++23 library for astrodynamics and orbit determination (\texttt{CMAKE\_CXX\_STANDARD 23}, \texttt{CMakeLists.txt}). The architecture emphasizes:
 
 \begin{itemize}
     \item \textbf{Modularity}: Independent modules with clear interfaces
@@ -28,32 +28,38 @@ Each module handles a specific aspect:
 
 \subsection{Interface-Based Design}
 
-Abstract interfaces enable flexibility:
+Abstract interfaces enable flexibility (declarations as in the headers named in the comments):
 
 \begin{lstlisting}[language=C++,caption={Interface examples}]
-// Parser interface - multiple formats supported
-class IParser {
+// Orbit parser interface (io/IParser.hpp); a separate
+// IObservationParser handles astrometric observations
+class IOrbitParser {
 public:
-    virtual ~IParser() = default;
-    virtual OrbitalElements parse(const std::string& filename) = 0;
+    virtual ~IOrbitParser() = default;
+    virtual OrbitalElements parse(const std::string& filepath) = 0;
+    virtual std::string name() const = 0;
+    virtual bool can_handle(const std::string& filepath) const = 0;
 };
 
-// Integrator interface - multiple methods available
+// Integrator interface (propagation/Integrator.hpp)
 class Integrator {
 public:
     virtual ~Integrator() = default;
     virtual Eigen::VectorXd integrate(
-        const DerivativeFunction& f, 
-        const Eigen::VectorXd& y0, 
+        const DerivativeFunction& f,
+        const Eigen::VectorXd& y0,
         double t0, double tf) = 0;
 };
 
-// Ephemeris Provider interface - DE441, Horizons, Spice
+// Ephemeris provider interface (ephemeris/EphemerisProvider.hpp)
 class EphemerisProvider {
 public:
     virtual ~EphemerisProvider() = default;
-    virtual physics::CartesianStateTyped<core::GCRF>
-    getState(CelestialBody body, time::EpochTDB t) = 0;
+    virtual math::Vector3<core::GCRF, physics::Distance>
+    getPosition(CelestialBody body, time::EpochTDB t) = 0;
+    virtual math::Vector3<core::GCRF, physics::Velocity>
+    getVelocity(CelestialBody body, time::EpochTDB t) = 0;
+    // getState() is virtual with a default built from the two above
 };
 \end{lstlisting}
 
@@ -81,29 +87,31 @@ public:
 astdyn/
 |-- include/astdyn/           # Public headers
 |   |-- AstDyn.hpp           # Main include (everything)
+|   |-- AstDynEngine.hpp     # High-level engine
 |   |-- core/                # Fundamental types & physics
 |   |   |-- Constants.hpp    # Physical constants
-|   |   |-- physics_types.hpp # Distance, Velocity, Angle
+|   |   |-- physics_types.hpp # Distance, Velocity, GravitationalParameter
 |   |   |-- frame_tags.hpp   # GCRF, ECLIPJ2000, etc.
-|   |   `-- physics_state.hpp # CartesianStateTyped
+|   |   `-- physics_state.hpp # CartesianStateTyped, KeplerianStateTyped
 |   |-- time/                # Time scales & durations
 |   |   |-- epoch.hpp        # EpochTDB, TimeDuration
-|   |   `-- transformations.hpp
+|   |   `-- TimeScale.hpp    # UTC/TAI/TT/TDB conversions
 |   |-- propagation/         # Numerical integration
-|   |   |-- Integrator.hpp   # Base Integrator class
+|   |   |-- Integrator.hpp   # Base Integrator class, RK4, RKF78
 |   |   |-- Propagator.hpp   # High-level Propagator
 |   |   |-- ForceField.hpp   # Perturbation management
 |   |   `-- GRKNIntegrator.hpp # Specialized RKN
 |   |-- ephemeris/           # Planetary positions
 |   |   |-- PlanetaryEphemeris.hpp # Gateway
 |   |   `-- DE441Provider.hpp # Native SPK reader
-|   `-- io/                  # Parsers
-|       |-- HorizonsClient.hpp
-|       `-- MPCReader.hpp
+|   |-- observations/        # Observations
+|   |   `-- MPCReader.hpp    # MPC 80-column reader
+|   `-- io/                  # Parsers and clients
+|       `-- HorizonsClient.hpp
 |-- src/                     # Implementation files
 |-- tests/                   # Unit tests (GTest)
 |-- examples/                # Example programs
-`-- data/                    # Data files (DE441, catalogs)
+`-- data/                    # Data files
 \end{lstlisting}
 
 \subsection{Namespace Organization}
@@ -111,39 +119,44 @@ astdyn/
 \begin{lstlisting}[language=C++,caption={Namespace hierarchy}]
 namespace astdyn {
     namespace constants {    // Physical constants
-        constexpr double AU = 149597870.7;  // km
+        constexpr double AU = 149597870.700;    // km
         constexpr double C_LIGHT = 299792.458;  // km/s
         // ...
     }
-    
+
     namespace math {         // Math utilities
-        double mod_angle(double angle, double period);
-        Matrix3d rotation_matrix_z(double angle);
+        double normalize_angle_positive(double angle);
+        double normalize_angle_symmetric(double angle);
         // ...
     }
-    
-    namespace time {         // Time conversions
-        double utc_to_tt(double jd_utc);
-        double tt_to_tdb(double jd_tt);
+
+    namespace time {         // Time conversions (arguments are MJD)
+        double utc_to_tt(double mjd_utc);
+        double tt_to_tdb(double mjd_tt);
         // ...
     }
-    
+
     namespace coordinates {  // Coordinate systems
         class KeplerianElements { /* ... */ };
         class CartesianState { /* ... */ };
         // ...
     }
-    
+
     namespace observations { // Observations
-        class Observation { /* ... */ };
+        struct OpticalObservation { /* ... */ };
         class MPCReader { /* ... */ };
         // ...
     }
-    
-    // Propagation, orbit determination at top level
-    class Propagator { /* ... */ };
-    class DifferentialCorrection { /* ... */ };
-    // ...
+
+    namespace propagation {  // Propagation
+        class Propagator { /* ... */ };
+        // ...
+    }
+
+    namespace orbit_determination {
+        template <typename Frame> class DifferentialCorrector;
+        // ...
+    }
 }
 \end{lstlisting}
 
@@ -153,68 +166,66 @@ namespace astdyn {
 
 \textbf{Physical Constants} (\texttt{core/Constants.hpp}):
 \begin{itemize}
-    \item Gravitational parameters: \texttt{MU\_SUN}, \texttt{MU\_EARTH}, etc.
-    \item Distances: \texttt{AU}, \texttt{EARTH\_RADIUS}
+    \item Gravitational parameters: \texttt{GM\_SUN}, \texttt{GM\_EARTH}, etc. (km$^3$/s$^2$); \texttt{GM\_*\_AU} in AU$^3$/day$^2$
+    \item Distances: \texttt{AU} (km), \texttt{R\_EARTH}
     \item Time: \texttt{JD2000}, \texttt{SECONDS\_PER\_DAY}
     \item Speed of light, obliquity, etc.
 \end{itemize}
 
-\textbf{Type Aliases} (\texttt{core/Types.hpp}):
-// Strong typing for units (physics\_types.hpp)
-using Distance = Quantity<DistanceUnit>;
-using Velocity = Quantity<VelocityUnit>;
-using Angle    = Quantity<AngleUnit>;
+\textbf{Strongly-typed quantities} (\texttt{core/physics\_types.hpp}, \texttt{core/physics\_state.hpp}):
+\begin{lstlisting}[language=C++]
+// Unit classes (physics_types.hpp)
+class Distance;                // internal SI (m)
+class Velocity;                // internal SI (m/s)
+class GravitationalParameter;  // internal SI (m^3/s^2)
 
-// State representation (physics\_state.hpp)
+// State representation (physics_state.hpp)
 template <typename Frame>
 struct CartesianStateTyped {
     time::EpochTDB epoch;
     math::Vector3<Frame, Distance> position;
     math::Vector3<Frame, Velocity> velocity;
+    GravitationalParameter gm = GravitationalParameter::sun();
 };
+\end{lstlisting}
 
-\textbf{Enumerations}:
+\textbf{Enumerations} (\texttt{core/Types.hpp}, \texttt{core/Enums.hpp}):
 \begin{lstlisting}[language=C++]
-enum class CoordinateSystem {
-    ECLIPTIC, EQUATORIAL, ICRF, BODY_FIXED
-};
-
-enum class ElementType {
-    KEPLERIAN, CARTESIAN, COMETARY, EQUINOCTIAL
-};
-
 enum class TimeScale {
-    UTC, UT1, TAI, TT, TDB, TCB, TCG
+    UTC, UT1, TAI, TT, TDB, GPS
 };
 
 enum class IntegratorType {
-    RADAU15, RK_GAUSS, DOPRI, LSODAR, GAUSS_JACKSON
+    RK4, RKF78, SABA4, AAS, GAUSS, RADAU, GRKN64
+};
+
+enum class EphemerisType {
+    Analytical, DE441, CUSTOM
 };
 \end{lstlisting}
 
 \subsection{Version and Configuration}
 
-\textbf{Version} (generated from CMake):
+\textbf{Version} (\texttt{Version.hpp}):
 \begin{lstlisting}[language=C++]
 namespace astdyn {
-    namespace Version {
-        constexpr int major = 1;
-        constexpr int minor = 0;
-        constexpr int patch = 0;
-        constexpr const char* string = "1.0.0";
-    }
+    struct Version {
+        static constexpr int major = 3;
+        static constexpr int minor = 0;
+        static constexpr int patch = 0;
+        static constexpr const char* string = "3.0.0";
+    };
 }
 \end{lstlisting}
 
-\textbf{Configuration} (build options):
+\textbf{Configuration} (\texttt{Config.hpp}, build options):
 \begin{lstlisting}[language=C++]
 namespace astdyn {
-    namespace Config {
-        constexpr bool use_spice = true;
-        constexpr bool use_openmp = false;
-        constexpr const char* build_type = "Release";
-        constexpr const char* compiler = "AppleClang 16.0.0";
-    }
+    struct Config {
+        static constexpr const char* build_type = "Release";
+        static constexpr bool use_spice = false;
+        static constexpr bool profiling_enabled = false;
+    };
 }
 \end{lstlisting}
 
@@ -225,31 +236,25 @@ namespace astdyn {
 \textbf{Eigen3} (required):
 \begin{itemize}
     \item Purpose: Linear algebra (vectors, matrices)
-    \item Version: $\ge$ 3.3
+    \item Version: $\ge$ 3.4; fetched automatically (tag 3.4.0) if not found
     \item Usage: Header-only, no linking required
     \item Why: Fast, expressive, template-based
 \end{itemize}
 
-\textbf{Boost} (optional):
+\textbf{Boost} (required):
 \begin{itemize}
-    \item Purpose: Extended utilities (filesystem, date\_time)
+    \item Purpose: filesystem, program\_options, date\_time
     \item Version: $\ge$ 1.70
-    \item Usage: Some compiled components
-    \item Why: Industry-standard C++ extensions
 \end{itemize}
 
-\textbf{SPICE} (optional):
-\begin{itemize}
-    \item Purpose: High-precision planetary ephemerides
-    \item Provider: JPL/NAIF
-    \item Usage: Compiled library (CSPICE)
-    \item Why: Gold standard for ephemeris computation
-\end{itemize}
+\textbf{Other required libraries}: CURL, SQLite3, LibXml2, ZLIB. \texttt{nlohmann\_json} is fetched automatically if not found. OpenMP is used when available (\texttt{ASTDYN\_USE\_OPENMP}, default ON).
+
+\textbf{SPICE}: not required. Planetary and asteroid SPK files are read by the native reader (\texttt{ephemeris/DE441Provider.hpp}). The CMake option \texttt{ASTDYN\_USE\_SPICE} exists (default OFF) but no CSPICE library is linked.
 
 \textbf{Google Test} (testing only):
 \begin{itemize}
     \item Purpose: Unit testing framework
-    \item Version: $\ge$ 1.10
+    \item Version: v1.14.0 when downloaded
     \item Usage: Downloaded automatically by CMake if not found
 \end{itemize}
 
@@ -262,17 +267,16 @@ namespace astdyn {
     \item Version generation
     \item Configuration options
     \item Install targets
-    \item Package export for use in other projects
+    \item Package export for use in other projects (\texttt{AstDyn::} namespace)
 \end{itemize}
 
-\textbf{Build options}:
+\textbf{Build options} (defaults: tests OFF, examples ON, shared library ON, OpenMP ON):
 \begin{lstlisting}[language=bash]
 cmake -B build \
   -DCMAKE_BUILD_TYPE=Release \
   -DASTDYN_BUILD_SHARED=ON \
   -DASTDYN_BUILD_TESTS=ON \
-  -DASTDYN_BUILD_EXAMPLES=ON \
-  -DASTDYN_USE_SPICE=ON
+  -DASTDYN_BUILD_EXAMPLES=ON
 cmake --build build -j
 cmake --install build
 \end{lstlisting}
@@ -288,7 +292,7 @@ if (eccentricity < 0.0 || eccentricity >= 1.0) {
 }
 \end{lstlisting}
 
-\textbf{Optional} for expected failures:
+\textbf{Optional} for expected failures (e.g. \texttt{math::matrix\_invert} returns \texttt{std::optional<MatrixXd>}):
 \begin{lstlisting}[language=C++]
 std::optional<Matrix3d> invert_matrix(const Matrix3d& A) {
     if (A.determinant() < 1e-15) {
@@ -311,14 +315,16 @@ bool load_observations(const std::string& filename,
 
 \subsection{Logging}
 
+\texttt{utils::Logger} is a singleton whose methods take a \texttt{std::string}:
+
 \begin{lstlisting}[language=C++]
 #include <astdyn/utils/Logger.hpp>
 
-// Severity levels
-Logger::debug("Iteration {} converged", iter);
-Logger::info("Loaded {} observations", n_obs);
-Logger::warning("RMS = {:.3f} arcsec (high!)", rms);
-Logger::error("Failed to load kernel: {}", filename);
+auto& log = astdyn::utils::Logger::getInstance();
+log.debug("Iteration " + std::to_string(iter) + " converged");
+log.info("Loaded " + std::to_string(n_obs) + " observations");
+log.warning("RMS high: " + std::to_string(rms) + " arcsec");
+log.error("Failed to load kernel: " + filename);
 \end{lstlisting}
 
 \section{Memory Management}
@@ -327,20 +333,18 @@ Logger::error("Failed to load kernel: {}", filename);
 
 \textbf{Stack allocation} for small objects:
 \begin{lstlisting}[language=C++]
-Vector3d position;  // 24 bytes
+Vector3d position;    // 24 bytes
 Matrix6d covariance;  // 288 bytes
-KeplerianElements elements;  // ~80 bytes
 \end{lstlisting}
 
-\textbf{Smart pointers} for dynamic lifetime:
+\textbf{Smart pointers} for dynamic lifetime (as in Example 1, Chapter~\ref{ch:examples}):
 \begin{lstlisting}[language=C++]
-// Unique ownership
-auto propagator = std::make_unique<Propagator>(integrator, forces);
+// Shared ownership: integrator and ephemeris may be reused
+auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440.bsp"));
 
-// Shared ownership (when multiple references needed)
-auto spice = std::make_shared<SpiceInterface>();
-propagator->set_ephemeris(spice);
-corrector->set_ephemeris(spice);  // Same object
+propagation::Propagator prop(integrator, ephem, settings);
 \end{lstlisting}
 
 \textbf{Move semantics} for efficiency:
@@ -365,12 +369,11 @@ For large observation sets (e.g., 10,000+ observations):
 
 \subsection{Current State}
 
-AstDyn v1.0 is single-threaded. Parallelization opportunities:
+OpenMP is enabled by default (\texttt{ASTDYN\_USE\_OPENMP=ON}). Parallel loops are used in the occultation search (\texttt{src/astrometry/OccultationLogic.cpp}), in Monte Carlo uncertainty propagation (\texttt{src/propagation/MonteCarloUncertainty.cpp}) and in the Gaia catalog module. A single orbit propagation is sequential. Further parallelization opportunities:
 
 \begin{enumerate}
     \item \textbf{Observation processing}: Compute partials in parallel
-    \item \textbf{Monte Carlo}: Multiple orbit propagations independently
-    \item \textbf{Uncertainty propagation}: Parallel particle simulations
+    \item \textbf{Batch propagation}: Multiple orbit propagations independently
 \end{enumerate}
 
 \subsection{Future Plans}
@@ -393,20 +396,26 @@ auto result2 = future2.get();
 
 \subsection{Unit Tests}
 
-Google Test framework with fixtures:
+Google Test framework (26 test files in \texttt{tests/}). Excerpt from \texttt{tests/test\_time.cpp} (time arguments are MJD):
 
 \begin{lstlisting}[language=C++]
-TEST(TimeScaleTest, UTCtoTT) {
-    double jd_utc = 2451545.0;  // J2000.0
-    double jd_tt = time::utc_to_tt(jd_utc);
-    EXPECT_NEAR(jd_tt - jd_utc, 64.184 / 86400.0, 1e-10);
+TEST(TimeScaleTest, UTCToTAI) {
+    // After 2017-01-01, leap seconds = 37
+    double utc_mjd = 58119.0; // 2018-01-01 00:00:00 UTC
+    double tai_mjd = utc_to_tai(utc_mjd);
+
+    // TAI = UTC + 37 seconds
+    double expected = utc_mjd + 37.0 / 86400.0;
+    EXPECT_NEAR(tai_mjd, expected, 1e-10);
 }
 
-TEST(KeplerianTest, CartesianRoundTrip) {
-    CartesianState cart(1.0, 0.0, 0.0, 0.0, 0.0172, 0.0);
-    auto kep = KeplerianElements::from_cartesian(cart);
-    auto cart2 = kep.to_cartesian();
-    EXPECT_VECTOR_NEAR(cart.position, cart2.position, 1e-12);
+TEST(TimeScaleTest, TAIToTT) {
+    double tai_mjd = 51544.0;
+    double tt_mjd = tai_to_tt(tai_mjd);
+
+    // TT = TAI + 32.184 seconds
+    double expected = tai_mjd + 32.184 / 86400.0;
+    EXPECT_NEAR(tt_mjd, expected, 1e-10);
 }
 \end{lstlisting}
 
@@ -414,44 +423,26 @@ TEST(KeplerianTest, CartesianRoundTrip) {
 
 \begin{itemize}
     \item Propagate known orbits, compare with JPL Horizons
-    \item Differential correction on real asteroids (e.g., Pompeja)
+    \item Differential correction on real asteroids
     \item IOD from synthetic observations
 \end{itemize}
 
 \subsection{Performance Benchmarks}
 
-\begin{lstlisting}[language=C++]
-TEST(PropagationBenchmark, Pompeja60Days) {
-    auto start = std::chrono::high_resolution_clock::now();
-    
-    propagate(initial_state, 0.0, 60.0, forces);
-    
-    auto end = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-    
-    std::cout << "Propagation time: " << duration.count() << " ms\n";
-    EXPECT_LT(duration.count(), 1000);  // Should complete in < 1 second
-}
-\end{lstlisting}
+Benchmark programs are in \texttt{examples/} (e.g. \texttt{propagation\_benchmark.cpp}, \texttt{benchmark\_integrators.cpp}); measured timings are in Chapter~\ref{ch:performance}.
 
 \section{Documentation}
 
 \subsection{Inline Documentation}
 
-Doxygen-style comments:
+Doxygen-style comments (from \texttt{coordinates/KeplerianElements.hpp}):
 
 \begin{lstlisting}[language=C++]
 /**
- * @brief Convert Keplerian elements to Cartesian state
- * 
- * @param elements Keplerian orbital elements (a, e, i, Omega, omega, M)
- * @param mu Gravitational parameter [km^3/s^2]
- * @return CartesianState Position [km] and velocity [km/s]
- * 
- * @note Uses iterative solution of Kepler's equation for eccentric anomaly
- * @throws std::invalid_argument if eccentricity >= 1.0 (parabolic/hyperbolic)
+ * @brief Convert to Cartesian state
+ * @return Cartesian state (position, velocity)
  */
-CartesianState to_cartesian(const KeplerianElements& elements, double mu);
+CartesianState to_cartesian() const;
 \end{lstlisting}
 
 \subsection{External Documentation}
@@ -470,7 +461,7 @@ Key architectural features:
 \begin{enumerate}
     \item \textbf{Modular design}: Clear separation of concerns
     \item \textbf{Interface-based}: Easy to extend (parsers, integrators, etc.)
-    \item \textbf{Modern C++17}: Smart pointers, move semantics, templates
+    \item \textbf{Modern C++23}: Smart pointers, move semantics, templates, concepts
     \item \textbf{Eigen3 integration}: Efficient linear algebra
     \item \textbf{CMake build}: Cross-platform, automatic dependencies
     \item \textbf{Comprehensive testing}: Unit tests + integration tests

@@ -49,7 +49,7 @@ For most applications in asteroid dynamics, the difference between ICRS and J200
 
 \section{The J2000.0 Equatorial Frame}
 
-The \textbf{J2000.0} frame is the most commonly used reference frame in celestial mechanics and is the default frame in AstDyn.
+The \textbf{J2000.0} frame is the most commonly used reference frame in celestial mechanics. AstDyn uses ICRF-aligned equatorial axes (frame tag \texttt{GCRF}) for observations and the J2000 mean ecliptic (ECLIPJ2000) for orbit propagation.
 
 \subsection{J2000.0 Definition}
 
@@ -118,7 +118,7 @@ The transformation between heliocentric and barycentric frames involves the Sun'
     \mathbf{r}_{\text{bary}} = \mathbf{r}_{\text{helio}} + \mathbf{r}_{\text{Sun,bary}}
 \end{equation}
 
-For asteroids with $a < 10$ AU, the difference is typically $< 10^{-6}$ AU.
+The Sun is displaced from the barycentre by up to about 0.01~AU, mainly because of Jupiter (0.0006--0.009~AU over 2000--2050, measured 2026-12-05 with the astropy built-in ephemeris).
 
 \section{The Ecliptic Reference Frame}
 
@@ -183,8 +183,10 @@ The transformation from J2000.0 equatorial to J2000.0 ecliptic coordinates is a 
 
 At J2000.0, the obliquity is:
 \begin{equation}
-    \varepsilon_0 = 23^\circ26'21.406'' = 23.4392911^\circ
+    \varepsilon_0 = 23^\circ26'21.448'' = 23.4392911^\circ
 \end{equation}
+
+This is the IAU 1976 value that defines the ECLIPJ2000 frame (\texttt{constants::OBLIQUITY\_ECLIPJ2000}); the IAU 2006 value $84381.406''$ is used only by \texttt{ReferenceFrame::mean\_obliquity()}.
 
 The inverse transformation is simply a rotation by $-\varepsilon_0$:
 \begin{equation}
@@ -237,30 +239,7 @@ For transformations between different epochs (e.g., J2000.0 to date), precession
 
 In AstDyn, the \texttt{ReferenceFrame} class handles coordinate transformations:
 
-\begin{lstlisting}[language=C++,caption={Coordinate transformations in AstDyn}]
-#include <astdyn/core/ReferenceFrame.hpp>
-
-using namespace astdyn;
-
-// Equatorial to ecliptic transformation
-Vector3d r_eq(1.0, 0.5, 0.3);  // AU, J2000.0 equatorial
-Vector3d r_ecl = ReferenceFrame::equatorial_to_ecliptic(r_eq);
-
-// Ecliptic to equatorial
-Vector3d r_eq2 = ReferenceFrame::ecliptic_to_equatorial(r_ecl);
-
-// Verify round-trip: r_eq ~~ r_eq2
-std::cout << "Round-trip error: " 
-          << (r_eq - r_eq2).norm() << " AU\n";
-// Output: Round-trip error: 1.23e-16 AU
-
-// Precession from J2000.0 to date
-double jd_now = 2460000.0;  // Current epoch
-Matrix3d precession_matrix = 
-    ReferenceFrame::precession_matrix_j2000_to_date(jd_now);
-    
-Vector3d r_now = precession_matrix * r_eq;
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The fixed rotations are \texttt{ReferenceFrame::j2000\_to\_ecliptic()} and \texttt{ecliptic\_to\_j2000()} in \texttt{include/astdyn/coordinates/ReferenceFrame.hpp} (or the typed \texttt{transform\_pos<core::GCRF, core::ECLIPJ2000>}, see Chapter~\ref{ch:coordinate_systems}); precession is applied only inside \texttt{coordinates::gcrf\_to\_itrf} (\texttt{src/coordinates/CelestialToTerrestrial.cpp}).
 
 \section{Other Important Reference Frames}
 
@@ -306,7 +285,7 @@ For satellite dynamics or close approaches, body-centric frames are used:
 When working with reference frames:
 \begin{itemize}
     \item Use double precision (64-bit) for coordinates in AU
-    \item Accumulated precession errors: $\sim10^{-10}$ AU per transformation
+    \item Accumulated precession errors: \textit{[value not reproducible, removed 2026-12-05]}
     \item For $\Delta t > 100$ years, include precession corrections
     \item For $\Delta t > 1000$ years, use full precession/nutation models
 \end{itemize}
@@ -315,14 +294,9 @@ When working with reference frames:
 
 For asteroid orbit propagation in AstDyn:
 \begin{itemize}
-    \item \textbf{Default}: Heliocentric J2000.0 equatorial
-    \item \textbf{Rationale}: 
-    \begin{itemize}
-        \item Matches most observational catalogs
-        \item Stable over centuries
-        \item Simplifies comparison with other software
-    \end{itemize}
-    \item \textbf{Alternative}: Ecliptic frame for very low inclination orbits
+    \item \textbf{Integration frame}: heliocentric mean ecliptic J2000 (ECLIPJ2000), in AU and days (\texttt{Propagator::propagate\_cartesian}, \texttt{include/astdyn/propagation/Propagator.hpp})
+    \item Input and output states may be in any supported frame; they are rotated on entry and exit
+    \item \textbf{Rationale}: the orbital elements of AstDyS, NEODyS and JPL refer to this plane
 \end{itemize}
 
 \subsection{Converting Observations}
@@ -340,7 +314,7 @@ To use these in orbit determination:
     \item Express in J2000.0 equatorial frame
 \end{enumerate}
 
-AstDyn's \texttt{OpticalObservation} class handles these transformations automatically.
+In AstDyn the observer positions are computed by \texttt{ObservatoryDatabase} (\texttt{src/observations/ObservatoryDatabase.cpp}), which rotates ITRF station coordinates to GCRF with \texttt{coordinates::gcrf\_to\_itrf} (IAU 2006/2000B, Earth Rotation Angle and DUT1).
 
 \section{Summary}
 
@@ -352,7 +326,7 @@ Key points about reference frames:
     \item \textbf{Ecliptic frame} is natural for solar system objects
     \item Transformations between frames are rotations defined by obliquity
     \item \textbf{Precession} causes time-dependent frame rotations
-    \item AstDyn uses heliocentric J2000.0 equatorial as default
+    \item AstDyn integrates orbits in the heliocentric J2000 mean ecliptic (ECLIPJ2000)
 \end{enumerate}
 
 Understanding reference frames is essential for:

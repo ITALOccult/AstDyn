@@ -3,13 +3,13 @@
 
 \section{Introduction}
 
-This chapter outlines planned enhancements and future research directions for AstDyn. While the current v1.0 release provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
+This chapter outlines planned enhancements and future research directions for AstDyn. While the current release (3.0.0, \texttt{Version.hpp}) provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
 
 \section{Non-Gravitational Forces}
 
 \subsection{Yarkovsky and YORP Effects}
 
-\textbf{Status}: Theoretical framework established; implementation in progress for v1.1.
+\textbf{Status}: Implementation in progress. The settings \texttt{include\_yarkovsky} and \texttt{yarkovsky\_a2} exist in \texttt{PropagatorSettings} (configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a2}), but no Yarkovsky acceleration is applied yet.\footnote{Known code issue (2026-12-05): \texttt{src/propagation/Propagator.cpp:70}, \texttt{compute\_non\_gravitational\_acceleration()} returns zero and \texttt{ForceField} never reads \texttt{include\_yarkovsky}; enabling Yarkovsky (also from the IOccultCalc app) has no effect and gives no warning.}
 
 \textbf{Planned}:
 \begin{itemize}
@@ -24,8 +24,9 @@ class YarkovskyForce : public ForceModel {
 public:
     YarkovskyForce(double A2_scaled, double dAdt_estimated);
     
-    Vector3d acceleration(double t, const Vector3d& pos, 
-                         const Vector3d& vel) const override;
+    Eigen::Vector3d compute_acceleration(time::EpochTDB t,
+        const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const override;
 };
 \end{lstlisting}
 
@@ -38,7 +39,7 @@ public:
 
 \subsection{Current Implementation}
 
-As of v1.0, AstDyn includes a complete suite of both linear and non-linear uncertainty propagation tools:
+AstDyn includes a complete suite of both linear and non-linear uncertainty propagation tools:
 \begin{itemize}
     \item \textbf{CovariancePropagator}: Linear propagation via numeric or analytical STM, including process noise support.
     \item \textbf{MonteCarloUncertainty}: Non-linear ensemble propagation with OpenMP parallelization and full statistical reduction.
@@ -74,7 +75,7 @@ Transforms singular two-body problem into regular harmonic oscillator.
 
 \textbf{Implementation outline}:
 \begin{lstlisting}[language=C++]
-class KSRegularizedIntegrator : public IIntegrator {
+class KSRegularizedIntegrator : public Integrator {
 public:
     void integrate(double t0, double tf, std::vector<double>& y,
                   const std::function<...>& derivs) override {
@@ -110,7 +111,7 @@ public:
 
 \subsection{OpenMP and HPC}
 
-\textbf{Status}: Implemented in v1.0 for batch trajectory exports and occultation searches.
+\textbf{Status}: Implemented (OpenMP, \texttt{ASTDYN\_USE\_OPENMP=ON} by default) for occultation searches and Monte Carlo propagation (\texttt{src/astrometry/OccultationLogic.cpp}, \texttt{src/propagation/MonteCarloUncertainty.cpp}).
 
 \textbf{Planned}:
 \begin{itemize}
@@ -139,10 +140,12 @@ public:
 
 \textbf{Motivation}: Energy-conserving for long-term stability studies.
 
+\textbf{Available}: a symplectic SABA4 integrator (\texttt{propagation/saba4\_integrator.hpp}) and the AAS integrator (\texttt{propagation/AASIntegrator.hpp}).
+
 \textbf{Planned}: Wisdom-Holman symplectic map for hierarchical systems.
 
 \begin{lstlisting}[language=C++]
-class SymplecticIntegrator : public IIntegrator {
+class SymplecticIntegrator : public Integrator {
 public:
     SymplecticIntegrator(double fixed_step_size);
     
@@ -159,7 +162,7 @@ private:
 
 \subsection{Implicit Methods}
 
-\textbf{Planned}: Radau IIA for stiff problems.
+\textbf{Implemented}: Radau IIA (\texttt{propagation/RadauIntegrator.hpp}).
 
 \textbf{Advantage}: Unconditional stability, good for tightly-bound systems.
 
@@ -170,6 +173,8 @@ private:
 \subsection{pybind11 Interface}
 
 \textbf{Goal}: Seamless Python access to AstDyn.
+
+\textbf{Status}: pybind11 bindings exist in \texttt{src/python/bindings.cpp} (CMake option \texttt{ASTDYN\_BUILD\_PYTHON}, default OFF); the API below is the planned one.
 
 \textbf{Planned API}:
 \begin{lstlisting}[language=Python]
@@ -230,7 +235,7 @@ print(f"Converged: {result.converged}")
 
 \textbf{Preliminary concept}:
 \begin{lstlisting}[language=C++]
-class NeuralPropagator : public IIntegrator {
+class NeuralPropagator : public Integrator {
 public:
     NeuralPropagator(const std::string& model_file);
     
@@ -255,7 +260,7 @@ private:
 
 \subsection{Radar Observations}
 
-\textbf{Planned}: Support for range and range-rate measurements.
+\textbf{Status}: Radar observation types exist (\texttt{ObservationType::RADAR\_RANGE}, \texttt{RADAR\_DOPPLER}, \texttt{RADAR\_RANGE\_RATE} in \texttt{observations/Observation.hpp}); their use in the orbit fit is planned.
 
 \begin{lstlisting}[language=C++]
 struct RadarObservation {
@@ -279,7 +284,9 @@ struct RadarObservation {
 
 \subsection{Gaia Astrometry}
 
-\textbf{Planned}: Native support for Gaia spacecraft observations.
+\textbf{Status}: Gaia asteroid astrometry (DR3/FPR \texttt{sso\_observation} CSV) can be read with \texttt{observations/GaiaSSOReader.hpp}.
+
+\textbf{Planned}: Full native support for Gaia spacecraft observations.
 
 \textbf{Features}:
 \begin{itemize}
@@ -408,6 +415,8 @@ emcc -O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
 \end{itemize}
 
 \section{Development Roadmap}
+
+\textit{Note (2026-12-05): this roadmap was written for the 1.x series; the current version is 3.0.0 and the dates below are not up to date. Some items are partly implemented (see the sections above).}
 
 \subsection{Version 1.1 (Q2 2026)}
 

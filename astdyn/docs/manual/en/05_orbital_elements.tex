@@ -207,7 +207,7 @@ Given Keplerian elements $(a, e, i, \Omega, \omega, M)$ at epoch $t_0$:
 \begin{equation}
     M = E - e\sin E
 \end{equation}
-(Requires iterative solution, e.g., Newton-Raphson)
+(Requires iterative solution, e.g., Newton-Raphson; AstDyn uses $E_0 = M$, tolerance $10^{-12}$ rad, \path{include/astdyn/math/kepler_solver.hpp})
 
 \textbf{Step 2}: Compute true anomaly $\nu$:
 \begin{equation}
@@ -218,12 +218,12 @@ Given Keplerian elements $(a, e, i, \Omega, \omega, M)$ at epoch $t_0$:
 \begin{align}
     r &= a(1 - e\cos E) \\
     \mathbf{r}_{\text{orb}} &= r\begin{pmatrix} \cos\nu \\ \sin\nu \\ 0 \end{pmatrix} \\
-    \mathbf{v}_{\text{orb}} &= \sqrt{\frac{\mu}{a}}\begin{pmatrix} -\sin E \\ \sqrt{1-e^2}\cos E \\ 0 \end{pmatrix}
+    \mathbf{v}_{\text{orb}} &= \frac{\sqrt{\mu a}}{r}\begin{pmatrix} -\sin E \\ \sqrt{1-e^2}\cos E \\ 0 \end{pmatrix}
 \end{align}
 
 \textbf{Step 4}: Rotate to reference frame using rotation matrix:
 \begin{equation}
-    \mathbf{R}_{3}(-\omega)\mathbf{R}_{1}(-i)\mathbf{R}_{3}(-\Omega)
+    \mathbf{R}_{3}(-\Omega)\mathbf{R}_{1}(-i)\mathbf{R}_{3}(-\omega)
 \end{equation}
 where $\mathbf{R}_1(\theta)$ and $\mathbf{R}_3(\theta)$ are rotations about the 1- and 3-axes.
 
@@ -251,10 +251,11 @@ Given position $\mathbf{r}$ and velocity $\mathbf{v}$:
     a &= \frac{1}{2/r - v^2/\mu} \\
     e &= |\mathbf{e}_{\text{vec}}| \\
     i &= \arccos\frac{h_z}{|\mathbf{h}|} \\
-    \Omega &= \arctan\frac{n_y}{n_x} \\
+    \Omega &= \operatorname{atan2}(n_y, n_x) \\
     \omega &= \arccos\frac{\mathbf{n} \cdot \mathbf{e}_{\text{vec}}}{|\mathbf{n}||\mathbf{e}_{\text{vec}}|} \\
     \nu &= \arccos\frac{\mathbf{e}_{\text{vec}} \cdot \mathbf{r}}{|\mathbf{e}_{\text{vec}}||\mathbf{r}|}
 \end{align}
+with $\omega$ replaced by $2\pi-\omega$ when $e_z<0$ and $\nu$ by $2\pi-\nu$ when $\mathbf{r}\cdot\mathbf{v}<0$ (\path{src/propagation/OrbitalElements.cpp}).
 
 Then $M = E - e\sin E$ where $E = 2\arctan\left(\sqrt{\frac{1-e}{1+e}}\tan\frac{\nu}{2}\right)$.
 
@@ -289,8 +290,9 @@ From equinoctial to Keplerian:
 
 \begin{itemize}
     \item No singularities for $i \approx 0$ or $e \approx 0$
+    \item Singular for retrograde equatorial orbits ($i = 180^\circ$)
     \item Smooth evolution near circular/equatorial orbits
-    \item Used in JPL's HORIZONS system
+    \item Used by the AstDyS-2 / OrbFit \texttt{.eq1} files that AstDyn reads (\path{include/astdyn/io/parsers/OrbFitEQ1Parser.hpp})
     \item Well-suited for numerical orbit propagation
 \end{itemize}
 
@@ -326,12 +328,13 @@ The angles are:
 
 \section{AstDyn Implementation}
 
-AstDyn provides conversion functions in the \texttt{OrbitalElements} class:
+AstDyn provides Keplerian, Cartesian, equinoctial and cometary element sets and their conversions (\path{include/astdyn/propagation/OrbitalElements.hpp}); Delaunay elements are not implemented. The strongly-typed converters are the free functions \texttt{propagation::keplerian\_to\_cartesian} and \texttt{propagation::cartesian\_to\_keplerian<Frame>}:
 
 \begin{lstlisting}[language=C++,caption={Orbital element conversions in AstDyn}]
 #include <astdyn/core/physics_state.hpp>
 #include <astdyn/core/frame_tags.hpp>
 #include <astdyn/time/epoch.hpp>
+#include <astdyn/propagation/OrbitalElements.hpp>
 
 using namespace astdyn;
 using namespace astdyn::physics;
@@ -350,17 +353,17 @@ auto kep = KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
 );
 
 // 2. Convert to Cartesian State (Strongly Typed)
-CartesianStateTyped<core::ECLIPJ2000> sv = kep.to_cartesian();
+auto sv = propagation::keplerian_to_cartesian(kep);
 
 std::cout << "Position: " << sv.position.to_eigen_si().transpose() << " m\n";
 std::cout << "Velocity: " << sv.velocity.to_eigen_si().transpose() << " m/s\n";
 
 // 3. Convert back to Keplerian (Inverse transform)
-auto kep2 = KeplerianStateTyped<core::ECLIPJ2000>::from_cartesian(sv);
+auto kep2 = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(sv);
 
 // Verify round-trip (AU conversion)
 std::cout << "Delta a: " << (kep2.a - kep.a).to_au() << " AU\n";
-// Output: Delta a: 0.0 AU (exact)
+// Output (measured 2026-12-05): Delta a: -4.07995e-16 AU (round-off)
 
 // 4. Access helper methods
 std::cout << "Period: " << kep.period_days() << " days\n";
@@ -377,7 +380,7 @@ Key points about orbital elements:
     \item \textbf{Equinoctial elements} avoid singularities at $e=0$ and $i=0$
     \item \textbf{Delaunay elements} are canonical, useful for perturbation theory
     \item Choice of elements depends on application and orbit characteristics
-    \item Conversions between element sets are standard operations in AstDyn
+    \item Conversions between Keplerian, Cartesian, equinoctial and cometary elements are standard operations in AstDyn
 \end{enumerate}
 
 Understanding orbital elements is essential for:

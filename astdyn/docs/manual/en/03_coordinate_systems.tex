@@ -119,7 +119,7 @@ For solar system objects:
 \section{Transformation Between Systems}
 
 \subsection{Equatorial to Ecliptic Transformation}
-The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon \approx 23.43929^\circ$:
+The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon = 84381.448'' = 23.4392911^\circ$. This is the IAU 1976 value that defines the ECLIPJ2000 frame used by JPL, AstDyS and NEODyS; AstDyn applies it to the ICRF axes without frame bias (\texttt{ReferenceFrame::ecliptic\_to\_j2000}, \texttt{include/astdyn/coordinates/ReferenceFrame.hpp}):
 
 \begin{equation}
 \begin{bmatrix} x \\ y \\ z \end{bmatrix}_{\text{eq}}
@@ -146,14 +146,20 @@ using namespace astdyn;
 using namespace astdyn::coordinates;
 using namespace astdyn::physics;
 
+// Typed vectors are stored in SI units (m, m/s)
+const double au_m = constants::AU * 1000.0;
+const double au_d_m_s = au_m / constants::SECONDS_PER_DAY;
+
 // Ecliptic to J2000 equatorial (Strongly Typed)
-auto pos_ecl = math::Vector3<core::ECLIPJ2000, Distance>::from_au(1.0, 0.5, 0.1);
+auto pos_ecl = math::Vector3<core::ECLIPJ2000, Distance>::from_si(
+    1.0 * au_m, 0.5 * au_m, 0.1 * au_m);
 
 // Type-safe transformation (Compile-time frame check)
 auto pos_eq = ReferenceFrame::transform_pos<core::ECLIPJ2000, core::GCRF>(pos_ecl);
 
 // Velocity transformation
-auto vel_eq = math::Vector3<core::GCRF, Velocity>::from_au_d(0.01, 0.02, 0.005);
+auto vel_eq = math::Vector3<core::GCRF, Velocity>::from_si(
+    0.01 * au_d_m_s, 0.02 * au_d_m_s, 0.005 * au_d_m_s);
 auto vel_ecl = ReferenceFrame::transform_vel<core::GCRF, core::ECLIPJ2000>(
     pos_eq, vel_eq
 );
@@ -225,14 +231,16 @@ The library provides rotation matrices for common transformations:
 
 \begin{lstlisting}[style=cpp,caption={Available transformations}]
 // Ecliptic <-> Equatorial (J2000.0)
-Matrix3d ecl_to_eq = ReferenceFrame::ecliptic_to_j2000();
-Matrix3d eq_to_ecl = ecl_to_eq.transpose();
+Eigen::Matrix3d ecl_to_eq = ReferenceFrame::ecliptic_to_j2000();
+Eigen::Matrix3d eq_to_ecl = ecl_to_eq.transpose();
 
 // ICRS <-> J2000 (small bias correction)
-Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
+Eigen::Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
 \end{lstlisting}
 
-More transformations (precession, nutation, GCRS) are available for advanced applications.
+AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Known code issue (2026-12-05): include/astdyn/coordinates/ReferenceFrame.hpp:134-158, \texttt{j2000\_to\_icrs()} returns the ICRS$\to$J2000 bias matrix (it equals ERFA's GCRS$\to$mean-J2000 matrix), so the two names are inverted; currently no caller in src.}
+
+The full celestial-to-terrestrial rotation (IAU 2006 precession, truncated IAU 2000B nutation, Earth Rotation Angle) is \texttt{coordinates::gcrf\_to\_itrf} in \texttt{src/coordinates/CelestialToTerrestrial.cpp}; polar motion is not applied.
 
 \section{Summary}
 

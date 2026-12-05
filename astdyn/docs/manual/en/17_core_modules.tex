@@ -24,12 +24,12 @@ auto elem = KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
     GravitationalParameter::sun()
 );
 
-// Derived quantities (type-safe)
-Distance q = elem.perihelion_distance();
+// Derived quantities
+double q_au = elem.perihelion_au();
 double period = elem.period_days();
 
 // Convert to Cartesian (Frame is preserved automatically)
-auto cart = keplerian_to_cartesian(elem);
+auto cart = propagation::keplerian_to_cartesian(elem);
 \end{lstlisting}
 
 \subsection{CartesianStateTyped}
@@ -48,7 +48,7 @@ auto state = CartesianStateTyped<GCRF>::from_si(
 );
 
 // Access components with unit conversion
-double dist_au = state.position.x().to_au();
+double dist_au = Distance::from_si(state.position.x_si()).to_au();
 double speed_kms = state.velocity.norm().to_km_s();
 
 // Explicit frame transformation (Compile-time verified)
@@ -80,25 +80,7 @@ public:
 
 \subsection{Point Mass Gravity}
 
-\begin{lstlisting}[language=C++]
-class PointMassGravity : public ForceModel {
-private:
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem_;
-    
-public:
-    PointMassGravity(std::shared_ptr<ephemeris::PlanetaryEphemeris> eph)
-        : ephem_(eph) {}
-    
-    Eigen::Vector3d compute_acceleration(
-        time::EpochTDB t, 
-        const Eigen::Vector3d& pos_au, 
-        const Eigen::Vector3d& vel_au_d) const override {
-        
-        // Multi-body planetary perturbation logic
-        return ephem_->compute_acceleration(t, pos_au);
-    }
-};
-\end{lstlisting}
+There is no separate point-mass force class. The Sun, planets, Moon and asteroid perturbers are all computed inside \texttt{ForceField} (\texttt{propagation/ForceField.hpp}, \texttt{src/propagation/ForceField.cpp}), driven by the flags of \texttt{PropagatorSettings} (\texttt{include\_planets}, \texttt{perturb\_jupiter}, \ldots, \texttt{include\_moon}, \texttt{include\_asteroids}, \texttt{include\_relativity}, \texttt{include\_earth\_j2}, \texttt{include\_sun\_j2}).
 
 \subsection{ForceField Aggregator}
 
@@ -159,7 +141,7 @@ auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
 auto integrator = std::make_shared<RKF78Integrator>(0.1, 1e-12);
 
 PropagatorSettings settings;
-settings.include_planets = {"Sun", "Jupiter", "Saturn"};
+settings.include_planets = true;   // per-planet flags: perturb_jupiter, ...
 
 Propagator prop(integrator, ephem, settings);
 
@@ -167,28 +149,7 @@ Propagator prop(integrator, ephem, settings);
 auto final_state = prop.propagate_keplerian(initial_state, t_final);
 \end{lstlisting}
 
-\textbf{Usage Example}:
-\begin{lstlisting}[language=C++]
-// Setup
-auto spice = std::make_shared<SpiceInterface>();
-spice->load_kernel("de440.bsp");
-
-auto forces = std::make_shared<PointMassGravity>(
-    spice, {Body::SUN, Body::JUPITER, Body::SATURN});
-
-auto integrator = std::make_shared<RKF78>(1e-12);
-
-Propagator prop(integrator, forces, spice);
-
-// Propagate Pompeja for 60 days
-Vector6d y0 = /* initial state */;
-double t0 = 2460000.5;
-double t1 = t0 + 60.0;
-
-Vector6d y_final = prop.propagate(y0, t0, t1);
-
-std::cout << "Final position: " << y_final.head<3>().transpose() << " AU\n";
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05). A complete, compiled propagation example is Example 1 in Chapter~\ref{ch:examples}.]}
 
 \section{Observations}
 
@@ -216,10 +177,10 @@ struct OpticalObservation {
 
 \subsection{MPC Reader}
 
-The \texttt{MPCReader} parses Minor Planet Center 80-column and ADES formats.
+The \texttt{MPCReader} (\texttt{observations/MPCReader.hpp}) parses the Minor Planet Center 80-column format.
 
 \begin{lstlisting}[language=C++]
-auto observations = io::MPCReader::read_file("observations.txt");
+auto observations = observations::MPCReader::readFile("observations.txt");
 \end{lstlisting}
 
 \section{Observatory Database}
@@ -245,7 +206,7 @@ Core modules provide:
 \begin{enumerate}
     \item \textbf{Orbital Elements}: Keplerian, Cartesian, Cometary representations
     \item \textbf{Force Models}: Extensible interface for perturbations
-    \item \textbf{Integrators}: Adaptive step-size RK methods
+    \item \textbf{Integrators}: RK4, RKF78, Gauss, Radau, AAS, SABA4, GRKN
     \item \textbf{Propagator}: High-level orbit propagation with STM
     \item \textbf{Observations}: Astrometric measurements and MPC parsing
     \item \textbf{Observatories}: Geodetic coordinates and transformations

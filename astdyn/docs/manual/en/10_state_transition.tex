@@ -134,12 +134,14 @@ For position:
 For velocity:
 
 \begin{equation}
-    \frac{\partial\mathbf{a}_{\text{GR}}}{\partial\mathbf{v}} = \frac{\mu}{c^2 r^3}\left[-2v\mathbf{r}\mathbf{v}^T + 4\mathbf{v}\mathbf{r}^T + 4(\mathbf{r} \cdot \mathbf{v})\mathbf{I}\right]
+    \frac{\partial\mathbf{a}_{\text{GR}}}{\partial\mathbf{v}} = \frac{\mu}{c^2 r^3}\left[-2\mathbf{r}\mathbf{v}^T + 4\mathbf{v}\mathbf{r}^T + 4(\mathbf{r} \cdot \mathbf{v})\mathbf{I}\right]
 \end{equation}
+
+In AstDyn the default analytical Jacobian (\texttt{StateTransitionMatrix.cpp}, \texttt{compute\_\allowbreak{}jacobian}) contains only the two-body and direct planetary terms: the relativistic partials are omitted and $\partial\mathbf{a}/\partial\mathbf{v} = \mathbf{0}$. A full Jacobian, including these terms, is obtained with the numerical option (\texttt{use\_\allowbreak{}numerical\_\allowbreak{}jacobian}, central finite differences of the complete force model; default off).
 
 \subsection{Solar Radiation Pressure}
 
-For SRP with constant area-to-mass ratio:
+\textit{[Not implemented in the current library (verified 2026-12-05).]} For reference, for SRP with constant area-to-mass ratio:
 
 \begin{equation}
     \mathbf{a}_{\text{SRP}} = P_\odot \frac{A}{m} C_R \left(\frac{r_0}{r}\right)^2 \hat{\mathbf{r}}
@@ -161,7 +163,7 @@ To compute the STM numerically, augment the state vector:
     \tilde{\mathbf{y}} = \begin{bmatrix} \mathbf{y} \\ \text{vec}(\Phi) \end{bmatrix} \in \mathbb{R}^{42}
 \end{equation}
 
-where $\text{vec}(\Phi)$ stacks the 36 elements of $\Phi$ column-wise.
+where $\text{vec}(\Phi)$ stacks the 36 elements of $\Phi$. In \texttt{StateTransitionMatrix.cpp} the storage is row-wise, $\tilde{y}_{6+6i+j} = \Phi_{ij}$; \texttt{GRKNIntegrator} maps the same 36 elements column-wise (Eigen default).
 
 \subsection{Augmented Dynamics}
 
@@ -180,7 +182,7 @@ In practice, we integrate:
 
 \subsection{Implementation in AstDyn: GRKNIntegrator}
 
-The primary way to propagate the STM in AstDyn is using the \texttt{GRKNIntegrator}, a specialized Runge-Kutta-Nyström integrator that can simultaneously evolve the state and its variational equations.
+For orbit determination AstDyn propagates the STM with \texttt{StateTransitionMatrix} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}StateTransitionMatrix.cpp}), which integrates the 42 equations with a dedicated RKF78 integrator (initial step 0.1 day, tolerance $10^{-11}$) and the Jacobian described above. The \texttt{GRKNIntegrator}, a Runge-Kutta-Nystr\"om integrator, can also evolve the state and the STM together when given a 42-element state, but its variational equations use only the central-body (+J2) gravity gradient, without planetary terms.
 
 \begin{lstlisting}[language=C++,caption={STM propagation using GRKNIntegrator}]
 #include "astdyn/propagation/GRKNIntegrator.hpp"
@@ -227,11 +229,11 @@ STM computation increases computational cost:
 \textbf{Computation} & \textbf{State Equations} & \textbf{CPU Time Factor} \\
 \midrule
 State only & 6 & 1.0$\times$ \\
-State + STM & 42 & 5-7$\times$ \\
-State + STM + sensitivity & 42 + 6$N_p$ & 10-15$\times$ \\
+State + STM & 42 & \textit{[removed]} \\
+State + STM + sensitivity & 42 + 6$N_p$ & \textit{[removed]} \\
 \bottomrule
 \end{tabular}
-\caption{Computational cost of STM propagation. $N_p$ is number of parameters.}
+\caption{Computational cost of STM propagation. $N_p$ is number of parameters. CPU factors: \textit{[value not reproducible, removed 2026-12-05]}.}
 \label{tab:stm_cost}
 \end{table}
 
@@ -324,7 +326,7 @@ Advantages:
 Disadvantages:
 \begin{itemize}
     \item Numerical error accumulation
-    \item 7$\times$ slower than state-only propagation
+    \item Slower than state-only propagation (factor \textit{[value not reproducible, removed 2026-12-05]})
     \item Ill-conditioning for long arcs
 \end{itemize}
 
@@ -388,75 +390,13 @@ Use regularized coordinates (Kustaanheimo-Stiefel, Sperling-Burdet) that are bet
 
 Track uncertainty in asteroid position for impact assessment:
 
-\begin{lstlisting}[language=C++,caption={Asteroid uncertainty propagation}]
-// Initial state from orbit determination
-Vector6d y0 = {1.1, 0.2, 0.05, -0.01, 0.03, 0.0};  // AU, AU/day
-
-// Initial covariance (from least squares fit)
-Matrix6d P0 = Matrix6d::Zero();
-P0.diagonal() << 1e-8, 1e-8, 1e-9,  // pos: 1500 km
-                 1e-11, 1e-11, 1e-12;  // vel: 0.15 m/s
-
-ForceModel forces;
-forces.enable_planets({"Earth", "Jupiter", "Venus", "Mars"});
-
-Propagator prop(forces);
-prop.enable_stm(true);
-
-// Propagate 10 years
-double t0 = 60000.0;
-double tf = t0 + 3652.5;  // 10 years
-
-auto result = prop.propagate_with_stm(y0, t0, tf);
-
-// Compute uncertainty at future time
-Matrix6d Pf = result.stm * P0 * result.stm.transpose();
-
-// Position uncertainty (3-sigma)
-Vector3d sigma_3 = 3.0 * Pf.block<3,3>(0,0).diagonal().cwiseSqrt();
-std::cout << "Position uncertainty (3-sigma): \n";
-std::cout << sigma_3.transpose() * AU_TO_KM << " km\n";
-
-// Check for Earth close approach
-Vector6d earth_state = ephemeris.get_planet("Earth", tf);
-Vector3d rel_pos = result.state.head<3>() - earth_state.head<3>();
-double distance = rel_pos.norm() * AU_TO_KM;
-
-std::cout << "Distance to Earth: " << distance << " km\n";
-std::cout << "Impact probability (Gaussian): ";
-if (distance < 3.0 * sigma_3.norm() * AU_TO_KM) {
-    std::cout << "NON-ZERO - further analysis required\n";
-} else {
-    std::cout << "Negligible\n";
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The STM is obtained with \texttt{StateTransitionMatrix<Frame>::\allowbreak{}propagate\_\allowbreak{}with\_\allowbreak{}stm(initial, target)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}StateTransitionMatrix.hpp}); covariance propagation is shown in Section~\ref{sec:linear_cov_example}.
 
 \subsection{Observation Planning}
 
 Determine optimal observation times to reduce uncertainty:
 
-\begin{lstlisting}[language=C++,caption={Observation planning}]
-// Propagate with STM to multiple observation epochs
-std::vector<double> obs_times = {t0 + 30, t0 + 60, t0 + 90};
-
-for (double t_obs : obs_times) {
-    auto result = prop.propagate_with_stm(y0, t0, t_obs);
-    Matrix6d P = result.stm * P0 * result.stm.transpose();
-    
-    // RA/Dec uncertainty from position uncertainty
-    Vector3d r = result.state.head<3>();
-    double dec = std::asin(r(2) / r.norm());
-    double ra = std::atan2(r(1), r(0));
-    
-    // Simple approximation (full calculation uses observation partials)
-    double sigma_ra = P(0,0) / (r.norm() * std::cos(dec));
-    double sigma_dec = P(2,2) / r.norm();
-    
-    std::cout << "Epoch " << t_obs << ": "
-              << "sigma_RA = " << sigma_ra * RAD_TO_ARCSEC << " arcsec, "
-              << "sigma_Dec = " << sigma_dec * RAD_TO_ARCSEC << " arcsec\n";
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Note that sky-plane uncertainties require the square roots of the variances and the topocentric observation partials of Chapter~\ref{ch:observations}, not the heliocentric position.
 
 \section{Parameter Sensitivity}
 
@@ -474,7 +414,7 @@ where $\mathbf{p}$ are parameters. Then:
     \frac{d}{dt}\begin{bmatrix} \mathbf{y} \\ \mathbf{p} \end{bmatrix} = \begin{bmatrix} \mathbf{f}(\mathbf{y}, \mathbf{p}) \\ \mathbf{0} \end{bmatrix}
 \end{equation}
 
-The extended STM includes $\partial\mathbf{y}/\partial\mathbf{p}$.
+The extended STM includes $\partial\mathbf{y}/\partial\mathbf{p}$. The current library does not implement the extended state; \texttt{StateTransitionMatrix} propagates the 42-element state only (verified 2026-12-05).
 
 \subsection{Sensitivity Matrices}
 
@@ -495,6 +435,7 @@ This reveals how orbital motion depends on physical parameters.
 \section{Uncertainty Propagation}
 
 \subsection{Linear Covariance Propagation}
+\label{sec:linear_cov_example}
 
 For systems where the deviations from the nominal trajectory remain small, the uncertainty can be represented by a $6 \times 6$ covariance matrix $\mathbf{P}$. AstDyn implements linear propagation via the \texttt{CovariancePropagator} class, which uses the state transition matrix $\mathbf{\Phi}$ and an optional process noise matrix $\mathbf{Q}$.
 

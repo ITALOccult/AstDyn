@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-This chapter provides step-by-step tutorials demonstrating AstDyn's capabilities. All examples include complete, working code.
+This chapter provides step-by-step tutorials demonstrating AstDyn's capabilities. Examples 1--5 were compiled against the current headers (C++23) on 2026-12-05; outputs shown were produced by running them on that date.
 
 \subsection{Prerequisites}
 
@@ -23,48 +23,55 @@ export LD_LIBRARY_PATH=/path/to/astdyn/lib:$LD_LIBRARY_PATH
 
 \subsection{Goal}
 
-Propagate asteroid (203) Pompeja for 60 days using simplified force model.
+Propagate asteroid (203) Pompeja for one year with the default force model.
 
 \subsection{Code}
 
-%\begin{lstlisting}[language=C++,caption={example1_propagation.cpp}]
 \begin{lstlisting}[language=C++, caption={example1\_propagation.cpp}, mathescape=false]
 #include <astdyn/AstDyn.hpp>
 #include <iostream>
 
+using namespace astdyn;
 using namespace astdyn::physics;
 using namespace astdyn::core;
 using namespace astdyn::time;
+using namespace astdyn::propagation;
 
-int main() {
-    // 1. Define initial state (Pompeja at epoch)
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <planetary.bsp>\n";
+        return 1;
+    }
+
+    // 1. Initial orbit: (203) Pompeja, AstDyS-2 elements (ecliptic J2000),
+    //    epoch MJD 61000 (tools/203_astdys_latest.eq1)
     auto initial = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
-        EpochTDB::from_mjd(60000.0),
-        2.74312, 0.0698, 11.78, 347.60, 59.96, 164.35,
+        EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381,
         GravitationalParameter::sun()
     );
 
-    // 2. Setup Propagator with high-precision force model
+    // 2. Propagator: default force model (planets, Moon, asteroids, relativity)
     PropagatorSettings settings;
-    settings.include_planets = {"Jupiter", "Saturn", "Mars", "Earth"};
+    settings.include_planets = true;
     settings.include_relativity = true;
 
     auto integrator = std::make_shared<RKF78Integrator>(0.1, 1e-12);
     auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
-    
-    // Set native DE441 provider (assumes file exists)
-    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de441.bsp"));
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
 
     Propagator prop(integrator, ephem, settings);
 
     // 3. Propagate 1 year
-    auto target_epoch = initial.epoch + Duration::from_days(365.25);
+    auto target_epoch = initial.epoch + TimeDuration::from_days(365.25);
     auto final_state = prop.propagate_keplerian(initial, target_epoch);
 
     // 4. Results
     std::cout << "Initial a: " << initial.a.to_au() << " AU\n";
     std::cout << "Final a:   " << final_state.a.to_au() << " AU\n";
     std::cout << "Change:    " << (final_state.a - initial.a).to_km() << " km\n";
+    std::cout << "Steps:     " << prop.statistics().num_steps << "\n";
 
     return 0;
 }
@@ -73,42 +80,27 @@ int main() {
 \subsection{Compilation}
 
 \begin{lstlisting}[language=bash]
-g++ -std=c++17 -O3 example1_propagation.cpp -o example1 \
-    -I/path/to/astdyn/include \
-    -L/path/to/astdyn/lib -lastdyn \
-    -lboost_system
+c++ -std=c++23 -O3 example1_propagation.cpp -o example1 \
+    -I/path/to/astdyn/include -I/path/to/build/include \
+    -I/path/to/eigen3 \
+    /path/to/build/src/libastdyn.a \
+    -lboost_filesystem -lcurl -lsqlite3 -lxml2 -lz -lomp
 \end{lstlisting}
 
-\subsection{Expected Output}
+With CMake, link the exported target \texttt{AstDyn::astdyn} instead (see below).
+
+\subsection{Output}
+
+Output of \texttt{./example1 de440\_full.bsp} (Apple M4, 2026-12-05):
 
 \begin{lstlisting}[style=output]
-Initial Elements (Epoch 2460000.5 JD):
-  a     = 2.743600 AU
-  e     = 0.062400
-  i     = 11.74 deg
-  Omega = 339.86 deg
-  omega = 258.03 deg
-  M     = 45.32 deg
-  Period = 1656.3 days
-
-Propagating to 2460060.5 JD (+60 days)...
-
-Final Elements (Epoch 2460060.5 JD):
-  a     = 2.743598 AU
-  e     = 0.062401
-  i     = 11.74 deg
-  ...
-
-Changes over 60 days:
-  Delta a     = -2.14e-06 AU
-  Delta e     = 1.23e-06
-  Delta i     = 0.0234 arcsec
-  Delta Omega = 0.1456 arcsec
-
-Integration Statistics:
-  Steps taken: 127
-  Steps rejected: 3
+Initial a: 2.73852 AU
+Final a:   2.736 AU
+Change:    -377001 km
+Steps:     16
 \end{lstlisting}
+
+The change of the osculating semi-major axis over one year is due to the planetary perturbations.
 
 \section{Example 2: Ephemeris Generation}
 
@@ -122,93 +114,86 @@ Generate daily ephemerides for 30 days and write to file.
 #include <astdyn/AstDyn.hpp>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 
 using namespace astdyn;
+using namespace astdyn::physics;
+using namespace astdyn::core;
 
-int main() {
-    // Initial elements
-    orbit::KeplerianElements elem;
-    elem.a = 2.7436;
-    elem.e = 0.0624;
-    elem.i = 11.74 * constants::DEG_TO_RAD;
-    elem.Omega = 339.86 * constants::DEG_TO_RAD;
-    elem.omega = 258.03 * constants::DEG_TO_RAD;
-    elem.M = 45.32 * constants::DEG_TO_RAD;
-    elem.epoch = 2460000.5;
-    
-    // Setup propagator
-    auto eph = std::make_shared<ephemeris::AnalyticEphemeris>();
-    auto forces = std::make_shared<propagation::PointMassGravity>(
-        eph, std::vector<std::string>{"JUPITER", "SATURN", "EARTH"});
-    auto integrator = std::make_shared<propagation::RKF78>(1e-12);
-    propagation::Propagator prop(integrator, forces, eph);
-    
-    // Generate ephemeris
-    auto state0 = elem.to_cartesian();
-    double start = elem.epoch;
-    double end = elem.epoch + 30.0;
-    double step = 1.0;  // Daily
-    
-    auto ephemeris = prop.generate_ephemeris(state0, start, end, step);
-    
-    // Write to file
+int main(int argc, char* argv[]) {
+    // Initial elements: (203) Pompeja, AstDyS-2, ecliptic J2000
+    auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381);
+    auto state0 = propagation::keplerian_to_cartesian(kep);
+
+    // Setup propagator (default force model)
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    propagation::Propagator prop(integrator, ephem);
+
+    // Daily epochs for 30 days
+    std::vector<time::EpochTDB> epochs;
+    for (int day = 0; day <= 30; ++day) {
+        epochs.push_back(time::EpochTDB::from_mjd(61000.0 + day));
+    }
+    auto ephemeris = prop.propagate_ephemeris(state0, epochs);
+
+    // Write to file (heliocentric ecliptic J2000, AU and AU/day)
     std::ofstream outfile("pompeja_ephemeris.txt");
     outfile << std::fixed << std::setprecision(6);
     outfile << "# Ephemeris for Pompeja\n";
-    outfile << "# Epoch (JD)      X (AU)        Y (AU)        Z (AU)        "
-            << "VX (AU/d)     VY (AU/d)     VZ (AU/d)\n";
-    
+    outfile << "# Epoch (MJD TDB)  X (AU)  Y (AU)  Z (AU)  VX (AU/d)  VY (AU/d)  VZ (AU/d)\n";
     for (const auto& state : ephemeris) {
-        outfile << std::setw(14) << state.epoch << "  "
-                << std::setw(12) << state.position[0] << "  "
-                << std::setw(12) << state.position[1] << "  "
-                << std::setw(12) << state.position[2] << "  "
-                << std::setw(12) << state.velocity[0] << "  "
-                << std::setw(12) << state.velocity[1] << "  "
-                << std::setw(12) << state.velocity[2] << "\n";
+        Eigen::VectorXd y = state.to_eigen_au_aud();
+        outfile << std::setw(14) << state.epoch.mjd();
+        for (int k = 0; k < 6; ++k) outfile << "  " << std::setw(12) << y[k];
+        outfile << "\n";
     }
-    
-    outfile.close();
-    std::cout << "Ephemeris written to pompeja_ephemeris.txt\n";
     std::cout << "Generated " << ephemeris.size() << " states\n";
-    
     return 0;
 }
 \end{lstlisting}
+
+Run as \texttt{./example2 de440\_full.bsp}; it prints \texttt{Generated 31 states}.
 
 \section{Example 3: Orbit Determination}
 
 \subsection{Goal}
 
-Determine orbit from synthetic observations using differential correction.
+Determine an orbit from MPC observations using differential correction.
 
 \subsection{Code}
 
 \begin{lstlisting}[language=C++,caption={example3\_orbit\_determination.cpp}]
 #include <astdyn/AstDyn.hpp>
+#include <astdyn/observations/MPCReader.hpp>
 #include <iostream>
 
+using namespace astdyn;
 using namespace astdyn::physics;
 using namespace astdyn::core;
 
-int main() {
-    // 1. Initial guess (Cartesian)
+int main(int argc, char* argv[]) {
+    // 1. Initial guess (Cartesian, AU and AU/day)
+    Eigen::Matrix<double, 6, 1> y0;
+    y0 << 1.1, 0.2, 0.05, -0.01, 0.02, 0.005;
     auto initial_guess = CartesianStateTyped<GCRF>::from_au_aud(
-        time::EpochTDB::from_mjd(60000.0),
-        {1.1, 0.2, 0.05, -0.01, 0.02, 0.005},
-        GravitationalParameter::sun()
-    );
+        time::EpochTDB::from_mjd(60000.0), y0, GravitationalParameter::sun());
 
-    // 2. Load observations (from MPC file)
-    auto obs = io::MPCReader::read_file("observations.txt");
+    // 2. Load observations (MPC 80-column file)
+    auto obs = observations::MPCReader::readFile(argv[1]);
 
     // 3. Setup Differential Corrector
     auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
-    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de441.bsp"));
-    
-    // Low-level components for the corrector
-    auto rc = std::make_shared<orbit_determination::ResidualCalculator<GCRF>>(ephem);
-    auto stm = std::make_shared<orbit_determination::StateTransitionMatrix<GCRF>>(ephem);
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[2]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    auto prop = std::make_shared<propagation::Propagator>(integrator, ephem);
+
+    auto rc = std::make_shared<orbit_determination::ResidualCalculator<GCRF>>(ephem, prop);
+    auto stm = std::make_shared<orbit_determination::StateTransitionMatrix<GCRF>>(prop, ephem);
 
     orbit_determination::DifferentialCorrector<GCRF> dc(rc, stm);
     orbit_determination::DifferentialCorrectorSettings settings;
@@ -220,44 +205,31 @@ int main() {
     // 5. Results
     result.print();
     if (result.converged) {
-        std::cout << "Final Position: " << result.final_state.position.norm().to_km() << " km\n";
+        std::cout << "Final distance: " << result.final_state.position.norm().to_km() << " km\n";
     }
-
     return 0;
 }
 \end{lstlisting}
 
+Run as \texttt{./example3 observations.txt de440\_full.bsp}. The initial guess must be close enough to the true orbit for the correction to converge (e.g. from \texttt{GaussIOD}).
+
 \subsection{Expected Output}
 
-\begin{lstlisting}[style=output]
-Generated 10 synthetic observations
-
-Initial Guess:
-  a = 2.744600 AU
-  e = 0.064400
-
-Differential Correction Results:
-  Converged: Yes
-  Iterations: 4
-  RMS Residual: 0.487 arcsec
-
-Recovered Elements:
-  a = 2.743601 AU (error: 1.23e-06)
-  e = 0.062399 (error: -1.45e-06)
-\end{lstlisting}
+\textit{[value not reproducible, removed 2026-12-05.]} \texttt{result.print()} reports convergence status, iterations and residual statistics.
 
 \section{Example 4: Reading MPC Observations}
 
 \subsection{Goal}
 
-Parse real MPC observation file and compute residuals.
+Parse a real MPC observation file and summarize it.
 
 \subsection{Code}
 
 \begin{lstlisting}[language=C++,caption={example4\_mpc\_parser.cpp}]
-#include <astdyn/AstDyn.hpp>
+#include <astdyn/observations/MPCReader.hpp>
 #include <iostream>
 #include <iomanip>
+#include <map>
 
 using namespace astdyn;
 
@@ -269,36 +241,33 @@ int main(int argc, char* argv[]) {
     
     // Parse MPC observations
     std::string filename = argv[1];
-    auto observations = io::MPCReader::read_file(filename);
+    auto observations = observations::MPCReader::readFile(filename);
+    if (observations.empty()) {
+        std::cerr << "No observations parsed\n";
+        return 1;
+    }
     
     std::cout << "Loaded " << observations.size() << " observations\n";
     std::cout << "Time span: " << std::fixed << std::setprecision(1)
-              << (observations.back().epoch - observations.front().epoch)
+              << (observations.back().time.mjd() - observations.front().time.mjd())
               << " days\n\n";
     
     // Display first 5 observations
     std::cout << "First 5 observations:\n";
-    std::cout << "Epoch (JD)       RA (deg)      Dec (deg)     Obs Code\n";
+    std::cout << "Epoch (MJD UTC)  RA (deg)      Dec (deg)     Obs Code\n";
     
     for (size_t i = 0; i < std::min<size_t>(5, observations.size()); ++i) {
         const auto& obs = observations[i];
-        std::cout << std::setw(14) 
-                  << std::setprecision(5) 
-                  << obs.epoch << "  "
-                  << std::setw(12) 
-                  << std::setprecision(6) 
-                  << obs.ra * constants::RAD_TO_DEG 
-                  << "  "
-                  << std::setw(12) 
-                  << obs.dec * constants::RAD_TO_DEG 
-                  << "  "
-                  << obs.obs_code << "\n";
+        std::cout << std::setw(14) << std::setprecision(5) << obs.time.mjd() << "  "
+                  << std::setw(12) << std::setprecision(6) << obs.ra.to_deg() << "  "
+                  << std::setw(12) << obs.dec.to_deg() << "  "
+                  << obs.observatory_code << "\n";
     }
     
     // Count observations by observatory
     std::map<std::string, int> obs_counts;
     for (const auto& obs : observations) {
-        obs_counts[obs.obs_code]++;
+        obs_counts[obs.observatory_code]++;
     }
     
     std::cout << "\nObservations by observatory:\n";
@@ -322,33 +291,43 @@ Propagate orbit with STM and analyze sensitivity to initial conditions.
 #include <astdyn/AstDyn.hpp>
 #include <iostream>
 
+using namespace astdyn;
 using namespace astdyn::physics;
-using namespace astdyn::propagation;
+using namespace astdyn::core;
 
-int main() {
-    // 1. Setup GRKN Integrator
-    GRKNIntegrator grkn(1e-12, 0.1);
+int main(int argc, char* argv[]) {
+    // 1. Propagator (default force model) and STM engine
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    auto prop = std::make_shared<propagation::Propagator>(integrator, ephem);
+    orbit_determination::StateTransitionMatrix<ECLIPJ2000> stm(prop, ephem);
 
-    // 2. Initial state + identity STM (42 elements)
-    Eigen::VectorXd y0 = Eigen::VectorXd::Zero(42);
-    y0.head<6>() << 2.5, 0.1, 0.05, -0.01, 0.005, 0.001; // AU, AU/d
-    Eigen::Map<Eigen::Matrix6d>(y0.data() + 6) = Eigen::Matrix6d::Identity();
+    // 2. Initial state: (203) Pompeja, AstDyS-2 elements at MJD 61000
+    auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381);
+    auto initial = propagation::keplerian_to_cartesian(kep);
 
-    // 3. Propagate 60 days
-    double t0 = 60000.0;
-    double tf = 60060.0;
-    
-    // Assume derivative_func is defined (N-body force)
-    auto y_final = grkn.integrate(derivative_func, y0, t0, tf);
+    // 3. Propagate state and STM for 60 days
+    auto result = stm.compute(initial, time::EpochTDB::from_mjd(61060.0));
 
-    // 4. Extract result
-    Eigen::Matrix6d Phi = Eigen::Map<Eigen::Matrix6d>(y_final.data() + 6);
-    
-    std::cout << "STM determinant: " << Phi.determinant() << "\n";
-    std::cout << "Sensitivity dr(tf)/dr(t0):\n" << Phi.block<3,3>(0,0) << "\n";
-
+    // 4. Sensitivity of the final position to the initial position
+    std::cout << "STM determinant: " << result.phi.determinant() << "\n";
+    std::cout << "Sensitivity dr(tf)/dr(t0):\n" << result.phi.block<3,3>(0,0) << "\n";
     return 0;
 }
+\end{lstlisting}
+
+Output of \texttt{./example5 de440\_full.bsp} (2026-12-05):
+
+\begin{lstlisting}[style=output]
+STM determinant: 1
+Sensitivity dr(tf)/dr(t0):
+   0.997756   -0.037737 -0.00174381
+ -0.0376324     1.03018  0.00265798
+-0.00173816  0.00265673      0.9728
 \end{lstlisting}
 
 \section{Example 6: Custom Force Model}
@@ -357,75 +336,11 @@ int main() {
 
 Implement and use custom force model for radiation pressure.
 
-\subsection{Code}
+\subsection{Current Implementation}
 
-\begin{lstlisting}[language=C++,caption={example6\_custom\_force.cpp}]
-#include <astdyn/AstDyn.hpp>
-#include <iostream>
+The interface \texttt{propagation::ForceModel} (\texttt{propagation/ForceField.hpp}) can be implemented by user classes (\texttt{compute\_acceleration(time::EpochTDB, pos\_au, vel\_au\_d)}, AU/day$^2$), but \texttt{Propagator} always builds its own \texttt{ForceField} from \texttt{PropagatorSettings} and has no method to add an extra force. A new force must therefore be added to \texttt{ForceField} (and to the multi-body dynamics) in the library itself. Solar radiation pressure is not implemented.
 
-using namespace astdyn;
-
-// Custom force model: Solar radiation pressure
-class SolarRadiationPressure : public propagation::ForceModel {
-public:
-    SolarRadiationPressure(double area_mass_ratio, double reflectivity = 1.0)
-        : area_mass_ratio_(area_mass_ratio), reflectivity_(reflectivity) {}
-    
-    Vector3d acceleration(double t, const Vector3d& pos, 
-                         const Vector3d& vel) const override {
-        // Solar radiation pressure constant
-        const double P_sun = 4.56e-6;  // N/m^2 at 1 AU
-        
-        // Distance from Sun
-        double r = pos.norm();
-        
-        // Radiation pressure acceleration (away from Sun)
-        Vector3d acc = (P_sun * area_mass_ratio_ * reflectivity_ / (r * r)) 
-                      * pos.normalized();
-        
-        return acc;
-    }
-    
-private:
-    double area_mass_ratio_;  // m^2/kg
-    double reflectivity_;
-};
-
-int main() {
-    orbit::KeplerianElements elem;
-    elem.a = 2.7436;
-    elem.e = 0.0624;
-    elem.i = 11.74 * constants::DEG_TO_RAD;
-    elem.Omega = 339.86 * constants::DEG_TO_RAD;
-    elem.omega = 258.03 * constants::DEG_TO_RAD;
-    elem.M = 45.32 * constants::DEG_TO_RAD;
-    elem.epoch = 2460000.5;
-    
-    // Setup ephemeris
-    auto eph = std::make_shared<ephemeris::AnalyticEphemeris>();
-    
-    // Combined force model: Gravity + Radiation Pressure
-    auto gravity = std::make_shared<propagation::PointMassGravity>(
-        eph, std::vector<std::string>{"JUPITER", "SATURN"});
-    
-    auto radiation = std::make_shared<SolarRadiationPressure>(0.01);  // 0.01 m^2/kg
-    
-    auto combined = std::make_shared<propagation::CombinedForceModel>();
-    combined->add_force(gravity);
-    combined->add_force(radiation);
-    
-    // Propagate
-    auto integrator = std::make_shared<propagation::RKF78>(1e-12);
-    propagation::Propagator prop(integrator, combined, eph);
-    
-    auto state0 = elem.to_cartesian();
-    auto state60 = prop.propagate(state0, elem.epoch + 60.0);
-    
-    std::cout << "Propagation with custom radiation pressure model complete\n";
-    
-    return 0;
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
 
 \section{Building and Running Examples}
 
@@ -435,7 +350,7 @@ int main() {
 cmake_minimum_required(VERSION 3.12)
 project(AstDynExamples)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Find AstDyn
@@ -458,8 +373,6 @@ target_link_libraries(example4 AstDyn::astdyn Eigen3::Eigen)
 add_executable(example5 example5_stm.cpp)
 target_link_libraries(example5 AstDyn::astdyn Eigen3::Eigen)
 
-add_executable(example6 example6_custom_force.cpp)
-target_link_libraries(example6 AstDyn::astdyn Eigen3::Eigen)
 \end{lstlisting}
 
 \subsection{Build Commands}
@@ -470,12 +383,11 @@ cmake ..
 make -j4
 
 # Run examples
-./example1
-./example2
-./example3
-./example4 ../data/observations.txt
-./example5
-./example6
+./example1 de440_full.bsp
+./example2 de440_full.bsp
+./example3 observations.txt de440_full.bsp
+./example4 observations.txt
+./example5 de440_full.bsp
 \end{lstlisting}
 
 \section{Example 7: High-Precision Batch Search with ioccultcalc}
@@ -493,19 +405,21 @@ The \texttt{ioccultcalc} tool provides a powerful interface for automating large
 # Max shadow distance: 1000 km (broad search)
 # Max RUWE: 1.4 (Gaia quality)
 # Min Moon Distance: 30 degrees
-./ioccultcalc --num 1000 --num2 1050 \
+./ioccultcalc --asteroid 1000-1050 \
+              --jd-start <JD> --duration <days> \
               --max-shadow-dist 1000 \
               --max-ruwe 1.4 \
               --min-moon-dist 30 \
               --max-moon-phase 0.8 \
               --out-dir ./search_results \
-              --prefix march_massive_
+              --prefix march_massive_ \
+              --xml-output events.xml --svg-output paths.svg --kml track.kml
 \end{lstlisting}
 
 \subsection{Key Parameters Explained}
 
 \begin{itemize}
-    \item \textbf{--num / --num2}: Defines the range of asteroid numbers to process.
+    \item \textbf{--asteroid}: Asteroid designations, comma-separated, ranges like \texttt{1000-1050}, or \texttt{@file}.
     \item \textbf{--max-shadow-dist}: The maximum distance (in km) from the observer at which a shadow track is still considered a hit.
     \item \textbf{--max-ruwe}: Filters out stars with unreliable astrometry (Renormalized Unit Weight Error).
     \item \textbf{--min-moon-dist}: Ensures the event occurs far from the Moon to avoid glare.
@@ -513,12 +427,14 @@ The \texttt{ioccultcalc} tool provides a powerful interface for automating large
 
 \subsection{Output Files}
 
-Successful detections will generate:
+Output files are written to \texttt{--out-dir} only when requested:
 \begin{itemize}
-    \item \textbf{KML Files}: For visualization in Google Earth.
-    \item \textbf{SVG Maps}: Static predicted path maps.
-    \item \textbf{Occult XML}: Standard format for observational campaign coordination.
+    \item \textbf{KML Files} (\texttt{--kml}): For visualization in Google Earth.
+    \item \textbf{SVG Maps} (\texttt{--svg-output}): Static predicted path maps.
+    \item \textbf{Occult XML} (\texttt{--xml-output}): Standard format for observational campaign coordination.
+    \item \textbf{JSON} (\texttt{--json-output}).
 \end{itemize}
+The tool is built from \texttt{tools/ioccultcalc.cpp}; the IOccultCalc application does not use it.
 
 \section{Summary}
 
@@ -527,11 +443,11 @@ This chapter demonstrated:
 \begin{enumerate}
     \item \textbf{Basic propagation}: Converting elements, setting up propagator, integrating equations.
     \item \textbf{Ephemeris generation}: Creating tables of states.
-    \item \textbf{Orbit determination}: Differential correction with synthetic observations.
+    \item \textbf{Orbit determination}: Differential correction with MPC observations.
     \item \textbf{MPC parsing}: Reading real observation files.
     \item \textbf{STM propagation}: Sensitivity analysis.
-    \item \textbf{Custom forces}: Extending the force model framework.
+    \item \textbf{Custom forces}: The \texttt{ForceModel} interface (no user extension of \texttt{Propagator}).
     \item \textbf{Advanced tools}: Using \texttt{ioccultcalc} for professional-grade batch searches.
 \end{enumerate}
 
-All examples are production-ready and can be adapted for real applications.
+Examples 1--5 compile against the current library and can be adapted for real applications.

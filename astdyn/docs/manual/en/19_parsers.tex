@@ -10,9 +10,10 @@ AstDyn supports multiple file formats for orbital elements through a configurabl
 \begin{itemize}
     \item \textbf{OrbFit .eq1}: Equinoctial elements from AstDyS/OrbFit
     \item \textbf{OrbFit .rwo}: Observation residuals and weights
-    \item \textbf{MPC}: Astrometric observations in 80-column format
-    \item \textbf{OEL}: High-precision orbital element exchange format (OEF2.0)
+    \item \textbf{MPC}: Astrometric observations in 80-column format (\texttt{observations::MPCReader})
 \end{itemize}
+
+Through \texttt{ParserFactory} only \texttt{.eq1} orbit files are currently supported; \texttt{detect\_format()} also recognizes \texttt{.oel} and \texttt{.mpc}, but no parser is created for them (\texttt{src/io/ParserFactory.cpp}).
 \section{Parser Interfaces}
 
 AstDyn employs separate interfaces for orbital elements and astrometric observations to ensure type safety and clear separation of concerns.
@@ -22,17 +23,25 @@ AstDyn employs separate interfaces for orbital elements and astrometric observat
 Defined in \texttt{astdyn/io/IParser.hpp}, this interface handles the ingestion of initial states.
 
 \begin{lstlisting}[language=C++,caption={IOrbitParser interface}]
-#include <astdyn/core/physics_state.hpp>
-
 class IOrbitParser {
 public:
+    struct OrbitalElements {
+        std::string object_name;
+        time::EpochTDB epoch;
+        double semi_major_axis;      // AU
+        double eccentricity;
+        double inclination;          // rad
+        double longitude_asc_node;   // rad
+        double argument_perihelion;  // rad
+        double mean_anomaly;         // rad
+        double magnitude = 0;
+        double mag_slope = 0.15;
+    };
+
     virtual ~IOrbitParser() = default;
-    
-    // Returns strongly-typed Keplerian state
-    virtual physics::KeplerianStateTyped<core::ECLIPJ2000> parse(
-        const std::string& filepath) = 0;
-        
+    virtual OrbitalElements parse(const std::string& filepath) = 0;
     virtual std::string name() const = 0;
+    virtual bool can_handle(const std::string& filepath) const = 0;
 };
 \end{lstlisting}
 
@@ -49,11 +58,14 @@ public:
         double ra, dec;              // radians
         double mag;
         std::string obs_code;
+        double sigma_ra, sigma_dec;  // arcsec
     };
 
     virtual ~IObservationParser() = default;
     virtual std::vector<OpticalObservation> parse(
         const std::string& filepath, size_t max_count = 0) = 0;
+    virtual std::string name() const = 0;
+    virtual bool can_handle(const std::string& filepath) const = 0;
 };
 \end{lstlisting}
 
@@ -70,23 +82,21 @@ public:
 
 \subsection{Format Specification}
 
-OrbFit equinoctial elements file (.eq1):
+OrbFit/AstDyS equinoctial elements file (.eq1, OEF2.0), e.g. \texttt{tools/203\_astdys\_latest.eq1}:
 
 \begin{verbatim}
-! Object name
-ObjectName
-! Epoch (MJD)
-58000.0
-! Equinoctial elements: h, k, p, q, lambda, a
-0.01234
--0.00567
-0.08901
--0.12345
-2.34567
-2.7681234
+format  = 'OEF2.0'       ! file format
+rectype = 'ML'           ! record type (1L/ML)
+refsys  = ECLM J2000     ! default reference system
+END_OF_HEADER
+203
+! Equinoctial elements: a, e*sin(LP), e*cos(LP), tan(i/2)*sin(LN), tan(i/2)*cos(LN), mean long.
+ EQU   2.7385249933616391E+00   0.045087089252389   0.041231297793564   -0.005947645824719    0.027042352297741 112.3228065415555
+ MJD     61000.000000000 TDT
+ MAG   8.958  0.150
 \end{verbatim}
 
-Equinoctial elements avoid singularities at $e=0$ and $i=0$:
+The \texttt{EQU} line holds $a$ [AU], $h$, $k$, $p$, $q$ and the mean longitude $\lambda$ in degrees. Equinoctial elements avoid singularities at $e=0$ and $i=0$:
 \begin{align}
     h &= e \sin(\omega + \Omega) \\
     k &= e \cos(\omega + \Omega) \\
@@ -98,88 +108,7 @@ Equinoctial elements avoid singularities at $e=0$ and $i=0$:
 
 \subsection{Implementation}
 
-\begin{lstlisting}[language=C++,caption={OrbFitEQ1Parser implementation}]
-namespace astdyn {
-namespace io {
-
-class OrbFitEQ1Parser : public IParser {
-public:
-    coordinates::OrbitalElements parse(const std::string& filename) override {
-        std::ifstream file(filename);
-        if (!file) {
-            throw std::runtime_error("Cannot open file: " + filename);
-        }
-        
-        std::string line;
-        
-        // Skip comment and read object name
-        std::getline(file, line);  // "! Object name"
-        std::string object_name;
-        std::getline(file, object_name);
-        
-        // Skip comment and read epoch
-        std::getline(file, line);  // "! Epoch (MJD)"
-        double mjd;
-        file >> mjd;
-        double epoch = mjd + 2400000.5;  // Convert to JD
-        
-        // Skip comment and read equinoctial elements
-        std::getline(file, line);  // newline
-        std::getline(file, line);  // "! Equinoctial..."
-        
-        double h, k, p, q, lambda, a;
-        file >> h >> k >> p >> q >> lambda >> a;
-        
-        // Convert equinoctial to Keplerian
-        double e = std::sqrt(h*h + k*k);
-        double i = 2.0 * std::atan(std::sqrt(p*p + q*q));
-        
-        double Omega, omega_plus_Omega;
-        if (p != 0.0 || q != 0.0) {
-            Omega = std::atan2(p, q);
-        } else {
-            Omega = 0.0;
-        }
-        
-        if (h != 0.0 || k != 0.0) {
-            omega_plus_Omega = std::atan2(h, k);
-        } else {
-            omega_plus_Omega = 0.0;
-        }
-        
-        double omega = omega_plus_Omega - Omega;
-        double M = lambda - omega_plus_Omega;
-        
-        // Normalize angles to [0, 2pi)
-        M = math::normalize_angle(M);
-        omega = math::normalize_angle(omega);
-        Omega = math::normalize_angle(Omega);
-        
-        // Create Keplerian elements
-        coordinates::KeplerianElements elem;
-        elem.a = a;
-        elem.e = e;
-        elem.i = i;
-        elem.Omega = Omega;
-        elem.omega = omega;
-        elem.M = M;
-        elem.epoch = epoch;
-        elem.name = object_name;
-        
-        return elem;
-    }
-    
-    std::string format_name() const override {
-        return "OrbFit Equinoctial (.eq1)";
-    }
-    
-    bool can_parse(const std::string& filename) const override {
-        return filename.ends_with(".eq1");
-    }
-};
-
-}} // namespace
-\end{lstlisting}
+\texttt{io::parsers::OrbFitEQ1Parser} (\texttt{io/parsers/OrbFitEQ1Parser.hpp}) implements \texttt{IOrbitParser}. It reads the designation line after \texttt{END\_OF\_HEADER} (or a \texttt{! Object} line, or the numeric file name), converts the \texttt{EQU} line to Keplerian elements ($e=\sqrt{h^2+k^2}$, $i=2\arctan\sqrt{p^2+q^2}$, $\Omega=\operatorname{atan2}(p,q)$, $\varpi=\operatorname{atan2}(h,k)$, $\omega=\varpi-\Omega$, $M=\lambda-\varpi$ with $\lambda$ converted from degrees), and reads the epoch from \texttt{MJD} and $H$, $G$ from \texttt{MAG}. The file is opened with \texttt{std::ifstream}; a missing file throws \texttt{std::runtime\_error}.
 
 \subsection{Usage}
 
@@ -188,51 +117,37 @@ public:
 
 using namespace astdyn;
 
-io::OrbFitEQ1Parser parser;
-auto elements = parser.parse("pompeja.eq1");
+io::parsers::OrbFitEQ1Parser parser;
+auto elements = parser.parse("203.eq1");
 
-std::cout << "Object: " << elements.name << "\n";
-std::cout << "Epoch: " << elements.epoch << " JD\n";
-std::cout << "a = " << elements.a << " AU\n";
-std::cout << "e = " << elements.e << "\n";
+std::cout << "Object: " << elements.object_name << "\n";
+std::cout << "Epoch: " << elements.epoch.mjd() << " MJD\n";
+std::cout << "a = " << elements.semi_major_axis << " AU\n";
+std::cout << "e = " << elements.eccentricity << "\n";
 \end{lstlisting}
 
 \section{Parser Factory}
 
 \subsection{Factory Pattern}
 
-Automatic parser selection based on file extension.
+Automatic parser selection based on file extension (\texttt{src/io/ParserFactory.cpp}).
 
 \begin{lstlisting}[language=C++,caption={ParserFactory usage}]
 #include <astdyn/io/IParser.hpp>
 
 // Create orbit parser (auto-detects .eq1)
-auto orbit_parser = io::ParserFactory::create_orbit_parser("pompeja.eq1");
-auto elements = orbit_parser->parse("pompeja.eq1");
+auto orbit_parser = io::ParserFactory::create_orbit_parser("203.eq1");
+auto elements = orbit_parser->parse("203.eq1");
 
-// Create observation parser (auto-detects .rwo)
-auto obs_parser = io::ParserFactory::create_observation_parser("data.rwo");
-auto obs_list = obs_parser->parse("data.rwo");
+// Format detected from the extension: "eq1", "rwo", "oel", "mpc" or "unknown"
+std::string format = io::ParserFactory::detect_format("203.eq1");
 \end{lstlisting}
+
+\texttt{create\_observation\_parser()} returns an \texttt{OrbFitRWOParser} for \texttt{.rwo} files.\footnote{Known code issue (2026-12-05): \texttt{include/astdyn/io/parsers/OrbFitRWOParser.hpp:16}, \texttt{parse()} always throws ``not fully implemented''; use \texttt{observations::RWOReader::readFile()} (\texttt{observations/RWOReader.hpp}) to read \texttt{.rwo} files.} Unsupported formats throw \texttt{std::runtime\_error}.
 
 \subsection{Usage}
 
-\begin{lstlisting}[language=C++]
-#include <astdyn/io/ParserFactory.hpp>
-
-using namespace astdyn;
-
-// Automatic parser selection
-std::string filename = "asteroid.eq1";
-auto parser = io::ParserFactory::create(filename);
-auto elements = parser->parse(filename);
-
-// List supported formats
-std::cout << "Supported formats:\n";
-for (const auto& fmt : io::ParserFactory::supported_formats()) {
-    std::cout << "  " << fmt << "\n";
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05). \texttt{ParserFactory} has no \texttt{create()}, \texttt{register\_parser()} or \texttt{supported\_formats()}; see the listing above.]}
 
 \section{MPC Observation Parser}
 
@@ -242,13 +157,14 @@ Minor Planet Center standard format (as seen in Chapter 12).
 
 \textbf{Example}:
 \begin{lstlisting}[basicstyle=\ttfamily\tiny, frame=none, xleftmargin=0pt]
-     203        C2024 01 15.13542 10 23 24.12 +12 34 05.6         18.2 V      F51
+00203         C2024 01 15.13542 10 23 24.12 +12 34 05.6          18.2 V      F51
 \end{lstlisting}
 
 Columns:
 \begin{itemize}
-    \item 1-5: Object number or provisional designation
-    \item 15-32: Observation date (YYYY MM DD.ddddd)
+    \item 1-12: Packed number or provisional designation
+    \item 15: Observation type (note 2, e.g. C = CCD)
+    \item 16-32: Observation date (YYYY MM DD.ddddd)
     \item 33-44: RA (HH MM SS.sss)
     \item 45-56: Dec (sDD MM SS.ss)
     \item 66-70: Magnitude
@@ -256,63 +172,17 @@ Columns:
     \item 78-80: Observatory code
 \end{itemize}
 
-\subsection{MPCObservationParser}
+\subsection{MPCReader}
 
-\begin{lstlisting}[language=C++,caption={MPC observation parser}]
-class MPCObservationParser {
-public:
-    static std::vector<observations::Observation> parse_file(
-        const std::string& filename) {
-        
-        std::vector<observations::Observation> obs;
-        std::ifstream file(filename);
-        std::string line;
-        
-        while (std::getline(file, line)) {
-            if (line.length() < 80) continue;
-            if (line[14] != 'C') continue;  // Skip non-CCD
-            
-            observations::Observation ob;
-            
-            // Observatory code
-            ob.obs_code = line.substr(77, 3);
-            
-            // Parse date: YYYY MM DD.ddddd
-            int year = std::stoi(line.substr(15, 4));
-            int month = std::stoi(line.substr(20, 2));
-            double day = std::stod(line.substr(23, 8));
-            ob.epoch = date_to_jd(year, month, day);
-            
-            // Parse RA: HH MM SS.sss
-            int ra_h = std::stoi(line.substr(32, 2));
-            int ra_m = std::stoi(line.substr(35, 2));
-            double ra_s = std::stod(line.substr(38, 5));
-            ob.ra = (ra_h * 15.0 + ra_m * 0.25 + ra_s * 0.004166667) * DEG_TO_RAD;
-            
-            // Parse Dec: sDD MM SS.ss
-            char sign = line[44];
-            int dec_d = std::stoi(line.substr(45, 2));
-            int dec_m = std::stoi(line.substr(48, 2));
-            double dec_s = std::stod(line.substr(51, 4));
-            ob.dec = (dec_d + dec_m/60.0 + dec_s/3600.0) * DEG_TO_RAD;
-            if (sign == '-') ob.dec = -ob.dec;
-            
-            // Magnitude (optional)
-            std::string mag_str = line.substr(65, 5);
-            if (!mag_str.empty() && mag_str[0] != ' ') {
-                ob.magnitude = std::stod(mag_str);
-            }
-            
-            // Default uncertainties
-            ob.sigma_ra = 0.5 * ARCSEC_TO_RAD;   // ~0.5"
-            ob.sigma_dec = 0.5 * ARCSEC_TO_RAD;
-            
-            obs.push_back(ob);
-        }
-        
-        return obs;
-    }
-};
+The reader is \texttt{observations::MPCReader} (\texttt{observations/MPCReader.hpp}, \texttt{src/observations/MPCReader.cpp}). \texttt{parseLine()} ignores lines shorter than 80 characters and reads designation (columns 1--12), notes (13--15), date (16--32), RA (33--44), Dec (45--56), magnitude (66--70) and observatory code (78--80); it does not filter by observation type.
+
+\begin{lstlisting}[language=C++,caption={MPC observation reader}]
+#include <astdyn/observations/MPCReader.hpp>
+
+auto obs = astdyn::observations::MPCReader::readFile("observations.txt");
+for (const auto& o : obs) {
+    std::cout << o.observatory_code << " " << o.time.mjd() << "\n";
+}
 \end{lstlisting}
 
 \section{Adding New Parsers}
@@ -320,88 +190,22 @@ public:
 \subsection{Steps}
 
 \begin{enumerate}
-    \item Create class inheriting from \texttt{IParser}
-    \item Implement \texttt{parse()}, \texttt{format\_name()}, \texttt{can\_parse()}
-    \item Register with \texttt{ParserFactory}
+    \item Create a class inheriting from \texttt{IOrbitParser} or \texttt{IObservationParser}
+    \item Implement \texttt{parse()}, \texttt{name()}, \texttt{can\_handle()}
+    \item Add the format to \texttt{ParserFactory::detect\_format()} and to the corresponding \texttt{create\_*\_parser()} in \texttt{src/io/ParserFactory.cpp}
     \item Add unit tests
     \item Update documentation
 \end{enumerate}
 
 \subsection{Example: JSON Parser}
 
-\begin{lstlisting}[language=C++,caption={JSON parser skeleton}]
-#include <nlohmann/json.hpp>
-
-class JSONParser : public IParser {
-public:
-    coordinates::OrbitalElements parse(const std::string& filename) override {
-        std::ifstream file(filename);
-        nlohmann::json j;
-        file >> j;
-        
-        coordinates::KeplerianElements elem;
-        elem.a = j["semimajor_axis"];
-        elem.e = j["eccentricity"];
-        elem.i = j["inclination"] * DEG_TO_RAD;
-        elem.Omega = j["ascending_node"] * DEG_TO_RAD;
-        elem.omega = j["argument_perihelion"] * DEG_TO_RAD;
-        elem.M = j["mean_anomaly"] * DEG_TO_RAD;
-        elem.epoch = j["epoch"];
-        elem.name = j["object_name"];
-        
-        return elem;
-    }
-    
-    std::string format_name() const override {
-        return "JSON Orbital Elements";
-    }
-    
-    bool can_parse(const std::string& filename) const override {
-        return filename.ends_with(".json");
-    }
-};
-
-// Register with factory
-void register_json_parser() {
-    ParserFactory::register_parser(".json", 
-        []() { return std::make_unique<JSONParser>(); });
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
 
 \section{Configuration File Parser}
 
 \subsection{AstDynConfig}
 
-Parse runtime configuration from file.
-
-\begin{lstlisting}[language=C++]
-struct AstDynConfig {
-    // Integrator settings
-    std::string integrator_type = "RKF78";
-    double tolerance = 1e-12;
-    double min_step = 1e-6;
-    double max_step = 100.0;
-    
-    // Force model
-    std::vector<std::string> perturbations = {"SUN", "JUPITER", "SATURN"};
-    bool include_relativity = false;
-    bool include_j2 = false;
-    
-    // Differential correction
-    int max_iterations = 20;
-    double convergence_tol = 1e-8;
-    bool enable_robust_weighting = false;
-    
-    // Ephemeris
-    std::string spice_kernel = "de440.bsp";
-    
-    // Parse from file
-    static AstDynConfig from_file(const std::string& filename);
-    
-    // Save to file
-    void to_file(const std::string& filename) const;
-};
-\end{lstlisting}
+The configuration struct shown in earlier versions does not exist. \texttt{io/AstDynConfig.hpp} provides \texttt{OEFFileHandler}, \texttt{RWOFileHandler} and \texttt{config::AstDynConfigManager} (\texttt{loadConfiguration}, \texttt{saveConfiguration}, \texttt{getOsculatingElements}, \texttt{getValidObservations}). The run-time engine configuration is the \texttt{AstDynConfig} struct in \texttt{AstDynEngine.hpp} (integrator, tolerance, ephemeris file, differential-correction and occultation settings), loaded from an OrbFit \texttt{.oop} file with \texttt{AstDynEngine::load\_config()}.
 
 \section{Error Handling}
 
@@ -409,13 +213,11 @@ struct AstDynConfig {
 
 \begin{lstlisting}[language=C++]
 try {
-    auto parser = ParserFactory::create("data.eq1");
+    auto parser = io::ParserFactory::create_orbit_parser("data.eq1");
     auto elements = parser->parse("data.eq1");
     
-} catch (const std::invalid_argument& e) {
-    std::cerr << "Invalid file format: " << e.what() << "\n";
-    
 } catch (const std::runtime_error& e) {
+    // unsupported format or file not found
     std::cerr << "Parse error: " << e.what() << "\n";
     
 } catch (const std::exception& e) {
@@ -428,17 +230,12 @@ try {
 \begin{lstlisting}[language=C++]
 auto elements = parser->parse(filename);
 
-// Validate parsed elements
-if (!elements.is_valid()) {
-    std::cerr << "Warning: Invalid orbital elements\n";
-    
-    if (elements.e < 0 || elements.e >= 1) {
-        std::cerr << "  Eccentricity out of range: " << elements.e << "\n";
-    }
-    
-    if (elements.a <= 0) {
-        std::cerr << "  Negative semimajor axis: " << elements.a << "\n";
-    }
+// Validate parsed elements (the struct has no is_valid() method)
+if (elements.eccentricity < 0 || elements.eccentricity >= 1) {
+    std::cerr << "  Eccentricity out of range: " << elements.eccentricity << "\n";
+}
+if (elements.semi_major_axis <= 0) {
+    std::cerr << "  Negative semimajor axis: " << elements.semi_major_axis << "\n";
 }
 \end{lstlisting}
 
@@ -446,26 +243,12 @@ if (!elements.is_valid()) {
 
 \subsection{Unit Tests}
 
+The parser tests are in \texttt{tests/test\_eq1\_parser.cpp}, e.g.:
+
 \begin{lstlisting}[language=C++]
-TEST(ParserTest, OrbFitEQ1_ValidFile) {
-    io::OrbFitEQ1Parser parser;
-    auto elem = parser.parse("test_data/pompeja.eq1");
-    
-    EXPECT_EQ(elem.name, "Pompeja");
-    EXPECT_NEAR(elem.a, 2.7436, 1e-4);
-    EXPECT_NEAR(elem.e, 0.0624, 1e-4);
-    EXPECT_NEAR(elem.i * RAD_TO_DEG, 11.74, 0.01);
-}
-
-TEST(ParserTest, Factory_AutoSelect) {
-    auto parser = io::ParserFactory::create("test.eq1");
-    EXPECT_EQ(parser->format_name(), "OrbFit Equinoctial (.eq1)");
-}
-
-TEST(MPCTest, ParseObservations) {
-    auto obs = io::MPCObservationParser::parse_file("pompeja.obs");
-    EXPECT_GT(obs.size(), 0);
-    EXPECT_EQ(obs[0].obs_code, "F51");  // Pan-STARRS
+TEST(Eq1ParserTest, ReadsDesignationLineAfterHeader) {
+    const auto path = write_eq1("astdyn_test_designation.eq1", "9091\n");
+    EXPECT_EQ(OrbFitEQ1Parser().parse(path).object_name, "9091");
 }
 \end{lstlisting}
 
@@ -474,12 +257,12 @@ TEST(MPCTest, ParseObservations) {
 Parser system features:
 
 \begin{enumerate}
-    \item \textbf{Interface-based design}: \texttt{IParser} base class
+    \item \textbf{Interface-based design}: \texttt{IOrbitParser} and \texttt{IObservationParser}
     \item \textbf{Factory pattern}: Automatic format selection
     \item \textbf{Extensibility}: Easy to add new formats
-    \item \textbf{Multiple formats}: OrbFit, MPC, future JSON
-    \item \textbf{Robust error handling}: Validation and exceptions
-    \item \textbf{Well tested}: Unit tests for each parser
+    \item \textbf{Formats}: OrbFit \texttt{.eq1}; MPC 80-column and \texttt{.rwo} through their readers
+    \item \textbf{Error handling}: Exceptions
+    \item \textbf{Tested}: Unit tests for the \texttt{.eq1} parser
 \end{enumerate}
 
 The system successfully separates format-specific code from core algorithms.

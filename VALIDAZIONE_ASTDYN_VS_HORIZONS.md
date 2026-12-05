@@ -375,7 +375,7 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 | 1σ trasversale | 102,2 km | — | — | 100 km (0,0647″) |
 
 - Distanza geocentrica all'evento: **2,1280 AU**; 1 km vale 0,648 mas.
-- **Motore.** Con gli elementi JPL AstDyn sta a **0,1 km** e **0,04 s** dal
+- **Motore.** Con gli elementi JPL AstDyn sta a **0,2 km** e **0,04 s** dal
   calcolo indipendente.
 - **Orbita di partenza.** Qui l'orbita pesa sull'impatto: la `.eq1` dà
   812,5 km, JPL 847,6 km (35,1 km, 23 mas).
@@ -543,7 +543,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Scarto con la nostra `.eq1` contro Horizons, a parità di AstDyn | massimo per oggetto **da 31,8 a 490 mas**; all'epoca degli elementi da 10,5 a 396 mas |
 | AstDyS (servizio di effemeridi) contro AstDyn con la stessa `.eq1` | Eros e Bennu 0,6–11 mas (risoluzione del servizio); altri quattro oggetti: orbita del servizio diversa dalla `.eq1` |
 | Occultazione 6.1: AstDyn (elementi JPL) contro calcolo indipendente | **0,3 km**, 0,01 s |
-| Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,1 km**, 0,04 s |
+| Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,2 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn (`.eq1`) contro OWC | −15,3 km (**−11,6 mas**), 0,66σ nostro; con elementi JPL −17,1 km |
 | Occultazione 6.2: impatto AstDyn (`.eq1`) contro OWC | +15,5 km (**+10,0 mas**), 0,15σ (1σ: 102 km contro 100 km) |
 

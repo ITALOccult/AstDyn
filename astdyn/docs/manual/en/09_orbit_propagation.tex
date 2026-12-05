@@ -72,7 +72,7 @@ The dominant term for solar system orbits:
     \mathbf{a}_{\text{Sun}} = -\frac{\mu_\odot}{r^3}\mathbf{r}
 \end{equation}
 
-where $\mu_\odot = 1.32712440018 \times 10^{20}$ m$^3$/s$^2$ = $0.295912208286$ AU$^3$/day$^2$.
+where AstDyn uses $\mu_\odot = k^2 = 2.959122082855911\times10^{-4}$ AU$^3$/day$^2$, with the Gaussian constant $k = 0.01720209895$ (\texttt{Constants.hpp}, \texttt{GMS}).
 
 \subsection{Planetary Perturbations}
 
@@ -84,16 +84,11 @@ For each perturbing planet $p$:
 
 The first term is the direct attraction, the second is the indirect effect (Sun's acceleration toward the planet).
 
-Planetary positions $\mathbf{r}_p(t)$ are obtained from:
-\begin{itemize}
-    \item SPICE kernels (JPL DE440/441)
-    \item VSOP87 analytical theory
-    \item Simplified Keplerian ephemerides (lower accuracy)
-\end{itemize}
+AstDyn includes the eight planets and the Moon (\texttt{ForceField.cpp}). Planetary positions $\mathbf{r}_p(t)$ are obtained from the JPL DE441 ephemeris (SPK file). The former VSOP87 analytical models are disabled (\texttt{PlanetaryEphemeris.cpp}); if no ephemeris file is loaded, planetary perturbations are skipped.
 
 \subsection{Relativistic Correction (PPN)}
 
-AstDyn implements the Einstein-Infeld-Hoffmann (EIH) equations of motion using the Parameterized Post-Newtonian (PPN) formalism:
+AstDyn implements the post-Newtonian correction due to the Sun alone (Schwarzschild term) in the Parameterized Post-Newtonian (PPN) formalism (\texttt{ForceField::\allowbreak{}relativistic\_\allowbreak{}correction}):
 
 \begin{equation}
     \mathbf{a}_{\text{GR}} = \frac{\mu_\odot}{c^2 r^3} \left[ \left(2(\beta+\gamma)\frac{\mu_\odot}{r} - \gamma v^2\right)\mathbf{r} + 2(1+\gamma)(\mathbf{r} \cdot \mathbf{v})\mathbf{v} \right]
@@ -105,22 +100,11 @@ where:
     \item $\gamma$: measure of space curvature (GR: $\gamma=1$)
 \end{itemize}
 
-Default values in AstDyn are $\beta=\gamma=1$ (General Relativity), but can be configured for testing alternative theories. This correction is typically $\sim 10^{-10}$ m/s$^2$ for asteroids, but is essential for sub-arcsecond precision.
+Default values in AstDyn are $\beta=\gamma=1$ (General Relativity), but can be configured for testing alternative theories. Typical magnitude for asteroids: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \subsection{Solar Radiation Pressure}
 
-For small bodies or spacecraft:
-
-\begin{equation}
-    \mathbf{a}_{\text{SRP}} = P_\odot \frac{A}{m} C_R \left(\frac{r_0}{r}\right)^2 \hat{\mathbf{r}}_\odot
-\end{equation}
-
-where:
-\begin{itemize}
-    \item $P_\odot = 4.56 \times 10^{-6}$ N/m$^2$ at 1 AU
-    \item $A/m$ is the area-to-mass ratio (m$^2$/kg)
-    \item $C_R \approx 1.3$ is the radiation pressure coefficient
-\end{itemize}
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
 
 \subsection{Asteroid Perturbations}
 
@@ -168,19 +152,9 @@ where $\epsilon = 23.43929111^\circ$ is the obliquity at J2000.0.
 
 \subsection{Choosing Step Size}
 
-For adaptive integrators (DOPRI54), initial step size estimate:
+AstDyn does not estimate the initial step automatically: it is supplied by the caller (default 0.1 day in the IOccultCalc application) and then adapted by the integrator's error control (Chapter~\ref{ch:numerical_integration}).
 
-\begin{equation}
-    h_0 = 0.01 \times \min\left(\frac{r}{v}, \frac{v}{a}\right)
-\end{equation}
-
-Typical step sizes:
-\begin{itemize}
-    \item Near-Earth asteroids: 0.1-1 day
-    \item Main-belt asteroids: 5-20 days
-    \item Jupiter Trojans: 10-30 days
-    \item Comets (near perihelion): 0.01-0.1 day
-\end{itemize}
+Typical step sizes: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \subsection{Tolerance Selection}
 
@@ -191,11 +165,11 @@ Position tolerance for orbit determination:
     \item Very high precision: $10^{-14}$ AU ($\sim$1.5 mm)
 \end{itemize}
 
-The velocity tolerance is typically $10^{-3} \times$ position tolerance.
+In RKF78 a single tolerance applies to all six components: the error of each component is divided by $\max(|y_i|, 1)$, so it acts as an absolute tolerance on velocities (AU/day) and on positions below 1 AU, and as a relative one above (\texttt{Integrator.cpp}).
 
 \subsection{Output Points}
 
-Three strategies for output:
+Three strategies for output (in AstDyn, \texttt{integrate\_\allowbreak{}steps} returns every step, and \texttt{integrate\_\allowbreak{}at} returns states at given epochs; for RKF78 these come from cubic Hermite interpolation with the step capped at 2 days):
 
 \begin{enumerate}
     \item \textbf{Dense output}: Store state at every integration step (large memory)
@@ -229,7 +203,7 @@ Three strategies for output:
 \end{algorithmic}
 \end{algorithm}
 
-AstDyn supports all three modes.
+The error test above is the one used by GRKN; RKF78 uses the per-component test described in Chapter~\ref{ch:numerical_integration}.
 
 \section{Propagation Modes}
 
@@ -255,7 +229,7 @@ auto final = prop.propagate_keplerian(initial, t_final);
 
 \subsection{Multi-Epoch (Ephemeris) Propagation}
 
-For generating ephemerides, the \texttt{propagate\_ephemeris} method is optimized for multiple target times.
+For generating ephemerides, the \texttt{propagate\_\allowbreak{}ephemeris} method is optimized for multiple target times.
 
 \begin{lstlisting}[language=C++,caption={Multi-epoch propagation}]
 std::vector<time::EpochTDB> targets = {t1, t2, t3, t4};
@@ -268,7 +242,7 @@ for (const auto& state : ephemeris) {
 
 \section{State Transition Matrix}
 
-The State Transition Matrix (STM) $\Phi(t, t_0)$ is computed alongside the state by including the variational equations in the derivative function. AstDyn provides specialized integrators like \texttt{GRKN} for efficient STM propagation.
+The State Transition Matrix (STM) $\Phi(t, t_0)$ is computed alongside the state by including the variational equations in the derivative function. For orbit determination \texttt{StateTransitionMatrix.cpp} uses a dedicated RKF78 integrator (initial step 0.1 day, tolerance $10^{-11}$) on the 42-element augmented state (Chapter~\ref{ch:state_transition}).
 
 \section{Practical Examples}
 
@@ -276,60 +250,13 @@ The State Transition Matrix (STM) $\Phi(t, t_0)$ is computed alongside the state
 
 Propagate asteroid 203 Pompeja for 1 year using high-precision asteroid perturbations.
 
-\begin{lstlisting}[language=C++,caption={Propagating Pompeja (203)}]
-#include <astdyn/propagation/Propagator.hpp>
-using namespace astdyn::physics;
-using namespace astdyn::core;
-
-// Initial elements from database
-auto initial = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
-    time::EpochTDB::from_mjd(60000.0),
-    2.74312, 0.0698, 11.78, 347.60, 59.96, 164.35,
-    GravitationalParameter::sun()
-);
-
-// Setup Propagator with massive asteroid perturbations
-PropagatorSettings settings;
-settings.include_asteroids = true;
-settings.use_default_asteroid_set = true;
-
-auto integrator = std::make_shared<RKF78Integrator>(0.1, 1e-12);
-auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
-
-Propagator prop(integrator, ephem, settings);
-
-// Propagate 1 year (+365.25 days)
-auto target_epoch = initial.epoch + time::Duration::from_days(365.25);
-auto final_elem = prop.propagate_keplerian(initial, target_epoch);
-
-std::cout << "Original a: " << initial.a.to_au() << " AU\n";
-std::cout << "Final a:    " << final_elem.a.to_au() << " AU\n";
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} See \texttt{Propagator::\allowbreak{}propagate\_\allowbreak{}keplerian} in \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}Propagator.hpp}.
 
 \subsection{Example 2: Close Approach Analysis}
 
 Detecting the minimum distance between an asteroid and Earth.
 
-\begin{lstlisting}[language=C++,caption={Close approach detection}]
-Distance min_dist = Distance::from_au(1e9);
-time::EpochTDB closest_t;
-
-// Scan over a window with 0.1 day resolution
-for (double mjd = m1; mjd <= m2; mjd += 0.1) {
-    auto t = time::EpochTDB::from_mjd(mjd);
-    auto ast_state = prop.propagate_cartesian<GCRF>(initial, t);
-    auto earth_state = ephem->get_planet_state<GCRF>(ephemeris::Earth, t);
-    
-    // Type-safe vector subtraction and norm
-    auto diff = ast_state.position - earth_state.position;
-    Distance d = diff.norm();
-    
-    if (d < min_dist) {
-        min_dist = d;
-        closest_t = t;
-    }
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Close approaches are computed by \texttt{CloseApproachDetector} (used by \texttt{AstDynEngine::\allowbreak{}find\_\allowbreak{}close\_\allowbreak{}approaches}).
 
 \section{Performance Optimization}
 
@@ -356,14 +283,14 @@ Trans-Neptunian object & Sun, Giants & GR \\
 
 \subsection{Adaptive vs Fixed Step}
 
-\textbf{Adaptive step} (DOPRI54, RK78):
+\textbf{Adaptive step} (RKF78, Radau, GRKN):
 \begin{itemize}
     \item Pros: Automatic error control, efficient
     \item Cons: Non-deterministic step sequence
     \item Use for: Orbit determination, ephemeris generation
 \end{itemize}
 
-\textbf{Fixed step} (RK4, Leapfrog):
+\textbf{Fixed step} (RK4):
 \begin{itemize}
     \item Pros: Predictable, parallelizable
     \item Cons: Must choose step size carefully
@@ -374,18 +301,7 @@ Trans-Neptunian object & Sun, Giants & GR \\
 
 For propagating many objects:
 
-\begin{lstlisting}[language=C++,caption={Parallel propagation}]
-#include <omp.h>
-
-std::vector<Vector6d> initial_states = ...;
-std::vector<Vector6d> final_states(initial_states.size());
-
-#pragma omp parallel for
-for (size_t i = 0; i < initial_states.size(); ++i) {
-    Propagator prop(forces);  // Each thread has its own propagator
-    final_states[i] = prop.propagate(initial_states[i], t0, tf);
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Each thread must own its \texttt{Propagator}; see \texttt{MonteCarloUncertainty.cpp} for an OpenMP example.
 
 \section{Accuracy Validation}
 
@@ -405,28 +321,15 @@ double dE = std::abs(Ef - E0);
 std::cout << "Energy error: " << dE / std::abs(E0) * 100 << "%\n";
 \end{lstlisting}
 
-For high-quality integrators: $\Delta E / E < 10^{-10}$
+For high-quality integrators: \textit{[value not reproducible, removed 2026-12-05]}
 
 \subsection{Two-Body Comparison}
 
 Validate against analytical Keplerian solution:
 
-\begin{lstlisting}[language=C++,caption={Keplerian comparison}]
-// Numerical propagation (with perturbations off)
-Vector6d state_num = prop.propagate(y0, t0, tf);
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
 
-// Analytical Keplerian propagation
-OrbitalElements elem0 = OrbitalElements::from_cartesian(y0, t0);
-elem0.propagate_mean_anomaly(tf - t0);
-Vector6d state_kep = elem0.to_cartesian();
-
-// Compare
-Vector3d pos_diff = state_num.head<3>() - state_kep.head<3>();
-std::cout << "Position difference: " << pos_diff.norm() * AU_TO_KM 
-          << " km\n";
-\end{lstlisting}
-
-Expected: $< 1$ km for short arcs, $< 100$ km for 1 year.
+Expected: \textit{[value not reproducible, removed 2026-12-05]}.
 
 \section{Summary}
 
@@ -435,7 +338,7 @@ Key concepts about orbit propagation:
 \begin{enumerate}
     \item \textbf{Propagation} computes future/past states from initial conditions
     \item \textbf{Force models} must include all significant perturbations
-    \item \textbf{Adaptive integrators} (DOPRI54) balance accuracy and efficiency
+    \item \textbf{Adaptive integrators} (RKF78) balance accuracy and efficiency
     \item \textbf{Step size} depends on orbital period and eccentricity
     \item \textbf{State transition matrix} enables orbit determination
     \item \textbf{Reference frames} must be consistent throughout
