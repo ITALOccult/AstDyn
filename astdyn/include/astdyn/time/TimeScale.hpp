@@ -445,16 +445,20 @@ bool load_leap_seconds(const std::string& filepath);
 int get_leap_seconds(double mjd_utc);
 
 /**
- * @brief Load ΔUT1 (UT1-UTC) data from IERS finals.data file
- * 
- * If filepath is empty, initializes with approximate values for 2020-2025.
- * For production use, download finals.data from:
- * https://datacenter.iers.org/data/latestVersion/finals.data
- * 
- * @param filepath Path to IERS finals.data file (empty for defaults)
- * @return true if successful
+ * @brief Load UT1-UTC from an IERS file (finals2000A.all or "MJD UT1-UTC" lines).
+ *
+ * Without an explicit call, the first use looks for $ASTDYN_EOP_FILE, then
+ * ~/.ioccultcalc/iers/finals2000A.all (https://datacenter.iers.org/data/9/finals2000A.all),
+ * and only then falls back to a built-in table of yearly IERS values, with a
+ * warning on stderr.
+ *
+ * @param filepath Path to the IERS file (empty: built-in table)
+ * @return true if at least one value was read
  */
 bool load_dut1_data(const std::string& filepath = "");
+
+/** @brief Where the UT1-UTC values in use come from (file and MJD range, or the built-in table). */
+std::string dut1_source();
 
 
 } // namespace time

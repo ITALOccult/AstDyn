@@ -5,6 +5,8 @@
  * @date 2025-11-23
  */
 
+#include <iostream>
+#include <cstdlib>
 #include <astdyn/time/TimeScale.hpp>
 #include <cmath>
 #include <chrono>
@@ -192,123 +194,119 @@ double gps_to_tai(double mjd_gps) {
 // Static storage for ΔUT1 data
 static std::map<double, double> dut1_table;
 static bool dut1_loaded = false;
+static std::string dut1_source_description = "not loaded";
 
-bool load_dut1_data(const std::string& filepath) {
-    dut1_table.clear();
-    
-    if (filepath.empty()) {
-        // Initialize with approximate polynomial fit for 2020-2025
-        // Based on IERS Bulletin A historical data
-        // ΔUT1 ≈ -0.1 to -0.3 seconds in this period
-        // For higher accuracy, load actual finals.data file
-        
-        // Sample values (MJD, ΔUT1 [seconds])
-        dut1_table[58849.0] = -0.1793941;  // 2020-01-01
-        dut1_table[59215.0] = -0.2146751;  // 2021-01-01
-        dut1_table[59580.0] = -0.2332381;  // 2022-01-01
-        dut1_table[59945.0] = -0.0531921;  // 2023-01-01
-        dut1_table[60310.0] = -0.0940141;  // 2024-01-01
-        dut1_table[60676.0] = -0.1500000;  // 2025-01-01 (approximate)
-        
-        dut1_loaded = true;
-        return true;
-    }
-    
-    // Load from IERS finals.data file
-    // Format: MJD  UT1-UTC [seconds]  (plus other columns)
-    std::ifstream file(filepath);
-    if (!file.is_open()) {
+namespace {
+
+/// Fallback when no IERS file is available: yearly values of UT1-UTC copied
+/// from the IERS Rapid Service finals2000A.all (final values, flag "I"),
+/// https://datacenter.iers.org/data/9/finals2000A.all, file of 2026-12-03.
+/// The previous built-in values were up to 0.2 s off (2025-01-01: -0.150 s
+/// instead of +0.0463 s). Beyond 2026-11-28 the last value is held, with a
+/// warning: UT1-UTC is not predictable to better than ~0.1 s a year ahead.
+void load_builtin_dut1() {
+    dut1_table = {
+        {58849.0, -0.1771554},  // 2020-01-01
+        {59215.0, -0.1753606},  // 2021-01-01
+        {59580.0, -0.1104988},  // 2022-01-01
+        {59945.0, -0.0198682},  // 2023-01-01
+        {60310.0,  0.0087837},  // 2024-01-01
+        {60676.0,  0.0462673},  // 2025-01-01
+        {61000.0,  0.0836167},  // 2025-11-21
+        {61377.0, -0.0943072},  // 2026-12-03 (last final value of the file)
+    };
+    dut1_source_description = "built-in table (IERS finals2000A.all of 2026-12-03, yearly samples)";
+    dut1_loaded = true;
+}
+
+/// IERS finals2000A.all fixed-width line: MJD in columns 8-15, UT1-UTC in
+/// columns 59-68 (empty beyond the predictions). Returns false otherwise.
+bool parse_finals_line(const std::string& line, double& mjd, double& dut1) {
+    if (line.length() < 68) return false;
+    const std::string mjd_str = line.substr(7, 8);
+    const std::string dut1_str = line.substr(58, 10);
+    if (dut1_str.find_first_not_of(' ') == std::string::npos) return false;
+    try {
+        mjd = std::stod(mjd_str);
+        dut1 = std::stod(dut1_str);
+    } catch (...) {
         return false;
     }
-    
+    return mjd > 30000.0;  // MJD of 1941: anything smaller is not a date column
+}
+
+/// Two-column "MJD UT1-UTC" files (comment lines start with '#').
+bool parse_simple_line(const std::string& line, double& mjd, double& dut1) {
+    std::istringstream iss(line);
+    return static_cast<bool>(iss >> mjd >> dut1) && mjd > 30000.0 && std::abs(dut1) < 1.0;
+}
+
+std::string default_eop_file() {
+    if (const char* path = std::getenv("ASTDYN_EOP_FILE")) return path;
+    if (const char* home = std::getenv("HOME")) return std::string(home) + "/.ioccultcalc/iers/finals2000A.all";
+    return {};
+}
+
+void warn_once(bool& is_warned, const std::string& message) {
+    if (is_warned) return;
+    is_warned = true;
+    std::cerr << "[time] " << message << std::endl;
+}
+
+} // namespace
+
+bool load_dut1_data(const std::string& filepath) {
+    if (filepath.empty()) {
+        load_builtin_dut1();
+        return true;
+    }
+    std::ifstream file(filepath);
+    if (!file.is_open()) return false;
+
+    std::map<double, double> table;
     std::string line;
     while (std::getline(file, line)) {
-        // Skip comments and headers
         if (line.empty() || line[0] == '#') continue;
-
-        double mjd = 0.0;
-        double dut1 = 0.0;
-        bool found = false;
-
-        // Try parsing as standard IERS finals.all (Fixed width)
-        // Col 7-14: MJD (F8.2) -> Index 6, length 8
-        // Col 59-68: UT1-UTC (F10.7) -> Index 58, length 10
-        if (line.length() >= 68) {
-            try {
-                std::string mjd_str = line.substr(6, 8);
-                std::string dut1_str = line.substr(58, 10);
-                
-                // Check if MJD is valid number (not empty or headers)
-                // trim
-                mjd_str.erase(0, mjd_str.find_first_not_of(" "));
-                if (!mjd_str.empty() && (std::isdigit(mjd_str[0]) || mjd_str[0] == '.')) {
-                    mjd = std::stod(mjd_str);
-                    
-                    // UT1-UTC might be blank if predicted? Usually IERS fills it.
-                    // But if it's "       " (empty), we skip or assume 0?
-                    // finals.all has it.
-                    if (dut1_str.find_first_not_of(" ") != std::string::npos) {
-                        dut1 = std::stod(dut1_str);
-                        found = true;
-                    }
-                }
-            } catch (...) {
-                // Ignore parse errors for specific lines
-            }
-        }
-
-        // If FIXED WIDTH failed or line was short, try simple "MJD DUT1" format
-        if (!found) {
-             std::istringstream iss(line);
-             // clear errors
-             if (iss >> mjd >> dut1) {
-                 found = true;
-             }
-        }
-        
-        if (found) {
-            dut1_table[mjd] = dut1;
+        double mjd = 0.0, dut1 = 0.0;
+        if (parse_finals_line(line, mjd, dut1) || (line.length() < 40 && parse_simple_line(line, mjd, dut1))) {
+            table[mjd] = dut1;
         }
     }
-    
-    file.close();
-    dut1_loaded = (!dut1_table.empty());
-    return dut1_loaded;
+    if (table.empty()) return false;
+    dut1_table = std::move(table);
+    dut1_source_description = filepath + " (MJD " + std::to_string(static_cast<long>(dut1_table.begin()->first))
+                              + "-" + std::to_string(static_cast<long>(dut1_table.rbegin()->first)) + ")";
+    dut1_loaded = true;
+    return true;
+}
+
+std::string dut1_source() {
+    if (!dut1_loaded) get_dut1(60676.0);
+    return dut1_source_description;
 }
 
 double get_dut1(double mjd_utc) {
+    static bool is_fallback_warned = false;
+    static bool is_range_warned = false;
     if (!dut1_loaded) {
-        // Auto-initialize with default values
-        load_dut1_data("");
+        const std::string eop = default_eop_file();
+        if (eop.empty() || !load_dut1_data(eop)) {
+            load_builtin_dut1();
+            warn_once(is_fallback_warned, "UT1-UTC: no IERS file (" + eop + "); using the " + dut1_source_description);
+        }
     }
-    
-    if (dut1_table.empty()) {
-        return 0.0;  // Fallback
-    }
-    
-    // Linear interpolation between bracketing values
+
     auto upper = dut1_table.lower_bound(mjd_utc);
-    
-    if (upper == dut1_table.end()) {
-        // Beyond table range, use last value
-        return dut1_table.rbegin()->second;
+    if (upper == dut1_table.end() || (upper == dut1_table.begin() && upper->first > mjd_utc)) {
+        warn_once(is_range_warned, "UT1-UTC: MJD " + std::to_string(mjd_utc) + " outside "
+                  + dut1_source_description + "; holding the nearest value");
+        return upper == dut1_table.end() ? dut1_table.rbegin()->second : upper->second;
     }
-    
-    if (upper == dut1_table.begin()) {
-        // Before table range, use first value
-        return upper->second;
-    }
-    
-    // Interpolate between lower and upper
+    if (upper->first == mjd_utc || upper == dut1_table.begin()) return upper->second;
+
     auto lower = std::prev(upper);
-    double mjd1 = lower->first;
-    double dut1_1 = lower->second;
-    double mjd2 = upper->first;
-    double dut1_2 = upper->second;
-    
-    // Linear interpolation
-    double fraction = (mjd_utc - mjd1) / (mjd2 - mjd1);
-    return dut1_1 + fraction * (dut1_2 - dut1_1);
+    const double fraction = (mjd_utc - lower->first) / (upper->first - lower->first);
+    return lower->second + fraction * (upper->second - lower->second);
 }
 
 double utc_to_ut1(double mjd_utc) {

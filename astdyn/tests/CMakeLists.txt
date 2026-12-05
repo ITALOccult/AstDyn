@@ -29,6 +29,7 @@ add_executable(astdyn_unit_tests
     test_eq1_parser.cpp
     test_perturber_selection.cpp
     test_occultation_filters.cpp
+    test_dut1.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
