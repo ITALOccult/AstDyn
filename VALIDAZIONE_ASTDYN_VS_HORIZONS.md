@@ -1,8 +1,16 @@
-# Validazione del motore AstDyn contro JPL Horizons e OWC
+# AstDyn vs Horizons: validazione della catena di occultazione
 
 Documento di validazione della catena
 `elementi orbitali → propagazione n-corpi → posizione astrometrica → occultazione`
-del progetto ITALOccult / AstDyn.
+del progetto ITALOccult. Il confronto è **AstDyn vs Horizons**: Horizons è il
+riferimento indipendente, AstDyn è il motore in prova.
+
+**Terminologia.** AstDyn è il motore: fa la propagazione n-corpi, la
+trasformazione in posizione astrometrica e la geometria dell'occultazione.
+AstDyS fornisce **solo gli elementi orbitali di partenza** (file `.eq1`) e JPL
+fornisce **solo gli elementi osculatori di riferimento**: nessuna propagazione
+dei due enti viene usata come se fosse nostra, ogni orbita di partenza viene
+propagata da AstDyn.
 
 Ogni numero riportato qui è stato prodotto dai due strumenti di validazione del
 repository dell'app (`bridge/tests/validation_propagation` e
@@ -19,13 +27,13 @@ separate per poter dire qualcosa di sensato:
 
 | # | Sorgente | Come si isola |
 |---|---|---|
-| A | **Propagazione** (integratore + modello di forze) | si parte dagli elementi di JPL e si propaga con il nostro motore |
-| B | **Modello di osservazione** (frame, tempo di luce, efemeridi planetarie) | si confrontano posizioni astrometriche a parità di orbita |
-| C | **Soluzione orbitale** (AstDyS `.eq1` contro JPL) | si confrontano le due orbite a parità di motore |
+| A | **Propagazione** (integratore + modello di forze) | si parte dagli elementi di JPL e si propaga con AstDyn |
+| B | **Modello di osservazione di AstDyn** (frame, tempo di luce, efemeridi planetarie) | si confrontano posizioni astrometriche a parità di orbita |
+| C | **Soluzione orbitale** (elementi `.eq1` di AstDyS contro quelli di JPL) | si confrontano le due orbite di partenza, entrambe propagate da AstDyn |
 | D | **Geometria dell'occultazione** (impatto, durata, diametro) | si confronta l'evento con quello pubblicato da OWC |
 
 Riferimenti indipendenti usati: **JPL Horizons** (effemeridi da DE441) e **OWC**
-(OccultWatcher Cloud). Il nostro motore usa **DE440**.
+(OccultWatcher Cloud). AstDyn usa **DE440**.
 
 ## 2. Ambiente e configurazione
 
@@ -33,7 +41,7 @@ Riferimenti indipendenti usati: **JPL Horizons** (effemeridi da DE441) e **OWC**
 |---|---|
 | Sistema | macOS, Apple Silicon (arm64) |
 | Compilatore | clang, C++23 |
-| Motore | AstDyn, commit `645e796` |
+| Motore in prova | AstDyn, commit `645e796` |
 | App / bridge | IOccultCalc, commit `e5a515a` |
 | Integratore | RKF78, passo iniziale 0,1 d, tolleranza 1e-12 (default dell'app) |
 | Forze | Sole, 9 pianeti, Luna, J2 terrestre, J2 solare, relatività, perturbatori asteroidali |
@@ -49,8 +57,8 @@ Gauss), quindi il risultato non dipende dall'integratore scelto.
 ## 3. Test A — Propagazione contro JPL
 
 **Oggetto**: (9091) Ishidatakaki, elementi di partenza di **JPL** all'epoca
-E = MJD 61200.0 TDB (JPL#67). Si propaga con il nostro motore fino a T e si
-confronta con gli **elementi osculatori che JPL pubblica a T**. Le condizioni
+E = MJD 61200.0 TDB (JPL#67). Si propaga con AstDyn fino a T e si confronta con
+gli **elementi osculatori che Horizons pubblica a T**. Le condizioni
 iniziali sono identiche: lo scarto misura solo la propagazione.
 
 | Δt | T (MJD TDB) | Δa [AU] | Δe | Δi | ΔΩ | Δω | ΔM | Δλ = ΔΩ+Δω+ΔM | Δpos [km] | Δpos [mas] | Dist. geocentrica [AU] |
@@ -95,16 +103,17 @@ luce, senza aberrazione annua: la grandezza di `QUANTITIES=1` di Horizons).
 | 61290.0 | +0,66 | −0,08 | **0,66** |
 | 61380.0 | +2,88 | −2,94 | **4,12** |
 
-Fino a +90 giorni il modello di osservazione sta entro **0,7 mas**. Il valore a
-+180 giorni (4,12 mas) è dominato dalla propagazione del test A (6,7 km alla
+Fino a +90 giorni il modello di osservazione di AstDyn sta entro **0,7 mas**.
+Il valore a +180 giorni (4,12 mas) è dominato dalla propagazione del test A (6,7 km alla
 stessa data), non dal modello di osservazione.
 
 ## 5. Test C — Effetto dell'orbita di partenza
 
-Stesse epoche, stesso motore, cambia solo l'orbita di partenza: il `.eq1` di
-AstDyS oppure gli elementi di JPL.
+Stesse epoche, stesso AstDyn, cambia solo l'orbita di partenza: il `.eq1` di
+AstDyS oppure gli elementi di JPL. **La propagazione è in ogni caso di AstDyn**:
+cambia solo da dove partono le condizioni iniziali.
 
-| MJD | Orbita AstDyS + motore [mas] | Orbita JPL + motore [mas] | Scarto dovuto all'orbita [mas] |
+| MJD | Partenza `.eq1` AstDyS, propagata da AstDyn [mas] | Partenza elementi JPL, propagata da AstDyn [mas] | Scarto dovuto all'orbita di partenza [mas] |
 |---:|---:|---:|---:|
 | 61020.0 | 8,71 | 0,34 | 8,4 |
 | 61110.0 | 1,94 | 0,31 | 1,6 |
@@ -117,13 +126,13 @@ AstDyS oppure gli elementi di JPL.
 | 61380.0 | 28,54 | 4,12 | 24,4 |
 
 **Conclusione centrale del documento**: lo scarto di 28 mas che si osserva
-usando il `.eq1` **non è un errore del motore**. È la differenza fra due
+usando il `.eq1` **non è un errore di AstDyn**. È la differenza fra due
 soluzioni orbitali indipendenti (AstDyS e JPL), che alla stessa epoca vale già
 ~10 mas e cresce nel tempo perché le due orbite hanno elementi leggermente
-diversi. A parità di orbita il motore sta a **0,4 mas**.
+diversi. A parità di orbita AstDyn sta a **0,4 mas**.
 
 Conseguenza pratica: per un confronto con OWC o con Horizons che voglia
-misurare il motore, si devono usare gli elementi di JPL; per un confronto che
+misurare AstDyn, si devono usare gli elementi di JPL; per un confronto che
 misura la catena completa (quella che l'app usa davvero, cioè `.eq1` da AstDyS)
 lo scarto atteso è dell'ordine di 10–30 mas.
 
@@ -133,7 +142,7 @@ lo scarto atteso è dell'ordine di 10–30 mas.
 
 Stella Gaia DR3 `3363101199707149440` (TYC 1350-00553-1), G = 10,01, calo 8,21 mag.
 
-| Grandezza | Nostro | OWC | Δ |
+| Grandezza | AstDyn | OWC | Δ |
 |---|---:|---:|---:|
 | TCA (UT) | 00:09:13,6 | 00:09:16 | −2,4 s |
 | Parametro d'impatto | 1561 km | 1581 km | −20 km |
@@ -144,7 +153,7 @@ Stella Gaia DR3 `3363101199707149440` (TYC 1350-00553-1), G = 10,01, calo 8,21 m
 - Distanza geocentrica all'evento: **1,8213 AU**. I 20 km di differenza
   corrispondono a **15,1 mas**, dello stesso ordine dello scarto fra le due
   orbite misurato al §5 per quell'epoca: coerente con la causa C, non con un
-  errore di motore.
+  errore di AstDyn.
 - La TCA di OWC non è pubblicata nel loro XML: è ricavata dal centro della
   finestra di visibilità, quindi il −2,4 s va letto con questa cautela.
 - I valori OWC della tabella sono ricavati dal vettore di miss del blocco
@@ -152,14 +161,14 @@ Stella Gaia DR3 `3363101199707149440` (TYC 1350-00553-1), G = 10,01, calo 8,21 m
   pubblicato esplicitamente.
 - Verifica indipendente già eseguita sulla stessa catena con le **posizioni di
   Horizons e la stella Gaia DR3 propagata con il moto proprio**: impatto
-  **1562 km** a 00:09:16,6 UT, cioè **1 km** dal nostro valore. Lo scarto con
+  **1562 km** a 00:09:16,6 UT, cioè **1 km** dal valore AstDyn. Lo scarto con
   OWC non dipende quindi dalla posizione della stella.
 
 ### 6.2 (420248) 2011 JW2 — 2026-12-25
 
 Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 
-| Grandezza | Nostro | OWC | Δ |
+| Grandezza | AstDyn | OWC | Δ |
 |---|---:|---:|---:|
 | TCA (UT) | 00:12:33,8 | non pubblicata | — |
 | Parametro d'impatto | 813 km | 797 km | +16 km |
@@ -177,13 +186,13 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 
 ### 6.3 Incertezza (1σ trasversale)
 
-Per il nostro calcolo la 1σ trasversale si ricava dalla covarianza del `.eq1`
+Per AstDyn la 1σ trasversale si ricava dalla covarianza del `.eq1`
 (propagazione della matrice con il motore): per l'evento 6.1 vale **23 km**.
 La scheda OWC riporta per lo stesso evento un'incertezza di **1458 km**: la
 differenza è di due ordini di grandezza e merita una verifica a parte sul
 significato esatto del campo OWC prima di finire in un articolo. Il dato certo
 è che **20 km di scarto su un'incertezza dichiarata di 23 km** collocano
-l'accordo a ~0,9σ.
+l'accordo AstDyn–OWC a ~0,9σ.
 
 ## 7. Riproducibilità
 
@@ -206,7 +215,7 @@ cd bridge/tests && ./build_validation_tools.sh
 ```
 
 Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
-**Strumenti**:
+**Strumenti** (AstDyn vs Horizons):
 
 - **Posizioni**: confronto con Horizons, con selettore della sorgente degli
   elementi (AstDyS `.eq1` oppure JPL) e del modello di forze;
@@ -215,9 +224,9 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 ## 8. Limiti noti
 
-1. **DE440 contro DE441**: il nostro motore usa DE440, Horizons DE441. La
+1. **DE440 contro DE441**: AstDyn usa DE440, Horizons DE441. La
    differenza è inclusa nei 0,3–0,7 mas del §4 e non è stata separata.
-2. **Un solo oggetto** per i test A–C: (9091) Ishidatakaki, un asteroide della
+2. **Un solo oggetto** per i test A–C (AstDyn vs Horizons): (9091) Ishidatakaki, un asteroide della
    fascia principale con avvicinamento a ~1,8 AU. La campagna va estesa a NEA
    con incontri ravvicinati, dove le perturbazioni terrestri pesano di più.
 3. **Due eventi** nella tabella delle occultazioni. Servono altri eventi OWC
@@ -230,14 +239,14 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 | Grandezza | Risultato |
 |---|---|
-| Propagazione a ±90 giorni (elementi JPL, nostro motore) | ≤ 1,2 km = **≤ 0,56 mas** |
-| Propagazione a ±180 giorni | 1,1 km / 6,7 km = **0,77 / 4,83 mas** |
-| Modello di osservazione (posizione astrometrica) | **0,3–0,7 mas** |
-| Scarto dovuto alla soluzione orbitale AstDyS vs JPL | **10–28 mas** |
-| Occultazione 6.1: impatto contro OWC | −20 km (**−15 mas**) |
-| Occultazione 6.2: impatto contro OWC | +16 km (**+10 mas**) |
+| Propagazione AstDyn a ±90 giorni (elementi di partenza JPL) | ≤ 1,2 km = **≤ 0,56 mas** |
+| Propagazione AstDyn a ±180 giorni | 1,1 km / 6,7 km = **0,77 / 4,83 mas** |
+| Modello di osservazione AstDyn (posizione astrometrica) | **0,3–0,7 mas** |
+| Scarto dovuto alla sola orbita di partenza (AstDyS vs JPL), a parità di AstDyn | **10–28 mas** |
+| Occultazione 6.1: impatto AstDyn contro OWC | −20 km (**−15 mas**) |
+| Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**) |
 
-Il motore propaga e trasforma le posizioni al livello del decimo di mas; gli
+AstDyn propaga e trasforma le posizioni al livello del decimo di mas; gli
 scarti di decine di mas che si vedono nei confronti con OWC e con Horizons
 usando il `.eq1` vengono dalla soluzione orbitale di partenza, e sono
 quantificati separatamente.
