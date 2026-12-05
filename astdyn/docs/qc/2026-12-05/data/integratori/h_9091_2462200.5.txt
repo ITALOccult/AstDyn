@@ -1,0 +1,131 @@
+API VERSION: 1.2
+API SOURCE: NASA/JPL Horizons API
+
+*******************************************************************************
+JPL/HORIZONS             9091 Ishidatakaki (1995 VK)       2026-Dec-05 14:23:21
+Rec #:    9091 (+COV) Soln.date: 2026-Aug-11_12:04:26   # obs: 3851 (1987-2026)
+ 
+IAU76/J2000 helio. ecliptic osc. elements (au, days, deg., period=Julian yrs):
+ 
+  EPOCH=  2457958.5 ! 2017-Jul-24.00 (TDB)         Residual RMS= .24564
+   EC= .2050160130137476   QR= 1.94173434658739    TP= 2458131.5086145895
+   OM= 180.3569227464573   W=  141.5498088644455   IN= 2.409480084199659
+   A= 2.442482337220924    MA= 315.3291049200487   ADIST= 2.943230327854457
+   PER= 3.81729            N= .258200409           ANGMOM= .026313145
+   DAN= 2.78735            DDN= 2.01612            L= 321.9314089
+   B= 1.4980259            MOID= .92938799         TP= 2018-Jan-13.0086145895
+ 
+Asteroid physical parameters (km, seconds, rotational period in hours):
+   GM= n.a.                RAD= 2.152              ROTPER= 10.6
+   H= 14.25                G= .150                 B-V= n.a.
+                           ALBEDO= .263            STYP= n.a.
+
+ASTEROID comments: 
+1: soln ref.= JPL#67, OCC=0
+2: source=ORB
+*******************************************************************************
+
+
+*******************************************************************************
+Ephemeris / API_USER Sat Dec  5 14:23:21 2026 Pasadena, USA      / Horizons
+*******************************************************************************
+Target body name: 9091 Ishidatakaki (1995 VK)     {source: JPL#67}
+Center body name: Sun (10)                        {source: DE441}
+Center-site name: BODY CENTER
+*******************************************************************************
+Start time      : A.D. 2029-Mar-05 00:00:00.0000 TDB
+Stop  time      : A.D. 2029-Mar-05 00:00:00.0000 TDB
+Step-size       : DISCRETE TIME-LIST
+*******************************************************************************
+Center geodetic : 0.0, 0.0, 0.0                   {E-lon(deg),Lat(deg),Alt(km)}
+Center cylindric: 0.0, 0.0, 0.0                   {E-lon(deg),Dxy(km),Dz(km)}
+Center radii    : 695700.0, 695700.0, 695700.0 km {Equator_a, b, pole_c}
+Small perturbers: Yes                             {source: SB441-N16}
+Output units    : AU-D
+Calendar mode   : Mixed Julian/Gregorian
+Output type     : GEOMETRIC cartesian states
+Output format   : 2 (position and velocity)
+Reference frame : Ecliptic of J2000.0
+*******************************************************************************
+Initial IAU76/J2000 heliocentric ecliptic osculating elements (au, days, deg.):
+  EPOCH=  2457958.5 ! 2017-Jul-24.00 (TDB)         Residual RMS= .24564        
+   EC= .2050160130137476   QR= 1.94173434658739    TP= 2458131.5086145895      
+   OM= 180.3569227464573   W=  141.5498088644455   IN= 2.409480084199659       
+  Equivalent ICRF heliocentric cartesian coordinates (au, au/d):
+   X=-4.657865230391623E-01  Y=-1.958662263117140E+00  Z=-7.531620140193225E-01
+  VX= 1.240101321064612E-02 VY=-5.820740132797620E-04 VZ=-2.203058965784513E-04
+Asteroid physical parameters (km, seconds, rotational period in hours):        
+   GM= n.a.                RAD= 2.152              ROTPER= 10.6                
+   H= 14.25                G= .150                 B-V= n.a.                   
+                           ALBEDO= .263            STYP= n.a.                  
+*******************************************************************************
+            JDTDB,            Calendar Date (TDB),                      X,                      Y,                      Z,                     VX,                     VY,                     VZ,
+**************************************************************************************************************************************************************************************************
+$$SOE
+2462200.500000000, A.D. 2029-Mar-05 00:00:00.0000,  2.666987540911546E-01, -2.026165858135059E+00,  8.557369634156585E-02,  1.254821157935149E-02,  3.276082926190916E-03, -1.361544057001294E-04,
+$$EOE
+**************************************************************************************************************************************************************************************************
+ 
+TIME
+
+  Barycentric Dynamical Time ("TDB" or T_eph) output was requested. This
+continuous coordinate time is equivalent to the relativistic proper time
+of a clock at rest in a reference frame co-moving with the solar system
+barycenter but outside the system's gravity well. It is the independent
+variable in the solar system relativistic equations of motion.
+
+  TDB runs at a uniform rate of one SI second per second and is independent
+of irregularities in Earth's rotation.
+ 
+CALENDAR SYSTEM
+
+  Mixed calendar mode was active such that calendar dates after AD 1582-Oct-15
+(if any) are in the modern Gregorian system. Dates prior to 1582-Oct-5 (if any)
+are in the Julian calendar system, which is automatically extended for dates
+prior to its adoption on 45-Jan-1 BC.  The Julian calendar is useful for
+matching historical dates. The Gregorian calendar more accurately corresponds
+to the Earth's orbital motion and seasons. A "Gregorian-only" calendar mode is
+available if such physical events are the primary interest.
+
+REFERENCE FRAME AND COORDINATES
+
+  Ecliptic at the standard reference epoch
+
+    Reference epoch: J2000.0
+    X-Y plane: adopted Earth orbital plane at the reference epoch
+               Note: IAU76 obliquity of 84381.448 arcseconds wrt ICRF X-Y plane
+    X-axis   : ICRF
+    Z-axis   : perpendicular to the X-Y plane in the directional (+ or -) sense
+               of Earth's north pole at the reference epoch.
+
+  Symbol meaning [1 au= 149597870.700 km, 1 day= 86400.0 s]:
+
+    JDTDB    Julian Day Number, Barycentric Dynamical Time
+      X      X-component of position vector (au)
+      Y      Y-component of position vector (au)
+      Z      Z-component of position vector (au)
+      VX     X-component of velocity vector (au/day)                           
+      VY     Y-component of velocity vector (au/day)                           
+      VZ     Z-component of velocity vector (au/day)                           
+
+ABERRATIONS AND CORRECTIONS
+
+ Geometric state vectors have NO corrections or aberrations applied.
+
+Computations by ...
+
+    Solar System Dynamics Group, Horizons On-Line Ephemeris System
+    4800 Oak Grove Drive, Jet Propulsion Laboratory
+    Pasadena, CA  91109   USA
+
+    General site: https://ssd.jpl.nasa.gov/
+    Mailing list: https://ssd.jpl.nasa.gov/email_list.html
+    System news : https://ssd.jpl.nasa.gov/horizons/news.html
+    User Guide  : https://ssd.jpl.nasa.gov/horizons/manual.html
+    Connect     : browser        https://ssd.jpl.nasa.gov/horizons/app.html#/x
+                  API            https://ssd-api.jpl.nasa.gov/doc/horizons.html
+                  command-line   telnet ssd.jpl.nasa.gov 6775
+                  e-mail/batch   https://ssd.jpl.nasa.gov/ftp/ssd/horizons_batch.txt
+                  scripts        https://ssd.jpl.nasa.gov/ftp/ssd/SCRIPTS
+    Inquiries   : Jon.D.Giorgini@jpl.nasa.gov
+*******************************************************************************

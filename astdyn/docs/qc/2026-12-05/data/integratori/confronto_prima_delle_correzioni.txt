@@ -1,0 +1,38 @@
+Sat Dec  5 22:24:14 UTC 2026
+(9091) vs Horizons | RKF78 | +  30 d | 5.842e-05 km | 0.01 s
+(9091) vs Horizons | RKF78 | + 100 d | 0.0388 km | 0.01 s
+(9091) vs Horizons | RKF78 | + 365 d | 0.6563 km | 0.02 s
+(9091) vs Horizons | RKF78 | +1000 d | 6.483 km | 0.04 s
+(9091) vs Horizons | RKF78 | +3000 d | 41.4 km | 0.11 s
+(9091) vs Horizons | AAS | +  30 d | 5.597e-05 km | 0.25 s
+(9091) vs Horizons | AAS | + 100 d | 0.0006247 km | 0.79 s
+(9091) vs Horizons | AAS | + 365 d | 0.008949 km | 2.58 s
+(9091) vs Horizons | AAS | +1000 d | 0.08804 km | 7.40 s
+(9091) vs Horizons | AAS | +3000 d | 0.1755 km | 24.90 s
+(9091) vs Horizons | GRKN64 | +  30 d | 5.756e-05 km | 0.00 s
+(9091) vs Horizons | GRKN64 | + 100 d | 0.0006702 km | 0.01 s
+(9091) vs Horizons | GRKN64 | + 365 d | 0.01043 km | 0.02 s
+(9091) vs Horizons | GRKN64 | +1000 d | 0.1169 km | 0.05 s
+(9091) vs Horizons | GRKN64 | +3000 d | 0.1395 km | 0.19 s
+(9091) vs Horizons | SABA4 | +  30 d | 0.0004909 km | 1.51 s
+(9091) vs Horizons | SABA4 | + 100 d | 0.002624 km | 4.75 s
+(9091) vs Horizons | SABA4 | + 365 d | 0.008145 km | 14.53 s
+(9091) vs Horizons | SABA4 | +1000 d | 0.01452 km | 42.98 s
+(9091) vs Horizons | SABA4 | +3000 d | 0.02271 km | 150.17 s
+(1566) Icarus vs Horizons | RKF78 | +  30 d | 0.001594 km | 0.02 s
+(1566) Icarus vs Horizons | RKF78 | + 100 d | 0.05668 km | 0.04 s
+(1566) Icarus vs Horizons | RKF78 | + 365 d | 0.06202 km | 0.05 s
+(1566) Icarus vs Horizons | RKF78 | +1000 d | 0.2468 km | 0.16 s
+(1566) Icarus vs Horizons | RKF78 | +3000 d | 0.5313 km | 0.45 s
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.00237 km | 2.63 s
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.1353 km | 9.34 s
+(1566) Icarus vs Horizons | AAS | + 365 d | 2.439 km | 13.03 s
+(1566) Icarus vs Horizons | AAS | +1000 d | 4.23 km | 40.13 s
+(1566) Icarus vs Horizons | AAS | +3000 d | 54.13 km | 112.66 s
+(1566) Icarus vs Horizons | GRKN64 | +  30 d | 0.001795 km | 0.03 s
+(1566) Icarus vs Horizons | GRKN64 | + 100 d | 0.06688 km | 0.09 s
+(1566) Icarus vs Horizons | GRKN64 | + 365 d | 0.07094 km | 0.12 s
+(1566) Icarus vs Horizons | GRKN64 | +1000 d | 0.2737 km | 0.36 s
+(1566) Icarus vs Horizons | GRKN64 | +3000 d | 0.5294 km | 1.00 s
+(1566) Icarus vs Horizons | SABA4 | +  30 d | 0.4705 km | 84.81 s
+(1566) Icarus vs Horizons | SABA4 | + 100 d | 2.193 km | 904.35 s

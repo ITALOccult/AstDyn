@@ -176,6 +176,18 @@ soluzione JPL#118 (Farnocchia et al. 2021), che JPL non pubblica come A1/A2 e
 che AstDyn non riproduce. Nella campagna dei sei asteroidi (tabella sopra) le
 forze non gravitazionali restano spente, come nei default dell'app.
 
+### 3.1-ter Integratori verificati uno a uno (2026-12-06)
+
+Ogni integratore è stato controllato nel codice, per ordine di convergenza a passo fisso su
+Keplero esatto e contro Horizons su (9091) e (1566) Icarus a +30…+3000 giorni (rapporto QC §10).
+Corretti: Radau (passo intero al posto dei mezzi passi: 4,15 → 0,00024 km su dieci anni a due
+corpi), SABA4 (riscritto con deriva kepleriana: era di 2° ordine), AAS (forze dipendenti dalla
+velocità nel kick: Icarus 54,1 → 0,91 km a 3000 g), GRKN (`integrate_at`), uscite silenziose di
+Gauss, GRKN e OrbFit. Ordini misurati: RK4 4,0, RKF78 8,2, Gauss 6,0, Radau 5,7, GRKN64 5,9,
+AAS 4,0. Con i parametri di default, a 3000 giorni su (9091): Gauss, GRKN, AAS, SABA4 0,14–0,15 km,
+Radau 0,07 km, RKF78 a 1e-12 41 km (0,067 km a 1e-14). Le tabelle di questo documento usano RKF78
+a 1e-12 e Gauss fino a ±180 giorni e non cambiano.
+
 ### 3.2 Dettaglio su (9091) Ishidatakaki
 
 - Lo scarto di posizione resta **≤ 0,1 km** a tutte le epoche, cioè

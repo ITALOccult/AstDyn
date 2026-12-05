@@ -1,0 +1,15 @@
+(9091) vs Horizons | AAS | +  30 d | 5.73e-05 km | 0.28 s
+(9091) vs Horizons | AAS | + 100 d | 0.0006538 km | 0.85 s
+(9091) vs Horizons | AAS | + 365 d | 0.01004 km | 2.77 s
+(9091) vs Horizons | AAS | +1000 d | 0.1141 km | 8.08 s
+(9091) vs Horizons | AAS | +3000 d | 0.1394 km | 30.40 s
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.001309 km | 3.31 s
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.06826 km | 10.99 s
+(1566) Icarus vs Horizons | AAS | + 365 d | 0.08529 km | 15.00 s
+(1566) Icarus vs Horizons | AAS | +1000 d | 0.3141 km | 49.05 s
+(1566) Icarus vs Horizons | AAS | +3000 d | 0.9085 km | 154.64 s
+due corpi esatto | AAS | +  30 d | 0.0001683 km | 0.00 s
+due corpi esatto | AAS | + 100 d | 0.0003529 km | 0.00 s
+due corpi esatto | AAS | + 365 d | 0.0002052 km | 0.01 s
+due corpi esatto | AAS | +1000 d | 0.0002378 km | 0.03 s
+due corpi esatto | AAS | +3000 d | 0.002174 km | 0.10 s

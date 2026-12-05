@@ -7,7 +7,7 @@ Codice controllato:
 - IOccultCalc-app (ITALOccult/IOccultCalc-app, branch `feature/jpl-orbit-source`, PR #1): commit `d4befba`,
   submodule `external/AstDyn` a `0ca1a7d`.
 
-**Quattro giri.** La sezione 9 è il **quarto giro** (integratori, OWC, chiave YAML; AstDyn
+**Cinque giri.** La sezione 10 è il **quinto giro** (verifica degli integratori uno a uno; AstDyn `9315e6f`). La sezione 9 è il **quarto giro** (integratori, OWC, chiave YAML; AstDyn
 `a6e6eb3`, app `01bbe3b`). Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
 erano. La sezione 7 è il **secondo giro**, dopo le correzioni del codice (AstDyn `6660635`). La
 sezione 8 è il **terzo giro**, dopo l'aggiunta di pressione di radiazione, modello JPL A1–A3 e
@@ -335,4 +335,106 @@ Integratori contro Horizons e Keplero (dal test, `data/integratori/test_comparat
 
 **Esito del quarto giro.** Tutti i controlli eseguiti passano e il test comparativo degli
 integratori è di nuovo nella suite. **Non è una certificazione**: restano i punti di §9.3.
+
+## 10. Quinto giro — verifica degli integratori uno a uno (6 dicembre 2026, 23:00–00:20 ora italiana)
+
+Codice controllato: AstDyn `9315e6f`; app `d646831` con submodule a `9315e6f`, XCFramework ricostruito
+e non committato. Programmi in `scripts/integratori/` (compilati contro la libreria con
+`build_probe.py`), dati in `data/integratori/`, log in `log/giro5/`.
+
+### 10.1 Metodo
+
+- **Lettura del codice** di ogni integratore: coefficienti, ordine, controllo del passo,
+  avanzamento del tempo dentro il passo, uso di velocità e forze, limiti di passi.
+- **Ordine empirico a passo fisso** su un'orbita a due corpi (a = 2,5 AU, e = 0,3, 1000 giorni)
+  contro la soluzione esatta di Keplero (`order_probe.cpp`; tolleranza enorme e passo minimo =
+  massimo; per Gauss tolleranza 1e-14, perché lì governa l'iterazione implicita).
+- **Confronto con Horizons** su (9091) Ishidatakaki (JPL#67) e (1566) Icarus (JPL#196, A2,
+  perielio 0,187 AU il 2026-07-14) e con la soluzione esatta a due corpi, a +30, 100, 365, 1000 e
+  3000 giorni da JD 2461200.5, con i parametri di default dell'app (passo 0,1 g, tolleranza 1e-12,
+  AAS 1e-4) e il tempo di calcolo (`integ_compare.cpp`).
+
+### 10.2 Esito per integratore
+
+| Integratore | Ordine misurato (atteso) | Difetti trovati | Correzione | Prima → dopo | Commit |
+|---|---|---|---|---|---|
+| RK4 | 4,03 (4) | nessuno | — | — | — |
+| RKF78 | 8,23 (8) | nessun difetto di codice; alla tolleranza 1e-12 l'errore su (9091) cresce fino a 41 km a 3000 g (1e-13: 5,8 km; 1e-14: 0,067 km, sempre ≤ 0,2 s) | nessuna: si propone 1e-14 come default dell'app (non applicato) | — | — |
+| Gauss (Gauss-Legendre 3 stadi) | 6,00 (6) | uscite silenziose (passo sotto h_min, oltre 1e6 passi) con lo stato di un istante precedente; la "tolleranza" governa solo l'iterazione implicita (con tolleranza larga il metodo scende al 2° ordine: misurato 2,1); nessuna stima dell'errore di troncamento (il passo segue r^1,5 e il numero di iterazioni) | eccezione esplicita | — | `21099ba` |
+| Radau IIA (3 stadi) | 5,71 (5, più l'estrapolazione) | teneva il passo intero invece dei due mezzi passi del controllo d'errore (32 volte l'errore stimato); Newton a blocchi diagonali | estrapolazione di Richardson; Newton semplificato accoppiato | due corpi, 10 anni, tolleranza 1e-13: **4,15 → 0,00024 km**; valutazioni −12% | `f683e3e` |
+| GRKN64 (RKN 6(4)) | 5,87 (6) | (giro 4: velocità nulla nei termini dipendenti dalla velocità); `integrate_at` restituiva lo stato di fine passo; uscite silenziose | passi che finiscono sulle epoche richieste; eccezioni | `integrate_at` esatto entro 1e-3 km (test) | `21099ba` |
+| AAS (Yoshida 4, passo di Sundman) | 4,00 (4); coefficienti di Yoshida verificati | (giro 4: tempo fermo nel passo, uscita silenziosa); il kick valutava le forze dipendenti dalla velocità (relatività) con la velocità di inizio kick: schema di 1° ordine in quei termini | velocità al punto medio del kick (una valutazione in più) | Icarus, 1 anno, AAS − RKF78 (1e-14): **2,50 → 0,0003 km**; Icarus +3000 g contro Horizons **54,1 → 0,91 km** | `9315e6f` |
+| SABA4 | 2,00 → esatto sui due corpi | coefficienti che non sono quelli di SABA4 (c = 0,161, 0,339, 0, …) e deriva libera: 2° ordine; uscita silenziosa; vettore di stato con la STM letto come 7 corpi | riscritto: deriva kepleriana esatta (f e g), coefficienti di Laskar e Robutel, SABA2 per la stima d'errore, eccezioni; solo stato a 6 componenti | due corpi 1000 g a passo 0,5 g: **3,3e3 km → 6e-6 km**; (9091) +3000 g: 0,023 km in 150 s → 0,15 km in 0,30 s | `b85a68c` |
+| OrbFit DP (5(4)) e OrbFit RK4 | ~5 e 4,03 | uscita silenziosa al limite di passi | eccezione | — | `21099ba` |
+
+Test aggiunti (tutti in `tests/test_integrator_comparative.cpp` e `test_external_validation.cpp`):
+`OrderOfConvergenceAtFixedStep`, `SABA4ExactOnTwoBody`, `SABA4AccettatoEPreciso`,
+`GRKNIntegrateAtHitsTheEpochs`, `GaussRefusesToStopEarlySilently`, `AASWithRelativityOnIcarus`,
+`TwoBodyTenYearsAgainstKepler` (Radau e SABA4 ora entro 0,1 km).
+
+### 10.3 Tabella finale (dopo tutte le correzioni)
+
+**(9091) vs Horizons** (km dalla referenza; tra parentesi il tempo di calcolo in s)
+
+| Integratore | +30 g | +100 g | +365 g | +1000 g | +3000 g |
+|---|---:|---:|---:|---:|---:|
+| RKF78 | 5.8e-05 (0.00) | 0.039 (0.01) | 0.656 (0.01) | 6.483 (0.04) | 41.400 (0.11) |
+| GAUSS | 6.0e-05 (0.04) | 6.6e-04 (0.11) | 0.010 (0.37) | 0.114 (0.97) | 0.140 (3.11) |
+| RADAU | 4.4e-05 (0.01) | 7.3e-04 (0.04) | 0.011 (0.12) | 0.098 (0.35) | 0.072 (1.02) |
+| GRKN64 | 5.8e-05 (0.02) | 6.7e-04 (0.01) | 0.010 (0.03) | 0.117 (0.08) | 0.140 (0.24) |
+| AAS | 5.7e-05 (0.28) | 6.5e-04 (0.85) | 0.010 (2.77) | 0.114 (8.08) | 0.139 (30.40) |
+| SABA4 | 6.0e-05 (0.00) | 6.6e-04 (0.01) | 0.010 (0.04) | 0.129 (0.10) | 0.153 (0.30) |
+| RK4 | 6.9e-04 (0.03) | 0.002 (0.10) | 0.015 (0.35) | 0.143 (0.97) | 0.202 (2.91) |
+
+**(1566) Icarus vs Horizons** (km dalla referenza; tra parentesi il tempo di calcolo in s)
+
+| Integratore | +30 g | +100 g | +365 g | +1000 g | +3000 g |
+|---|---:|---:|---:|---:|---:|
+| RKF78 | 0.002 (0.02) | 0.057 (0.04) | 0.062 (0.06) | 0.247 (0.18) | 0.531 (0.49) |
+| GAUSS | 0.001 (0.31) | 0.068 (1.09) | 0.085 (1.50) | 0.315 (4.44) | 0.905 (12.66) |
+| RADAU | 0.002 (0.09) | 0.067 (0.30) | 0.087 (0.43) | 0.317 (1.24) | 0.965 (3.56) |
+| GRKN64 | 0.002 (0.04) | 0.067 (0.09) | 0.071 (0.12) | 0.274 (0.37) | 0.529 (1.16) |
+| AAS | 0.001 (3.31) | 0.068 (10.99) | 0.085 (15.00) | 0.314 (49.05) | 0.908 (154.64) |
+| SABA4 | 0.001 (0.01) | 0.068 (0.02) | 0.085 (0.04) | 0.315 (0.11) | 0.906 (0.32) |
+| RK4 | 0.006 (0.03) | 2.544 (0.09) | 5.014 (0.33) | 15.970 (0.93) | 85.790 (2.76) |
+
+**due corpi esatto** (km dalla referenza; tra parentesi il tempo di calcolo in s)
+
+| Integratore | +30 g | +100 g | +365 g | +1000 g | +3000 g |
+|---|---:|---:|---:|---:|---:|
+| RKF78 | 9.4e-06 (0.00) | 4.1e-05 (0.00) | 3.9e-04 (0.00) | 0.003 (0.00) | 0.009 (0.00) |
+| GAUSS | 9.9e-06 (0.00) | 2.4e-06 (0.00) | 4.7e-05 (0.00) | 2.1e-05 (0.00) | 1.7e-05 (0.00) |
+| RADAU | 1.4e-05 (0.00) | 2.0e-05 (0.00) | 1.0e-04 (0.00) | 4.9e-04 (0.00) | 4.9e-04 (0.00) |
+| GRKN64 | 2.0e-05 (0.00) | 5.0e-06 (0.00) | 1.6e-05 (0.00) | 5.6e-05 (0.00) | 1.5e-04 (0.00) |
+| AAS | 1.7e-04 (0.00) | 3.5e-04 (0.00) | 2.1e-04 (0.01) | 2.4e-04 (0.03) | 0.002 (0.10) |
+| SABA4 | 1.3e-05 (0.00) | 1.4e-05 (0.00) | 1.2e-05 (0.00) | 1.2e-05 (0.00) | 8.1e-06 (0.00) |
+| RK4 | 7.8e-04 (0.00) | 0.003 (0.00) | 0.009 (0.00) | 0.023 (0.00) | 0.078 (0.00) |
+
+I valori di AAS vengono dalla ripetizione dopo la correzione del kick
+(`data/integratori/confronto_aas_corretto.txt`); gli altri da `confronto_dopo_radau_saba4_gauss.txt`.
+Su Icarus tutti gli integratori convergono verso 0,5–0,97 km a 3000 giorni: è la differenza fra il
+nostro modello di forze e quello di Horizons, non un errore d'integrazione. RK4 a passo fisso
+0,1 g non segue il perielio di Icarus (85,8 km a 3000 g): è atteso per un metodo senza controllo
+del passo.
+
+### 10.4 Controlli del quinto giro
+
+| # | Controllo | Esito | Log |
+|---|---|---|---|
+| 1 | Suite gtest con dati reali | **258/258, 0 saltati** (55,7 s) | `log/giro5/gtest_completo.log` |
+| 2 | ctest | **258/258** (57,4 s) | `log/giro5/ctest.log` |
+| 3 | Senza variabili d'ambiente | 245 passati, 13 saltati | `log/giro5/gtest_senza_env.log` |
+| 4 | ASan + UBSan | **258/258, 0 errori** (build 31 s, esecuzione 271 s) | `log/giro5/asan_run.log` |
+| 5 | Campagna di validazione, eventi, AstDyS | **identici al quarto giro** (usa RKF78 e Gauss, i cui risultati non cambiano) | `scripts/campaign9.sh`, `data/campagna_giro5/` |
+
+### 10.5 Punti aperti
+
+1. **RKF78 alla tolleranza di default 1e-12**: errore che cresce più degli altri con le
+   perturbazioni (41 km a 3000 g su (9091)); con 1e-14 si allinea agli altri. Causa non
+   identificata (sui due corpi la stessa tolleranza dà 0,012 km in dieci anni). Proposta: default
+   1e-14, da decidere.
+2. **Gauss**: nessun controllo dell'errore di troncamento; la precisione dipende dal passo iniziale.
+3. **AAS**: la STM usa solo l'Hessiano del corpo centrale; il passo di Sundman usa solo il Sole (non
+   rallenta negli incontri ravvicinati con i pianeti); è 30–150 volte più lento degli altri.
+4. **SABA4**: solo orbite legate (deriva kepleriana ellittica) e senza STM.
 
