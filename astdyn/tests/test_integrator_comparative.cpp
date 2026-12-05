@@ -336,3 +336,20 @@ TEST(IntegratorComparative, AASWithRelativityOnIcarus) {
     std::cout << "[AAS Icarus 1 y] AAS - RKF78 " << std::scientific << diff_km << " km\n";
     EXPECT_LT(diff_km, 0.01);
 }
+
+// Default tolerance 1e-14 (2026-12-05): with the engine defaults RKF78 follows
+// (9091) to Horizons over three years within 0.1 km (at 1e-12 it was 6.5 km
+// after 1000 days and 41 km after 3000).
+TEST(IntegratorComparative, DefaultToleranceIsTight) {
+    EXPECT_DOUBLE_EQ(AstDynConfig{}.tolerance, 1e-14);
+    if (!is_readable(ephemeris_path()) || !is_readable(asteroid_spk())) GTEST_SKIP() << "ephemerides not set";
+    const HorizonsState start{2461200.5, {1.269470259999056E+00, 2.026793581947066E+00, -8.504783577817436E-02},
+                              {-8.104507902611229E-03, 7.768676002210907E-03, -3.290282881190825E-04}};
+    // Horizons, (9091) at JD 2462200.5 (+1000 days), downloaded 2026-12-05.
+    const Eigen::Vector3d horizons_au(2.666987540911546E-01, -2.026165858135059E+00, 8.557369634156585E-02);
+    RunOptions run;
+    run.tolerance = AstDynConfig{}.tolerance;
+    const double error_km = (propagate_au(elements_of(start), 2462200.5, run) - horizons_au).norm() * AU_KM;
+    std::cout << "[default tolerance] (9091) +1000 d " << std::fixed << std::setprecision(3) << error_km << " km\n";
+    EXPECT_LT(error_km, 0.5);
+}

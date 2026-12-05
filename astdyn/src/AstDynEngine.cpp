@@ -144,12 +144,13 @@ void AstDynEngine::update_propagator() {
 void AstDynEngine::load_integrator_settings(const core::IOCConfig& ioc) {
     config_.integrator_type = string_to_integrator(ioc.get<std::string>("integrator.type", "RK4"));
     config_.initial_step_size = ioc.get<double>("integrator.step_size", 0.1);
-    // Default 1e-13. Misurato su (3830), 565 giorni, contro RADAU a 1e-13:
+    // Default 1e-14 dal 2026-12-05 (RKF78 su (9091) contro Horizons a 3000 giorni:
+    // 41 km a 1e-12, 5.8 km a 1e-13, 0.067 km a 1e-14). Prima, 1e-13. Misurato su (3830), 565 giorni, contro RADAU a 1e-13:
     // RKF78 sbaglia di 55 km a 1e-11, 1.5 km a 1e-12, 0.07 km a 1e-13 -- e i
     // 55 km finivano dritti sulla traccia d'ombra. La campagna completa costa
     // il 27% in piu' (386 s contro 305 s). Il vecchio timore che 1e-12 facesse
     // collassare il passo valeva prima del fix del deadlock: oggi non succede.
-    config_.tolerance = ioc.get<double>("integrator.tolerance", 1e-13);
+    config_.tolerance = ioc.get<double>("integrator.tolerance", 1e-14);
     config_.aas_precision = ioc.get<double>("integrator.aas_precision", 1e-4);
 }
 

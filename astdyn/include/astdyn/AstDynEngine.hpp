@@ -52,7 +52,9 @@ struct AstDynConfig {
     // Integrator settings
     IntegratorType integrator_type = IntegratorType::RK4; ///< RK4, RKF78, AAS, etc.
     double initial_step_size = 0.1;                      ///< Initial step size [days]
-    double tolerance = 1e-13;                            ///< Integration tolerance (RKF78: 55 km/18 months at 1e-11)
+    /// Integration tolerance. 1e-14 since 2026-12-05: RKF78 on (9091) against Horizons
+    /// after 3000 days, 41 km at 1e-12, 5.8 km at 1e-13, 0.067 km at 1e-14 (0.2 s).
+    double tolerance = 1e-14;
     double aas_precision = 1e-4;                         ///< Precision metric for AAS integrator (step size control)
 
     // Ephemeris Configuration
