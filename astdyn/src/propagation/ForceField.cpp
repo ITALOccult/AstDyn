@@ -159,17 +159,30 @@ Eigen::Vector3d ForceField::j2_correction(time::EpochTDB t, const Eigen::Vector3
         acc_j2.z() = factor * pos_au.z() * (3.0 - 5.0 * std::pow(pos_au.z() / r_mag, 2));
     }
     
-    // Earth J2 (Simplified - needs proper frame for ultimate precision)
-    if (settings_.include_earth_j2 && ephemeris_) {
-        Eigen::Vector3d e_ssb = ephemeris_->getPosition(ephemeris::CelestialBody::EARTH, t).to_eigen_si() / (constants::AU * 1000.0);
-        Eigen::Vector3d sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
-        Eigen::Vector3d r_earth = settings_.baricentric_integration ? e_ssb : Eigen::Vector3d(e_ssb - sun_ssb);
-        Eigen::Vector3d rel = pos_au - r_earth;
-        double r = rel.norm();
+    // Earth J2, zonal term about the Earth's J2000 mean pole (ICRF z; the
+    // precession of the pole, ~0.36 deg over 26 years, is neglected). The
+    // former placeholder was radial only, subtracted the Sun twice (getPosition
+    // is already heliocentric) and compared an equatorial Earth position with an
+    // ecliptic asteroid position, i.e. it evaluated the term at the wrong place.
+    if (settings_.include_earth_j2 && ephemeris_ && ephemeris_->getProvider()) {
+        const Eigen::Matrix3d R_work = settings_.integrate_in_ecliptic
+            ? coordinates::ReferenceFrame::j2000_to_ecliptic(t)
+            : Eigen::Matrix3d::Identity();
+        constexpr double AU_M = constants::AU * 1000.0;
+        Eigen::Vector3d earth_eq = ephemeris_->getPosition(ephemeris::CelestialBody::EARTH, t).to_eigen_si() / AU_M;
+        if (settings_.baricentric_integration) {
+            earth_eq += ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / AU_M;
+        }
+        const Eigen::Vector3d rel_eq = R_work.transpose() * pos_au - earth_eq;
+        const double r = rel_eq.norm();
         if (r > 1e-6) {
-            double factor = -1.5 * constants::GM_EARTH_AU * constants::EARTH_J2 * std::pow(constants::R_EARTH_EQUATORIAL / constants::AU / r, 2) / (r * r * r);
-            // Assuming Earth spin axis is J2000 Z (GCRF)
-            acc_j2 += factor * rel; // Placeholder for full rotation-based J2
+            const double re_au = constants::R_EARTH_EQUATORIAL / constants::AU;
+            const double factor = -1.5 * constants::GM_EARTH_AU * constants::EARTH_J2 * re_au * re_au / std::pow(r, 5);
+            const double z2_r2 = rel_eq.z() * rel_eq.z() / (r * r);
+            const Eigen::Vector3d acc_eq(factor * rel_eq.x() * (1.0 - 5.0 * z2_r2),
+                                         factor * rel_eq.y() * (1.0 - 5.0 * z2_r2),
+                                         factor * rel_eq.z() * (3.0 - 5.0 * z2_r2));
+            acc_j2 += R_work * acc_eq;
         }
     }
     

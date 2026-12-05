@@ -21,6 +21,7 @@
 #include <astdyn/observations/RWOReader.hpp>
 #include <astdyn/orbit_determination/Residuals.hpp>
 #include <astdyn/ephemeris/AsteroidPerturbations.hpp>
+#include <astdyn/propagation/ForceField.hpp>
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
@@ -325,4 +326,49 @@ TEST(ValidazioneEsterna, IODGaussPompejaOrbitaFisica) {
     EXPECT_NEAR(k.a.to_au(), 2.7385, 0.3);
     EXPECT_LT(k.e, 0.2);
     EXPECT_NEAR(k.i.to_deg(), 3.1721, 0.2);
+}
+
+// ===========================================================================
+// J2 terrestre: punto a 7000 km dal centro della Terra sul piano equatoriale
+// J2000. L'accelerazione J2 attesa e' radiale verso la Terra, di modulo
+// 1.5 J2 GM_E R_E^2 / r^4. Regressione: il vecchio termine era solo radiale
+// per costruzione ma calcolato attorno a una posizione della Terra sbagliata
+// (Sole sottratto due volte, frame equatoriale contro eclittico).
+// ===========================================================================
+TEST(ValidazioneEsterna, J2TerrestreValoreAnalitico) {
+    if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
+    AstDynEngine engine;
+    AstDynConfig cfg = engine.config();
+    cfg.ephemeris_type = EphemerisType::DE441;
+    cfg.ephemeris_file = ephemeris_path();
+    cfg.verbose = false;
+    engine.set_config(cfg);
+
+    propagation::PropagatorSettings settings;
+    settings.include_planets = false;
+    settings.include_moon = false;
+    settings.include_asteroids = false;
+    settings.include_relativity = false;
+    settings.include_sun_j2 = false;
+    settings.include_earth_j2 = true;
+    const propagation::ForceField field(settings, engine.getEphemeris());
+
+    const auto t = time::EpochTDB::from_mjd(61200.0);
+    constexpr double AU_M = constants::AU * 1000.0;
+    const Eigen::Vector3d earth_eq =
+        engine.getEphemeris()->getPosition(ephemeris::CelestialBody::EARTH, t).to_eigen_si() / AU_M;
+    const double r_au = 7000.0 / constants::AU;
+    const Eigen::Vector3d point_eq = earth_eq + Eigen::Vector3d(r_au, 0.0, 0.0);
+    const Eigen::Matrix3d R = coordinates::ReferenceFrame::j2000_to_ecliptic(t);
+    const Eigen::Vector3d pos_ecl = R * point_eq;
+
+    const Eigen::Vector3d total = field.total_acceleration(t, pos_ecl, Eigen::Vector3d::Zero());
+    const Eigen::Vector3d central = -settings.central_body_gm * pos_ecl / std::pow(pos_ecl.norm(), 3);
+    const double re = constants::R_EARTH_EQUATORIAL / constants::AU;
+    const double expected = -1.5 * constants::EARTH_J2 * constants::GM_EARTH_AU * re * re / std::pow(r_au, 4);
+    const Eigen::Vector3d expected_eq(expected, 0.0, 0.0);
+    const Eigen::Vector3d j2 = R.transpose() * (total - central);
+    EXPECT_NEAR(j2.x(), expected_eq.x(), 1e-6 * std::abs(expected));
+    EXPECT_NEAR(j2.y(), 0.0, 1e-6 * std::abs(expected));
+    EXPECT_NEAR(j2.z(), 0.0, 1e-6 * std::abs(expected));
 }
