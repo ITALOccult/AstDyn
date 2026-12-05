@@ -484,7 +484,7 @@ Tempo di una propagazione di ±180 g: 0,08–0,21 s.
 
 Confronto a 3000 giorni con i default (`data/integratori/aas_final.txt`): GRKN64 0,14 km in 0,27 s e
 0,53 km in 1,06 s; RKF78 a 1e-14 0,067 km in 0,18 s e 0,91 km in 0,64 s. **AAS ora ha la stessa
-accuratezza ma resta 3–5 volte più lento** di GRKN e RKF78: per lo stesso errore fa circa 35 000
+accuratezza ma resta 3–6 volte più lento** di GRKN e RKF78: per lo stesso errore fa circa 35 000
 valutazioni di forza su (9091) contro circa 3 000 di RKF78 (24 µs l'una). Il passo considera solo
 il Sole (non rallenta negli incontri con i pianeti) e la STM usa solo l'Hessiano del Sole:
 non modificati.
@@ -525,7 +525,7 @@ simmetrico: circa 4 volte ((9091) 3000 g 3,6 s, Icarus 19,6 s, stessi errori). O
 ### 11.5 Punti aperti
 
 1. (420248): con 1e-14 l'impatto si allontana di 0,2 km dal calcolo indipendente (da 0,2 a 0,4 km).
-2. AAS: 3–5 volte più lento di GRKN/RKF78; passo e STM con il solo Sole; passo simmetrico 4 volte
+2. AAS: 3–6 volte più lento di GRKN/RKF78; passo e STM con il solo Sole; passo simmetrico 4 volte
    più costoso, non predefinito.
 3. Con le forze dipendenti dalla velocità nessun integratore è simplettico in senso stretto.
 

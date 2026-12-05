@@ -407,7 +407,7 @@ with $\mathbf{A}$ limited to the central-body (+J2) gravity gradient. The orbit-
 \subsection{Performance Comparison: RKF78 vs AAS}
 \label{subsec:rkf78_vs_aas}
 
-Measured on 2026-12-05 (QC report, sections 10--11): with the defaults AAS reaches the same distance from Horizons as RKF78, Gauss, Radau and GRKN on (9091) and (1566) Icarus up to 3000 days, at 3--5 times the computing time of GRKN and RKF78. An earlier statement in this section about better times of closest approach with AAS for Haumea could not be reproduced and was removed. The AAS step concentrates steps near perihelion; it does not react to close approaches to planets.
+Measured on 2026-12-05 (QC report, sections 10--11): with the defaults AAS reaches the same distance from Horizons as RKF78, Gauss, Radau and GRKN on (9091) and (1566) Icarus up to 3000 days, at 3--6 times the computing time of GRKN and RKF78. An earlier statement in this section about better times of closest approach with AAS for Haumea could not be reproduced and was removed. The AAS step concentrates steps near perihelion; it does not react to close approaches to planets.
 
 \section{Comparison and Selection Guide}
 
@@ -555,7 +555,7 @@ Key points about numerical integration in AstDyn:
 \begin{enumerate}
     \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit: 4.0, 8.2, 5.7, 6.0, 6.0 (AAS default; 4.0 for order 4), 5.9 (SABA4 exact on two bodies)
     \item \textbf{RKF78} is the default choice for general-purpose asteroid propagation
-    \item \textbf{AAS} gives the same accuracy as the others at 3--5 times the cost; it conserves energy without secular drift only with the time-symmetric (or fixed) step
+    \item \textbf{AAS} gives the same accuracy as the others at 3--6 times the cost; it conserves energy without secular drift only with the time-symmetric (or fixed) step
     \item \textbf{Radau} (order 5, A-stable) is suited to stiff problems
     \item \textbf{Gauss} is ideal for long-term, energy-conserving scientific simulations
     \item \textbf{GRKN} provides specialized performance for second-order systems and STM propagation
