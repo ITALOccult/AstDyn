@@ -204,7 +204,7 @@ Implicit methods solve a system of nonlinear equations at each step, providing s
 
 \subsection{Radau IIA (3 Stages, Order 5) - Radau}
 
-Radau IIA methods are implicit Runge-Kutta methods with excellent stability properties, particularly suited for stiff differential equations. AstDyn implements the 3-stage Radau IIA method of order 5 (\texttt{src/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.cpp}). Measured on a two-body orbit ($a = 2.5$~AU, $e = 0.1$) over ten years with tolerance $10^{-13}$, its error against the exact solution is 5.1~km, against $6\times10^{-4}$~km for RKF78 and $1.5\times10^{-4}$~km for Gauss (test \texttt{IntegratorComparative.\allowbreak{}TwoBodyTenYearsAgainstKepler}): its step control does not reach the requested tolerance on long arcs.\footnote{Known code issue (2026-12-05): \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.hpp}:3,25--37, header comments still describe a 15th-order, 8-stage method; the code is 3-stage, order 5.}
+Radau IIA methods are implicit Runge-Kutta methods with excellent stability properties, particularly suited for stiff differential equations. AstDyn implements the 3-stage Radau IIA method of order 5 (\texttt{src/\allowbreak{}propagation/\allowbreak{}RadauIntegrator.cpp}). The error is estimated by Richardson extrapolation (one step against two half steps) and the accepted solution is the extrapolated one; the stage equations are solved by simplified Newton on the coupled $3n$ system $I - h(A\otimes J)$. Measured order at fixed step on a two-body orbit: 5.7. On a two-body orbit ($a = 2.5$~AU, $e = 0.1$) over ten years with tolerance $10^{-13}$ the error against the exact solution is $2.9\times10^{-4}$~km (test \texttt{IntegratorComparative.\allowbreak{}TwoBodyTenYearsAgainstKepler}); before 2026-12-05, when the full step was kept instead of the controlled half steps, it was 4.15~km.
 
 \subsubsection{Algorithm}
 
@@ -355,7 +355,7 @@ where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-4}$, \tex
 
 \subsubsection{Algorithm}
 
-Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$: three force evaluations per step. The measured convergence order of the coded scheme (Python replica, Kepler orbit $e=0.5$, fixed step) is 4.0. The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
+Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$: three force evaluations per step. The measured convergence order of the coded scheme (Python replica, Kepler orbit $e=0.5$, fixed step) is 4.0. Velocity-dependent forces (relativity, Yarkovsky) are evaluated with the velocity at the midpoint of each kick (one predictor evaluation): with the velocity at the start of the kick the scheme was first order in those terms ((1566) Icarus, one year: 2.50~km from RKF78 at precision $10^{-4}$, 0.0003~km now). The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
 
 \subsubsection{Properties}
 
@@ -369,12 +369,12 @@ Each step is the Yoshida (1990) 4th-order triple-jump composition drift-kick-dri
 \subsection{SABA4: Symplectic Order-4 Adaptive}
 \label{subsec:saba4_integrator}
 
-SABA4 is intended as a 4th-order symplectic integrator from the SABA family (Laskar \& Robutel, 2001), with an adaptive step obtained by comparing it with an embedded SABA2 step (\texttt{src/\allowbreak{}propagation/\allowbreak{}saba4\_\allowbreak{}integrator.cpp}).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}propagation/\allowbreak{}saba4\_\allowbreak{}integrator.cpp}:15--28, the coded coefficients give a 2nd-order scheme (measured with a Python replica); \texttt{AstDynEngine.cpp}:87--95 refuses SABA4 for this reason, but the app bridge (\texttt{ioccultcalc\_\allowbreak{}bridge.cpp}:133) and \texttt{Astrometry.cpp}:191 still accept it.}
+SABA4 (Laskar \& Robutel, 2001) splits the Hamiltonian into the Keplerian motion about the Sun and a perturbation: $H = H_{\mathrm{Kep}} + \varepsilon H_{\mathrm{pert}}$. The drift is the exact two-body flow (Gauss $f$ and $g$ functions with the eccentric-anomaly increment), the kick is the rest of the force model, and the composition is $D(c_1)K(d_1)D(c_2)K(d_2)D(c_3)K(d_2)D(c_2)K(d_1)D(c_1)$ with $c_1 = \tfrac12 - \sqrt{525+70\sqrt{30}}/70$, $c_2 = (\sqrt{525+70\sqrt{30}} - \sqrt{525-70\sqrt{30}})/70$, $c_3 = \sqrt{525-70\sqrt{30}}/35$, $d_1 = \tfrac14 - \sqrt{30}/72$, $d_2 = \tfrac14 + \sqrt{30}/72$. The error is $O(\varepsilon h^8 + \varepsilon^2 h^2)$: high order because $\varepsilon$ is small. The step is adapted by comparing with SABA2 (\texttt{src/\allowbreak{}propagation/\allowbreak{}saba4\_\allowbreak{}integrator.cpp}). Rewritten on 2026-12-05: the previous code used a free-particle drift and coefficients that are not those of SABA4, and was second order (measured 2.0). Now a two-body orbit is integrated to rounding level at any step, and (9091) is within 0.15~km of Horizons after 3000 days in 0.3~s. Only bound orbits and the 6-component state (no state transition matrix) are supported.
 
 \subsubsection{Properties}
 
 \begin{itemize}
-    \item \textbf{Status}: not supported (see footnote)
+    \item \textbf{Status}: supported (bound orbits, no state transition matrix)
     \item \textbf{Function evaluations}: 6 per step (4 for SABA4, 2 for the embedded SABA2)
 \end{itemize}
 
@@ -430,7 +430,7 @@ RKF78 & 8(7) & Explicit & 13 & -- & -- & General purpose (default) \\
 Radau & 5 & Implicit & $3\times$Newton & -- & -- & Stiff problems \\
 Gauss & 6 & Implicit, symplectic & $3\times$iterations & -- & -- & Long-term \\
 AAS & 4 & Symplectic & 3 & -- & -- & Planets, moons \\
-SABA4 & 2 (defective) & Symplectic & 6 & -- & -- & Not supported \\
+SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & -- & -- & Long arcs, bound orbits \\
 GRKN & 6(4) & Nystr\"om & 6 & -- & -- & 2nd-order systems \\
 \bottomrule
 \end{tabular}%
@@ -549,14 +549,14 @@ auto y_final = aas.integrate(derivative, y0, t0, tf);
 
 \subsubsection{SABA4 (Symplectic Adaptive)}
 
-\textit{[Example removed: SABA4 is not supported in the current library (verified 2026-12-05).]}
+SABA4 is selected with \texttt{IntegratorType::SABA4}; it uses \texttt{initial\_step\_size} and \texttt{tolerance} (absolute, on the SABA4--SABA2 difference in AU).
 
 \section{Summary}
 
 Key points about numerical integration in AstDyn:
 
 \begin{enumerate}
-    \item \textbf{Six integrators} available: RK4, RKF78, Radau, Gauss, AAS and GRKN (SABA4 is present but not supported)
+    \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit: 4.0, 8.2, 5.7, 6.0, 4.0, 5.9 (SABA4 exact on two bodies)
     \item \textbf{RKF78} is the default choice for general-purpose asteroid propagation
     \item \textbf{AAS} is the recommended choice for high-precision symplectic propagation of planetary/satellite systems
     \item \textbf{Radau} (order 5, A-stable) is suited to stiff problems

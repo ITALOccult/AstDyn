@@ -176,7 +176,7 @@ soluzione JPL#118 (Farnocchia et al. 2021), che JPL non pubblica come A1/A2 e
 che AstDyn non riproduce. Nella campagna dei sei asteroidi (tabella sopra) le
 forze non gravitazionali restano spente, come nei default dell'app.
 
-### 3.1-ter Integratori verificati uno a uno (2026-12-06)
+### 3.1-ter Integratori verificati uno a uno (2026-12-05)
 
 Ogni integratore è stato controllato nel codice, per ordine di convergenza a passo fisso su
 Keplero esatto e contro Horizons su (9091) e (1566) Icarus a +30…+3000 giorni (rapporto QC §10).

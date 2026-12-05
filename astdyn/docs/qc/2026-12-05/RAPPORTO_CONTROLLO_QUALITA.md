@@ -336,7 +336,7 @@ Integratori contro Horizons e Keplero (dal test, `data/integratori/test_comparat
 **Esito del quarto giro.** Tutti i controlli eseguiti passano e il test comparativo degli
 integratori è di nuovo nella suite. **Non è una certificazione**: restano i punti di §9.3.
 
-## 10. Quinto giro — verifica degli integratori uno a uno (6 dicembre 2026, 23:00–00:20 ora italiana)
+## 10. Quinto giro — verifica degli integratori uno a uno (5 dicembre 2026, 22:30–23:20 UTC)
 
 Codice controllato: AstDyn `9315e6f`; app `d646831` con submodule a `9315e6f`, XCFramework ricostruito
 e non committato. Programmi in `scripts/integratori/` (compilati contro la libreria con
