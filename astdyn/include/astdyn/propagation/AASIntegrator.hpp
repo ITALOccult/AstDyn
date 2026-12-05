@@ -45,6 +45,13 @@ public:
                   double R_eq = 0.004650467261,
                   int order = 6);
 
+    /// Constant step in days (> 0) instead of the adaptive one: with a constant
+    /// step the composition is symplectic; the adaptive step is not.
+    void set_fixed_step(double step_days) { fixed_step_days_ = step_days; }
+    /// Time-symmetric adaptive step (Hut, Makino & McMillan 1995): h = eps (g(q_n) + g(q_n+1)) / 2,
+    /// solved by iteration. false: step from the start state only (not time-reversible).
+    void set_time_symmetric_step(bool on) { time_symmetric_step_ = on; }
+
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0,
                               double t0, double tf) override;
@@ -89,6 +96,11 @@ private:
 
     double precision_;
     int order_ = 6;
+    double fixed_step_days_ = 0.0;   ///< > 0: constant step (symplectic); 0: adaptive Sundman step
+    bool time_symmetric_step_ = false;
+    double sundman_step(const Eigen::VectorXd& q) const;
+    double take_step(const DerivativeFunction& f, double t, Eigen::VectorXd& q, Eigen::VectorXd& p,
+                     Eigen::MatrixXd& phi, double remaining, double dir);
     std::vector<double> gms_;
     size_t n_bodies_ = 1;
     double j2_;

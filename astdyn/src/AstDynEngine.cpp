@@ -89,7 +89,11 @@ std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
         case IntegratorType::SABA4: return std::make_unique<SABA4Integrator>(config_.initial_step_size, config_.tolerance);
         case IntegratorType::GAUSS: return std::make_unique<GaussIntegrator>(config_.initial_step_size, config_.tolerance);
         case IntegratorType::RADAU: return std::make_unique<RadauIntegrator>(config_.initial_step_size, config_.tolerance);
-        case IntegratorType::AAS: return std::make_unique<AASIntegrator>(config_.aas_precision, std::vector<double>{config_.propagator_settings.central_body_gm});
+        case IntegratorType::AAS: {
+            auto aas = std::make_unique<AASIntegrator>(config_.aas_precision, std::vector<double>{config_.propagator_settings.central_body_gm});
+            aas->set_time_symmetric_step(config_.aas_time_symmetric);
+            return aas;
+        }
         case IntegratorType::GRKN64: return std::make_unique<GRKNIntegrator>(config_.tolerance, config_.initial_step_size);
         default: return std::make_unique<RK4Integrator>(config_.initial_step_size);
     }
@@ -152,6 +156,7 @@ void AstDynEngine::load_integrator_settings(const core::IOCConfig& ioc) {
     // collassare il passo valeva prima del fix del deadlock: oggi non succede.
     config_.tolerance = ioc.get<double>("integrator.tolerance", 1e-14);
     config_.aas_precision = ioc.get<double>("integrator.aas_precision", 1e-2);
+    config_.aas_time_symmetric = ioc.get<bool>("integrator.aas_time_symmetric", false);
 }
 
 void AstDynEngine::load_physics_settings(const core::IOCConfig& ioc) {

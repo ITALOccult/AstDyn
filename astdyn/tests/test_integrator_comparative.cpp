@@ -358,3 +358,41 @@ TEST(IntegratorComparative, DefaultToleranceIsTight) {
     std::cout << "[default tolerance] (9091) +1000 d " << std::fixed << std::setprecision(3) << error_km << " km\n";
     EXPECT_LT(error_km, 0.5);
 }
+
+// Symplectic behaviour of AAS on a two-body orbit (e = 0.6, 200 orbits, precision
+// 0.08, large steps so that truncation dominates). With the step chosen from the
+// start state the energy drifts linearly (measured -7.2e-9 every 50 orbits); with
+// the time-symmetric step it stays bounded (~6e-11). Angular momentum is conserved
+// to rounding by both (central force).
+namespace {
+double aas_energy_error(bool is_time_symmetric, double orbits) {
+    propagation::PropagatorSettings s;
+    s.include_planets = s.include_moon = s.include_relativity = false;
+    s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
+    auto aas = std::make_shared<propagation::AASIntegrator>(0.08);
+    aas->set_time_symmetric_step(is_time_symmetric);
+    propagation::Propagator prop(aas, std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
+    const double a = 2.5;
+    const double period = 2.0 * M_PI * std::sqrt(a * a * a / constants::GMS);
+    const auto k0 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_jd(2461200.5), a, 0.6, 5.0, 30.0, 40.0, 0.0);
+    const auto c0 = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k0);
+    auto energy = [](const physics::CartesianStateTyped<core::ECLIPJ2000>& c) {
+        const Eigen::Vector3d r = c.position.to_eigen_si() / AU_M;
+        const Eigen::Vector3d v = c.velocity.to_eigen_si() * (constants::SECONDS_PER_DAY / AU_M);
+        return 0.5 * v.squaredNorm() - constants::GMS / r.norm();
+    };
+    const auto end = prop.propagate_cartesian(c0, time::EpochTDB::from_jd(2461200.5 + orbits * period));
+    return (energy(end) - energy(c0)) / std::abs(energy(c0));
+}
+} // namespace
+
+TEST(IntegratorComparative, AASTimeSymmetricStepHasNoEnergyDrift) {
+    const double adaptive_50 = aas_energy_error(false, 50), adaptive_200 = aas_energy_error(false, 200);
+    const double symmetric_50 = aas_energy_error(true, 50), symmetric_200 = aas_energy_error(true, 200);
+    std::cout << "[AAS energy] adaptive " << std::scientific << adaptive_50 << " " << adaptive_200
+              << " | time-symmetric " << symmetric_50 << " " << symmetric_200 << "\n";
+    EXPECT_GT(std::abs(adaptive_200), 3.0 * std::abs(adaptive_50));      // linear drift
+    EXPECT_LT(std::abs(symmetric_200), 1e-9);                            // bounded
+    EXPECT_LT(std::abs(symmetric_200), 0.05 * std::abs(adaptive_200));
+}

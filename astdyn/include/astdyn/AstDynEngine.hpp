@@ -55,6 +55,8 @@ struct AstDynConfig {
     /// Integration tolerance. 1e-14 since 2026-12-05: RKF78 on (9091) against Horizons
     /// after 3000 days, 41 km at 1e-12, 5.8 km at 1e-13, 0.067 km at 1e-14 (0.2 s).
     double tolerance = 1e-14;
+    /// AAS time-symmetric step: no secular energy drift (symplectic-like), ~4x the cost.
+    bool aas_time_symmetric = false;
     double aas_precision = 1e-2;                         ///< AAS step precision (order 6 since 2026-12-05; was 1e-4 with order 4)
 
     // Ephemeris Configuration
