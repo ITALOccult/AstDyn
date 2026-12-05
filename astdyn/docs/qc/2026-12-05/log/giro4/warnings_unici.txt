@@ -1,0 +1,3 @@
+/usr/local/include/gtest/gtest-printers.h:502:35: warning: implicit conversion from 'char8_t' to 'char32_t' may change the meaning of the represented code unit [-Wcharacter-conversion]
+include/astdyn/propagation/GRKNIntegrator.hpp:65:10: warning: 'set_tolerance' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+ld: warning: ignoring duplicate libraries: '/usr/local/lib/libgtest.a'

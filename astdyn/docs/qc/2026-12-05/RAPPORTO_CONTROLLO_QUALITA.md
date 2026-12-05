@@ -7,7 +7,8 @@ Codice controllato:
 - IOccultCalc-app (ITALOccult/IOccultCalc-app, branch `feature/jpl-orbit-source`, PR #1): commit `d4befba`,
   submodule `external/AstDyn` a `0ca1a7d`.
 
-**Tre giri.** Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
+**Quattro giri.** La sezione 9 è il **quarto giro** (integratori, OWC, chiave YAML; AstDyn
+`a6e6eb3`, app `01bbe3b`). Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
 erano. La sezione 7 è il **secondo giro**, dopo le correzioni del codice (AstDyn `6660635`). La
 sezione 8 è il **terzo giro**, dopo l'aggiunta di pressione di radiazione, modello JPL A1–A3 e
 configurazione YAML (AstDyn `46f2f17`, app `51d46d8`).
@@ -264,4 +265,74 @@ Test A con elementi JPL contro Horizons (mas; `scripts/nongrav_test_a.sh`, valor
 
 **Esito del terzo giro.** Tutti i controlli eseguiti passano; nessun numero della validazione
 cambia a forze non gravitazionali spente. **Non è una certificazione**: restano i punti di §8.3.
+
+## 9. Quarto giro — integratori, confronto con OWC, chiave YAML (5 dicembre 2026, 21:50–22:30 UTC)
+
+Codice controllato: AstDyn `a6e6eb3` (manuale `20da5db`); app `01bbe3b` con submodule a
+`a6e6eb3`, XCFramework ricostruito e non committato. Log in `log/giro4/`, dati in
+`data/campagna_giro4/`, `data/integratori/`, `data/eventi_indipendenti/`.
+
+### 9.1 Cosa è cambiato
+
+| Voce | Prima | Dopo | Commit |
+|---|---|---|---|
+| `test_integrator_comparative.cpp` | escluso dalla build dal 15-07-2026, non compilava, riferimento fittizio ("Approx dummy") | riscritto: (9091) a un anno e (1566) Icarus attraverso il perielio contro Horizons (JPL#67, JPL#196 con A2), orbita a due corpi contro Keplero esatto; 5 test, riabilitato | AstDyn `58e71e6` |
+| AAS al limite di 20 milioni di passi | usciva in silenzio: 10 anni a precisione 1e-6 davano lo stato di ~3300 giorni con l'epoca richiesta (110° di anomalia media) | eccezione esplicita | AstDyn `58e71e6` |
+| AAS, tempo dentro il passo | pianeti all'inizio del passo per tutti i kick: (9091) un anno a 1e-4, **4,87 km** da Horizons | tempo che avanza con i drift: **0,009 km**; test A di (9091) a +180 g 0,45 → **0,00 mas** | AstDyn `58e71e6` |
+| GRKN64, termini dipendenti dalla velocità | velocità nulla: (9091) un anno **1,48 km**, Icarus +70 g **108 km** | velocità degli stadi: **0,010 km** e **0,046 km**; test A di (9091) a +180 g 0,35 → **0,00 mas** | AstDyn `58e71e6` |
+| Chiave dell'arco del fit | app `diffcorr.window_days` (giorni), libreria `diffcorr.obs_years` (anni) | chiave canonica `diffcorr.window_days` letta da entrambi; `obs_years` ancora letto, `window_days` prevale | AstDyn `a6e6eb3`, app `176ee0b` |
+| OWC, lettura dell'XML nell'app | `<Elements>` letto come vettore 3D (ora UT, x, y) e velocità (dX, dY, d2X): impatto OWC di (9091) **1581 km**; 1σ dal primo campo di `<Errors>` (1,104, in larghezze d'ombra) | elementi besseliani (formato in `OccultationEvent.hpp`): **1563,79 km**, TCA 00:09:16,57 UT, 13,180 km/s, durata 0,326 s; 1σ dal quinto campo (0,0014″ = 1,85 km) | app `ae96f6a`, `01bbe3b` |
+
+**OWC (9091), conclusione.** AstDyn con gli elementi JPL (stessa soluzione JPL#67 di OWC) dà
+1563,9 km e 00:09:16,6: **0,1 km** da OWC. La stella di OWC è Gaia DR3 3363101199707149440
+propagata all'evento (0,06 mas, 0,08 km). Lo scarto di 15–17 km dei giri precedenti **era un errore
+di lettura dell'XML nell'app**, non una differenza fra i calcoli. Il valore OWC di (420248) (797 km)
+era stato letto con lo stesso codice ed è **ritirato**: manca il suo XML. La documentazione del
+formato `occelmnt` usata è quella del repository (`astdyn/include/astdyn/astrometry/OccultationEvent.hpp`);
+una documentazione ufficiale di Occult/OWC non è stata trovata in rete. L'interpretazione è
+confermata dalla coerenza interna del record: velocità 13,180 km/s come il nostro calcolo, durata
+4,300/13,180 = 0,326 s come le 0,33 s pubblicate, TCA a 0,047 s dall'ora di riferimento.
+Script `scripts/owc_9091.py`, dati `data/eventi_indipendenti/owc_9091_*`.
+
+Integratori contro Horizons e Keplero (dal test, `data/integratori/test_comparativo_giro4.txt`):
+
+| Caso | RKF78 | Gauss | Radau | GRKN64 | AAS (1e-4) |
+|---|---:|---:|---:|---:|---:|
+| (9091) +365 g, km | 0,070 | 0,010 | 0,066 | 0,010 | 0,009 |
+| Icarus perielio (+35 g), km | 0,005 | 0,005 | 0,013 | 0,004 | 0,007 |
+| Icarus +70 g, km | 0,045 | 0,046 | 0,268 | 0,046 | 0,054 |
+| Due corpi, 10 anni, km | 6,2e-4 | 1,5e-4 | **5,1** | 7,6e-5 | 1,2e-3 |
+
+### 9.2 Tabella dei controlli, quarto giro
+
+| # | Controllo | Terzo giro | Quarto giro | Log | Durata |
+|---|---|---|---|---|---|
+| 1 | Suite gtest con dati reali | 247/247 | **253/253, 0 saltati** | `log/giro4/gtest_completo.log` | 25,4 s (il test comparativo conta ~23 s) |
+| 2 | ctest | 247/247 | **253/253** | `log/giro4/ctest.log` | 26,6 s |
+| 3 | Senza variabili d'ambiente | 237 + 10 saltati | 241 passati, **12 saltati** | `log/giro4/gtest_senza_env.log` | — |
+| 4 | ASan + UBSan | 247/247 | **253/253, 0 errori** | `log/giro4/asan_run.log` | build 19 s, esecuzione 116 s |
+| 5 | Warning nei file toccati | nessuno | **nessuno** | `log/giro4/warnings_unici.txt` | 8 s |
+| 6 | clang-tidy | 32 di stile su righe nuove | **19 su righe nuove**, tutti di stile o complessità, 0 bugprone, 0 errori | `scripts/clang_tidy_giro4.sh` | — |
+| 7 | `test_integrator_comparative.cpp` | non compila | **compila, riabilitato, 5/5** | `log/giro4/gtest_completo.log` | — |
+| 8 | `bridge_smoke` | identico | **identico** | `log/giro4/bridge_smoke.log` | — |
+| 9 | `swift build` da zero | OK | **OK**, stesso warning preesistente | `log/giro4/swift_build_pulita.log` | 12 s |
+| 10 | Test Swift | 11/11 | **13/13** (YAML: chiave canonica; OWC: XML reale) | `log/giro4/swift_test.log` | — |
+| 11–15 | Campagna di validazione, eventi, AstDyS | identici | **identici al terzo giro** (RKF78 e Gauss non toccati) | `scripts/campaign8.sh`, `data/campagna_giro4/` | 4 min 45 s |
+| 16 | AAS e GRKN nel test A di (9091) | AAS +30 g 0,01 / +180 g 0,45 mas; GRKN 0,01 / 0,35 mas | **0,00 / 0,00 mas** per entrambi | `data/campagna_giro4/aas_grkn.txt` | AAS 8,2 s a +180 g |
+
+### 9.3 Punti aperti dopo il quarto giro
+
+1. **OWC (420248)**: valore ritirato, va ricalcolato quando c'è l'XML dell'evento.
+2. **Radau**: 5,1 km su dieci anni a due corpi con tolleranza 1e-13 (controllo del passo); in uso
+   normale (±180 g) resta entro 0,3 km.
+3. **AAS**: sotto la precisione 1e-4 l'errore non scende (arrotondamento su milioni di passi);
+   1e-6 costa ~100 volte il tempo.
+4. **Non implementati**: il parametro DT delle comete (serve la traiettoria a t − DT dentro
+   l'integratore) e le forze non gravitazionali nella STT (gradiente ~2e-10 di quello solare per la
+   pressione di radiazione di Bennu a 1 AU). `GRKNIntegrator::integrate_at` restituisce stati di fine
+   passo invece di interpolare.
+5. Restano le altre note "Known code issue" dei manuali e i punti 5–7 della §5.
+
+**Esito del quarto giro.** Tutti i controlli eseguiti passano e il test comparativo degli
+integratori è di nuovo nella suite. **Non è una certificazione**: restano i punti di §9.3.
 

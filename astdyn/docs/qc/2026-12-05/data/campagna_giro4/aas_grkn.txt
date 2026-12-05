@@ -1,0 +1,4 @@
+integratore 3: dt  +30 d | MJD 61230.0000 | da -1.806e-12 AU | de -1.427e-12 | di +0.0000" | dO  +0.0000" | dw  -0.0000" | dM  +0.0000" | dlambda  +0.0000" |   0.0 km |   0.00 mas | d 3.2974 AU user 1.53 
+integratore 3: dt +180 d | MJD 61380.0000 | da -5.966e-12 AU | de -8.055e-12 | di +0.0000" | dO  +0.0000" | dw  -0.0000" | dM  +0.0000" | dlambda  +0.0000" |   0.0 km |   0.00 mas | d 1.9104 AU user 8.19 
+integratore 6: dt  +30 d | MJD 61230.0000 | da -4.537e-12 AU | de -1.551e-12 | di +0.0000" | dO  +0.0000" | dw  -0.0000" | dM  +0.0000" | dlambda  +0.0000" |   0.0 km |   0.00 mas | d 3.2974 AU user 0.02 
+integratore 6: dt +180 d | MJD 61380.0000 | da -1.841e-11 AU | de -7.247e-12 | di +0.0000" | dO  +0.0000" | dw  -0.0000" | dM  +0.0000" | dlambda  +0.0000" |   0.0 km |   0.00 mas | d 1.9104 AU user 0.08 
