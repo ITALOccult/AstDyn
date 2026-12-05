@@ -22,6 +22,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <vector>
@@ -94,6 +95,7 @@ const char* name_of(IntegratorType type) {
         case IntegratorType::RADAU: return "RADAU";
         case IntegratorType::GRKN64: return "GRKN64";
         case IntegratorType::AAS: return "AAS";
+        case IntegratorType::SABA4: return "SABA4";
         default: return "?";
     }
 }
@@ -191,7 +193,7 @@ TEST(IntegratorComparative, TwoBodyTenYearsAgainstKepler) {
     const double target_jd = 2461200.5 + 3652.5;
     const Eigen::Vector3d exact_au = kepler_position_au(orbit, target_jd);
     for (IntegratorType type : {IntegratorType::RKF78, IntegratorType::GAUSS, IntegratorType::RADAU,
-                                IntegratorType::GRKN64, IntegratorType::AAS}) {
+                                IntegratorType::GRKN64, IntegratorType::AAS, IntegratorType::SABA4}) {
         RunOptions run;
         run.type = type;
         run.tolerance = 1e-13;
@@ -199,9 +201,10 @@ TEST(IntegratorComparative, TwoBodyTenYearsAgainstKepler) {
         run.is_full_model = false;
         const double error_km = (propagate_au(k0, target_jd, run) - exact_au).norm() * AU_KM;
         std::cout << "[two-body 10 y] " << name_of(type) << " " << std::scientific << error_km << " km\n";
-        // Measured 2026-12-05: RKF78 6.2e-4, Gauss 1.5e-4, GRKN64 7.6e-5, AAS 1.2e-3 km;
-        // Radau 5.1 km: its step control does not reach tolerance 1e-13 (an open point).
-        EXPECT_LT(error_km, type == IntegratorType::RADAU ? 10.0 : 0.1) << name_of(type);
+        // Measured 2026-12-05: RKF78 6.2e-4, Gauss 1.5e-4, GRKN64 7.6e-5, AAS 1.2e-3 km.
+        // Radau was 5.1 km (it kept the full step instead of the controlled half
+        // steps); with the Richardson-extrapolated solution it is below 1e-3 km.
+        EXPECT_LT(error_km, 0.1) << name_of(type);
     }
 }
 
@@ -215,4 +218,101 @@ TEST(IntegratorComparative, AASRefusesToStopEarlySilently) {
     run.aas_precision = 1e-6;
     run.is_full_model = false;
     EXPECT_ANY_THROW(propagate_au(elements_at(orbit, orbit.epoch_jd), 2461200.5 + 3652.5, run));
+}
+
+// ---------------------------------------------------------------------------
+// Empirical order of convergence at fixed step (two-body orbit a = 2.5 AU,
+// e = 0.3, 1000 days, exact Kepler solution). Fixed step: huge tolerance and
+// minimum step = maximum step. Gauss needs a tight tolerance because there it
+// stops the fixed-point iteration of the implicit stages.
+// Measured 2026-12-05: RK4 4.0, RKF78 8.2, Gauss 6.0, Radau 5.7 (5 plus the
+// Richardson extrapolation), GRKN64 6.0, AAS 4.0 (precision as the step).
+// ---------------------------------------------------------------------------
+#include <astdyn/propagation/Propagator.hpp>
+#include <astdyn/propagation/AASIntegrator.hpp>
+#include <astdyn/propagation/GRKNIntegrator.hpp>
+#include <astdyn/propagation/GaussIntegrator.hpp>
+#include <astdyn/propagation/RadauIntegrator.hpp>
+#include <astdyn/propagation/saba4_integrator.hpp>
+
+namespace {
+
+double fixed_step_error_km(const std::shared_ptr<propagation::Integrator>& integrator) {
+    propagation::PropagatorSettings s;
+    s.include_planets = s.include_moon = s.include_relativity = false;
+    s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
+    propagation::Propagator prop(integrator, std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
+    const KeplerOrbit orbit{2.5, 0.3, 5.0, 30.0, 40.0, 0.0, 2461200.5};
+    const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
+    const auto end = prop.propagate_cartesian(start, time::EpochTDB::from_jd(orbit.epoch_jd + 1000.0));
+    return (end.position.to_eigen_si() / AU_M - kepler_position_au(orbit, orbit.epoch_jd + 1000.0)).norm() * AU_KM;
+}
+
+double observed_order(const std::function<std::shared_ptr<propagation::Integrator>(double)>& make, double h) {
+    return std::log2(fixed_step_error_km(make(h)) / fixed_step_error_km(make(h / 2.0)));
+}
+
+} // namespace
+
+TEST(IntegratorComparative, OrderOfConvergenceAtFixedStep) {
+    using namespace propagation;
+    static constexpr double BIG = 1e300;
+    struct Case { const char* name; double h; double expected; std::function<std::shared_ptr<Integrator>(double)> make; };
+    const std::vector<Case> cases = {
+        {"RK4", 2.0, 4.0, [](double h) { return std::make_shared<RK4Integrator>(h); }},
+        {"RKF78", 20.0, 8.0, [](double h) { return std::make_shared<RKF78Integrator>(h, BIG, h, h); }},
+        {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(h, 1e-14, 1e-8, h); }},
+        {"RADAU", 20.0, 5.0, [](double h) { return std::make_shared<RadauIntegrator>(h, BIG, h * 0.999999, h); }},
+        {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(BIG, h, h, h); }},
+        {"AAS", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}); }},
+    };
+    for (const auto& c : cases) {
+        const double order = observed_order(c.make, c.h);
+        std::cout << "[order] " << c.name << " " << std::fixed << std::setprecision(2) << order << "\n";
+        EXPECT_GT(order, c.expected - 0.5) << c.name;
+    }
+}
+
+// SABA4 integrates the Kepler part exactly: on a two-body orbit the error stays
+// at rounding level whatever the step (the old free-drift version was second
+// order: 3.3e3 km after 1000 days with a 0.5-day step).
+TEST(IntegratorComparative, SABA4ExactOnTwoBody) {
+    for (double h : {40.0, 10.0, 0.5}) {
+        const double err_km = fixed_step_error_km(std::make_shared<propagation::SABA4Integrator>(h, 1e300, h, h));
+        std::cout << "[SABA4 two-body] h " << h << " error " << std::scientific << err_km << " km\n";
+        EXPECT_LT(err_km, 1e-3);
+    }
+}
+
+// GRKN64::integrate_at returns the state at each requested epoch, not at the end
+// of the step that passed it.
+TEST(IntegratorComparative, GRKNIntegrateAtHitsTheEpochs) {
+    propagation::PropagatorSettings s;
+    s.include_planets = s.include_moon = s.include_relativity = false;
+    s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
+    propagation::Propagator prop(std::make_shared<propagation::GRKNIntegrator>(1e-13, 1.0), std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
+    const KeplerOrbit orbit{2.5, 0.3, 5.0, 30.0, 40.0, 0.0, 2461200.5};
+    const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
+    std::vector<time::EpochTDB> epochs;
+    for (double d : {0.3, 17.7, 100.1, 365.25}) epochs.push_back(time::EpochTDB::from_jd(orbit.epoch_jd + d));
+    const auto states = prop.propagate_ephemeris(start, epochs);
+    ASSERT_EQ(states.size(), epochs.size());
+    for (size_t i = 0; i < epochs.size(); ++i) {
+        const double err_km = (states[i].position.to_eigen_si() / AU_M - kepler_position_au(orbit, epochs[i].jd())).norm() * AU_KM;
+        EXPECT_LT(err_km, 1e-3) << "epoch " << i;
+    }
+}
+
+// Gauss must not return an earlier state silently when it cannot go on.
+TEST(IntegratorComparative, GaussRefusesToStopEarlySilently) {
+    propagation::PropagatorSettings s;
+    s.include_planets = s.include_moon = s.include_relativity = false;
+    s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
+    // min step = max step = 400 days: the implicit stages cannot converge and
+    // the step cannot be reduced.
+    propagation::Propagator prop(std::make_shared<propagation::GaussIntegrator>(400.0, 1e-14, 400.0, 400.0),
+                                 std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
+    const KeplerOrbit orbit{2.5, 0.3, 5.0, 30.0, 40.0, 0.0, 2461200.5};
+    const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
+    EXPECT_ANY_THROW(prop.propagate_cartesian(start, time::EpochTDB::from_jd(orbit.epoch_jd + 1000.0)));
 }

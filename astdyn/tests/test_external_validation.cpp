@@ -266,13 +266,28 @@ TEST(ValidazioneEsterna, IntegratoriConcordanti) {
     }
 }
 
-TEST(ValidazioneEsterna, SABA4RifiutatoEsplicitamente) {
-    // SABA4 e' difettoso (errore 1.60 AU su 0.1 giorni): deve fallire in modo
-    // esplicito, non restituire silenziosamente risultati errati.
+TEST(ValidazioneEsterna, SABA4AccettatoEPreciso) {
+    // SABA4 riscritto (deriva kepleriana, coefficienti di Laskar e Robutel):
+    // prima era rifiutato perche' di secondo ordine. Su un'orbita a due corpi
+    // la deriva e' esatta: dieci anni restano al livello dell'arrotondamento.
     AstDynEngine e;
     AstDynConfig c = e.config();
+    c.verbose = false;
     c.integrator_type = IntegratorType::SABA4;
-    EXPECT_THROW(e.set_config(c), std::runtime_error);
+    c.propagator_settings.include_planets = c.propagator_settings.include_moon = false;
+    c.propagator_settings.include_asteroids = c.propagator_settings.include_relativity = false;
+    c.propagator_settings.include_earth_j2 = c.propagator_settings.include_sun_j2 = false;
+    EXPECT_NO_THROW(e.set_config(c));
+    const auto k0 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61200.0), 2.5, 0.3, 5.0, 30.0, 40.0, 0.0);
+    e.set_initial_orbit(k0);
+    const auto k = e.propagate_to(time::EpochTDB::from_mjd(61200.0 + 3652.5));
+    const double n_deg = std::sqrt(constants::GMS / (2.5 * 2.5 * 2.5)) * 180.0 / M_PI;
+    const auto exact = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61200.0 + 3652.5), 2.5, 0.3, 5.0, 30.0, 40.0, std::fmod(n_deg * 3652.5, 360.0));
+    const double err_km = (propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k).position.to_eigen_si()
+        - propagation::keplerian_to_cartesian<core::ECLIPJ2000>(exact).position.to_eigen_si()).norm() / 1000.0;
+    EXPECT_LT(err_km, 1e-3) << err_km;
 }
 
 // ===========================================================================
