@@ -62,7 +62,7 @@ public:
         double t0,
         const std::vector<double>&  t_targets) override;
 
-    void set_tolerance(double tol)  { rtol_ = atol_ = tol; }
+    void set_tolerance(double tol) override { rtol_ = atol_ = tol; }
     void set_min_step(double h)     { h_min_ = h; }
     void set_max_step(double h)     { h_max_ = h; }
     void set_central_body(double mu, double j2 = 0.0, double r_eq = 4.6505e-3) {
