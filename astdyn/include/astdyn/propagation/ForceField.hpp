@@ -153,6 +153,8 @@ private:
     Eigen::Vector3d n_body_perturbation(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
     Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r, const Eigen::Vector3d& v) const;
     Eigen::Vector3d j2_correction(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d yarkovsky_acceleration(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                                           const Eigen::Vector3d& vel_au_d) const;
 };
 
 } // namespace astdyn::propagation

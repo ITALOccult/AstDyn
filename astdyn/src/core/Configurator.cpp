@@ -45,6 +45,7 @@ propagation::PropagatorSettings Configurator::parsePropagatorSettings(const json
 
         if (p.contains("integrate_in_ecliptic")) s.integrate_in_ecliptic = p["integrate_in_ecliptic"].get<bool>();
         if (p.contains("include_yarkovsky")) s.include_yarkovsky = p["include_yarkovsky"].get<bool>();
+        if (p.contains("yarkovsky_a1")) s.yarkovsky_a1 = p["yarkovsky_a1"].get<double>();
         if (p.contains("yarkovsky_a2")) s.yarkovsky_a2 = p["yarkovsky_a2"].get<double>();
     }
     return s;

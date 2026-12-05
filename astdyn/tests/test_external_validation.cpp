@@ -372,3 +372,84 @@ TEST(ValidazioneEsterna, J2TerrestreValoreAnalitico) {
     EXPECT_NEAR(j2.y(), 0.0, 1e-6 * std::abs(expected));
     EXPECT_NEAR(j2.z(), 0.0, 1e-6 * std::abs(expected));
 }
+
+// ===========================================================================
+// Yarkovsky (modello di Marsden come JPL) su (99942) Apophis.
+// Oracolo: JPL Horizons, soluzione JPL#220 (A1 = 4.999999873689e-13,
+// A2 = -2.901766720242e-14 AU/d^2, perturbatori SB441-N16), vettori
+// eliocentrici eclittici J2000 scaricati il 2026-12-05.
+// Si parte dallo stato Horizons a JD 2461200.5 e si propaga a +-1 e +-2 anni,
+// tutti prima del passaggio ravvicinato del 2029.
+// ===========================================================================
+
+namespace {
+
+struct ApophisOracle { double jd; Eigen::Vector3d pos_au; };
+
+const Eigen::Vector3d APOPHIS_POS0_AU(-9.239966398806005E-01, 5.912206763635087E-01, -5.340428779469323E-02);
+const Eigen::Vector3d APOPHIS_VEL0_AU_D(-8.138789687781776E-03, -1.231260540349406E-02, 4.647358984542194E-04);
+constexpr double APOPHIS_EPOCH_JD = 2461200.5;
+constexpr double APOPHIS_A1_AU_D2 = 4.999999873689E-13;
+constexpr double APOPHIS_A2_AU_D2 = -2.901766720242E-14;
+
+const std::vector<ApophisOracle>& apophis_oracles() {
+    static const std::vector<ApophisOracle> oracles = {
+        {2460470.5, { 2.338600864890857E-01,  9.040928054311317E-01, -4.271874970150146E-02}},
+        {2460835.5, {-4.329284593634027E-01,  9.554553288136780E-01, -6.123302174135316E-02}},
+        {2461565.5, {-1.066180332980567E+00,  2.357576465296908E-03, -2.533249764493086E-02}},
+        {2461930.5, {-7.689951549478548E-01, -5.786146110029923E-01,  1.271596895141167E-02}},
+    };
+    return oracles;
+}
+
+/// Largest distance from Horizons over the four dates, in km.
+double apophis_max_error_km(bool is_yarkovsky_on, const char* asteroid_spk) {
+    constexpr double AU_M = AU_KM * 1000.0;
+    double max_error_km = 0.0;
+    for (const auto& oracle : apophis_oracles()) {
+        AstDynEngine engine;
+        AstDynConfig cfg = engine.config();
+        cfg.verbose = false;
+        cfg.integrator_type = IntegratorType::RKF78;
+        cfg.tolerance = 1e-13;
+        cfg.ephemeris_type = EphemerisType::DE441;
+        cfg.ephemeris_file = ephemeris_path();
+        cfg.asteroid_ephemeris_file = asteroid_spk;
+        cfg.propagator_settings.include_planets = true;
+        cfg.propagator_settings.include_asteroids = true;
+        cfg.propagator_settings.asteroid_count = 16;
+        cfg.propagator_settings.asteroid_ephemeris_file = asteroid_spk;
+        cfg.propagator_settings.include_yarkovsky = is_yarkovsky_on;
+        cfg.propagator_settings.yarkovsky_a1 = APOPHIS_A1_AU_D2;
+        cfg.propagator_settings.yarkovsky_a2 = APOPHIS_A2_AU_D2;
+        engine.set_config(cfg);
+        const Eigen::Vector3d pos_m = APOPHIS_POS0_AU * AU_M;
+        const Eigen::Vector3d vel_m_s = APOPHIS_VEL0_AU_D * (AU_M / constants::SECONDS_PER_DAY);
+        const auto start = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
+            time::EpochTDB::from_jd(APOPHIS_EPOCH_JD), pos_m.x(), pos_m.y(), pos_m.z(),
+            vel_m_s.x(), vel_m_s.y(), vel_m_s.z());
+        engine.set_initial_orbit(propagation::cartesian_to_keplerian<core::ECLIPJ2000>(start));
+        const auto k = engine.propagate_to(time::EpochTDB::from_jd(oracle.jd));
+        const Eigen::Vector3d pos_au =
+            propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k).position.to_eigen_si() / AU_M;
+        const double error_km = (pos_au - oracle.pos_au).norm() * AU_KM;
+        std::cout << "[apophis] yarkovsky=" << is_yarkovsky_on << " JD " << oracle.jd
+                  << " error " << error_km << " km\n";
+        max_error_km = std::max(max_error_km, error_km);
+    }
+    return max_error_km;
+}
+
+} // namespace
+
+TEST(ValidazioneEsterna, YarkovskyApophisControJPL220) {
+    const char* spk = std::getenv("ASTDYN_ASTEROID_SPK");
+    if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
+    if (!spk || !file_esiste(spk)) GTEST_SKIP() << "ASTDYN_ASTEROID_SPK non impostata";
+    const double without_km = apophis_max_error_km(false, spk);
+    const double with_km = apophis_max_error_km(true, spk);
+    std::cout << "[apophis] max error without " << without_km << " km, with " << with_km << " km\n";
+    // Measured 2026-12-05: without 8.90 km, with 0.063 km (worst of the four dates).
+    EXPECT_GT(without_km, 1.0);
+    EXPECT_LT(with_km, 0.2);
+}

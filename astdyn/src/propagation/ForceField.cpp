@@ -90,7 +90,37 @@ Eigen::Vector3d ForceField::total_acceleration(
     // 5. Harmonic Corrections (J2)
     acc += j2_correction(t, pos_au);
 
+    // 6. Non-gravitational (Yarkovsky) acceleration
+    if (settings_.include_yarkovsky) {
+        acc += yarkovsky_acceleration(t, pos_au, vel_au_d);
+    }
+
     return acc;
+}
+
+// Marsden model as used by JPL (SBDB model_pars A1, A2 with R0 = 1 AU, NM = 2, NK = 0):
+// a = (1 AU / r)^2 * (A1 r_hat + A2 t_hat), with r and v heliocentric and t_hat the
+// in-plane direction perpendicular to r_hat, on the side of the motion.
+Eigen::Vector3d ForceField::yarkovsky_acceleration(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                                                   const Eigen::Vector3d& vel_au_d) const {
+    Eigen::Vector3d helio_pos_au = pos_au;
+    Eigen::Vector3d helio_vel_au_d = vel_au_d;
+    if (settings_.baricentric_integration && ephemeris_ && ephemeris_->getProvider()) {
+        const Eigen::Matrix3d R_work = settings_.integrate_in_ecliptic
+            ? coordinates::ReferenceFrame::j2000_to_ecliptic(t) : Eigen::Matrix3d::Identity();
+        constexpr double AU_M = constants::AU * 1000.0;
+        const Eigen::Vector3d sun_pos_au = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / AU_M;
+        const Eigen::Vector3d sun_vel_au_d = ephemeris_->getProvider()
+            ->getVelocity(ephemeris::CelestialBody::SUN, t).to_eigen_si() * (constants::SECONDS_PER_DAY / AU_M);
+        helio_pos_au -= R_work * sun_pos_au;
+        helio_vel_au_d -= R_work * sun_vel_au_d;
+    }
+    const double dist_au = helio_pos_au.norm();
+    const Eigen::Vector3d radial_dir = helio_pos_au / dist_au;
+    const Eigen::Vector3d normal_dir = helio_pos_au.cross(helio_vel_au_d).normalized();
+    const Eigen::Vector3d transverse_dir = normal_dir.cross(radial_dir);
+    const double g_of_r = 1.0 / (dist_au * dist_au);
+    return g_of_r * (settings_.yarkovsky_a1 * radial_dir + settings_.yarkovsky_a2 * transverse_dir);
 }
 
 Eigen::Vector3d ForceField::n_body_perturbation(time::EpochTDB t, const Eigen::Vector3d& pos_au) const {

@@ -154,6 +154,7 @@ PYBIND11_MODULE(pyastdyn, m) {
         .def_readwrite("asteroid_ephemeris_file", &propagation::PropagatorSettings::asteroid_ephemeris_file)
         .def_readwrite("integrate_in_ecliptic", &propagation::PropagatorSettings::integrate_in_ecliptic)
         .def_readwrite("include_yarkovsky", &propagation::PropagatorSettings::include_yarkovsky)
+        .def_readwrite("yarkovsky_a1", &propagation::PropagatorSettings::yarkovsky_a1)
         .def_readwrite("yarkovsky_a2", &propagation::PropagatorSettings::yarkovsky_a2);
 
     py::class_<propagation::Integrator, std::shared_ptr<propagation::Integrator>>(m, "Integrator")
