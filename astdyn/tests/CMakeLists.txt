@@ -30,6 +30,7 @@ add_executable(astdyn_unit_tests
     test_perturber_selection.cpp
     test_occultation_filters.cpp
     test_dut1.cpp
+    test_rwo_parser.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
