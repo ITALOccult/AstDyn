@@ -226,23 +226,24 @@ namespace ast17 {
      */
     std::vector<AsteroidData> getDefaultAsteroids();
     
-    // Constants for most massive asteroids (GM in km³/s²)
-    constexpr double GM_CERES = 62.6284;         // (1) Ceres (dwarf planet)
-    constexpr double GM_PALLAS = 13.8;           // (2) Pallas
-    constexpr double GM_VESTA = 17.8;            // (4) Vesta
-    constexpr double GM_HYGIEA = 5.78;           // (10) Hygiea
-    constexpr double GM_EUNOMIA = 2.1;           // (15) Eunomia
-    constexpr double GM_PSYCHE = 1.8;            // (16) Psyche
-    constexpr double GM_EUPHROSYNE = 1.7;        // (31) Euphrosyne
-    constexpr double GM_EUROPA = 1.59;           // (52) Europa
-    constexpr double GM_CYBELE = 1.58;           // (65) Cybele
-    constexpr double GM_SYLVIA = 1.50;           // (87) Sylvia
-    constexpr double GM_THISBE = 1.3;            // (88) Thisbe
-    constexpr double GM_DAVIDA = 2.0;            // (511) Davida
-    constexpr double GM_INTERAMNIA = 2.1;        // (704) Interamnia
-    constexpr double GM_BAMBERGA = 0.7;          // (324) Bamberga
-    constexpr double GM_PATIENTIA = 0.8;         // (451) Patientia
-    constexpr double GM_CAMILLA = 1.12;          // (107) Camilla
+    // GM in km^3/s^2 from JPL IOM 392R-21-005 (Farnocchia 2021) Table 1,
+    // the values used for DE441 (previous values were 1-68% off).
+    constexpr double GM_CERES = 62.628889;         // (1) Ceres (dwarf planet)
+    constexpr double GM_PALLAS = 13.665878;           // (2) Pallas
+    constexpr double GM_VESTA = 17.288233;            // (4) Vesta
+    constexpr double GM_HYGIEA = 5.625148;           // (10) Hygiea
+    constexpr double GM_EUNOMIA = 2.023021;           // (15) Eunomia
+    constexpr double GM_PSYCHE = 1.589658;            // (16) Psyche
+    constexpr double GM_EUPHROSYNE = 1.079371;        // (31) Euphrosyne
+    constexpr double GM_EUROPA = 2.683036;           // (52) Europa
+    constexpr double GM_CYBELE = 0.938106;           // (65) Cybele
+    constexpr double GM_SYLVIA = 2.168232;           // (87) Sylvia
+    constexpr double GM_THISBE = 1.189808;            // (88) Thisbe
+    constexpr double GM_DAVIDA = 3.894483;            // (511) Davida
+    constexpr double GM_INTERAMNIA = 2.830410;        // (704) Interamnia
+    constexpr double GM_BAMBERGA = 0.619300;          // (324) Bamberga
+    constexpr double GM_PATIENTIA = 0.581856;         // (451) Patientia
+    constexpr double GM_CAMILLA = 1.443738;          // (107) Camilla
 }
 
 } // namespace ephemeris
