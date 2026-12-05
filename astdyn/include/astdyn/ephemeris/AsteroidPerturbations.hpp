@@ -54,6 +54,8 @@ struct AsteroidData {
     astrometry::Angle M0;                 ///< Mean anomaly at epoch
     time::EpochTDB epoch;                 ///< Epoch
     double mean_motion_deg_day;           ///< Mean motion [deg/day]
+    /// False for bodies known only through an SPK (no elements to fall back on).
+    bool has_analytic_elements = true;
     
     /**
      * @brief Construct from raw values (for compatibility with existing data tables)
@@ -176,10 +178,26 @@ public:
     void loadDefaultAsteroids();
 
     /**
-     * @brief Load the specific AstDyn default set of 17 asteroids (Pluto + 16 massive asteroids)
-     * with custom numbering 10-26 as requested.
+     * @brief Load the AstDyn default set: Pluto + the 16 most massive asteroids
+     * (number = asteroid number, Pluto = 134340).
      */
     void loadAstDynDefaultSet();
+
+    /**
+     * @brief Perturbers chosen from the DE441 list (De441Perturbers.hpp).
+     *
+     * With a non-empty list of asteroid numbers that list is used, otherwise
+     * the first most_massive_count bodies of the DE441 list. Pluto is always
+     * added. GM from the DE441 list; positions from the SPK, or from the
+     * default-set elements for the 17 bodies that have them.
+     */
+    void loadSelection(int most_massive_count, const std::vector<int>& numbers);
+
+    /**
+     * @brief Drops the bodies with neither an SPK segment nor elements.
+     * @return how many were dropped.
+     */
+    int dropBodiesWithoutPositions();
 
     /**
      * @brief Load the top 30 most massive asteroids

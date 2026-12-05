@@ -7,6 +7,8 @@
 #include <astdyn/propagation/OrbitalElements.hpp>
 #include <astdyn/coordinates/ReferenceFrame.hpp>
 #include <astdyn/io/SPKReader.hpp>
+#include <astdyn/ephemeris/De441Perturbers.hpp>
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <fstream>
@@ -144,6 +146,61 @@ void AsteroidPerturbations::loadAstDynDefaultSet() {
     enabled_flags_.assign(asteroids_.size(), true);
 }
 
+
+void AsteroidPerturbations::loadSelection(int most_massive_count, const std::vector<int>& numbers) {
+    loadAstDynDefaultSet();
+    const std::vector<AsteroidData> with_elements = asteroids_;
+    asteroids_.clear();
+    asteroids_.push_back(with_elements.front());  // Pluto: not in the DE441 asteroid list
+
+    auto add_record = [&](const de441::PerturberRecord& record) {
+        const auto known = std::find_if(with_elements.begin(), with_elements.end(),
+            [&](const AsteroidData& a) { return a.naif_id == record.spice_id; });
+        if (known != with_elements.end()) {
+            asteroids_.push_back(*known);
+            asteroids_.back().gm = physics::GravitationalParameter::from_km3_s2(record.gm_km3_s2);
+            return;
+        }
+        AsteroidData spk_only(record.number, record.name, record.gm_km3_s2,
+                              0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 51544.5, 0.0, record.spice_id);
+        spk_only.has_analytic_elements = false;
+        asteroids_.push_back(spk_only);
+    };
+
+    if (!numbers.empty()) {
+        for (int number : numbers) {
+            const auto* end = de441::PERTURBERS + de441::PERTURBER_COUNT;
+            const auto* record = std::find_if(de441::PERTURBERS, end,
+                [&](const de441::PerturberRecord& r) { return r.number == number && number != 0; });
+            if (record == end) {
+                std::cerr << "[perturbatori] (" << number << ") non e' fra i perturbatori di DE441: ignorato" << std::endl;
+                continue;
+            }
+            add_record(*record);
+        }
+    } else {
+        const int count = std::clamp(most_massive_count, 0, de441::PERTURBER_COUNT);
+        for (int k = 0; k < count; ++k) add_record(de441::PERTURBERS[k]);
+    }
+    enabled_flags_.assign(asteroids_.size(), true);
+}
+
+int AsteroidPerturbations::dropBodiesWithoutPositions() {
+    std::vector<int> spk_ids;
+    if (spk_reader_) spk_ids = spk_reader_->getAvailableIDs();
+    const auto has_spk = [&](const AsteroidData& a) {
+        return std::find(spk_ids.begin(), spk_ids.end(), a.naif_id) != spk_ids.end();
+    };
+    const auto before = asteroids_.size();
+    std::erase_if(asteroids_, [&](const AsteroidData& a) { return !a.has_analytic_elements && !has_spk(a); });
+    const int dropped = static_cast<int>(before - asteroids_.size());
+    if (dropped > 0) {
+        std::cerr << "[perturbatori] " << dropped
+                  << " corpi senza segmento nell'SPK e senza elementi: scartati" << std::endl;
+    }
+    enabled_flags_.assign(asteroids_.size(), true);
+    return dropped;
+}
 
 void AsteroidPerturbations::loadSPK(const std::string& filename) {
     try {

@@ -140,6 +140,8 @@ public:
         time::EpochTDB t, const Eigen::Vector3d& pos_au) const override;
 
     const PropagatorSettings& settings() const { return settings_; }
+    /// The asteroid perturbers in use (nullptr when include_asteroids is off).
+    const ephemeris::AsteroidPerturbations* asteroid_perturbations() const { return asteroids_.get(); }
     void update_settings(const PropagatorSettings& s) { settings_ = s; }
 
 private:

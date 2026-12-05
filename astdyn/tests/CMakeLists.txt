@@ -27,6 +27,7 @@ add_executable(astdyn_unit_tests
     test_light_deflection.cpp
     test_horizons_client.cpp
     test_eq1_parser.cpp
+    test_perturber_selection.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

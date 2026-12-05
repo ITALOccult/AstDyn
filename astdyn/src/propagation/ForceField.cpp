@@ -16,10 +16,22 @@ ForceField::ForceField(const PropagatorSettings& settings,
 {
     if (settings_.include_asteroids) {
         asteroids_ = std::make_shared<ephemeris::AsteroidPerturbations>();
-        if (settings_.use_default_asteroid_set) asteroids_->loadAstDynDefaultSet();
-        else if (settings_.use_default_30_set) asteroids_->loadDefault30Asteroids();
+        const bool is_selection = !settings_.include_asteroids_list.empty() || settings_.asteroid_count > 0;
+        if (is_selection) {
+            asteroids_->loadSelection(settings_.asteroid_count, settings_.include_asteroids_list);
+        } else if (settings_.use_default_asteroid_set) {
+            asteroids_->loadAstDynDefaultSet();
+        } else if (settings_.use_default_30_set) {
+            asteroids_->loadDefault30Asteroids();
+        }
         if (!settings_.asteroid_ephemeris_file.empty()) {
             asteroids_->loadSPK(settings_.asteroid_ephemeris_file);
+        }
+        asteroids_->dropBodiesWithoutPositions();
+        // The body being propagated must never attract itself: propagating
+        // (1) Ceres with Ceres among the perturbers is a singular force.
+        for (int number : settings_.exclude_asteroids_list) {
+            asteroids_->setAsteroidEnabled(number, false);
         }
         // Un modello di forze che dichiara i perturbatori e poi non ne carica
         // nessuno e' peggio di uno che non li dichiara: silenziosamente

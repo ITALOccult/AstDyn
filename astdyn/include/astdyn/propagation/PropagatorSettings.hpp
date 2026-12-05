@@ -15,6 +15,9 @@ struct PropagatorSettings {
     bool include_asteroids = true;
     std::vector<int> include_asteroids_list = {};
     std::vector<int> exclude_asteroids_list = {};
+    /// > 0: the N most massive DE441 perturbers (De441Perturbers.hpp) instead
+    /// of the default set; ignored when include_asteroids_list is given.
+    int asteroid_count = 0;
     bool use_default_asteroid_set = true;
     bool use_default_30_set = false;
 
