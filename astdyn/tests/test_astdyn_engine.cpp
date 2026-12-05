@@ -54,6 +54,25 @@ TEST_F(AstDynEngineTest, Configuration) {
     EXPECT_DOUBLE_EQ(engine->config().tolerance, 1e-14);
 }
 
+// Regression: the asteroid SPK set in propagator_settings (as the app bridge
+// does) was overwritten by the empty top-level field, so the propagation fell
+// back to the analytic perturber table without any warning.
+TEST_F(AstDynEngineTest, AsteroidSpkInPropagatorSettingsIsKept) {
+    AstDynConfig config = engine->config();
+    config.asteroid_ephemeris_file.clear();
+    config.propagator_settings.asteroid_ephemeris_file = "sb441-n16.bsp";
+    engine->set_config(config);
+    EXPECT_EQ(engine->config().propagator_settings.asteroid_ephemeris_file, "sb441-n16.bsp");
+}
+
+TEST_F(AstDynEngineTest, TopLevelAsteroidSpkOverridesWhenSet) {
+    AstDynConfig config = engine->config();
+    config.asteroid_ephemeris_file = "top_level.bsp";
+    config.propagator_settings.asteroid_ephemeris_file = "inner.bsp";
+    engine->set_config(config);
+    EXPECT_EQ(engine->config().propagator_settings.asteroid_ephemeris_file, "top_level.bsp");
+}
+
 // Test 3: Set initial orbit
 TEST_F(AstDynEngineTest, SetInitialOrbit) {
     auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(

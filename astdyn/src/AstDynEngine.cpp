@@ -136,7 +136,13 @@ void AstDynEngine::load_ephemeris_provider() {
 
 void AstDynEngine::update_propagator() {
     load_ephemeris_provider();
-    config_.propagator_settings.asteroid_ephemeris_file = config_.asteroid_ephemeris_file;
+    // The top-level field only overrides when set: callers that configure the
+    // SPK directly in propagator_settings (the app bridge does) must not have
+    // it silently cleared, or the propagation falls back to the analytic
+    // perturber table.
+    if (!config_.asteroid_ephemeris_file.empty()) {
+        config_.propagator_settings.asteroid_ephemeris_file = config_.asteroid_ephemeris_file;
+    }
     propagator_ = std::make_shared<Propagator>(create_integrator(), ephemeris_, config_.propagator_settings);
     ca_detector_ = std::make_unique<CloseApproachDetector>(propagator_, ephemeris_, config_.ca_settings);
 }
