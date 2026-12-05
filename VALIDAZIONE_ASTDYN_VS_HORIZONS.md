@@ -22,7 +22,9 @@ comandi per riprodurre ogni tabella.
 ### Errori trovati e corretti da questa campagna
 
 Tutti i numeri di questo documento sono stati prodotti **dopo** queste
-correzioni (AstDyn `f4934ae`, app `423c9cf`).
+correzioni (AstDyn `0ca1a7d`, app `d4befba`). Il rapporto del controllo qualità, con
+script, dati grezzi e log di ogni numero, è in
+[`astdyn/docs/qc/2026-12-05/`](astdyn/docs/qc/2026-12-05/RAPPORTO_CONTROLLO_QUALITA.md).
 
 | # | Errore | Effetto prima della correzione | Commit |
 |---|---|---|---|
@@ -33,6 +35,10 @@ correzioni (AstDyn `f4934ae`, app `423c9cf`).
 | 5 | Istante chiesto a Horizons con 6 decimali sul JD (86 ms) | ~0,4 mas di scarto sistematico lungo la traccia | AstDyn `1662ef2` |
 | 6 | Nome dell'oggetto non letto dai `.eq1` di AstDyS (manca `! Object`) | diametro da H invece di quello misurato: durata 0,37 s invece di 0,33 s per (9091) | AstDyn `f4934ae`, app `aad451c` |
 | 7 | `validation_positions`: `cos(δ)` con δ in gradi | componente in RA sbagliata nelle tabelle di campagna B e C della stesura precedente | app `423c9cf` |
+| 9 | Tabella analitica dei 17 perturbatori con elementi errati (Cerere a 4,5 AU dal posto vero) e GM sbagliati dall'1 al 68% (valgono anche con l'SPK, che dà solo le posizioni) | (9091) a +180 g: 6,7 km senza SPK | AstDyn `394e7f7` (elementi AstDyS-2, GM della JPL IOM 392R-21-005) |
+| 10 | Liste dei perturbatori (`include_asteroids_list`, `exclude_asteroids_list`) lette ma ignorate; il bersaglio poteva attrarre se stesso | con una lista non si caricava nessun perturbatore | AstDyn `97d28e1`, app `8ed5185` |
+| 11 | SPK dei perturbatori azzerato anche nella propagazione della covarianza (STT) | con 50 perturbatori, 34 scartati | AstDyn `51b34d3` |
+| 12 | Espressioni Eigen su temporanei (`auto x = v.to_eigen_si() / k`): comportamento indefinito, trovato con AddressSanitizer | nessuno misurabile finora (numeri identici prima e dopo) | AstDyn `0ca1a7d` |
 | 8 | Il confronto astrometrico con Horizons (`QUANTITIES=1`) non deve includere la deflessione | 2–3,5 mas dopo la correzione 2 | app `ec9e86b` |
 
 ---
@@ -59,13 +65,13 @@ dalla stella Gaia (§6), **AstDyS** (servizio di effemeridi, §5.3) e **OWC**
 | Voce | Valore |
 |---|---|
 | Sistema | macOS, Apple Silicon (arm64) |
-| Compilatore | clang, C++23 (bridge), C++20 (AstDyn) |
-| Motore in prova | AstDyn (ITALOccult/AstDyn), commit `f4934ae` |
-| App / bridge | IOccultCalc-app, commit `423c9cf`; AstDyn come submodule `external/AstDyn` a `f4934ae` |
+| Compilatore | clang, C++23 (bridge e AstDyn, `CMakeLists.txt:31`) |
+| Motore in prova | AstDyn (ITALOccult/AstDyn), commit `0ca1a7d` |
+| App / bridge | IOccultCalc-app, commit `d4befba`; AstDyn come submodule `external/AstDyn` a `0ca1a7d` |
 | Integratore | RKF78, passo iniziale 0,1 d, tolleranza 1e-12 (default dell'app) |
 | Forze | Sole, 9 pianeti, Luna, J2 terrestre, J2 solare, relatività, perturbatori asteroidali |
 | Efemeridi planetarie | DE440 (`de440_full.bsp`) |
-| Perturbatori asteroidali | SPK `sb441-n16.bsp` (16 asteroidi maggiori), default del bridge se installato in `~/.ioccultcalc/ephemerides`. Senza SPK AstDyn ricade sulla tabella analitica di 17 corpi, che resta **errata** (§8) |
+| Perturbatori asteroidali | Plutone e i 16 asteroidi più massivi di DE441; posizioni da `sb441-n16.bsp` (default del bridge se installato in `~/.ioccultcalc/ephemerides`), altrimenti dalla tabella analitica (elementi AstDyS-2 a MJD 61200, entro 7e-6 AU all'epoca e 6e-3 AU dopo un anno rispetto a sb441-n16); GM della JPL IOM 392R-21-005 (DE441). Nell'app si possono scegliere 50, 100 o tutti i 373 perturbatori di DE441 (`sb441-n373s.bsp`): effetto ≤ 0,25 mas sul test A, ≤ 0,1 km sull'evento 6.1 (rapporto QC §2) |
 | Deflessione della luce | forma ERFA (`3887a32`); **disattivata** nella posizione astrometrica confrontata con Horizons, che con `QUANTITIES=1` non la include; attiva nelle occultazioni, su stella e asteroide |
 | Orbite `.eq1` | AstDyS, epoca MJD 61200,0 TDT per tutti e sei gli oggetti; identiche a quelle che AstDyS pubblica il 5 dicembre 2026 |
 | Catalogo stelle | Gaia DR3 |
@@ -73,7 +79,7 @@ dalla stella Gaia (§6), **AstDyS** (servizio di effemeridi, §5.3) e **OWC**
 Controprova di indipendenza dall'integratore: il test A su (9091) è stato
 ripetuto con l'integratore Gauss (passo 0,1 d), che dà **0,00 mas** a tutte le
 epoche (Δa ≤ 5e-11 AU). RKF78 con la tolleranza di default 1e-12 dà al
-massimo 0,08 mas (§3); con tolleranza 1e-13 scende anch'esso a 0,00 mas
+massimo 0,07 mas (§3); con tolleranza 1e-13 scende anch'esso a 0,00 mas
 (−180 d e +180 d verificati). Il residuo di RKF78 è quindi errore di
 integrazione, e la tolleranza di default è il primo parametro da stringere
 se serve andare sotto 0,1 mas.
@@ -94,14 +100,14 @@ scarto angolare, non lo scarto angolare stesso (quello è misurato al §4).
 
 | Δt | T (MJD TDB) | Δa [AU] | Δe | Δi | ΔΩ | Δω | ΔM | Δλ = ΔΩ+Δω+ΔM | Δpos [km] | Δpos [mas] | Dist. geocentrica [AU] |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| −180 d | 61020.0 | +1,78e−9 | +5,5e−10 | −0,0000″ | −0,0002″ | +0,0006″ | −0,0005″ | −0,0000″ | 0,1 | **0,08** | 2,0490 |
-| −90 d | 61110.0 | +1,66e−9 | +3,8e−10 | −0,0000″ | −0,0002″ | +0,0007″ | −0,0006″ | −0,0001″ | 0,1 | **0,02** | 3,0014 |
-| −60 d | 61140.0 | +1,65e−9 | +3,7e−10 | −0,0000″ | −0,0002″ | +0,0007″ | −0,0006″ | −0,0001″ | 0,0 | **0,01** | 3,2085 |
-| −30 d | 61170.0 | +8,4e−10 | +7,0e−11 | −0,0000″ | −0,0001″ | +0,0004″ | −0,0003″ | −0,0000″ | 0,0 | **0,00** | 3,3331 |
-| +30 d | 61230.0 | −8,4e−12 | −7,9e−13 | −0,0000″ | −0,0000″ | −0,0000″ | +0,0000″ | +0,0000″ | 0,0 | **0,00** | 3,2974 |
-| +60 d | 61260.0 | +5,5e−11 | −2,4e−12 | −0,0000″ | −0,0000″ | +0,0000″ | −0,0000″ | −0,0000″ | 0,0 | **0,00** | 3,1304 |
-| +90 d | 61290.0 | −2,32e−9 | −3,9e−10 | +0,0000″ | +0,0005″ | −0,0015″ | +0,0013″ | +0,0003″ | 0,0 | **0,02** | 2,8718 |
-| +180 d | 61380.0 | −4,06e−9 | +8,8e−10 | +0,0000″ | +0,0003″ | −0,0016″ | +0,0014″ | +0,0001″ | 0,1 | **0,07** | 1,9104 |
+| −180 d | 61020.0 | +1,75e−9 | +4,90e−10 | +0,0000″ | −0,0002″ | +0,0006″ | −0,0005″ | +0,0000″ | 0,1 | **0,07** | 2,0490 |
+| −90 d | 61110.0 | +1,45e−9 | +2,76e−10 | +0,0000″ | −0,0002″ | +0,0007″ | −0,0005″ | +0,0000″ | 0,0 | **0,02** | 3,0014 |
+| −60 d | 61140.0 | +1,44e−9 | +2,74e−10 | +0,0000″ | −0,0002″ | +0,0007″ | −0,0005″ | +0,0000″ | 0,0 | **0,01** | 3,2085 |
+| −30 d | 61170.0 | +8,33e−10 | +6,99e−11 | +0,0000″ | −0,0001″ | +0,0004″ | −0,0003″ | +0,0000″ | 0,0 | **0,00** | 3,3331 |
+| +30 d | 61230.0 | −4,20e−12 | −1,50e−12 | +0,0000″ | +0,0000″ | +0,0000″ | +0,0000″ | +0,0000″ | 0,0 | **0,00** | 3,2974 |
+| +60 d | 61260.0 | +6,41e−11 | −4,18e−12 | +0,0000″ | +0,0000″ | +0,0000″ | +0,0000″ | +0,0000″ | 0,0 | **0,00** | 3,1304 |
+| +90 d | 61290.0 | −2,31e−9 | −3,91e−10 | +0,0000″ | +0,0005″ | −0,0015″ | +0,0013″ | +0,0003″ | 0,0 | **0,02** | 2,8718 |
+| +180 d | 61380.0 | −4,04e−9 | +8,74e−10 | +0,0000″ | +0,0003″ | −0,0016″ | +0,0014″ | +0,0001″ | 0,1 | **0,07** | 1,9104 |
 
 Prima della correzione dei perturbatori asteroidali (errore 4) lo stesso test
 dava 1,1 km (0,77 mas) a −180 giorni e **6,7 km (4,83 mas)** a +180 giorni,
@@ -118,14 +124,14 @@ di ciascuna epoca.
 
 | Asteroide | dist. geoc. [AU] | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| (1) Ceres | 1,79–3,80 | 0,08 (0,1) | 0,02 | 0,01 | 0,00 | 0,00 | 0,00 | 0,01 | 0,05 (0,1) |
-| (2) Pallas | 2,02–4,20 | 0,04 (0,1) | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,04 | 0,16 (0,3) |
-| (433) Eros | 0,40–2,61 | 0,03 | 0,01 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
-| (101955) Bennu | 1,44–2,25 | 1,85 (2,3) | 0,50 (0,5) | 0,20 (0,2) | 0,04 | 0,03 | 0,11 (0,2) | 0,24 (0,3) | 0,90 (1,5) |
-| (9091) Ishidatakaki | 1,91–3,33 | 0,08 (0,1) | 0,02 | 0,01 | 0,00 | 0,00 | 0,00 | 0,02 | 0,07 (0,1) |
-| (420248) 2011 JW2 | 2,25–4,34 | 0,14 (0,3) | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,07 (0,2) | 0,48 (0,8) |
+| (1) Ceres | 1,79–3,80 | 0,08 | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,01 | 0,05 |
+| (2) Pallas | 2,02–4,20 | 0,10 | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,08 | 0,34 |
+| (433) Eros | 0,40–2,61 | 0,04 | 0,01 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
+| (101955) Bennu | 1,44–2,25 | 1,85 | 0,50 | 0,20 | 0,04 | 0,03 | 0,11 | 0,24 | 0,90 |
+| (9091) Ishidatakaki | 1,91–3,33 | 0,07 | 0,02 | 0,01 | 0,00 | 0,00 | 0,00 | 0,02 | 0,07 |
+| (420248) 2011 JW2 | 2,25–4,34 | 0,14 | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,07 | 0,55 |
 
-Cinque asteroidi su sei stanno **sotto 0,5 mas** fino a ±180 giorni, e sotto
+Cinque asteroidi su sei stanno **sotto 0,6 mas** fino a ±180 giorni, e sotto
 0,1 mas fino a ±90 giorni. Bennu è il caso peggiore (1,85 mas a −180 giorni):
 la soluzione JPL di Bennu include effetti non gravitazionali (Yarkovsky) che
 qui non sono attivi; non verificato oltre.
@@ -133,7 +139,7 @@ qui non sono attivi; non verificato oltre.
 ### 3.2 Dettaglio su (9091) Ishidatakaki
 
 - Lo scarto di posizione resta **≤ 0,1 km** a tutte le epoche, cioè
-  **≤ 0,08 mas**; a ±30–60 giorni è sotto il metro di risoluzione dello
+  **≤ 0,07 mas**; a ±30–60 giorni è sotto il metro di risoluzione dello
   strumento (0,0 km).
 - La somma λ = Ω + ω + M, che è ciò che muove l'oggetto lungo l'orbita, resta
   entro **0,0003″** su tutte le epoche; anche i singoli angoli stanno entro
@@ -148,13 +154,13 @@ luce, senza aberrazione annua e senza deflessione della luce: la grandezza di
 
 | MJD | Δ(RA·cosδ) [mas] | Δ(Dec) [mas] | Δ totale [mas] |
 |---:|---:|---:|---:|
-| 61020.0 | −0,08 | −0,03 | **0,08** |
+| 61020.0 | −0,06 | −0,03 | **0,07** |
 | 61110.0 | −0,02 | −0,01 | **0,02** |
 | 61140.0 | −0,01 | +0,00 | **0,01** |
 | 61170.0 | +0,00 | +0,00 | **0,00** |
-| 61200.0 | −0,00 | −0,00 | **0,00** |
-| 61230.0 | +0,00 | −0,00 | **0,01** |
-| 61260.0 | −0,00 | −0,00 | **0,00** |
+| 61200.0 | +0,00 | +0,00 | **0,00** |
+| 61230.0 | +0,00 | +0,00 | **0,01** |
+| 61260.0 | +0,00 | +0,00 | **0,00** |
 | 61290.0 | −0,01 | +0,00 | **0,01** |
 | 61380.0 | −0,02 | −0,01 | **0,02** |
 
@@ -172,20 +178,20 @@ scarto all'epoca degli elementi (MJD 61200,0).
 
 | Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g | epoca |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| (1) Ceres | 0,08 | 0,02 | 0,01 | 0,01 | 0,01 | 0,01 | 0,01 | 0,02 | 0,01 |
-| (2) Pallas | 0,04 | 0,01 | 0,01 | 0,01 | 0,00 | 0,01 | 0,01 | 0,05 | 0,00 |
+| (1) Ceres | 0,05 | 0,01 | 0,01 | 0,01 | 0,01 | 0,01 | 0,01 | 0,02 | 0,01 |
+| (2) Pallas | 0,09 | 0,01 | 0,01 | 0,01 | 0,00 | 0,01 | 0,07 | 0,32 | 0,00 |
 | (433) Eros | 0,03 | 0,00 | 0,00 | 0,01 | 0,01 | 0,01 | 0,00 | 0,00 | 0,01 |
 | (101955) Bennu | 1,87 | 0,63 | 0,32 | 0,16 | 0,14 | 0,12 | 0,06 | 0,54 | 0,14 |
-| (9091) Ishidatakaki | 0,08 | 0,02 | 0,01 | 0,00 | 0,01 | 0,00 | 0,01 | 0,02 | 0,00 |
-| (420248) 2011 JW2 | 0,04 | 0,01 | 0,01 | 0,00 | 0,00 | 0,01 | 0,07 | 0,26 | 0,00 |
+| (9091) Ishidatakaki | 0,07 | 0,02 | 0,01 | 0,00 | 0,01 | 0,00 | 0,01 | 0,02 | 0,00 |
+| (420248) 2011 JW2 | 0,04 | 0,01 | 0,01 | 0,00 | 0,00 | 0,01 | 0,05 | 0,18 | 0,00 |
 
-Su cinque asteroidi su sei lo scarto sta **sotto 0,3 mas** a ogni epoca, e
+Su cinque asteroidi su sei lo scarto sta **sotto 0,35 mas** a ogni epoca, e
 all'epoca degli elementi è ≤ 0,01 mas. Bennu sta sotto 1,9 mas e segue la
 propagazione del §3.1 (1,85 mas a −180 giorni).
 
 ### 4.2 Dettaglio su (9091) Ishidatakaki
 
-Lo scarto sta entro **0,08 mas** a tutte le epoche, con la stessa forma del
+Lo scarto sta entro **0,07 mas** a tutte le epoche, con la stessa forma del
 test A: il modello di osservazione non aggiunge niente di misurabile.
 
 ## 5. Test C — Effetto dell'orbita di partenza
@@ -202,15 +208,15 @@ dell'orbita di partenza.
 
 | MJD | Nostra orbita (`.eq1`), propagata da AstDyn [mas] | Elementi JPL, propagati da AstDyn [mas] | Differenza dei moduli [mas] | Differenza vettoriale `.eq1`−JPL [mas] |
 |---:|---:|---:|---:|---:|
-| 61020.0 | 8,94 | 0,08 | 8,86 | 9,02 |
+| 61020.0 | 8,93 | 0,07 | 8,86 | 9,00 |
 | 61110.0 | 2,27 | 0,02 | 2,25 | 2,25 |
 | 61140.0 | 5,27 | 0,01 | 5,26 | 5,27 |
 | 61170.0 | 7,97 | 0,00 | 7,97 | 7,97 |
 | 61200.0 | 10,47 | 0,00 | 10,47 | 10,47 |
 | 61230.0 | 12,84 | 0,01 | 12,83 | 12,85 |
 | 61260.0 | 15,28 | 0,00 | 15,28 | 15,28 |
-| 61290.0 | 18,05 | 0,01 | 18,04 | 18,04 |
-| 61380.0 | 31,83 | 0,02 | 31,81 | 31,81 |
+| 61290.0 | 18,04 | 0,01 | 18,03 | 18,03 |
+| 61380.0 | 31,84 | 0,02 | 31,82 | 31,82 |
 
 ### 5.1 Campagna su sei asteroidi
 
@@ -220,14 +226,14 @@ in **mas**.
 
 | Asteroide | −180 g | −90 g | −60 g | −30 g | epoca | +30 g | +60 g | +90 g | +180 g | massimo |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| (1) Ceres | 95,2 | 69,9 | 67,3 | 66,1 | 66,0 | 67,2 | 70,0 | 75,0 | 118,8 | **118,8** |
-| (2) Pallas | 17,6 | 22,3 | 25,1 | 28,9 | 34,1 | 41,3 | 51,3 | 62,7 | 57,1 | **62,7** |
-| (433) Eros | 19,8 | 34,9 | 34,2 | 76,8 | 107,2 | 122,9 | 127,9 | 126,1 | 104,7 | **127,9** |
+| (1) Ceres | 95,3 | 69,9 | 67,3 | 66,1 | 66,0 | 67,2 | 70,0 | 75,0 | 118,6 | **118,6** |
+| (2) Pallas | 17,7 | 22,3 | 25,1 | 28,9 | 34,1 | 41,3 | 51,2 | 62,8 | 57,2 | **62,8** |
+| (433) Eros | 19,8 | 34,9 | 34,2 | 76,8 | 107,2 | 122,9 | 127,8 | 126,1 | 104,7 | **127,8** |
 | (101955) Bennu | 309,1 | 481,9 | 490,3 | 456,6 | 395,6 | 332,0 | 282,7 | 252,6 | 266,6 | **490,3** |
-| (9091) Ishidatakaki | 8,9 | 2,3 | 5,3 | 8,0 | 10,5 | 12,8 | 15,3 | 18,1 | 31,8 | **31,8** |
-| (420248) 2011 JW2 | 50,4 | 31,7 | 28,7 | 26,8 | 25,5 | 24,8 | 24,8 | 25,5 | 35,1 | **50,4** |
+| (9091) Ishidatakaki | 8,9 | 2,3 | 5,3 | 8,0 | 10,5 | 12,8 | 15,3 | 18,0 | 31,8 | **31,8** |
+| (420248) 2011 JW2 | 50,4 | 31,7 | 28,7 | 26,8 | 25,5 | 24,9 | 24,8 | 25,5 | 35,2 | **50,4** |
 
-Da confrontare riga per riga con la tabella §4.1: il motore sta sotto 0,3 mas
+Da confrontare riga per riga con la tabella §4.1: il motore sta sotto 0,35 mas
 (Bennu sotto 1,9 mas), questi scarti hanno un massimo per oggetto che va da
 **31,8 mas** ((9091)) a **490 mas** ((101955) Bennu) a seconda di quanto la
 nostra orbita di partenza si discosta da quella di JPL. All'epoca degli
@@ -237,7 +243,7 @@ differenza fra le due soluzioni orbitali.
 **Conclusione centrale del documento**: lo scarto di decine o centinaia di mas
 che si osserva usando il `.eq1` **non è un errore di AstDyn**. È la differenza
 fra due soluzioni orbitali indipendenti (la nostra, che arriva da AstDyS, e
-quella di JPL). A parità di orbita AstDyn riproduce Horizons a **0,00–0,26 mas**
+quella di JPL). A parità di orbita AstDyn riproduce Horizons a **0,00–0,32 mas**
 su cinque asteroidi su sei fino a ±180 giorni.
 
 ### 5.2 Sensibilità al modello di forze
@@ -362,7 +368,7 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 | Grandezza | AstDyn (`.eq1`) | AstDyn, elementi JPL | Indipendente (Horizons + Gaia) | OWC |
 |---|---:|---:|---:|---:|
 | TCA (UT) | 00:12:33,8 | 00:12:30,7 | 00:12:30,75 | non pubblicata |
-| Parametro d'impatto | 812,6 km | 847,7 km | 847,8 km | 797 km |
+| Parametro d'impatto | 812,5 km | 847,6 km | 847,8 km | 797 km |
 | Durata centrale | 0,31 s | 0,31 s | — | non pubblicata |
 | Diametro | 4,624 ± 0,21 km | 4,624 km | — | 4,62 km |
 | Velocità relativa | 14,76 km/s | 14,76 km/s | 14,763 km/s | 14,76 km/s |
@@ -372,9 +378,9 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 - **Motore.** Con gli elementi JPL AstDyn sta a **0,1 km** e **0,04 s** dal
   calcolo indipendente.
 - **Orbita di partenza.** Qui l'orbita pesa sull'impatto: la `.eq1` dà
-  812,6 km, JPL 847,7 km (35 km, 23 mas).
-- **OWC.** Con la `.eq1` lo scarto è **+15,6 km** (10,1 mas, **0,15σ**); con
-  gli elementi JPL +50,7 km. OWC è quindi più vicino alla nostra orbita AstDyS
+  812,5 km, JPL 847,6 km (35,1 km, 23 mas).
+- **OWC.** Con la `.eq1` lo scarto è **+15,5 km** (10,0 mas, **0,15σ**); con
+  gli elementi JPL +50,6 km. OWC è quindi più vicino alla nostra orbita AstDyS
   che a quella di JPL per questo oggetto.
 - Attenzione: ricostruendo l'evento dagli **elementi `<Orbit>`** pubblicati da
   OWC nello stesso XML si ottiene un impatto di ~1426 km, cioè ~600 km
@@ -422,7 +428,7 @@ che usa l'app.
 | Evento | 1σ AstDyn | 1σ OWC | Scarto sull'impatto | In unità di σ |
 |---|---:|---:|---:|---:|
 | 6.1 (9091) | 23,2 km | non disponibile qui | 15,3 km | 0,66σ (nostra) |
-| 6.2 (420248) | 102,2 km | 100 km (0,0647″) | 15,6 km | 0,15σ |
+| 6.2 (420248) | 102,2 km | 100 km (0,0647″) | 15,5 km | 0,15σ |
 
 Sull'evento 6.2 i due enti dichiarano la stessa incertezza (102 km contro
 100 km) e le due previsioni cadono a **0,15σ** l'una dall'altra: l'accordo è
@@ -504,16 +510,13 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 1. **DE440 contro DE441**: AstDyn usa DE440, Horizons DE441. All'epoca degli
    elementi la differenza totale del §4.1 è ≤ 0,01 mas (Bennu 0,14 mas),
    quindi non è un limite a questo livello.
-2. **Tabella di default dei perturbatori asteroidali errata.** Senza SPK
-   (`sb441-n16.bsp` non installato) AstDyn ricade su
-   `AsteroidPerturbations::loadAstDynDefaultSet`, i cui elementi "J2000"
-   danno posizioni sbagliate di 4–5 AU già a J2000 (Cerere 4,5 AU). Con
-   quella tabella (9091) sbaglia di 6,7 km a +180 giorni. La tabella va
-   rigenerata o rimossa; anche le masse di Vesta, Pallade e Igea sono più
-   alte dell'1–4%.
+2. **Tabella analitica dei perturbatori (senza SPK)**: corretta in questa
+   revisione, ma è un modello a due corpi dall'epoca MJD 61200: rispetto a
+   sb441-n16 sbaglia di 6e-3 AU dopo un anno e fino a 0,06 AU nel 2030 (a
+   J2000 fino a 1 AU). Per archi lunghi serve l'SPK.
 3. **Bennu**: 1,85 mas a −180 giorni anche con l'SPK; la soluzione JPL
    include effetti non gravitazionali non attivi qui.
-4. **Tolleranza di RKF78**: il default 1e-12 lascia fino a 0,08 mas a
+4. **Tolleranza di RKF78**: il default 1e-12 lascia su (9091) fino a 0,07 mas a
    ±180 giorni; con 1e-13 (o con l'integratore Gauss) il residuo scende a
    0,00 mas (§2). Non cambiata.
 5. **Sei oggetti** per i test A–C, da un NEA in avvicinamento (Eros, 0,40 AU)
@@ -533,19 +536,19 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 | Grandezza | Risultato |
 |---|---|
-| Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL; distanza 3D, limite superiore) | **≤ 0,07 mas**, Bennu ≤ 0,50 mas |
-| Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 0,48 mas**, Bennu ≤ 1,85 mas ((9091) a +180 g: 0,07 mas, era 4,83) |
-| Posizione astrometrica AstDyn contro Horizons, elementi JPL, 6 asteroidi, −180…+180 g | **0,00–0,26 mas**, Bennu ≤ 1,87 mas |
+| Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL; distanza 3D, limite superiore) | **≤ 0,08 mas**, Bennu ≤ 0,50 mas |
+| Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 0,55 mas**, Bennu ≤ 1,85 mas ((9091) a +180 g: 0,07 mas, era 4,83) |
+| Posizione astrometrica AstDyn contro Horizons, elementi JPL, 6 asteroidi, −180…+180 g | **0,00–0,32 mas**, Bennu ≤ 1,87 mas |
 | Idem, all'epoca degli elementi (nessuna propagazione) | **≤ 0,01 mas**, Bennu 0,14 mas |
 | Scarto con la nostra `.eq1` contro Horizons, a parità di AstDyn | massimo per oggetto **da 31,8 a 490 mas**; all'epoca degli elementi da 10,5 a 396 mas |
 | AstDyS (servizio di effemeridi) contro AstDyn con la stessa `.eq1` | Eros e Bennu 0,6–11 mas (risoluzione del servizio); altri quattro oggetti: orbita del servizio diversa dalla `.eq1` |
 | Occultazione 6.1: AstDyn (elementi JPL) contro calcolo indipendente | **0,3 km**, 0,01 s |
 | Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,1 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn (`.eq1`) contro OWC | −15,3 km (**−11,6 mas**), 0,66σ nostro; con elementi JPL −17,1 km |
-| Occultazione 6.2: impatto AstDyn (`.eq1`) contro OWC | +15,6 km (**+10,1 mas**), 0,15σ (1σ: 102 km contro 100 km) |
+| Occultazione 6.2: impatto AstDyn (`.eq1`) contro OWC | +15,5 km (**+10,0 mas**), 0,15σ (1σ: 102 km contro 100 km) |
 
 Dopo le correzioni di questa campagna, a parità di orbita di partenza AstDyn
-riproduce Horizons entro **0,26 mas** su cinque asteroidi su sei fino a
+riproduce Horizons entro **0,32 mas** su cinque asteroidi su sei fino a
 ±180 giorni, e riproduce entro 0,3 km un calcolo indipendente dell'evento a
 partire dai vettori di Horizons. Gli scarti di decine o centinaia di mas che
 si vedono usando la nostra `.eq1` vengono dalla **soluzione orbitale di

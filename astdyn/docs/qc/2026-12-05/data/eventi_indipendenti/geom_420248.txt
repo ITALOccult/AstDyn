@@ -1,0 +1,4 @@
+completo             impatto    847.8 km  TCA 2026-12-25 00:12:30.754 UT  v 14.763 km/s
+senza parallasse     impatto    847.6 km  TCA 2026-12-25 00:12:30.765 UT  v 14.763 km/s
+senza moto proprio   impatto    885.6 km  TCA 2026-12-25 00:12:30.502 UT  v 14.763 km/s
+distanza geocentrica 2.12804 AU; 1 km = 0.6479 mas

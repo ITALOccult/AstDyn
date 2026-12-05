@@ -1,0 +1,20 @@
+== N=0
+orbita .eq1    t_ca=61399.0072031 MJD (00:10:22.35)  imp=1565.7 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+elementi JPL   t_ca=61399.0072427 MJD (00:10:25.77)  imp=1563.9 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+real 4.35
+user 1.25
+== N=50
+orbita .eq1    t_ca=61399.0072030 MJD (00:10:22.34)  imp=1565.8 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+elementi JPL   t_ca=61399.0072427 MJD (00:10:25.77)  imp=1563.9 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+real 2.74
+user 1.47
+== N=100
+orbita .eq1    t_ca=61399.0072030 MJD (00:10:22.34)  imp=1565.8 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+elementi JPL   t_ca=61399.0072427 MJD (00:10:25.77)  imp=1563.9 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+real 3.18
+user 1.62
+== N=373
+orbita .eq1    t_ca=61399.0072030 MJD (00:10:22.34)  imp=1565.7 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+elementi JPL   t_ca=61399.0072427 MJD (00:10:25.77)  imp=1563.9 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+real 6.93
+user 3.04
