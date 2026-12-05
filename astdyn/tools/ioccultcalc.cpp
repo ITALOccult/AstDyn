@@ -803,15 +803,16 @@ int main(int argc, char** argv) {
                                       << ce.what() << ")\n";
                         }
                     }
-                    // NB: read_eq1 da' a in AU e lambda in GRADI (unita' AstDyS
-                    // grezze). equinoctial_to_keplerian vuole a in AU (ok) ma
-                    // lambda in RADIANTI (lo usa in M = lambda - varpi con varpi
-                    // in rad). to_si() faceva 'a->km, lambda->rad': serviva solo
-                    // la seconda meta'. Convertiamo qui solo lambda.
+                    // read_eq1 restituisce a in AU e lambda in GRADI (unita'
+                    // AstDyS grezze); equinoctial_to_keplerian converte lui
+                    // lambda in radianti quando calcola M = lambda - varpi.
+                    // Passare lambda gia' in radianti lo converte due volte e
+                    // sbaglia M di decine di gradi (osservato: 38.9 invece di
+                    // 72.7 gradi, cioe' 0.2 AU sulla posizione a sei mesi).
                     elements_opt = io::AstDysOrbitFitter::equinoctial_to_keplerian(
                         orb.elements(0), orb.elements(1), orb.elements(2),
                         orb.elements(3), orb.elements(4),
-                        orb.elements(5) * constants::DEG_TO_RAD, t0);
+                        orb.elements(5), t0);
                     std::cout << "[ioccultcalc] '" << id << "' caricato da " << ef
                               << " (elementi @MJD " << orb.epoch_mjd_tt << " TT)\n";
                                 } catch (const std::exception& e) {
