@@ -28,6 +28,7 @@ add_executable(astdyn_unit_tests
     test_horizons_client.cpp
     test_eq1_parser.cpp
     test_perturber_selection.cpp
+    test_occultation_filters.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

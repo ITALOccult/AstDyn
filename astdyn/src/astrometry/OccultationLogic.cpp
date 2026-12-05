@@ -1,5 +1,6 @@
 #include "astdyn/astrometry/AstrometricCorrections.hpp"
 #include "astdyn/astrometry/OccultationLogic.hpp"
+#include "astdyn/astrometry/OccultationFilters.hpp"
 #include "astdyn/ephemeris/CelestialBody.hpp"
 #include <utility>
 #include <array>
@@ -548,10 +549,10 @@ void OccultationLogic::evaluate_candidate(
         // ricerca del massimo avvicinamento e ne sposta l'istante.
         auto star_at_tca = [&] {
             auto e = engine.getEphemeris();
-            auto sky = e ? star.predict_at(ca.t_ca,
+            auto sky = e ? star_position_for_config(star, ca.t_ca,
                              e->getState(ephemeris::CelestialBody::EARTH, ca.t_ca)
-                               .position.to_eigen_si())
-                         : star.predict_at(ca.t_ca);
+                               .position.to_eigen_si(), config)
+                         : star_position_for_config(star, ca.t_ca, std::nullopt, config);
             if (!e) return sky;
 
             // Rotazione del frame Gaia per le stelle brillanti.
@@ -617,7 +618,7 @@ void OccultationLogic::evaluate_candidate(
         // --- NEW: Scientific & Proximity Filters ---
 
         // 1. Duration filter
-        if (config.min_duration_s > 0.1 && params.max_duration.to_seconds() < config.min_duration_s) {
+        if (is_shorter_than_minimum(params, config)) {
             if (occ_debug()) std::cerr << "[DBG]       SCARTATO: durata " << params.max_duration.to_seconds()
                 << "s < " << config.min_duration_s << "s\n";
             continue;
@@ -674,10 +675,10 @@ void OccultationLogic::evaluate_candidate(
         // ricerca del massimo avvicinamento e ne sposta l'istante.
         auto star_at_tca = [&] {
             auto e = engine.getEphemeris();
-            auto sky = e ? star.predict_at(ca.t_ca,
+            auto sky = e ? star_position_for_config(star, ca.t_ca,
                              e->getState(ephemeris::CelestialBody::EARTH, ca.t_ca)
-                               .position.to_eigen_si())
-                         : star.predict_at(ca.t_ca);
+                               .position.to_eigen_si(), config)
+                         : star_position_for_config(star, ca.t_ca, std::nullopt, config);
             if (!e) return sky;
 
             // Rotazione del frame Gaia per le stelle brillanti.
@@ -740,7 +741,7 @@ void OccultationLogic::evaluate_candidate(
         // --- Scientific Quality Filters ---
 
         // 1. Duration filter
-        if (config.min_duration_s > 0.1 && params.max_duration.to_seconds() < config.min_duration_s) {
+        if (is_shorter_than_minimum(params, config)) {
             continue;
         }
 
