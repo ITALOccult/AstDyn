@@ -23,13 +23,15 @@ namespace {
     constexpr double PERIOD_FRACTION_LIMIT    = 20.0; // max step = T_local / 20
 } // namespace
 
-AASIntegrator::AASIntegrator(double precision, std::vector<double> gms, double j2, double r_eq)
+AASIntegrator::AASIntegrator(double precision, std::vector<double> gms, double j2, double r_eq, int order)
     : precision_(precision),
       gms_(gms),
       n_bodies_(gms.size()),
       j2_(j2),
       r_eq_(r_eq)
 {
+    if (order != 4 && order != 6) throw std::invalid_argument("AASIntegrator: order must be 4 or 6");
+    order_ = order;
     const double k = std::pow(2.0, 1.0/3.0);
     w1 = 1.0 / (2.0 - k);
     w0 = 1.0 - 2.0 * w1;
@@ -150,7 +152,7 @@ void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen
     // with precision 1e-4, 4.87 km from Horizons.
     double stage_time = t;
     auto drift = [&](double h) {
-        q += p * h;
+        compensated_add(q, kahan_q_, p * h);
         stage_time += h;
         if (phi.size() > 0) {
             const size_t n6 = n_bodies_ * 6;
@@ -169,7 +171,7 @@ void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen
         const Eigen::VectorXd p_mid = p + 0.5 * h * force_start;
         const Eigen::VectorXd force = f(stage_time, join_state(q, p_mid)).tail(n_bodies_ * 3);
         stats_.num_function_evals++;
-        p += force * h;
+        compensated_add(p, kahan_p_, force * h);
         if (phi.size() > 0) {
             const size_t n3 = n_bodies_ * 3;
             const size_t n6 = n_bodies_ * 6;
@@ -180,7 +182,17 @@ void AASIntegrator::symplectic_step(const DerivativeFunction& f, double t, Eigen
         }
         stats_.num_function_evals++;
     };
-    drift(c1*ds); kick(d1*ds); drift(c2*ds); kick(d2*ds); drift(c2*ds); kick(d1*ds); drift(c1*ds);
+    auto yoshida4 = [&](double h) {
+        drift(c1*h); kick(d1*h); drift(c2*h); kick(d2*h); drift(c2*h); kick(d1*h); drift(c1*h);
+    };
+    if (order_ == 6) {
+        // Triple jump of the 4th-order scheme (Yoshida 1990): order 6.
+        const double z1 = 1.0 / (2.0 - std::pow(2.0, 1.0 / 5.0));
+        const double z0 = 1.0 - 2.0 * z1;
+        yoshida4(z1 * ds); yoshida4(z0 * ds); yoshida4(z1 * ds);
+    } else {
+        yoshida4(ds);
+    }
 }
 
 double AASIntegrator::estimate_step_size(const Eigen::VectorXd& q, const Eigen::VectorXd& p, double target_dt) const {
@@ -230,11 +242,12 @@ Eigen::VectorXd AASIntegrator::integrate(const DerivativeFunction& f, const Eige
     double t = t0, dir = (tf > t0) ? 1.0 : -1.0;
     Eigen::VectorXd q, p; split_state(y0, q, p);
     Eigen::MatrixXd phi = init_phi_from_state(y0);
+    reset_compensation(q.size());
 
     while (std::abs(tf - t) > constants::DEFAULT_TOLERANCE && stats_.num_steps < MAX_INTEGRATION_STEPS) {
         double dt = estimate_step_size(q, p, std::abs(tf - t));
         symplectic_step(f, t, q, p, phi, dt * dir);
-        t += dt * dir; stats_.num_steps++;
+        advance_time(t, dt * dir); stats_.num_steps++;
     }
     stats_.final_time = t;
     throw_if_not_reached(t, tf);
@@ -247,10 +260,11 @@ void AASIntegrator::integrate_steps(const DerivativeFunction& f, const Eigen::Ve
     Eigen::VectorXd q, p; split_state(y0, q, p);
     Eigen::MatrixXd phi = init_phi_from_state(y0);
 
+    reset_compensation(q.size());
     t_out.push_back(t); y_out.push_back(y0);
     while (std::abs(tf - t) > constants::DEFAULT_TOLERANCE && stats_.num_steps < MAX_INTEGRATION_STEPS) {
         double dt = estimate_step_size(q, p, std::abs(tf - t));
-        symplectic_step(f, t, q, p, phi, dt * dir); t += dt * dir; stats_.num_steps++;
+        symplectic_step(f, t, q, p, phi, dt * dir); advance_time(t, dt * dir); stats_.num_steps++;
         t_out.push_back(t);
         y_out.push_back((phi.size() > 0) ? finalize_state_phi(q, p, phi) : join_state(q, p));
     }
@@ -262,17 +276,42 @@ std::vector<Eigen::VectorXd> AASIntegrator::integrate_at(const DerivativeFunctio
     std::vector<Eigen::VectorXd> res; res.reserve(t_targets.size());
     double t = t0; Eigen::VectorXd q, p; split_state(y0, q, p);
     Eigen::MatrixXd phi = init_phi_from_state(y0);
+    reset_compensation(q.size());
 
     for (double target : t_targets) {
         double dir = (target > t) ? 1.0 : -1.0;
         while (std::abs(target - t) > constants::DEFAULT_TOLERANCE && stats_.num_steps < MAX_INTEGRATION_STEPS) {
             double dt = estimate_step_size(q, p, std::abs(target - t));
-            symplectic_step(f, t, q, p, phi, dt * dir); t += dt * dir; stats_.num_steps++;
+            symplectic_step(f, t, q, p, phi, dt * dir); advance_time(t, dt * dir); stats_.num_steps++;
         }
         throw_if_not_reached(t, target);
         res.push_back((phi.size() > 0) ? finalize_state_phi(q, p, phi) : join_state(q, p));
     }
     return res;
+}
+
+// Compensated (Kahan) summation of the many small increments of q, p and t.
+// With ~1e5-1e7 steps the rounding of plain additions grows and, below
+// precision 1e-4, dominated the error (two-body, 1000 days: 2.1e-4 km at 1e-4,
+// 3.9e-3 km at 1e-6 before 2026-12-05).
+void AASIntegrator::reset_compensation(Eigen::Index n) {
+    kahan_q_ = Eigen::VectorXd::Zero(n);
+    kahan_p_ = Eigen::VectorXd::Zero(n);
+    kahan_t_ = 0.0;
+}
+
+void AASIntegrator::compensated_add(Eigen::VectorXd& x, Eigen::VectorXd& c, const Eigen::VectorXd& delta) {
+    const Eigen::VectorXd y = delta - c;
+    const Eigen::VectorXd sum = x + y;
+    c = (sum - x) - y;
+    x = sum;
+}
+
+void AASIntegrator::advance_time(double& t, double dt) {
+    const double y = dt - kahan_t_;
+    const double sum = t + y;
+    kahan_t_ = (sum - t) - y;
+    t = sum;
 }
 
 // The step limit used to end the loop silently and return the state at an earlier

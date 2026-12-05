@@ -151,7 +151,7 @@ void AstDynEngine::load_integrator_settings(const core::IOCConfig& ioc) {
     // il 27% in piu' (386 s contro 305 s). Il vecchio timore che 1e-12 facesse
     // collassare il passo valeva prima del fix del deadlock: oggi non succede.
     config_.tolerance = ioc.get<double>("integrator.tolerance", 1e-14);
-    config_.aas_precision = ioc.get<double>("integrator.aas_precision", 1e-4);
+    config_.aas_precision = ioc.get<double>("integrator.aas_precision", 1e-2);
 }
 
 void AstDynEngine::load_physics_settings(const core::IOCConfig& ioc) {

@@ -18,6 +18,8 @@
 #include <gtest/gtest.h>
 #include <astdyn/AstDynEngine.hpp>
 #include <astdyn/core/Constants.hpp>
+#include <astdyn/propagation/AASIntegrator.hpp>
+#include <astdyn/propagation/Propagator.hpp>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
@@ -51,7 +53,7 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> elements_of(const HorizonsState& 
 struct RunOptions {
     IntegratorType type = IntegratorType::RKF78;
     double tolerance = 1e-12;
-    double aas_precision = 1e-4;
+    double aas_precision = AstDynConfig{}.aas_precision;
     bool is_full_model = true;
     double a2_au_d2 = 0.0;
 };
@@ -128,7 +130,6 @@ TEST(IntegratorComparative, MainBeltOneYearAgainstHorizons) {
         RunOptions run;
         run.type = type;
         run.tolerance = 1e-13;
-        run.aas_precision = 1e-4;   // default; 1e-6 costs ~100 s here for no gain
         const auto t0 = std::chrono::steady_clock::now();
         const double error_km = (propagate_au(k0, 2461565.5, run) - horizons_au).norm() * AU_KM;
         const double cpu_s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -153,7 +154,6 @@ TEST(IntegratorComparative, IcarusThroughPerihelionAgainstHorizons) {
             RunOptions run;
             run.type = type;
             run.tolerance = 1e-13;
-            run.aas_precision = 1e-4;   // default; 1e-6 costs ~300 s here for no gain
             run.a2_au_d2 = -3.75258537133E-15;
             const auto t0 = std::chrono::steady_clock::now();
             const double error_km = (propagate_au(k0, jd, run) - pos_au).norm() * AU_KM;
@@ -165,16 +165,17 @@ TEST(IntegratorComparative, IcarusThroughPerihelionAgainstHorizons) {
     }
 }
 
-// AAS on a two-body orbit (no ephemerides), 1000 days, against the exact Kepler
-// solution. Measured 2026-12-05: 4.3e-4, 2.1e-4, 2.3e-3, 3.9e-3 km for precision
-// 1e-3 ... 1e-6: below 1e-4 the error does not fall any more (millions of steps,
-// rounding), so the default 1e-4 is the useful setting. The test checks the level.
+// AAS (order 6, the default) on a two-body orbit, 1000 days, against the exact
+// Kepler solution. With compensated summation the error keeps falling as the
+// precision is tightened (before 2026-12-05, order 4 without it: 2.1e-4 km at
+// 1e-4 and 3.9e-3 km at 1e-6, rounding-limited).
 TEST(IntegratorComparative, AASOnKeplerOrbit) {
     const KeplerOrbit orbit{2.7, 0.2, 10.0, 80.0, 70.0, 0.0, 2461200.5};
     const auto k0 = elements_at(orbit, orbit.epoch_jd);
     const double target_jd = 2461200.5 + 1000.0;
     const Eigen::Vector3d exact_au = kepler_position_au(orbit, target_jd);
-    for (double precision : {1e-3, 1e-4, 1e-5, 1e-6}) {
+    double previous_km = 1e300;
+    for (double precision : {1e-1, 3e-2, 1e-2, 3e-3}) {
         RunOptions run;
         run.type = IntegratorType::AAS;
         run.aas_precision = precision;
@@ -182,8 +183,10 @@ TEST(IntegratorComparative, AASOnKeplerOrbit) {
         const double error_km = (propagate_au(k0, target_jd, run) - exact_au).norm() * AU_KM;
         std::cout << "[AAS Kepler 1000 d] precision " << std::scientific << precision << " error "
                   << error_km << " km\n";
-        EXPECT_LT(error_km, 0.01) << "precision " << precision;
+        EXPECT_LT(error_km, previous_km) << "precision " << precision;
+        previous_km = error_km;
     }
+    EXPECT_LT(previous_km, 1e-3);
 }
 
 // Ten years of a two-body orbit (no ephemerides) against the exact solution.
@@ -197,7 +200,6 @@ TEST(IntegratorComparative, TwoBodyTenYearsAgainstKepler) {
         RunOptions run;
         run.type = type;
         run.tolerance = 1e-13;
-        run.aas_precision = 1e-4;
         run.is_full_model = false;
         const double error_km = (propagate_au(k0, target_jd, run) - exact_au).norm() * AU_KM;
         std::cout << "[two-body 10 y] " << name_of(type) << " " << std::scientific << error_km << " km\n";
@@ -212,12 +214,15 @@ TEST(IntegratorComparative, TwoBodyTenYearsAgainstKepler) {
 // its 20 million steps, and it used to return the state of ~3300 days labelled as
 // the requested epoch (110 degrees off in mean anomaly). Now it refuses.
 TEST(IntegratorComparative, AASRefusesToStopEarlySilently) {
+    // Order 4 at precision 1e-6: ten years need more than the 2e7-step limit.
+    propagation::PropagatorSettings s;
+    s.include_planets = s.include_moon = s.include_relativity = false;
+    s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
+    propagation::Propagator prop(std::make_shared<propagation::AASIntegrator>(1e-6, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4),
+                                 std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const KeplerOrbit orbit{2.5, 0.1, 5.0, 0.0, 0.0, 0.0, 2461200.5};
-    RunOptions run;
-    run.type = IntegratorType::AAS;
-    run.aas_precision = 1e-6;
-    run.is_full_model = false;
-    EXPECT_ANY_THROW(propagate_au(elements_at(orbit, orbit.epoch_jd), 2461200.5 + 3652.5, run));
+    const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
+    EXPECT_ANY_THROW(prop.propagate_cartesian(start, time::EpochTDB::from_jd(orbit.epoch_jd + 3652.5)));
 }
 
 // ---------------------------------------------------------------------------
@@ -264,7 +269,8 @@ TEST(IntegratorComparative, OrderOfConvergenceAtFixedStep) {
         {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(h, 1e-14, 1e-8, h); }},
         {"RADAU", 20.0, 5.0, [](double h) { return std::make_shared<RadauIntegrator>(h, BIG, h * 0.999999, h); }},
         {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(BIG, h, h, h); }},
-        {"AAS", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}); }},
+        {"AAS4", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4); }},
+        {"AAS6", 0.2, 6.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 6); }},
     };
     for (const auto& c : cases) {
         const double order = observed_order(c.make, c.h);
@@ -331,7 +337,6 @@ TEST(IntegratorComparative, AASWithRelativityOnIcarus) {
     reference.tolerance = 1e-14;
     RunOptions aas;
     aas.type = IntegratorType::AAS;
-    aas.aas_precision = 1e-4;
     const double diff_km = (propagate_au(k0, 2461565.5, aas) - propagate_au(k0, 2461565.5, reference)).norm() * AU_KM;
     std::cout << "[AAS Icarus 1 y] AAS - RKF78 " << std::scientific << diff_km << " km\n";
     EXPECT_LT(diff_km, 0.01);
