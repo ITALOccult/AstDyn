@@ -7,6 +7,10 @@ Codice controllato:
 - IOccultCalc-app (ITALOccult/IOccultCalc-app, branch `feature/jpl-orbit-source`, PR #1): commit `d4befba`,
   submodule `external/AstDyn` a `0ca1a7d`.
 
+**Due giri.** Le sezioni 1–6 sono il **primo giro** (codice `0ca1a7d` / `d4befba`), lasciate come
+erano. La sezione 7 è il **secondo giro**, rifatto con gli stessi controlli dopo le correzioni del
+codice (AstDyn `6660635`, app con submodule a `6660635`).
+
 Ogni numero di questo rapporto è stato misurato con i comandi e gli script in `scripts/`; i dati
 grezzi sono in `data/`, i log in `log/`. Nessun valore è stato ricostruito o arrotondato a mano.
 
@@ -121,3 +125,79 @@ git submodule update --init --recursive && (cd bridge && ./build_xcframework.sh)
 # campagna (gli script contengono percorsi assoluti del Mac usato)
 scripts/campaign5.sh <cartella di lavoro>
 ```
+
+## 7. Secondo giro — dopo le correzioni del codice (5 dicembre 2026, 17:55–18:15 UTC)
+
+Codice controllato: AstDyn `6660635` (branch `claude/project-thread-kat0pg`); IOccultCalc-app
+`feature/jpl-orbit-source` con il submodule `external/AstDyn` a `6660635`, XCFramework ricostruito
+(`bridge/build_xcframework.sh`, non committato). Log in `log/giro2/`, dati in
+`data/campagna_giro2/` e `data/yarkovsky_apophis/`. Stessa macchina del primo giro.
+
+### 7.1 Correzioni verificate in questo giro (un commit ciascuna, con test)
+
+| Correzione | Prima | Dopo | Commit |
+|---|---|---|---|
+| Durata minima | evento (9091) da 0,33 s scartato con limite 0,2 s | tenuto con 0,2 s, scartato con 0,4 s | AstDyn `4f76aaa`, app `b4db776` |
+| Calo minimo di magnitudine | calo 8,21 mag accettato con limite 9 mag | scartato con 9, accettato con 8 | app `b4db776` |
+| Moto proprio della stella spento (elementi JPL) | 1563,9 km, nessun effetto | 1451,8 km (calcolo indipendente senza moto proprio: 1451,0 km) | AstDyn `4f76aaa` |
+| Parallasse della stella spenta | nessun effetto | 1563,6 km invece di 1563,9 | AstDyn `4f76aaa` |
+| UT1−UTC | −0,150 s fisso dopo il 2025 | file IERS `finals2000A.all` (3-12-2026): −0,1146 s a MJD 61399; longitudine dell'ombra di (9091) al TCA 15,286182° → 15,286035° (−0,000148°, ~14 m) | AstDyn `5a1f214`, app `4d88f33` |
+| AAS nel bridge (30 g) | 910 s di CPU, 49 335 223 km di errore | 0,01 mas a +30 g, 0,45 mas a +180 g, 3,4 s | app `1c8afd9` |
+| GRKN nel bridge | parametri scambiati | 0,01 mas a +30 g, 0,35 mas a +180 g | app `1c8afd9` |
+| Keplero, M non convergenti su 36 000 (e = 0,98/0,99/0,995/0,999) | 30/265/274/518, poi E = M silenzioso | 0; residuo massimo 8,9e-16 | AstDyn `02b6e3d` |
+| IOD di Gauss su (203) Pompeja | a = −0,000001 AU, e = 1,8e9 | a = 2,4873 AU, e = 0,0160, i = 3,2150° (AstDyS 2,7385; 0,0611; 3,1721°) | AstDyn `828acfa` |
+| Parser `.rwo` di `ParserFactory` | eccezione sempre | 4745 osservazioni ottiche di (203) lette | AstDyn `db909ac` |
+| J2 terrestre | segnaposto radiale, frame sbagliato | campo zonale completo; test analitico a 7000 km entro 1e-6 | AstDyn `115d6dc` |
+| Yarkovsky (modello JPL A1/A2) | mai applicato | (99942) Apophis contro Horizons JPL#220, ±1 e ±2 anni: massimo **8,90 km → 0,063 km** | AstDyn `6660635` |
+
+### 7.2 Tabella dei controlli, secondo giro accanto al primo
+
+| # | Controllo | Primo giro | Secondo giro | Comando / log | Durata (2° giro) |
+|---|---|---|---|---|---|
+| 1 | Suite gtest con dati reali | 227/227 | **241/241 passati, 0 saltati** | `astdyn_unit_tests` (`log/giro2/gtest_completo.log`) | 1,1 s |
+| 2 | ctest | 227/227 | **241/241** | `ctest --output-on-failure` (`log/giro2/ctest.log`) | 2,1 s |
+| 3 | Suite senza variabili d'ambiente | 222 + 5 saltati | 233 passati, **8 saltati** (i 5 di prima più J2, IOD di Gauss e Yarkovsky, che chiedono effemeridi o dati) | `log/giro2/gtest_senza_env.log` | 0,1 s |
+| 4 | ASan + UBSan | 227/227, 0 errori | **241/241, 0 errori** | `log/giro2/asan_run.log` | build 39 s, esecuzione 6 s |
+| 5 | Warning `-Wall -Wextra` | 17, nessuno in righe nuove | build completa della suite in cartella separata: **11 warning distinti, nessuno in righe scritte oggi** (gli stessi tipi del primo giro: gtest, `find_tca` e `trim` inutilizzate, `override` mancante in `GRKNIntegrator.hpp`, `GaiaClient` deprecato, 3 variabili inutilizzate nei test, avviso del linker) | `log/giro2/warnings_unici.txt` | 35 s |
+| 6 | clang-tidy con il `.clang-tidy` del repository | NON ESEGUITO | **Eseguito** (LLVM 23.1.7 da Homebrew) sugli 11 file `.cpp` toccati da questa revisione (esclusi i binding Python): 1484 avvisi distinti, quasi tutti in header e codice preesistenti; **45 su righe scritte oggi**, nessun errore. Dei 45: 19 di stile `modernize` (tipo di ritorno in coda, `nodiscard`), 11 inizializzatori designati, 9 di dimensione/complessità (soglie del file: 15 righe, complessità 5), 3 `throwing-static-initialization` (costanti statiche `std::string`/`Eigen`), 2 parametri dello stesso tipo adiacenti, 1 suggerimento `std::numbers::pi`. Nessuno indica un errore di calcolo; non corretti | `scripts/clang_tidy_file_toccati.sh` (`log/giro2/clang_tidy_righe_di_questa_revisione.txt`) | 21 s |
+| 7 | Test esclusi dalla build | `test_integrator_comparative.cpp` non compila | **Invariato**: stesso errore `__construct_at` | `log/giro2/test_integrator_comparative.log` | — |
+| 8 | `bridge_smoke` su (9091) | OK, r = 2,39533987 AU | **OK, output identico byte per byte** | `log/giro2/bridge_smoke.log` | — |
+| 9 | `swift build` | OK, 1 warning | **OK** in cartella di build nuova, stesso warning (`AsteroidSheets.swift:123`) | `log/giro2/swift_build_pulita.log` | 9 s |
+| 10 | Test Swift | nessun target | nessun target | — | — |
+| 11 | Propagazione ≤ 0,5 mas a ±90 g (test A) | passa; Bennu 0,50 | **identico**: tutti i file `*_prop.txt` uguali; unica differenza una cifra di `de` di Eros a −180 g (−1,979e-12 → −1,978e-12) | `scripts/campaign6.sh` (`data/campagna_giro2/`) | 4 min 33 s |
+| 12 | Modello di osservazione (test B/C) | passa; Bennu 1,87 a −180 g | **identico** (`*_pos.txt`, `three.txt` uguali) | idem | (incluso) |
+| 13 | Eventi contro calcolo indipendente | 0,3 km / 0,2 km | **identico**: (9091) 1563,9 km, (420248) 847,6 km, stessi TCA | `event_jpl` (`data/campagna_giro2/event_*.txt`) | (incluso) |
+| 14 | Indipendenza dall'integratore (Gauss su 9091) | 0,00 mas | **identico** | `9091_gauss.txt` | (incluso) |
+| 15 | Confronto AstDyS | — | **identico** (`astdys_cmp.txt` uguale) | `scripts/cmp.py` | — |
+
+**Perché la validazione non cambia.** I sei asteroidi sono lontani dalla Terra (J2 terrestre
+trascurabile; Eros a 0,40 AU cambia di 1e-15 in `e`), nessuno ha parametri A1/A2 nelle
+configurazioni usate (Yarkovsky spento), e `event_jpl` dà grandezze geocentriche che non
+dipendono da UT1. L'effetto di UT1 sulla traccia (~14 m) è nella riga UT1−UTC di §7.1.
+
+### 7.3 Effetti sul Mac dell'installazione di clang-tidy
+
+`brew install llvm` (con `HOMEBREW_NO_AUTO_UPDATE`, `HOMEBREW_NO_INSTALL_UPGRADE`,
+`HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK`, `HOMEBREW_NO_INSTALL_CLEANUP`) ha installato `llvm`
+23.1.7 (keg-only, non nel PATH) e `z3` 5.4.1, ma ha anche **aggiornato due librerie già presenti**,
+richieste da llvm: `lz4` 1.10.0 → 1.11.1 e `zstd` 1.5.7_1 → 1.6.0. Le versioni precedenti sono
+ancora nel Cellar (pulizia disattivata). Log: `log/giro2/brew_install_llvm.log`.
+
+### 7.4 Punti aperti dopo il secondo giro
+
+1. **OWC, evento (9091)**: 15–17 km, causa non identificata (invariato).
+2. **Bennu**: 1,85–1,87 mas a −180 g. Horizons usa la soluzione JPL#118 con A1 = A2 = A3 = 0 e un
+   modello fisico (AMRAT 2,636e-6 m²/kg, RHO) di pressione di radiazione che AstDyn non ha; il modello
+   A1/A2 aggiunto non si applica.
+3. **App e Yarkovsky**: la libreria applica A1/A2, ma l'app non ha un campo per inserirli: il suo
+   interruttore Yarkovsky resta senza effetto. La matrice di transizione (STT) non include il termine.
+4. `test_integrator_comparative.cpp` non compila; 45 avvisi clang-tidy di stile su righe nuove.
+5. Il punto 2 della §5 (unità in `GaussIOD`) è **risolto** (`828acfa`); restano i punti 5–7 della §5
+   e le note "Known code issue" ancora presenti nei manuali (AAS senza avanzamento del tempo nel passo,
+   GRKN con velocità nulla, SABA4 di ordine 2 ancora accettato dal bridge, `j2000_to_icrs` invertita,
+   ripiego silenzioso sull'EMB, due tabelle di GM, flag dei singoli pianeti, tabella dei 30 asteroidi,
+   residui senza tempo-luce in `ResidualAnalysis`, moto polare, nutazione a 20 termini).
+
+**Esito del secondo giro.** Tutti i controlli eseguiti passano e nessun numero della validazione
+peggiora. **Non è una certificazione**: restano i punti aperti di §7.4.
+

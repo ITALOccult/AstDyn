@@ -21,8 +21,12 @@ comandi per riprodurre ogni tabella.
 
 ### Errori trovati e corretti da questa campagna
 
-Tutti i numeri di questo documento sono stati prodotti **dopo** queste
-correzioni (AstDyn `0ca1a7d`, app `d4befba`). Il rapporto del controllo qualità, con
+Tutti i numeri di questo documento sono stati prodotti **dopo** le correzioni
+1–12 (AstDyn `0ca1a7d`, app `d4befba`). Dopo le correzioni 13–20 (AstDyn
+`6660635`, app con submodule a `6660635`) la campagna completa (test A, B, C,
+eventi, confronto AstDyS) è stata rifatta il 2026-12-05 alle 17:58 UTC: tutti i
+valori sono **identici** a quelli pubblicati qui, salvo una cifra di `de` di
+(433) Eros a −180 g (−1,979e-12 → −1,978e-12), senza effetto sui mas. Il rapporto del controllo qualità, con
 script, dati grezzi e log di ogni numero, è in
 [`astdyn/docs/qc/2026-12-05/`](astdyn/docs/qc/2026-12-05/RAPPORTO_CONTROLLO_QUALITA.md).
 
@@ -40,6 +44,14 @@ script, dati grezzi e log di ogni numero, è in
 | 11 | SPK dei perturbatori azzerato anche nella propagazione della covarianza (STT) | con 50 perturbatori, 34 scartati | AstDyn `51b34d3` |
 | 12 | Espressioni Eigen su temporanei (`auto x = v.to_eigen_si() / k`): comportamento indefinito, trovato con AddressSanitizer | nessuno misurabile finora (numeri identici prima e dopo) | AstDyn `0ca1a7d` |
 | 8 | Il confronto astrometrico con Horizons (`QUANTITIES=1`) non deve includere la deflessione | 2–3,5 mas dopo la correzione 2 | app `ec9e86b` |
+| 13 | Interruttori dell'app senza effetto: durata minima (scartava tutto sopra 0,1 s), calo minimo di magnitudine (mai applicato), moto proprio e parallasse della stella (mai letti) | evento (9091) da 0,33 s scartato con limite 0,2 s; calo 8,21 mag accettato con limite 9 mag; impatto 1563,9 km anche senza moto proprio (corretto: 1451,8 km; calcolo indipendente 1451,0 km) | AstDyn `4f76aaa`, app `b4db776` |
+| 14 | UT1−UTC fermo a −0,150 s per ogni data dopo il 2025 (nessun file IERS caricato) | evento (9091): con il file IERS UT1−UTC = −0,1146 s e longitudine dell'ombra al TCA −0,000148° (~14 m) | AstDyn `5a1f214`, app `4d88f33` |
+| 15 | Integratori AAS e GRKN costruiti con parametri sbagliati nel bridge | AAS: 910 s di CPU e 49 milioni di km di errore a +30 g; corretto: 0,01 mas a +30 g, 0,45 mas a +180 g | app `1c8afd9` |
+| 16 | Keplero: nessuna convergenza per alcuni M con e ≥ 0,98, e uso silenzioso di E = M | su 36 000 valori di M: 30/265/274/518 casi non convergenti a e = 0,98/0,99/0,995/0,999; corretto: 0, residuo massimo 8,9e-16 | AstDyn `02b6e3d` |
+| 17 | IOD di Gauss: vettori dell'osservatore in metri divisi per l'AU in km | (203) Pompeja: a = −0,000001 AU, e = 1,8e9; corretto: a = 2,487 AU, e = 0,016, i = 3,215° (AstDyS 2,7385 AU, 0,0611, 3,1721°) | AstDyn `828acfa` |
+| 18 | `OrbFitRWOParser::parse` lanciava sempre un'eccezione | file `.rwo` illeggibili da `ParserFactory` | AstDyn `db909ac` |
+| 19 | J2 terrestre: segnaposto radiale, posizione della Terra sbagliata e frame equatoriale in integrazione eclittica | nessun effetto misurabile sui sei oggetti (vedi sopra); il test analitico a 7000 km passa a 1e-6 | AstDyn `115d6dc` |
+| 20 | Yarkovsky: `include_yarkovsky` non letto da nessun modello di forze | (99942) Apophis, Horizons JPL#220, ±1 e ±2 anni: 8,90 km senza il termine, 0,063 km con il modello A1/A2 di JPL | AstDyn `6660635` |
 
 ---
 
@@ -132,9 +144,11 @@ di ciascuna epoca.
 | (420248) 2011 JW2 | 2,25–4,34 | 0,14 | 0,01 | 0,01 | 0,00 | 0,00 | 0,00 | 0,07 | 0,55 |
 
 Cinque asteroidi su sei stanno **sotto 0,6 mas** fino a ±180 giorni, e sotto
-0,1 mas fino a ±90 giorni. Bennu è il caso peggiore (1,85 mas a −180 giorni):
-la soluzione JPL di Bennu include effetti non gravitazionali (Yarkovsky) che
-qui non sono attivi; non verificato oltre.
+0,1 mas fino a ±90 giorni. Bennu è il caso peggiore (1,85 mas a −180 giorni).
+Horizons usa per Bennu la soluzione JPL#118 con A1 = A2 = A3 = 0 e con i
+parametri fisici AMRAT (rapporto area/massa, 2,636e-6 m²/kg) e RHO (densità):
+cioè un modello di pressione di radiazione e termico che AstDyn non ha. Il
+modello A1/A2 aggiunto con la correzione 20 non si applica a questa soluzione.
 
 ### 3.2 Dettaglio su (9091) Ishidatakaki
 
@@ -514,8 +528,10 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    revisione, ma è un modello a due corpi dall'epoca MJD 61200: rispetto a
    sb441-n16 sbaglia di 6e-3 AU dopo un anno e fino a 0,06 AU nel 2030 (a
    J2000 fino a 1 AU). Per archi lunghi serve l'SPK.
-3. **Bennu**: 1,85 mas a −180 giorni anche con l'SPK; la soluzione JPL
-   include effetti non gravitazionali non attivi qui.
+3. **Bennu**: 1,85 mas a −180 giorni anche con l'SPK; la soluzione JPL#118
+   usa un modello fisico (AMRAT, RHO) di pressione di radiazione che AstDyn
+   non ha. Il modello empirico A1/A2 di JPL è invece implementato e verificato
+   su (99942) Apophis (correzione 20); l'app non ha ancora un campo per A1, A2.
 4. **Tolleranza di RKF78**: il default 1e-12 lascia su (9091) fino a 0,07 mas a
    ±180 giorni; con 1e-13 (o con l'integratore Gauss) il residuo scende a
    0,00 mas (§2). Non cambiata.
@@ -542,6 +558,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Idem, all'epoca degli elementi (nessuna propagazione) | **≤ 0,01 mas**, Bennu 0,14 mas |
 | Scarto con la nostra `.eq1` contro Horizons, a parità di AstDyn | massimo per oggetto **da 31,8 a 490 mas**; all'epoca degli elementi da 10,5 a 396 mas |
 | AstDyS (servizio di effemeridi) contro AstDyn con la stessa `.eq1` | Eros e Bennu 0,6–11 mas (risoluzione del servizio); altri quattro oggetti: orbita del servizio diversa dalla `.eq1` |
+| Yarkovsky, (99942) Apophis contro Horizons JPL#220, ±1 e ±2 anni | **0,063 km** (8,90 km senza il termine) |
 | Occultazione 6.1: AstDyn (elementi JPL) contro calcolo indipendente | **0,3 km**, 0,01 s |
 | Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,2 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn (`.eq1`) contro OWC | −15,3 km (**−11,6 mas**), 0,66σ nostro; con elementi JPL −17,1 km |

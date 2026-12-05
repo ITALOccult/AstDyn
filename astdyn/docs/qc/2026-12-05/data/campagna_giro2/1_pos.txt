@@ -1,0 +1,27 @@
+MJD 61020.0000  distanza 2.497624 AU  (distanza nostra 2.497625 AU)
+motore (elementi JPL)    dRA*cos=   +0.04 mas  dDec=   +0.03 mas  tot=   0.05 mas
+orbita AstDyS + motore   dRA*cos=  -81.62 mas  dDec=  -49.23 mas  tot=  95.32 mas
+MJD 61110.0000  distanza 3.549564 AU  (distanza nostra 3.549565 AU)
+motore (elementi JPL)    dRA*cos=   -0.01 mas  dDec=   -0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -58.35 mas  dDec=  -38.54 mas  tot=  69.93 mas
+MJD 61140.0000  distanza 3.731974 AU  (distanza nostra 3.731974 AU)
+motore (elementi JPL)    dRA*cos=   -0.01 mas  dDec=   -0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -56.97 mas  dDec=  -35.82 mas  tot=  67.29 mas
+MJD 61170.0000  distanza 3.795892 AU  (distanza nostra 3.795892 AU)
+motore (elementi JPL)    dRA*cos=   -0.00 mas  dDec=   -0.01 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -57.36 mas  dDec=  -32.83 mas  tot=  66.09 mas
+MJD 61200.0000  distanza 3.740254 AU  (distanza nostra 3.740254 AU)
+motore (elementi JPL)    dRA*cos=   +0.01 mas  dDec=   +0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -59.11 mas  dDec=  -29.46 mas  tot=  66.04 mas
+MJD 61230.0000  distanza 3.571375 AU  (distanza nostra 3.571375 AU)
+motore (elementi JPL)    dRA*cos=   -0.00 mas  dDec=   +0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -62.11 mas  dDec=  -25.73 mas  tot=  67.23 mas
+MJD 61260.0000  distanza 3.301379 AU  (distanza nostra 3.301379 AU)
+motore (elementi JPL)    dRA*cos=   -0.01 mas  dDec=   +0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -66.48 mas  dDec=  -21.80 mas  tot=  69.97 mas
+MJD 61290.0000  distanza 2.948951 AU  (distanza nostra 2.948951 AU)
+motore (elementi JPL)    dRA*cos=   -0.00 mas  dDec=   +0.00 mas  tot=   0.01 mas
+orbita AstDyS + motore   dRA*cos=  -72.86 mas  dDec=  -17.83 mas  tot=  75.00 mas
+MJD 61380.0000  distanza 1.790544 AU  (distanza nostra 1.790544 AU)
+motore (elementi JPL)    dRA*cos=   -0.02 mas  dDec=   +0.00 mas  tot=   0.02 mas
+orbita AstDyS + motore   dRA*cos= -118.31 mas  dDec=   -8.26 mas  tot= 118.60 mas
