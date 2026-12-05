@@ -10,6 +10,9 @@
 #include <astdyn/propagation/ForceField.hpp>
 #include <astdyn/core/Constants.hpp>
 #include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <string>
 
 using namespace astdyn;
 
@@ -125,4 +128,24 @@ TEST(Nongravitational, LibraryReadsTheAppConfigurationFile) {
     EXPECT_DOUBLE_EQ(cfg.occultation_settings.min_sun_altitude, -6.0);
     EXPECT_DOUBLE_EQ(cfg.occultation_settings.min_moon_dist, 3.0);
     EXPECT_EQ(cfg.asteroid_ephemeris_file.find("sb441-n16.bsp") != std::string::npos, true);
+}
+
+// Arc of the orbit fit: canonical key diffcorr.window_days (days), diffcorr.obs_years
+// (years) still read; window_days wins when both are present.
+namespace {
+double fit_years_from(const std::string& yaml_text) {
+    const char* dir = std::getenv("TMPDIR");
+    const std::string path = std::string(dir ? dir : "/tmp") + "/astdyn_fit_window_test.yaml";
+    { std::ofstream(path) << yaml_text; }
+    AstDynEngine engine;
+    engine.load_config(path);
+    std::remove(path.c_str());
+    return engine.config().fit_obs_years;
+}
+} // namespace
+
+TEST(ConfigKeys, FitWindowDaysIsCanonicalObsYearsStillRead) {
+    EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  window_days: 3652.5\n"), 10.0);
+    EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  obs_years: 3.0\n"), 3.0);
+    EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  obs_years: 3.0\n  window_days: 730.5\n"), 2.0);
 }

@@ -183,7 +183,13 @@ void AstDynEngine::load_fitting_settings(const core::IOCConfig& ioc) {
 
     // Fit orbitale on-demand (Fase 5)
     config_.fit_enabled   = ioc.get<bool>  ("diffcorr.enabled",   config_.fit_enabled);
+    // Arc of observations of the fit. Canonical key diffcorr.window_days (days, as
+    // written by the IOccultCalc app); diffcorr.obs_years (years) is still read, and
+    // window_days wins when both are present.
     config_.fit_obs_years = ioc.get<double>("diffcorr.obs_years", config_.fit_obs_years);
+    if (ioc.has("diffcorr.window_days")) {
+        config_.fit_obs_years = ioc.get<double>("diffcorr.window_days", 0.0) / constants::DAYS_PER_YEAR;
+    }
     config_.fit_tolerance = ioc.get<double>("diffcorr.tolerance", config_.fit_tolerance);
     config_.fit_batch_deweighting = ioc.get<bool>("diffcorr.batch_deweighting", config_.fit_batch_deweighting);
     config_.fit_station_weights   = ioc.get<bool>("diffcorr.station_weights", config_.fit_station_weights);
