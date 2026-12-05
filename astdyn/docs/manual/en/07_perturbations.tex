@@ -133,7 +133,7 @@ The dominant term is $J_2$ (quadrupole moment), representing equatorial bulge:
 
 where $P_2(\sin\phi) = \frac{1}{2}(3\sin^2\phi - 1)$.
 
-For Earth: $J_2 = 1.08263 \times 10^{-3}$ (about 0.1\%)\footnote{Known code issue (2026-12-05): \path{src/propagation/ForceField.cpp:163-174}, the Earth J$_2$ term (\texttt{include\_earth\_j2}, on by default) is a radial placeholder, not the J$_2$ acceleration below, and it uses the Earth position with the Sun offset subtracted twice and in the equatorial frame while the integration is ecliptic.}
+For Earth: $J_2 = 1.08263 \times 10^{-3}$ (about 0.1\%). AstDyn applies the full zonal $J_2$ acceleration of the Earth (\path{src/propagation/ForceField.cpp}, \texttt{include\_earth\_j2}, on by default) with $J_2 = 1.082626322\times10^{-3}$, computed in the equatorial frame from the geocentric position of the body and rotated to the integration frame; the test \texttt{ValidazioneEsterna.J2TerrestreValoreAnalitico} checks it against the analytic value 7000~km from the Earth to $10^{-6}$. It matters only for close approaches to the Earth.
 
 \subsection{J2 Acceleration}
 
@@ -229,7 +229,13 @@ This is important for small asteroids ($< 20$ km) over long timescales (millions
     \frac{da}{dt} \approx \pm \text{[value not reproducible, removed 2026-12-05]}
 \end{equation}
 
-The sign depends on the sense of rotation (prograde vs retrograde).\footnote{Known code issue (2026-12-05): \path{include/astdyn/propagation/PropagatorSettings.hpp:46-47}, \texttt{include\_yarkovsky} and \texttt{yarkovsky\_a2} are not used by any force model, so the Yarkovsky effect is not applied.}
+The sign depends on the sense of rotation (prograde vs retrograde).
+
+For orbit propagation AstDyn uses the empirical model of JPL (Marsden et al., 1973, with the parameters of the JPL Small-Body Database: $R_0 = 1$~AU, $m = 2$, $k = 0$):
+\begin{equation}
+    \mathbf{a}_{\mathrm{NG}} = \left(\frac{1\,\mathrm{AU}}{r}\right)^{2}\left(A_1\,\hat{\mathbf{r}} + A_2\,\hat{\mathbf{t}}\right),
+\end{equation}
+with $\mathbf{r}$, $\mathbf{v}$ heliocentric, $\hat{\mathbf{r}} = \mathbf{r}/r$, $\hat{\mathbf{n}} = \mathbf{r}\times\mathbf{v}/|\mathbf{r}\times\mathbf{v}|$ and $\hat{\mathbf{t}} = \hat{\mathbf{n}}\times\hat{\mathbf{r}}$ (in the orbital plane, on the side of the motion). $A_1$ and $A_2$ are in AU/day$^2$, as published by JPL (\texttt{PropagatorSettings::\allowbreak{}yarkovsky\_a1}, \texttt{yarkovsky\_a2}, switch \texttt{include\_yarkovsky}; \path{src/propagation/ForceField.cpp}). Check (test \texttt{ValidazioneEsterna.YarkovskyApophisControJPL220}): (99942) Apophis from the Horizons state of JD 2461200.5, solution JPL\#220 ($A_1 = 5.0\times10^{-13}$, $A_2 = -2.90\times10^{-14}$ AU/day$^2$), propagated 1 and 2 years backward and forward: largest distance from Horizons 8.90~km without the term, 0.063~km with it. The term is not yet included in the state transition matrix.
 
 \section{Relativistic Effects}
 

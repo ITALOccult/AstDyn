@@ -143,7 +143,7 @@ auto elements = orbit_parser->parse("203.eq1");
 std::string format = io::ParserFactory::detect_format("203.eq1");
 \end{lstlisting}
 
-\texttt{create\_observation\_parser()} returns an \texttt{OrbFitRWOParser} for \texttt{.rwo} files.\footnote{Known code issue (2026-12-05): \texttt{include/astdyn/io/parsers/OrbFitRWOParser.hpp:16}, \texttt{parse()} always throws ``not fully implemented''; use \texttt{observations::RWOReader::readFile()} (\texttt{observations/RWOReader.hpp}) to read \texttt{.rwo} files.} Unsupported formats throw \texttt{std::runtime\_error}.
+\texttt{create\_observation\_parser()} returns an \texttt{OrbFitRWOParser} for \texttt{.rwo} files; it reads the optical observations with \texttt{observations::\allowbreak{}RWOReader::\allowbreak{}readFile()} and honours \texttt{max\_count}. Unsupported formats throw \texttt{std::runtime\_error}.
 
 \subsection{Usage}
 

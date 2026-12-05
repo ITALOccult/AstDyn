@@ -302,7 +302,7 @@ Given $M$ and $e$, find $E$ iteratively:
     E_{n+1} &= E_n - \frac{f(E_n)}{f'(E_n)} = E_n - \frac{E_n - e\sin E_n - M}{1 - e\cos E_n}
 \end{align}
 
-Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn uses $E_0 = M$, tolerance $10^{-12}$ rad and at most 100 iterations (\path{include/astdyn/math/kepler_solver.hpp}).\footnote{Known code issue (2026-12-05): \path{include/astdyn/coordinates/state_conversions.hpp:28-29}, with $E_0 = M$ the solver does not converge for some $M$ when $e \geq 0.98$ and the conversion then silently uses $E = M$.}
+Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn (\path{include/astdyn/math/kepler_solver.hpp}) starts from Danby's guess $E_0 = M + 0.85\,e\,\mathrm{sign}(\sin M)$ and safeguards Newton's iteration with bisection on $[0, 2\pi]$, where $f$ is increasing and changes sign; a Newton step that leaves the bracket is replaced by a bisection step. Tolerance $10^{-12}$ rad, at most 100 iterations, then one final Newton step. The solver converges for every $0 \le e < 1$: on 36\,000 values of $M$ at $e = 0.98$, $0.99$, $0.995$ and $0.999$ the largest residual $|E - e\sin E - M|$ is $8.9\times10^{-16}$ (test \texttt{KeplerSolver.ConvergesForNearParabolicOrbits}). For $e \ge 1$ it returns no solution and the conversion to Cartesian gives NaN instead of a wrong state.
 
 Measured with the AstDyn solver (2026-12-05, tolerance $10^{-12}$): at most 3, 4, 5, 6, 8 iterations for $e = 0.01, 0.1, 0.3, 0.6, 0.9$.
 

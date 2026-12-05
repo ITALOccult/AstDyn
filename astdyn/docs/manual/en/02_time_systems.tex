@@ -62,7 +62,7 @@ UT1 corrects UT0 for polar motion effects:
 
 where $\Delta\lambda$ accounts for the shift in observer's longitude due to polar motion. UT1 represents the true rotational angle of the Earth.
 
-In AstDyn, $\text{UT1}-\text{UTC}$ is returned by \texttt{time::get\_dut1} (\texttt{src/time/TimeScale.cpp}), which interpolates a table read with \texttt{load\_dut1\_data(path)} from an IERS \texttt{finals} file. Without a file, a built-in table of six values (2020--2025) is used.\footnote{Known code issue (2026-12-05): src/time/TimeScale.cpp:206-211 and 292-295, without an IERS file DUT1 after 2025-01-01 is the constant $-0.15$~s, and no caller loads a file; 0.1~s of DUT1 error is about 46~m of Earth rotation at the equator.}
+In AstDyn, $\text{UT1}-\text{UTC}$ is returned by \texttt{time::get\_dut1} (\texttt{src/time/TimeScale.cpp}), which interpolates a table read with \texttt{load\_dut1\_data(path)} from an IERS \texttt{finals2000A.all} file (MJD in columns 8--15, UT1$-$UTC in columns 59--68, final values and predictions). On first use the file named by the environment variable \texttt{ASTDYN\_EOP\_FILE} is loaded, otherwise \path{~/.ioccultcalc/iers/finals2000A.all}; the IOccultCalc app downloads this file from the IERS data centre. Without a file a built-in table of yearly IERS values (2020-01-01 to 2026-12-03) is used and a warning is printed once; outside the loaded range the nearest value is held, also with a warning. \texttt{time::dut1\_source()} reports which source is in use. An error of 0.1~s in UT1$-$UTC is about 46~m of Earth rotation at the equator.
 
 \subsection{UTC (Coordinated Universal Time)}
 
