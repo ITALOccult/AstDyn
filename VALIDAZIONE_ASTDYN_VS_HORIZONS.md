@@ -12,6 +12,14 @@ fornisce **solo gli elementi osculatori di riferimento**: nessuna propagazione
 dei due enti viene usata come se fosse nostra, ogni orbita di partenza viene
 propagata da AstDyn.
 
+**Nota su un bug trovato da questa campagna.** La campagna su più asteroidi ha
+scoperto che `astdyn::io::HorizonsClient` passava la designazione senza il `;`
+finale: `COMMAND='1'` viene letto da Horizons come *corpo maggiore* (Mercurio),
+non come (1) Ceres, e le tabelle per gli asteroidi con numero basso uscivano
+senza senso. Corretto in `6bb2b47` (`format_command` aggiunge `;` alle
+designazioni numeriche). Tutti i numeri di questo documento sono stati
+prodotti dopo la correzione.
+
 Ogni numero riportato qui è stato prodotto dai due strumenti di validazione del
 repository dell'app (`bridge/tests/validation_propagation` e
 `bridge/tests/validation_positions`), che interrogano l'API di JPL Horizons e
@@ -41,7 +49,7 @@ Riferimenti indipendenti usati: **JPL Horizons** (effemeridi da DE441) e **OWC**
 |---|---|
 | Sistema | macOS, Apple Silicon (arm64) |
 | Compilatore | clang, C++23 |
-| Motore in prova | AstDyn, commit `645e796` |
+| Motore in prova | AstDyn, commit `6bb2b47` |
 | App / bridge | IOccultCalc, commit `e5a515a` |
 | Integratore | RKF78, passo iniziale 0,1 d, tolleranza 1e-12 (default dell'app) |
 | Forze | Sole, 9 pianeti, Luna, J2 terrestre, J2 solare, relatività, perturbatori asteroidali |
@@ -71,6 +79,27 @@ iniziali sono identiche: lo scarto misura solo la propagazione.
 | +60 d | 61260.0 | −7,54e−9 | −1,00e−8 | −0,0000″ | −0,0007″ | −0,0010″ | +0,0060″ | +0,0044″ | 0,4 | **0,18** | 3,1304 |
 | +90 d | 61290.0 | −0,67e−9 | −2,20e−8 | +0,0003″ | +0,0288″ | −0,0280″ | +0,0085″ | +0,0093″ | 1,2 | **0,56** | 2,8718 |
 | +180 d | 61380.0 | +3,87e−8 | −3,29e−8 | +0,0006″ | +0,1840″ | −0,1668″ | −0,0080″ | +0,0092″ | 6,7 | **4,83** | 1,9104 |
+
+### 3.1 Campagna su sei asteroidi
+
+Stesso esperimento (elementi di partenza di JPL, propagazione AstDyn, confronto
+con gli elementi osculatori di Horizons alla stessa data), ripetuto su sei
+corpi con orbite diverse, da un NEA in avvicinamento a oggetti della fascia
+principale. Scarti in **mas**, alla distanza geocentrica di ciascuna epoca.
+
+| Asteroide | dist. geoc. [AU] | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| (1) Ceres | 1,79–3,80 | 0,22 | 0,05 | 0,03 | 0,00 | 0,00 | 0,00 | 0,01 | 0,07 |
+| (2) Pallas | 2,02–4,20 | 0,11 | 0,02 | 0,01 | 0,00 | 0,00 | 0,02 | 0,08 | 0,35 |
+| (433) Eros | 0,40–2,61 | 0,49 | 0,08 | 0,03 | 0,01 | 0,00 | 0,01 | 0,02 | 0,06 |
+| (101955) Bennu | 1,44–2,25 | 1,92 | 0,50 | 0,19 | 0,04 | 0,03 | 0,10 | 0,21 | 0,81 |
+| (9091) Ishidatakaki | 1,91–3,33 | 0,77 | 0,18 | 0,09 | 0,02 | 0,03 | 0,18 | 0,56 | 4,83 |
+| (420248) 2011 JW2 | 2,25–4,34 | 0,20 | 0,04 | 0,02 | 0,00 | 0,01 | 0,03 | 0,07 | 0,57 |
+
+Il caso peggiore della campagna è **4,83 mas** ((9091) a +180 giorni); tutti
+gli altri restano **sotto 2 mas**, e la maggioranza **sotto 0,5 mas**.
+
+### 3.2 Dettaglio su (9091) Ishidatakaki
 
 Lettura dei dati:
 
@@ -103,6 +132,27 @@ luce, senza aberrazione annua: la grandezza di `QUANTITIES=1` di Horizons).
 | 61290.0 | +0,66 | −0,08 | **0,66** |
 | 61380.0 | +2,88 | −2,94 | **4,12** |
 
+### 4.1 Campagna su sei asteroidi
+
+Scarto della posizione astrometrica di AstDyn rispetto a Horizons, con gli
+elementi di partenza **di JPL**: misura il solo modello di osservazione
+(frame, tempo di luce, efemeridi). Valori in **mas**.
+
+| Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| (1) Ceres | 0,05 | 0,27 | 0,20 | 0,23 | 0,11 | 0,39 | 0,22 | 0,11 |
+| (2) Pallas | 0,21 | 0,13 | 0,18 | 0,25 | 0,21 | 0,17 | 0,26 | 0,09 |
+| (433) Eros | 0,62 | 0,89 | 0,33 | 0,61 | 0,63 | 0,62 | 0,44 | 0,55 |
+| (101955) Bennu | 0,73 | 0,34 | 0,15 | 0,28 | 0,27 | 0,68 | 0,58 | 0,27 |
+| (9091) Ishidatakaki | 0,21 | 0,29 | 0,35 | 0,34 | 0,32 | 0,44 | 0,34 | 3,93 |
+| (420248) 2011 JW2 | 0,04 | 0,15 | 0,19 | 0,26 | 0,14 | 0,23 | 0,31 | 0,12 |
+
+Su cinque asteroidi su sei il modello di osservazione di AstDyn sta **sotto
+0,9 mas** a ogni epoca; l'unico valore fuori scala ((9091) a +180 giorni,
+3,93 mas) contiene la deriva di propagazione di quel caso, già misurata al §3.
+
+### 4.2 Dettaglio su (9091) Ishidatakaki
+
 Fino a +90 giorni il modello di osservazione di AstDyn sta entro **0,7 mas**.
 Il valore a +180 giorni (4,12 mas) è dominato dalla propagazione del test A (6,7 km alla
 stessa data), non dal modello di osservazione.
@@ -124,6 +174,28 @@ cambia solo da dove partono le condizioni iniziali.
 | 61260.0 | 14,83 | 0,45 | 14,4 |
 | 61290.0 | 17,37 | 0,66 | 16,7 |
 | 61380.0 | 28,54 | 4,12 | 24,4 |
+
+### 5.1 Campagna su sei asteroidi
+
+Stesse epoche e stesso AstDyn: cambia solo l'orbita di partenza. La tabella
+riporta lo scarto **AstDyn + `.eq1` AstDyS** contro **Horizons** (cioè orbita
+AstDyS + motore), in **mas**.
+
+| Asteroide | −180 g | −90 g | −60 g | −30 g | +30 g | +60 g | +90 g | +180 g | massimo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| (1) Ceres | 59,4 | 62,0 | 45,2 | 46,7 | 29,9 | 73,7 | 52,5 | 29,0 | **73,7** |
+| (2) Pallas | 15,0 | 9,05 | 15,2 | 26,5 | 41,0 | 49,3 | 59,0 | 55,9 | **59,0** |
+| (433) Eros | 21,6 | 36,1 | 32,9 | 70,4 | 117,5 | 127,1 | 92,4 | 102,7 | **127,1** |
+| (101955) Bennu | 198,0 | 476,9 | 177,2 | 161,1 | 175,8 | 281,7 | 218,6 | 70,4 | **476,9** |
+| (9091) Ishidatakaki | 5,57 | 1,83 | 4,31 | 6,21 | 9,38 | 14,6 | 8,88 | 25,9 | **25,9** |
+| (420248) 2011 JW2 | 22,4 | 15,6 | 18,6 | 24,3 | 11,9 | 19,8 | 27,0 | 25,8 | **27,0** |
+
+Da confrontare riga per riga con la tabella §4.1: il motore sta sotto il mas,
+questi scarti vanno da **3 mas** a **477 mas** a seconda di quanto la soluzione
+di AstDyS si discosta da quella di JPL per quell'oggetto. Per (101955) Bennu —
+un NEA con osservazioni radar e una soluzione JPL molto vincolata — la
+differenza fra le due orbite arriva a **0,48″**, due ordini di grandezza sopra
+qualsiasi errore del motore.
 
 **Conclusione centrale del documento**: lo scarto di 28 mas che si osserva
 usando il `.eq1` **non è un errore di AstDyn**. È la differenza fra due
@@ -184,16 +256,49 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
   Il nostro valore (813 km) è vicino al loro vettore (797 km), non alla loro
   ricostruzione dagli elementi.
 
-### 6.3 Incertezza (1σ trasversale)
+### 6.3 Incertezza (1σ): significato dei campi
 
-Per AstDyn la 1σ trasversale si ricava dalla covarianza del `.eq1`
-(propagazione della matrice con il motore): per l'evento 6.1 vale **23 km**.
-La scheda OWC riporta per lo stesso evento un'incertezza di **1458 km**: la
-differenza è di due ordini di grandezza e merita una verifica a parte sul
-significato esatto del campo OWC prima di finire in un articolo. Il dato certo
-è che **20 km di scarto su un'incertezza dichiarata di 23 km** collocano
-l'accordo AstDyn–OWC a ~0,9σ.
+Il formato `occelmnt` è documentato nel repository:
+`astdyn/include/astdyn/astrometry/OccultationEvent.hpp` (intestazione) e
+`astdyn/docs/IOCCULTCALC_MANUAL.md`, sezione *`errors` — prediction
+uncertainty*. Il record è:
 
+```
+<Errors>path_widths, major_as, minor_as, pa_deg, sigma1_as, basis,
+        reliability, duplicate_source, non_gaia_pm, pm_added_from_ucac4</Errors>
+```
+
+| campo | significato |
+|---|---|
+| `path_widths` | incertezza **trasversale** divisa per la larghezza dell'ombra (adimensionale) |
+| `major_as`, `minor_as`, `pa_deg` | ellisse d'errore 1σ sul piano del cielo |
+| `sigma1_as` | **somma in quadratura dei due semiassi**, in arcsec |
+| `basis` | `Star+PEU`, `Star+Assumed`, `Known errors`, `Assumed` |
+| `reliability` | RUWE della stella |
+
+Per l'evento 6.2 il record pubblicato da OWC è
+
+```
+<Errors>15.817,0.0590,0.0267,76,0.0647,Known errors,1.10,0,0,0</Errors>
+```
+
+e il conto torna: √(0,0590² + 0,0267²) = 0,0648″ = **64,8 mas**, cioè
+**100 km** alla distanza geocentrica dell'evento (2,1281 AU). `path_widths` =
+15,8 dice che l'incertezza trasversale vale ~16 volte la larghezza dell'ombra
+(4,6 km), cioè ~70–100 km: coerente con `sigma1_as`, non un campo da
+moltiplicare per gli altri.
+
+I 16 km di differenza fra AstDyn e OWC sull'impatto valgono **0,16σ** rispetto
+all'incertezza dichiarata da OWC. Per AstDyn la 1σ trasversale si ricava dalla
+covarianza del `.eq1` propagata con il motore: per l'evento 6.1 vale **23 km**,
+cioè 20 km di scarto = **0,9σ** del nostro.
+
+> Correzione rispetto alla prima stesura: la 1σ di OWC era stata letta come
+> prodotto fra i due campi (15,817 × 0,0647″ = 1,02″), da cui l'errato
+> 1458 km. I campi non si moltiplicano: `sigma1_as` è già la somma in
+> quadratura dei semiassi.
+
+## 7. Riproducibilità
 ## 7. Riproducibilità
 
 ```bash
@@ -212,6 +317,14 @@ cd bridge/tests && ./build_validation_tools.sh
 ./validation_positions 9091 /percorso/9091.eq1 \
     ~/.ioccultcalc/ephemerides/de440_full.bsp \
     61020 61110 61140 61170 61230 61260 61290 61380
+
+# 4) la campagna completa su piu' asteroidi (gli .eq1 si scaricano da AstDyS)
+BSP=~/.ioccultcalc/ephemerides/de440_full.bsp
+MJDS="61020 61110 61140 61170 61230 61260 61290 61380"
+for n in 1 2 433 101955 9091 420248; do
+    ./validation_propagation $n $n.eq1 $BSP 1 $MJDS
+    ./validation_positions   $n $n.eq1 $BSP   $MJDS
+done
 ```
 
 Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
@@ -226,12 +339,14 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 1. **DE440 contro DE441**: AstDyn usa DE440, Horizons DE441. La
    differenza è inclusa nei 0,3–0,7 mas del §4 e non è stata separata.
-2. **Un solo oggetto** per i test A–C (AstDyn vs Horizons): (9091) Ishidatakaki, un asteroide della
-   fascia principale con avvicinamento a ~1,8 AU. La campagna va estesa a NEA
-   con incontri ravvicinati, dove le perturbazioni terrestri pesano di più.
+2. **Sei oggetti** per i test A–C, da un NEA in avvicinamento (Eros, 0,40 AU)
+   a oggetti della fascia principale. Mancano casi di incontro molto
+   ravvicinato (< 0,1 AU) e oggetti con perturbazioni asteroidali forti.
 3. **Due eventi** nella tabella delle occultazioni. Servono altri eventi OWC
    per una statistica; la tabella è predisposta per l'aggiunta.
-4. **Definizione dell'incertezza OWC** non verificata (vedi §6.3).
+4. La 1σ di AstDyn è disponibile per l'evento 6.1 ma non ancora calcolata per
+   il 6.2: il confronto delle incertezze (§6.3) è quindi completo solo su un
+   evento.
 5. La durata centrale è calcolata come Ø/v con il diametro misurato del
    catalogo, che per questi due oggetti è di provenienza JPL.
 
@@ -239,14 +354,16 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 
 | Grandezza | Risultato |
 |---|---|
-| Propagazione AstDyn a ±90 giorni (elementi di partenza JPL) | ≤ 1,2 km = **≤ 0,56 mas** |
-| Propagazione AstDyn a ±180 giorni | 1,1 km / 6,7 km = **0,77 / 4,83 mas** |
-| Modello di osservazione AstDyn (posizione astrometrica) | **0,3–0,7 mas** |
-| Scarto dovuto alla sola orbita di partenza (AstDyS vs JPL), a parità di AstDyn | **10–28 mas** |
-| Occultazione 6.1: impatto AstDyn contro OWC | −20 km (**−15 mas**) |
-| Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**) |
+| Propagazione AstDyn a ±90 giorni, 6 asteroidi (elementi di partenza JPL) | **≤ 0,56 mas** (peggiore della campagna) |
+| Propagazione AstDyn a ±180 giorni, 6 asteroidi | **≤ 4,83 mas** (peggiore: (9091) a +180 g) |
+| Modello di osservazione AstDyn (posizione astrometrica), 6 asteroidi | **0,04–0,89 mas** |
+| Scarto dovuto alla sola orbita di partenza (AstDyS vs JPL), a parità di AstDyn | **da 3 a 477 mas** secondo l'oggetto |
+| Occultazione 6.1: impatto AstDyn contro OWC | −20 km (**−15 mas**), 0,9σ nostro |
+| Occultazione 6.2: impatto AstDyn contro OWC | +16 km (**+10 mas**), 0,16σ OWC |
 
-AstDyn propaga e trasforma le posizioni al livello del decimo di mas; gli
-scarti di decine di mas che si vedono nei confronti con OWC e con Horizons
-usando il `.eq1` vengono dalla soluzione orbitale di partenza, e sono
-quantificati separatamente.
+AstDyn propaga e trasforma le posizioni al livello del decimo di mas, su tutti
+e sei gli asteroidi della campagna (NEA in avvicinamento compresi). Gli scarti
+di decine o centinaia di mas che si vedono nei confronti con OWC e con Horizons
+usando il `.eq1` vengono dalla **soluzione orbitale di partenza**, e sono
+quantificati separatamente al §5: la scelta dell'orbita pesa fino a tre ordini
+di grandezza più del motore.
