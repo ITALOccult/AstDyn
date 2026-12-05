@@ -226,7 +226,7 @@ The \textbf{Yarkovsky effect} is a thermal recoil force:
 This is important for small asteroids ($< 20$ km) over long timescales (millions of years). It can change the semi-major axis:
 
 \begin{equation}
-    \frac{da}{dt} \approx \pm \text{\textit{[value not reproducible, removed 2026-12-05]}}
+    \frac{da}{dt} \approx \pm \text{[value not reproducible, removed 2026-12-05]}
 \end{equation}
 
 The sign depends on the sense of rotation (prograde vs retrograde).\footnote{Known code issue (2026-12-05): \path{include/astdyn/propagation/PropagatorSettings.hpp:46-47}, \texttt{include\_yarkovsky} and \texttt{yarkovsky\_a2} are not used by any force model, so the Yarkovsky effect is not applied.}
