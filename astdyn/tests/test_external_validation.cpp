@@ -116,7 +116,9 @@ TEST(ValidazioneEsterna, PosizioniBK290ControJPL) {
     for (const auto& o : oracoli) {
         auto e = engine_standard();
         auto k = e.propagate_to(time::EpochTDB::from_mjd(o.mjd));
-        auto p = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k)
+        // Eigen::Vector3d, not auto: auto keeps an expression that refers to a
+        // temporary destroyed at the end of the statement (ASan: stack-use-after-scope).
+        const Eigen::Vector3d p = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k)
                      .position.to_eigen_si() / (AU_KM * 1000.0);
         double err = (p - Eigen::Vector3d(o.x, o.y, o.z)).norm();
         // 1e-5 AU = 1500 km ~ 1 arcsec a 2 AU: soglia larga, coglie i guasti veri

@@ -23,7 +23,7 @@ TEST(AsteroidPerturbationsTest, LoadDefault17Set) {
     const auto& asteroids = ast.getAsteroids();
     
     // Pluto + the 16 most massive asteroids; number = asteroid number
-    EXPECT_EQ(asteroids.size(), 17);
+    EXPECT_EQ(asteroids.size(), 17u);
     
     EXPECT_EQ(asteroids[0].name, "Pluto");
     EXPECT_EQ(asteroids[0].number, 134340);
@@ -79,8 +79,8 @@ TEST(AsteroidPerturbationsTest, DefaultSetPositionsMatchJplEphemeris) {
         const auto it = std::find_if(all.begin(), all.end(),
                                      [&](const AsteroidData& a) { return a.number == reference.number; });
         ASSERT_NE(it, all.end()) << reference.number;
-        const auto at_epoch = ast.getPosition(*it, time::EpochTDB::from_mjd(61200.0)).to_eigen_si() / AU_M;
-        const auto one_year = ast.getPosition(*it, time::EpochTDB::from_mjd(61565.0)).to_eigen_si() / AU_M;
+        const Eigen::Vector3d at_epoch = ast.getPosition(*it, time::EpochTDB::from_mjd(61200.0)).to_eigen_si() / AU_M;
+        const Eigen::Vector3d one_year = ast.getPosition(*it, time::EpochTDB::from_mjd(61565.0)).to_eigen_si() / AU_M;
         // Pluto: Horizons 999 is the body, the elements are AstDyS (134340).
         const double epoch_tolerance_au = reference.number == 134340 ? 1.0e-4 : 1.0e-5;
         EXPECT_LT(distance_au(at_epoch, reference.at_epoch_au), epoch_tolerance_au) << it->name;

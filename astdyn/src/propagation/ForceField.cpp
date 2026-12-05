@@ -62,7 +62,7 @@ Eigen::Vector3d ForceField::total_acceleration(
     
     if (settings_.baricentric_integration && ephemeris_) {
         // Absolute SSB integration: attraction from Sun
-        auto sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
+        Eigen::Vector3d sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
         Eigen::Vector3d ds = sun_ssb - pos_au;
         acc = (constants::GMS / std::pow(ds.norm(), 3)) * ds;
     } else {
@@ -78,7 +78,7 @@ Eigen::Vector3d ForceField::total_acceleration(
 
     // 3. Asteroid Perturbations
     if (settings_.include_asteroids && asteroids_ && ephemeris_) {
-        auto sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
+        Eigen::Vector3d sun_ssb = ephemeris_->getSunBarycentricPosition(t).to_eigen_si() / (constants::AU * 1000.0);
         acc += asteroids_->computePerturbationRaw(pos_au, t.mjd(), sun_ssb, settings_.integrate_in_ecliptic);
     }
 

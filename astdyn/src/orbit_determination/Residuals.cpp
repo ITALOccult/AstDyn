@@ -132,7 +132,7 @@ std::optional<ObservationResidual> ResidualCalculator<Frame>::compute_residual(
             const auto t_emit = time::EpochTDB::from_mjd(t_obs_tdb.mjd() - tau.to_days());
             const Eigen::Vector3d sun_motion =
                 sun_eph->getSunBarycentricPosition(t_emit).to_eigen_si() - sun_at_obs;
-            auto pos_corr_si = base_pos_gcrf.to_eigen_si() - (vrel_si * tau.to_seconds()) + sun_motion;
+            Eigen::Vector3d pos_corr_si = base_pos_gcrf.to_eigen_si() - (vrel_si * tau.to_seconds()) + sun_motion;
             object_pos_gcrf = math::Vector3<core::GCRF, physics::Distance>::from_si(pos_corr_si.x(), pos_corr_si.y(), pos_corr_si.z());
         }
     }
