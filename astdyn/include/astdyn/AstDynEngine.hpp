@@ -107,7 +107,9 @@ struct AstDynConfig {
  */
 struct OrbitDeterminationResult {
     physics::KeplerianStateTyped<core::ECLIPJ2000> orbit;    ///< Fitted orbital elements
-    Eigen::MatrixXd covariance;              ///< Covariance matrix (6×6)
+    /// Covariance (6x6) of the Cartesian state at the epoch of the fit, ECLIPJ2000,
+    /// AU and AU/day: (A^T W A)^-1 with the a priori weights, not scaled by chi^2.
+    Eigen::MatrixXd covariance;
     std::vector<double> residuals_ra;        ///< RA residuals [arcsec]
     std::vector<double> residuals_dec;       ///< Dec residuals [arcsec]
     // Tutti inizializzati: un fit che esce prima di popolarli lasciava valori
@@ -117,6 +119,8 @@ struct OrbitDeterminationResult {
     double rms_dec = 0.0;                    ///< RMS of Dec residuals [arcsec]
     double rms_total_arcsec = 0.0;           ///< Total RMS [arcsec]
     double chi_squared = 0.0;                ///< Chi-squared statistic
+    int degrees_of_freedom = 0;              ///< 2 * accepted observations - 6
+    double reduced_chi_squared = 0.0;        ///< chi^2 / degrees of freedom
     int num_observations = 0;                ///< Number of observations used
     int num_rejected = 0;                    ///< Number of rejected outliers
     int num_iterations = 0;                  ///< Number of DC iterations
@@ -234,6 +238,21 @@ private:
     bool attiva_ = false;
 };
 
+/// The fit runs in the integration frame; its covariance is published in ECLIPJ2000,
+/// like the elements. Until 2026-12-06 a GCRF fit returned it unrotated.
+template <typename Frame>
+astdyn::Matrix6d covariance_in_ecliptic(const astdyn::Matrix6d& covariance, time::EpochTDB epoch) {
+    if constexpr (std::is_same_v<Frame, core::ECLIPJ2000>) {
+        return covariance;
+    } else {
+        const Eigen::Matrix3d rotation = coordinates::ReferenceFrame::get_rotation<Frame, core::ECLIPJ2000>(epoch).to_eigen();
+        astdyn::Matrix6d block = astdyn::Matrix6d::Zero();
+        block.topLeftCorner<3, 3>() = rotation;
+        block.bottomRightCorner<3, 3>() = rotation;
+        return block * covariance * block.transpose();
+    }
+}
+
 template <typename Frame>
 OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
     using namespace orbit_determination;
@@ -316,8 +335,10 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
     result.rms_total_arcsec = result_dc.statistics.rms_total.to_arcsec();
     result.num_observations = result_dc.statistics.num_observations;
     result.num_iterations = result_dc.iterations;
-    result.covariance = result_dc.covariance;
+    result.covariance = covariance_in_ecliptic<Frame>(result_dc.covariance, result_dc.final_state.epoch);
     result.chi_squared = result_dc.statistics.chi_squared;
+    result.degrees_of_freedom = result_dc.statistics.degrees_of_freedom;
+    result.reduced_chi_squared = result_dc.statistics.reduced_chi_squared;
     result.num_rejected = result_dc.statistics.num_outliers;
     for (const auto& res : result_dc.residuals) {
         if (!res.outlier) {
