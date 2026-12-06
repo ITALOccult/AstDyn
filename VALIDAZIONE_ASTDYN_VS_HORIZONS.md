@@ -597,6 +597,20 @@ osservatorio sconosciuto il fit riduceva l'osservazione dal geocentro, in
 silenzio (residui di (420248) 1,39″ invece di 0,37″); ora si ferma con un
 errore.
 
+Con l'opzione **"fit come AstDyS"** (solo le osservazioni selezionate nel `.rwo`,
+pesi a priori del `.rwo`, nessuna ripesatura né rigetto proprio; chiave
+`diffcorr.use_rwo_selection`) il fit ritrova orbita e covarianza di AstDyS
+(rapporto QC §15):
+
+| Evento | impatto: fit come AstDyS / `.eq1` | 1σ: fit come AstDyS / `.eq1` | χ² ridotto |
+|---|---:|---:|---:|
+| 6.1 (9091) | 1565,39 / 1565,74 km | 23,18 / 23,22 km | 0,17 |
+| 6.2 (420248) | 811,55 / 812,30 km | 96,67 / 102,18 km | 0,31 |
+
+Si usa la covarianza non scalata, come AstDyS (scalata per χ² ridotto la 1σ
+scenderebbe a 9,5 e 53,5 km). Correzione trovata nel farlo: il lettore `.rwo`
+sostituiva l'RMS 999 di AstDyS (peso nullo) con 1″.
+
 ## 7. Riproducibilità
 
 ```bash

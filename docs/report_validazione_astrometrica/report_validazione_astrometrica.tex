@@ -365,8 +365,8 @@ Evento & Origine & Trasporto (STT) & Differenze finite & Monte Carlo (500 orbite
 \midrule
 (9091) & AstDyS & 23,219 km & 23,216 km & ogni orbita entro 1,1 m dalla previsione lineare \\
 (420248) & AstDyS & 102,176 km & 102,176 km & ogni orbita entro 6,4 m dalla previsione lineare \\
-(9091) & nostro fit & 12,115 km & 12,111 km & -- \\
-(420248) & nostro fit & 57,652 km & 57,651 km & -- \\
+(9091) & fit default & 12,115 km & 12,111 km & -- \\
+(420248) & fit default & 57,652 km & 57,651 km & -- \\
 \bottomrule
 \end{tabular}%
 }
@@ -418,15 +418,44 @@ Distanza dell'orbita AstDyS da JPL & 1,8 km = 0,08\,$\sigma_\text{AstDyS}$ & 35,
 }
 \end{table}
 
-La propagazione della covarianza del fit è verificata; \textbf{la covarianza del fit in sé non
-lo è}: il $\chi^2$ ridotto è sotto uno, il rigetto degli outlier è più severo di quello di AstDyS e
-su (420248) l'orbita del fit cade a 1,31 delle sue sigma da JPL. Due eventi non bastano a dire
-quale sigma sia più realistica: l'origine (b) resta un'opzione dichiarata, con default AstDyS.
+La propagazione della covarianza del fit di default è verificata; \textbf{la covarianza di quel
+fit in sé non lo è}: il $\chi^2$ ridotto è sotto uno, il rigetto degli outlier è più severo di
+quello di AstDyS e su (420248) l'orbita del fit cade a 1,31 delle sue sigma da JPL.
 
-Durante questa verifica è emerso un errore, ora corretto: con un codice osservatorio sconosciuto il
-fit riduceva l'osservazione dal geocentro, in silenzio. Con l'orbita AstDyS di (420248) i residui
-avevano RMS 1,39$''$ invece di 0,37$''$ (AstDyS nel \texttt{.rwo}: 0,375$''$ in RA e 0,291$''$ in
-Dec); ora il fit si ferma con l'elenco dei codici mancanti.
+\paragraph{Fit ``come AstDyS''.} Con l'opzione che usa solo le osservazioni selezionate nel
+\texttt{.rwo}, i suoi pesi a priori e nessuna ripesatura né rigetto proprio (chiave
+\texttt{diffcorr.use\_rwo\_selection}), il nostro fit ritrova orbita e covarianza di AstDyS (QC
+\qc{data/covarianza/fit_modi/}):
+
+\begin{table}[H]\centering\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrr}
+\toprule
+ & (9091) default & (9091) come AstDyS & (420248) default & (420248) come AstDyS \\
+\midrule
+Osservazioni usate / scartate & 3402 / 70 & 3391 / 0 & 289 / 0 & 288 / 0 \\
+$\chi^2$ ridotto & 0,457 & 0,170 & 0,606 & 0,306 \\
+Impatto con l'orbita del fit & 1559,76 km & 1565,39 km & 922,14 km & 811,55 km \\
+Impatto con la \texttt{.eq1} AstDyS & 1565,74 km & 1565,74 km & 812,30 km & 812,30 km \\
+$1\sigma$ dal fit (non scalata) & 12,11 km & 23,18 km & 57,66 km & 96,67 km \\
+$1\sigma$ dalla \texttt{.eq1} AstDyS & 23,22 km & 23,22 km & 102,18 km & 102,18 km \\
+$1\sigma$ dal fit scalata per $\chi^2$ ridotto & 8,20 km & 9,55 km & 44,86 km & 53,45 km \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Si usa la covarianza \textbf{non scalata}, come la pubblica AstDyS: è quella che la riproduce. Le
+differenze finite sul fit come AstDyS di (420248) danno 96,674~km come il trasporto, e la sigma
+resta la stessa quando gli elementi del fit sono propagati a un'altra data (il bridge riporta lo
+stato all'epoca della covarianza). Nel farlo è emerso che il lettore \texttt{.rwo} sostituiva
+l'RMS 999 con cui AstDyS esclude un'osservazione con il valore di default di 1$''$: corretto.
+Il default dell'applicazione non è stato cambiato.
+
+Durante questa verifica è emerso anche un errore, ora corretto: con un codice osservatorio
+sconosciuto il fit riduceva l'osservazione dal geocentro, in silenzio. Con l'orbita AstDyS di
+(420248) i residui avevano RMS 1,39$''$ invece di 0,37$''$ (AstDyS nel \texttt{.rwo}: 0,375$''$
+in RA e 0,291$''$ in Dec); ora il fit si ferma con l'elenco dei codici mancanti.
 
 \subsection{Confronto con la sigma di OWC}
 
@@ -434,10 +463,10 @@ Dec); ora il fit si ferma con l'elenco dei codici mancanti.
 \adjustbox{max width=\textwidth}{%
 \begin{tabular}{lrrrl}
 \toprule
-Evento & AstDyn, AstDyS & AstDyn, nostro fit & OWC & Soluzione usata da OWC \\
+Evento & AstDyn, AstDyS & AstDyn, fit default / come AstDyS & OWC & Soluzione usata da OWC \\
 \midrule
-(9091) & 23,2 km & 12,1 km & 1,85 km (0,0014$''$) & JPL\#67, ``Known errors'' \\
-(420248) & 102,2 km & 57,7 km & 99,9 km (0,0647$''$) & JPL\#23, ``Known errors'' \\
+(9091) & 23,2 km & 12,1 / 23,2 km & 1,85 km (0,0014$''$) & JPL\#67, ``Known errors'' \\
+(420248) & 102,2 km & 57,7 / 96,7 km & 99,9 km (0,0647$''$) & JPL\#23, ``Known errors'' \\
 \bottomrule
 \end{tabular}%
 }
@@ -526,7 +555,7 @@ Orientazione della Terra, previsione IERS (moto polare) & $\sim 4$ mas & $\sim 0
 Stella Gaia DR3, stessa stella di OWC & 0,06--0,65 mas & 0,1--1,0 km \\
 Orbita di partenza AstDyS contro JPL (test C, D) & 2--490 mas & 1,9 e 34,9 km sugli eventi \\
 Incertezza dell'orbita (1$\sigma$, covarianza AstDyS) & -- & 23 e 102 km \\
-Incertezza dell'orbita (1$\sigma$, nostro fit, non verificata) & -- & 12 e 58 km \\
+Incertezza dell'orbita (1$\sigma$, nostro fit come AstDyS) & -- & 23 e 97 km \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -546,9 +575,10 @@ sopra il motore.
         ravvicinati ($<0{,}1$~AU) e una statistica su più eventi OWC.
   \item \textbf{OWC}: la sigma di OWC è quella dichiarata nei record; il suo calcolo non è stato
         riprodotto.
-  \item \textbf{Covarianza}: la covarianza del nostro fit è propagata correttamente ma non è
-        verificata in sé ($\chi^2$ ridotto 0,46--0,61, fit non equivalente a OrbFit); resta
-        un'opzione, con default AstDyS. Le equazioni variazionali del trasporto non contengono
+  \item \textbf{Covarianza}: la covarianza del fit di default non è affidabile ($\chi^2$ ridotto
+        0,46--0,61, fit non equivalente a OrbFit); quella del fit ``come AstDyS'' riproduce AstDyS
+        su due eventi, che non bastano a dirla verificata in generale. Default: covarianza
+        AstDyS. Le equazioni variazionali del trasporto non contengono
         relatività, termini indiretti e forze non gravitazionali: l'accordo con le differenze
         finite dice che sui due eventi non pesano, non che non pesino mai (per esempio per un NEO
         con incontri ravvicinati).

@@ -2,10 +2,12 @@
 // statistiche del fit, elementi e covarianza del fit, 1 sigma trasversale
 // dell'evento con le due origini. Scrive gli elementi e la covarianza del fit in
 // <prefisso>_fit.txt per la verifica a differenze finite.
-// Uso: fit_covariance_event eq1 rwo bsp catalogo stella t0 t1 prefisso ObsCodes.txt
+// Uso: fit_covariance_event eq1 rwo bsp catalogo stella t0 t1 prefisso ObsCodes.txt [astdys]
+// Con "astdys" il fit e' quello "come AstDyS" (selezione e pesi del .rwo).
 #include "ioccultcalc_bridge.h"
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 
 static IOC_OccultationConfig event_config() {
     IOC_OccultationConfig cfg;
@@ -40,8 +42,12 @@ int main(int argc, char** argv) {
     std::printf("codici osservatori %d\n", ioc_load_observatory_codes(argv[9]));
     IOC_Elements el;
     if (ioc_parse_eq1(eq1, &el) != 0) return 1;
+    IOC_OccultationConfig fit_config;
+    ioc_default_occultation_config(&fit_config);
+    fit_config.fit_astdys_mode = (argc > 10 && std::string(argv[10]) == "astdys") ? 1 : 0;
+    std::printf("modo fit: %s\n", fit_config.fit_astdys_mode ? "come AstDyS" : "default dell'app");
     IOC_FitResult fit{};
-    if (ioc_fit_orbit(&el, rwo, nullptr, bsp, 0.0, &fit) != 0) { std::printf("fit: %s\n", ioc_error_message()); return 1; }
+    if (ioc_fit_orbit(&el, rwo, &fit_config, bsp, 0.0, &fit) != 0) { std::printf("fit: %s\n", ioc_error_message()); return 1; }
     std::printf("fit successo=%d convergente=%d iterazioni=%d osservazioni=%d scartate=%d rms=%.4f\" (RA %.4f, Dec %.4f)\n",
                 fit.success, fit.converged, fit.num_iterations, fit.num_observations, fit.num_rejected,
                 fit.rms_total_arcsec, fit.rms_ra_arcsec, fit.rms_dec_arcsec);
@@ -68,5 +74,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 36; ++i) cfg.fit_covariance[i] = fit.covariance[i];
     cfg.fit_covariance_epoch_mjd_tdb = fit.epoch_mjd_tdb;
     print_event("orbita fit, cov fit", fitted, cfg, bsp, cat, star, t0, t1);
+    for (int i = 0; i < 36; ++i) cfg.fit_covariance[i] = fit.covariance[i] * fit.reduced_chi_squared;
+    print_event("orbita fit, cov*chi2r", fitted, cfg, bsp, cat, star, t0, t1);
     return 0;
 }

@@ -1,0 +1,2 @@
+del fit   epoca elementi 61200.000: imp=811.5537 km sigma_trasversale=96.6738 km
+propagati epoca elementi 61390.000: imp=811.5537 km sigma_trasversale=96.6738 km

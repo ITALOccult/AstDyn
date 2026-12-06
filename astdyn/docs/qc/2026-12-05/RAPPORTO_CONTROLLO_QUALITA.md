@@ -769,3 +769,50 @@ Michele ha incollato l'XML completo del record (2026-12-06), salvato in
 trascrizione di §12 e `scripts/owc_event.py` dà un'uscita identica a `owc_420248_analisi.txt`
 (847,22 km, TCA 00:12:30,72 UT). La riserva "trascritto da testo" è tolta da documento di
 validazione, manuali e report; §12 resta com'era.
+
+## 15. Fit "come AstDyS" (6 dicembre 2026, 01:30–02:30 UTC)
+
+Codice: AstDyn `be7d4bf` (flag di selezione del `.rwo`, `fit_use_rwo_selection`), `e46311d` (RMS
+999 del `.rwo` conservato); app `0b3ae05` (`fit_astdys_mode`, YAML `diffcorr.use_rwo_selection`,
+covarianza del fit con elementi propagati). Dati in `data/covarianza/fit_modi/`.
+
+### 15.1 Due correzioni al lettore `.rwo` e al fit
+
+| Errore | Effetto | Correzione |
+|---|---|---|
+| RMS del `.rwo` ≥ 100″ sostituito dal default 1″ (AstDyS usa 999 per "peso nullo") | (420248): una riga WISE (C51, "O x") entrava nel fit con peso 1″ e, senza posizione del satellite, ridotta dal geocentro; impatto del fit di default 922,7 → 922,1 km | `e46311d`, test sulla riga reale |
+| Controllo dei codici osservatorio (§14.2) bloccava anche le osservazioni di peso nullo | il fit di (420248) si fermava su C51 | `e46311d`: ignorate le osservazioni con σ ≥ 100″ |
+
+### 15.2 Confronto dei modi del fit
+
+"Come AstDyS": solo le osservazioni con flag A = 1 nel `.rwo`, pesi a priori del `.rwo`, nessuna
+ripesatura per notte o per stazione, nessun rigetto proprio degli outlier. Modello di forze
+completo, RKF78 1e−14, catalogo osservatori caricato (`scripts/fit_covariance_event.cpp`).
+
+| | (9091) default | (9091) come AstDyS | (420248) default | (420248) come AstDyS |
+|---|---:|---:|---:|---:|
+| Osservazioni usate / scartate | 3402 / 70 | 3391 / 0 | 289 / 0 | 288 / 0 |
+| Accettate da AstDyS nel `.rwo` | 3391 | 3391 | 288 | 288 |
+| RMS | 0,350″ | 0,378″ | 0,362″ | 0,347″ |
+| χ² ridotto | 0,457 | 0,170 | 0,606 | 0,306 |
+| Impatto con l'orbita del fit | 1559,76 km | **1565,39 km** | 922,14 km | **811,55 km** |
+| Impatto con la `.eq1` di AstDyS | 1565,74 km | 1565,74 km | 812,30 km | 812,30 km |
+| 1σ con la covarianza del fit | 12,11 km | **23,18 km** | 57,66 km | **96,67 km** |
+| 1σ con la covarianza `.eq1` | 23,22 km | 23,22 km | 102,18 km | 102,18 km |
+| 1σ con la covarianza scalata per χ² ridotto | 8,20 km | 9,55 km | 44,86 km | 53,45 km |
+
+Verifiche: differenze finite RKF78 sul fit come AstDyS di (420248) 96,674 km contro 96,674 del
+trasporto; con gli elementi del fit propagati a MJD 61390 la 1σ resta 96,6738 km e l'impatto
+811,5537 km (`prop_420248.txt`).
+
+Conclusioni:
+- con selezione e pesi di AstDyS il nostro fit ritrova l'orbita della `.eq1` (0,35 e 0,75 km
+  sull'impatto) e la sua covarianza (1σ entro 0,2 % e 5 %);
+- il fit di default dell'app se ne allontana (6,0 e 109,8 km) per i pesi per notte e per stazione e
+  per il rigetto proprio degli outlier;
+- il χ² ridotto è sotto 1 in tutti i casi (pesi a priori pessimisti); AstDyS pubblica la covarianza
+  **non scalata**, e la nostra non scalata è quella che la riproduce. Si usa quindi la covarianza
+  non scalata; quella scalata è riportata solo per confronto.
+
+Default **non cambiato** (resta il fit di default dell'app e, per la 1σ, la covarianza AstDyS):
+la scelta spetta a Michele.

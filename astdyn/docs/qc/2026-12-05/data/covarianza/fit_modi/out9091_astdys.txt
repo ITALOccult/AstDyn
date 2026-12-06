@@ -1,0 +1,7 @@
+codici osservatori 2712
+modo fit: come AstDyS
+fit successo=1 convergente=1 iterazioni=2 osservazioni=3391 scartate=0 rms=0.3779" (RA 0.3833, Dec 0.3723)
+chi2=1148.398 gradi_di_liberta=6776 chi2_ridotto=0.1695 messaggio=fit convergente
+orbita .eq1, cov .eq1  t_ca=61399.007203125 imp=1565.7370 km sigma_trasversale=23.2189 km
+orbita fit, cov fit    t_ca=61399.007209953 imp=1565.3871 km sigma_trasversale=23.1781 km
+orbita fit, cov*chi2r  t_ca=61399.007209953 imp=1565.3871 km sigma_trasversale=9.5460 km
