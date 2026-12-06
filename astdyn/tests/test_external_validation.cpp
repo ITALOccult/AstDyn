@@ -14,6 +14,7 @@
  * I test che richiedono effemeridi o fixture vengono SALTATI (non falliti) se i
  * dati non sono disponibili, cosi' la suite resta eseguibile ovunque.
  */
+#include "test_data_path.hpp"
 #include <gtest/gtest.h>
 #include <astdyn/AstDynEngine.hpp>
 #include <astdyn/coordinates/ReferenceFrame.hpp>
@@ -138,17 +139,7 @@ TEST(ValidazioneEsterna, PosizioniBK290ControJPL) {
 TEST(ValidazioneEsterna, ResiduiBK290ControAstDyS) {
     if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
 
-    std::string rwo;
-    if (const char* d = std::getenv("ASTDYN_TEST_DATA")) {
-        std::string cand = std::string(d) + "/820987.rwo";
-        if (file_esiste(cand)) rwo = cand;
-    }
-    if (rwo.empty()) {
-        for (const char* c : {"tests/data/820987.rwo", "../tests/data/820987.rwo",
-                              "../../tests/data/820987.rwo"}) {
-            if (file_esiste(c)) { rwo = c; break; }
-        }
-    }
+    const std::string rwo = astdyn::testing::test_data_file("820987.rwo");
     if (!file_esiste(rwo)) GTEST_SKIP() << "fixture mancante: " << rwo;
 
     // Il catalogo osservatori e' NECESSARIO: senza, la riduzione avviene dal
@@ -326,8 +317,7 @@ TEST(ValidazioneEsterna, CerereDalloSPKInEclitticaComeJPL) {
 // ===========================================================================
 TEST(ValidazioneEsterna, IODGaussPompejaOrbitaFisica) {
     if (!ephemeris_path()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH non impostata";
-    std::string rwo;
-    if (const char* d = std::getenv("ASTDYN_TEST_DATA")) rwo = std::string(d) + "/pompeja_203_recent100.rwo";
+    const std::string rwo = astdyn::testing::test_data_file("pompeja_203_recent100.rwo");
     if (!file_esiste(rwo)) GTEST_SKIP() << "fixture mancante: " << rwo;
     if (const char* oc = std::getenv("ASTDYN_OBSCODES")) {
         observations::ObservatoryDatabase::getInstance().loadFromMPCFile(oc);

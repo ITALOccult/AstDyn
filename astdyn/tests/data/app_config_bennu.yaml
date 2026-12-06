@@ -1,8 +1,8 @@
 # IOccultCalc calculation configuration (keys: Help > Configuration file)
 
 ephemeris:
-  file: "/Users/michelebigi/.ioccultcalc/ephemerides/de440_full.bsp"
-  asteroid_file: "/Users/michelebigi/.ioccultcalc/ephemerides/sb441-n16.bsp"
+  file: "ephemerides/de440_full.bsp"
+  asteroid_file: "ephemerides/sb441-n16.bsp"
 
 occultation:
   max_mag_star: 14.0

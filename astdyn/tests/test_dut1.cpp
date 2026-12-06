@@ -16,20 +16,14 @@
 #include <fstream>
 #include <string>
 
+#include "test_data_path.hpp"
+
 using namespace astdyn::time;
 
 namespace {
 std::string data_file(const char* name) {
-#ifdef ASTDYN_TEST_DATA_DIR
-    // ctest runs from the build directory: the relative paths below miss there.
-    if (const std::string path = std::string(ASTDYN_TEST_DATA_DIR) + "/" + name; std::ifstream(path).good()) return path;
-#endif
-    for (const char* dir : {"tests/data/", "../tests/data/", "../../tests/data/"}) {
-        const std::string path = std::string(dir) + name;
-        if (std::ifstream(path).good()) return path;
-    }
-    if (const char* d = std::getenv("ASTDYN_TEST_DATA")) return std::string(d) + "/" + name;
-    return name;
+    const std::string path = astdyn::testing::test_data_file(name);
+    return path.empty() ? std::string(name) : path;
 }
 }  // namespace
 

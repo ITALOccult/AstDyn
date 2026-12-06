@@ -16,17 +16,12 @@
 #include <string>
 #include <vector>
 
+#include "test_data_path.hpp"
+
 using namespace astdyn;
 
 namespace {
-std::string fixture() {
-    for (const char* dir : {"tests/data/", "../tests/data/", "../../tests/data/"}) {
-        const std::string path = std::string(dir) + "pompeja_203_recent100.rwo";
-        if (std::ifstream(path).good()) return path;
-    }
-    if (const char* d = std::getenv("ASTDYN_TEST_DATA")) return std::string(d) + "/pompeja_203_recent100.rwo";
-    return {};
-}
+std::string fixture() { return astdyn::testing::test_data_file("pompeja_203_recent100.rwo"); }
 }  // namespace
 
 TEST(RwoParserTest, ReadsTheSameObservationsAsRwoReader) {

@@ -102,13 +102,41 @@ TEST(Nongravitational, CometLawOfHorizonsManual) {
 // The YAML file written by the IOccultCalc app ("Save configuration", example of
 // the Bennu radiation-pressure check) is read by the library with the same keys.
 #include <astdyn/AstDynEngine.hpp>
-#include <cstdlib>
+#include "test_data_path.hpp"
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+
+namespace {
+void replace_text(std::string& text, const std::string& from, const std::string& to) {
+    if (const auto at = text.find(from); at != std::string::npos) text.replace(at, from.size(), to);
+}
+
+// load_config opens the SPK files it names: the neutral paths of the fixture are replaced
+// with the local ephemerides given by ASTDYN_EPHEMERIS_PATH and ASTDYN_ASTEROID_SPK.
+std::string app_configuration_with_local_ephemerides() {
+    const std::string fixture_path = astdyn::testing::test_data_file("app_config_bennu.yaml");
+    const char* planets_path = std::getenv("ASTDYN_EPHEMERIS_PATH");
+    const char* asteroids_path = std::getenv("ASTDYN_ASTEROID_SPK");
+    if (fixture_path.empty() || !planets_path || !asteroids_path) return {};
+    std::stringstream buffer;
+    buffer << std::ifstream(fixture_path).rdbuf();
+    std::string text = buffer.str();
+    replace_text(text, "ephemerides/de440_full.bsp", planets_path);
+    replace_text(text, "ephemerides/sb441-n16.bsp", asteroids_path);
+    const char* temporary_directory = std::getenv("TMPDIR");
+    const std::string path = std::string(temporary_directory ? temporary_directory : "/tmp") + "/astdyn_app_config_test.yaml";
+    std::ofstream(path) << text;
+    return path;
+}
+}  // namespace
 
 TEST(Nongravitational, LibraryReadsTheAppConfigurationFile) {
-    const char* data = std::getenv("ASTDYN_TEST_DATA");
-    if (!data) GTEST_SKIP() << "ASTDYN_TEST_DATA non impostata";
+    const std::string config_path = app_configuration_with_local_ephemerides();
+    if (config_path.empty()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH e ASTDYN_ASTEROID_SPK non impostate";
     AstDynEngine engine;
-    engine.load_config(std::string(data) + "/app_config_bennu.yaml");
+    engine.load_config(config_path);
+    std::remove(config_path.c_str());
     const auto& cfg = engine.config();
     const auto& s = cfg.propagator_settings;
     EXPECT_EQ(cfg.integrator_type, IntegratorType::RKF78);
