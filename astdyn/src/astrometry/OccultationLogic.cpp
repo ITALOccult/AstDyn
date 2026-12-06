@@ -963,8 +963,11 @@ std::vector<OccultationCandidate> OccultationLogic::find_multi_asteroid_occultat
         // Use a more robust way to iterate over the time window: 
         // Iterate through all 1-day segments of the asteroid's ephemeris
         // and find stars for each.
+        // The last segment's t_end can fall a rounding error short of the window end: without the
+        // tolerance the loop gets that same segment back forever (seen on a 0.1-day search).
+        constexpr double WINDOW_END_TOLERANCE_DAYS = 1e-8;
         double jd = start.jd();
-        while (jd < end.jd()) {
+        while (jd < end.jd() - WINDOW_END_TOLERANCE_DAYS) {
             try {
                 time::EpochTDB t = time::EpochTDB::from_jd(jd);
                 const auto& segment = eph.get_segment(t);

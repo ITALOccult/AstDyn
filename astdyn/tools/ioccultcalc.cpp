@@ -533,6 +533,18 @@ static double parse_epoch_to_jd(const std::string& spec_in) {
     return (v >= 2400000.0) ? v : time::mjd_to_jd(v);
 }
 
+// First planetary ephemeris present in ~/.ioccultcalc/ephemerides: de441 (3 GB, widest span), then
+// de440_full, then de440s, the one tools/ioccultcalc_setup.py installs (1849-2150).
+static std::string default_planetary_ephemeris_path() {
+    const char* home = std::getenv("HOME");
+    if (home == nullptr) return {};
+    const std::string directory = std::string(home) + "/.ioccultcalc/ephemerides/";
+    for (const char* name : {"de441.bsp", "de440_full.bsp", "de440s.bsp"}) {
+        if (std::ifstream(directory + name).good()) return directory + name;
+    }
+    return directory + "de440s.bsp";
+}
+
 int main(int argc, char** argv) {
     po::options_description desc("ioccultcalc: AstDyn Occultation Tool CLI\nUsage: ioccultcalc --asteroid <num1,num2,start-end...> --jd-start <jd> --duration <days>");
     desc.add_options()
@@ -579,6 +591,10 @@ int main(int argc, char** argv) {
         std::cerr << "Error parsing options: " << e.what() << "\n";
         return 1; 
     }
+    if (vm.count("help")) {
+        std::cout << desc << "\n";
+        return 0;
+    }
 
     // --- 1. Load Configuration ---
     core::IOCConfig adv_cfg;
@@ -587,12 +603,7 @@ int main(int argc, char** argv) {
     }
 
     // --- 2. Engine Setup ---
-    // B5 fix: use $HOME env var instead of hardcoded personal path
-    auto default_bsp_path = []() -> std::string {
-        const char* home = std::getenv("HOME");
-        return home ? std::string(home) + "/.ioccultcalc/ephemerides/de441.bsp" : "";
-    };
-    std::string bsp_path = adv_cfg.get<std::string>("ephemeris.file", default_bsp_path());
+    std::string bsp_path = adv_cfg.get<std::string>("ephemeris.file", default_planetary_ephemeris_path());
     
     AstDynEngine engine;
     if (vm.count("conf")) {
