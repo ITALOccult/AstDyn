@@ -193,6 +193,7 @@ void AstDynEngine::load_fitting_settings(const core::IOCConfig& ioc) {
     config_.fit_tolerance = ioc.get<double>("diffcorr.tolerance", config_.fit_tolerance);
     config_.fit_batch_deweighting = ioc.get<bool>("diffcorr.batch_deweighting", config_.fit_batch_deweighting);
     config_.fit_station_weights   = ioc.get<bool>("diffcorr.station_weights", config_.fit_station_weights);
+    config_.fit_use_rwo_selection = ioc.get<bool>("diffcorr.use_rwo_selection", config_.fit_use_rwo_selection);
 }
 
 void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {

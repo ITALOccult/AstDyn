@@ -144,6 +144,22 @@ std::vector<OpticalObservation> RWOReader::readFile(const std::string& filepath)
     return readStream(file);
 }
 
+namespace {
+/// Selection flags at the end of an optical .rwo line, "... Chi A M": A is the
+/// astrometry flag (1 = used in AstDyS's fit, 0 = rejected).
+std::optional<bool> astrometry_selection_flag(const std::string& line) {
+    std::istringstream tokens(line);
+    std::vector<std::string> fields;
+    for (std::string field; tokens >> field;) fields.push_back(field);
+    if (fields.size() < 3) return std::nullopt;
+    const std::string& flag = fields[fields.size() - 2];
+    if (flag == "1") return true;
+    if (flag == "0") return false;
+    return std::nullopt;
+}
+
+} // namespace
+
 std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) {
     if (line.empty() || line[0] == '!' || line.length() < 150) {
         return std::nullopt;
@@ -255,6 +271,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
 
         obs.sigma_ra = astrometry::Angle::from_arcsec(sigma_ra_arcsec);
         obs.sigma_dec = astrometry::Angle::from_arcsec(sigma_dec_arcsec);
+        obs.astdys_selected = astrometry_selection_flag(line);
         
         return obs;
         

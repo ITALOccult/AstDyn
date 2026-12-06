@@ -79,6 +79,10 @@ struct AstDynConfig {
     double fit_tolerance = 0.0;              ///< Tolleranza dell'integratore durante il fit (0 = usa quella corrente)
     bool fit_batch_deweighting = true;       ///< sigma * sqrt(N/4) per N > 4 osservazioni per notte (Veres 2017)
     bool fit_station_weights = true;         ///< secondo passaggio con pesi per stazione dai residui
+    /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
+    /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
+    /// e fit_station_weights spenti per avere i pesi a priori del .rwo.
+    bool fit_use_rwo_selection = false;
     
     // Close approach settings
     close_approach::CloseApproachSettings ca_settings;
@@ -309,6 +313,10 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
                       << " osservazioni su " << obs_context_.observations().size() << "\n";
     } else {
         obs_usate = obs_context_.observations();
+    }
+    if (config_.fit_use_rwo_selection) {
+        std::erase_if(obs_usate, [](const auto& o) { return o.astdys_selected && !*o.astdys_selected; });
+        dc_settings.reject_outliers = false;
     }
     if (config_.fit_batch_deweighting) {
         const int inflated = observations::deweight_nightly_batches(obs_usate);

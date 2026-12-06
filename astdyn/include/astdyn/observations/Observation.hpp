@@ -109,6 +109,10 @@ struct OpticalObservation {
     /// ~2 mas and across it to ~500 mas, a correlation of -0.99999 in (RA, Dec).
     /// Absent, the independent sigma_ra and sigma_dec apply.
     std::optional<Eigen::Matrix2d> radec_covariance_arcsec2;
+
+    /// Astrometry selection flag of an OrbFit .rwo line (column "A": true =
+    /// used by AstDyS's own fit, false = rejected). Absent for other formats.
+    std::optional<bool> astdys_selected;
     
     /**
      * @brief Default constructor
