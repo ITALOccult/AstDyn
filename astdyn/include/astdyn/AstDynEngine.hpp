@@ -249,8 +249,15 @@ private:
 inline std::string unknown_observatory_codes(const std::vector<observations::OpticalObservation>& observations) {
     std::set<std::string> unknown;
     const auto& database = observations::ObservatoryDatabase::getInstance();
+    // An observation weighted out (sigma of hundreds of arcsec, the .rwo "999")
+    // is unaffected by a few arcsec of parallax and does not need its station.
+    constexpr double NEGLIGIBLE_WEIGHT_SIGMA_ARCSEC = 100.0;
     for (const auto& o : observations) {
-        if (!o.space_observer_gcrf && !database.getObservatory(o.observatory_code)) unknown.insert(o.observatory_code);
+        const bool is_weighted_out = o.sigma_ra.to_arcsec() >= NEGLIGIBLE_WEIGHT_SIGMA_ARCSEC
+                                     || o.sigma_dec.to_arcsec() >= NEGLIGIBLE_WEIGHT_SIGMA_ARCSEC;
+        if (!is_weighted_out && !o.space_observer_gcrf && !database.getObservatory(o.observatory_code)) {
+            unknown.insert(o.observatory_code);
+        }
     }
     std::string list;
     for (const auto& code : unknown) list += (list.empty() ? "" : ", ") + code;

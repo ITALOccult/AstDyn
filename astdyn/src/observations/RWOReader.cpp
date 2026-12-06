@@ -237,7 +237,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
                     
                     if (!rms_str.empty()) {
                         double val = std::stod(rms_str);
-                        if (val > 0.001 && val < 100.0) {
+                        if (val > 0.001) {  // 999 = weight ~0 for AstDyS, not "use the default"
                             sigma_ra_arcsec = val;
                         }
                     }
@@ -259,7 +259,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
                     
                     if (!rms_str.empty()) {
                         double val = std::stod(rms_str);
-                        if (val > 0.001 && val < 100.0) {
+                        if (val > 0.001) {  // 999 = weight ~0 for AstDyS, not "use the default"
                             sigma_dec_arcsec = val;
                         }
                     }

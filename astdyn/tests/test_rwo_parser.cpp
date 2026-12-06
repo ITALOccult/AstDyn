@@ -75,3 +75,13 @@ TEST(RwoParserTest, KeepsTheAstDySSelectionFlag) {
     EXPECT_EQ(selected, expected_selected);
     EXPECT_EQ(rejected, expected_rejected);
 }
+
+// An .rwo RMS of 999" means "weighted out" for AstDyS: it must stay 999", not be
+// replaced by the 1" default (line of (420248), WISE C51, AstDyS .rwo of 2026-12-06).
+TEST(RwoParserTest, KeepsWeightedOutRms) {
+    std::istringstream stream(" 420248    O x   2010 04 12.33434       1.000E-05 08 15 19.310  1.500E-01  999.000 F    0.073    0.864 +34 50 42.90  1.000E-01  999.000 F    0.067    0.688                       L C51      0.00 1 0\n");
+    const auto observations = observations::RWOReader::readStream(stream);
+    ASSERT_EQ(observations.size(), 1u);
+    EXPECT_NEAR(observations.front().sigma_dec.to_arcsec(), 999.0, 1e-9);
+    EXPECT_NEAR(observations.front().sigma_ra.to_arcsec(), 999.0, 1e-9);
+}
