@@ -217,3 +217,20 @@ TEST(SatelliteSearchRegionArecibo, DoublingTheSigmaBringsItInside) {
     // With sigma x2 the same point is at about 1.18 sigma: about 12%.
     EXPECT_NEAR(fraction_with_orbit_inside(2.0), 0.12, 0.01);
 }
+
+TEST(SatelliteSearchRegionArecibo, RecommendedChordsNeverOverlap) {
+    // On the real Arecibo band the first greedy version put two 15.16 km
+    // chords 3.4 km apart (+14.05 and +17.45 km).
+    const auto models = read_satellite_models_csv(std::string(ASTDYN_TEST_DATA_DIR) +
+                                                  "/gaia_dr4_satellite_4337.csv");
+    RegionOptions options;
+    options.separation_sigma_scale = 2.0;
+    EventGeometry event = event_on_equator();
+    event.primary_radius_km = ARECIBO_RADIUS_KM;
+    const double chord_km = 15.16;
+    const auto slots = recommend_stations(sample_satellite_offsets(models, event, options), 10, chord_km);
+    ASSERT_EQ(slots.size(), 10u);
+    for (std::size_t i = 0; i < slots.size(); ++i)
+        for (std::size_t j = i + 1; j < slots.size(); ++j)
+            EXPECT_GE(std::abs(slots[i].cross_track_km - slots[j].cross_track_km), chord_km - 1e-9);
+}

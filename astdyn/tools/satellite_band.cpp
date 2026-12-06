@@ -33,6 +33,8 @@ constexpr double HOURS_TO_DEG = 15.0;
 constexpr double SECONDS_PER_HOUR = 3600.0;
 /// Fresnel scale of a main-belt occultation, as quoted by Lallemand et al. 2026.
 constexpr double DEFAULT_MINIMUM_CHORD_KM = 0.34;
+/// Negative: take the primary's path uncertainty from the event file.
+constexpr double FROM_EVENT_SIGMA_KM = -1.0;
 
 struct Arguments {
     std::string models_path, events_path, json_output, samples_output;
@@ -55,7 +57,8 @@ po::options_description option_list(Arguments& a) {
         ("isotropic-fraction", po::value(&a.region.isotropic_fraction)->default_value(0.25), "share of orbits off the equatorial plane")
         ("sigma-scale", po::value(&a.region.separation_sigma_scale)->default_value(1.0), "widen the DR4 separation sigma")
         ("seed", po::value(&a.region.seed)->default_value(20261206), "random seed")
-        ("primary-sigma-km", po::value(&a.region.primary_path_sigma_km)->default_value(0.0), "1-sigma cross-track uncertainty of the primary's path [km]")
+        ("primary-sigma-km", po::value(&a.region.primary_path_sigma_km)->default_value(FROM_EVENT_SIGMA_KM),
+         "1-sigma cross-track uncertainty of the primary's path [km]; default: from the event's errors")
         ("json-output", po::value(&a.json_output), "write the result as JSON")
         ("samples-output", po::value(&a.samples_output), "write the samples as CSV");
     return desc;
@@ -95,6 +98,16 @@ double primary_radius_km(const Arguments& a, const json& event) {
     const double diameter_km = event.at("object").value("diameter_km", 0.0);
     if (diameter_km <= 0.0) throw std::runtime_error("no diameter in the event: pass --radius-km");
     return 0.5 * diameter_km;
+}
+
+/// ioccultcalc writes the path error in path widths (errors.path_widths): times
+/// the diameter it is the 1-sigma cross-track uncertainty. Zero when the run
+/// had no orbit covariance.
+double primary_sigma_km(const Arguments& a, const json& event) {
+    if (a.region.primary_path_sigma_km >= 0.0) return a.region.primary_path_sigma_km;
+    const double path_widths = event.value("errors", json::object()).value("path_widths", 0.0);
+    const double diameter_km = event.at("object").value("diameter_km", 0.0);
+    return path_widths * diameter_km;
 }
 
 /// ioccultcalc writes the number as a string ("4337"); accept both.
@@ -189,9 +202,15 @@ std::vector<Band> bands_of(const std::vector<OffsetSample>& samples, const Argum
 int run(const Arguments& a) {
     const json event = read_event(a);
     const double radius_km = primary_radius_km(a, event);
-    const auto samples = sample_satellite_offsets(models_of(a, event), event_geometry(event, radius_km), a.region);
+    RegionOptions region = a.region;
+    region.primary_path_sigma_km = primary_sigma_km(a, event);
+    if (region.primary_path_sigma_km <= 0.0)
+        std::cerr << "satellite_band: warning: no uncertainty for the primary's path (run ioccultcalc "
+                     "with an orbit covariance, or pass --primary-sigma-km); the band ignores it\n";
+    const auto samples = sample_satellite_offsets(models_of(a, event), event_geometry(event, radius_km), region);
     const auto bands = bands_of(samples, a, shadow_speed_km_s(event));
     json out = {{"asteroid", asteroid_number(event)}, {"primary_radius_km", radius_km},
+                {"primary_sigma_km", region.primary_path_sigma_km},
                 {"shadow_speed_km_s", shadow_speed_km_s(event)}, {"bands", json::array()}};
     for (const auto& band : bands) {
         print_band(band);

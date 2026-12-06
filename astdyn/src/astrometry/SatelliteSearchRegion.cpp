@@ -160,18 +160,35 @@ double quantile(std::vector<double> values, double fraction) {
     return values[index];
 }
 
-/// Widest-coverage window of @p width_km over the still-uncovered sorted offsets.
-std::pair<double, std::size_t> best_window(const std::vector<double>& sorted_km, double width_km) {
-    std::size_t best_count = 0, left = 0;
-    double best_start_km = sorted_km.empty() ? 0.0 : sorted_km.front();
-    for (std::size_t right = 0; right < sorted_km.size(); ++right) {
-        while (sorted_km[right] - sorted_km[left] > width_km) ++left;
-        if (right - left + 1 > best_count) {
-            best_count = right - left + 1;
-            best_start_km = sorted_km[left];
+using KmInterval = std::pair<double, double>;
+
+bool overlaps_any(const KmInterval& window, const std::vector<KmInterval>& taken) {
+    return std::any_of(taken.begin(), taken.end(), [&](const KmInterval& t) {
+        return window.first < t.second && t.first < window.second;
+    });
+}
+
+std::size_t count_inside(const std::vector<double>& sorted_km, const KmInterval& window) {
+    const auto first = std::lower_bound(sorted_km.begin(), sorted_km.end(), window.first);
+    const auto last = std::upper_bound(sorted_km.begin(), sorted_km.end(), window.second);
+    return static_cast<std::size_t>(std::distance(first, last));
+}
+
+/// Widest-coverage window of @p width_km over the still-uncovered sorted offsets
+/// that does not overlap a chord already placed. Each sample is tried as the
+/// window's left and right edge, so a window can sit flush against a taken one.
+std::pair<KmInterval, std::size_t> best_window(const std::vector<double>& sorted_km, double width_km,
+                                              const std::vector<KmInterval>& taken) {
+    std::pair<KmInterval, std::size_t> best{{0.0, 0.0}, 0};
+    for (const double edge_km : sorted_km) {
+        for (const KmInterval& window : {KmInterval{edge_km, edge_km + width_km},
+                                        KmInterval{edge_km - width_km, edge_km}}) {
+            if (overlaps_any(window, taken)) continue;
+            const std::size_t count = count_inside(sorted_km, window);
+            if (count > best.second) best = {window, count};
         }
     }
-    return {best_start_km + 0.5 * width_km, best_count};
+    return best;
 }
 
 } // namespace
@@ -267,12 +284,14 @@ std::vector<StationSlot> recommend_stations(const std::vector<OffsetSample>& sam
     const double total = static_cast<double>(std::max<std::size_t>(samples.size(), 1));
     std::vector<StationSlot> slots;
     double covered = 0.0;
+    std::vector<KmInterval> taken;
     for (int i = 0; i < station_count && !uncovered_km.empty() && chord_width_km > 0.0; ++i) {
-        const auto [centre_km, count] = best_window(uncovered_km, chord_width_km);
+        const auto [window, count] = best_window(uncovered_km, chord_width_km, taken);
+        if (count == 0) break;
         covered += static_cast<double>(count);
-        slots.push_back({centre_km, count / total, covered / total});
-        const double half_km = 0.5 * chord_width_km;
-        std::erase_if(uncovered_km, [&](double x) { return std::abs(x - centre_km) <= half_km; });
+        slots.push_back({0.5 * (window.first + window.second), count / total, covered / total});
+        taken.push_back(window);
+        std::erase_if(uncovered_km, [&](double x) { return x >= window.first && x <= window.second; });
     }
     return slots;
 }
