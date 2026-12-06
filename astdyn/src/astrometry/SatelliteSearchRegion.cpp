@@ -58,8 +58,8 @@ SatelliteModel to_model(const Record& record) {
     SatelliteModel model;
     model.number_mp = static_cast<long long>(required_number(record, "number_mp"));
     model.model_number = static_cast<int>(optional_number(record, "model_number").value_or(0));
-    model.pole_lon_ecl_deg = required_number(record, "pole_long");
-    model.pole_lat_ecl_deg = required_number(record, "pole_lat");
+    model.pole_lon_ecl_deg = optional_number(record, "pole_long");
+    model.pole_lat_ecl_deg = optional_number(record, "pole_lat");
     model.weight = std::max(1, static_cast<int>(optional_number(record, "weight").value_or(1)));
     model.interval1 = interval(record, "1");
     model.interval2 = interval(record, "2");
@@ -80,6 +80,7 @@ Record to_record(const std::vector<std::string>& header, const std::vector<std::
 struct OrbitDraw {
     double separation_rel = 0.0;
     double size_ratio = 0.0;
+    int interval_index = 1;
 };
 
 double truncated_normal(const SeparationInterval& sep, double low, double high, std::mt19937_64& rng) {
@@ -101,7 +102,7 @@ OrbitDraw draw_orbit(const SatelliteModel& model, double sigma_scale, std::mt199
     const auto& own_ratio = use_second ? model.size_ratio2 : model.size_ratio1;
     const auto& other_ratio = use_second ? model.size_ratio1 : model.size_ratio2;
     return {truncated_normal(widened, model.min_rel_separation, model.max_rel_separation, rng),
-            own_ratio.value_or(other_ratio.value_or(0.0))};
+            own_ratio.value_or(other_ratio.value_or(0.0)), use_second ? 2 : 1};
 }
 
 Eigen::Vector3d random_unit_vector(std::mt19937_64& rng) {
@@ -141,8 +142,9 @@ PlaneBasis plane_basis(const EventGeometry& event) {
 /// Pole of the orbit for one sample: the primary's pole, or a random one.
 Eigen::Vector3d orbit_pole(const SatelliteModel& model, double isotropic_fraction,
                            std::mt19937_64& rng) {
-    if (std::bernoulli_distribution(isotropic_fraction)(rng)) return random_unit_vector(rng);
-    return ecliptic_direction_to_icrf(model.pole_lon_ecl_deg, model.pole_lat_ecl_deg);
+    const bool has_pole = model.pole_lon_ecl_deg && model.pole_lat_ecl_deg;
+    if (!has_pole || std::bernoulli_distribution(isotropic_fraction)(rng)) return random_unit_vector(rng);
+    return ecliptic_direction_to_icrf(*model.pole_lon_ecl_deg, *model.pole_lat_ecl_deg);
 }
 
 std::discrete_distribution<std::size_t> model_chooser(const std::vector<SatelliteModel>& models) {
@@ -204,6 +206,7 @@ std::vector<OffsetSample> sample_satellite_offsets(const std::vector<SatelliteMo
                                                    const RegionOptions& options) {
     if (models.empty()) throw std::runtime_error("satellite region: no models");
     std::mt19937_64 rng(options.seed);
+    std::normal_distribution<double> path_error_km(0.0, options.primary_path_sigma_km);
     auto choose_model = model_chooser(models);
     const PlaneBasis basis = plane_basis(event);
     std::vector<OffsetSample> samples(static_cast<std::size_t>(options.sample_count));
@@ -215,9 +218,11 @@ std::vector<OffsetSample> sample_satellite_offsets(const std::vector<SatelliteMo
             orbit_radius_km * point_on_orbit(orbit_pole(model, options.isotropic_fraction, rng), rng);
         sample.xi_km = offset_km.dot(basis.east);
         sample.eta_km = offset_km.dot(basis.north);
-        sample.cross_track_km = basis.cross_track.dot(Eigen::Vector2d(sample.xi_km, sample.eta_km));
+        sample.cross_track_km = basis.cross_track.dot(Eigen::Vector2d(sample.xi_km, sample.eta_km))
+                              + (options.primary_path_sigma_km > 0.0 ? path_error_km(rng) : 0.0);
         sample.satellite_radius_km = orbit.size_ratio * event.primary_radius_km;
         sample.orbit_radius_km = orbit_radius_km;
+        sample.interval_index = orbit.interval_index;
     }
     return samples;
 }
@@ -237,6 +242,15 @@ RegionSummary summarize_region(const std::vector<OffsetSample>& samples) {
     summary.radial_95_km = quantile(radial_km, QUANTILE_95);
     summary.satellite_radius_median_km = quantile(radius_km, 0.5);
     return summary;
+}
+
+std::vector<OffsetSample> samples_of_interval(const std::vector<OffsetSample>& samples,
+                                              int interval_index) {
+    std::vector<OffsetSample> selected;
+    for (const auto& s : samples) {
+        if (s.interval_index == interval_index) selected.push_back(s);
+    }
+    return selected;
 }
 
 double effective_chord_width_km(double satellite_radius_km, double minimum_chord_km) {

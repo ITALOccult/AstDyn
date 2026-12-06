@@ -44,8 +44,10 @@ struct SeparationInterval {
 struct SatelliteModel {
     long long number_mp = 0;
     int model_number = 0;
-    double pole_lon_ecl_deg = 0.0;
-    double pole_lat_ecl_deg = 0.0;
+    /// Absent for about a third of the DR4 rows (225 of 719): those samples
+    /// get a random orbit plane.
+    std::optional<double> pole_lon_ecl_deg;
+    std::optional<double> pole_lat_ecl_deg;
     int weight = 1;
     std::optional<SeparationInterval> interval1;
     std::optional<SeparationInterval> interval2;
@@ -71,6 +73,9 @@ struct RegionOptions {
     /// 2024): widening is how the band is kept honest.
     double separation_sigma_scale = 1.0;
     std::uint64_t seed = 20261206;
+    /// 1-sigma cross-track uncertainty of the primary's own path [km], added
+    /// to every sample: the band is relative to the PREDICTED central line.
+    double primary_path_sigma_km = 0.0;
 };
 
 /// One sample of the satellite offset from the primary in the fundamental plane.
@@ -80,6 +85,7 @@ struct OffsetSample {
     double cross_track_km = 0.0; ///< perpendicular to the shadow motion
     double satellite_radius_km = 0.0;
     double orbit_radius_km = 0.0;  ///< drawn separation, before projection
+    int interval_index = 1;        ///< DR4 interval drawn: 1 or 2 (two size solutions)
 };
 
 struct RegionSummary {
@@ -112,6 +118,11 @@ struct StationSlot {
     const RegionOptions& options);
 
 [[nodiscard]] RegionSummary summarize_region(const std::vector<OffsetSample>& samples);
+
+/// The samples of one DR4 interval only (1 or 2). DR4's size solution is
+/// two-valued: a small satellite far out, or a large one closer in.
+[[nodiscard]] std::vector<OffsetSample> samples_of_interval(const std::vector<OffsetSample>& samples,
+                                                            int interval_index);
 
 /// Chord length at least @p minimum_chord_km (Fresnel scale, exposure x shadow
 /// speed): the width of the band across which a chord of the satellite is

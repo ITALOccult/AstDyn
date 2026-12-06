@@ -43,7 +43,9 @@ std::pair<double, double> icrf_to_ecliptic_deg(const Eigen::Vector3d& icrf) {
 
 SatelliteModel exact_model(const Eigen::Vector3d& pole_icrf) {
     SatelliteModel model;
-    std::tie(model.pole_lon_ecl_deg, model.pole_lat_ecl_deg) = icrf_to_ecliptic_deg(pole_icrf);
+    const auto [lon_deg, lat_deg] = icrf_to_ecliptic_deg(pole_icrf);
+    model.pole_lon_ecl_deg = lon_deg;
+    model.pole_lat_ecl_deg = lat_deg;
     model.interval1 = SeparationInterval{SEPARATION_REL, 0.0};
     model.size_ratio1 = 0.3;
     return model;
@@ -89,6 +91,41 @@ TEST(SatelliteSearchRegion, IsotropicPlaneGivesUniformCrossTrack) {
     EXPECT_NEAR(fraction_beyond_half_radius(samples), 0.5, STATISTICAL_TOLERANCE);
     const auto summary = summarize_region(samples);
     EXPECT_NEAR(summary.cross_track_95_km, 0.9545 * ORBIT_RADIUS_KM, 0.02 * ORBIT_RADIUS_KM);
+}
+
+TEST(SatelliteSearchRegion, MissingPoleFallsBackToRandomPlane) {
+    // 225 of the 719 DR4 rows have no pole: those orbits must be isotropic,
+    // whatever the isotropic fraction asked for.
+    SatelliteModel model = exact_model(Eigen::Vector3d::UnitY());
+    model.pole_lon_ecl_deg.reset();
+    model.pole_lat_ecl_deg.reset();
+    RegionOptions options;
+    options.sample_count = 100000;
+    options.isotropic_fraction = 0.0;
+    const auto samples = sample_satellite_offsets({model}, event_on_equator(), options);
+    EXPECT_NEAR(fraction_beyond_half_radius(samples), 0.5, STATISTICAL_TOLERANCE);
+}
+
+TEST(SatelliteSearchRegion, PrimaryPathSigmaWidensTheBand) {
+    RegionOptions options;
+    options.sample_count = 50000;
+    options.isotropic_fraction = 0.0;
+    options.primary_path_sigma_km = 10.0;
+    const auto samples = sample_satellite_offsets({exact_model(Eigen::Vector3d::UnitX())},
+                                                  event_on_equator(), options);
+    EXPECT_GT(summarize_region(samples).cross_track_max_km, ORBIT_RADIUS_KM + 10.0);
+}
+
+TEST(SatelliteSearchRegion, TwoSizeSolutionsAreKeptApart) {
+    SatelliteModel model = exact_model(Eigen::Vector3d::UnitX());
+    model.interval2 = SeparationInterval{2.0, 0.0};
+    model.size_ratio2 = 0.8;
+    RegionOptions options;
+    options.sample_count = 20000;
+    const auto samples = sample_satellite_offsets({model}, event_on_equator(), options);
+    for (const auto& s : samples_of_interval(samples, 2)) EXPECT_NEAR(s.satellite_radius_km, 8.0, 1e-12);
+    for (const auto& s : samples_of_interval(samples, 1)) EXPECT_NEAR(s.satellite_radius_km, 3.0, 1e-12);
+    EXPECT_NEAR(static_cast<double>(samples_of_interval(samples, 2).size()) / samples.size(), 0.5, 0.02);
 }
 
 TEST(SatelliteSearchRegion, SeparationStaysWithinPublishedBounds) {

@@ -30,6 +30,7 @@ using namespace astdyn::astrometry::satellite;
 namespace {
 
 constexpr double HOURS_TO_DEG = 15.0;
+constexpr double SECONDS_PER_HOUR = 3600.0;
 /// Fresnel scale of a main-belt occultation, as quoted by Lallemand et al. 2026.
 constexpr double DEFAULT_MINIMUM_CHORD_KM = 0.34;
 
@@ -54,6 +55,7 @@ po::options_description option_list(Arguments& a) {
         ("isotropic-fraction", po::value(&a.region.isotropic_fraction)->default_value(0.25), "share of orbits off the equatorial plane")
         ("sigma-scale", po::value(&a.region.separation_sigma_scale)->default_value(1.0), "widen the DR4 separation sigma")
         ("seed", po::value(&a.region.seed)->default_value(20261206), "random seed")
+        ("primary-sigma-km", po::value(&a.region.primary_path_sigma_km)->default_value(0.0), "1-sigma cross-track uncertainty of the primary's path [km]")
         ("json-output", po::value(&a.json_output), "write the result as JSON")
         ("samples-output", po::value(&a.samples_output), "write the samples as CSV");
     return desc;
@@ -81,6 +83,13 @@ EventGeometry event_geometry(const json& event, double radius_km) {
     return geometry;
 }
 
+/// Besselian dx, dy are in Earth radii per hour.
+double shadow_speed_km_s(const json& event) {
+    const double speed_er_h = std::hypot(event.at("elements").at("dx").get<double>(),
+                                         event.at("elements").at("dy").get<double>());
+    return speed_er_h * constants::R_EARTH_EQUATORIAL / SECONDS_PER_HOUR;
+}
+
 double primary_radius_km(const Arguments& a, const json& event) {
     if (a.radius_km > 0.0) return a.radius_km;
     const double diameter_km = event.at("object").value("diameter_km", 0.0);
@@ -88,8 +97,16 @@ double primary_radius_km(const Arguments& a, const json& event) {
     return 0.5 * diameter_km;
 }
 
+/// ioccultcalc writes the number as a string ("4337"); accept both.
+long long asteroid_number(const json& event) {
+    const auto& value = event.at("object").at("number");
+    if (value.is_number_integer()) return value.get<long long>();
+    if (value.is_string() && !value.get<std::string>().empty()) return std::stoll(value.get<std::string>());
+    return 0;
+}
+
 std::vector<SatelliteModel> models_of(const Arguments& a, const json& event) {
-    const long long number = event.at("object").value("number", 0LL);
+    const long long number = asteroid_number(event);
     std::vector<SatelliteModel> selected;
     for (const auto& model : read_satellite_models_csv(a.models_path)) {
         if (number == 0 || model.number_mp == number) selected.push_back(model);
@@ -98,29 +115,52 @@ std::vector<SatelliteModel> models_of(const Arguments& a, const json& event) {
     return selected;
 }
 
-json result_json(const RegionSummary& s, const std::vector<StationSlot>& slots, double chord_km) {
-    json out = {{"cross_track_68_km", s.cross_track_68_km}, {"cross_track_95_km", s.cross_track_95_km},
+/// The band for one set of samples: all of them, or one DR4 size solution.
+struct Band {
+    std::string label;
+    double share = 1.0;                 ///< fraction of all samples
+    RegionSummary summary;
+    double chord_width_km = 0.0;
+    double satellite_duration_s = 0.0;  ///< central chord of the satellite
+    std::vector<StationSlot> stations;
+};
+
+Band band_of(const std::string& label, const std::vector<OffsetSample>& samples, double total,
+             const Arguments& a, double speed_km_s) {
+    Band band{label, samples.size() / total, summarize_region(samples)};
+    band.chord_width_km = effective_chord_width_km(band.summary.satellite_radius_median_km, a.minimum_chord_km);
+    band.satellite_duration_s = 2.0 * band.summary.satellite_radius_median_km / speed_km_s;
+    band.stations = recommend_stations(samples, a.station_count, band.chord_width_km);
+    return band;
+}
+
+json band_json(const Band& b) {
+    const auto& s = b.summary;
+    json out = {{"label", b.label}, {"share", b.share},
+                {"cross_track_68_km", s.cross_track_68_km}, {"cross_track_95_km", s.cross_track_95_km},
                 {"cross_track_max_km", s.cross_track_max_km}, {"radial_68_km", s.radial_68_km},
                 {"radial_95_km", s.radial_95_km}, {"satellite_radius_median_km", s.satellite_radius_median_km},
-                {"chord_width_km", chord_km}, {"stations", json::array()}};
-    for (const auto& slot : slots) {
+                {"satellite_duration_s", b.satellite_duration_s}, {"chord_width_km", b.chord_width_km},
+                {"stations", json::array()}};
+    for (const auto& slot : b.stations) {
         out["stations"].push_back({{"cross_track_km", slot.cross_track_km}, {"probability", slot.probability},
                                    {"cumulative_probability", slot.cumulative_probability}});
     }
     return out;
 }
 
-void print_report(const RegionSummary& s, const std::vector<StationSlot>& slots, double chord_km) {
-    std::cout << std::fixed << std::setprecision(1)
-              << "Satellite offset across the track: 68% within +/-" << s.cross_track_68_km
-              << " km, 95% within +/-" << s.cross_track_95_km << " km (max " << s.cross_track_max_km << " km)\n"
-              << "Distance from the primary centre: 68% < " << s.radial_68_km << " km, 95% < "
-              << s.radial_95_km << " km\n" << std::setprecision(2)
-              << "Satellite radius (median): " << s.satellite_radius_median_km
-              << " km; detectable chord band per station: " << chord_km << " km\n"
-              << "Recommended chords (offset from the central line, + = left of the motion):\n";
-    for (const auto& slot : slots) {
-        std::cout << "  " << std::setw(8) << slot.cross_track_km << " km   p = " << std::setprecision(3)
+void print_band(const Band& b) {
+    const auto& s = b.summary;
+    std::cout << std::fixed << std::setprecision(1) << "== " << b.label << " (" << 100.0 * b.share
+              << "% of the samples)\n"
+              << "  across the track: 68% within +/-" << s.cross_track_68_km << " km, 95% within +/-"
+              << s.cross_track_95_km << " km (max " << s.cross_track_max_km << " km)\n"
+              << "  from the primary centre: 68% < " << s.radial_68_km << " km, 95% < " << s.radial_95_km << " km\n"
+              << std::setprecision(2) << "  satellite radius " << s.satellite_radius_median_km
+              << " km, central duration " << b.satellite_duration_s << " s, useful band per chord "
+              << b.chord_width_km << " km\n  chords (km from the central line, + = left of the motion):\n";
+    for (const auto& slot : b.stations) {
+        std::cout << "    " << std::setw(8) << slot.cross_track_km << "   p = " << std::setprecision(3)
                   << slot.probability << "   cumulative = " << slot.cumulative_probability << "\n"
                   << std::setprecision(2);
     }
@@ -128,20 +168,36 @@ void print_report(const RegionSummary& s, const std::vector<StationSlot>& slots,
 
 void write_samples(const std::string& path, const std::vector<OffsetSample>& samples) {
     std::ofstream out(path);
-    out << "xi_km,eta_km,cross_track_km,satellite_radius_km\n";
-    for (const auto& s : samples)
-        out << s.xi_km << ',' << s.eta_km << ',' << s.cross_track_km << ',' << s.satellite_radius_km << '\n';
+    out << "xi_km,eta_km,cross_track_km,satellite_radius_km,orbit_radius_km,interval\n";
+    for (const auto& s : samples) {
+        out << s.xi_km << ',' << s.eta_km << ',' << s.cross_track_km << ',' << s.satellite_radius_km << ','
+            << s.orbit_radius_km << ',' << s.interval_index << '\n';
+    }
+}
+
+std::vector<Band> bands_of(const std::vector<OffsetSample>& samples, const Arguments& a, double speed_km_s) {
+    const double total = static_cast<double>(samples.size());
+    std::vector<Band> bands{band_of("all samples", samples, total, a, speed_km_s)};
+    for (int interval = 1; interval <= 2; ++interval) {
+        const auto subset = samples_of_interval(samples, interval);
+        const std::string label = "DR4 size solution " + std::to_string(interval);
+        if (!subset.empty()) bands.push_back(band_of(label, subset, total, a, speed_km_s));
+    }
+    return bands;
 }
 
 int run(const Arguments& a) {
     const json event = read_event(a);
     const double radius_km = primary_radius_km(a, event);
     const auto samples = sample_satellite_offsets(models_of(a, event), event_geometry(event, radius_km), a.region);
-    const auto summary = summarize_region(samples);
-    const double chord_km = effective_chord_width_km(summary.satellite_radius_median_km, a.minimum_chord_km);
-    const auto slots = recommend_stations(samples, a.station_count, chord_km);
-    print_report(summary, slots, chord_km);
-    if (!a.json_output.empty()) std::ofstream(a.json_output) << result_json(summary, slots, chord_km).dump(2);
+    const auto bands = bands_of(samples, a, shadow_speed_km_s(event));
+    json out = {{"asteroid", asteroid_number(event)}, {"primary_radius_km", radius_km},
+                {"shadow_speed_km_s", shadow_speed_km_s(event)}, {"bands", json::array()}};
+    for (const auto& band : bands) {
+        print_band(band);
+        out["bands"].push_back(band_json(band));
+    }
+    if (!a.json_output.empty()) std::ofstream(a.json_output) << out.dump(2);
     if (!a.samples_output.empty()) write_samples(a.samples_output, samples);
     return 0;
 }

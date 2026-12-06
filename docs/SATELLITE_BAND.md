@@ -19,6 +19,8 @@ it gives:
   Monte Carlo);
 - the size ratio for each interval.
 
+225 of the 719 rows have no pole: their samples get a random orbit plane.
+
 `gaiadr4.astrometric_satellite_detections` adds, per window of at most 10 days, the
 wobble period and amplitude and the primary radius Gaia assumed.
 
@@ -45,6 +47,12 @@ as the band where the satellite's chord is longer than `--min-chord-km` (default
 
 With a known orbit plane the satellite crowds towards the edges of the band, so
 the recommended chords are not evenly spaced.
+
+The DR4 size solution is two-valued (a small satellite or a large one), so the
+output gives the band for all samples and then for each size solution apart, with
+the satellite's central-chord duration (diameter / shadow speed) for each.
+`--primary-sigma-km` adds the 1-sigma cross-track uncertainty of the primary's
+own path; without it the band is relative to the predicted central line.
 
 ## Usage
 
@@ -92,8 +100,8 @@ They also pin the Arecibo figures above, using the DR4 row frozen in
 
 - The orbit is circular; eccentric orbits are not sampled.
 - The phase is unknown by construction.
-- The band is relative to the primary's predicted central line. Its own
-  uncertainty (`cross_track_uncertainty` of the event) is not yet added.
+- The primary's path uncertainty is added only if given with `--primary-sigma-km`;
+  ioccultcalc's JSON does not carry it in km yet.
 - One validation case only.
 
 ## Sources
