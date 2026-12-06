@@ -556,9 +556,11 @@ Il percorso è: jacobiana verso il cartesiano, trasporto lineare e del secondo
 ordine con la matrice e il tensore di transizione (stato nominale con tutte le
 forze, gradienti con Sole, J2 solare e pianeti e asteroidi diretti),
 proiezione sul piano del cielo all'evento, covarianza della stella Gaia DR3,
-componente normale alla velocità dell'ombra. La covarianza di un nostro fit
-delle osservazioni viene calcolata e salvata nell'app ma **non** arriva alla
-sigma dell'evento: non è implementato.
+componente normale alla velocità dell'ombra. Il trasporto usa un nucleo
+simplettico fisso (Yoshida, ordine 4, passo di AAS, precisione 1e−4),
+indipendente dall'integratore scelto; la traiettoria nominale ha tutte le
+forze, le equazioni variazionali solo Sole, J2 solare e termini diretti di
+pianeti e asteroidi.
 
 Verifica (rapporto QC §13.6), propagando le orbite con RKF78 a tolleranza
 1e−14 e tutte le forze:
@@ -566,13 +568,33 @@ Verifica (rapporto QC §13.6), propagando le orbite con RKF78 a tolleranza
 | Evento | σ lineare del motore | σ lineare a differenze finite (±1σ lungo i 6 autovettori) | Monte Carlo dalla covarianza `.eq1` |
 |---|---:|---:|---|
 | 6.1 (9091) | 23,22 km | 23,22 km | 500 orbite: ciascuna entro 1,2 m dalla previsione lineare |
-| 6.2 (420248) | 102,18 km | 102,18 km | in corso |
+| 6.2 (420248) | 102,18 km | 102,18 km | 500 orbite: ciascuna entro 6,4 m dalla previsione lineare |
 
 A queste distanze di tempo la propagazione dell'incertezza è lineare entro il
 metro. La σ di OWC è molto più piccola su (9091) (1,85 km) perché OWC usa la
 soluzione JPL#67, la cui incertezza formale in a è dieci volte più piccola di
 quella della `.eq1` AstDyS (API SBDB di JPL); su (420248) le due soluzioni hanno
 incertezze simili e le due σ coincidono (99,9 contro 102,2 km).
+
+**Covarianza dal nostro fit (opzione, dal 2026-12-06).** In alternativa alla
+`.eq1` si può usare la covarianza del nostro fit alle osservazioni `.rwo` di
+AstDyS (opzione dell'app, chiave YAML `occultation.covariance_source`, default
+AstDyS; l'origine è scritta accanto alla sigma). Il fit usa i pesi a priori e
+il debiasing del `.rwo`, ma aggiunge pesi per notte e per stazione e un proprio
+rigetto degli outlier: non è equivalente a OrbFit. Sugli stessi eventi
+(rapporto QC §14):
+
+| Evento | 1σ dal fit (STT / differenze finite) | χ² ridotto | impatto del fit | distanza da JPL |
+|---|---:|---:|---:|---:|
+| 6.1 (9091) | 12,12 / 12,11 km | 0,46 | 1559,8 km | 4,1 km = 0,34σ |
+| 6.2 (420248) | 57,65 / 57,65 km | 0,61 | 922,7 km | 75,3 km = 1,31σ |
+
+La propagazione è verificata, la covarianza del fit in sé no (χ² ridotto
+sotto 1, rigetto più severo di AstDyS, (420248) a 1,31σ da JPL): per questo
+resta un'opzione dichiarata. Correzioni trovate nel farlo: con un codice
+osservatorio sconosciuto il fit riduceva l'osservazione dal geocentro, in
+silenzio (residui di (420248) 1,39″ invece di 0,37″); ora si ferma con un
+errore.
 
 ## 7. Riproducibilità
 
@@ -669,8 +691,10 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    file IERS si tiene l'ultimo valore, con un avviso. La nutazione è la IAU
    2000A senza le correzioni osservate dX, dY del polo celeste (fino a
    0,66 mas nel file IERS per il 2025–2026, ~2 cm a terra).
-11. **Covarianza**: la sigma dell'evento usa solo la covarianza AstDyS del
-   `.eq1`; quella di un nostro fit non è collegata (§6.4).
+11. **Covarianza**: per default la sigma usa la covarianza AstDyS del `.eq1`;
+   quella del nostro fit è un'opzione la cui covarianza non è verificata
+   (§6.4). Il fit usa per le derivate parziali una jacobiana analitica di Sole
+   e pianeti, senza asteroidi, relatività e forze non gravitazionali.
 
 ## 9. Sintesi
 

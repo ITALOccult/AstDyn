@@ -1,0 +1,5 @@
+codici osservatori 2712
+fit successo=1 convergente=1 iterazioni=3 osservazioni=289 scartate=0 rms=0.3616" (RA 0.3827, Dec 0.3392)
+chi2=346.657 gradi_di_liberta=572 chi2_ridotto=0.6060 messaggio=minimo raggiunto: nessuna correzione migliora la soluzione
+orbita .eq1, cov .eq1  t_ca=61399.009525223 imp=812.2970 km sigma_trasversale=102.1760 km
+orbita fit, cov fit    t_ca=61399.009458006 imp=922.6948 km sigma_trasversale=57.6521 km

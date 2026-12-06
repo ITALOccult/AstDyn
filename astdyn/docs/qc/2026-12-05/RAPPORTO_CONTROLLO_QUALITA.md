@@ -569,7 +569,12 @@ Codice controllato: AstDyn `1354eb3`; app con submodule a `1354eb3` e libomp sta
 
 ### 13.1 Suite e build
 
-- `ctest`: **264/264**. Al primo lancio di questo giro due test (`Dut1Test.ReadsIersFinalsFile`,
+- `ctest` senza variabili d'ambiente: 264 passati **di cui 16 saltati** (servono i percorsi delle
+  effemeridi, degli SPK, del catalogo osservatori e dei dati: `log/giro7/ctest_senza_env.log`).
+  Con le variabili (`ASTDYN_EPHEMERIS_PATH`, `ASTDYN_ASTEROID_SPK`, `ASTDYN_ASTEROID_SPK_FULL`,
+  `ASTDYN_OBSCODES`, `ASTDYN_TEST_DATA`): **264/264, 0 saltati** (`log/giro7/gtest_con_dati.log`,
+  dopo `43b5f67`). Una stesura precedente di questo paragrafo diceva "264/264" senza distinguere i
+  saltati. Al primo lancio di questo giro due test (`Dut1Test.ReadsIersFinalsFile`,
   `Dut1Test.LinesWithoutUt1AreIgnored`) fallivano sotto ctest perché non trovavano il file di dati:
   lo cercano con un percorso relativo alla cartella di lancio, e ctest lancia dalla cartella di
   build. Lo stesso binario lanciato dalla cartella `astdyn/` li passa, sia con le modifiche di
@@ -682,3 +687,77 @@ contro 5,35e−9 AU della `.eq1` AstDyS (10 volte), e 3,2e−8 contro 4,8e−8 A
 su (9091) viene quindi dalla covarianza della soluzione orbitale, non dal metodo; il calcolo di OWC
 non è stato riprodotto (le sigma di SBDB sono a epoche di covarianza diverse e servono solo come
 ordine di grandezza).
+
+## 14. Covarianza dal nostro fit e propagatore della STM (6 dicembre 2026, 01:40–02:10 UTC)
+
+Codice: AstDyn `045c387`, `43b5f67`; app `09b61c1`. Dati in `data/covarianza/fit/` e
+`data/covarianza/rwo/` (`.rwo` di AstDyS scaricati il 2026-12-06 da
+`newton.spacedys.com/~astdys2/mpcobs/numbered/`).
+
+### 14.1 Quale integratore usa la propagazione della covarianza
+
+- **Sigma degli eventi** (`StateTransitionTensor`): nucleo proprio, fisso, Drift-Kick-Drift di
+  Yoshida di ordine 4 con il passo di AAS (precisione 1e−4, modificabile solo con
+  `ASTDYN_STT_PRECISION`), indipendente dall'integratore scelto. Traiettoria nominale con tutte le
+  forze; variazionali con Sole, J2 solare e termini diretti di pianeti e asteroidi (senza
+  relatività, termini indiretti, forze non gravitazionali). Verificato contro RKF78 a 1e−14 con
+  tutte le forze (§13.6): differenze finite 23,216/102,176 km contro 23,219/102,176 km; Monte Carlo
+  di 500 orbite per evento, ciascuna entro 1,1 m ((9091)) e 6,4 m ((420248)) dalla previsione
+  lineare (`data/covarianza/mc_confronto_lineare.txt`).
+- **Fit** (`StateTransitionMatrix`): RKF78 dedicato a tolleranza 1e−11, jacobiana analitica di Sole
+  e pianeti (diretti), senza asteroidi, relatività e forze non gravitazionali. L'opzione della
+  jacobiana numerica (`STMSettings::use_numerical_jacobian`, chiave JSON `stm.use_numerical_jacobian`)
+  è letta dal caricatore JSON ma **non viene mai applicata** al fit: codice morto, non modificato.
+
+### 14.2 Due errori trovati nel fit
+
+| Errore | Effetto misurato | Correzione |
+|---|---|---|
+| Codice osservatorio sconosciuto → osservazione ridotta **dal geocentro**, in silenzio | (420248), orbita `.eq1` di AstDyS: residui RMS 1,39″ (RA) e 1,34″ (Dec) senza il catalogo MPC degli osservatori, 0,373″ e 0,338″ con il catalogo; AstDyS nel `.rwo` 0,375″ e 0,291″. Fit senza catalogo: 58 osservazioni scartate su 289, RMS 1,17″, impatto 1001,5 km | `43b5f67`: il fit si ferma con l'elenco dei codici sconosciuti |
+| Fit in GCRF: covarianza restituita senza rotazione, mentre il bridge la dichiara eclittica | nessuno con i default (integrazione eclittica) | `045c387`: covarianza sempre in ECLIPJ2000 |
+
+L'app carica il catalogo degli osservatori prima del fit (`AsteroidSheets.swift`); gli strumenti
+di validazione e le sonde di questo rapporto prima di questo giro non lo facevano.
+
+### 14.3 Covarianza dal fit fino all'evento
+
+Bridge (`09b61c1`): `IOC_OccultationConfig.covariance_source` (`IOC_COVARIANCE_ASTDYS` default,
+`IOC_COVARIANCE_FIT`), `fit_covariance[36]` (stato cartesiano eclittico J2000, AU e AU/giorno) ed
+epoca; la covarianza del fit si accetta solo con gli elementi del fit (stessa epoca) e per un solo
+oggetto. Stessa catena di §13.6 dopo la covarianza iniziale. App: opzione "Covarianza dell'orbita"
+(YAML `occultation.covariance_source: astdys | fit`, default `astdys`); il confronto OWC scrive
+l'origine accanto alla 1σ e, senza covarianza del fit, non calcola la 1σ invece di ripiegare su
+AstDyS. Test Swift 16/16 (1 saltato).
+
+Cosa fa il nostro fit rispetto a OrbFit/AstDyS (verificato nel codice e nei file):
+- pesi a priori: colonne RMS del `.rwo` (modello d'errore di AstDyS; l'intestazione dei due file
+  dichiara `errmod = 'fcct14'`);
+- debiasing: sottrae le colonne Bias del `.rwo` (correzione di catalogo pubblicata da AstDyS);
+- in più, **non** come AstDyS: riduzione dei pesi per notte (σ·√(N/4) per N > 4, Veres 2017),
+  secondo passaggio con pesi per stazione ricavati dai nostri residui, nostro rigetto degli outlier
+  (i flag di selezione del `.rwo` non sono usati);
+- covarianza (AᵀWA)⁻¹ con i pesi a priori, **non** moltiplicata per il χ² ridotto.
+Non è quindi equivalente a OrbFit/AstDyS.
+
+Risultati (`scripts/fit_covariance_event.cpp`, `scripts/fd_sigma_fit.py`, `data/covarianza/fit/`),
+modello di forze completo, RKF78 1e−14, catalogo osservatori caricato:
+
+| | (9091) | (420248) |
+|---|---:|---:|
+| Osservazioni / scartate (nostro fit) | 3402 / 70 | 289 / 0 |
+| Scartate da AstDyS nel `.rwo` | 11 | 1 |
+| RMS nostro fit | 0,350″ | 0,362″ |
+| χ² / gradi di libertà / χ² ridotto | 3045,1 / 6658 / **0,457** | 346,7 / 572 / **0,606** |
+| Impatto con l'orbita del fit | 1559,8 km | 922,7 km |
+| Impatto: `.eq1` AstDyS / elementi JPL / OWC | 1565,7 / 1563,9 / 1563,79 km | 812,3 / 847,4 / 847,22 km |
+| 1σ dal fit: STT / differenze finite RKF78 | 12,115 / 12,111 km | 57,652 / 57,651 km |
+| 1σ dalla `.eq1` AstDyS | 23,22 km | 102,18 km |
+| Distanza del fit da JPL, in σ del fit | 4,1 km = 0,34σ | 75,3 km = 1,31σ |
+| Distanza di AstDyS da JPL, in σ di AstDyS | 1,8 km = 0,08σ | 35,1 km = 0,34σ |
+
+Valutazione: la propagazione della covarianza del fit è verificata (differenze finite entro 4 m),
+ma **la covarianza del fit in sé non lo è**: χ² ridotto 0,46–0,61 (pesi a priori pessimisti per i
+residui che otteniamo dopo i pesi per stazione), rigetto degli outlier più severo di AstDyS su
+(9091), e su (420248) un'orbita a 1,31σ da JPL contro 0,34σ di AstDyS. Due eventi non bastano per
+dire quale sigma sia realistica. L'opzione resta **facoltativa**, con default AstDyS, e l'origine è
+sempre indicata accanto alla sigma.
