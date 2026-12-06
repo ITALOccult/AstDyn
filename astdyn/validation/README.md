@@ -8,11 +8,11 @@ no network: the program `astdyn_validation` calls only the public API, and
 ## Running it
 
 ```bash
-cmake -S astdyn -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_VALIDATION=ON
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_VALIDATION=ON
 cmake --build build --target astdyn_validation
 export ASTDYN_EPHEMERIS_PATH=$HOME/.ioccultcalc/ephemerides/de440s.bsp
 export ASTDYN_ASTEROID_SPK=$HOME/.ioccultcalc/ephemerides/sb441-n16.bsp
-python3 astdyn/validation/run_validation.py build/validation/astdyn_validation
+python3 astdyn/validation/run_validation.py build/astdyn/validation/astdyn_validation
 ```
 
 Each comparison is printed with its value, its tolerance and PASS or FAIL. The exit code is 0

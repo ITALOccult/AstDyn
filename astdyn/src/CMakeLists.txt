@@ -125,35 +125,16 @@ install(EXPORT AstDynTargets
 )
 
 # ============================================================================
-# Main Programs
+# Development programs: astdyn (orbit determination) and astdyn_convert
+# (configuration converter). Built only with ASTDYN_BUILD_DEVELOPMENT_TOOLS
+# and where their sources are present: the public distribution does not ship them.
 # ============================================================================
 
-# astdyn - Main orbit determination program
-add_executable(astdyn_program
-    astdyn_main.cpp
-)
-
-target_link_libraries(astdyn_program
-    PRIVATE
-        astdyn
-)
-
-set_target_properties(astdyn_program PROPERTIES
-    OUTPUT_NAME astdyn
-)
-
-# astdyn_convert - Configuration converter tool
-add_executable(astdyn_convert
-    astdyn_convert.cpp
-    io/AstDynConfig.cpp
-)
-
-target_link_libraries(astdyn_convert
-    PRIVATE
-        astdyn
-)
-
-# Install programs
-install(TARGETS astdyn_program astdyn_convert
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
+if(ASTDYN_BUILD_DEVELOPMENT_TOOLS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/astdyn_main.cpp")
+    add_executable(astdyn_program astdyn_main.cpp)
+    target_link_libraries(astdyn_program PRIVATE astdyn)
+    set_target_properties(astdyn_program PROPERTIES OUTPUT_NAME astdyn)
+    add_executable(astdyn_convert astdyn_convert.cpp io/AstDynConfig.cpp)
+    target_link_libraries(astdyn_convert PRIVATE astdyn)
+    install(TARGETS astdyn_program astdyn_convert RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

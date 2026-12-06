@@ -22,16 +22,19 @@ Occult4 puts it" is far more useful than one that says the result looks odd.
 ## Asking a question
 
 Questions about how to use the software are welcome as issues too; if the
-answer is not in the [user manual](astdyn/docs/IOCCULTCALC_MANUAL.md), that is
+answer is not in [docs/INSTALL.md](docs/INSTALL.md), [docs/FORMATS.md](docs/FORMATS.md)
+or the [library manual](astdyn/docs/manual/ScientificReferenceManual.pdf), that is
 worth knowing.
 
 ## Contributing code
 
 1. Fork the repository and branch from `main`.
-2. Build and run the tests: `cmake -S astdyn -B build && cmake --build build &&
-   ctest --test-dir build`.
+2. Build and run the tests: `cmake -S . -B build -DASTDYN_BUILD_TESTS=ON &&
+   cmake --build build && ctest --test-dir build`.
 3. Add a test for what you changed.
-4. Open a pull request describing what the change does and why.
+4. For a change to the physics, run the repeatable validation
+   (`astdyn/validation/README.md`) and report its result.
+5. Open a pull request describing what the change does and why.
 
 ### Conventions
 
@@ -56,8 +59,10 @@ worth knowing.
 Some tests need external data — ephemerides, the observatory catalogue, test
 fixtures — and **skip with an explanatory message** when it is absent. That is
 deliberate: a test that cannot run should say so rather than fail. Install the
-data with `astdyn/tools/ioccultcalc_setup.py` and set `ASTDYN_EPHEMERIS_PATH`
-and `ASTDYN_TEST_DATA` to run them.
+data with `astdyn/tools/ioccultcalc_setup.py` and set `ASTDYN_EPHEMERIS_PATH`,
+`ASTDYN_ASTEROID_SPK` and `ASTDYN_OBSCODES` to run them (see
+[docs/INSTALL.md](docs/INSTALL.md)); the files in `astdyn/tests/data/` are found
+automatically.
 
 A skipped test is not a passing test. The external-validation group is where
 this software is checked against something other than itself, and it is worth

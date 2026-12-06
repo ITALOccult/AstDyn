@@ -1,271 +1,123 @@
-# AstDyn — asteroid dynamics and stellar occultation prediction
+# AstDyn — Asteroid Dynamics
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Standard: C++23](https://img.shields.io/badge/standard-C%2B%2B23-blue.svg)
-![Status: Beta](https://img.shields.io/badge/Status-Beta-yellow.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21630566.svg)](https://doi.org/10.5281/zenodo.21630566)
 
-This repository contains two things:
+**AstDyn** (Asteroid Dynamics) is a C++23 library that propagates and determines asteroid orbits and
+predicts stellar occultations by asteroids. It reads the orbits, covariances and observations that
+the AstDyS-2 service publishes (`.eq1` and `.rwo` files), and the JPL planetary and asteroid
+ephemerides. AstDyn is an independent project and is not affiliated with AstDyS or JPL.
 
-- **AstDyn**, a C++23 library for high-precision asteroid orbit propagation and
-  determination;
-- **ioccultcalc**, a command-line engine built on it that predicts stellar
-  occultations by asteroids — when they happen, where the shadow falls, and how
-  uncertain the prediction is.
+The repository contains:
 
----
+- **the library** (`astdyn/include`, `astdyn/src`), which covers:
+  - numerical propagation with planetary, lunar and asteroid perturbations, general relativity, solar and terrestrial J2, and optional non-gravitational forces;
+  - orbit fitting to astrometric observations, with covariance;
+  - propagation of the covariance to the event;
+  - astrometric reduction (IAU 2006/2000A, IERS polar motion);
+  - occultation geometry;
+- **`ioccultcalc`**, the command-line occultation search, and **`bsp_info`**, which lists the contents of an SPK file;
+- **`ioccultcalc_setup.py`**, which installs and checks the external data;
+- **three basic examples** (`astdyn/examples/basic/`);
+- **a repeatable validation** on frozen real data (`astdyn/validation/`);
+- **the unit tests** (`astdyn/tests/`).
 
-## Using ioccultcalc
+## Verified numbers
 
-### 1. Install the external data
+All values below were measured on 2026-12-06 with `astdyn/validation/run_validation.py`, on
+the real data frozen in the repository. Each run of the script recomputes them.
 
-The engine needs data that is not in the repository: observatory codes,
-planetary ephemerides, an asteroid catalogue. It runs without them but produces
-worse results, and not always visibly — without the MPC observatory catalogue
-every observation is reduced from the geocentre, which on a test fit changed the
-residual RMS from 0.26″ to 1.59″.
+| Comparison | Reference | Result |
+|---|---|---|
+| Propagation of the JPL state ±180 days, 6 asteroids | JPL Horizons | ≤ 0.046 mas for five objects; Bennu 1.85 mas |
+| Geocentric astrometric position, 9 epochs | JPL Horizons (`QUANTITIES=1`) | ≤ 0.045 mas for five objects; Bennu 1.86 mas |
+| Position from the AstDyS orbit | JPL Horizons | 2.3–490 mas. This is the difference between two orbit solutions, not an engine error. |
+| (9091), occultation of 2026-12-25, same JPL orbit | OWC elements | impact +0.09 km, TCA +0.016 s |
+| (420248), occultation of 2026-12-25, same JPL orbit | OWC elements | impact +0.18 km, TCA +0.011 s |
+| Event 1σ from the AstDyS covariance | — | 23.2 km ((9091)), 102.2 km ((420248)) |
 
-```bash
-python3 astdyn/tools/ioccultcalc_setup.py            # what is present, what is missing
-python3 astdyn/tools/ioccultcalc_setup.py --essential # install the minimum
-python3 astdyn/tools/ioccultcalc_setup.py --packages  # stellar catalogue (1.2 GB)
-```
+There are 166 comparisons, all within the declared tolerances. The tolerances, the data and their
+sources are in [`astdyn/validation/README.md`](astdyn/validation/README.md).
 
-### 2. Run a search
+**Bennu.** Its JPL ephemeris includes non-gravitational forces from the OSIRIS-REx solution, and
+the default force model omits them. That explains the larger Bennu values.
 
-```bash
-ioccultcalc --asteroid 1,4 --jd-start 2461131.5 --duration 30.0 \
-            --out-dir campaign --prefix test
-```
+The unit-test suite has 266 tests. With the external data, 266 of 266 pass. Without it, 252 pass
+and 14 are skipped with a message.
 
-Or through a configuration file, which is preferable for anything beyond a quick
-test:
-
-```yaml
-objects:
-  asteroids: "4"
-time:
-  start: "2026-07-01"
-  duration_days: 30
-filters:
-  star_mag_max: 14.5
-out-dir: "campaign"
-```
+## Quick start
 
 ```bash
-ioccultcalc --conf campaign.yaml
+git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
+cmake --build build -j
+python3 astdyn/tools/ioccultcalc_setup.py --essential
+ctest --test-dir build
 ```
 
-### 3. Read the manual
-
-**[ioccultcalc User Manual](astdyn/docs/IOCCULTCALC_MANUAL.md)** — installation,
-configuration, physical model, integrators, orbit fitting, campaigns, data
-formats, complete key reference and troubleshooting.
-
----
-
-## What it does
-
-**Occultation discovery.** Orbits are propagated through the search window,
-their sky path is swept against the Gaia DR3 catalogue for stars inside a
-discovery corridor, candidate events are refined to sub-millisecond closest
-approach, and the shadow track is projected onto the Earth's surface through the
-full IAU transformation chain.
-
-**Orbit fitting.** Orbits can be refined on their own astrometric observations
-before prediction, so that both the orbit and its uncertainty are computed
-locally rather than imported. On asteroid 820987 the fit reaches an RMS of
-0.26″ over 90 observations spanning 16 years, and the resulting prediction
-ellipse agrees with the AstDyS one to 9% on the major axis with coincident
-orientation.
-
-**Binary asteroids.** Satellites can be described either by an SPK kernel, where
-one exists, or by the parameters of their **mutual orbit** — which is what the
-literature publishes for most known binaries. Each body of the system gets its
-own shadow track.
-
-**Two-stage campaigns.** `tools/orchestrator.py` screens many bodies with a
-light force model, then re-runs the few that showed an event with full physics
-and, optionally, orbit fitting.
-
----
+Requirements, external data, build options and how to run the validation are in
+[`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## Using the library
-
-AstDyn is designed so that frame and unit errors are impossible at compile time.
-A position in GCRF and one in ECLIPJ2000 are different types; so are a time in
-TT and one in UTC. This is the choice that most shapes the codebase.
 
 ```cpp
 #include <astdyn/AstDynEngine.hpp>
 
-AstDynEngine engine;
-auto cfg = engine.config();
-cfg.integrator_type = IntegratorType::RKF78;
-engine.set_config(cfg);
+astdyn::AstDynConfig config;
+config.ephemeris_type = astdyn::EphemerisType::DE441;     // reads any DE4xx SPK file
+config.ephemeris_file = "/path/to/de440s.bsp";
+config.integrator_type = astdyn::IntegratorType::RKF78;
+config.tolerance = 1e-14;
+config.propagator_settings.include_planets = true;
+config.propagator_settings.include_relativity = true;
 
-auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-    time::EpochTDB::from_mjd(61200.0),
-    2.688, 0.103, 11.85, 253.16, 98.14, 333.02);   // angles in degrees
+// (9091), AstDyS orbit at MJD 61200: a [AU], e, i, node, argument of perihelion, M [deg]
+auto orbit = astdyn::physics::KeplerianStateTyped<astdyn::core::ECLIPJ2000>::from_traditional(
+    astdyn::time::EpochTDB::from_mjd(61200.0), 2.442200601, 0.205027150, 2.411258, 180.319004, 141.382167, 72.676114);
+
+astdyn::AstDynEngine engine(config);
 engine.set_initial_orbit(orbit);
-
-auto propagated = engine.propagate_to(time::EpochTDB::from_mjd(60300.0));
+auto at_event = engine.propagate_to(astdyn::time::EpochTDB::from_mjd(61399.0));
 ```
 
-Further documentation is in `astdyn/docs/`: the
-[API reference](astdyn/docs/API_REFERENCE.md), the
-[integrator comparison](astdyn/docs/integratori.md), and the
-[Scientific Reference Manual](astdyn/docs/manual/) (LaTeX, in progress).
+Frames and time scales are types. A position in GCRF and one in ECLIPJ2000 cannot be mixed, nor
+can a TT epoch and a UTC one: a frame or time-scale mix-up is caught at compile time.
 
----
+The complete examples are in [`astdyn/examples/basic/`](astdyn/examples/basic/README.md):
 
-## Numerical integrators
+- propagating an AstDyS orbit;
+- the astrometric position, as given by Horizons;
+- the orbit fit to AstDyS observations.
 
-Measured on asteroid 820987 propagated backwards from MJD 61200, against RKF78
-at tolerance 1e-13, with planetary perturbations. Errors in AU; 1e-6 AU is
-150 km, about 0.1″ at 2 AU.
-
-| method | 10 d | 100 d | 1000 d | 3650 d | time (3650 d) |
-|--------|------|-------|--------|--------|---------------|
-| RKF78  | 5.3e-14 | 2.9e-10 | 2.1e-08 | 7.9e-07 | 21.9 ms |
-| GRKN64 | 1.1e-11 | 1.1e-09 | 4.2e-08 | 1.9e-07 | 19.1 ms |
-| RADAU  | 7.7e-13 | 2.5e-10 | 7.5e-09 | **2.1e-08** | 177.8 ms |
-| GAUSS  | 1.1e-13 | 2.8e-11 | 4.0e-10 | 3.7e-08 | 248.8 ms |
-| RK4    | 1.7e-12 | 4.3e-11 | 2.8e-10 | 3.7e-08 | 308.8 ms |
-| AAS    | 2.8e-11 | 1.6e-09 | 1.8e-07 | 4.7e-07 | 1125.4 ms |
-
-**RKF78** is the default choice; **RADAU** when accuracy over long arcs matters
-more than speed; **AAS**, an adaptive symplectic method developed for this
-library, for long-term stability studies. **SABA4 is not supported** — its
-implementation is defective and raises an exception rather than returning
-meaningless numbers.
-
-A note worth drawing from the table: the five working methods agree with each
-other to about 1e-7 AU, while RKF78 differs from JPL Horizons by about 2e-6.
-When independent methods agree among themselves ten times better than they agree
-with an external oracle, the residual discrepancy is in the force model, not in
-the integration.
-
----
-
-## Validation
-
-The library is checked against external references rather than only against
-itself. `ctest` runs 177 tests, of which the `ValidazioneEsterna` group compares
-results with AstDyS, with JPL Horizons, and with first principles; those tests
-skip with an explanatory message when the required data is absent.
-
-**Residuals against AstDyS** — asteroid 820987, 78 observations, comparing our
-residuals with those AstDyS records in the same `.rwo` file:
-
-| | mean \|residual\| | RA bias | Dec bias |
-|---|---|---|---|
-| ours | 0.199″ | −0.052″ | +0.076″ |
-| AstDyS | 0.169″ | — | — |
-
-**Positions against JPL Horizons** — better than 1e-5 AU over arcs up to ten
-years.
-
-**Earth rotation** — verified from first principles: a point at Greenwich must
-land where the Earth Rotation Angle says it does.
-
-Older validation reports are in `astdyn/docs/`. Note that
-`haumea_final_validation_report.md` predates corrections made in July 2026 to
-the SPK ephemeris path and should be redone.
-
----
-
-## Building
-
-**Requirements**: a C++23 compiler (GCC 13+, Clang 16+, MSVC 2022), CMake 3.20+,
-Eigen3, CURL, nlohmann_json.
+## Searching for occultations
 
 ```bash
-git clone https://github.com/ITALOccult/AstDyn.git
-cd AstDyn
-cmake -S astdyn -B build
-cmake --build build
-ctest --test-dir build
+ioccultcalc --asteroid 9091 --jd-start 2461399.0 --duration 1.0 --min-moon-dist 0 \
+            --out-dir out --xml-output events.xml --json-output events.json
 ```
 
-Planetary ephemerides are installed by `ioccultcalc_setup.py`. It fetches
-`de440s.bsp` (31 MB, covering 1849–2150), which is ample for occultation work.
-`de441.bsp` spans far longer but is 3 GB and will stall machines with limited
-memory.
+`ioccultcalc --help` lists all options. The search needs the Gaia DR3 star catalogue
+(`ioccultcalc_setup.py --packages`). The output is in Occult4's XML format, described in
+[`docs/FORMATS.md`](docs/FORMATS.md).
 
----
+## Documentation
 
-## Configuration
+| Document | Content |
+|---|---|
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Requirements, build, external data, tests, validation |
+| [`docs/FORMATS.md`](docs/FORMATS.md) | AstDyS `.eq1` and `.rwo`, Occult4 and OWC XML elements |
+| [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
+| [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |
+| [`astdyn/validation/README.md`](astdyn/validation/README.md) | Repeatable validation: data, tolerances, results |
 
-Configuration files are **YAML** or **JSON**; both parse into the same internal
-representation, and settings are addressed by dot-path.
+## Contributing, citing, license
 
-```yaml
-integrator:
-  type: RKF78
-  tolerance: 1.0e-11
-physics:
-  relativity: true
-  asteroids:
-    enabled: true
-```
+Contributions and problem reports are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
 
-> The earlier OrbFit-style braced format (`integrator { type = RKF78 }`) is no
-> longer supported: such files are rejected rather than silently ignored.
+If this software contributes to work you publish, please cite it:
 
-The full key reference is in the
-[user manual](astdyn/docs/IOCCULTCALC_MANUAL.md#appendix-a--complete-key-reference).
+> Bigi, M. (2026). *ioccultcalc / AstDyn*. Zenodo. https://doi.org/10.5281/zenodo.21630566
 
----
-
-## Status
-
-| area | state |
-|------|-------|
-| N-body dynamics, planetary perturbations | working |
-| asteroid perturbations (AST17 / BC405) | working |
-| stellar corrections (proper motion, parallax, aberration, deflection) | working |
-| occultation discovery and refinement | working |
-| orbit fitting with own covariance | working |
-| binary systems from SPK or mutual orbit | working |
-| output: Occult4 XML, JSON, SVG, KML | working, under review |
-| data installer | working, with verified downloads |
-
-The stellar catalogue is a processed extract of Gaia DR3 and has no public
-source. It is distributed as a compressed package — 1.2 GB for the magnitude-14
-extract, 16.8 million stars — installed and checksum-verified by
-`ioccultcalc_setup.py --packages`. Extracts to fainter limits are being
-prepared.
-
----
-
-## History
-
-This repository supersedes the earlier standalone tool repository
-[`ITALOccult/ITALOccultCalc`](https://github.com/ITALOccult/ITALOccultCalc),
-which is now **archived**. The engine and the `ioccultcalc` CLI were merged
-into this repository.
-
-## Citing
-
-If this software contributes to work you publish, please cite the archived
-release:
-
-> Bigi, M. (2026). *ioccultcalc / AstDyn* (v1.1.0). Zenodo.
-> https://doi.org/10.5281/zenodo.21630566
-
-```bibtex
-@software{Bigi2026_ioccultcalc,
-  author    = {Bigi, Michele},
-  title     = {ioccultcalc / AstDyn},
-  version   = {1.1.0},
-  year      = {2026},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.21630566},
-  url       = {https://github.com/ITALOccult/AstDyn}
-}
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT License; see [LICENSE](LICENSE).
