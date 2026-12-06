@@ -215,14 +215,14 @@ Observatory position rotates with Earth. Transformation involves:
 \begin{enumerate}
     \item Polar motion ($x_p, y_p$)
     \item UT1-UTC correction (Earth rotation angle)
-    \item Frame bias, precession and nutation (IAU 2006/2000B in AstDyn)
+    \item Frame bias, precession and nutation (IAU 2006/2000A in AstDyn)
 \end{enumerate}
 
 AstDyn uses the CIO-based form (\texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.cpp}):
 \begin{equation}
     [\text{ITRF}] = \mathbf{W} \, \mathbf{R}_3(\text{ERA}) \, \mathbf{Q}(t) \, [\text{GCRF}]
 \end{equation}
-where ERA is the Earth Rotation Angle (from UT1), $\mathbf{Q}(t)$ is the bias-precession-nutation matrix (IAU 2006/2000B), and the polar-motion matrix $\mathbf{W}$ is the identity (polar motion is not applied).
+where ERA is the Earth Rotation Angle (from UT1), $\mathbf{Q}(t)$ is the bias-precession-nutation matrix (IAU 2006/2000A) and $\mathbf{W}$ the polar-motion matrix.
 
 \section{Earth Orientation Parameters}
 
@@ -231,12 +231,13 @@ where ERA is the Earth Rotation Angle (from UT1), $\mathbf{Q}(t)$ is the bias-pr
 Earth's rotation axis moves relative to crust (Chandler wobble, annual motion):
 
 \begin{equation}
-    \mathbf{R}_{\text{polar}} = \mathbf{R}_2(-x_p)\mathbf{R}_1(-y_p)
+    \mathbf{W} = \mathbf{R}_1(-y_p)\,\mathbf{R}_2(-x_p)\,\mathbf{R}_3(s')
 \end{equation}
+with the TIO locator $s' = -47~\mu\text{as}\times t$ ($t$ in Julian centuries TT since J2000).
 
 Amplitude: $\sim$0.3 arcsec ($\sim$10 meters at surface).
 
-Data from IERS: \texttt{finals2000A.all} bulletin. AstDyn does not apply polar motion ($\mathbf{W} = \mathbf{I}$).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.cpp}:148--150, \texttt{polar\_\allowbreak{}motion\_\allowbreak{}rotation()} returns the identity.}
+AstDyn reads $x_p$ and $y_p$ (Bulletin A, columns 19--27 and 38--46) from the same IERS \texttt{finals2000A.all} file as UT1$-$UTC (\texttt{time::get\_polar\_motion}) and interpolates the daily values linearly. Beyond the end of the file the last value is held, with a warning; without IERS pole coordinates $x_p = y_p = 0$, with a warning. For future events the values are IERS predictions: for 2026-12-25 the file of 2026-12-03 gives $x_p = 0.0844''$, $y_p = 0.3537''$ with an uncertainty of about 3.8~mas. Until 2026-12-06 polar motion was not applied: on the events of (9091) and (420248) of 2026-12-25 adding it (with the other changes of the seventh round) moves the shadow path on the ground by 6.4--8.2~m on average and 12.0~m at most; impact parameter and time of closest approach do not change (quality-control report, seventh round).
 
 \subsection{UT1-UTC}
 
@@ -258,7 +259,7 @@ Earth's rotation axis precesses (26,000 year period) and nutates (18.6 year main
 
 \textbf{IAU 2006 precession} + \textbf{IAU 2000A nutation} = high-precision model.
 
-AstDyn applies the full IAU 2006/2000B bias-precession-nutation matrix when rotating observatory positions to GCRF (\texttt{ObservatoryDatabase.cpp}, \texttt{getPositionGCRF}).
+AstDyn applies the IAU 2006/2000A bias-precession-nutation matrix, with the full nutation series (\texttt{src/coordinates/Nutation.cpp}, coefficients copied from ERFA), when rotating observatory positions to GCRF (\texttt{ObservatoryDatabase.cpp}, \texttt{getPositionGCRF}) and when projecting the shadow on the ground. The truncated 20-term IAU 2000B series used until 2026-12-06 was 1.0--6.7~mas from ERFA in 2025--2026.
 
 \section{MPC Observation Format}
 

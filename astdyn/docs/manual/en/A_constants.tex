@@ -1,7 +1,7 @@
 \chapter{Physical Constants and Reference Data}
 \label{app:constants}
 
-This appendix lists the physical and astronomical constants used in the AstDyn library. These values are hard-coded in the \texttt{astdyn/core/Constants.hpp} header (values from the IAU 2015 System of Astronomical Constants and, for the gravitational parameters, JPL DE431, as stated in that header).
+This appendix lists the physical and astronomical constants used in the AstDyn library. These values are hard-coded in the \texttt{astdyn/core/Constants.hpp} header (values from the IAU 2015 System of Astronomical Constants and, for the gravitational parameters, JPL DE440 from the NAIF file \texttt{gm\_de440.tpc}).
 
 \section{Fundamental Constants}
 
@@ -29,7 +29,7 @@ $GM_{\odot}$ in au$^3$\,d$^{-2}$ is $k^2$ (\texttt{constants::GMS}). The IAU 200
 
 \section{Planetary Gravitational Parameters}
 
-Table~\ref{tab:gm_values} lists the values in \texttt{astdyn/core/Constants.hpp} (labelled DE431 there); they are used by the state transition matrix (\texttt{src/orbit\_determination/StateTransitionMatrix.cpp}). The inverse mass ratios are separate constants used only by \texttt{PlanetaryPeriodicPerturbations.cpp}; they are not exactly $GM_{\odot}/GM$ of the same row (e.g.\ Mercury, Mars, Pluto), and the Earth and Moon ratios are not defined in the code.
+Table~\ref{tab:gm_values} lists the values in \texttt{astdyn/core/Constants.hpp}: JPL DE440 from the NAIF file \texttt{gm\_de440.tpc} (downloaded 2026-12-06), with the system values for Mercury to Pluto because the SPK gives the positions of the system barycentres. For the Sun the value is the Gaussian $k^2$ converted to km$^3$\,s$^{-2}$ with the IAU astronomical unit ($^{a}$), not DE440's 132712440041.27942: the dynamics uses $k^2$ and AstDyS elements are Gaussian, so the conversions between elements and Cartesian states must use the same value; with DE440's value a two-body orbit drifts by 0.02~km in 1000 days. It is the only GM table of the library: the force model (through \texttt{ephemeris::PlanetaryData}) and the state transition matrix use the same values. The inverse mass ratios are separate constants used only by \texttt{PlanetaryPeriodicPerturbations.cpp}; they are not exactly $GM_{\odot}/GM$ of the same row (e.g.\ Mercury, Mars, Pluto), and the Earth and Moon ratios are not defined in the code.
 
 \begin{table}[htbp]
 \centering
@@ -40,24 +40,24 @@ Table~\ref{tab:gm_values} lists the values in \texttt{astdyn/core/Constants.hpp}
 \toprule
 \textbf{Body} & \textbf{GM value ($km^3 s^{-2}$)} & \textbf{Inv. Mass Ratio ($M_{\odot}/M_p$)} \\
 \midrule
-Sun & 132712440041.939400 & 1 \\
-Mercury & 22031.868551 & 6023600.0 \\
+Sun & 132712440041.939400$^{a}$ & 1 \\
+Mercury & 22031.8685514 & 6023600.0 \\
 Venus & 324858.592000 & 408523.71 \\
-Earth & 398600.435507 & 332946.05 \\
-Moon & 4902.800066 & 27068700.38 \\
-Earth+Moon & 403503.235502 & 328900.56 \\
-Mars System & 42828.375816 & 3098708.0 \\
+Earth & 398600.43550702 & 332946.05 \\
+Moon & 4902.80011846 & 27068700.38 \\
+Earth+Moon & 403503.23562548 & 328900.56 \\
+Mars System & 42828.3758158 & 3098708.0 \\
 Jupiter System & 126712764.100000 & 1047.3486 \\
 Saturn System & 37940584.841800 & 3497.898 \\
 Uranus System & 5794556.400000 & 22902.98 \\
 Neptune System & 6836527.100580 & 19412.24 \\
-Pluto System & 975.500000 & $1.35 \times 10^8$ \\
+Pluto System & 975.5 & $1.35 \times 10^8$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-The force model of the propagator takes the planetary $GM$ from \texttt{ephemeris::PlanetaryData} (\texttt{include/astdyn/ephemeris/PlanetaryData.hpp}) and uses $k^2$ for the Sun. Those values differ from Table~\ref{tab:gm_values} for Mars (42828.37362), Saturn (37940585.2), Uranus (5794549.007), Neptune (6836534.064) and the Moon (4902.80007~km$^3$\,s$^{-2}$).\footnote{Known code issue (2026-12-05): include/astdyn/core/Constants.hpp:160-193 and include/astdyn/ephemeris/PlanetaryData.hpp:39-49, two different planetary GM tables are used by the STM and by the dynamics.}
+The force model uses $k^2$ for the Sun's $GM$ in au$^3$\,d$^{-2}$. Until 2026-12-06 \texttt{ephemeris::PlanetaryData} had its own table, used by the dynamics, with different values for Mars (42828.37362, planet without satellites), Saturn (37940585.2), Uranus (5794549.007) and Neptune (6836534.064~km$^3$\,s$^{-2}$), up to $1.3\times10^{-6}$ relative; the effect of the change on the validation is in the quality-control report, seventh round.
 
 \section{Time Scale Definitions}
 \begin{itemize}

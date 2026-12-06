@@ -560,3 +560,125 @@ data come argomenti: sull'XML di (9091) riproduce identica
   OWC; il calcolo indipendente a 0,6 km. Con la `.eq1` di AstDyS lo scarto è
   34,9 km, 0,34σ. Il valore OWC di 797 km citato nel §9 (e lì già
   ritirato) è sostituito da 847,22 km; il §9 non è stato modificato.
+
+## 13. Settimo giro — nutazione IAU 2000A, moto polare, frame bias, GM, EMB, covarianza (6 dicembre 2026, 00:10–02:00 UTC)
+
+Codice controllato: AstDyn `1354eb3`; app con submodule a `1354eb3` e libomp statica nel bridge
+(app `ff21d2e`). Dati in `data/campagna_giro7/`, `data/nutazione_moto_polare/`, `data/covarianza/`,
+`data/costanti/`; campagna `scripts/campaign11.sh` (= `campaign10.sh` più le tracce d'ombra).
+
+### 13.1 Suite e build
+
+- `ctest`: **264/264**. Al primo lancio di questo giro due test (`Dut1Test.ReadsIersFinalsFile`,
+  `Dut1Test.LinesWithoutUt1AreIgnored`) fallivano sotto ctest perché non trovavano il file di dati:
+  lo cercano con un percorso relativo alla cartella di lancio, e ctest lancia dalla cartella di
+  build. Lo stesso binario lanciato dalla cartella `astdyn/` li passa, sia con le modifiche di
+  questo giro sia con il codice di `6e0196a`. Ora il percorso viene da CMake (`8b414df`).
+- XCFramework ricostruito da `1354eb3`: nessun warning nuovo (restano due avvisi di deprecazione di
+  `GaiaClient` in `GaiaDR3Catalog.cpp`, preesistenti), `otool -L` senza `/opt/homebrew`, minos 14.0.
+- App: `swift build` senza warning, test Swift 15/15 (1 saltato), `bridge_smoke` identico byte per
+  byte a quello della dylib precedente.
+
+### 13.2 Nutazione IAU 2000A, origine CIO, moto polare (`8b414df`)
+
+Prima: nutazione IAU 2000B **ridotta a 20 termini**, s = −XY/2, moto polare identità. Ora: IAU 2000A
+completa (678 termini luni-solari e 687 planetari, coefficienti copiati da ERFA v2.0.1 con
+`astdyn/tools/generate_iau2000a_tables.py`), aggiustamenti IAU 2006, s06, s′, e x_p, y_p letti da
+`finals2000A.all` (IERS, scaricato il 2026-12-05 17:42 UTC, Last-Modified 2026-12-03).
+
+Confronto con ERFA (pyerfa 2.0.1.5) su 26 epoche 2025-01-01…2026-12-25, x_p e y_p dal file IERS
+(`scripts/nut_compare.cpp`, `scripts/gen_ref.py`, uscita `data/nutazione_moto_polare/nut_compare.txt`):
+
+| Grandezza | Prima | Dopo |
+|---|---:|---:|
+| Matrice GCRS→CIRS (c2i06a), scarto angolare | 1,0–6,7 mas | ≤ 2,3e−8 mas |
+| Matrice GCRS→ITRS (c2t06a) con moto polare | 324–477 mas (10,0–14,7 m a terra) | ≤ 2,3e−8 mas (7e−7 mm) |
+
+Test di unità contro ERFA (`tests/test_celestial_to_terrestrial_erfa.cpp`, sei epoche 1990–2080):
+nutazione entro 0,01 µas, s entro 0,1 µas, matrice completa entro 50 µas (soglie del test).
+
+Effetto sugli eventi del 2026-12-25 (elementi JPL, `scripts/event_path.cpp`, `scripts/path_diff.py`,
+tracce in `data/nutazione_moto_polare/` e `data/campagna_giro7/path_*.txt`): la traccia d'ombra a
+terra (centro, bordi e 1σ) si sposta di
+
+| Evento | prima → dopo `8b414df` | prima → giro 7 (`1354eb3`) |
+|---|---|---|
+| (9091) | medio 8,12 m, massimo 11,16 m | medio 8,15 m, massimo 11,35 m |
+| (420248) | medio 6,30 m, massimo 11,14 m | medio 6,35 m, massimo 12,04 m |
+
+Parametro d'impatto, TCA e velocità **invariati** (grandezze geocentriche). Il moto polare per il
+2026-12-25 è una **previsione** IERS (flag P): x_p = 0,0844″, y_p = 0,3537″, incertezza dichiarata
+3,8 mas (~0,1 m). Test B (posizione astrometrica geocentrica) **identico** al sesto giro: nutazione
+e moto polare non vi entrano.
+
+### 13.3 Frame bias (`cf58310`)
+
+`j2000_to_icrs()` restituiva la matrice ICRS→J2000 (coincide con `eraBp06` rb entro 0,094 mas,
+dista 46 mas da quella giusta). Ora è la trasposta della rotazione IERS 2010 eq. 5.33 con
+dα₀ = −14,6 mas: entro 0,001 mas da ERFA (test `FrameBiasDirectionMatchesErfa`). Nessun chiamante
+in `src/`: effetto sui risultati nullo.
+
+### 13.4 Una sola tabella GM (`e5ed6fe`)
+
+Fonte: NAIF `gm_de440.tpc` (`data/costanti/`, scaricato il 2026-12-06). `Constants.hpp` aveva i
+valori DE440 dei sistemi planetari; `PlanetaryData.hpp`, usata dalla dinamica, aveva Marte senza
+satelliti e Saturno, Urano, Nettuno da un'altra effemeride (fino a 1,3e−6 relativo). Ora
+`PlanetaryData` rimanda a `constants::`. Il GM del Sole resta k² in km³/s² (132712440041,9394): il
+valore DE440 (…41,27942) rompe la coerenza con la dinamica (k²) e con gli elementi gaussiani —
+misurato: tre test di convergenza a due corpi passavano da < 1e−3 km a 0,024 km in 1000 giorni.
+Effetto sulla campagna: Test A identico in mas (cambiano solo ultime cifre di Δa, Δe), Test B
+identico salvo (9091) a −180 g 0,01 → 0,00 mas e (420248) un segno di 0,00, confronto AstDyS
+(`three.txt`) all'ultima cifra (1e−9°), eventi identici.
+
+### 13.5 Ripiego sull'EMB (`1354eb3`)
+
+`DE441Provider` restituiva in silenzio il baricentro Terra-Luna se l'SPK non aveva la Terra (399)
+o la Luna (301); ora lancia un'eccezione. **Verificato solo leggendo il codice** e con la suite: non
+c'è un SPK con l'EMB e senza 399 per provarlo.
+
+### 13.6 Covarianza e sigma trasversale: verifica
+
+Percorso nel codice (bridge `eq1_covariance`, `OccultationLogic::apply_uncertainty`):
+1. covarianza 6×6 del `.eq1` di AstDyS, elementi equinoziali (a [AU], h, k, p, q, λ [°]),
+   triangolo superiore (`CovarianceIO::read_eq1`, controllo di simmetria e definita positività);
+2. scala ad a [km], λ [rad], jacobiana equinoziale→cartesiano, poi AU e AU/giorno;
+3. trasporto lineare (Φ) e del secondo ordine (Ψ) con `StateTransitionTensor` (nucleo DKD Yoshida-4
+   con passo AAS, precisione 1e−4): **stato nominale con tutte le forze**, gradienti con Sole, J2
+   solare e termini diretti dei pianeti e asteroidi (senza relatività, termini indiretti, forze
+   non gravitazionali);
+4. proiezione sul piano del cielo all'evento, somma della covarianza della stella Gaia DR3 (5×5
+   con correlazioni, quando la soluzione ha 5 o più parametri);
+5. sigma lungo la normale alla velocità dell'ombra, moltiplicata per la distanza.
+
+La covarianza ricavata da un nostro fit (`ioc_fit_orbit`, cartesiana) è calcolata e salvata
+nell'app, che ne mostra la σ di posizione all'epoca del fit, ma **non entra nella sigma
+dell'evento**: non implementato. Nell'app la sigma dell'evento esiste solo nel confronto OWC o
+con la chiave YAML `occultation.covariance_eq1`.
+
+Verifiche indipendenti, propagando con il motore (RKF78, tolleranza 1e−14, tutte le forze):
+
+| Evento | σ lineare (STT) | σ lineare a differenze finite, ±1σ lungo i 6 autovettori | asimmetria ±1σ | Monte Carlo |
+|---|---:|---:|---:|---|
+| (9091) | 23,219 km | 23,216 km | ≤ 0,7 m | 500 orbite: 21,85 km; ogni orbita coincide con la previsione lineare entro 1,2 m (rms 0,4 m) |
+| (420248) | 102,176 km | 102,176 km | ≤ 2,1 m | in corso |
+
+(`scripts/mc_sample_eq1.py`, `scripts/mc_event.cpp`, `scripts/fd_sigma_samples.py`, dati in
+`data/covarianza/`). La σ del Monte Carlo di (9091) è più bassa di quella lineare per il
+campionamento: le 500 orbite estratte hanno deviazione 0,953 lungo l'autovettore dominante
+invece di 1, e la mappa lineare applicata alle stesse orbite dà 21,847 km. Conclusione: a queste
+distanze di tempo la propagazione è lineare entro il metro e la σ lineare è quella giusta per la
+covarianza AstDyS.
+
+Lo scarto di 44–58 km fra la traiettoria nominale della STT e la traccia dell'evento, visto con gli
+elementi JPL, **non è un errore del nucleo**: la STT parte dalla `.eq1` e la traccia dagli elementi
+JPL, che differiscono lungo la traccia di 3,4 s × 13,18 km/s = 45 km per (9091). Con la `.eq1` per
+entrambe lo scarto è 1,2 km (approssimazione lineare del tempo-luce), invariato con precisione
+1e−4, 1e−5, 1e−6 (la σ non cambia nella quinta cifra).
+
+Confronto con OWC: per (9091) OWC dà 1,85 km contro i nostri 23,2 km, per (420248) 99,9 km contro
+102,2 km. OWC usa le soluzioni JPL (JPL#67 e JPL#23, "Known errors"); dall'API SBDB di JPL
+(`data/covarianza/sbdb_*.json`, 2026-12-06) l'incertezza formale di a è 5,4e−10 AU per JPL#67
+contro 5,35e−9 AU della `.eq1` AstDyS (10 volte), e 3,2e−8 contro 4,8e−8 AU per JPL#23. La differenza
+su (9091) viene quindi dalla covarianza della soluzione orbitale, non dal metodo; il calcolo di OWC
+non è stato riprodotto (le sigma di SBDB sono a epoche di covarianza diverse e servono solo come
+ordine di grandezza).

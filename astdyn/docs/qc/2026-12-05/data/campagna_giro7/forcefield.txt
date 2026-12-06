@@ -1,0 +1,5 @@
+MJD 61379.0  due_corpi 13.1970" ddist -4062 km   completo 0.0316" ddist -4 km
+MJD 61380.0  due_corpi 13.4364" ddist -4061 km   completo 0.0318" ddist -4 km
+MJD 61381.0  due_corpi 13.6778" ddist -4056 km   completo 0.0320" ddist -4 km
+MJD 61382.0  due_corpi 13.9212" ddist -4048 km   completo 0.0321" ddist -3 km
+MJD 61383.0  due_corpi 14.1663" ddist -4037 km   completo 0.0323" ddist -3 km

@@ -314,7 +314,7 @@ To use these in orbit determination:
     \item Express in J2000.0 equatorial frame
 \end{enumerate}
 
-In AstDyn the observer positions are computed by \texttt{ObservatoryDatabase} (\texttt{src/observations/ObservatoryDatabase.cpp}), which rotates ITRF station coordinates to GCRF with \texttt{coordinates::gcrf\_to\_itrf} (IAU 2006/2000B, Earth Rotation Angle and DUT1).
+In AstDyn the observer positions are computed by \texttt{ObservatoryDatabase} (\texttt{src/observations/ObservatoryDatabase.cpp}), which rotates ITRF station coordinates to GCRF with \texttt{coordinates::gcrf\_to\_itrf} (IAU 2006/2000A, Earth Rotation Angle with DUT1, and polar motion).
 
 \section{Summary}
 

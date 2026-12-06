@@ -1,0 +1,2 @@
+orbita .eq1    t_ca=61399.0072031 MJD (00:10:22.35)  imp=1565.7 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01
+elementi JPL   t_ca=61399.0072428 MJD (00:10:25.77)  imp=1563.9 km  dur=0.33 s  v=13.18 km/s  sigma=23.2 km  star=3363101199707149440 G=10.01

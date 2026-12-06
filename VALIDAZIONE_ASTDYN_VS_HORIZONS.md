@@ -56,6 +56,10 @@ script, dati grezzi e log di ogni numero, è in
 | 22 | AAS: uscita silenziosa al limite di passi, con lo stato di un istante precedente etichettato con l'epoca richiesta | due corpi, 10 anni, precisione 1e-6: 110° di anomalia media | AstDyn `58e71e6` |
 | 23 | AAS: tempo fermo all'inizio del passo per tutti i kick | (9091) un anno, precisione 1e-4: 4,87 km → 0,009 km | AstDyn `58e71e6` |
 | 24 | GRKN64: forze valutate con velocità nulla | (9091) un anno 1,48 → 0,010 km; Icarus dopo il perielio 108 → 0,046 km | AstDyn `58e71e6` |
+| 25 | Nutazione IAU 2000B ridotta a 20 termini, origine CIO approssimata (s = −XY/2), moto polare non applicato | matrice GCRS→ITRS 324–477 mas (10–15 m a terra) da ERFA nel 2025–2026; traccia d'ombra degli eventi del 2026-12-25 spostata di 6–8 m in media, al massimo 12 m; impatto e TCA invariati | AstDyn `8b414df` (IAU 2000A completa, s06, x_p e y_p IERS; ERFA entro 0,02 µas) |
+| 26 | `j2000_to_icrs()` nel verso inverso (ICRS→J2000) | 46 mas, nessun chiamante | AstDyn `cf58310` |
+| 27 | Due tabelle di GM: la dinamica usava Marte senza satelliti e Saturno, Urano, Nettuno di un'altra effemeride | fino a 1,3e−6 relativo; nessun effetto visibile sulla campagna (< 0,01 mas) | AstDyn `e5ed6fe` (DE440, NAIF `gm_de440.tpc`) |
+| 28 | Terra o Luna sostituite in silenzio dal baricentro Terra-Luna se mancano nell'SPK | nessuno con `de440_full.bsp`, che li contiene | AstDyn `1354eb3` (eccezione) |
 
 ---
 
@@ -490,6 +494,8 @@ convertite in UT con TT−UTC = 69,184 s).
 
 ### 6.3 Incertezza (1σ): significato dei campi
 
+> Per la propagazione della covarianza e la sua verifica indipendente vedi §6.4.
+
 Il formato `occelmnt` è documentato nel repository:
 `astdyn/include/astdyn/astrometry/OccultationEvent.hpp` (intestazione) e
 `astdyn/docs/IOCCULTCALC_MANUAL.md`, sezione *`errors` — prediction
@@ -541,6 +547,32 @@ di OWC (orbita JPL#67) è 1,85 km contro i nostri 23,2 km (`.eq1` di AstDyS).
 > 1458 km. I campi non si moltiplicano: `sigma1_as` è già la somma in
 > quadratura dei semiassi.
 
+
+### 6.4 Covarianza e sigma trasversale: verifica indipendente
+
+La 1σ trasversale di AstDyn viene **solo** dalla covarianza pubblicata da
+AstDyS nel `.eq1` (elementi equinoziali, 21 valori del triangolo superiore).
+Il percorso è: jacobiana verso il cartesiano, trasporto lineare e del secondo
+ordine con la matrice e il tensore di transizione (stato nominale con tutte le
+forze, gradienti con Sole, J2 solare e pianeti e asteroidi diretti),
+proiezione sul piano del cielo all'evento, covarianza della stella Gaia DR3,
+componente normale alla velocità dell'ombra. La covarianza di un nostro fit
+delle osservazioni viene calcolata e salvata nell'app ma **non** arriva alla
+sigma dell'evento: non è implementato.
+
+Verifica (rapporto QC §13.6), propagando le orbite con RKF78 a tolleranza
+1e−14 e tutte le forze:
+
+| Evento | σ lineare del motore | σ lineare a differenze finite (±1σ lungo i 6 autovettori) | Monte Carlo dalla covarianza `.eq1` |
+|---|---:|---:|---|
+| 6.1 (9091) | 23,22 km | 23,22 km | 500 orbite: ciascuna entro 1,2 m dalla previsione lineare |
+| 6.2 (420248) | 102,18 km | 102,18 km | in corso |
+
+A queste distanze di tempo la propagazione dell'incertezza è lineare entro il
+metro. La σ di OWC è molto più piccola su (9091) (1,85 km) perché OWC usa la
+soluzione JPL#67, la cui incertezza formale in a è dieci volte più piccola di
+quella della `.eq1` AstDyS (API SBDB di JPL); su (420248) le due soluzioni hanno
+incertezze simili e le due σ coincidono (99,9 contro 102,2 km).
 
 ## 7. Riproducibilità
 
@@ -624,14 +656,21 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    ravvicinato (< 0,1 AU).
 6. **Due eventi** nella tabella delle occultazioni. Servono altri eventi OWC
    per una statistica; la tabella è predisposta per l'aggiunta.
-7. Il confronto delle incertezze (§6.3) è completo solo sull'evento 6.2: per
-   il 6.1 manca il record `<Errors>` di OWC in questo documento.
+7. Il confronto delle incertezze (§6.3, §6.4) usa la 1σ dichiarata da OWC: il
+   suo calcolo (soluzione JPL, "Known errors") non è stato riprodotto.
 8. **AstDyS**: il servizio di effemeridi ha una risoluzione di ~10–15 mas e,
    per quattro oggetti su sei, usa un'orbita diversa dalla `.eq1` pubblicata
    (§5.3).
 9. **OWC**: con gli elementi JPL AstDyn concorda con OWC entro 0,1 km
    sull'evento 6.1 e 0,2 km sul 6.2. Il record del 6.2 è stato trascritto
    dal testo incollato, non dal file XML originale.
+10. **Moto polare**: per eventi futuri x_p e y_p sono previsioni IERS
+   (incertezza ~4 mas per tre settimane, ~0,1 m a terra); oltre la fine del
+   file IERS si tiene l'ultimo valore, con un avviso. La nutazione è la IAU
+   2000A senza le correzioni osservate dX, dY del polo celeste (fino a
+   0,66 mas nel file IERS per il 2025–2026, ~2 cm a terra).
+11. **Covarianza**: la sigma dell'evento usa solo la covarianza AstDyS del
+   `.eq1`; quella di un nostro fit non è collegata (§6.4).
 
 ## 9. Sintesi
 
@@ -649,6 +688,8 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,2 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn contro OWC (elementi besseliani di OWC) | elementi JPL **+0,1 km**, 0,0 s; `.eq1` +1,9 km |
 | Occultazione 6.2: impatto AstDyn contro OWC (elementi besseliani di OWC) | elementi JPL **+0,2 km**, 0,02 s; `.eq1` −34,9 km; 1σ 102 km contro 100 km |
+| 1σ trasversale: lineare contro propagazione completa delle orbite | (9091) 23,22 km, differenze finite e Monte Carlo entro 1,2 m per orbita; (420248) 102,18 km, differenze finite uguali |
+| Catena celeste→terrestre contro ERFA (2025–2026) | entro 0,02 µas (prima 324–477 mas, 10–15 m a terra) |
 
 Dopo le correzioni di questa campagna, a parità di orbita di partenza AstDyn
 riproduce Horizons entro **0,32 mas** su cinque asteroidi su sei fino a

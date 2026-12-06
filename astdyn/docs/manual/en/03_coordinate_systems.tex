@@ -238,9 +238,9 @@ Eigen::Matrix3d eq_to_ecl = ecl_to_eq.transpose();
 Eigen::Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
 \end{lstlisting}
 
-AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Known code issue (2026-12-05): include/astdyn/coordinates/ReferenceFrame.hpp:134-158, \texttt{j2000\_to\_icrs()} returns the ICRS$\to$J2000 bias matrix (it equals ERFA's GCRS$\to$mean-J2000 matrix), so the two names are inverted; currently no caller in src.}
+AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Corrected 2026-12-06: \texttt{j2000\_to\_icrs()} returned the ICRS$\to$J2000 bias matrix (46~mas from the right one). It now returns its transpose, built as in IERS Conventions 2010 eq.~5.33, and equals ERFA's \texttt{eraBp06} within 0.001~mas (\texttt{tests/test\_reference\_frames.cpp}). No caller in src used it.}
 
-The full celestial-to-terrestrial rotation (IAU 2006 precession, truncated IAU 2000B nutation, Earth Rotation Angle) is \texttt{coordinates::gcrf\_to\_itrf} in \texttt{src/coordinates/CelestialToTerrestrial.cpp}; polar motion is not applied.
+The full celestial-to-terrestrial rotation (IAU 2006 precession, IAU 2000A nutation with all 678 luni-solar and 687 planetary terms, CIO locator $s$, Earth Rotation Angle, polar motion) is \texttt{coordinates::gcrf\_to\_itrf} in \texttt{src/coordinates/CelestialToTerrestrial.cpp}. It agrees with ERFA's \texttt{eraC2t06a} within 0.02~$\mu$as (2025--2026, 26 epochs, quality-control report, seventh round).
 
 \section{Summary}
 
