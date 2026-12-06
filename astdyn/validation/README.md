@@ -62,7 +62,7 @@ event.
 | Folder | Content | Source and date |
 |---|---|---|
 | `data/horizons/` | `VECTORS` tables (heliocentric, ecliptic J2000, TDB) and `OBSERVER` tables (geocentric, astrometric, TT) at MJD 61020–61380 | JPL Horizons API, 2026-12-06; script `scripts/fetch_horizons.py`. Solutions: JPL#67, #48, #74, #659, #23, ORX_merged_DE424 |
-| `data/astdys/` | `.eq1` orbits with covariance, epoch MJD 61200 TDT | AstDyS-2, 2026-12-05 |
+| `data/astdys/` | `.eq1` orbits with covariance, epoch MJD 61200 TDT; observations `420248.rwo` (used by the `fit_orbit` example) | AstDyS-2, 2026-12-05 (`.rwo` 2026-12-06) |
 | `data/owc/` | Records of the two 2026-12-25 events (`<Elements>` = Besselian elements) | Occult Watcher Cloud |
 | `data/gaia/event_stars.db` | The two Gaia DR3 stars of the events (3363101199707149440, 3381329040909932032): position, proper motion, parallax, G, RUWE, uncertainties and correlations | Gaia DR3, from the local catalogue and the Gaia archive |
 | `data/iers/finals2000A_2025-2027.all` | Lines MJD 60900–61500 of the IERS file (UT1−UTC, polar motion) | IERS Rapid Service, file of 2026-12-03 |
