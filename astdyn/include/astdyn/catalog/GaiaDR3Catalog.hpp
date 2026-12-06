@@ -198,6 +198,16 @@ public:
      */
     [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(int64_t source_id) const;
 
+    /**
+     * @brief Fills the photometry cache for many stars with ONE archive query.
+     *
+     * fetch_photometry asks the archive once per star: with dozens of events
+     * the round trips dominate the run time. Calling this first makes every
+     * later fetch_photometry a cache hit. Stars already cached are skipped.
+     * @return Number of stars newly cached.
+     */
+    std::size_t prefetch_photometry(const std::vector<int64_t>& source_ids) const;
+
     // -----------------------------------------------------------------------
     // Diagnostics
     // -----------------------------------------------------------------------

@@ -502,7 +502,35 @@ std::optional<StarPhotometry> photometry_from_archive(int64_t source_id) {
     }
 }
 
+std::vector<int64_t> uncached_source_ids(sqlite3* db, const std::vector<int64_t>& source_ids) {
+    std::vector<int64_t> missing;
+    for (const auto sid : source_ids) {
+        if (!photometry_cache_read(db, sid)) missing.push_back(sid);
+    }
+    return missing;
+}
+
 } // namespace
+
+std::size_t GaiaDR3Catalog::prefetch_photometry(const std::vector<int64_t>& source_ids) const {
+    sqlite3* cache = open_error_cache();
+    const auto missing = uncached_source_ids(cache, source_ids);
+    std::size_t cached_count = 0;
+    if (!missing.empty()) {
+        try {
+            ioc::gaia::GaiaClient client(ioc::gaia::GaiaRelease::DR3);
+            for (const auto& s : client.queryBySourceIds(missing)) {
+                photometry_cache_write(cache, s.source_id, StarPhotometry{s.phot_g_mean_mag,
+                                       s.phot_bp_mean_mag, s.phot_rp_mean_mag});
+                ++cached_count;
+            }
+        } catch (const std::exception&) {
+            // Offline: fetch_photometry will try again star by star.
+        }
+    }
+    if (cache) sqlite3_close(cache);
+    return cached_count;
+}
 
 std::optional<StarPhotometry> GaiaDR3Catalog::fetch_photometry(int64_t source_id) const {
     sqlite3* cache = open_error_cache();
