@@ -82,7 +82,7 @@ static std::string nome_da_catalogo(const std::string& numero) {
         if (sqlite3_open_v2(db.c_str(), &conn, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
             if (conn) sqlite3_close(conn);
             std::cout << "[nomi] catalogo non disponibile (" << db << "): "
-                      << "gli asteroidi compariranno con il solo numero\#include <utility>\nn";
+                      << "gli asteroidi compariranno con il solo numero\n";
             return "";
         }
         sqlite3_stmt* st = nullptr;
@@ -557,7 +557,9 @@ int main(int argc, char** argv) {
         ("xml-output", po::value<std::string>(), "save found occultations to XML")
         ("json-output", po::value<std::string>(), "save found occultations to native JSON")
         ("svg-output", po::value<std::string>(), "save world map with paths to SVG")
-        ("kml", po::value<std::string>(), "save first match to KML")
+        ("only-observable", po::bool_switch()->default_value(false),
+         "keep only events with a point of the central line where the Sun is below -12 deg and the star above 10 deg")
+        ("kml", po::value<std::string>(), "save the shadow paths of all matches to KML (Google Earth)")
         ("out-dir", po::value<std::string>(), "base directory for all output files")
         ("prefix", po::value<std::string>()->default_value("occ"), "prefix for individual output files")
         ("lat", po::value<double>(), "observer latitude (degrees) for regional search")
@@ -1151,8 +1153,14 @@ int main(int argc, char** argv) {
     // La covarianza si calcola quando richiesta: via --covariance/config (cov_file),
     // oppure quando gli .eq1 in elements_dir hanno portato covarianze per-asteroide
     // (campagna AstDyS) e il calcolo e' abilitato (config physics.covariance:true).
+    // Attiva per default, come nella app: se l'.eq1 porta la covarianza non c'e'
+    // motivo di scrivere incertezze nulle. physics.covariance:false la spegne.
     bool want_covariance = !cov_file.empty()
-                        || (adv_cfg.get<bool>("physics.covariance", false) && !stored_covariances.empty());
+                        || (adv_cfg.get<bool>("physics.covariance", true) && !stored_covariances.empty());
+    if (!want_covariance && !results.empty()) {
+        std::cerr << "[ioccultcalc] Attenzione: nessuna covarianza dell'orbita (ne' --covariance ne' .eq1 "
+                     "con covarianza): le incertezze della traccia saranno scritte a zero.\n";
+    }
     if (want_covariance && !results.empty()) {
         try {
             constexpr double kAuKm = 149597870.700;
@@ -1254,6 +1262,20 @@ int main(int argc, char** argv) {
         results = filtered;
     }
 
+    // Filtro di osservabilita': senza, la ricerca di (4337) ha dato come primi
+    // sei eventi tracce tutte di giorno.
+    if (vm["only-observable"].as<bool>() && !results.empty()) {
+        std::vector<OccultationCandidate> observable;
+        for (const auto& res : results) {
+            const auto visibility = OccultationMapper::assess_visibility(res.params, res.star.ra,
+                                                                         res.star.dec, ephem_ptr);
+            if (visibility.is_observable) observable.push_back(res);
+        }
+        std::cout << "[ioccultcalc] Osservabili " << observable.size() << " eventi su " << results.size()
+                  << " (Sole sotto -12 gradi, stella sopra 10 gradi)\n";
+        results = observable;
+    }
+
     // --- 4. Outputs ---
     if (!results.empty()) {
         // B1 fix: keep result and path paired so --star filter never creates index desync.
@@ -1301,7 +1323,15 @@ int main(int argc, char** argv) {
         }
 
         std::string xml_file = vm.count("xml-output") ? vm["xml-output"].as<std::string>() : adv_cfg.get<std::string>("xml-output", "");
-        if (!xml_file.empty()) {
+        std::string json_file = vm.count("json-output") ? vm["json-output"].as<std::string>() : adv_cfg.get<std::string>("json-output", "");
+        // Il JSON non dipende dall'XML: prima veniva scritto solo dentro il ramo
+        // dell'XML, quindi --json-output da solo non produceva nessun file.
+        if (!xml_file.empty() || !json_file.empty()) {
+            // Una sola query all'archivio per i colori di tutte le stelle, invece
+            // di una per evento: era la parte lenta di una ricerca con molti eventi.
+            std::vector<int64_t> star_ids;
+            for (const auto& m : matched) star_ids.push_back(m.result.star.source_id);
+            catalog::GaiaDR3Catalog::instance().prefetch_photometry(star_ids);
             std::vector<OccultationEvent> events;
             for (const auto& m : matched) {
                 // B2 fix: use per-asteroid elements from stored_elements
@@ -1328,20 +1358,31 @@ int main(int argc, char** argv) {
                 events.push_back(candidate_to_event(m.result, m.result.asteroid_id, el,
                                                     ev_diam, ev_h_mag, ev_name));
             }
-            std::filesystem::path p = std::filesystem::path(out_dir) / xml_file;
-            std::filesystem::create_directories(p.parent_path());
-            if (OccultationXMLIO::write_file(events, p.string())) {
-                std::cout << "[ioccultcalc] Saved " << events.size() << " events to " << p.string() << "\n";
-            } else {
-                std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << p.string() << "\n";
+            if (!xml_file.empty()) {
+                std::filesystem::path p = std::filesystem::path(out_dir) / xml_file;
+                std::filesystem::create_directories(p.parent_path());
+                if (OccultationXMLIO::write_file(events, p.string())) {
+                    std::cout << "[ioccultcalc] Saved " << events.size() << " events to " << p.string() << "\n";
+                } else {
+                    std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << p.string() << "\n";
+                }
             }
-            std::string json_file = vm.count("json-output") ? vm["json-output"].as<std::string>() : adv_cfg.get<std::string>("json-output", "");
             if (!json_file.empty()) {
                 std::filesystem::path pj = std::filesystem::path(out_dir) / json_file;
                 std::filesystem::create_directories(pj.parent_path());
-                OccultationJSONIO::write_file(events, pj.string());
-                std::cout << "[ioccultcalc] Saved " << events.size() << " events (JSON) to " << pj.string() << "\n";
+                if (OccultationJSONIO::write_file(events, pj.string())) {
+                    std::cout << "[ioccultcalc] Saved " << events.size() << " events (JSON) to " << pj.string() << "\n";
+                } else {
+                    std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << pj.string() << "\n";
+                }
             }
+        }
+
+        if (vm.count("kml")) {
+            std::filesystem::path pk = std::filesystem::path(out_dir) / vm["kml"].as<std::string>();
+            if (pk.has_parent_path()) std::filesystem::create_directories(pk.parent_path());
+            OccultationMapper::export_kml(paths, labels, pk.string());
+            std::cout << "[ioccultcalc] Saved " << paths.size() << " paths (KML) to " << pk.string() << "\n";
         }
 
         std::string svg_file = vm.count("svg-output") ? vm["svg-output"].as<std::string>() : adv_cfg.get<std::string>("svg-output", "");
@@ -1380,6 +1421,13 @@ int main(int argc, char** argv) {
             std::filesystem::path pth = std::filesystem::path(out_dir) / xml_file;
             OccultationXMLIO::write_file({}, pth.string());
             std::cout << "[ioccultcalc] Saved 0 events (write_empty) to " << pth.string() << "\n";
+        }
+        std::string json_file = vm.count("json-output") ? vm["json-output"].as<std::string>()
+                                                        : adv_cfg.get<std::string>("json-output", "");
+        if (!json_file.empty()) {
+            std::filesystem::path pth = std::filesystem::path(out_dir) / json_file;
+            OccultationJSONIO::write_file({}, pth.string());
+            std::cout << "[ioccultcalc] Saved 0 events (write_empty, JSON) to " << pth.string() << "\n";
         }
     }
 
