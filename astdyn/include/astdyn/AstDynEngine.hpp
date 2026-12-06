@@ -10,6 +10,7 @@
 
 #include "astdyn/observations/NightlyDeweighting.hpp"
 #include "astdyn/orbit_determination/StationWeights.hpp"
+#include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include <chrono>
 #include "astdyn/propagation/Propagator.hpp"
@@ -24,6 +25,7 @@
 #include "astdyn/core/IOCConfig.hpp"
 #include <memory>
 #include <vector>
+#include <set>
 #include <string>
 #include <iostream>
 #include <cstdlib>
@@ -238,6 +240,19 @@ private:
     bool attiva_ = false;
 };
 
+/// Station codes of the observations that are not in the observatory database
+/// (space-based observations carry their own position and are not checked).
+inline std::string unknown_observatory_codes(const std::vector<observations::OpticalObservation>& observations) {
+    std::set<std::string> unknown;
+    const auto& database = observations::ObservatoryDatabase::getInstance();
+    for (const auto& o : observations) {
+        if (!o.space_observer_gcrf && !database.getObservatory(o.observatory_code)) unknown.insert(o.observatory_code);
+    }
+    std::string list;
+    for (const auto& code : unknown) list += (list.empty() ? "" : ", ") + code;
+    return list;
+}
+
 /// The fit runs in the integration frame; its covariance is published in ECLIPJ2000,
 /// like the elements. Until 2026-12-06 a GCRF fit returned it unrotated.
 template <typename Frame>
@@ -299,6 +314,12 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
         const int inflated = observations::deweight_nightly_batches(obs_usate);
         if (config_.verbose)
             std::cout << "Pesi per notte (Veres 2017): " << inflated << " osservazioni deweighted\n";
+    }
+    // An unknown station code used to be reduced from the geocentre, silently:
+    // on (420248) that alone tripled the residual RMS (0.37" -> 1.39").
+    if (const auto unknown = unknown_observatory_codes(obs_usate); !unknown.empty()) {
+        throw std::runtime_error("Fit: codici osservatorio sconosciuti (" + unknown
+            + "); caricare il catalogo MPC degli osservatori (ObsCodes.txt)");
     }
     if (obs_usate.size() < 6) {
         throw std::runtime_error("Fit: osservazioni insufficienti dopo il filtro (" +
