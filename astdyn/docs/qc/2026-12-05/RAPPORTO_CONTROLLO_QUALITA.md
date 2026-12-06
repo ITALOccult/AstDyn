@@ -529,3 +529,34 @@ simmetrico: circa 4 volte ((9091) 3000 g 3,6 s, Icarus 19,6 s, stessi errori). O
    più costoso, non predefinito.
 3. Con le forze dipendenti dalla velocità nessun integratore è simplettico in senso stretto.
 
+
+## 12. Confronto con OWC sull'evento (420248) (6 dicembre 2026, 01:10 UTC)
+
+Michele ha incollato il record OWC dell'evento (420248) 2011 JW2 del
+2026-12-25, in testo semplice; il record è trascritto con i tag `occelmnt`
+in `data/eventi_indipendenti/owc_420248_20261225.txt` (non è il file XML
+originale). Lo script `scripts/owc_event.py` è `owc_9091.py` con stella e
+data come argomenti: sull'XML di (9091) riproduce identica
+`owc_9091_analisi.txt`. Uscita: `data/eventi_indipendenti/owc_420248_analisi.txt`.
+
+| Grandezza | OWC (elementi besseliani) | AstDyn, elementi JPL (giro 6) | Indipendente (Horizons + Gaia) | AstDyn, `.eq1` (giro 6) |
+|---|---:|---:|---:|---:|
+| TCA (UT) | 00:12:30,72 | 00:12:30,74 | 00:12:30,754 | 00:12:33,80 |
+| Impatto | 847,22 km | 847,4 km | 847,8 km | 812,3 km |
+| Velocità | 14,763 km/s | 14,76 km/s | 14,763 km/s | 14,76 km/s |
+| Durata | 0,312 s (4,600 km / v; OWC 0,31 s) | 0,31 s | — | 0,31 s |
+| 1σ trasversale | 0,0647″ = 99,9 km | — | — | 102,2 km |
+
+- **Soluzione orbitale.** OWC dichiara `JPL#23+INTG:2026-Mar-14`; l'API SBDB
+  di JPL, interrogata il 2026-12-06, dà per (420248) `orbit_id` 23,
+  `soln_date` 2026-03-14 11:15:30. È la stessa soluzione usata da AstDyn
+  (elementi da Horizons) e dai vettori del calcolo indipendente
+  (`horizons_vectors_420248.txt`, `{source: JPL#23}`).
+- **Stella.** UCAC4 575-034498 di OWC (6,88600685 h, 24,8000711°) e Gaia DR3
+  3381329040909932032, propagata col moto proprio all'evento, distano
+  0,65 mas (+0,24 in RA·cos δ, −0,61 in Dec), 1,0 km all'asteroide: è la
+  stessa stella.
+- **Esito.** Con la stessa soluzione JPL AstDyn sta a **0,2 km** e 0,02 s da
+  OWC; il calcolo indipendente a 0,6 km. Con la `.eq1` di AstDyS lo scarto è
+  34,9 km, 0,34σ. Il valore OWC di 797 km citato nel §9 (e lì già
+  ritirato) è sostituito da 847,22 km; il §9 non è stato modificato.

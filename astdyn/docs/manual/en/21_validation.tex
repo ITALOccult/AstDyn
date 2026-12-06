@@ -58,14 +58,14 @@ The occultation workflow was instead validated on two events of 2026-12-25 again
 \hline
 (9091) impact parameter & 1565.7 km & 1563.9 km & 1563.6 km & 1563.79 km \\
 (9091) TCA (UT) & 00:09:13.2 & 00:09:16.6 & 00:09:16.58 & 00:09:16.57 \\
-(420248) impact parameter & 812.5 km & 847.6 km & 847.8 km & withdrawn$^{a}$ \\
-(420248) TCA (UT) & 00:12:33.8 & 00:12:30.7 & 00:12:30.75 & not published \\
+(420248) impact parameter & 812.3 km & 847.4 km & 847.8 km & 847.22 km \\
+(420248) TCA (UT) & 00:12:33.8 & 00:12:30.74 & 00:12:30.75 & 00:12:30.72 \\
 \hline
 \end{tabular}%
 }
 \end{table}
 
-With the JPL elements AstDyn is within 0.3~km and 0.01~s ((9091)) and 0.2~km and 0.04~s ((420248), quality-control report, row 13) of the independent computation. The OWC values are computed from the Besselian elements of the OWC record (\texttt{<Elements>}: UT of closest approach, $x$, $y$ in Earth radii and their hourly derivatives): for (9091) OWC and AstDyn with the JPL elements agree within 0.1~km and 0.01~s. The 15--17~km difference reported earlier came from a wrong reading of that field in the IOccultCalc app, corrected on 2026-12-05. $^{a}$The OWC value of (420248) had been read with the same faulty code and is withdrawn until it is recomputed from the record.
+With the JPL elements AstDyn is within 0.3~km and 0.01~s ((9091)) and 0.4~km and 0.01~s ((420248), sixth quality-control round, tolerance $10^{-14}$) of the independent computation. The OWC values are computed from the Besselian elements of the OWC record (\texttt{<Elements>}: UT of closest approach, $x$, $y$ in Earth radii and their hourly derivatives): for (9091) OWC and AstDyn with the JPL elements agree within 0.1~km and 0.01~s, for (420248) within 0.2~km and 0.02~s. In both cases OWC uses the same JPL solution as AstDyn (JPL\#67 and JPL\#23) and the same star (Gaia DR3 positions within 0.06 and 0.65~mas). The (420248) record was transcribed from text pasted by the user, not from the original XML file (quality-control report, section 12). The 15--17~km difference reported earlier came from a wrong reading of that field in the IOccultCalc app, corrected on 2026-12-05. The OWC value of 797~km for (420248) given in earlier drafts came from the same faulty reading and is replaced by 847.22~km.
 
 The validation exercises:
 \begin{itemize}

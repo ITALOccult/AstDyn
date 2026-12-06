@@ -447,25 +447,46 @@ Stella Gaia DR3 `3381329040909932032`, G = 12,17, calo 8,17 mag.
 
 | Grandezza | AstDyn (`.eq1`) | AstDyn, elementi JPL | Indipendente (Horizons + Gaia) | OWC |
 |---|---:|---:|---:|---:|
-| TCA (UT) | 00:12:33,8 | 00:12:30,7 | 00:12:30,75 | da ricalcolare |
-| Parametro d'impatto | 812,5 km | 847,6 km | 847,8 km | ritirato (da ricalcolare) |
-| Durata centrale | 0,31 s | 0,31 s | — | non pubblicata |
-| Diametro | 4,624 ± 0,21 km | 4,624 km | — | 4,62 km |
-| Velocità relativa | 14,76 km/s | 14,76 km/s | 14,763 km/s | 14,76 km/s |
-| 1σ trasversale | 102,2 km | — | — | 100 km (0,0647″) |
+| TCA (UT) | 00:12:33,8 | 00:12:30,74 | 00:12:30,75 | 00:12:30,72 |
+| Parametro d'impatto | 812,3 km | 847,4 km | 847,8 km | 847,22 km |
+| Durata centrale | 0,31 s | 0,31 s | — | 0,31 s (4,600/14,763 = 0,312 s) |
+| Diametro | 4,624 ± 0,21 km | 4,624 km | — | 4,600 km |
+| Velocità relativa | 14,76 km/s | 14,76 km/s | 14,763 km/s | 14,763 km/s |
+| 1σ trasversale | 102,2 km | — | — | 99,9 km (0,0647″) |
+
+Colonne AstDyn dal sesto giro di controllo qualità (tolleranza 1e-14,
+`astdyn/docs/qc/2026-12-05/data/campagna_giro6/event_420248.txt`, ore in TDB
+convertite in UT con TT−UTC = 69,184 s).
 
 - Distanza geocentrica all'evento: **2,1280 AU**; 1 km vale 0,648 mas.
-- **Motore.** Con gli elementi JPL AstDyn sta a **0,2 km** e **0,04 s** dal
-  calcolo indipendente.
+- **Motore.** Con gli elementi JPL AstDyn sta a **0,4 km** e **0,01 s** dal
+  calcolo indipendente (0,2 km e 0,04 s con la tolleranza 1e-13 dei giri
+  precedenti).
 - **Orbita di partenza.** Qui l'orbita pesa sull'impatto: la `.eq1` dà
-  812,5 km, JPL 847,6 km (35,1 km, 23 mas).
-- **OWC.** Il valore di OWC (797 km) era stato ricavato con la stessa
-  lettura sbagliata del campo `<Elements>` descritta in §6.1, ed è
-  **ritirato**; anche l'osservazione sugli elementi `<Orbit>` "a ~600 km dal
-  loro vettore di miss" dipendeva da quella lettura. L'XML di questo evento
-  non è disponibile in questa sessione: il confronto va rifatto quando c'è.
-  La 1σ di OWC (0,0647″, 100 km) era stata ricavata a mano dai campi giusti
-  (§6.3) e resta valida.
+  812,3 km, JPL 847,4 km (35,1 km, 23 mas).
+- **OWC.** I valori OWC vengono dagli elementi besseliani del record
+  (`<Elements>JPL#23+INTG:2026-Mar-14,0.31,2026,12,25,0.208535,-0.062318,-0.117307,...`),
+  letti come per §6.1. Il record è stato incollato da Michele in testo
+  semplice il 2026-12-06 ed è salvato in
+  `astdyn/docs/qc/2026-12-05/data/eventi_indipendenti/owc_420248_20261225.txt`
+  (non è il file XML originale). Script `scripts/owc_event.py`, uscita in
+  `data/eventi_indipendenti/owc_420248_analisi.txt`; lo stesso script
+  riproduce identica l'analisi di (9091).
+- **OWC e AstDyn concordano**: con gli elementi JPL lo scarto è **0,2 km**
+  (847,4 contro 847,22 km) e 0,02 s; il calcolo indipendente sta a 0,6 km
+  da OWC. **Stessa soluzione orbitale**: OWC usa JPL#23 del 2026-03-14;
+  l'API SBDB di JPL dà per (420248) `orbit_id` 23, `soln_date` 2026-03-14
+  (interrogata il 2026-12-06), la stessa che AstDyn scarica da Horizons e
+  che usano i vettori del calcolo indipendente (`{source: JPL#23}`).
+- **Stella.** OWC usa UCAC4 575-034498 (RA 6,88600685 h, Dec 24,8000711°,
+  G 12,17). È la stessa stella di Gaia DR3 3381329040909932032 del nostro
+  calcolo: propagata col moto proprio all'evento, le coordinate Gaia
+  distano da quelle di OWC **0,65 mas** (+0,24 mas in RA·cos δ, −0,61 mas
+  in Dec), cioè 1,0 km alla distanza dell'asteroide.
+- Il valore OWC di 797 km pubblicato nelle stesure precedenti veniva dalla
+  lettura sbagliata del campo `<Elements>` (§6.1) ed è **sostituito** da
+  847,22 km; anche l'osservazione sugli elementi `<Orbit>` "a ~600 km dal
+  loro vettore di miss" dipendeva da quella lettura ed è ritirata.
 
 ### 6.3 Incertezza (1σ): significato dei campi
 
@@ -508,10 +529,11 @@ che usa l'app.
 | Evento | 1σ AstDyn | 1σ OWC | Scarto sull'impatto | In unità di σ |
 |---|---:|---:|---:|---:|
 | 6.1 (9091) | 23,2 km | 1,85 km (0,0014″) | 1,9 km con la `.eq1`, 0,1 km con gli elementi JPL | 0,08σ (nostra) |
-| 6.2 (420248) | 102,2 km | 100 km (0,0647″) | da ricalcolare | — |
+| 6.2 (420248) | 102,2 km | 99,9 km (0,0647″) | 34,9 km con la `.eq1`, 0,2 km con gli elementi JPL | 0,34σ con la `.eq1` |
 
 Sull'evento 6.2 i due enti dichiarano la stessa incertezza (102 km contro
-100 km); lo scarto sull'impatto va ricalcolato (§6.2). Sull'evento 6.1 la 1σ
+100 km); con la `.eq1` l'impatto differisce da OWC di 34,9 km, un terzo di
+sigma, e con gli elementi JPL di 0,2 km (§6.2). Sull'evento 6.1 la 1σ
 di OWC (orbita JPL#67) è 1,85 km contro i nostri 23,2 km (`.eq1` di AstDyS).
 
 > Correzione rispetto alla prima stesura: la 1σ di OWC era stata letta come
@@ -607,8 +629,9 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 8. **AstDyS**: il servizio di effemeridi ha una risoluzione di ~10–15 mas e,
    per quattro oggetti su sei, usa un'orbita diversa dalla `.eq1` pubblicata
    (§5.3).
-9. **OWC, evento 6.2**: valore di OWC ritirato, da ricalcolare dall'XML
-   (§6.2). Sull'evento 6.1 OWC e AstDyn concordano entro 0,1 km (§6.1).
+9. **OWC**: con gli elementi JPL AstDyn concorda con OWC entro 0,1 km
+   sull'evento 6.1 e 0,2 km sul 6.2. Il record del 6.2 è stato trascritto
+   dal testo incollato, non dal file XML originale.
 
 ## 9. Sintesi
 
@@ -625,7 +648,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
 | Occultazione 6.1: AstDyn (elementi JPL) contro calcolo indipendente | **0,3 km**, 0,01 s |
 | Occultazione 6.2: AstDyn (elementi JPL) contro calcolo indipendente | **0,2 km**, 0,04 s |
 | Occultazione 6.1: impatto AstDyn contro OWC (elementi besseliani di OWC) | elementi JPL **+0,1 km**, 0,0 s; `.eq1` +1,9 km |
-| Occultazione 6.2: impatto AstDyn contro OWC | da ricalcolare (valore OWC ritirato); 1σ 102 km contro 100 km |
+| Occultazione 6.2: impatto AstDyn contro OWC (elementi besseliani di OWC) | elementi JPL **+0,2 km**, 0,02 s; `.eq1` −34,9 km; 1σ 102 km contro 100 km |
 
 Dopo le correzioni di questa campagna, a parità di orbita di partenza AstDyn
 riproduce Horizons entro **0,32 mas** su cinque asteroidi su sei fino a
@@ -633,4 +656,4 @@ riproduce Horizons entro **0,32 mas** su cinque asteroidi su sei fino a
 partire dai vettori di Horizons. Gli scarti di decine o centinaia di mas che
 si vedono usando la nostra `.eq1` vengono dalla **soluzione orbitale di
 partenza** (§5): la scelta dell'orbita pesa due o tre ordini di grandezza più
-del motore. Con OWC, sull'evento 6.1, AstDyn concorda entro 0,1 km: lo scarto di 15–17 km pubblicato prima era un errore di lettura dell'XML nell'app.
+del motore. Con OWC AstDyn concorda entro 0,1 km sull'evento 6.1 e 0,2 km sul 6.2, a parità di soluzione JPL: lo scarto di 15–17 km pubblicato prima su 6.1 e il valore di 797 km su 6.2 erano errori di lettura dell'XML nell'app.
