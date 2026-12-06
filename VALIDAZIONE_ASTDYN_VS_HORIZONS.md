@@ -470,10 +470,11 @@ convertite in UT con TT−UTC = 69,184 s).
   812,3 km, JPL 847,4 km (35,1 km, 23 mas).
 - **OWC.** I valori OWC vengono dagli elementi besseliani del record
   (`<Elements>JPL#23+INTG:2026-Mar-14,0.31,2026,12,25,0.208535,-0.062318,-0.117307,...`),
-  letti come per §6.1. Il record è stato incollato da Michele in testo
-  semplice il 2026-12-06 ed è salvato in
-  `astdyn/docs/qc/2026-12-05/data/eventi_indipendenti/owc_420248_20261225.txt`
-  (non è il file XML originale). Script `scripts/owc_event.py`, uscita in
+  letti come per §6.1. L'XML del record, incollato da Michele il
+  2026-12-06, è in
+  `astdyn/docs/qc/2026-12-05/data/eventi_indipendenti/owc_420248_20261225.xml`,
+  identico campo per campo alla trascrizione usata prima
+  (`owc_420248_20261225.txt`). Script `scripts/owc_event.py`, uscita in
   `data/eventi_indipendenti/owc_420248_analisi.txt`; lo stesso script
   riproduce identica l'analisi di (9091).
 - **OWC e AstDyn concordano**: con gli elementi JPL lo scarto è **0,2 km**
@@ -684,8 +685,7 @@ Gli stessi confronti sono disponibili in forma interattiva nell'app, scheda
    per quattro oggetti su sei, usa un'orbita diversa dalla `.eq1` pubblicata
    (§5.3).
 9. **OWC**: con gli elementi JPL AstDyn concorda con OWC entro 0,1 km
-   sull'evento 6.1 e 0,2 km sul 6.2. Il record del 6.2 è stato trascritto
-   dal testo incollato, non dal file XML originale.
+   sull'evento 6.1 e 0,2 km sul 6.2.
 10. **Moto polare**: per eventi futuri x_p e y_p sono previsioni IERS
    (incertezza ~4 mas per tre settimane, ~0,1 m a terra); oltre la fine del
    file IERS si tiene l'ultimo valore, con un avviso. La nutazione è la IAU

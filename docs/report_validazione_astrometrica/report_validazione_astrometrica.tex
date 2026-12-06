@@ -296,9 +296,9 @@ le loro coordinate Gaia distano da quelle di OWC 0,06 e 0,65~mas.
 della covarianza AstDyS (sezione~\ref{sec:covarianza}).
 
 \paragraph{Nota sulla provenienza dei dati OWC.} Il record di (9091) è il file XML esportato da
-OWC (QC \qc{data/eventi_indipendenti/owc_9091_20261225.xml}); quello di (420248) è stato
-trascritto dal testo incollato da Michele Bigi, non dal file XML originale
-(\qc{owc_420248_20261225.txt}). Valori OWC pubblicati in versioni precedenti di questo lavoro
+OWC (QC \qc{data/eventi_indipendenti/owc_9091_20261225.xml}); quello di (420248) è l'XML
+del record OWC incollato da Michele Bigi (\qc{owc_420248_20261225.xml}), identico campo per campo
+alla trascrizione usata in una prima versione (\qc{owc_420248_20261225.txt}). Valori OWC pubblicati in versioni precedenti di questo lavoro
 (15--17~km di scarto su (9091), 797~km su (420248)) venivano da una lettura sbagliata del campo
 \texttt{<Elements>} nell'applicazione, corretta il 5 dicembre 2026.
 
@@ -544,8 +544,8 @@ sopra il motore.
         pressione di radiazione; il modello termofisico di JPL\#118 non è riprodotto.
   \item \textbf{Campione}: sei oggetti per i test A--C e due eventi per il test D; mancano incontri
         ravvicinati ($<0{,}1$~AU) e una statistica su più eventi OWC.
-  \item \textbf{OWC}: il record di (420248) è trascritto da testo, non dal file XML originale; la
-        sigma di OWC è quella dichiarata, il suo calcolo non è stato riprodotto.
+  \item \textbf{OWC}: la sigma di OWC è quella dichiarata nei record; il suo calcolo non è stato
+        riprodotto.
   \item \textbf{Covarianza}: la covarianza del nostro fit è propagata correttamente ma non è
         verificata in sé ($\chi^2$ ridotto 0,46--0,61, fit non equivalente a OrbFit); resta
         un'opzione, con default AstDyS. Le equazioni variazionali del trasporto non contengono

@@ -761,3 +761,11 @@ residui che otteniamo dopo i pesi per stazione), rigetto degli outlier più seve
 (9091), e su (420248) un'orbita a 1,31σ da JPL contro 0,34σ di AstDyS. Due eventi non bastano per
 dire quale sigma sia realistica. L'opzione resta **facoltativa**, con default AstDyS, e l'origine è
 sempre indicata accanto alla sigma.
+
+### 14.4 XML di OWC per (420248)
+
+Michele ha incollato l'XML completo del record (2026-12-06), salvato in
+`data/eventi_indipendenti/owc_420248_20261225.xml`: i campi coincidono uno per uno con la
+trascrizione di §12 e `scripts/owc_event.py` dà un'uscita identica a `owc_420248_analisi.txt`
+(847,22 km, TCA 00:12:30,72 UT). La riserva "trascritto da testo" è tolta da documento di
+validazione, manuali e report; §12 resta com'era.
