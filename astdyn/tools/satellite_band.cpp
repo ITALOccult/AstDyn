@@ -15,6 +15,7 @@
 #include "astdyn/astrometry/SatelliteSearchRegion.hpp"
 #include "astdyn/core/Constants.hpp"
 
+#include <array>
 #include <boost/program_options.hpp>
 #include <nlohmann/json.hpp>
 
@@ -33,6 +34,11 @@ constexpr double HOURS_TO_DEG = 15.0;
 constexpr double SECONDS_PER_HOUR = 3600.0;
 /// Fresnel scale of a main-belt occultation, as quoted by Lallemand et al. 2026.
 constexpr double DEFAULT_MINIMUM_CHORD_KM = 0.34;
+/// (4337) Arecibo: the published orbit sits 2.4 DR4 sigma from the DR4
+/// separation; with the sigma doubled it falls inside the band's tail.
+constexpr double DEFAULT_SIGMA_SCALE = 2.0;
+/// Station counts for the coverage curve.
+constexpr std::array<int, 4> COVERAGE_STATION_COUNTS{5, 10, 20, 30};
 /// Negative: take the primary's path uncertainty from the event file.
 constexpr double FROM_EVENT_SIGMA_KM = -1.0;
 
@@ -55,7 +61,8 @@ po::options_description option_list(Arguments& a) {
         ("min-chord-km", po::value(&a.minimum_chord_km)->default_value(DEFAULT_MINIMUM_CHORD_KM), "shortest detectable chord [km]")
         ("samples", po::value(&a.region.sample_count)->default_value(200000), "Monte Carlo samples")
         ("isotropic-fraction", po::value(&a.region.isotropic_fraction)->default_value(0.25), "share of orbits off the equatorial plane")
-        ("sigma-scale", po::value(&a.region.separation_sigma_scale)->default_value(1.0), "widen the DR4 separation sigma")
+        ("sigma-scale", po::value(&a.region.separation_sigma_scale)->default_value(DEFAULT_SIGMA_SCALE),
+         "widen the DR4 separation sigma (2 by default: see the Arecibo validation)")
         ("seed", po::value(&a.region.seed)->default_value(20261206), "random seed")
         ("primary-sigma-km", po::value(&a.region.primary_path_sigma_km)->default_value(FROM_EVENT_SIGMA_KM),
          "1-sigma cross-track uncertainty of the primary's path [km]; default: from the event's errors")
@@ -136,14 +143,26 @@ struct Band {
     double chord_width_km = 0.0;
     double satellite_duration_s = 0.0;  ///< central chord of the satellite
     std::vector<StationSlot> stations;
+    std::vector<std::pair<int, double>> coverage_curve;  ///< stations -> probability covered
 };
 
 Band band_of(const std::string& label, const std::vector<OffsetSample>& samples, double total,
              const Arguments& a, double speed_km_s) {
-    Band band{label, static_cast<double>(samples.size()) / total, summarize_region(samples)};
+    Band band;
+    band.label = label;
+    band.share = static_cast<double>(samples.size()) / total;
+    band.summary = summarize_region(samples);
     band.chord_width_km = effective_chord_width_km(band.summary.satellite_radius_median_km, a.minimum_chord_km);
     band.satellite_duration_s = 2.0 * band.summary.satellite_radius_median_km / speed_km_s;
-    band.stations = recommend_stations(samples, a.station_count, band.chord_width_km);
+    // Greedy placement is prefix-stable: the first k of 30 chords are the k chords.
+    const int most_stations = std::max(a.station_count, COVERAGE_STATION_COUNTS.back());
+    auto all_slots = recommend_stations(samples, most_stations, band.chord_width_km);
+    for (const int count : COVERAGE_STATION_COUNTS) {
+        if (count <= static_cast<int>(all_slots.size()))
+            band.coverage_curve.emplace_back(count, all_slots[count - 1].cumulative_probability);
+    }
+    all_slots.resize(std::min<std::size_t>(all_slots.size(), a.station_count));
+    band.stations = std::move(all_slots);
     return band;
 }
 
@@ -154,7 +173,9 @@ json band_json(const Band& b) {
                 {"cross_track_max_km", s.cross_track_max_km}, {"radial_68_km", s.radial_68_km},
                 {"radial_95_km", s.radial_95_km}, {"satellite_radius_median_km", s.satellite_radius_median_km},
                 {"satellite_duration_s", b.satellite_duration_s}, {"chord_width_km", b.chord_width_km},
-                {"stations", json::array()}};
+                {"stations", json::array()}, {"coverage_curve", json::array()}};
+    for (const auto& [count, covered] : b.coverage_curve)
+        out["coverage_curve"].push_back({{"stations", count}, {"probability", covered}});
     for (const auto& slot : b.stations) {
         out["stations"].push_back({{"cross_track_km", slot.cross_track_km}, {"probability", slot.probability},
                                    {"cumulative_probability", slot.cumulative_probability}});
@@ -172,6 +193,10 @@ void print_band(const Band& b) {
               << std::setprecision(2) << "  satellite radius " << s.satellite_radius_median_km
               << " km, central duration " << b.satellite_duration_s << " s, useful band per chord "
               << b.chord_width_km << " km\n  chords (km from the central line, + = left of the motion):\n";
+    std::cout << "  coverage by number of stations:";
+    for (const auto& [count, covered] : b.coverage_curve)
+        std::cout << "  " << count << " -> " << std::setprecision(3) << covered;
+    std::cout << std::setprecision(2) << "\n";
     for (const auto& slot : b.stations) {
         std::cout << "    " << std::setw(8) << slot.cross_track_km << "   p = " << std::setprecision(3)
                   << slot.probability << "   cumulative = " << slot.cumulative_probability << "\n"

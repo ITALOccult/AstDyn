@@ -55,6 +55,9 @@ The 1-sigma cross-track uncertainty of the primary's own path is read from the
 event (`errors.path_widths` times the diameter, written by ioccultcalc when the
 orbit has a covariance) or given with `--primary-sigma-km`. When it is zero the
 tool warns and the band is relative to the predicted central line.
+The output also gives the probability covered by 5, 10, 20 and 30 stations, to
+decide how many observers to ask for. `--sigma-scale` is 2 by default, after the
+Arecibo validation below; pass 1 for the DR4 sigma as published.
 Recommended chords never overlap: each new chord is placed in the best window
 that does not cross one already chosen.
 
