@@ -51,8 +51,12 @@ the recommended chords are not evenly spaced.
 The DR4 size solution is two-valued (a small satellite or a large one), so the
 output gives the band for all samples and then for each size solution apart, with
 the satellite's central-chord duration (diameter / shadow speed) for each.
-`--primary-sigma-km` adds the 1-sigma cross-track uncertainty of the primary's
-own path; without it the band is relative to the predicted central line.
+The 1-sigma cross-track uncertainty of the primary's own path is read from the
+event (`errors.path_widths` times the diameter, written by ioccultcalc when the
+orbit has a covariance) or given with `--primary-sigma-km`. When it is zero the
+tool warns and the band is relative to the predicted central line.
+Recommended chords never overlap: each new chord is placed in the best window
+that does not cross one already chosen.
 
 ## Usage
 
@@ -100,8 +104,8 @@ They also pin the Arecibo figures above, using the DR4 row frozen in
 
 - The orbit is circular; eccentric orbits are not sampled.
 - The phase is unknown by construction.
-- The primary's path uncertainty is added only if given with `--primary-sigma-km`;
-  ioccultcalc's JSON does not carry it in km yet.
+- The primary's path uncertainty is included only when ioccultcalc ran with an
+  orbit covariance (or `--primary-sigma-km` is given).
 - One validation case only.
 
 ## Sources
