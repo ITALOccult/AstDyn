@@ -32,7 +32,7 @@ print(f"   Observer: {observer_ecl} (geocenter)")
 
 # 3. VETTORE TOPOCENTRICO (ECLIPTIC)
 rho_ecl = asteroid_ecl - observer_ecl
-print(f"\n2. VETTORE TOPOCENTRICO (ECLIPTIC J2000):")
+print("\n2. VETTORE TOPOCENTRICO (ECLIPTIC J2000):")
 print(f"   ρ = {rho_ecl} AU")
 print(f"   |ρ| = {np.linalg.norm(rho_ecl):.6f} AU")
 
@@ -51,7 +51,7 @@ R_ecl_to_eq = np.array([
 rho_eq = R_ecl_to_eq @ rho_ecl
 direction = rho_eq / np.linalg.norm(rho_eq)
 
-print(f"\n3. VETTORE TOPOCENTRICO (EQUATORIAL J2000):")
+print("\n3. VETTORE TOPOCENTRICO (EQUATORIAL J2000):")
 print(f"   ρ = {rho_eq} AU")
 print(f"   direction = {direction}")
 
@@ -64,7 +64,7 @@ dec = np.arcsin(direction[2])
 ra_deg = ra * 180 / np.pi
 dec_deg = dec * 180 / np.pi
 
-print(f"\n4. RA/DEC CALCOLATE:")
+print("\n4. RA/DEC CALCOLATE:")
 print(f"   RA  = {ra_deg:.6f}° = {ra_deg/15:.6f}h")
 print(f"   Dec = {dec_deg:.6f}°")
 
@@ -72,7 +72,7 @@ print(f"   Dec = {dec_deg:.6f}°")
 obs_ra_deg = 20.205458
 obs_dec_deg = 11.528833
 
-print(f"\n5. RA/DEC OSSERVATE:")
+print("\n5. RA/DEC OSSERVATE:")
 print(f"   RA  = {obs_ra_deg:.6f}°")
 print(f"   Dec = {obs_dec_deg:.6f}°")
 
@@ -80,7 +80,7 @@ print(f"   Dec = {obs_dec_deg:.6f}°")
 residual_ra = (obs_ra_deg - ra_deg) * 3600  # arcsec
 residual_dec = (obs_dec_deg - dec_deg) * 3600  # arcsec
 
-print(f"\n6. RESIDUI (O-C):")
+print("\n6. RESIDUI (O-C):")
 print(f"   RA:  {residual_ra:.1f} arcsec")
 print(f"   Dec: {residual_dec:.1f} arcsec")
 print(f"   RMS: {np.sqrt(residual_ra**2 + residual_dec**2):.1f} arcsec")

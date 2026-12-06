@@ -3,9 +3,9 @@
 Check Earth position on 2025-01-12 (MJD 60693.484150)
 """
 
-from astropy.time import Time
-from astropy.coordinates import get_body_barycentric, solar_system_ephemeris
 import numpy as np
+from astropy.coordinates import get_body_barycentric, solar_system_ephemeris
+from astropy.time import Time
 
 # Observation time
 mjd_utc = 60693.484150
@@ -18,14 +18,14 @@ print(f"MJD:  {mjd_utc}")
 with solar_system_ephemeris.set('builtin'):
     earth_pos = get_body_barycentric('earth', t)
     
-print(f"\nEarth position (ICRS barycentric):")
+print("\nEarth position (ICRS barycentric):")
 print(f"  X = {earth_pos.x.value:.6f} AU")
 print(f"  Y = {earth_pos.y.value:.6f} AU")
 print(f"  Z = {earth_pos.z.value:.6f} AU")
 
 # Our code gives (ecliptic): [-0.466, 0.866, -0.00005]
 # Convert to check
-print(f"\nOur code (ecliptic): [-0.466, 0.866, -0.00005]")
+print("\nOur code (ecliptic): [-0.466, 0.866, -0.00005]")
 
 # Obliquity
 epsilon = 23.439291 * np.pi / 180.0
@@ -42,7 +42,7 @@ R_eq_to_ecl = np.array([
 earth_eq = np.array([earth_pos.x.value, earth_pos.y.value, earth_pos.z.value])
 earth_ecl = R_eq_to_ecl @ earth_eq
 
-print(f"Astropy (converted to ecliptic):")
+print("Astropy (converted to ecliptic):")
 print(f"  X = {earth_ecl[0]:.6f} AU")
 print(f"  Y = {earth_ecl[1]:.6f} AU")
 print(f"  Z = {earth_ecl[2]:.6f} AU")

@@ -7,15 +7,14 @@ Requirements:
     pip install matplotlib numpy requests reportlab pandas
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-import requests
-import json
-from datetime import datetime, timedelta
-import sys
-import subprocess
 import os
+import sys
+from datetime import datetime
+
+import matplotlib.pyplot as plt
+import numpy as np
+import requests
+from matplotlib.backends.backend_pdf import PdfPages
 
 # Constants
 AU = 149597870.7  # km
@@ -197,7 +196,7 @@ def generate_pdf_report(orbfit_file, output_pdf='pompeja_comparison_report.pdf')
     
     # Query JPL Horizons
     print("\n3. Querying JPL Horizons...")
-    horizons_data = query_jpl_horizons('203', '2027-01-01', '2027-01-10', '1d')
+    query_jpl_horizons('203', '2027-01-01', '2027-01-10', '1d')
     
     # Create PDF
     print("\n4. Generating PDF report...")
@@ -257,7 +256,7 @@ COMPARISON METHODOLOGY:
         
         fig.text(0.1, 0.25, info_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.3))
+                bbox={"boxstyle": 'round', "facecolor": 'wheat', "alpha": 0.3})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -266,7 +265,6 @@ COMPARISON METHODOLOGY:
         fig, axes = plt.subplots(3, 2, figsize=(8.5, 11))
         fig.suptitle('Orbital Element Comparison', fontsize=16, weight='bold')
         
-        elements = ['a', 'e', 'i', 'Omega', 'omega', 'M']
         labels = ['Semi-major axis (AU)', 'Eccentricity', 'Inclination (°)',
                  'Longitude of Asc. Node (°)', 'Argument of Perihelion (°)', 
                  'Mean Anomaly (°)']
@@ -371,7 +369,7 @@ Note: These close approaches affect the long-term orbital evolution
         
         fig.text(0.1, 0.85, clo_text, fontsize=11, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#FFE5E5', alpha=0.5))
+                bbox={"boxstyle": 'round', "facecolor": '#FFE5E5', "alpha": 0.5})
         
         # Perturbation analysis
         perturb_text = """
@@ -410,7 +408,7 @@ Perturbation magnitude at Pompeja's location:
         
         fig.text(0.1, 0.55, perturb_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#E8F5E9', alpha=0.5))
+                bbox={"boxstyle": 'round', "facecolor": '#E8F5E9', "alpha": 0.5})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()

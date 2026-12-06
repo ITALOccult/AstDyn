@@ -38,21 +38,21 @@ print(f"  Earth position (ecliptic):    {xea}")
 
 # Step 1: Geocentric vector in ECLIPTIC
 d_ecl = xast - xea
-print(f"\nStep 1: Geocentric vector (ecliptic)")
+print("\nStep 1: Geocentric vector (ecliptic)")
 print(f"  d = xast - xea = {d_ecl}")
 
 # Step 2: Topocentric correction (skip for geocenter)
-print(f"\nStep 2: Topocentric correction (geocenter, skip)")
+print("\nStep 2: Topocentric correction (geocenter, skip)")
 
 # Step 3: Distance
 dis0 = np.linalg.norm(d_ecl)
-print(f"\nStep 3: Distance")
+print("\nStep 3: Distance")
 print(f"  dis0 = |d| = {dis0:.6f} AU")
 
 # Step 4: Rotation to EQUATORIAL
 R = roteceq()
 d_eq = R @ d_ecl
-print(f"\nStep 4: Rotation to EQUATORIAL")
+print("\nStep 4: Rotation to EQUATORIAL")
 print(f"  Rotation matrix R_x(+{epsilon * 180/np.pi:.6f}°):")
 print(f"    {R[0]}")
 print(f"    {R[1]}")
@@ -61,7 +61,7 @@ print(f"  d_eq = R @ d_ecl = {d_eq}")
 
 # Step 5: Normalize
 d_norm = d_eq / dis0
-print(f"\nStep 5: Normalize")
+print("\nStep 5: Normalize")
 print(f"  d_norm = d_eq / dis0 = {d_norm}")
 
 # Step 6: Compute RA and Dec
@@ -71,24 +71,24 @@ if alpha < 0:
     
 delta = np.arcsin(d_eq[2] / dis0)
 
-print(f"\nStep 6: Compute RA and Dec")
+print("\nStep 6: Compute RA and Dec")
 print(f"  RA  = atan2(y, x) = {alpha:.8f} rad = {alpha * 180/np.pi:.6f} deg")
 print(f"  Dec = asin(z/r)   = {delta:.8f} rad = {delta * 180/np.pi:.6f} deg")
 
 # Expected values from observation
 obs_ra_deg = 20.205458
 obs_dec_deg = 11.528833
-print(f"\n╔════════════════════════════════════════════════════════╗")
-print(f"║ COMPARISON                                             ║")
-print(f"╚════════════════════════════════════════════════════════╝")
+print("\n╔════════════════════════════════════════════════════════╗")
+print("║ COMPARISON                                             ║")
+print("╚════════════════════════════════════════════════════════╝")
 print(f"  Observed:  RA = {obs_ra_deg:.6f}°, Dec = {obs_dec_deg:.6f}°")
 print(f"  Computed:  RA = {alpha * 180/np.pi:.6f}°, Dec = {delta * 180/np.pi:.6f}°")
 print(f"  Residual:  ΔRA = {obs_ra_deg - alpha * 180/np.pi:.6f}°, ΔDec = {obs_dec_deg - delta * 180/np.pi:.6f}°")
 
 # Check also if we invert the rotation
-print(f"\n╔════════════════════════════════════════════════════════╗")
-print(f"║ TEST: What if we use WRONG rotation R_x(-ε)?          ║")
-print(f"╚════════════════════════════════════════════════════════╝")
+print("\n╔════════════════════════════════════════════════════════╗")
+print("║ TEST: What if we use WRONG rotation R_x(-ε)?          ║")
+print("╚════════════════════════════════════════════════════════╝")
 c = np.cos(-epsilon)
 s = np.sin(-epsilon)
 R_wrong = np.array([

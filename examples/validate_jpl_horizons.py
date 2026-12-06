@@ -4,7 +4,6 @@ Query JPL Horizons per asteroide 17030 Sierks
 Confronta risultati con output AstDyn
 """
 
-import sys
 
 # Risultati da AstDyn (UFFICIALI - elementi da AstDyS database)
 astdyn_results = {
@@ -24,11 +23,11 @@ print()
 
 print("RISULTATI ASTDYN:")
 print(f"  Epoca: MJD {astdyn_results['mjd']}")
-print(f"  Posizione (AU):")
+print("  Posizione (AU):")
 print(f"    X  = {astdyn_results['x']:18.12f}")
 print(f"    Y  = {astdyn_results['y']:18.12f}")
 print(f"    Z  = {astdyn_results['z']:18.12f}")
-print(f"  Velocità (AU/day):")
+print("  Velocità (AU/day):")
 print(f"    VX = {astdyn_results['vx']:18.12f}")
 print(f"    VY = {astdyn_results['vy']:18.12f}")
 print(f"    VZ = {astdyn_results['vz']:18.12f}")
@@ -81,11 +80,11 @@ try:
     
     print("RISULTATI JPL HORIZONS:")
     print(f"  Epoca: {vectors['datetime_jd'][0]} JD")
-    print(f"  Posizione (AU):")
+    print("  Posizione (AU):")
     print(f"    X  = {vectors['x'][0]:18.12f}")
     print(f"    Y  = {vectors['y'][0]:18.12f}")
     print(f"    Z  = {vectors['z'][0]:18.12f}")
-    print(f"  Velocità (AU/day):")
+    print("  Velocità (AU/day):")
     print(f"    VX = {vectors['vx'][0]:18.12f}")
     print(f"    VY = {vectors['vy'][0]:18.12f}")
     print(f"    VZ = {vectors['vz'][0]:18.12f}")

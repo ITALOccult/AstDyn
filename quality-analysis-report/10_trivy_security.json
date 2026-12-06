@@ -1,0 +1,19 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a240a2-88e4-7aec-90a5-1be60ead626d",
+  "CreatedAt": "2026-12-04T11:38:43.428717+01:00",
+  "ArtifactID": "sha256:e484d79b3ed278bc55cea3532319be661602d8a43a1af16a96296d687176b487",
+  "ArtifactName": ".",
+  "ArtifactType": "repository",
+  "Metadata": {
+    "RepoURL": "git@github.com:manvalan/ITALOccultLibrary",
+    "Branch": "main",
+    "Commit": "f2cccfef6242cd041fa57ecdb4eb431bdbc9a3c0",
+    "CommitMsg": "fix: enable NAIF 199..999 remapping in DE441Provider, fix cupsfilter subprocess, and guard horizons_vec",
+    "Author": "Michele Bigi \u003cmikbigi@gmail.com\u003e",
+    "Committer": "Michele Bigi \u003cmikbigi@gmail.com\u003e"
+  }
+}

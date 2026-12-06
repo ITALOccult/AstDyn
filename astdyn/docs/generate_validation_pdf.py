@@ -3,9 +3,10 @@
 Script per generare il PDF del report di validazione
 """
 
-import markdown
-from weasyprint import HTML, CSS
 from pathlib import Path
+
+import markdown
+from weasyprint import CSS, HTML
 
 # Percorsi
 script_dir = Path(__file__).parent

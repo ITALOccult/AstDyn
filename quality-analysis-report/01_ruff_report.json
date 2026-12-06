@@ -1,0 +1,501 @@
+[
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 18,
+      "row": 199
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 21,
+            "row": 199
+          },
+          "location": {
+            "column": 5,
+            "row": 199
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `horizons_data`"
+    },
+    "location": {
+      "column": 5,
+      "row": 199
+    },
+    "message": "Local variable `horizons_data` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 199,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 74,
+      "row": 259
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": 'wheat', \"alpha\": 0.3}",
+          "end_location": {
+            "column": 74,
+            "row": 259
+          },
+          "location": {
+            "column": 22,
+            "row": 259
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 259
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 17,
+      "row": 268
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 269
+          },
+          "location": {
+            "column": 1,
+            "row": 268
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `elements`"
+    },
+    "location": {
+      "column": 9,
+      "row": 268
+    },
+    "message": "Local variable `elements` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 268,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 76,
+      "row": 373
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": '#FFE5E5', \"alpha\": 0.5}",
+          "end_location": {
+            "column": 76,
+            "row": 373
+          },
+          "location": {
+            "column": 22,
+            "row": 373
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 373
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 373,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 76,
+      "row": 412
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": '#E8F5E9', \"alpha\": 0.5}",
+          "end_location": {
+            "column": 76,
+            "row": 412
+          },
+          "location": {
+            "column": 22,
+            "row": 412
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 412
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 412,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "E722",
+    "end_location": {
+      "column": 23,
+      "row": 104
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 104
+    },
+    "message": "Do not use bare `except`",
+    "name": "bare-except",
+    "noqa_row": 104,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bare-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 25,
+      "row": 105
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 104
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 104,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "E722",
+    "end_location": {
+      "column": 23,
+      "row": 123
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 123
+    },
+    "message": "Do not use bare `except`",
+    "name": "bare-except",
+    "noqa_row": 123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bare-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 25,
+      "row": 124
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 123
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 17,
+      "row": 343
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 20,
+            "row": 343
+          },
+          "location": {
+            "column": 5,
+            "row": 343
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `horizons_obs`"
+    },
+    "location": {
+      "column": 5,
+      "row": 343
+    },
+    "message": "Local variable `horizons_obs` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 343,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 76,
+      "row": 470
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": '#E8F5E9', \"alpha\": 0.7}",
+          "end_location": {
+            "column": 76,
+            "row": 470
+          },
+          "location": {
+            "column": 22,
+            "row": 470
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 470
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 470,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 76,
+      "row": 538
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": '#E3F2FD', \"alpha\": 0.7}",
+          "end_location": {
+            "column": 76,
+            "row": 538
+          },
+          "location": {
+            "column": 22,
+            "row": 538
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 538
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 538,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "UP031",
+    "end_location": {
+      "column": 74,
+      "row": 608
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "\"\"\"\nCOORDINATE TRANSFORMATION (Ecliptic → Equatorial J2000):\n\nRotation matrix around X-axis by obliquity ε₀ = 23.43928° (J2000.0):\n    ⎡  1        0           0       ⎤\nR = ⎢  0     cos(ε₀)   -sin(ε₀)   ⎥\n    ⎣  0     sin(ε₀)    cos(ε₀)   ⎦\n\nThe Z-component changes significantly due to ~23.4° tilt of Earth's equator\nrelative to the ecliptic plane. Position and velocity magnitudes are preserved.\n\nDIFFERENCES AT SAME EPOCH (MJD 61192, OrbFit vs AstDyn):\n  Δr = {:.1f} km  (position difference)\n  Δv = {:.3f} km/s  (velocity difference)\n  \nThis excellent agreement validates that AstDyn C++ correctly replicates\nthe OrbFit Fortran dynamical model.\n        \"\"\".format(np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM,\n               np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0)",
+          "end_location": {
+            "column": 74,
+            "row": 608
+          },
+          "location": {
+            "column": 26,
+            "row": 590
+          }
+        }
+      ],
+      "message": "Replace with format specifiers"
+    },
+    "location": {
+      "column": 26,
+      "row": 590
+    },
+    "message": "Use format specifiers instead of percent format",
+    "name": "printf-string-formatting",
+    "noqa_row": 607,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/printf-string-formatting"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 76,
+      "row": 612
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": '#FFEBEE', \"alpha\": 0.7}",
+          "end_location": {
+            "column": 76,
+            "row": 612
+          },
+          "location": {
+            "column": 22,
+            "row": 612
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 22,
+      "row": 612
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 612,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 73,
+      "row": 707
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/astdyn/tools/generate_pompeja_real_comparison.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"boxstyle\": 'round', \"facecolor\": 'wheat', \"alpha\": 0.5}",
+          "end_location": {
+            "column": 73,
+            "row": 707
+          },
+          "location": {
+            "column": 21,
+            "row": 707
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 21,
+      "row": 707
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 707,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 17,
+      "row": 153
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/examples/validate_jpl_horizons.py",
+    "fix": null,
+    "location": {
+      "column": 8,
+      "row": 153
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 153,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 57
+    },
+    "filename": "/Users/michelebigi/Development/ITALOccult/ITALOccultLibrary/fetch_jpl_horizons.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 57
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  }
+]

@@ -6,13 +6,14 @@ Compares: OrbFit Fortran, AstDyn C++, JPL Horizons
 Uses ONLY real data - no approximations
 """
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-import requests
-from datetime import datetime
-import sys
 import os
+import sys
+from datetime import datetime
+
+import matplotlib.pyplot as plt
+import numpy as np
+import requests
+from matplotlib.backends.backend_pdf import PdfPages
 
 # Constants
 AU_KM = 149597870.7
@@ -83,7 +84,7 @@ def query_jpl_horizons_elements(target='203'):
         'MAKE_EPHEM': 'NO',  # Just get object data, not ephemeris
     }
     
-    print(f"Querying JPL Horizons for orbital elements...")
+    print("Querying JPL Horizons for orbital elements...")
     response = requests.get(url, params=params)
     
     if response.status_code == 200:
@@ -124,7 +125,7 @@ def query_jpl_horizons_elements(target='203'):
         
         # Check if we got the critical values
         if None in [e, i, Omega, omega, M]:
-            print(f"Warning: Could not parse all elements from Horizons response")
+            print("Warning: Could not parse all elements from Horizons response")
             return None
         
         # Calculate semi-major axis if not found
@@ -235,7 +236,7 @@ def query_jpl_horizons_observer(target='203', start='2027-01-01', stop='2027-01-
         'ANG_FORMAT': 'HMS',
     }
     
-    print(f"Querying JPL Horizons for observer ephemeris...")
+    print("Querying JPL Horizons for observer ephemeris...")
     response = requests.get(url, params=params)
     
     if response.status_code == 200:
@@ -339,7 +340,7 @@ def generate_comprehensive_report(orbfit_file, output_pdf='pompeja_full_comparis
     horizons_elem = query_jpl_horizons_elements('203')
     # MJD 61192 = JD 2461192.5 = 2026-06-01 00:00 UTC
     horizons_vec = query_jpl_horizons_vectors('203', '2026-06-01')
-    horizons_obs = query_jpl_horizons_observer('203', '2026-06-01', '2026-06-11', '1d')
+    query_jpl_horizons_observer('203', '2026-06-01', '2026-06-11', '1d')
     
     if horizons_elem:
         print(f"   ✓ {horizons_elem}")
@@ -466,7 +467,7 @@ Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         
         fig.text(0.05, 0.20, info_text, fontsize=8, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#E8F5E9', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#E8F5E9', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -489,8 +490,10 @@ Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
              f'{np.linalg.norm(astdyn_pos):.7f}', f'{np.linalg.norm(astdyn_vel):.8f}'],
         ]
         
-        if horizons_vec:
-            horizons_mjd = horizons_vec['jd'] - 2400000.5
+        horizons_mjd: float | None = None
+        if horizons_vec is not None:
+            jd_val = float(horizons_vec['jd'])  # type: ignore[arg-type]
+            horizons_mjd = jd_val - 2400000.5
             state_table_data.append(['JPL', f'{horizons_mjd:.1f}',
                                     f'{horizons_vec["position"][0]:.7f}',
                                     f'{horizons_vec["position"][1]:.7f}',
@@ -532,7 +535,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
         
         fig.text(0.05, 0.30, info_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#E3F2FD', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#E3F2FD', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -554,7 +557,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
              f'{np.linalg.norm(astdyn_pos_eq):.7f}', f'{np.linalg.norm(astdyn_vel_eq):.8f}'],
         ]
         
-        if horizons_vec:
+        if horizons_vec is not None and horizons_mjd is not None:
             eq_state_data.append(['JPL', f'{horizons_mjd:.1f}',
                                 f'{horizons_pos_eq[0]:.7f}',
                                 f'{horizons_pos_eq[1]:.7f}',
@@ -584,7 +587,7 @@ Velocity magnitudes ~0.011 AU/day ≈ 19 km/s (typical for main-belt asteroids a
             eq_table[(0, i)].set_text_props(weight='bold', color='white')
         
         # Add transformation info
-        transform_text = """
+        transform_text = f"""
 COORDINATE TRANSFORMATION (Ecliptic → Equatorial J2000):
 
 Rotation matrix around X-axis by obliquity ε₀ = 23.43928° (J2000.0):
@@ -596,17 +599,16 @@ The Z-component changes significantly due to ~23.4° tilt of Earth's equator
 relative to the ecliptic plane. Position and velocity magnitudes are preserved.
 
 DIFFERENCES AT SAME EPOCH (MJD 61192, OrbFit vs AstDyn):
-  Δr = %.1f km  (position difference)
-  Δv = %.3f km/s  (velocity difference)
+  Δr = {np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM:.1f} km  (position difference)
+  Δv = {np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0:.3f} km/s  (velocity difference)
   
 This excellent agreement validates that AstDyn C++ correctly replicates
 the OrbFit Fortran dynamical model.
-        """ % (np.linalg.norm(orbfit_pos - astdyn_pos) * AU_KM,
-               np.linalg.norm(orbfit_vel - astdyn_vel) * AU_KM / 86400.0)
+        """
         
         fig.text(0.05, 0.30, transform_text, fontsize=9, family='monospace',
                 verticalalignment='top',
-                bbox=dict(boxstyle='round', facecolor='#FFEBEE', alpha=0.7))
+                bbox={"boxstyle": 'round', "facecolor": '#FFEBEE', "alpha": 0.7})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
@@ -701,7 +703,7 @@ INTERPRETATION:
         ax.axis('off')
         ax.text(0.05, 0.95, diff_text, fontsize=9, family='monospace',
                verticalalignment='top', transform=ax.transAxes,
-               bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+               bbox={"boxstyle": 'round', "facecolor": 'wheat', "alpha": 0.5})
         
         pdf.savefig(fig, bbox_inches='tight')
         plt.close()
