@@ -137,6 +137,8 @@ def eta_file(path):
 def scarica(url, dest_tmp, atteso_min=0):
     """Scarica in dest_tmp mostrando l'avanzamento. Ritorna True se plausibile."""
     dice(f"    da {url}")
+    # Su un sistema nuovo la cartella di destinazione non esiste ancora.
+    os.makedirs(os.path.dirname(dest_tmp), exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=60) as r, open(dest_tmp, "wb") as f:

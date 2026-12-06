@@ -45,3 +45,6 @@ build/
 * 2
 * 2.*
 *\ 2
+
+# Frozen validation data: real records, including the OWC XML files.
+!astdyn/validation/data/**
