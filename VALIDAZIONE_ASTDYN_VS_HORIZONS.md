@@ -597,7 +597,7 @@ osservatorio sconosciuto il fit riduceva l'osservazione dal geocentro, in
 silenzio (residui di (420248) 1,39″ invece di 0,37″); ora si ferma con un
 errore.
 
-Con l'opzione **"fit come AstDyS"** (solo le osservazioni selezionate nel `.rwo`,
+Con il **"fit come AstDyS"**, predefinito nell'app dal 2026-12-06 (solo le osservazioni selezionate nel `.rwo`,
 pesi a priori del `.rwo`, nessuna ripesatura né rigetto proprio; chiave
 `diffcorr.use_rwo_selection`) il fit ritrova orbita e covarianza di AstDyS
 (rapporto QC §15):

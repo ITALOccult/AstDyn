@@ -816,3 +816,14 @@ Conclusioni:
 
 Default **non cambiato** (resta il fit di default dell'app e, per la 1σ, la covarianza AstDyS):
 la scelta spetta a Michele.
+
+### 15.3 Fit come AstDyS predefinito nell'app (scelta di Michele, 6 dicembre 2026)
+
+App `f3974f4`: `diffcorr.use_rwo_selection` vale `true` di default, anche per le configurazioni
+salvate prima che il campo esistesse; una scelta esplicita già salvata resta com'è (test Swift
+`testFitLikeAstDySIsTheDefault`). Il bridge (`ioc_default_occultation_config`) imposta
+`fit_astdys_mode = 1`: con configurazione NULL il fit di (420248) usa 288 osservazioni, χ² ridotto
+0,3057, semiasse identico al fit come AstDyS di §15.2 alle 12 cifre. Il default della libreria
+(`AstDynConfig::fit_use_rwo_selection`) resta `false` per chi la usa direttamente. La 1σ degli
+eventi resta calcolata dalla covarianza AstDyS (`.eq1`), con quella del fit come opzione.
+Controlli: `swift build` senza warning, test Swift 17/17 (1 saltato), `bridge_smoke` identico.

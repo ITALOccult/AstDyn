@@ -450,7 +450,8 @@ differenze finite sul fit come AstDyS di (420248) danno 96,674~km come il traspo
 resta la stessa quando gli elementi del fit sono propagati a un'altra data (il bridge riporta lo
 stato all'epoca della covarianza). Nel farlo è emerso che il lettore \texttt{.rwo} sostituiva
 l'RMS 999 con cui AstDyS esclude un'osservazione con il valore di default di 1$''$: corretto.
-Il default dell'applicazione non è stato cambiato.
+Su scelta di Michele Bigi il fit ``come AstDyS'' è dal 6 dicembre 2026 il fit predefinito
+dell'applicazione; la sigma degli eventi resta calcolata per default dalla covarianza AstDyS.
 
 Durante questa verifica è emerso anche un errore, ora corretto: con un codice osservatorio
 sconosciuto il fit riduceva l'osservazione dal geocentro, in silenzio. Con l'orbita AstDyS di
@@ -577,8 +578,8 @@ sopra il motore.
         riprodotto.
   \item \textbf{Covarianza}: la covarianza del fit di default non è affidabile ($\chi^2$ ridotto
         0,46--0,61, fit non equivalente a OrbFit); quella del fit ``come AstDyS'' riproduce AstDyS
-        su due eventi, che non bastano a dirla verificata in generale. Default: covarianza
-        AstDyS. Le equazioni variazionali del trasporto non contengono
+        su due eventi, che non bastano a dirla verificata in generale. Default: fit come AstDyS,
+        sigma dalla covarianza AstDyS. Le equazioni variazionali del trasporto non contengono
         relatività, termini indiretti e forze non gravitazionali: l'accordo con le differenze
         finite dice che sui due eventi non pesano, non che non pesino mai (per esempio per un NEO
         con incontri ravvicinati).
