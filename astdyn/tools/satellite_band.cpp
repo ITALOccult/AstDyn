@@ -152,8 +152,14 @@ Band band_of(const std::string& label, const std::vector<OffsetSample>& samples,
     band.label = label;
     band.share = static_cast<double>(samples.size()) / total;
     band.summary = summarize_region(samples);
-    band.chord_width_km = effective_chord_width_km(band.summary.satellite_radius_median_km, a.minimum_chord_km);
-    band.satellite_duration_s = 2.0 * band.summary.satellite_radius_median_km / speed_km_s;
+    // The smallest satellite sets the chord spacing: with the two DR4 size
+    // solutions split about 50/50 the median jumps between them, and chords
+    // spaced for the large one leave ~9 km holes if the satellite is the small one.
+    const double smallest_radius_km = std::min_element(samples.begin(), samples.end(),
+        [](const OffsetSample& l, const OffsetSample& r) { return l.satellite_radius_km < r.satellite_radius_km; })
+        ->satellite_radius_km;
+    band.chord_width_km = effective_chord_width_km(smallest_radius_km, a.minimum_chord_km);
+    band.satellite_duration_s = 2.0 * smallest_radius_km / speed_km_s;
     // Greedy placement is prefix-stable: the first k of 30 chords are the k chords.
     const int most_stations = std::max(a.station_count, COVERAGE_STATION_COUNTS.back());
     auto all_slots = recommend_stations(samples, most_stations, band.chord_width_km);
@@ -191,7 +197,7 @@ void print_band(const Band& b) {
               << s.cross_track_95_km << " km (max " << s.cross_track_max_km << " km)\n"
               << "  from the primary centre: 68% < " << s.radial_68_km << " km, 95% < " << s.radial_95_km << " km\n"
               << std::setprecision(2) << "  satellite radius " << s.satellite_radius_median_km
-              << " km, central duration " << b.satellite_duration_s << " s, useful band per chord "
+              << " km (median), central duration of the smallest " << b.satellite_duration_s << " s, useful band per chord "
               << b.chord_width_km << " km\n  chords (km from the central line, + = left of the motion):\n";
     std::cout << "  coverage by number of stations:";
     for (const auto& [count, covered] : b.coverage_curve)
