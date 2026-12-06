@@ -1,6 +1,6 @@
 /**
  * @file CelestialToTerrestrial.hpp
- * @brief Typed IAU 2006/2000B celestial-to-terrestrial transformation.
+ * @brief Typed IAU 2006/2000A celestial-to-terrestrial transformation.
  *
  *     [ITRF] = W(t) * R(ERA) * Q(t) * [GCRF]
  *
@@ -10,7 +10,9 @@
  *   era_rotation(ut1) * p_gcrf          // ERROR: Rotation<CIRS,TIRS> * Vec3<GCRF>
  *   cip_rotation(some_ut1_epoch)        // ERROR: EpochUT1 is not EpochTT
  *
- * Validated against ERFA/SOFA (iauC2i06a): residual < 0.007" (0.19 m) 2000-2050.
+ * Nutation IAU 2000A (full series), CIO locator s (IAU 2006), polar motion from
+ * the IERS file read by time::load_dut1_data. Tested against ERFA eraC2t06a
+ * (tests/test_celestial_to_terrestrial_erfa.cpp).
  */
 #ifndef ASTDYN_COORDINATES_CELESTIAL_TO_TERRESTRIAL_HPP
 #define ASTDYN_COORDINATES_CELESTIAL_TO_TERRESTRIAL_HPP
@@ -19,6 +21,7 @@
 #include "astdyn/math/Vec3.hpp"
 #include "astdyn/core/frame_tags.hpp"
 #include "astdyn/time/epoch.hpp"
+#include "astdyn/time/TimeScale.hpp"
 #include "astdyn/astrometry/sky_types.hpp"
 #include "astdyn/coordinates/GeodeticTypes.hpp"
 #include "astdyn/core/physics_types.hpp"
@@ -32,16 +35,20 @@ namespace astdyn::coordinates {
 /// Earth rotation R(ERA): CIRS -> TIRS. Requires UT1, never UTC.
 [[nodiscard]] math::Rotation<core::CIRS, core::TIRS> era_rotation(time::EpochUT1 ut1);
 
-/// Polar motion W(t): TIRS -> ITRF. Currently identity (< 15 m).
-[[nodiscard]] math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation();
+/// Polar motion W(t): TIRS -> ITRF, from the pole coordinates and the TIO locator s'.
+[[nodiscard]] math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation(time::EpochTT tt, const time::PolarMotion& pole);
 
-/// The full chain. Composition order is enforced by the type system.
+/// The full chain, with the given pole coordinates.
+[[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1, const time::PolarMotion& pole);
+
+/// The full chain, with the pole coordinates of the IERS file (time::get_polar_motion).
+/// Composition order is enforced by the type system.
 [[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1);
 
 /// Earth Rotation Angle (IAU 2000).
 [[nodiscard]] astrometry::Angle earth_rotation_angle(time::EpochUT1 ut1);
 
-/// CIP coordinates X, Y in GCRS (IAU 2006/2000B).
+/// CIP coordinates X, Y in GCRS (IAU 2006/2000A).
 /**
  * @brief Apparent place: ICRS -> true equator and equinox of date.
  *

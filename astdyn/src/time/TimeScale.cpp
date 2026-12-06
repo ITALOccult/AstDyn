@@ -195,6 +195,8 @@ double gps_to_tai(double mjd_gps) {
 static std::map<double, double> dut1_table;
 static bool dut1_loaded = false;
 static std::string dut1_source_description = "not loaded";
+/// Pole coordinates (x_p, y_p) in arcsec by MJD, from the same IERS file.
+static std::map<double, std::pair<double, double>> polar_motion_table;
 
 namespace {
 
@@ -216,6 +218,7 @@ void load_builtin_dut1() {
         {61377.0, -0.0943072},  // 2026-12-03 (last final value of the file)
     };
     dut1_source_description = "built-in table (IERS finals2000A.all of 2026-12-03, yearly samples)";
+    polar_motion_table.clear();   // the built-in table has no pole coordinates
     dut1_loaded = true;
 }
 
@@ -233,6 +236,22 @@ bool parse_finals_line(const std::string& line, double& mjd, double& dut1) {
         return false;
     }
     return mjd > 30000.0;  // MJD of 1941: anything smaller is not a date column
+}
+
+/// IERS finals2000A.all: Bulletin A pole coordinates x_p in columns 19-27 and
+/// y_p in columns 38-46, arcsec (observed "I" or predicted "P").
+bool parse_finals_polar_line(const std::string& line, double& mjd, double& x_arcsec, double& y_arcsec) {
+    if (line.length() < 46) return false;
+    const std::string x_str = line.substr(18, 9), y_str = line.substr(37, 9);
+    if (x_str.find_first_not_of(' ') == std::string::npos || y_str.find_first_not_of(' ') == std::string::npos) return false;
+    try {
+        mjd = std::stod(line.substr(7, 8));
+        x_arcsec = std::stod(x_str);
+        y_arcsec = std::stod(y_str);
+    } catch (...) {
+        return false;
+    }
+    return mjd > 30000.0;
 }
 
 /// Two-column "MJD UT1-UTC" files (comment lines start with '#').
@@ -264,16 +283,19 @@ bool load_dut1_data(const std::string& filepath) {
     if (!file.is_open()) return false;
 
     std::map<double, double> table;
+    std::map<double, std::pair<double, double>> polar_table;
     std::string line;
     while (std::getline(file, line)) {
         if (line.empty() || line[0] == '#') continue;
-        double mjd = 0.0, dut1 = 0.0;
+        double mjd = 0.0, dut1 = 0.0, x_arcsec = 0.0, y_arcsec = 0.0;
         if (parse_finals_line(line, mjd, dut1) || (line.length() < 40 && parse_simple_line(line, mjd, dut1))) {
             table[mjd] = dut1;
         }
+        if (parse_finals_polar_line(line, mjd, x_arcsec, y_arcsec)) polar_table[mjd] = {x_arcsec, y_arcsec};
     }
     if (table.empty()) return false;
     dut1_table = std::move(table);
+    polar_motion_table = std::move(polar_table);
     dut1_source_description = filepath + " (MJD " + std::to_string(static_cast<long>(dut1_table.begin()->first))
                               + "-" + std::to_string(static_cast<long>(dut1_table.rbegin()->first)) + ")";
     dut1_loaded = true;
@@ -307,6 +329,28 @@ double get_dut1(double mjd_utc) {
     auto lower = std::prev(upper);
     const double fraction = (mjd_utc - lower->first) / (upper->first - lower->first);
     return lower->second + fraction * (upper->second - lower->second);
+}
+
+PolarMotion get_polar_motion(double mjd_utc) {
+    static bool is_missing_warned = false;
+    static bool is_range_warned = false;
+    if (!dut1_loaded) get_dut1(mjd_utc);
+    if (polar_motion_table.empty()) {
+        warn_once(is_missing_warned, "polar motion: no IERS pole coordinates (" + dut1_source_description
+                  + "); x_p = y_p = 0, error up to ~0.5 arcsec (~15 m on the ground)");
+        return {0.0, 0.0, false};
+    }
+    auto upper = polar_motion_table.lower_bound(mjd_utc);
+    if (upper == polar_motion_table.end() || (upper == polar_motion_table.begin() && upper->first > mjd_utc)) {
+        warn_once(is_range_warned, "polar motion: MJD " + std::to_string(mjd_utc) + " outside the IERS table; holding the nearest value");
+        const auto& nearest = upper == polar_motion_table.end() ? polar_motion_table.rbegin()->second : upper->second;
+        return {nearest.first, nearest.second, true};
+    }
+    if (upper->first == mjd_utc || upper == polar_motion_table.begin()) return {upper->second.first, upper->second.second, true};
+    const auto lower = std::prev(upper);
+    const double fraction = (mjd_utc - lower->first) / (upper->first - lower->first);
+    return {lower->second.first + fraction * (upper->second.first - lower->second.first),
+            lower->second.second + fraction * (upper->second.second - lower->second.second), true};
 }
 
 double utc_to_ut1(double mjd_utc) {

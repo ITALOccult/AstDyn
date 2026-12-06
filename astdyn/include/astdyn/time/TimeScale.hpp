@@ -460,6 +460,22 @@ bool load_dut1_data(const std::string& filepath = "");
 /** @brief Where the UT1-UTC values in use come from (file and MJD range, or the built-in table). */
 std::string dut1_source();
 
+/// Pole coordinates of the CIP in the ITRS (IERS Bulletin A x_p, y_p).
+struct PolarMotion {
+    double x_arcsec;
+    double y_arcsec;
+    bool is_from_iers;   ///< false: no IERS values loaded, both set to zero
+};
+
+/**
+ * @brief Pole coordinates at mjd_utc, linearly interpolated between the daily
+ *        values of the IERS file read by load_dut1_data (finals2000A.all).
+ *
+ * Beyond the file the nearest value is held, with a warning. Without IERS pole
+ * coordinates (built-in table, two-column file) returns zeros with a warning.
+ */
+PolarMotion get_polar_motion(double mjd_utc);
+
 
 } // namespace time
 } // namespace astdyn

@@ -1,4 +1,6 @@
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
+#include "astdyn/coordinates/Nutation.hpp"
+#include "astdyn/time/TimeScale.hpp"
 #include <cmath>
 #include <algorithm>
 
@@ -10,8 +12,6 @@ using core::GCRF; using core::CIRS; using core::TIRS; using core::ITRF;
 
 constexpr double DAS2R  = 4.848136811095359935899141e-6;
 constexpr double D2PI   = 6.283185307179586476925287;
-constexpr double TURNAS = 1296000.0;
-constexpr double U2R    = DAS2R / 1e7;
 
 // Elementary rotations, SOFA convention (they act on coordinates).
 // Untagged on purpose: they are building blocks, never exposed.
@@ -21,32 +21,6 @@ inline Eigen::Matrix3d Ry(double a){ double s=std::sin(a),c=std::cos(a);
     Eigen::Matrix3d m; m << c,0,-s, 0,1,0,  s,0,c; return m; }
 inline Eigen::Matrix3d Rz(double a){ double s=std::sin(a),c=std::cos(a);
     Eigen::Matrix3d m; m << c,s,0, -s,c,0,  0,0,1; return m; }
-
-struct NutTerm { int nl,nlp,nf,nd,nom; double sp,spt,cp,ce,cet,se; };
-constexpr NutTerm XLS[] = {
- { 0, 0, 0, 0,1, -172064161.0,-174666.0, 33386.0, 92052331.0, 9086.0, 15377.0},
- { 0, 0, 2,-2,2,  -13170906.0,  -1675.0,-13696.0,  5730336.0,-3015.0, -4587.0},
- { 0, 0, 2, 0,2,   -2276413.0,   -234.0,  2796.0,   978459.0, -485.0,  1374.0},
- { 0, 0, 0, 0,2,    2074554.0,    207.0,  -698.0,  -897492.0,  470.0,  -291.0},
- { 0, 1, 0, 0,0,    1475877.0,  -3633.0, 11817.0,    73871.0, -184.0, -1924.0},
- { 0, 1, 2,-2,2,    -516821.0,   1226.0,  -524.0,   224386.0, -677.0,  -174.0},
- { 1, 0, 0, 0,0,     711159.0,     73.0,  -872.0,    -6750.0,    0.0,   358.0},
- { 0, 0, 2, 0,1,    -387298.0,   -367.0,   380.0,   200728.0,   18.0,   318.0},
- { 1, 0, 2, 0,2,    -301461.0,    -36.0,   816.0,   129025.0,  -63.0,   367.0},
- { 0,-1, 2,-2,2,     215829.0,   -494.0,   111.0,   -95929.0,  299.0,   132.0},
- { 0, 0, 2,-2,1,     128227.0,    137.0,   181.0,   -68982.0,   -9.0,    39.0},
- {-1, 0, 2, 0,2,     123457.0,     11.0,    19.0,   -53311.0,   32.0,    -4.0},
- {-1, 0, 0, 2,0,     156994.0,     10.0,  -168.0,    -1235.0,    0.0,    82.0},
- { 1, 0, 0, 0,1,      63110.0,     63.0,    27.0,   -33228.0,    0.0,    -9.0},
- {-1, 0, 0, 0,1,     -57976.0,    -63.0,  -189.0,    31429.0,    0.0,   -75.0},
- {-1, 0, 2, 2,2,     -59641.0,    -11.0,   149.0,    25543.0,  -11.0,    66.0},
- { 1, 0, 2, 0,1,     -51613.0,    -42.0,   129.0,    26366.0,    0.0,    78.0},
- {-2, 0, 2, 0,1,      45893.0,     50.0,    31.0,   -24236.0,  -10.0,    20.0},
- { 0, 0, 0, 2,0,      63384.0,     11.0,  -150.0,    -1220.0,    0.0,    29.0},
- { 0, 0, 2, 2,2,     -38571.0,     -1.0,   158.0,    16452.0,  -11.0,    68.0},
-};
-constexpr double DPPLAN = -0.135e-3 * DAS2R;
-constexpr double DEPLAN =  0.388e-3 * DAS2R;
 
 void precession_fw06(double t, double& gamb, double& phib, double& psib, double& epsa) {
     gamb = (   -0.052928 + (10.556378 + (0.4932044 + (-0.00031238
@@ -59,39 +33,20 @@ void precession_fw06(double t, double& gamb, double& phib, double& psib, double&
              + (-0.000000576 - 0.0000000434*t)*t)*t)*t)*t) * DAS2R;
 }
 
-void nutation_00b(double t, double& dpsi, double& deps) {
-    const double el  = std::fmod(485868.249036 + 1717915923.2178*t, TURNAS) * DAS2R;
-    const double elp = std::fmod(1287104.79305 +  129596581.0481*t, TURNAS) * DAS2R;
-    const double f   = std::fmod(335779.526232 + 1739527262.8478*t, TURNAS) * DAS2R;
-    const double d   = std::fmod(1072260.70369 + 1602961601.2090*t, TURNAS) * DAS2R;
-    const double om  = std::fmod(450160.398036 -    6962890.5431*t, TURNAS) * DAS2R;
-    double dp = 0.0, de = 0.0;
-    for (int i = (int)(sizeof(XLS)/sizeof(XLS[0])) - 1; i >= 0; --i) {
-        const NutTerm& x = XLS[i];
-        const double arg = std::fmod(x.nl*el + x.nlp*elp + x.nf*f + x.nd*d + x.nom*om, D2PI);
-        const double sarg = std::sin(arg), carg = std::cos(arg);
-        dp += (x.sp + x.spt*t)*sarg + x.cp*carg;
-        de += (x.ce + x.cet*t)*carg + x.se*sarg;
-    }
-    dpsi = dp*U2R + DPPLAN;
-    deps = de*U2R + DEPLAN;
-}
-
 } // namespace
 
 namespace {
-/// Bias-precession-nutation matrix (IAU 2006/2000B): GCRS -> true of date.
+/// Bias-precession-nutation matrix (IAU 2006/2000A): GCRS -> true of date.
 Eigen::Matrix3d bpn_matrix(double jd_tt)
 {
     const double t = (jd_tt - 2451545.0) / 36525.0;
-    double gamb, phib, psib, epsa, dpsi, deps;
+    double gamb, phib, psib, epsa;
     precession_fw06(t, gamb, phib, psib, epsa);
-    nutation_00b(t, dpsi, deps);
-    const double fj2 = -2.7774e-6 * t;
-    dpsi += dpsi * (0.4697e-6 + fj2);
-    deps += deps * fj2;
-    return Rx(-(epsa + deps)) * Rz(-(psib + dpsi)) * Rx(phib) * Rz(gamb);
+    const NutationAngles nutation = nutation_iau2006a(t);
+    return Rx(-(epsa + nutation.obliquity_rad)) * Rz(-(psib + nutation.longitude_rad)) * Rx(phib) * Rz(gamb);
 }
+
+double julian_centuries_tt(time::EpochTT tt) { return (tt.jd() - 2451545.0) / 36525.0; }
 } // namespace
 
 void apparent_place(time::EpochTT tt,
@@ -108,15 +63,7 @@ void apparent_place(time::EpochTT tt,
 }
 
 void cip_xy(time::EpochTT tt, astrometry::Angle& X, astrometry::Angle& Y) {
-    const double t = (tt.jd() - 2451545.0) / 36525.0;
-    double gamb, phib, psib, epsa, dpsi, deps;
-    precession_fw06(t, gamb, phib, psib, epsa);
-    nutation_00b(t, dpsi, deps);
-    const double fj2 = -2.7774e-6 * t;
-    dpsi += dpsi * (0.4697e-6 + fj2);
-    deps += deps * fj2;
-    const Eigen::Matrix3d rnpb =
-        Rx(-(epsa + deps)) * Rz(-(psib + dpsi)) * Rx(phib) * Rz(gamb);
+    const Eigen::Matrix3d rnpb = bpn_matrix(tt.jd());
     X = astrometry::Angle::from_rad(rnpb(2,0));
     Y = astrometry::Angle::from_rad(rnpb(2,1));
 }
@@ -125,7 +72,7 @@ math::Rotation<core::GCRF, core::CIRS> cip_rotation(time::EpochTT tt) {
     astrometry::Angle Xa, Ya;
     cip_xy(tt, Xa, Ya);
     const double X = Xa.to_rad(), Y = Ya.to_rad();
-    const double s  = -X * Y / 2.0;
+    const double s  = cio_locator_rad(julian_centuries_tt(tt), X, Y);
     const double r2 = X*X + Y*Y;
     const double e  = (r2 > 0.0) ? std::atan2(Y, X) : 0.0;
     const double d  = std::atan(std::sqrt(r2 / (1.0 - r2)));
@@ -148,14 +95,21 @@ math::Rotation<core::CIRS, core::TIRS> era_rotation(time::EpochUT1 ut1) {
         Rz(earth_rotation_angle(ut1).to_rad()));
 }
 
-math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation() {
-    return math::Rotation<core::TIRS, core::ITRF>::identity();
+math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation(time::EpochTT tt, const time::PolarMotion& pole) {
+    const double x_rad = pole.x_arcsec * DAS2R, y_rad = pole.y_arcsec * DAS2R;
+    const double s_prime = tio_locator_rad(julian_centuries_tt(tt));
+    return math::Rotation<core::TIRS, core::ITRF>::from_matrix_unchecked(Rx(-y_rad) * Ry(-x_rad) * Rz(s_prime));
+}
+
+math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1, const time::PolarMotion& pole) {
+    // Reads exactly like the IAU formula: [ITRF] = W * R(ERA) * Q(t) * [GCRF].
+    // Any other order is a compile error.
+    return polar_motion_rotation(tt, pole) * era_rotation(ut1) * cip_rotation(tt);
 }
 
 math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1) {
-    // Reads exactly like the IAU formula: [ITRF] = W * R(ERA) * Q(t) * [GCRF].
-    // Any other order is a compile error.
-    return polar_motion_rotation() * era_rotation(ut1) * cip_rotation(tt);
+    // The IERS table is daily: looking it up at UT1 instead of UTC (< 1 s apart) changes nothing.
+    return gcrf_to_itrf(tt, ut1, time::get_polar_motion(ut1.mjd()));
 }
 
 } // namespace astdyn::coordinates

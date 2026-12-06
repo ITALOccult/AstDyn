@@ -32,6 +32,7 @@ add_executable(astdyn_unit_tests
     test_dut1.cpp
     test_rwo_parser.cpp
     test_nongravitational.cpp
+    test_celestial_to_terrestrial_erfa.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
@@ -40,6 +41,7 @@ target_link_libraries(astdyn_unit_tests
         GTest::gtest
         GTest::gtest_main
 )
+target_compile_definitions(astdyn_unit_tests PRIVATE ASTDYN_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 if(ASTDYN_BUILD_CATALOG)
     target_link_libraries(astdyn_unit_tests PRIVATE astdyn_catalog)
 endif()
