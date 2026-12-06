@@ -153,44 +153,52 @@ constexpr double TWILIGHT_NAUTICAL_DEG = -12.0;
 constexpr double TWILIGHT_ASTRONOMICAL_DEG = -18.0;
 
 // ============================================================================
-// Gravitational Parameters [km^3/s^2] (from JPL DE431)
+// Gravitational Parameters [km^3/s^2], JPL DE440
+// Source: NAIF gm_de440.tpc (https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc,
+// downloaded 2026-12-06). For Mercury..Pluto the SYSTEM values (NAIF 1-9),
+// because the SPK gives the positions of the system barycentres.
+// This is the only GM table: ephemeris::PlanetaryData refers to it.
 // ============================================================================
 
-/// GM Sun
+/// GM Sun: the Gaussian k^2 in km^3/s^2 (k^2 AU^3/day^2 with AU = 149597870.7 km),
+/// NOT DE440's 132712440041.27942 (BODY10). The dynamics uses k^2 (constants::GMS),
+/// and AstDyS/OrbFit elements are Gaussian: element <-> Cartesian conversions must
+/// use the same value. DE440's is 5e-12 smaller, 0.02 km in 1000 days on a two-body
+/// orbit (measured 2026-12-06).
 constexpr double GM_SUN = 132712440041.939400;
 
-/// GM Mercury
-constexpr double GM_MERCURY = 22031.868551;
+/// GM Mercury (BODY1)
+constexpr double GM_MERCURY = 22031.868551400003;
 
-/// GM Venus
-constexpr double GM_VENUS = 324858.592000;
+/// GM Venus (BODY2)
+constexpr double GM_VENUS = 324858.592;
 
-/// GM Earth+Moon system
-constexpr double GM_EARTH_MOON = 403503.235502;
+/// GM Earth+Moon system (BODY3)
+constexpr double GM_EARTH_MOON = 403503.23562548019;
 
-/// GM Earth alone (approximately, from system - Moon)
-constexpr double GM_EARTH = 398600.435507;
+/// GM Earth alone (BODY399)
+constexpr double GM_EARTH = 398600.43550702266;
 
-/// GM Moon
-constexpr double GM_MOON = 4902.800066;
+/// GM Moon (BODY301)
+constexpr double GM_MOON = 4902.8001184575496;
 
-/// GM Mars system
-constexpr double GM_MARS = 42828.375816;
+/// GM Mars system (BODY4)
+constexpr double GM_MARS = 42828.375815756102;
 
-/// GM Jupiter system
-constexpr double GM_JUPITER = 126712764.100000;
+/// GM Jupiter system (BODY5)
+constexpr double GM_JUPITER = 126712764.09999998;
 
-/// GM Saturn system
-constexpr double GM_SATURN = 37940584.841800;
+/// GM Saturn system (BODY6)
+constexpr double GM_SATURN = 37940584.841799997;
 
-/// GM Uranus system
-constexpr double GM_URANUS = 5794556.400000;
+/// GM Uranus system (BODY7)
+constexpr double GM_URANUS = 5794556.3999999985;
 
-/// GM Neptune system
-constexpr double GM_NEPTUNE = 6836527.100580;
+/// GM Neptune system (BODY8)
+constexpr double GM_NEPTUNE = 6836527.1005803989;
 
-/// GM Pluto system
-constexpr double GM_PLUTO = 975.500000;
+/// GM Pluto system (BODY9)
+constexpr double GM_PLUTO = 975.5;
 
 // ============================================================================
 // Planetary Radii [km] (IAU 2015 reference values)

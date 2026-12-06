@@ -214,7 +214,7 @@ public:
 
     // Built-in standard GMs
     [[nodiscard]] static constexpr GravitationalParameter sun() noexcept {
-        return from_km3_s2(constants::GM_SUN); // 132712440041.939400 km³/s²
+        return from_km3_s2(constants::GM_SUN); // DE440, see Constants.hpp
     }
 
 private:
