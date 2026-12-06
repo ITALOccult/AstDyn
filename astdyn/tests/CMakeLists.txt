@@ -29,6 +29,7 @@ add_executable(astdyn_unit_tests
     test_eq1_parser.cpp
     test_perturber_selection.cpp
     test_occultation_filters.cpp
+    test_path_visibility.cpp
     test_dut1.cpp
     test_rwo_parser.cpp
     test_nongravitational.cpp

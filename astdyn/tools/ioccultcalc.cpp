@@ -82,7 +82,7 @@ static std::string nome_da_catalogo(const std::string& numero) {
         if (sqlite3_open_v2(db.c_str(), &conn, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
             if (conn) sqlite3_close(conn);
             std::cout << "[nomi] catalogo non disponibile (" << db << "): "
-                      << "gli asteroidi compariranno con il solo numero\#include <utility>\nn";
+                      << "gli asteroidi compariranno con il solo numero\n";
             return "";
         }
         sqlite3_stmt* st = nullptr;
@@ -557,6 +557,8 @@ int main(int argc, char** argv) {
         ("xml-output", po::value<std::string>(), "save found occultations to XML")
         ("json-output", po::value<std::string>(), "save found occultations to native JSON")
         ("svg-output", po::value<std::string>(), "save world map with paths to SVG")
+        ("only-observable", po::bool_switch()->default_value(false),
+         "keep only events with a point of the central line where the Sun is below -12 deg and the star above 10 deg")
         ("kml", po::value<std::string>(), "save the shadow paths of all matches to KML (Google Earth)")
         ("out-dir", po::value<std::string>(), "base directory for all output files")
         ("prefix", po::value<std::string>()->default_value("occ"), "prefix for individual output files")
@@ -1258,6 +1260,20 @@ int main(int argc, char** argv) {
             }
         }
         results = filtered;
+    }
+
+    // Filtro di osservabilita': senza, la ricerca di (4337) ha dato come primi
+    // sei eventi tracce tutte di giorno.
+    if (vm["only-observable"].as<bool>() && !results.empty()) {
+        std::vector<OccultationCandidate> observable;
+        for (const auto& res : results) {
+            const auto visibility = OccultationMapper::assess_visibility(res.params, res.star.ra,
+                                                                         res.star.dec, ephem_ptr);
+            if (visibility.is_observable) observable.push_back(res);
+        }
+        std::cout << "[ioccultcalc] Osservabili " << observable.size() << " eventi su " << results.size()
+                  << " (Sole sotto -12 gradi, stella sopra 10 gradi)\n";
+        results = observable;
     }
 
     // --- 4. Outputs ---
