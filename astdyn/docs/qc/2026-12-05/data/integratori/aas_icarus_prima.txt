@@ -1,0 +1,11 @@
+build 0 
+relativita'=1 yarkovsky=1 precisione=0.0001: AAS - RKF78 = 2.4982 km
+relativita'=1 yarkovsky=1 precisione=1e-05: AAS - RKF78 = 0.2420 km
+relativita'=0 yarkovsky=1 precisione=0.0001: AAS - RKF78 = 0.0002 km
+relativita'=0 yarkovsky=1 precisione=1e-05: AAS - RKF78 = 0.0059 km
+relativita'=1 yarkovsky=0 precisione=0.0001: AAS - RKF78 = 2.4973 km
+relativita'=1 yarkovsky=0 precisione=1e-05: AAS - RKF78 = 0.2422 km
+relativita'=0 yarkovsky=0 precisione=0.0001: AAS - RKF78 = 0.0004 km
+relativita'=0 yarkovsky=0 precisione=1e-05: AAS - RKF78 = 0.0033 km
+
+[exited with code 0]

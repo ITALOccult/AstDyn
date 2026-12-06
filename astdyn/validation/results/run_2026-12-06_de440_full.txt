@@ -1,0 +1,172 @@
+Test A: propagation of the JPL state from MJD 61200 TDB, heliocentric position vs Horizons
+  (9091) MJD 61020     0.0040 km           0.0027 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61110     0.0010 km           0.0005 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61140     0.0005 km           0.0002 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61170     0.0001 km           0.0001 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61230     0.0001 km           0.0000 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61260     0.0002 km           0.0001 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61290     0.0008 km           0.0004 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61380     0.0034 km           0.0024 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61020     0.0023 km              0.0013 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61110     0.0012 km              0.0005 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61140     0.0006 km              0.0002 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61170     0.0002 km              0.0001 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61230     0.0000 km              0.0000 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61260     0.0002 km              0.0001 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61290     0.0004 km              0.0002 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61380     0.0023 km              0.0017 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61020     0.0054 km              0.0020 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61110     0.0013 km              0.0004 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61140     0.0008 km              0.0003 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61170     0.0003 km              0.0001 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61230     0.0000 km              0.0000 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61260     0.0003 km              0.0001 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61290     0.0013 km              0.0009 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61380     0.0053 km              0.0033 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61020     0.0134 km            0.0460 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61110     0.0025 km            0.0063 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61140     0.0010 km            0.0020 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61170     0.0002 km            0.0004 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61230     0.0002 km            0.0002 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61260     0.0008 km            0.0007 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61290     0.0017 km            0.0013 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61380     0.0067 km            0.0035 mas   tolerance 0.1 mas   PASS
+  (101955) MJD 61020     2.3129 km         1.8533 mas   tolerance 3 mas   PASS
+  (101955) MJD 61110     0.5404 km         0.4981 mas   tolerance 3 mas   PASS
+  (101955) MJD 61140     0.2042 km         0.1956 mas   tolerance 3 mas   PASS
+  (101955) MJD 61170     0.0436 km         0.0414 mas   tolerance 3 mas   PASS
+  (101955) MJD 61230     0.0379 km         0.0309 mas   tolerance 3 mas   PASS
+  (101955) MJD 61260     0.1510 km         0.1122 mas   tolerance 3 mas   PASS
+  (101955) MJD 61290     0.3444 km         0.2356 mas   tolerance 3 mas   PASS
+  (101955) MJD 61380     1.4795 km         0.9059 mas   tolerance 3 mas   PASS
+  (420248) MJD 61020     0.0099 km         0.0048 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61110     0.0041 km         0.0014 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61140     0.0025 km         0.0008 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61170     0.0002 km         0.0001 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61230     0.0000 km         0.0000 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61260     0.0002 km         0.0001 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61290     0.0011 km         0.0004 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61380     0.0046 km         0.0028 mas   tolerance 0.1 mas   PASS
+Test B: geocentric astrometric place from the JPL state vs Horizons (QUANTITIES=1)
+  (9091) MJD 61020 TT                      0.0046 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61110 TT                      0.0029 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61140 TT                      0.0039 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61170 TT                      0.0024 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61200 TT                      0.0043 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61230 TT                      0.0049 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61260 TT                      0.0025 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61290 TT                      0.0072 mas   tolerance 0.1 mas   PASS
+  (9091) MJD 61380 TT                      0.0061 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61020 TT                         0.0073 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61110 TT                         0.0030 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61140 TT                         0.0053 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61170 TT                         0.0048 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61200 TT                         0.0051 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61230 TT                         0.0073 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61260 TT                         0.0068 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61290 TT                         0.0059 mas   tolerance 0.1 mas   PASS
+  (1) MJD 61380 TT                         0.0044 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61020 TT                         0.0051 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61110 TT                         0.0049 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61140 TT                         0.0044 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61170 TT                         0.0049 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61200 TT                         0.0042 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61230 TT                         0.0045 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61260 TT                         0.0031 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61290 TT                         0.0039 mas   tolerance 0.1 mas   PASS
+  (2) MJD 61380 TT                         0.0029 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61020 TT                       0.0445 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61110 TT                       0.0037 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61140 TT                       0.0013 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61170 TT                       0.0042 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61200 TT                       0.0051 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61230 TT                       0.0039 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61260 TT                       0.0059 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61290 TT                       0.0043 mas   tolerance 0.1 mas   PASS
+  (433) MJD 61380 TT                       0.0038 mas   tolerance 0.1 mas   PASS
+  (101955) MJD 61020 TT                    1.8644 mas   tolerance 3 mas   PASS
+  (101955) MJD 61110 TT                    0.6333 mas   tolerance 3 mas   PASS
+  (101955) MJD 61140 TT                    0.3158 mas   tolerance 3 mas   PASS
+  (101955) MJD 61170 TT                    0.1555 mas   tolerance 3 mas   PASS
+  (101955) MJD 61200 TT                    0.1397 mas   tolerance 3 mas   PASS
+  (101955) MJD 61230 TT                    0.1469 mas   tolerance 3 mas   PASS
+  (101955) MJD 61260 TT                    0.1244 mas   tolerance 3 mas   PASS
+  (101955) MJD 61290 TT                    0.0569 mas   tolerance 3 mas   PASS
+  (101955) MJD 61380 TT                    0.5403 mas   tolerance 3 mas   PASS
+  (420248) MJD 61020 TT                    0.0036 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61110 TT                    0.0072 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61140 TT                    0.0053 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61170 TT                    0.0021 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61200 TT                    0.0019 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61230 TT                    0.0041 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61260 TT                    0.0044 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61290 TT                    0.0068 mas   tolerance 0.1 mas   PASS
+  (420248) MJD 61380 TT                    0.0037 mas   tolerance 0.1 mas   PASS
+Test C: astrometric place from the AstDyS .eq1 orbit vs Horizons (difference of two orbit solutions)
+  (9091) MJD 61020 TT                      8.9985 mas   tolerance 600 mas   PASS
+  (9091) MJD 61110 TT                      2.2555 mas   tolerance 600 mas   PASS
+  (9091) MJD 61140 TT                      5.2645 mas   tolerance 600 mas   PASS
+  (9091) MJD 61170 TT                      7.9742 mas   tolerance 600 mas   PASS
+  (9091) MJD 61200 TT                     10.4716 mas   tolerance 600 mas   PASS
+  (9091) MJD 61230 TT                     12.8455 mas   tolerance 600 mas   PASS
+  (9091) MJD 61260 TT                     15.2803 mas   tolerance 600 mas   PASS
+  (9091) MJD 61290 TT                     18.0242 mas   tolerance 600 mas   PASS
+  (9091) MJD 61380 TT                     31.7884 mas   tolerance 600 mas   PASS
+  (1) MJD 61020 TT                        95.1989 mas   tolerance 600 mas   PASS
+  (1) MJD 61110 TT                        69.9061 mas   tolerance 600 mas   PASS
+  (1) MJD 61140 TT                        67.2951 mas   tolerance 600 mas   PASS
+  (1) MJD 61170 TT                        66.0798 mas   tolerance 600 mas   PASS
+  (1) MJD 61200 TT                        66.0451 mas   tolerance 600 mas   PASS
+  (1) MJD 61230 TT                        67.2329 mas   tolerance 600 mas   PASS
+  (1) MJD 61260 TT                        69.9547 mas   tolerance 600 mas   PASS
+  (1) MJD 61290 TT                        74.9983 mas   tolerance 600 mas   PASS
+  (1) MJD 61380 TT                       118.7060 mas   tolerance 600 mas   PASS
+  (2) MJD 61020 TT                        17.6135 mas   tolerance 600 mas   PASS
+  (2) MJD 61110 TT                        22.2525 mas   tolerance 600 mas   PASS
+  (2) MJD 61140 TT                        25.0875 mas   tolerance 600 mas   PASS
+  (2) MJD 61170 TT                        28.8781 mas   tolerance 600 mas   PASS
+  (2) MJD 61200 TT                        34.0674 mas   tolerance 600 mas   PASS
+  (2) MJD 61230 TT                        41.3157 mas   tolerance 600 mas   PASS
+  (2) MJD 61260 TT                        51.2496 mas   tolerance 600 mas   PASS
+  (2) MJD 61290 TT                        62.7402 mas   tolerance 600 mas   PASS
+  (2) MJD 61380 TT                        57.1049 mas   tolerance 600 mas   PASS
+  (433) MJD 61020 TT                      19.7998 mas   tolerance 600 mas   PASS
+  (433) MJD 61110 TT                      34.9425 mas   tolerance 600 mas   PASS
+  (433) MJD 61140 TT                      34.2164 mas   tolerance 600 mas   PASS
+  (433) MJD 61170 TT                      76.7835 mas   tolerance 600 mas   PASS
+  (433) MJD 61200 TT                     107.2124 mas   tolerance 600 mas   PASS
+  (433) MJD 61230 TT                     122.9424 mas   tolerance 600 mas   PASS
+  (433) MJD 61260 TT                     127.8602 mas   tolerance 600 mas   PASS
+  (433) MJD 61290 TT                     126.0722 mas   tolerance 600 mas   PASS
+  (433) MJD 61380 TT                     104.7132 mas   tolerance 600 mas   PASS
+  (101955) MJD 61020 TT                  309.0789 mas   tolerance 600 mas   PASS
+  (101955) MJD 61110 TT                  481.9032 mas   tolerance 600 mas   PASS
+  (101955) MJD 61140 TT                  490.2735 mas   tolerance 600 mas   PASS
+  (101955) MJD 61170 TT                  456.5702 mas   tolerance 600 mas   PASS
+  (101955) MJD 61200 TT                  395.5783 mas   tolerance 600 mas   PASS
+  (101955) MJD 61230 TT                  331.9688 mas   tolerance 600 mas   PASS
+  (101955) MJD 61260 TT                  282.7123 mas   tolerance 600 mas   PASS
+  (101955) MJD 61290 TT                  252.6396 mas   tolerance 600 mas   PASS
+  (101955) MJD 61380 TT                  266.6287 mas   tolerance 600 mas   PASS
+  (420248) MJD 61020 TT                   50.3750 mas   tolerance 600 mas   PASS
+  (420248) MJD 61110 TT                   31.7206 mas   tolerance 600 mas   PASS
+  (420248) MJD 61140 TT                   28.7332 mas   tolerance 600 mas   PASS
+  (420248) MJD 61170 TT                   26.7802 mas   tolerance 600 mas   PASS
+  (420248) MJD 61200 TT                   25.5264 mas   tolerance 600 mas   PASS
+  (420248) MJD 61230 TT                   24.8492 mas   tolerance 600 mas   PASS
+  (420248) MJD 61260 TT                   24.7731 mas   tolerance 600 mas   PASS
+  (420248) MJD 61290 TT                   25.5153 mas   tolerance 600 mas   PASS
+  (420248) MJD 61380 TT                   35.3843 mas   tolerance 600 mas   PASS
+Test D: occultations of 2026-12-25 vs the OWC Besselian elements (same JPL orbit, same Gaia star)
+  (9091) impact, JPL - OWC                 0.0872 km    tolerance 0.5 km    PASS
+  (9091) TCA, JPL - OWC                    0.0155 s     tolerance 0.1 s     PASS
+  (9091) shadow speed, JPL - OWC           0.0000 km/s  tolerance 0.01 km/s  PASS
+  (9091) 1-sigma (AstDyS cov.) - report       0.0190 km    tolerance 1 km    PASS
+  (9091) impact, AstDyS - OWC, in sigma       0.0838 sigma tolerance 1 sigma PASS
+  (420248) impact, JPL - OWC               0.1755 km    tolerance 0.5 km    PASS
+  (420248) TCA, JPL - OWC                  0.0112 s     tolerance 0.1 s     PASS
+  (420248) shadow speed, JPL - OWC         0.0001 km/s  tolerance 0.01 km/s  PASS
+  (420248) 1-sigma (AstDyS cov.) - report      -0.0240 km    tolerance 1 km    PASS
+  (420248) impact, AstDyS - OWC, in sigma      -0.3418 sigma tolerance 1 sigma PASS
+
+All comparisons within tolerance

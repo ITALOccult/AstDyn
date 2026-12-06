@@ -21,127 +21,6 @@ using namespace astdyn::propagation;
 using namespace astdyn::observations;
 
 // ============================================================================
-// OptionFileParser Implementation
-// ============================================================================
-
-bool OptionFileParser::load(const std::string& filename) {
-    std::ifstream file(filename);
-    if (!file.is_open()) {
-        return false;
-    }
-    
-    std::string line;
-    while (std::getline(file, line)) {
-        line = trim(line);
-        
-        // Skip empty lines and comments
-        if (line.empty() || line[0] == '#' || line[0] == '!') {
-            continue;
-        }
-        
-        // Section header: [section]
-        if (line[0] == '[' && line.back() == ']') {
-            current_section_ = line.substr(1, line.length() - 2);
-            continue;
-        }
-        
-        // Parse KEY = VALUE
-        auto [key, value] = parseLine(line);
-        if (!key.empty()) {
-            std::string full_key = current_section_.empty() ? key : 
-                                   current_section_ + "." + key;
-            options_[full_key] = value;
-        }
-    }
-    
-    return true;
-}
-
-std::string OptionFileParser::getString(const std::string& key, 
-                                       const std::string& default_val) const {
-    auto it = options_.find(key);
-    return (it != options_.end()) ? it->second : default_val;
-}
-
-double OptionFileParser::getDouble(const std::string& key, double default_val) const {
-    auto it = options_.find(key);
-    if (it == options_.end()) return default_val;
-    try {
-        return std::stod(it->second);
-    } catch (...) {
-        return default_val;
-    }
-}
-
-int OptionFileParser::getInt(const std::string& key, int default_val) const {
-    auto it = options_.find(key);
-    if (it == options_.end()) return default_val;
-    try {
-        return std::stoi(it->second);
-    } catch (...) {
-        return default_val;
-    }
-}
-
-bool OptionFileParser::getBool(const std::string& key, bool default_val) const {
-    auto it = options_.find(key);
-    if (it == options_.end()) return default_val;
-    
-    std::string val = it->second;
-    std::transform(val.begin(), val.end(), val.begin(), ::tolower);
-    
-    return (val == "true" || val == "yes" || val == "1" || val == "on");
-}
-
-bool OptionFileParser::hasKey(const std::string& key) const {
-    return options_.find(key) != options_.end();
-}
-
-void OptionFileParser::set(const std::string& key, const std::string& value) {
-    options_[key] = value;
-}
-
-bool OptionFileParser::save(const std::string& filename) const {
-    std::ofstream file(filename);
-    if (!file.is_open()) {
-        return false;
-    }
-    
-    for (const auto& [key, value] : options_) {
-        file << key << " = " << value << "\n";
-    }
-    
-    return true;
-}
-
-std::string OptionFileParser::trim(const std::string& str) const {
-    size_t first = str.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) return "";
-    size_t last = str.find_last_not_of(" \t\r\n");
-    return str.substr(first, last - first + 1);
-}
-
-std::pair<std::string, std::string> OptionFileParser::parseLine(const std::string& line) const {
-    size_t eq_pos = line.find('=');
-    if (eq_pos == std::string::npos) {
-        return {"", ""};
-    }
-    
-    std::string key = trim(line.substr(0, eq_pos));
-    std::string value_part = line.substr(eq_pos + 1);
-    
-    // Remove comments (starting with ! or #)
-    size_t comment_pos = value_part.find_first_of("!#");
-    if (comment_pos != std::string::npos) {
-        value_part = value_part.substr(0, comment_pos);
-    }
-    
-    std::string value = trim(value_part);
-    
-    return {key, value};
-}
-
-// ============================================================================
 // OEFFileHandler Implementation
 // ============================================================================
 
@@ -175,7 +54,7 @@ OrbitalElementFile OEFFileHandler::read(const std::string& filename) {
         double a, e, i, Omega, omega, M;
         file >> a >> e >> i >> Omega >> omega >> M;
         
-        oef.keplerian.epoch_mjd_tdb = oef.epoch_mjd;
+        oef.keplerian.epoch = time::EpochTDB::from_mjd(oef.epoch_mjd);
         oef.keplerian.semi_major_axis = a;
         oef.keplerian.eccentricity = e;
         oef.keplerian.inclination = i * DEG_TO_RAD;
@@ -335,7 +214,8 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
         // Convert to MJD
         int day_int = static_cast<int>(day);
         double fraction = day - day_int;
-        rwo.observation.mjd_utc = astdyn::time::calendar_to_mjd(year, month, day_int, fraction);
+        double mjd_val = astdyn::time::calendar_to_mjd(year, month, day_int, fraction);
+        rwo.observation.time = time::EpochUTC::from_mjd(mjd_val);
         
         // Parse RA (columns 51-62, starting at index 50): "HH MM SS.sss"
         std::string ra_str = line.substr(50, 12);
@@ -344,7 +224,7 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
         double ra_s;
         ra_iss >> ra_h >> ra_m >> ra_s;
         double ra_deg = ra_h * 15.0 + ra_m * 0.25 + ra_s * (15.0 / 3600.0);
-        rwo.observation.ra = ra_deg * constants::DEG_TO_RAD;
+        rwo.observation.ra = astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
         
         // Parse Dec (columns 104-115, starting at index 103): "sDD MM SS.ss"
         std::string dec_str = line.substr(103, 12);
@@ -355,11 +235,11 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
         dec_iss >> dec_d >> dec_m >> dec_s;
         double dec_deg = dec_d + dec_m / 60.0 + dec_s / 3600.0;
         if (sign == '-') dec_deg = -dec_deg;
-        rwo.observation.dec = dec_deg * constants::DEG_TO_RAD;
+        rwo.observation.dec = astrometry::Declination(astrometry::Angle::from_deg(dec_deg));
         
         // Set default uncertainties
-        rwo.observation.sigma_ra = 0.5 * constants::ARCSEC_TO_RAD;
-        rwo.observation.sigma_dec = 0.5 * constants::ARCSEC_TO_RAD;
+        rwo.observation.sigma_ra = astrometry::Angle::from_arcsec(0.5);
+        rwo.observation.sigma_dec = astrometry::Angle::from_arcsec(0.5);
         
     } catch (...) {
         throw std::runtime_error("Failed to parse RWO line");
@@ -415,9 +295,8 @@ bool AstDynConfigManager::loadConfiguration(const std::string& base_path,
                                             const std::string& object_name) {
     object_name_ = object_name;
     
-    // Try to load .opt file
-    std::string opt_file = base_path + "/" + object_name + ".opt";
-    options_.load(opt_file);  // OK if fails
+    // Option parsing (.opt) removed in favor of JSON
+    // Only loading elements and observations here
     
     // Load .oef file (required)
     std::string oef_file = base_path + "/" + object_name + ".oef";
@@ -461,8 +340,7 @@ std::vector<OpticalObservation> AstDynConfigManager::getValidObservations() cons
 bool AstDynConfigManager::saveConfiguration(const std::string& base_path, 
                                             const std::string& object_name) const {
     try {
-        // Save .opt
-        options_.save(base_path + "/" + object_name + ".opt");
+        // Option saving removed
         
         // Save .oef
         OEFFileHandler::write(base_path + "/" + object_name + ".oef", oef_data_);

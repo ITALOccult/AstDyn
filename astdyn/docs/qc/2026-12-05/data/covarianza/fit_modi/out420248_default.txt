@@ -1,0 +1,7 @@
+codici osservatori 2712
+modo fit: default dell'app
+fit successo=1 convergente=1 iterazioni=3 osservazioni=289 scartate=0 rms=0.3616" (RA 0.3827, Dec 0.3392)
+chi2=346.323 gradi_di_liberta=572 chi2_ridotto=0.6055 messaggio=fit convergente
+orbita .eq1, cov .eq1  t_ca=61399.009525223 imp=812.2970 km sigma_trasversale=102.1760 km
+orbita fit, cov fit    t_ca=61399.009458636 imp=922.1375 km sigma_trasversale=57.6557 km
+orbita fit, cov*chi2r  t_ca=61399.009458636 imp=922.1375 km sigma_trasversale=44.8630 km

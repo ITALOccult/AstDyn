@@ -5,6 +5,8 @@
  * @date 2025-11-23
  */
 
+#include <iostream>
+#include <cstdlib>
 #include <astdyn/time/TimeScale.hpp>
 #include <cmath>
 #include <chrono>
@@ -25,10 +27,15 @@ static bool leap_seconds_loaded = false;
 // ============================================================================
 
 std::tuple<int, int, int, double> mjd_to_calendar(double mjd) {
-    double jd = mjd_to_jd(mjd);
-    
+    // The algorithm wants the Julian Day Number of the CIVIL day: JD starts at
+    // noon, so truncating jd gave the previous day for every instant before
+    // noon UT, and patching that with day+1 produced dates like 32 October.
+    const double jd_plus_half = mjd_to_jd(mjd) + 0.5;
+    const double julian_day_number = std::floor(jd_plus_half);
+    const double fraction = jd_plus_half - julian_day_number;
+
     // Algorithm from Fliegel and van Flandern (1968)
-    int l = static_cast<int>(jd + 68569);
+    int l = static_cast<int>(julian_day_number) + 68569;
     int n = (4 * l) / 146097;
     l = l - (146097 * n + 3) / 4;
     int i = (4000 * (l + 1)) / 1461001;
@@ -38,13 +45,7 @@ std::tuple<int, int, int, double> mjd_to_calendar(double mjd) {
     l = j / 11;
     int month = j + 2 - 12 * l;
     int year = 100 * (n - 49) + i + l;
-    
-    double fraction = jd - std::floor(jd) + 0.5;
-    if (fraction >= 1.0) {
-        fraction -= 1.0;
-        day += 1;
-    }
-    
+
     return std::make_tuple(year, month, day, fraction);
 }
 
@@ -70,6 +71,61 @@ double utc_to_tai(double mjd_utc, int leap_seconds) {
 
 double tai_to_utc(double mjd_tai, int leap_seconds) {
     return mjd_tai - leap_seconds / constants::SECONDS_PER_DAY;
+}
+
+namespace {
+
+constexpr double MJD_1972 = 41317.0;              // integer leap seconds from here
+constexpr double MJD_1961 = 37300.0;              // UTC starts, with rate offsets
+constexpr double DAYS_PER_JULIAN_YEAR = 365.25;
+constexpr double MJD_J2000 = 51544.5;
+
+/// 1961-1971 UTC: TAI-UTC = offset + (MJD - base) * rate  (USNO tai-utc.dat).
+struct UtcRubberSegment { double start_mjd, offset_s, base_mjd, rate_s_per_day; };
+constexpr UtcRubberSegment kUtc1961to1972[] = {
+    {37300.0, 1.4228180, 37300.0, 0.0012960}, {37512.0, 1.3728180, 37300.0, 0.0012960},
+    {37665.0, 1.8458580, 37665.0, 0.0011232}, {38334.0, 1.9458580, 37665.0, 0.0011232},
+    {38395.0, 3.2401300, 38761.0, 0.0012960}, {38486.0, 3.3401300, 38761.0, 0.0012960},
+    {38639.0, 3.4401300, 38761.0, 0.0012960}, {38761.0, 3.5401300, 38761.0, 0.0012960},
+    {38820.0, 3.6401300, 38761.0, 0.0012960}, {38942.0, 3.7401300, 38761.0, 0.0012960},
+    {39004.0, 3.8401300, 38761.0, 0.0012960}, {39126.0, 4.3131700, 39126.0, 0.0025920},
+    {39887.0, 4.2131700, 39126.0, 0.0025920},
+};
+
+/// TT - UT before 1961 (Espenak & Meeus polynomials), for observation times
+/// that were recorded in UT.
+double delta_t_seconds(double year) {
+    if (year >= 1941.0) { const double t = year - 1950.0; return 29.07 + 0.407 * t - t * t / 233.0 + t * t * t / 2547.0; }
+    if (year >= 1920.0) { const double t = year - 1920.0; return 21.20 + t * (0.84493 + t * (-0.0761 + t * 0.0020936)); }
+    if (year >= 1900.0) { const double t = year - 1900.0; return -2.79 + t * (1.494119 + t * (-0.0598939 + t * (0.0061966 - t * 0.000197))); }
+    if (year >= 1860.0) {
+        const double t = year - 1860.0;
+        return 7.62 + t * (0.5737 + t * (-0.251754 + t * (0.01680668 + t * (-0.0004473624 + t / 233174.0))));
+    }
+    return 13.7;   // ~1800-1860: older positions carry arcsecond errors anyway
+}
+
+} // namespace
+
+double tai_minus_utc_seconds(double mjd_utc) {
+    if (mjd_utc >= MJD_1972) return get_leap_seconds(mjd_utc);
+    if (mjd_utc >= MJD_1961) {
+        const UtcRubberSegment* seg = &kUtc1961to1972[0];
+        for (const auto& s : kUtc1961to1972) if (mjd_utc >= s.start_mjd) seg = &s;
+        return seg->offset_s + (mjd_utc - seg->base_mjd) * seg->rate_s_per_day;
+    }
+    const double year = 2000.0 + (mjd_utc - MJD_J2000) / DAYS_PER_JULIAN_YEAR;
+    return delta_t_seconds(year) - TT_MINUS_TAI;
+}
+
+double utc_to_tai(double mjd_utc) {
+    return mjd_utc + tai_minus_utc_seconds(mjd_utc) / constants::SECONDS_PER_DAY;
+}
+
+double tai_to_utc(double mjd_tai) {
+    double mjd_utc = mjd_tai;
+    for (int k = 0; k < 3; ++k) mjd_utc = mjd_tai - tai_minus_utc_seconds(mjd_utc) / constants::SECONDS_PER_DAY;
+    return mjd_utc;
 }
 
 double tai_to_tt(double mjd_tai) {
@@ -138,123 +194,163 @@ double gps_to_tai(double mjd_gps) {
 // Static storage for ΔUT1 data
 static std::map<double, double> dut1_table;
 static bool dut1_loaded = false;
+static std::string dut1_source_description = "not loaded";
+/// Pole coordinates (x_p, y_p) in arcsec by MJD, from the same IERS file.
+static std::map<double, std::pair<double, double>> polar_motion_table;
 
-bool load_dut1_data(const std::string& filepath) {
-    dut1_table.clear();
-    
-    if (filepath.empty()) {
-        // Initialize with approximate polynomial fit for 2020-2025
-        // Based on IERS Bulletin A historical data
-        // ΔUT1 ≈ -0.1 to -0.3 seconds in this period
-        // For higher accuracy, load actual finals.data file
-        
-        // Sample values (MJD, ΔUT1 [seconds])
-        dut1_table[58849.0] = -0.1793941;  // 2020-01-01
-        dut1_table[59215.0] = -0.2146751;  // 2021-01-01
-        dut1_table[59580.0] = -0.2332381;  // 2022-01-01
-        dut1_table[59945.0] = -0.0531921;  // 2023-01-01
-        dut1_table[60310.0] = -0.0940141;  // 2024-01-01
-        dut1_table[60676.0] = -0.1500000;  // 2025-01-01 (approximate)
-        
-        dut1_loaded = true;
-        return true;
-    }
-    
-    // Load from IERS finals.data file
-    // Format: MJD  UT1-UTC [seconds]  (plus other columns)
-    std::ifstream file(filepath);
-    if (!file.is_open()) {
+namespace {
+
+/// Fallback when no IERS file is available: yearly values of UT1-UTC copied
+/// from the IERS Rapid Service finals2000A.all (final values, flag "I"),
+/// https://datacenter.iers.org/data/9/finals2000A.all, file of 2026-12-03.
+/// The previous built-in values were up to 0.2 s off (2025-01-01: -0.150 s
+/// instead of +0.0463 s). Beyond 2026-11-28 the last value is held, with a
+/// warning: UT1-UTC is not predictable to better than ~0.1 s a year ahead.
+void load_builtin_dut1() {
+    dut1_table = {
+        {58849.0, -0.1771554},  // 2020-01-01
+        {59215.0, -0.1753606},  // 2021-01-01
+        {59580.0, -0.1104988},  // 2022-01-01
+        {59945.0, -0.0198682},  // 2023-01-01
+        {60310.0,  0.0087837},  // 2024-01-01
+        {60676.0,  0.0462673},  // 2025-01-01
+        {61000.0,  0.0836167},  // 2025-11-21
+        {61377.0, -0.0943072},  // 2026-12-03 (last final value of the file)
+    };
+    dut1_source_description = "built-in table (IERS finals2000A.all of 2026-12-03, yearly samples)";
+    polar_motion_table.clear();   // the built-in table has no pole coordinates
+    dut1_loaded = true;
+}
+
+/// IERS finals2000A.all fixed-width line: MJD in columns 8-15, UT1-UTC in
+/// columns 59-68 (empty beyond the predictions). Returns false otherwise.
+bool parse_finals_line(const std::string& line, double& mjd, double& dut1) {
+    if (line.length() < 68) return false;
+    const std::string mjd_str = line.substr(7, 8);
+    const std::string dut1_str = line.substr(58, 10);
+    if (dut1_str.find_first_not_of(' ') == std::string::npos) return false;
+    try {
+        mjd = std::stod(mjd_str);
+        dut1 = std::stod(dut1_str);
+    } catch (...) {
         return false;
     }
-    
+    return mjd > 30000.0;  // MJD of 1941: anything smaller is not a date column
+}
+
+/// IERS finals2000A.all: Bulletin A pole coordinates x_p in columns 19-27 and
+/// y_p in columns 38-46, arcsec (observed "I" or predicted "P").
+bool parse_finals_polar_line(const std::string& line, double& mjd, double& x_arcsec, double& y_arcsec) {
+    if (line.length() < 46) return false;
+    const std::string x_str = line.substr(18, 9), y_str = line.substr(37, 9);
+    if (x_str.find_first_not_of(' ') == std::string::npos || y_str.find_first_not_of(' ') == std::string::npos) return false;
+    try {
+        mjd = std::stod(line.substr(7, 8));
+        x_arcsec = std::stod(x_str);
+        y_arcsec = std::stod(y_str);
+    } catch (...) {
+        return false;
+    }
+    return mjd > 30000.0;
+}
+
+/// Two-column "MJD UT1-UTC" files (comment lines start with '#').
+bool parse_simple_line(const std::string& line, double& mjd, double& dut1) {
+    std::istringstream iss(line);
+    return static_cast<bool>(iss >> mjd >> dut1) && mjd > 30000.0 && std::abs(dut1) < 1.0;
+}
+
+std::string default_eop_file() {
+    if (const char* path = std::getenv("ASTDYN_EOP_FILE")) return path;
+    if (const char* home = std::getenv("HOME")) return std::string(home) + "/.ioccultcalc/iers/finals2000A.all";
+    return {};
+}
+
+void warn_once(bool& is_warned, const std::string& message) {
+    if (is_warned) return;
+    is_warned = true;
+    std::cerr << "[time] " << message << std::endl;
+}
+
+} // namespace
+
+bool load_dut1_data(const std::string& filepath) {
+    if (filepath.empty()) {
+        load_builtin_dut1();
+        return true;
+    }
+    std::ifstream file(filepath);
+    if (!file.is_open()) return false;
+
+    std::map<double, double> table;
+    std::map<double, std::pair<double, double>> polar_table;
     std::string line;
     while (std::getline(file, line)) {
-        // Skip comments and headers
         if (line.empty() || line[0] == '#') continue;
-
-        double mjd = 0.0;
-        double dut1 = 0.0;
-        bool found = false;
-
-        // Try parsing as standard IERS finals.all (Fixed width)
-        // Col 7-14: MJD (F8.2) -> Index 6, length 8
-        // Col 59-68: UT1-UTC (F10.7) -> Index 58, length 10
-        if (line.length() >= 68) {
-            try {
-                std::string mjd_str = line.substr(6, 8);
-                std::string dut1_str = line.substr(58, 10);
-                
-                // Check if MJD is valid number (not empty or headers)
-                // trim
-                mjd_str.erase(0, mjd_str.find_first_not_of(" "));
-                if (!mjd_str.empty() && (std::isdigit(mjd_str[0]) || mjd_str[0] == '.')) {
-                    mjd = std::stod(mjd_str);
-                    
-                    // UT1-UTC might be blank if predicted? Usually IERS fills it.
-                    // But if it's "       " (empty), we skip or assume 0?
-                    // finals.all has it.
-                    if (dut1_str.find_first_not_of(" ") != std::string::npos) {
-                        dut1 = std::stod(dut1_str);
-                        found = true;
-                    }
-                }
-            } catch (...) {
-                // Ignore parse errors for specific lines
-            }
+        double mjd = 0.0, dut1 = 0.0, x_arcsec = 0.0, y_arcsec = 0.0;
+        if (parse_finals_line(line, mjd, dut1) || (line.length() < 40 && parse_simple_line(line, mjd, dut1))) {
+            table[mjd] = dut1;
         }
-
-        // If FIXED WIDTH failed or line was short, try simple "MJD DUT1" format
-        if (!found) {
-             std::istringstream iss(line);
-             // clear errors
-             if (iss >> mjd >> dut1) {
-                 found = true;
-             }
-        }
-        
-        if (found) {
-            dut1_table[mjd] = dut1;
-        }
+        if (parse_finals_polar_line(line, mjd, x_arcsec, y_arcsec)) polar_table[mjd] = {x_arcsec, y_arcsec};
     }
-    
-    file.close();
-    dut1_loaded = (!dut1_table.empty());
-    return dut1_loaded;
+    if (table.empty()) return false;
+    dut1_table = std::move(table);
+    polar_motion_table = std::move(polar_table);
+    dut1_source_description = filepath + " (MJD " + std::to_string(static_cast<long>(dut1_table.begin()->first))
+                              + "-" + std::to_string(static_cast<long>(dut1_table.rbegin()->first)) + ")";
+    dut1_loaded = true;
+    return true;
+}
+
+std::string dut1_source() {
+    if (!dut1_loaded) get_dut1(60676.0);
+    return dut1_source_description;
 }
 
 double get_dut1(double mjd_utc) {
+    static bool is_fallback_warned = false;
+    static bool is_range_warned = false;
     if (!dut1_loaded) {
-        // Auto-initialize with default values
-        load_dut1_data("");
+        const std::string eop = default_eop_file();
+        if (eop.empty() || !load_dut1_data(eop)) {
+            load_builtin_dut1();
+            warn_once(is_fallback_warned, "UT1-UTC: no IERS file (" + eop + "); using the " + dut1_source_description);
+        }
     }
-    
-    if (dut1_table.empty()) {
-        return 0.0;  // Fallback
-    }
-    
-    // Linear interpolation between bracketing values
+
     auto upper = dut1_table.lower_bound(mjd_utc);
-    
-    if (upper == dut1_table.end()) {
-        // Beyond table range, use last value
-        return dut1_table.rbegin()->second;
+    if (upper == dut1_table.end() || (upper == dut1_table.begin() && upper->first > mjd_utc)) {
+        warn_once(is_range_warned, "UT1-UTC: MJD " + std::to_string(mjd_utc) + " outside "
+                  + dut1_source_description + "; holding the nearest value");
+        return upper == dut1_table.end() ? dut1_table.rbegin()->second : upper->second;
     }
-    
-    if (upper == dut1_table.begin()) {
-        // Before table range, use first value
-        return upper->second;
-    }
-    
-    // Interpolate between lower and upper
+    if (upper->first == mjd_utc || upper == dut1_table.begin()) return upper->second;
+
     auto lower = std::prev(upper);
-    double mjd1 = lower->first;
-    double dut1_1 = lower->second;
-    double mjd2 = upper->first;
-    double dut1_2 = upper->second;
-    
-    // Linear interpolation
-    double fraction = (mjd_utc - mjd1) / (mjd2 - mjd1);
-    return dut1_1 + fraction * (dut1_2 - dut1_1);
+    const double fraction = (mjd_utc - lower->first) / (upper->first - lower->first);
+    return lower->second + fraction * (upper->second - lower->second);
+}
+
+PolarMotion get_polar_motion(double mjd_utc) {
+    static bool is_missing_warned = false;
+    static bool is_range_warned = false;
+    if (!dut1_loaded) get_dut1(mjd_utc);
+    if (polar_motion_table.empty()) {
+        warn_once(is_missing_warned, "polar motion: no IERS pole coordinates (" + dut1_source_description
+                  + "); x_p = y_p = 0, error up to ~0.5 arcsec (~15 m on the ground)");
+        return {0.0, 0.0, false};
+    }
+    auto upper = polar_motion_table.lower_bound(mjd_utc);
+    if (upper == polar_motion_table.end() || (upper == polar_motion_table.begin() && upper->first > mjd_utc)) {
+        warn_once(is_range_warned, "polar motion: MJD " + std::to_string(mjd_utc) + " outside the IERS table; holding the nearest value");
+        const auto& nearest = upper == polar_motion_table.end() ? polar_motion_table.rbegin()->second : upper->second;
+        return {nearest.first, nearest.second, true};
+    }
+    if (upper->first == mjd_utc || upper == polar_motion_table.begin()) return {upper->second.first, upper->second.second, true};
+    const auto lower = std::prev(upper);
+    const double fraction = (mjd_utc - lower->first) / (upper->first - lower->first);
+    return {lower->second.first + fraction * (upper->second.first - lower->second.first),
+            lower->second.second + fraction * (upper->second.second - lower->second.second), true};
 }
 
 double utc_to_ut1(double mjd_utc) {
@@ -425,9 +521,10 @@ bool load_leap_seconds(const std::string& filepath) {
 }
 
 int get_leap_seconds(double mjd_utc) {
-    if (!leap_seconds_loaded) {
-        return LEAP_SECONDS_2025;  // Default
-    }
+    // The table is built in: before, an unloaded table answered 37 s for every
+    // date, and every UTC instant before 2017 was turned into the wrong TT --
+    // 1-2 s for Gaia's 2014-2016 transits, 30-40 s for 1950s plates.
+    if (!leap_seconds_loaded) load_leap_seconds("");
     
     // Find the leap second count for this date
     int leap_seconds = 10;  // Minimum value

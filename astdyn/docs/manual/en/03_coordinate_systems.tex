@@ -55,7 +55,7 @@ The equatorial system uses Earth's equator and rotation axis:
     \draw[dashed] (0,0) -- (0,-2.5);
     
     % Vernal Equinox (Gamma)
-    % Placed at the front intersection for simple visualization
+    % See Figure~\ref{fig:precession_coords} for a visual representation.
     \filldraw (0, -0.8) circle (1.5pt) node[below left] {$\gamma$};
     
     % Angle epsilon
@@ -118,9 +118,8 @@ For solar system objects:
 
 \section{Transformation Between Systems}
 
-\subsection{Ecliptic $\leftrightarrow$ Equatorial}
-
-The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon \approx 23.43929^\circ$:
+\subsection{Equatorial to Ecliptic Transformation}
+The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon = 84381.448'' = 23.4392911^\circ$. This is the IAU 1976 value that defines the ECLIPJ2000 frame used by JPL, AstDyS and NEODyS; AstDyn applies it to the ICRF axes without frame bias (\texttt{ReferenceFrame::ecliptic\_to\_j2000}, \texttt{include/astdyn/coordinates/ReferenceFrame.hpp}):
 
 \begin{equation}
 \begin{bmatrix} x \\ y \\ z \end{bmatrix}_{\text{eq}}
@@ -140,17 +139,30 @@ The transformation involves rotation about the $x$-axis (vernal equinox directio
 
 \begin{lstlisting}[style=cpp,caption={Coordinate transformations in AstDyn}]
 #include <astdyn/coordinates/ReferenceFrame.hpp>
+#include <astdyn/core/frame_tags.hpp>
+#include <astdyn/core/physics_types.hpp>
+
+using namespace astdyn;
 using namespace astdyn::coordinates;
+using namespace astdyn::physics;
 
-// Ecliptic to J2000 equatorial
-Vector3d pos_ecl(1.0, 0.5, 0.1);  // AU
-Matrix3d rot = ReferenceFrame::ecliptic_to_j2000();
-Vector3d pos_eq = rot * pos_ecl;
+// Typed vectors are stored in SI units (m, m/s)
+const double au_m = constants::AU * 1000.0;
+const double au_d_m_s = au_m / constants::SECONDS_PER_DAY;
 
-// Equatorial to ecliptic
-Vector3d vel_eq(0.01, 0.02, 0.005);  // AU/day
-Matrix3d rot_inv = rot.transpose();  // Orthogonal matrix
-Vector3d vel_ecl = rot_inv * vel_eq;
+// Ecliptic to J2000 equatorial (Strongly Typed)
+auto pos_ecl = math::Vector3<core::ECLIPJ2000, Distance>::from_si(
+    1.0 * au_m, 0.5 * au_m, 0.1 * au_m);
+
+// Type-safe transformation (Compile-time frame check)
+auto pos_eq = ReferenceFrame::transform_pos<core::ECLIPJ2000, core::GCRF>(pos_ecl);
+
+// Velocity transformation
+auto vel_eq = math::Vector3<core::GCRF, Velocity>::from_si(
+    0.01 * au_d_m_s, 0.02 * au_d_m_s, 0.005 * au_d_m_s);
+auto vel_ecl = ReferenceFrame::transform_vel<core::GCRF, core::ECLIPJ2000>(
+    pos_eq, vel_eq
+);
 \end{lstlisting}
 
 \section{The J2000.0 Reference Frame}
@@ -198,7 +210,7 @@ Earth's rotation axis precesses (wobbles) with a period of ~26,000 years due to 
     \shade[ball color=blue!50] (0,0) circle (0.3);
 \end{tikzpicture}
 \caption{Precession of the Earth's rotation axis (NCP) around the North Ecliptic Pole (NEP).}
-\label{fig:precession}
+\label{fig:precession_coords}
 \end{figure}
 
 The J2000.0 frame freezes the equinox at January 1, 2000, 12:00 TT, providing a fixed reference for long-term calculations.
@@ -219,14 +231,16 @@ The library provides rotation matrices for common transformations:
 
 \begin{lstlisting}[style=cpp,caption={Available transformations}]
 // Ecliptic <-> Equatorial (J2000.0)
-Matrix3d ecl_to_eq = ReferenceFrame::ecliptic_to_j2000();
-Matrix3d eq_to_ecl = ecl_to_eq.transpose();
+Eigen::Matrix3d ecl_to_eq = ReferenceFrame::ecliptic_to_j2000();
+Eigen::Matrix3d eq_to_ecl = ecl_to_eq.transpose();
 
 // ICRS <-> J2000 (small bias correction)
-Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
+Eigen::Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
 \end{lstlisting}
 
-More transformations (precession, nutation, GCRS) are available for advanced applications.
+AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Corrected 2026-12-06: \texttt{j2000\_to\_icrs()} returned the ICRS$\to$J2000 bias matrix (46~mas from the right one). It now returns its transpose, built as in IERS Conventions 2010 eq.~5.33, and equals ERFA's \texttt{eraBp06} within 0.001~mas (\texttt{tests/test\_reference\_frames.cpp}). No caller in src used it.}
+
+The full celestial-to-terrestrial rotation (IAU 2006 precession, IAU 2000A nutation with all 678 luni-solar and 687 planetary terms, CIO locator $s$, Earth Rotation Angle, polar motion) is \texttt{coordinates::gcrf\_to\_itrf} in \texttt{src/coordinates/CelestialToTerrestrial.cpp}. It agrees with ERFA's \texttt{eraC2t06a} within 0.02~$\mu$as (2025--2026, 26 epochs, quality-control report, seventh round).
 
 \section{Summary}
 

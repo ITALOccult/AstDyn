@@ -1,0 +1,46 @@
+# ============================================================================
+# AstDyn Tools
+#
+# Always built: ioccultcalc (occultation search) and bsp_info (SPK inspection);
+# ioccultcalc_setup.py installs the external data they read.
+# The research and development tools are built only with
+# ASTDYN_BUILD_DEVELOPMENT_TOOLS=ON and only where their sources are present
+# (the public distribution does not ship them).
+# ============================================================================
+
+if(POLICY CMP0167)
+    cmake_policy(SET CMP0167 OLD)
+endif()
+
+find_package(Boost REQUIRED COMPONENTS program_options)
+
+set(OCCULT_LIBS astdyn)
+if(ASTDYN_BUILD_CATALOG)
+    list(APPEND OCCULT_LIBS astdyn_catalog)
+endif()
+
+function(astdyn_add_tool tool_name)
+    add_executable(${tool_name} ${tool_name}.cpp)
+    target_link_libraries(${tool_name} PRIVATE ${OCCULT_LIBS} Boost::program_options)
+    set_target_properties(${tool_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+endfunction()
+
+foreach(tool_name IN ITEMS ioccultcalc bsp_info)
+    astdyn_add_tool(${tool_name})
+endforeach()
+
+install(TARGETS ioccultcalc bsp_info RUNTIME DESTINATION bin)
+install(PROGRAMS ioccultcalc_setup.py DESTINATION bin)
+
+if(ASTDYN_BUILD_DEVELOPMENT_TOOLS)
+    set(DEVELOPMENT_TOOLS
+        astdyn_trajectory_export astdyn_chebyshev_demo astdyn_multi_chebyshev_demo
+        haumea_star_search haumea_prediction_test haumea_mapper haumea_system_integrator
+        haumea_system_final haumea_baseline haumea_occult_finder namaka_mapper
+        test_integrators_comparison)
+    foreach(tool_name IN LISTS DEVELOPMENT_TOOLS)
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${tool_name}.cpp")
+            astdyn_add_tool(${tool_name})
+        endif()
+    endforeach()
+endif()

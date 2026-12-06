@@ -1,0 +1,633 @@
+\chapter{API Reference}
+\label{ch:api_reference}
+
+\section{Overview}
+
+This chapter summarizes AstDyn's public API. Declarations are copied from the headers in \texttt{include/astdyn/} (verified 2026-12-05); the header name is given for each class. Doxygen comments in the headers are the authoritative reference for parameters and return values.
+
+\subsection{Organization}
+
+API organized by namespace:
+
+\begin{itemize}
+    \item \texttt{astdyn::constants}: Physical and astronomical constants
+    \item \texttt{astdyn::math}: Mathematical utilities
+    \item \texttt{astdyn::time}: Time systems and conversions
+    \item \texttt{astdyn::coordinates}: Coordinate systems, transformations, element sets
+    \item \texttt{astdyn::physics}: Strongly-typed quantities and states (Chapter~\ref{ch:data_types})
+    \item \texttt{astdyn::propagation}: Orbit propagation
+    \item \texttt{astdyn::observations}: Observation handling
+    \item \texttt{astdyn::orbit\_determination}: Orbit determination algorithms
+    \item \texttt{astdyn::io}: Input/output and parsers
+    \item \texttt{astdyn::ephemeris}: Ephemeris interfaces
+\end{itemize}
+
+\section{Core Constants}
+
+\subsection{astdyn::constants}
+
+From \texttt{core/Constants.hpp} (selection). Note the units: distances in km, GM in km$^3$/s$^2$; the \texttt{\_AU} variants are in AU$^3$/day$^2$.
+
+\begin{lstlisting}[language=C++]
+namespace astdyn {
+namespace constants {
+
+// Fundamental constants
+constexpr double C_LIGHT = 299792.458;         // Speed of light (km/s)
+constexpr double AU = 149597870.700;           // Astronomical unit (km)
+constexpr double K_GAUSS = 0.01720209895;      // Gaussian gravitational constant
+
+// Time constants
+constexpr double JD2000 = 2451545.0;           // J2000.0 epoch
+constexpr double MJD2000 = 51544.5;
+constexpr double DAYS_PER_CENTURY = 36525.0;   // Julian century
+constexpr double SECONDS_PER_DAY = 86400.0;    // Seconds in day
+
+// Angle conversions
+constexpr double DEG_TO_RAD = PI / 180.0;
+constexpr double RAD_TO_DEG = 180.0 / PI;
+// also ARCSEC_TO_RAD, RAD_TO_ARCSEC
+
+// Solar system GM values (km^3/s^2)
+constexpr double GM_SUN = 132712440041.939400;
+constexpr double GM_MERCURY = 22031.868551;
+constexpr double GM_VENUS = 324858.592000;
+constexpr double GM_EARTH = 398600.435507;
+constexpr double GM_MOON = 4902.800066;
+constexpr double GM_MARS = 42828.375816;
+constexpr double GM_JUPITER = 126712764.100000;
+constexpr double GM_SATURN = 37940584.841800;
+constexpr double GM_URANUS = 5794556.400000;
+constexpr double GM_NEPTUNE = 6836527.100580;
+constexpr double GM_PLUTO = 975.500000;
+
+// GM in AU^3/day^2: GM_MERCURY_AU, ..., GM_NEPTUNE_AU, GM_MOON_AU
+constexpr double GMS = K_GAUSS * K_GAUSS;      // Sun, AU^3/day^2
+
+}} // namespace
+\end{lstlisting}
+
+\section{Mathematical Utilities}
+
+\subsection{astdyn::math}
+
+From \texttt{math/MathUtils.hpp} (selection):
+
+\begin{lstlisting}[language=C++]
+double normalize_angle_positive(double angle);   // [0, 2*pi)
+double normalize_angle_symmetric(double angle);  // [-pi, pi)
+double angular_difference(double angle1, double angle2);
+
+std::optional<MatrixXd> cholesky_decompose(const MatrixXd& matrix);
+std::optional<MatrixXd> matrix_invert(const MatrixXd& matrix);
+double rms_norm(const VectorXd& vector);
+double condition_number(const MatrixXd& matrix);
+\end{lstlisting}
+
+Rotation matrices and frame transformations are in \texttt{coordinates/ReferenceFrame.hpp} and \texttt{coordinates/rotation\_matrices.hpp}; cross products use Eigen (\texttt{a.cross(b)}).
+
+\section{Time Systems}
+
+\subsection{astdyn::time}
+
+Free functions in \texttt{time/TimeScale.hpp}. All arguments and results are \textbf{Modified Julian Dates}.
+
+\subsubsection{utc\_to\_tt}
+
+\begin{lstlisting}[language=C++]
+double utc_to_tt(double mjd_utc);
+\end{lstlisting}
+
+\textbf{Purpose}: Convert UTC to Terrestrial Time (TT). Applies leap seconds (TAI$-$UTC) and the 32.184~s TT$-$TAI offset.
+
+\subsubsection{tt\_to\_tdb}
+
+\begin{lstlisting}[language=C++]
+double tt_to_tdb(double mjd_tt);
+\end{lstlisting}
+
+\textbf{Purpose}: Convert Terrestrial Time to Barycentric Dynamical Time.
+
+Further functions: \texttt{utc\_to\_tai}, \texttt{tai\_to\_tt}, \texttt{tdb\_to\_tt}, \texttt{utc\_to\_tdb}, \texttt{utc\_to\_ut1}, \texttt{mjd\_to\_jd}, \texttt{jd\_to\_mjd}, \texttt{calendar\_to\_mjd}. Typed epochs (\texttt{EpochUTC}, \texttt{EpochTT}, \texttt{EpochTDB}) and \texttt{TimeDuration} are in \texttt{time/epoch.hpp}, with converters \texttt{to\_tdb()}, \texttt{to\_tt()}, \texttt{to\_utc()}.
+
+\section{Orbital Elements}
+
+\subsection{astdyn::physics::KeplerianStateTyped}
+
+The recommended element type is the frame-tagged \texttt{KeplerianStateTyped<Frame>} (\texttt{core/physics\_state.hpp}), described in Chapter~\ref{ch:data_types}:
+
+\begin{lstlisting}[language=C++]
+template <typename Frame>
+struct KeplerianStateTyped {
+    time::EpochTDB epoch;
+    Distance a;               // semi-major axis
+    double e;                 // eccentricity
+    astrometry::Angle i, node, omega, M;
+    GravitationalParameter gm = GravitationalParameter::sun();
+
+    static KeplerianStateTyped from_traditional(
+        time::EpochTDB t, double a_au, double ecc,
+        double i_deg, double node_deg, double omega_deg, double M_deg,
+        GravitationalParameter gm_val = GravitationalParameter::sun());
+
+    double period_days() const;
+    double perihelion_au() const;
+    double aphelion_au() const;
+};
+
+// Conversions (namespace astdyn::propagation)
+auto cart = propagation::keplerian_to_cartesian(elements);
+auto kep  = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(cart);
+\end{lstlisting}
+
+\subsection{astdyn::coordinates::KeplerianElements}
+
+Untyped classical elements (\texttt{coordinates/KeplerianElements.hpp}); $a$ in km and $\mu$ in km$^3$/s$^2$ by default.
+
+\begin{lstlisting}[language=C++]
+class KeplerianElements {
+public:
+    KeplerianElements();
+    KeplerianElements(double a, double e, double i,
+                      double Omega, double omega, double M,
+                      double mu = constants::GM_SUN);
+
+    // Accessors
+    double semi_major_axis() const;
+    double eccentricity() const;
+    double inclination() const;           // rad
+    double RAAN() const;                  // rad
+    double argument_of_periapsis() const; // rad
+    double mean_anomaly() const;          // rad
+
+    // Derived quantities
+    double periapsis_distance() const;
+    double apoapsis_distance() const;
+    double period() const;
+    double mean_motion() const;
+
+    // Conversions
+    CartesianState to_cartesian() const;
+    static KeplerianElements from_cartesian(const CartesianState& state);
+};
+\end{lstlisting}
+
+\subsection{astdyn::coordinates::CometaryElements}
+
+\texttt{coordinates/CometaryElements.hpp} provides perihelion-based elements with \texttt{to\_keplerian(double t)}, \texttt{static from\_keplerian(const KeplerianElements\&, double T)} and \texttt{to\_cartesian(double t)}.
+
+\textbf{Use Case}: Preferred for near-parabolic orbits ($e \approx 1$) where semimajor axis is ill-defined.
+
+\section{Force Models}
+
+\subsection{astdyn::propagation::ForceModel}
+
+\subsubsection{Interface}
+
+\begin{lstlisting}[language=C++]
+class ForceModel {
+public:
+    virtual ~ForceModel() = default;
+
+    // Acceleration [AU/day^2] at time t (TDB)
+    virtual Eigen::Vector3d compute_acceleration(
+        time::EpochTDB t,
+        const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const = 0;
+};
+\end{lstlisting}
+
+\subsection{astdyn::propagation::ForceField}
+
+\begin{lstlisting}[language=C++]
+class ForceField : public ForceModel {
+public:
+    explicit ForceField(const PropagatorSettings& settings,
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr);
+
+    Eigen::Vector3d total_acceleration(
+        time::EpochTDB t,
+        const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const;
+
+    void update_settings(const PropagatorSettings& s);
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Sun, planets, Moon, asteroid perturbers, relativity and J2 terms, selected by \texttt{PropagatorSettings} (\texttt{propagation/PropagatorSettings.hpp}). Main fields and defaults: \texttt{include\_planets = true}, \texttt{include\_moon = true}, \texttt{include\_asteroids = true} (default set: Pluto and the 16 most massive DE441 asteroids, \texttt{use\_default\_asteroid\_set = true}; \texttt{asteroid\_count} or \texttt{include\_asteroids\_list} select from the 373 DE441 perturbers), \texttt{perturb\_mercury} \ldots\ \texttt{perturb\_neptune = true}, \texttt{include\_relativity = true}, \texttt{include\_earth\_j2 = true}, \texttt{include\_sun\_j2 = true}, \texttt{asteroid\_ephemeris\_file} (SPK for perturber positions).
+
+\section{Numerical Integration}
+
+\subsection{astdyn::propagation::Integrator}
+
+\subsubsection{Interface}
+
+\begin{lstlisting}[language=C++]
+using DerivativeFunction =
+    std::function<Eigen::VectorXd(double t, const Eigen::VectorXd& y)>;
+
+class Integrator {
+public:
+    virtual ~Integrator() = default;
+
+    virtual Eigen::VectorXd integrate(const DerivativeFunction& f,
+                                      const Eigen::VectorXd& y0,
+                                      double t0, double tf) = 0;
+
+    virtual void integrate_steps(/* ... */);  // store intermediate steps
+    virtual std::vector<Eigen::VectorXd> integrate_at(/* ... */);
+
+    const IntegrationStatistics& statistics() const;
+    // num_steps, num_function_evals, num_rejected_steps, ...
+};
+\end{lstlisting}
+
+\subsection{astdyn::propagation::RKF78Integrator}
+
+\begin{lstlisting}[language=C++]
+class RKF78Integrator : public Integrator {
+public:
+    explicit RKF78Integrator(double initial_step,
+                             double tolerance = 1e-12,
+                             double min_step = 1e-6,
+                             double max_step = 100.0);
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Adaptive Runge-Kutta-Fehlberg 7(8) integrator (\texttt{propagation/Integrator.hpp}). Step sizes in days.
+
+\textbf{Method}: 13-stage Runge-Kutta with 7th and 8th order estimates for error control.
+
+Other integrators: \texttt{RK4Integrator(step\_size)} (same header), \texttt{GaussIntegrator}, \texttt{RadauIntegrator} (Radau IIA), \texttt{AASIntegrator}, \texttt{SABA4Integrator} (\texttt{saba4\_integrator.hpp}), \texttt{GRKNIntegrator(tolerance = 1e-12, initial\_step = 1.0, \ldots)}.
+
+\section{Orbit Propagation}
+
+\subsection{astdyn::propagation::Propagator}
+
+\subsubsection{Constructor}
+
+\begin{lstlisting}[language=C++]
+Propagator(std::shared_ptr<Integrator> integrator,
+           std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
+           const PropagatorSettings& settings = PropagatorSettings());
+\end{lstlisting}
+
+\subsubsection{propagate\_keplerian / propagate\_cartesian}
+
+\begin{lstlisting}[language=C++]
+template <typename Frame>
+physics::KeplerianStateTyped<Frame> propagate_keplerian(
+    const physics::KeplerianStateTyped<Frame>& initial,
+    time::EpochTDB target_time);
+
+template <typename Frame>
+physics::CartesianStateTyped<Frame> propagate_cartesian(
+    const physics::CartesianStateTyped<Frame>& initial,
+    time::EpochTDB target_time);
+\end{lstlisting}
+
+\textbf{Purpose}: Propagate a state to the target epoch. Integration is done in ecliptic J2000 (AU, AU/day); the result is returned in the input frame.
+
+\textbf{Example}: see Example 1 in Chapter~\ref{ch:examples}.
+
+\subsubsection{propagate\_ephemeris}
+
+\begin{lstlisting}[language=C++]
+template <typename Frame>
+std::vector<physics::CartesianStateTyped<Frame>> propagate_ephemeris(
+    const physics::CartesianStateTyped<Frame>& initial,
+    const std::vector<time::EpochTDB>& target_times);
+\end{lstlisting}
+
+\textbf{Purpose}: States at a list of epochs in a single integration.
+
+\subsubsection{State transition matrix}
+
+The STM is computed by \texttt{orbit\_determination::StateTransitionMatrix<Frame>} (\texttt{orbit\_determination/StateTransitionMatrix.hpp}), constructed from a \texttt{Propagator}; \texttt{propagate\_with\_stm()} returns the final state and the $6 \times 6$ matrix $\Phi(t_f, t_0)$:
+\[
+\delta \mathbf{x}(t_f) = \Phi(t_f, t_0) \, \delta \mathbf{x}(t_0)
+\]
+
+\subsection{astdyn::propagation::HighPrecisionPropagator}
+
+\textit{[Not implemented in the current library (verified 2026-12-05).]} The equivalent high-level API is \texttt{AstDynEngine} (\texttt{AstDynEngine.hpp}): \texttt{propagate\_to()}, \texttt{compute\_asteroid\_apparent\_place()} (light time, aberration and deflection selected in \texttt{AstDynConfig}); see Chapter~\ref{chap:high_precision}.
+
+\section{Observations}
+
+\subsection{astdyn::observations::OpticalObservation}
+
+\begin{lstlisting}[language=C++]
+struct OpticalObservation {
+    std::string object_designation;
+    std::string observatory_code;    // MPC code
+    time::EpochUTC time;
+    astrometry::RightAscension ra;
+    astrometry::Declination dec;
+    astrometry::Angle sigma_ra;      // sigma_alpha * cos(delta)
+    astrometry::Angle sigma_dec;
+    std::optional<double> magnitude;
+    std::optional<char> mag_band;
+    // catalog, notes, discovery and offset flags, space-observer position
+};
+\end{lstlisting}
+
+Defined in \texttt{observations/Observation.hpp}. Radar observations have a separate type (\texttt{ObservationType::RADAR\_RANGE}, \ldots).
+
+\subsection{astdyn::observations::Observatory}
+
+\begin{lstlisting}[language=C++]
+struct Observatory {
+    std::string code;
+    double longitude;   // East longitude [rad]
+    double latitude;    // Geodetic latitude [rad]
+    double altitude;    // Altitude above sea level [m]
+    double rho_cos_phi, rho_sin_phi;   // geocentric parallax constants
+
+    math::Vector3<core::GCRF, physics::Distance>
+    getPositionGCRF(time::EpochUTC t) const;
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Observer position from the MPC observatory code (\texttt{observations/ObservatoryDatabase.hpp}).
+
+\section{Orbit Determination}
+
+\subsection{\texorpdfstring{astdyn::orbit\_determination::DifferentialCorrector}{DifferentialCorrector API}}
+
+\begin{lstlisting}[language=C++]
+template <typename Frame>
+class DifferentialCorrector {
+public:
+    DifferentialCorrector(
+        std::shared_ptr<ResidualCalculator<Frame>> rc,
+        std::shared_ptr<StateTransitionMatrix<Frame>> stm);
+
+    DifferentialCorrectorResult<Frame> fit(
+        const std::vector<observations::OpticalObservation>& observations,
+        const physics::CartesianStateTyped<Frame>& initial_state,
+        const DifferentialCorrectorSettings& settings = {});
+};
+
+struct DifferentialCorrectorSettings {
+    int max_iterations = 20;
+    physics::Distance convergence_tolerance = physics::Distance::from_au(1e-6);
+    double outlier_sigma = 3.0;
+    bool reject_outliers = true;
+    bool compute_covariance = true;
+    bool verbose = false;
+    // line search and outlier-ramp parameters ...
+};
+
+template <typename Frame>
+struct DifferentialCorrectorResult {
+    physics::CartesianStateTyped<Frame> final_state;
+    std::vector<ObservationResidual> residuals;
+    ResidualStatistics statistics;
+    bool converged = false;
+    int iterations = 0;
+    std::vector<double> rms_history;
+    astdyn::Matrix6d covariance;
+    void print() const;
+};
+\end{lstlisting}
+
+Defined in \texttt{orbit\_determination/DifferentialCorrector.hpp}. A complete, compiled setup is Example 3 in Chapter~\ref{ch:examples}. Initial orbit determination: \texttt{GaussIOD(ephem, settings).compute(observations)} (\texttt{orbit\_determination/GaussIOD.hpp}).
+
+\section{High-Level Algorithms}
+
+\subsection{astdyn::orbit\_determination::OrbFitAPI}
+
+\begin{lstlisting}[language=C++]
+class OrbFitAPI {
+public:
+    static OrbFitResult run_fit(
+        const std::string& eq1_file,
+        const std::string& rwo_file,
+        const std::string& config_file = "",
+        bool verbose = true,
+        const std::string& de441_path = "");
+
+    static propagation::EquinoctialElements parse_eq1(const std::string& filepath);
+
+    static types::OrbitalState<core::GCRF, types::KeplerianTag>
+    prepare_initial_state(const propagation::EquinoctialElements& mean_equ);
+};
+\end{lstlisting}
+
+\subsubsection{run\_fit}
+
+\textbf{Purpose}: Execute a complete orbit determination workflow using OrbFit-compatible files (\texttt{orbit\_determination/OrbFitAPI.hpp}).
+
+\textbf{Parameters}:
+\begin{itemize}
+    \item \texttt{eq1\_file}: Initial orbit file (.eq1) containing equinoctial elements.
+    \item \texttt{rwo\_file}: Observations file (.rwo).
+    \item \texttt{config\_file}: Configuration file (.oop), optional.
+    \item \texttt{verbose}: Print progress to stdout (default: true).
+    \item \texttt{de441\_path}: Planetary ephemeris file, optional.
+\end{itemize}
+
+\textbf{Returns}: \texttt{OrbFitResult} structure containing:
+\begin{itemize}
+    \item \texttt{fitted\_state}: Final osculating Keplerian elements (GCRF / Equatorial J2000), optional.
+    \item \texttt{rms\_ra}, \texttt{rms\_dec}: RMS residuals [mas].
+    \item \texttt{converged}, \texttt{success}, \texttt{iterations}, \texttt{num\_observations}, \texttt{num\_outliers}.
+    \item \texttt{delta\_a\_km}, \texttt{delta\_e}: Changes from initial orbit.
+\end{itemize}
+
+\subsubsection{prepare\_initial\_state}
+
+\textbf{Purpose}: Convert equinoctial elements to Keplerian elements and rotate them from ecliptic to equatorial J2000. No mean-to-osculating conversion is performed: the \texttt{.eq1} elements are used as osculating elements (\texttt{src/orbit\_determination/OrbFitAPI.cpp}).
+
+\section{Input/Output}
+
+\subsection{astdyn::io::ParserFactory}
+
+\begin{lstlisting}[language=C++]
+class ParserFactory {
+public:
+    static std::string detect_format(const std::string& filepath);
+
+    static std::unique_ptr<IOrbitParser> create_orbit_parser(
+        const std::string& filepath,
+        const std::string& format_hint = "auto");
+
+    static std::unique_ptr<IObservationParser> create_observation_parser(
+        const std::string& filepath,
+        const std::string& format_hint = "auto");
+};
+\end{lstlisting}
+
+\textbf{Usage}:
+\begin{lstlisting}[language=C++]
+auto parser = io::ParserFactory::create_orbit_parser("asteroid.eq1");
+auto elements = parser->parse("asteroid.eq1");
+\end{lstlisting}
+
+See Chapter~\ref{ch:parsers} for the supported formats.
+
+\subsection{astdyn::observations::MPCReader}
+
+\begin{lstlisting}[language=C++]
+class MPCReader {
+public:
+    static std::vector<OpticalObservation> readFile(const std::string& filepath);
+    static std::vector<OpticalObservation> readStream(std::istream& stream);
+    static std::optional<OpticalObservation> parseLine(const std::string& line);
+    static std::map<std::string, ObservationSet> readFileGrouped(const std::string& filepath);
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Parse MPC 80-column observation format (\texttt{observations/MPCReader.hpp}). AstDyS \texttt{.rwo} files are read by \texttt{observations::RWOReader::readFile()}.
+
+\section{Ephemeris}
+
+\subsection{astdyn::ephemeris::EphemerisProvider}
+
+Abstract provider (\texttt{ephemeris/EphemerisProvider.hpp}) with \texttt{getPosition()}, \texttt{getVelocity()}, \texttt{getState()} (all taking \texttt{CelestialBody} and \texttt{time::EpochTDB}, returning GCRF typed vectors), \texttt{getName()}, \texttt{getAccuracy()}, \texttt{isAvailable()}.
+
+\subsection{astdyn::ephemeris::DE441Provider}
+
+\begin{lstlisting}[language=C++]
+class DE441Provider : public EphemerisProvider {
+public:
+    explicit DE441Provider(const std::string& bsp_file);
+
+    math::Vector3<core::GCRF, physics::Distance>
+    getPosition(CelestialBody body, time::EpochTDB t) override;
+    math::Vector3<core::GCRF, physics::Velocity>
+    getVelocity(CelestialBody body, time::EpochTDB t) override;
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Provides planetary positions from JPL DE ephemerides.
+
+\textbf{Key Feature}: Implements a \textbf{native SPK reader}, removing the dependency on the external CSPICE toolkit. It directly parses standard \texttt{.bsp} files (the validation of Chapter~\ref{ch:validation_results} used \texttt{de440\_full.bsp}).
+
+\textbf{Usage} (as in Example 1):
+\begin{lstlisting}[language=C++]
+#include <astdyn/AstDyn.hpp>
+
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+ephem->setProvider(
+    std::make_shared<ephemeris::DE441Provider>("/path/to/de441.bsp"));
+// or, for all instances: PlanetaryEphemeris::setGlobalProvider(...)
+\end{lstlisting}
+
+\subsection{astdyn::ephemeris::AsteroidPerturbations}
+
+\begin{lstlisting}[language=C++]
+class AsteroidPerturbations {
+public:
+    AsteroidPerturbations();                                // empty set
+    explicit AsteroidPerturbations(const std::string& filename);
+
+    void loadAstDynDefaultSet();      // Pluto + 16 most massive DE441 asteroids
+    void loadSelection(int count, const std::vector<int>& numbers);
+    void loadSPK(const std::string& spk_file);
+
+    template <typename Frame>
+    math::Vector3<Frame, physics::Acceleration> computePerturbation(
+        const physics::CartesianStateTyped<Frame>& state, /* sun_pos_bary */ ...) const;
+
+    void setAsteroidEnabled(int number, bool enabled);
+    double getTotalMass() const;
+};
+\end{lstlisting}
+
+\textbf{Purpose}: Gravitational perturbations from massive asteroids (\texttt{ephemeris/AsteroidPerturbations.hpp}).
+
+\textbf{Default Model}: Pluto and the 16 most massive DE441 asteroids, loaded by \texttt{ForceField} when \texttt{use\_default\_asteroid\_set} is true. Elements from AstDyS-2 \texttt{.eq1} files at MJD 61200 TDT, GM from JPL IOM 392R-21-005 (DE441); positions from an SPK (\texttt{sb441-n16.bsp}, \texttt{sb441-n373s.bsp}) when one is loaded, otherwise two-body from the elements. The list of the 373 DE441 perturbers is in \texttt{ephemeris/De441Perturbers.hpp}. The body being propagated must be excluded with \texttt{exclude\_asteroids\_list}.
+
+\section{Exception Hierarchy}
+
+\textit{[Not implemented in the current library (verified 2026-12-05).]} The library throws standard exceptions: \texttt{std::runtime\_error} (I/O, parsing, integrator failures such as ``RKF78Integrator: Too many consecutive rejections'') and \texttt{std::invalid\_argument} (invalid parameters).
+
+\section{Type Aliases}
+
+\begin{lstlisting}[language=C++]
+namespace astdyn {
+
+// Eigen types (core/Types.hpp)
+using Vector3d = Eigen::Vector3d;
+using Vector6d = Eigen::Matrix<double, 6, 1>;
+using Matrix3d = Eigen::Matrix3d;
+using Matrix6d = Eigen::Matrix<double, 6, 6>;
+using MatrixXd = Eigen::MatrixXd;
+using VectorXd = Eigen::VectorXd;
+
+// Enumerations (core/Types.hpp, core/Enums.hpp)
+enum class TimeScale { UTC, UT1, TAI, TT, TDB, GPS };
+enum class IntegratorType { RK4, RKF78, SABA4, AAS, GAUSS, RADAU, GRKN64 };
+enum class EphemerisType { Analytical, DE441, CUSTOM };
+
+} // namespace
+\end{lstlisting}
+
+\section{Common Usage Patterns}
+
+\subsection{Complete Orbit Propagation}
+
+See Example 1 in Chapter~\ref{ch:examples} (compiled and run 2026-12-05).
+
+\subsection{Orbit Determination Workflow}
+
+See Example 3 in Chapter~\ref{ch:examples} (compiled 2026-12-05).
+
+\subsection{Calculating Position at Epoch t}
+
+A frequent requirement is to compute the position of an asteroid at a specific time $t$, different from the catalog epoch.
+
+\textbf{Using AstDynEngine (High-Level)} (compiled and run 2026-12-05):
+\begin{lstlisting}[language=C++]
+#include <astdyn/AstDyn.hpp>
+#include <astdyn/AstDynEngine.hpp>
+#include <astdyn/io/parsers/OrbFitEQ1Parser.hpp>
+
+using namespace astdyn;
+
+// 1. Read the starting orbit (AstDyS .eq1, ecliptic J2000)
+io::parsers::OrbFitEQ1Parser parser;
+auto e = parser.parse("203.eq1");
+constexpr double RAD_TO_DEG = constants::RAD_TO_DEG;
+auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+    e.epoch, e.semi_major_axis, e.eccentricity,
+    e.inclination * RAD_TO_DEG, e.longitude_asc_node * RAD_TO_DEG,
+    e.argument_perihelion * RAD_TO_DEG, e.mean_anomaly * RAD_TO_DEG);
+
+// 2. Configure the engine
+AstDynConfig config;
+config.ephemeris_file = "de440_full.bsp";
+AstDynEngine engine(config);
+engine.set_initial_orbit(orbit);
+
+// 3. Propagate and compute the apparent place seen from the geocentre
+auto t = time::EpochTDB::from_mjd(61100.0);
+auto state_at_t = engine.propagate_to(t);   // KeplerianStateTyped<ECLIPJ2000>
+auto place = engine.compute_asteroid_apparent_place(t, "500");
+
+std::cout << "a at t: " << state_at_t.a.to_au() << " AU\n";
+std::cout << "RA:  " << place.ra.to_hms() << "\n";
+std::cout << "Dec: " << place.dec.to_dms() << "\n";
+\end{lstlisting}
+
+\textbf{Using Propagator (Low-Level)}: \texttt{Propagator::propagate\_keplerian()} or \texttt{propagate\_cartesian()}, as in Example 1.
+
+\section{Summary}
+
+This chapter documented:
+
+\begin{enumerate}
+    \item \textbf{Constants and utilities}: Physical constants, math functions, time conversions
+    \item \textbf{Orbital elements}: KeplerianStateTyped, KeplerianElements, CometaryElements, conversions
+    \item \textbf{Force models}: ForceModel interface, ForceField implementation
+    \item \textbf{Integration}: Integrator interface, RKF78 and other integrators
+    \item \textbf{Propagation}: Propagator class; STM through StateTransitionMatrix
+    \item \textbf{Observations}: OpticalObservation, Observatory
+    \item \textbf{Orbit determination}: DifferentialCorrector, OrbFitAPI
+    \item \textbf{I/O}: Parsers for OrbFit and MPC formats
+    \item \textbf{Ephemeris}: EphemerisProvider, DE441Provider, AsteroidPerturbations
+    \item \textbf{Common patterns}: Complete workflow examples
+\end{enumerate}
+
+For detailed examples and tutorials, see Chapter~\ref{ch:examples}.

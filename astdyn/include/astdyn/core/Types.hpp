@@ -77,26 +77,6 @@ using KM_Per_Second = double;
 // Enumeration Types
 // ============================================================================
 
-/**
- * @brief Coordinate system types
- */
-enum class CoordinateSystem {
-    ECLIPTIC_J2000,     ///< Ecliptic coordinates, J2000.0
-    EQUATORIAL_J2000,   ///< Equatorial coordinates, J2000.0
-    BARYCENTRIC,        ///< Solar system barycentric
-    HELIOCENTRIC        ///< Heliocentric
-};
-
-/**
- * @brief Orbital element representation types
- */
-enum class ElementType {
-    KEPLERIAN,          ///< Classical Keplerian elements (a,e,i,Ω,ω,M)
-    CARTESIAN,          ///< Cartesian state vector (x,y,z,vx,vy,vz)
-    COMETARY,           ///< Cometary elements (q,e,i,Ω,ω,T)
-    EQUINOCTIAL,        ///< Equinoctial elements (for small e, i)
-    DELAUNAY            ///< Delaunay canonical elements
-};
 
 /**
  * @brief Time scale types
@@ -122,15 +102,6 @@ enum class ObservationType {
     ROVING_OBSERVER     ///< Roving observer
 };
 
-/**
- * @brief Integration method types
- */
-enum class IntegratorType {
-    RADAU15,            ///< Radau 15th order implicit
-    RUNGE_KUTTA_GAUSS,  ///< Runge-Kutta-Gauss
-    ADAMS_BASHFORTH,    ///< Adams-Bashforth-Moulton
-    BULIRSCH_STOER      ///< Bulirsch-Stoer
-};
 
 /**
  * @brief Force model components

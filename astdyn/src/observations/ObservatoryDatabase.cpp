@@ -7,6 +7,8 @@
 
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
+#include "astdyn/coordinates/CelestialToTerrestrial.hpp"
+#include "astdyn/time/TimeScale.hpp"
 #include <fstream>
 #include <sstream>
 #include <cmath>
@@ -16,9 +18,24 @@ namespace astdyn {
 namespace observations {
 
 // WGS84 ellipsoid parameters
-static constexpr double WGS84_A = 6378.137;      // Semi-major axis [km]
+static constexpr double WGS84_A = 6378137.0;      // Semi-major axis [m]
 static constexpr double WGS84_F = 1.0 / 298.257223563; // Flattening
-static constexpr double WGS84_B = WGS84_A * (1.0 - WGS84_F); // Semi-minor axis
+
+/// Geocentric site position straight from the MPC parallax constants.
+///
+/// rho*cos(phi') and rho*sin(phi') are already geocentric, in equatorial
+/// radii. Turning them into a latitude and feeding it to the geodetic
+/// conversion applied the flattening a second time: ~0.16 deg of latitude at
+/// +-30 deg, ~18 km of site, ~15 mas on a main-belt asteroid with the sign of
+/// the hemisphere -- measured on the AstDyS residuals of (3830).
+static math::Vector3<core::ITRF, physics::Distance> position_from_parallax_constants(
+    double longitude_rad, double rho_cos_phi, double rho_sin_phi)
+{
+    return math::Vector3<core::ITRF, physics::Distance>::from_si(
+        WGS84_A * rho_cos_phi * std::cos(longitude_rad),
+        WGS84_A * rho_cos_phi * std::sin(longitude_rad),
+        WGS84_A * rho_sin_phi);
+}
 
 // ============================================================================
 // Observatory Methods
@@ -29,15 +46,16 @@ void Observatory::computeGeocentricPosition() {
     computeParallaxConstants(latitude, altitude, rho_cos_phi, rho_sin_phi);
 }
 
-Eigen::Vector3d Observatory::getPositionJ2000(double mjd_utc) const {
-    // Convert ITRF position to J2000 using Earth rotation
-    // This accounts for Earth's rotation during observation
-    return coordinates::ReferenceFrame::transform_position(
-        position,
-        coordinates::FrameType::ITRF,
-        coordinates::FrameType::J2000,
-        mjd_utc
-    );
+math::Vector3<core::GCRF, physics::Distance> Observatory::getPositionGCRF(time::EpochUTC t) const {
+    // Full IAU chain, not the Earth Rotation Angle alone: without precession-
+    // nutation the site is rotated about the CIP of J2000 instead of today's,
+    // ~0.0025 rad apart in 2026 -- 15 km of site position, ~10 mas on a
+    // main-belt asteroid, with opposite sign in the two hemispheres. That is
+    // how it showed up against the AstDyS residuals of (3830).
+    const Eigen::Vector3d pos_itrf(position.x_si(), position.y_si(), position.z_si());
+    const auto itrf_from_gcrf = coordinates::gcrf_to_itrf(time::to_tt(t), time::to_ut1(t));
+    const Eigen::Vector3d pos_gcrf = itrf_from_gcrf.matrix().transpose() * pos_itrf;
+    return math::Vector3<core::GCRF, physics::Distance>::from_si(pos_gcrf.x(), pos_gcrf.y(), pos_gcrf.z());
 }
 
 // ============================================================================
@@ -103,10 +121,10 @@ size_t ObservatoryDatabase::loadFromMPCFile(const std::string& filepath) {
             double rho = std::sqrt(obs.rho_cos_phi * obs.rho_cos_phi +
                                   obs.rho_sin_phi * obs.rho_sin_phi);
             obs.latitude = std::atan2(obs.rho_sin_phi, obs.rho_cos_phi);
-            obs.altitude = (rho - 1.0) * WGS84_A * 1000.0; // Convert to meters
-            
-            // Compute geocentric position
-            obs.computeGeocentricPosition();
+            obs.altitude = (rho - 1.0) * WGS84_A; // meters
+
+            obs.position = position_from_parallax_constants(
+                obs.longitude, obs.rho_cos_phi, obs.rho_sin_phi);
             
             addObservatory(obs);
             count++;
@@ -164,14 +182,15 @@ void ObservatoryDatabase::loadDefaultObservatories() {
             obs.latitude = std::atan2(obs.rho_sin_phi, obs.rho_cos_phi);
             double rho = std::sqrt(obs.rho_cos_phi * obs.rho_cos_phi +
                                   obs.rho_sin_phi * obs.rho_sin_phi);
-            obs.altitude = (rho - 1.0) * WGS84_A * 1000.0;
+            obs.altitude = (rho - 1.0) * WGS84_A;
         } else {
             // Geocenter or space-based
             obs.latitude = 0.0;
             obs.altitude = 0.0;
         }
         
-        obs.computeGeocentricPosition();
+        obs.position = position_from_parallax_constants(
+            obs.longitude, obs.rho_cos_phi, obs.rho_sin_phi);
         addObservatory(obs);
     }
 }
@@ -205,31 +224,27 @@ std::vector<std::string> ObservatoryDatabase::getAllCodes() const {
 // Coordinate Conversion Functions
 // ============================================================================
 
-Eigen::Vector3d geodeticToGeocentric(
+math::Vector3<core::ITRF, physics::Distance> geodeticToGeocentric(
     double lon_geodetic,
     double lat_geodetic,
     double alt_meters)
 {
-    // WGS84 ellipsoid
-    double a = WGS84_A; // Semi-major axis [km]
-    double f = WGS84_F; // Flattening
-    double e2 = 2.0 * f - f * f; // Eccentricity squared
+    constexpr double a = WGS84_A;
+    constexpr double f = WGS84_F;
+    constexpr double e2 = 2.0 * f - f * f;
     
-    // Radius of curvature in prime vertical
-    double sin_lat = std::sin(lat_geodetic);
-    double N = a / std::sqrt(1.0 - e2 * sin_lat * sin_lat);
+    const double sin_lat = std::sin(lat_geodetic);
+    const double cos_lat = std::cos(lat_geodetic);
+    const double sin_lon = std::sin(lon_geodetic);
+    const double cos_lon = std::cos(lon_geodetic);
     
-    // Geocentric Cartesian coordinates [km]
-    double h_km = alt_meters / 1000.0;
-    double cos_lat = std::cos(lat_geodetic);
-    double cos_lon = std::cos(lon_geodetic);
-    double sin_lon = std::sin(lon_geodetic);
+    const double N = a / std::sqrt(1.0 - e2 * sin_lat * sin_lat);
     
-    double x = (N + h_km) * cos_lat * cos_lon;
-    double y = (N + h_km) * cos_lat * sin_lon;
-    double z = (N * (1.0 - e2) + h_km) * sin_lat;
+    const double x = (N + alt_meters) * cos_lat * cos_lon;
+    const double y = (N + alt_meters) * cos_lat * sin_lon;
+    const double z = (N * (1.0 - e2) + alt_meters) * sin_lat;
     
-    return Eigen::Vector3d(x, y, z);
+    return math::Vector3<core::ITRF, physics::Distance>::from_si(x, y, z);
 }
 
 void computeParallaxConstants(
@@ -240,16 +255,12 @@ void computeParallaxConstants(
 {
     // WGS84 parameters
     double f = WGS84_F;
-    double e2 = 2.0 * f - f * f;
     
     double sin_lat = std::sin(lat_geodetic);
     double cos_lat = std::cos(lat_geodetic);
     
-    // Radius of curvature
-    double N = WGS84_A / std::sqrt(1.0 - e2 * sin_lat * sin_lat);
-    
     // Height above ellipsoid in units of Earth radii
-    double h_earth_radii = (alt_meters / 1000.0) / WGS84_A;
+    double h_earth_radii = alt_meters / WGS84_A;
     
     // Geocentric latitude (phi prime)
     double tan_phi_prime = (1.0 - f) * (1.0 - f) * std::tan(lat_geodetic);

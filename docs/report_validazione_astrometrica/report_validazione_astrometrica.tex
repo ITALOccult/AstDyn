@@ -1,0 +1,637 @@
+% Report di validazione scientifica della catena astrometrica e delle occultazioni di AstDyn.
+% Ogni numero viene dai file del controllo qualita' (astdyn/docs/qc/2026-12-05/data); tabelle e
+% figure sono generate da figure/genera_tabelle.py e figure/genera_figure.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{caption}
+\captionsetup{font=small}
+
+\newcommand{\qc}[1]{\nolinkurl{#1}}
+
+\title{Validazione della catena astrometrica e delle occultazioni\\di AstDyn\\[4pt]
+\large Report tecnico-scientifico}
+\author{Michele Bigi\\ \small GAM -- ITALOccult (Gruppo Astrofili Massesi)}
+\date{6 dicembre 2026 \\ \small Versione 1 (italiano); la traduzione inglese seguirà}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\small
+\textbf{Nota sui dati.} Ogni numero, tabella e figura di questo report viene da misure reali,
+eseguite fra il 5 e il 6 dicembre 2026 e conservate con gli script che le hanno prodotte nella
+cartella \qc{astdyn/docs/qc/2026-12-05/} del repository della libreria (qui abbreviata
+\emph{QC}). Il rapporto del controllo qualità (\qc{RAPPORTO_CONTROLLO_QUALITA.md}) e il
+documento \qc{VALIDAZIONE_ASTDYN_VS_HORIZONS.md} contengono il dettaglio di ogni misura.
+Non sono stati usati dati sintetici.}}
+\end{center}
+
+\tableofcontents
+
+%======================================================================
+\section{Scopo e perimetro}
+
+AstDyn (\emph{Asteroid Dynamics}) è la libreria C++ (\url{https://github.com/ITALOccult/AstDyn}, licenza MIT) che
+l'applicazione IOccultCalc usa per prevedere le occultazioni stellari da asteroidi. Questo report
+valida la catena di calcolo
+\begin{center}
+elementi orbitali $\rightarrow$ propagazione a $n$ corpi $\rightarrow$ posizione astrometrica\\
+$\rightarrow$ geometria dell'occultazione $\rightarrow$ incertezza trasversale
+\end{center}
+confrontandola con riferimenti indipendenti:
+\begin{itemize}
+  \item \textbf{JPL Horizons}: elementi osculatori e posizioni astrometriche (test A e B);
+  \item \textbf{AstDyS}: elementi orbitali e covarianze dei file \texttt{.eq1} (test C) e servizio
+        di effemeridi;
+  \item \textbf{OccultWatcher Cloud (OWC)}: due eventi pubblicati, riprodotti dagli elementi
+        besseliani dei loro record (test D);
+  \item un \textbf{calcolo indipendente} dell'evento in Python (astropy, pyerfa) da vettori di
+        Horizons e stella Gaia DR3;
+  \item \textbf{ERFA} (derivata da SOFA) per la rotazione celeste--terrestre.
+\end{itemize}
+
+\paragraph{Perimetro.} Sei asteroidi per i test A--C, da un NEA in avvicinamento (Eros, 0,40~AU) a
+oggetti della fascia principale; due eventi del 25 dicembre 2026 per il test D. AstDyS fornisce
+\emph{solo} gli elementi di partenza e JPL \emph{solo} quelli di riferimento: ogni propagazione è
+di AstDyn. Il report misura l'accordo con i riferimenti; non è una certificazione, e i limiti
+noti sono dichiarati nella sezione~\ref{sec:limiti}.
+
+%======================================================================
+\section{Metodi}
+
+\subsection{Separazione delle sorgenti di errore}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+Test & Sorgente & Come si isola \\
+\midrule
+A & propagazione (integratore e forze) & elementi di partenza JPL, propagati da AstDyn, contro gli elementi osculatori di Horizons alla stessa data \\
+B & modello di osservazione & stessa orbita JPL: posizione astrometrica geocentrica di AstDyn contro Horizons (\texttt{QUANTITIES=1}) \\
+C & orbita di partenza & stessa propagazione AstDyn, partendo dalla \texttt{.eq1} di AstDyS invece che da JPL \\
+D & geometria dell'evento & impatto, istante di massimo avvicinamento (TCA), velocità e durata contro il calcolo indipendente e OWC \\
+E & incertezza & sigma trasversale lineare contro differenze finite e Monte Carlo con orbite propagate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Modello di forze e integrazione}
+
+\begin{itemize}
+  \item Sole, otto pianeti e Plutone, Luna: effemeridi JPL DE440 \cite{Park2021}
+        (\texttt{de440\_full.bsp}); Horizons usa DE441.
+  \item Perturbatori asteroidali: i 16 asteroidi più massivi di DE441 (\texttt{sb441-n16.bsp}).
+  \item Relatività del Sole (PPN, $\beta=\gamma=1$), $J_2$ del Sole e della Terra.
+  \item Forze non gravitazionali (Yarkovsky A1, A2, A3 e pressione di radiazione) disponibili ma
+        spente nella campagna dei sei asteroidi, come nei default dell'applicazione.
+  \item GM dei pianeti: JPL DE440 dal file NAIF \texttt{gm\_de440.tpc}, valori dei sistemi
+        planetari; GM del Sole: $k^2$ gaussiano, coerente con gli elementi di AstDyS.
+  \item Integratore di default: Runge--Kutta--Fehlberg 7(8), tolleranza $10^{-14}$, passo iniziale
+        0,1~giorni. Altri integratori (Gauss, Radau, GRKN64, AAS, SABA4 \cite{LaskarRobutel2001},
+        RK4) sono stati verificati uno a uno (sezione~\ref{sec:integratori}).
+\end{itemize}
+
+\subsection{Tempo e orientazione della Terra}
+
+\begin{itemize}
+  \item Scale di tempo: TDB per la dinamica, UTC con i secondi intercalari, TT$-$TAI = 32,184~s.
+  \item UT1$-$UTC e coordinate del polo $x_p$, $y_p$ dal file IERS \texttt{finals2000A.all}
+        (Rapid Service/Prediction Centre, file del 2026-12-03, scaricato il 2026-12-05). Per il
+        25 dicembre 2026 i valori sono previsioni: UT1$-$UTC $=-0{,}1146$~s,
+        $x_p = 0{,}0844''$, $y_p = 0{,}3537''$ (incertezza dichiarata circa 4~mas).
+  \item Precessione IAU 2006 e nutazione IAU 2000A completa \cite{Mathews2002} (678 termini
+        luni-solari e 687 planetari, coefficienti copiati da ERFA), origine CIO $s$ IAU 2006,
+        locatore $s'$, moto polare $\mathbf{W} = R_1(-y_p)\,R_2(-x_p)\,R_3(s')$, secondo le IERS
+        Conventions 2010 \cite{IERS2010}.
+  \item Frame bias ICRS--J2000 secondo IERS 2010 (eq.~5.33).
+\end{itemize}
+
+\subsection{Posizione astrometrica e occultazione}
+
+La posizione astrometrica geocentrica è corretta per il tempo luce, senza aberrazione annua e
+senza deflessione, come la grandezza \texttt{QUANTITIES=1} di Horizons. Nelle occultazioni la
+deflessione della luce è applicata a stella e asteroide. Le stelle vengono da Gaia DR3
+\cite{GaiaDR3}, propagate all'evento con moto proprio e parallasse. La geometria dell'ombra usa il
+piano fondamentale e l'ellissoide WGS84.
+
+\subsection{Covarianza}
+
+La sigma trasversale dell'ombra viene dalla covarianza dell'orbita: il metodo, le sue origini e la
+verifica sono nella sezione~\ref{sec:covarianza}. Riferimento generale per la determinazione
+orbitale e la propagazione della covarianza: Milani \& Gronchi \cite{MilaniGronchi2010}.
+
+%======================================================================
+\section{Dati e riproducibilità}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Voce & Valore \\
+\midrule
+Libreria & AstDyn, commit \texttt{99c6404} (campagna del settimo giro con il codice \texttt{1354eb3}; fit e covarianza con \texttt{43b5f67}), branch \nolinkurl{claude/project-thread-kat0pg} \\
+Applicazione e bridge & IOccultCalc-app, commit \texttt{584e6bd}; AstDyn come submodule \\
+Sistema & macOS su Apple Silicon (arm64), clang; libomp 23.1.0 compilata per macOS 14 \\
+Effemeridi & DE440 (\texttt{de440\_full.bsp}), \texttt{sb441-n16.bsp} \\
+Orbite di partenza & \texttt{.eq1} di AstDyS, epoca MJD 61200,0 TDT (copie in QC \qc{data/input_eq1/}); elementi JPL da Horizons alla stessa epoca \\
+Catalogo stellare & Gaia DR3 (catalogo locale \texttt{gaia\_dr3\_occult\_pro.db}) \\
+Riferimento ERFA & pyerfa 2.0.1.5 \\
+Dati IERS & \texttt{finals2000A.all} del 2026-12-03 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Comandi.} La campagna completa (test A, B, C, eventi, tracce d'ombra) è
+\qc{scripts/campaign11.sh}; gli strumenti \qc{validation_propagation} e
+\qc{validation_positions} del repository dell'app interrogano Horizons e usano il motore tramite
+la stessa API C dell'applicazione. Gli altri script citati nel testo stanno in QC
+\qc{scripts/}. Le tabelle di questo report si rigenerano con
+\qc{figure/genera_tabelle.py} e le figure con \qc{figure/genera_figure.py}.
+
+\paragraph{Suite di test.} 264 test di unità passano, nessuno saltato, con le variabili d'ambiente
+che indicano effemeridi, SPK, catalogo degli osservatori e dati (senza, ctest ne salta 16);
+fra questi il confronto con ERFA della nutazione, dell'origine CIO e della matrice
+celeste--terrestre, e il confronto del frame bias.
+
+%======================================================================
+\section{Test A: propagazione contro JPL Horizons}
+
+Elementi di partenza JPL all'epoca MJD 61200,0 TDB, propagati da AstDyn fino a $\pm 180$ giorni e
+confrontati con gli elementi osculatori che Horizons pubblica alla stessa data. La tabella
+riporta la distanza 3D fra le due posizioni, divisa per la distanza geocentrica: è un limite
+superiore dello scarto angolare, perché contiene anche la componente lungo la linea di vista.
+
+\begin{table}[H]\centering\small
+\caption{Test A, scarto da Horizons in mas (QC \qc{data/campagna_giro7/*_prop.txt}).}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Asteroide & $-180$\,g & $-90$\,g & $-60$\,g & $-30$\,g & $+30$\,g & $+60$\,g & $+90$\,g & $+180$\,g \\
+\midrule
+\csname @@input\endcsname tabelle/test_a.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figure/test_a.pdf}
+\caption{Test A: scarto della propagazione di AstDyn da Horizons in funzione dell'intervallo di
+propagazione (stessi dati della tabella).}
+\end{figure}
+
+\paragraph{Risultato.} Cinque asteroidi su sei stanno entro 0,04~mas fino a $\pm 180$ giorni.
+Bennu arriva a 1,85~mas perché nella campagna le forze non gravitazionali sono spente. Con la
+pressione di radiazione di JPL SBDB scende a 0,47~mas a $-180$ giorni; per (99942) Apophis il
+modello A1, A2 porta lo scarto da 1,50 a 0,01~mas (QC \qc{data/forze_non_gravitazionali/}). Il
+residuo di Bennu viene dal modello termofisico della soluzione JPL\#118, che AstDyn non
+riproduce.
+
+%======================================================================
+\section{Test B: posizione astrometrica a parità di orbita}
+
+Stessa orbita JPL; si confrontano le posizioni astrometriche geocentriche di AstDyn e di Horizons.
+L'ultima colonna centrale (MJD 61200) è l'epoca degli elementi, senza propagazione.
+
+\begin{table}[H]\centering\small
+\caption{Test B, scarto totale da Horizons in mas, alle epoche MJD 61020, 61110, 61140, 61170,
+\textbf{61200}, 61230, 61260, 61290, 61380 (QC \qc{data/campagna_giro7/*_pos.txt}, righe
+``motore'').}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Asteroide & 61020 & 61110 & 61140 & 61170 & \textbf{61200} & 61230 & 61260 & 61290 & 61380 \\
+\midrule
+\csname @@input\endcsname tabelle/test_b.tex 
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Risultato.} All'epoca degli elementi lo scarto è $\le 0{,}01$~mas (Bennu 0,14~mas):
+frame, tempo luce e DE440 contro DE441 non lasciano residui visibili. Sull'intero intervallo lo
+scarto resta $\le 0{,}04$~mas per cinque oggetti su sei e segue il test A per Bennu.
+
+%======================================================================
+\section{Test C: calcolo con gli elementi AstDyS}
+
+Stesso motore e stesse epoche; l'orbita di partenza è la \texttt{.eq1} di AstDyS. La tabella è lo
+scarto da Horizons.
+
+\begin{table}[H]\centering\small
+\caption{Test C, scarto da Horizons in mas con l'orbita \texttt{.eq1} di AstDyS (QC
+\qc{data/campagna_giro7/*_pos.txt}, righe ``orbita AstDyS'').}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Asteroide & 61020 & 61110 & 61140 & 61170 & \textbf{61200} & 61230 & 61260 & 61290 & 61380 \\
+\midrule
+\csname @@input\endcsname tabelle/test_c.tex 
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Risultato.} Lo scarto va da 2,3~mas ((9091)) a 490~mas (Bennu), ed è già presente
+all'epoca degli elementi (da 10,5 a 395,6~mas), dove non c'è propagazione: è la differenza fra
+due soluzioni orbitali indipendenti, AstDyS e JPL, non un errore del motore (test A e B). La
+scelta dell'orbita di partenza pesa due o tre ordini di grandezza più del motore.
+
+\paragraph{Servizio di effemeridi di AstDyS.} Le effemeridi di AstDyS (passo 30 giorni, risoluzione
+0,001~s in RA e 0,01$''$ in Dec, cioè circa 10--15~mas) sono state confrontate con AstDyn che parte
+dalla stessa \texttt{.eq1} (QC \qc{data/campagna_giro6/astdys_cmp.txt}). Per Eros e Bennu
+coincidono entro la risoluzione del servizio (0,6--11~mas). Per (9091), Ceres, Pallas e
+(420248) differiscono già all'epoca degli elementi (17--577~mas): il servizio usa per questi oggetti
+un'orbita diversa dalla \texttt{.eq1} pubblicata lo stesso giorno, quindi il confronto non misura
+il motore.
+
+%======================================================================
+\section{Test D: occultazioni del 25 dicembre 2026}
+
+Per ogni evento la geometria è calcolata da AstDyn con la \texttt{.eq1} di AstDyS e con gli
+elementi JPL, da un calcolo indipendente in Python (vettori astrometrici di Horizons con
+\texttt{VEC\_CORR=LT}, stella Gaia DR3 propagata con astropy/erfa) e da OWC. I valori di OWC
+vengono dagli elementi besseliani del record (\texttt{<Elements>}: ora UT di riferimento, $x$,
+$y$ in raggi terrestri e loro derivate orarie): il minimo di $\sqrt{x^2+y^2}$ dà impatto e TCA.
+Le TCA di AstDyn, calcolate in TDB, sono convertite in UT con TT$-$UTC = 69,184~s.
+
+\begin{table}[H]\centering\small
+\caption{Eventi del 25 dicembre 2026 (QC \qc{data/campagna_giro7/event_*.txt},
+\qc{data/eventi_indipendenti/}).}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{llrrrr}
+\toprule
+Evento & Grandezza & AstDyn, \texttt{.eq1} & AstDyn, elementi JPL & Indipendente & OWC \\
+\midrule
+(9091) & TCA (UT) & 00:09:13,17 & 00:09:16,59 & 00:09:16,58 & 00:09:16,57 \\
+ & impatto & 1565,7 km & 1563,9 km & 1563,6 km & 1563,79 km \\
+ & velocità & 13,18 km/s & 13,18 km/s & 13,180 km/s & 13,180 km/s \\
+\midrule
+(420248) & TCA (UT) & 00:12:33,80 & 00:12:30,74 & 00:12:30,75 & 00:12:30,72 \\
+ & impatto & 812,3 km & 847,4 km & 847,8 km & 847,22 km \\
+ & velocità & 14,76 km/s & 14,76 km/s & 14,763 km/s & 14,763 km/s \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Stessa orbita, stessa stella.} OWC usa le soluzioni JPL\#67 ((9091), 2026-08-11) e
+JPL\#23 ((420248), 2026-03-14), le stesse che l'API SBDB di JPL restituiva il 6 dicembre 2026 e
+che AstDyn scarica da Horizons. Le stelle di OWC (TYC~1350-00553-1 e UCAC4~575-034498) sono le
+stelle Gaia DR3 3363101199707149440 e 3381329040909932032 usate da AstDyn: propagate all'evento,
+le loro coordinate Gaia distano da quelle di OWC 0,06 e 0,65~mas.
+
+\paragraph{Risultato.} A parità di soluzione orbitale AstDyn concorda con OWC entro 0,1~km
+((9091)) e 0,2~km ((420248)), con il calcolo indipendente entro 0,3 e 0,4~km, e sulle TCA entro
+0,02~s. Con gli elementi AstDyS l'impatto cambia di 1,9 e 34,9~km, entro la sigma trasversale
+della covarianza AstDyS (sezione~\ref{sec:covarianza}).
+
+\paragraph{Nota sulla provenienza dei dati OWC.} Il record di (9091) è il file XML esportato da
+OWC (QC \qc{data/eventi_indipendenti/owc_9091_20261225.xml}); quello di (420248) è l'XML
+del record OWC incollato da Michele Bigi (\qc{owc_420248_20261225.xml}), identico campo per campo
+alla trascrizione usata in una prima versione (\qc{owc_420248_20261225.txt}). Valori OWC pubblicati in versioni precedenti di questo lavoro
+(15--17~km di scarto su (9091), 797~km su (420248)) venivano da una lettura sbagliata del campo
+\texttt{<Elements>} nell'applicazione, corretta il 5 dicembre 2026.
+
+%======================================================================
+\section{Covarianza e propagazione degli errori}\label{sec:covarianza}
+
+\subsection{Origine della covarianza iniziale}
+
+La sigma trasversale dell'evento può partire da due covarianze diverse; l'utente sceglie quale
+(impostazione \emph{Covarianza dell'orbita}, chiave YAML \texttt{occultation.covariance\_source}),
+e il confronto con OWC scrive l'origine accanto alla sigma.
+\begin{enumerate}
+  \item[(a)] \textbf{Covarianza AstDyS} (default), pubblicata nel file \texttt{.eq1} insieme agli
+        elementi: matrice $6\times 6$ negli elementi equinoziali ($a$~[AU], $h$, $k$, $p$, $q$,
+        $\lambda$~[$^\circ$]), eclittica J2000, data come triangolo superiore (21 valori).
+  \item[(b)] \textbf{Covarianza del nostro fit} alle osservazioni \texttt{.rwo} di AstDyS
+        (correzione differenziale): matrice $6\times6$ dello stato cartesiano eclittico J2000 in
+        AU e AU/giorno all'epoca del fit, $(A^TWA)^{-1}$ con i pesi a priori, non moltiplicata per
+        il $\chi^2$ ridotto. Si usa solo con gli elementi dello stesso fit; altrimenti la sigma non
+        viene calcolata, invece di ripiegare in silenzio sull'origine (a).
+\end{enumerate}
+
+\subsection{Propagazione fino all'evento}
+
+\begin{enumerate}
+  \item Per l'origine (a): lettura della \texttt{.eq1}, controllo di simmetria e definita
+        positività, scala ad $a$ in km e $\lambda$ in radianti, jacobiana equinoziale
+        $\rightarrow$ cartesiano, unità AU e AU/giorno. Per l'origine (b) la matrice è già
+        cartesiana.
+  \item Trasporto con la matrice di transizione $\Phi$ e il tensore del secondo ordine $\Psi$
+        (\nolinkurl{StateTransitionTensor}). L'integratore è proprio e fisso, indipendente da quello
+        scelto dall'utente: schema simplettico \emph{drift--kick--drift} di Yoshida di ordine 4 con
+        il passo di AAS, precisione $10^{-4}$ (modificabile solo con la variabile d'ambiente
+        \nolinkurl{ASTDYN_STT_PRECISION}). La traiettoria nominale usa tutte le forze; le equazioni
+        variazionali contengono solo Sole, $J_2$ solare e termini diretti di pianeti e asteroidi:
+        mancano relatività, termini indiretti e forze non gravitazionali.
+  \item Proiezione sul piano del cielo all'evento e somma della covarianza della stella Gaia DR3
+        ($5\times5$, con le correlazioni), propagata all'epoca dell'evento.
+  \item Componente normale alla velocità dell'ombra, moltiplicata per la distanza geocentrica: è la
+        sigma trasversale in km.
+\end{enumerate}
+
+\subsection{Verifica indipendente della propagazione}
+
+Le orbite vengono propagate con il motore completo (RKF78, tolleranza $10^{-14}$, tutte le forze),
+senza usare $\Phi$ né $\Psi$.
+\begin{itemize}
+  \item \textbf{Differenze finite}: orbite spostate di $\pm 1\sigma$ lungo i sei autovettori della
+        covarianza; dalle derivate dell'impatto si ricava la sigma lineare
+        (\qc{scripts/fd_sigma_samples.py}, \qc{scripts/fd_sigma_fit.py}).
+  \item \textbf{Monte Carlo}: 500 orbite estratte dalla covarianza \texttt{.eq1} per ciascun evento
+        (\qc{scripts/mc_sample_eq1.py}, seme 20261206), ognuna propagata fino all'evento
+        (\qc{scripts/mc_event.cpp}). Vicino al massimo avvicinamento il vettore impatto è normale
+        alla velocità dell'ombra, quindi la variazione dell'impatto è lo spostamento trasversale.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Sigma trasversale: trasporto del motore contro propagazione completa delle orbite
+(QC \qc{data/covarianza/}).}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{llrrl}
+\toprule
+Evento & Origine & Trasporto (STT) & Differenze finite & Monte Carlo (500 orbite) \\
+\midrule
+(9091) & AstDyS & 23,219 km & 23,216 km & ogni orbita entro 1,1 m dalla previsione lineare \\
+(420248) & AstDyS & 102,176 km & 102,176 km & ogni orbita entro 6,4 m dalla previsione lineare \\
+(9091) & fit default & 12,115 km & 12,111 km & -- \\
+(420248) & fit default & 57,652 km & 57,651 km & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\textwidth]{figure/mc_9091.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{figure/mc_420248.pdf}
+\caption{Monte Carlo: impatti delle 500 orbite rispetto al nominale, con la gaussiana della sigma
+lineare. Le deviazioni standard dei campioni (21,85 e 102,74~km) differiscono dalle lineari (23,22
+e 102,18~km) solo per il campionamento: la previsione lineare applicata alle stesse orbite dà
+21,847 e 102,736~km (QC \qc{data/covarianza/mc_confronto_lineare.txt}).}
+\end{figure}
+
+\paragraph{Risultato.} Per questi eventi, a 199 giorni dall'epoca degli elementi, la propagazione
+dell'incertezza è lineare entro il metro e il trasporto del motore coincide con le propagazioni
+complete, per entrambe le origini della covarianza: le forze escluse dalle equazioni variazionali
+qui non pesano.
+
+\subsection{Il nostro fit rispetto a OrbFit/AstDyS}
+
+Il fit usa un RKF78 dedicato (tolleranza $10^{-11}$) e una jacobiana analitica di Sole e pianeti
+per le derivate parziali, senza asteroidi, relatività e forze non gravitazionali; l'opzione della
+jacobiana numerica esiste nel codice ma non viene applicata. Dal file \texttt{.rwo} di AstDyS
+(intestazione \texttt{errmod = 'fcct14'}) prende i pesi a priori (colonne RMS) e sottrae la
+correzione di catalogo (colonne Bias). Diversamente da AstDyS riduce i pesi delle notti con più di
+quattro osservazioni, ripesa ogni stazione dai propri residui, applica un proprio rigetto degli
+outlier invece dei flag di selezione del \texttt{.rwo}, e non scala la covarianza con il
+$\chi^2$. \textbf{Non è equivalente a OrbFit.}
+
+\begin{table}[H]\centering\small
+\caption{Nostro fit alle osservazioni \texttt{.rwo} di AstDyS (scaricate il 2026-12-06; QC
+\qc{data/covarianza/fit/}).}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrr}
+\toprule
+ & (9091) & (420248) \\
+\midrule
+Osservazioni / scartate dal nostro fit & 3402 / 70 & 289 / 0 \\
+Scartate da AstDyS nel \texttt{.rwo} & 11 & 1 \\
+RMS dei residui & 0,350$''$ & 0,362$''$ \\
+$\chi^2$ ridotto & 0,457 & 0,606 \\
+Impatto con l'orbita del fit & 1559,8 km & 922,7 km \\
+Impatto con elementi JPL (OWC) & 1563,9 (1563,79) km & 847,4 (847,22) km \\
+Distanza dell'orbita del fit da JPL & 4,1 km = 0,34\,$\sigma_\text{fit}$ & 75,3 km = 1,31\,$\sigma_\text{fit}$ \\
+Distanza dell'orbita AstDyS da JPL & 1,8 km = 0,08\,$\sigma_\text{AstDyS}$ & 35,1 km = 0,34\,$\sigma_\text{AstDyS}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+La propagazione della covarianza del fit di default è verificata; \textbf{la covarianza di quel
+fit in sé non lo è}: il $\chi^2$ ridotto è sotto uno, il rigetto degli outlier è più severo di
+quello di AstDyS e su (420248) l'orbita del fit cade a 1,31 delle sue sigma da JPL.
+
+\paragraph{Fit ``come AstDyS''.} Con l'opzione che usa solo le osservazioni selezionate nel
+\texttt{.rwo}, i suoi pesi a priori e nessuna ripesatura né rigetto proprio (chiave
+\texttt{diffcorr.use\_rwo\_selection}), il nostro fit ritrova orbita e covarianza di AstDyS (QC
+\qc{data/covarianza/fit_modi/}):
+
+\begin{table}[H]\centering\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrr}
+\toprule
+ & (9091) default & (9091) come AstDyS & (420248) default & (420248) come AstDyS \\
+\midrule
+Osservazioni usate / scartate & 3402 / 70 & 3391 / 0 & 289 / 0 & 288 / 0 \\
+$\chi^2$ ridotto & 0,457 & 0,170 & 0,606 & 0,306 \\
+Impatto con l'orbita del fit & 1559,76 km & 1565,39 km & 922,14 km & 811,55 km \\
+Impatto con la \texttt{.eq1} AstDyS & 1565,74 km & 1565,74 km & 812,30 km & 812,30 km \\
+$1\sigma$ dal fit (non scalata) & 12,11 km & 23,18 km & 57,66 km & 96,67 km \\
+$1\sigma$ dalla \texttt{.eq1} AstDyS & 23,22 km & 23,22 km & 102,18 km & 102,18 km \\
+$1\sigma$ dal fit scalata per $\chi^2$ ridotto & 8,20 km & 9,55 km & 44,86 km & 53,45 km \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Si usa la covarianza \textbf{non scalata}, come la pubblica AstDyS: è quella che la riproduce. Le
+differenze finite sul fit come AstDyS di (420248) danno 96,674~km come il trasporto, e la sigma
+resta la stessa quando gli elementi del fit sono propagati a un'altra data (il bridge riporta lo
+stato all'epoca della covarianza). Nel farlo è emerso che il lettore \texttt{.rwo} sostituiva
+l'RMS 999 con cui AstDyS esclude un'osservazione con il valore di default di 1$''$: corretto.
+Su scelta di Michele Bigi il fit ``come AstDyS'' è dal 6 dicembre 2026 il fit predefinito
+dell'applicazione; la sigma degli eventi resta calcolata per default dalla covarianza AstDyS.
+
+Durante questa verifica è emerso anche un errore, ora corretto: con un codice osservatorio
+sconosciuto il fit riduceva l'osservazione dal geocentro, in silenzio. Con l'orbita AstDyS di
+(420248) i residui avevano RMS 1,39$''$ invece di 0,37$''$ (AstDyS nel \texttt{.rwo}: 0,375$''$
+in RA e 0,291$''$ in Dec); ora il fit si ferma con l'elenco dei codici mancanti.
+
+\subsection{Confronto con la sigma di OWC}
+
+\begin{table}[H]\centering\small
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{lrrrl}
+\toprule
+Evento & AstDyn, AstDyS & AstDyn, fit default / come AstDyS & OWC & Soluzione usata da OWC \\
+\midrule
+(9091) & 23,2 km & 12,1 / 23,2 km & 1,85 km (0,0014$''$) & JPL\#67, ``Known errors'' \\
+(420248) & 102,2 km & 57,7 / 96,7 km & 99,9 km (0,0647$''$) & JPL\#23, ``Known errors'' \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+La differenza su (9091) viene dalla covarianza della soluzione orbitale, non dal metodo:
+dall'API SBDB di JPL (interrogata il 6 dicembre 2026, QC \qc{data/covarianza/sbdb_*.json})
+l'incertezza formale del semiasse maggiore è $5{,}4\times10^{-10}$~AU per JPL\#67 contro
+$5{,}35\times10^{-9}$~AU della \texttt{.eq1} AstDyS, dieci volte di più; per (420248) le due
+soluzioni hanno incertezze simili ($3{,}2\times10^{-8}$ contro $4{,}8\times10^{-8}$~AU) e le due
+sigma coincidono. Le sigma di SBDB si riferiscono a epoche di covarianza diverse e servono solo
+come ordine di grandezza; il calcolo di OWC non è stato riprodotto.
+
+%======================================================================
+\section{Integratori}\label{sec:integratori}
+
+Ogni integratore è stato verificato nel codice, per ordine di convergenza a passo fisso su un'orbita
+kepleriana esatta (ordini misurati: RK4 4,0; RKF78 8,2; Gauss 6,0; Radau 5,7; GRKN64 5,9; AAS 6,0)
+e contro Horizons su (9091) e (1566) Icarus. La tabella riporta i tre integratori con i parametri
+di default dell'applicazione.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Errore di posizione in km contro Horizons o contro la soluzione kepleriana esatta; fra
+parentesi il tempo di calcolo in s (QC \qc{data/integratori/aas_final.txt}).}
+\adjustbox{max width=\textwidth}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Caso & Integratore & $+30$\,g & $+100$\,g & $+365$\,g & $+1000$\,g & $+3000$\,g \\
+\midrule
+\csname @@input\endcsname tabelle/integratori.tex 
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Il passo di AAS può essere reso simmetrico nel tempo \cite{HutMakinoMcMillan1995}: su 200 orbite a
+due corpi l'energia resta limitata ($\sim 6\times10^{-11}$) invece di derivare linearmente
+($-2{,}9\times10^{-8}$), al costo di un tempo circa quattro volte maggiore (opzione non
+predefinita).
+
+%======================================================================
+\section{Orientazione della Terra: nutazione e moto polare}
+
+Fino al 6 dicembre 2026 la libreria usava una nutazione IAU 2000B ridotta a 20 termini, $s=-XY/2$
+e nessun moto polare. La tabella confronta la catena prima e dopo la correzione con ERFA
+(\texttt{c2i06a}, \texttt{c2t06a}) su 26 date del 2025--2026, con $x_p$ e $y_p$ dal file IERS
+(QC \qc{data/nutazione_moto_polare/nut_compare.txt}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+Grandezza & Prima & Dopo \\
+\midrule
+Matrice GCRS$\rightarrow$CIRS & 1,0--6,7 mas & $\le 2{,}3\times10^{-8}$ mas \\
+Matrice GCRS$\rightarrow$ITRS con moto polare & 324--477 mas (10,0--14,7 m a terra) & $\le 2{,}3\times10^{-8}$ mas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figure/nutazione.pdf}
+\caption{Scarto da ERFA della catena precedente: solo precessione--nutazione (asse sinistro) e
+catena completa senza moto polare, espressa a terra (asse destro).}
+\end{figure}
+
+Sugli eventi del 25 dicembre la traccia d'ombra a terra si sposta di 8,2~m in media (massimo
+11,4~m) per (9091) e di 6,4~m (massimo 12,0~m) per (420248). Impatto, TCA e test B non cambiano:
+sono grandezze geocentriche.
+
+%======================================================================
+\section{Budget degli errori}
+
+Valori misurati in questo report, per un evento in fascia principale a circa 2~AU e
+circa 200 giorni dall'epoca degli elementi.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+Sorgente & Angolo & Effetto sull'ombra \\
+\midrule
+Propagazione (test A, cinque oggetti su sei) & $\le 0{,}04$ mas & $\le 0{,}06$ km \\
+Modello di osservazione all'epoca (test B) & $\le 0{,}01$ mas & $\le 0{,}02$ km \\
+Motore contro calcolo indipendente (test D) & -- & 0,3--0,4 km \\
+Motore contro OWC, stessa orbita (test D) & -- & 0,1--0,2 km \\
+Orientazione della Terra, previsione IERS (moto polare) & $\sim 4$ mas & $\sim 0{,}1$ m a terra \\
+Stella Gaia DR3, stessa stella di OWC & 0,06--0,65 mas & 0,1--1,0 km \\
+Orbita di partenza AstDyS contro JPL (test C, D) & 2--490 mas & 1,9 e 34,9 km sugli eventi \\
+Incertezza dell'orbita (1$\sigma$, covarianza AstDyS) & -- & 23 e 102 km \\
+Incertezza dell'orbita (1$\sigma$, nostro fit come AstDyS) & -- & 23 e 97 km \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La conversione angolo--km usa la distanza dell'oggetto (1~mas vale 1,32~km a 1,82~AU e
+1,54~km a 2,13~AU); per la stella vale la distanza dell'asteroide, per l'orientazione della Terra il
+raggio terrestre. Il termine dominante è l'orbita di partenza, di due o tre ordini di grandezza
+sopra il motore.
+
+%======================================================================
+\section{Limiti noti e punti aperti}\label{sec:limiti}
+
+\begin{enumerate}
+  \item \textbf{Bennu}: 1,85~mas a $-180$ giorni senza forze non gravitazionali, 0,47~mas con la
+        pressione di radiazione; il modello termofisico di JPL\#118 non è riprodotto.
+  \item \textbf{Campione}: sei oggetti per i test A--C e due eventi per il test D; mancano incontri
+        ravvicinati ($<0{,}1$~AU) e una statistica su più eventi OWC.
+  \item \textbf{OWC}: la sigma di OWC è quella dichiarata nei record; il suo calcolo non è stato
+        riprodotto.
+  \item \textbf{Covarianza}: la covarianza del fit di default non è affidabile ($\chi^2$ ridotto
+        0,46--0,61, fit non equivalente a OrbFit); quella del fit ``come AstDyS'' riproduce AstDyS
+        su due eventi, che non bastano a dirla verificata in generale. Default: fit come AstDyS,
+        sigma dalla covarianza AstDyS. Le equazioni variazionali del trasporto non contengono
+        relatività, termini indiretti e forze non gravitazionali: l'accordo con le differenze
+        finite dice che sui due eventi non pesano, non che non pesino mai (per esempio per un NEO
+        con incontri ravvicinati).
+  \item \textbf{AstDyS}: il servizio di effemeridi ha una risoluzione di circa 10--15~mas e per
+        quattro oggetti su sei usa un'orbita diversa dalla \texttt{.eq1} pubblicata.
+  \item \textbf{Orientazione della Terra}: per eventi futuri UT1$-$UTC e moto polare sono
+        previsioni IERS; le correzioni osservate $dX$, $dY$ del polo celeste (fino a 0,66~mas nel
+        2025--2026, circa 2~cm a terra) non sono applicate.
+  \item \textbf{Effemeridi}: AstDyn usa DE440, Horizons DE441; all'epoca degli elementi la
+        differenza totale è $\le 0{,}01$~mas (test B).
+  \item \textbf{Integratori}: AAS è 3--6 volte più lento di GRKN64 e RKF78 a parità di errore; il
+        suo passo considera solo il Sole.
+  \item \textbf{Codice di riferimento}: le correzioni validate in questo report stanno sul branch
+        \nolinkurl{claude/project-thread-kat0pg} (pull request in bozza), non ancora sul ramo
+        principale del repository.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusioni}
+
+A parità di orbita di partenza AstDyn riproduce JPL Horizons entro 0,04~mas fino a $\pm180$
+giorni su cinque asteroidi su sei, e la posizione astrometrica entro 0,01~mas all'epoca degli
+elementi. Riproduce i due eventi pubblicati da OWC entro 0,1 e 0,2~km sul parametro d'impatto
+e un calcolo indipendente entro 0,4~km. Con gli elementi di AstDyS le differenze dagli eventi
+calcolati con l'orbita JPL (1,9 e 34,9~km) stanno entro la sigma trasversale ricavata dalla
+covarianza AstDyS, la cui propagazione lineare è stata verificata con orbite propagate
+dall'integratore completo. Il termine dominante del budget è l'orbita di partenza.
+
+%======================================================================
+\begin{thebibliography}{9}
+\bibitem{Park2021} R.~S. Park, W.~M. Folkner, J.~G. Williams, D.~H. Boggs,
+  \emph{The JPL Planetary and Lunar Ephemerides DE440 and DE441},
+  The Astronomical Journal 161, 105 (2021), doi:10.3847/1538-3881/abd414.
+\bibitem{IERS2010} G.~Petit, B.~Luzum (eds.), \emph{IERS Conventions (2010)},
+  IERS Technical Note No.~36, Verlag des Bundesamts für Kartographie und Geodäsie,
+  Frankfurt am Main (2010).
+\bibitem{Mathews2002} P.~M. Mathews, T.~A. Herring, B.~A. Buffett,
+  \emph{Modeling of nutation and precession: New nutation series for nonrigid Earth and insights
+  into the Earth's interior}, Journal of Geophysical Research 107 (B4), 2068 (2002),
+  doi:10.1029/2001JB000390.
+\bibitem{GaiaDR3} Gaia Collaboration, A.~Vallenari et al.,
+  \emph{Gaia Data Release 3. Summary of the content and survey properties},
+  Astronomy \& Astrophysics 674, A1 (2023), doi:10.1051/0004-6361/202243940.
+\bibitem{LaskarRobutel2001} J.~Laskar, P.~Robutel,
+  \emph{High order symplectic integrators for perturbed Hamiltonian systems},
+  Celestial Mechanics and Dynamical Astronomy 80, 39--62 (2001), doi:10.1023/A:1012098603882.
+\bibitem{HutMakinoMcMillan1995} P.~Hut, J.~Makino, S.~McMillan, \emph{Building a better leapfrog},
+  The Astrophysical Journal 443, L93--L96 (1995), doi:10.1086/187844.
+\bibitem{MilaniGronchi2010} A.~Milani, G.~F. Gronchi, \emph{Theory of Orbit Determination},
+  Cambridge University Press (2010), doi:10.1017/CBO9781139175371.
+\bibitem{ERFA} ERFA (Essential Routines for Fundamental Astronomy), derivata dalla libreria SOFA
+  dell'IAU, \url{https://github.com/liberfa/erfa}, versione 2.0.1; pyerfa 2.0.1.5.
+\end{thebibliography}
+
+\end{document}

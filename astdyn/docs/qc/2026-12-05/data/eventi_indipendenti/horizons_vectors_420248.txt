@@ -1,0 +1,144 @@
+API VERSION: 1.2
+API SOURCE: NASA/JPL Horizons API
+
+
+Calling TDBMUT with LBND,LMJD= 0.851429280000000E+09  0.613990055555556E+05
+Calling TDBMUT with LBND,LMJD= 0.851429340000000E+09  0.613990062500000E+05
+Calling TDBMUT with LBND,LMJD= 0.851429400000000E+09  0.613990069444444E+05
+Calling TDBMUT with LBND,LMJD= 0.851429460000000E+09  0.613990076388889E+05
+Calling TDBMUT with LBND,LMJD= 0.851429520000000E+09  0.613990083333333E+05
+Calling TDBMUT with LBND,LMJD= 0.851429580000000E+09  0.613990090277778E+05
+Calling TDBMUT with LBND,LMJD= 0.851429640000000E+09  0.613990097222222E+05
+Calling TDBMUT with LBND,LMJD= 0.851429700000000E+09  0.613990104166667E+05
+Calling TDBMUT with LBND,LMJD= 0.851429760000000E+09  0.613990111111111E+05
+Calling TDBMUT with LBND,LMJD= 0.851429820000000E+09  0.613990118055556E+05
+Calling TDBMUT with LBND,LMJD= 0.851429880000000E+09  0.613990125000000E+05
+
+*******************************************************************************
+Ephemeris / API_USER Sat Dec  5 07:33:16 2026 Pasadena, USA      / Horizons
+*******************************************************************************
+Target body name: 420248 (2011 JW2)               {source: JPL#23}
+Center body name: Earth (399)                     {source: DE441}
+Center-site name: BODY CENTER
+*******************************************************************************
+Start time      : A.D. 2026-Dec-25 00:08:00.0000 UT 
+Stop  time      : A.D. 2026-Dec-25 00:18:00.0000 UT 
+Step-size       : 1 minutes
+*******************************************************************************
+Center geodetic : 0.0, 0.0, 0.0                   {E-lon(deg),Lat(deg),Alt(km)}
+Center cylindric: 0.0, 0.0, 0.0                   {E-lon(deg),Dxy(km),Dz(km)}
+Center radii    : 6378.137, 6378.137, 6356.752 km {Equator_a, b, pole_c}
+Small perturbers: Yes                             {source: SB441-N16}
+Output units    : KM-S
+Calendar mode   : Mixed Julian/Gregorian
+Output type     : LT CORRECTED cartesian states
+Output format   : 2 (position and velocity)
+EOP file        : eop.261204.p270302
+EOP coverage    : DATA-BASED 1962-JAN-20 TO 2026-DEC-04. PREDICTS-> 2027-MAR-01
+Reference frame : ICRF
+*******************************************************************************
+Initial IAU76/J2000 heliocentric ecliptic osculating elements (au, days, deg.):
+  EPOCH=  2458539.5 ! 2019-Feb-25.00 (TDB)         Residual RMS= .15342        
+   EC= .1236444909465179   QR= 2.815309404492687   TP= 2457589.7879089001      
+   OM= 95.31536207311858   W=  85.87867680454283   IN= 18.87783240600287       
+  Equivalent ICRF heliocentric cartesian coordinates (au, au/d):
+   X= 3.326097121261292E+00  Y=-2.917520525322237E-01  Z=-1.333239391705279E+00
+  VX= 1.971552964711963E-03 VY= 7.922369501938316E-03 VZ= 2.418955099513090E-03
+Asteroid physical parameters (km, seconds, rotational period in hours):        
+   GM= n.a.                RAD= 2.312              ROTPER= n.a.                
+   H= 15.9                 G= .150                 B-V= n.a.                   
+                           ALBEDO= .091            STYP= n.a.                  
+*******************************************************************************
+            JDUT ,            Calendar Date (UT ),                      X,                      Y,                      Z,                     VX,                     VY,                     VZ,
+**************************************************************************************************************************************************************************************************
+$$SOE
+2461399.505555556, A.D. 2026-Dec-25 00:08:00.0000, -6.643740243269978E+07,  2.812533414916120E+08,  1.335314016454548E+08,  1.460865972258699E+01, -5.042984653298816E+00,  3.768347355025294E+00,
+2461399.506250000, A.D. 2026-Dec-25 00:09:00.0000, -6.643652593196443E+07,  2.812530389139049E+08,  1.335316277539192E+08,  1.460864812456148E+01, -5.042682716609916E+00,  3.768477183471320E+00,
+2461399.506944444, A.D. 2026-Dec-25 00:10:00.0000, -6.643564943192384E+07,  2.812527363543145E+08,  1.335318538701729E+08,  1.460863652248604E+01, -5.042380779991539E+00,  3.768607011892539E+00,
+2461399.507638889, A.D. 2026-Dec-25 00:11:00.0000, -6.643477293257826E+07,  2.812524338128408E+08,  1.335320799942161E+08,  1.460862491636064E+01, -5.042078843443665E+00,  3.768736840288964E+00,
+2461399.508333333, A.D. 2026-Dec-25 00:12:00.0000, -6.643389643392855E+07,  2.812521312894835E+08,  1.335323061260489E+08,  1.460861330618525E+01, -5.041776906966289E+00,  3.768866668660601E+00,
+2461399.509027778, A.D. 2026-Dec-25 00:13:00.0000, -6.643301993597258E+07,  2.812518287842423E+08,  1.335325322656716E+08,  1.460860169195984E+01, -5.041474970558768E+00,  3.768996497007732E+00,
+2461399.509722222, A.D. 2026-Dec-25 00:14:00.0000, -6.643214343871411E+07,  2.812515262971183E+08,  1.335327584130833E+08,  1.460859007368439E+01, -5.041173034222277E+00,  3.769126325329855E+00,
+2461399.510416667, A.D. 2026-Dec-25 00:15:00.0000, -6.643126694215102E+07,  2.812512238281112E+08,  1.335329845682842E+08,  1.460857845135885E+01, -5.040871097956173E+00,  3.769256153627255E+00,
+2461399.511111111, A.D. 2026-Dec-25 00:16:00.0000, -6.643039044628538E+07,  2.812509213772203E+08,  1.335332107312748E+08,  1.460856682498321E+01, -5.040569161760495E+00,  3.769385981899915E+00,
+2461399.511805556, A.D. 2026-Dec-25 00:17:00.0000, -6.642951395111560E+07,  2.812506189444463E+08,  1.335334369020548E+08,  1.460855519455741E+01, -5.040267225635157E+00,  3.769515810147881E+00,
+2461399.512500000, A.D. 2026-Dec-25 00:18:00.0000, -6.642863745664255E+07,  2.812503165297888E+08,  1.335336630806242E+08,  1.460854356008147E+01, -5.039965289580156E+00,  3.769645638371155E+00,
+$$EOE
+**************************************************************************************************************************************************************************************************
+ 
+TIME
+
+ Times PRIOR to 1962 are UT1, a mean-solar time closely related to the
+prior but now-deprecated GMT. Times AFTER 1962 are in UTC, the current
+civil or "wall-clock" atomic time-scale. UTC is kept within 0.9 seconds
+of UT1 using integer leap-seconds for 1972 and later years.
+
+  Conversion from the internal Barycentric Dynamical Time (TDB) of solar
+system dynamics to the discontinuous civil UT time-scale has not been
+determined for UTC times after the next July or January 1st. Therefore,
+the last known leap-second is used as a constant over future intervals,
+a condition noted here as "UT~".
+
+  Future but as yet undetermined leap-seconds can be expected to change
+time-tags in the "UT~" interval and, in general, the UT scale may not be
+suitable for purposes that assume time-tag continuity in the ephemeris.
+Output in continuous TDB and TT timescales may instead be requested,
+though these are not linked to Earth's rotation.
+
+  Time-tags refer to the UT time-scale conversion from TDB on Earth
+regardless of observer location within the solar system, although clock
+rates may differ due to the local gravity field and no analog to "UT"
+may be defined for that location.
+ 
+CALENDAR SYSTEM
+
+  Mixed calendar mode was active such that calendar dates after AD 1582-Oct-15
+(if any) are in the modern Gregorian system. Dates prior to 1582-Oct-5 (if any)
+are in the Julian calendar system, which is automatically extended for dates
+prior to its adoption on 45-Jan-1 BC.  The Julian calendar is useful for
+matching historical dates. The Gregorian calendar more accurately corresponds
+to the Earth's orbital motion and seasons. A "Gregorian-only" calendar mode is
+available if such physical events are the primary interest.
+
+REFERENCE FRAME AND COORDINATES
+
+  International Celestial Reference Frame (ICRF)
+
+    The ICRF is an adopted reference frame whose axes are defined relative to 
+    fixed extragalactic radio sources distributed across the sky.
+
+    The ICRF was aligned with the prior FK5/J2000 dynamical system at the ~0.02 
+    arcsecond level but is not identical and has no associated standard epoch.
+
+  Symbol meaning:
+
+    JDUT     Julian Day Number, Universal Time
+      X      X-component of position vector (km)
+      Y      Y-component of position vector (km)
+      Z      Z-component of position vector (km)
+      VX     X-component of velocity vector (km/sec)                           
+      VY     Y-component of velocity vector (km/sec)                           
+      VZ     Z-component of velocity vector (km/sec)                           
+
+ABERRATIONS AND CORRECTIONS
+
+ States have been corrected for Newtonian down-leg (receive) light-time
+ displacement.
+
+Computations by ...
+
+    Solar System Dynamics Group, Horizons On-Line Ephemeris System
+    4800 Oak Grove Drive, Jet Propulsion Laboratory
+    Pasadena, CA  91109   USA
+
+    General site: https://ssd.jpl.nasa.gov/
+    Mailing list: https://ssd.jpl.nasa.gov/email_list.html
+    System news : https://ssd.jpl.nasa.gov/horizons/news.html
+    User Guide  : https://ssd.jpl.nasa.gov/horizons/manual.html
+    Connect     : browser        https://ssd.jpl.nasa.gov/horizons/app.html#/x
+                  API            https://ssd-api.jpl.nasa.gov/doc/horizons.html
+                  command-line   telnet ssd.jpl.nasa.gov 6775
+                  e-mail/batch   https://ssd.jpl.nasa.gov/ftp/ssd/horizons_batch.txt
+                  scripts        https://ssd.jpl.nasa.gov/ftp/ssd/SCRIPTS
+    Inquiries   : Jon.D.Giorgini@jpl.nasa.gov
+*******************************************************************************

@@ -1,0 +1,5 @@
+codici osservatori 2712
+fit successo=1 convergente=1 iterazioni=5 osservazioni=3402 scartate=70 rms=0.3495" (RA 0.3501, Dec 0.3489)
+chi2=3045.110 gradi_di_liberta=6658 chi2_ridotto=0.4574 messaggio=fit convergente
+orbita .eq1, cov .eq1  t_ca=61399.007203125 imp=1565.7370 km sigma_trasversale=23.2189 km
+orbita fit, cov fit    t_ca=61399.007207791 imp=1559.7586 km sigma_trasversale=12.1145 km

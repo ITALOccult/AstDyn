@@ -1,300 +1,159 @@
 /**
  * @file test_asteroid_perturbations.cpp
- * @brief Unit tests for asteroid perturbation calculations
+ * @brief Tests for asteroid perturbation module
  */
 
 #include <gtest/gtest.h>
-#include <astdyn/ephemeris/AsteroidPerturbations.hpp>
-#include <astdyn/core/Constants.hpp>
-#include <cmath>
+#include "astdyn/ephemeris/AsteroidPerturbations.hpp"
+#include "astdyn/propagation/Propagator.hpp"
+#include "astdyn/core/Constants.hpp"
+#include "astdyn/time/epoch.hpp"
+#include <algorithm>
+#include <iostream>
+#include <utility>
 
 using namespace astdyn;
 using namespace astdyn::ephemeris;
-using namespace astdyn::constants;
+using namespace astdyn::propagation;
 
-class AsteroidPerturbationsTest : public ::testing::Test {
-protected:
-    AsteroidPerturbations asteroids;
+TEST(AsteroidPerturbationsTest, LoadDefault17Set) {
+    AsteroidPerturbations ast;
+    ast.loadAstDynDefaultSet();
     
-    void SetUp() override {
-        // Default constructor loads AST17 asteroids
-    }
+    const auto& asteroids = ast.getAsteroids();
+    
+    // Pluto + the 16 most massive asteroids; number = asteroid number
+    EXPECT_EQ(asteroids.size(), 17u);
+    
+    EXPECT_EQ(asteroids[0].name, "Pluto");
+    EXPECT_EQ(asteroids[0].number, 134340);
+    EXPECT_EQ(asteroids[0].naif_id, 999);
+    
+    EXPECT_EQ(asteroids[4].name, "Vesta");
+    EXPECT_EQ(asteroids[4].number, 4);
+    EXPECT_EQ(asteroids[4].naif_id, 2000004);
+}
+
+namespace {
+struct ReferencePosition {
+    int number;
+    double at_epoch_au[3];     // MJD 61200.0 TDB, heliocentric ecliptic J2000
+    double one_year_later_au[3];  // MJD 61565.0 TDB
 };
 
-// Test 1: Verify AST17 asteroids are loaded
-TEST_F(AsteroidPerturbationsTest, LoadDefaultAsteroids) {
-    const auto& ast_list = asteroids.getAsteroids();
-    
-    // Should load 16 asteroids
-    EXPECT_EQ(ast_list.size(), 16);
-    
-    // Check first few asteroids
-    EXPECT_EQ(ast_list[0].number, 1);
-    EXPECT_EQ(ast_list[0].name, "Ceres");
-    EXPECT_NEAR(ast_list[0].gm, 62.6284, 0.1);
-    
-    EXPECT_EQ(ast_list[1].number, 2);
-    EXPECT_EQ(ast_list[1].name, "Pallas");
-    
-    EXPECT_EQ(ast_list[2].number, 4);
-    EXPECT_EQ(ast_list[2].name, "Vesta");
-}
+// Reference: sb441-n16.bsp (JPL, DE441) rotated to ecliptic J2000 with
+// 84381.448"; Pluto (999) from JPL Horizons, centre 500@10. The table is
+// two-body from MJD 61200, so the tolerance grows with time.
+constexpr ReferencePosition SB441_REFERENCE[] = {
+    {134340, {19.657878750, -29.489607082, -2.529623464}, {20.632937428, -29.098181768, -2.854209193}},
+    {1, {1.414905384, 2.369595284, -0.185642031}, {-2.045764569, 1.458553910, 0.422927561}},
+    {2, {3.050646565, -0.281312709, -0.068885207}, {0.342035620, 1.812218085, -1.285719328}},
+    {3, {1.174370848, -2.611929696, 0.544962503}, {1.711978816, 1.044258347, -0.306917501}},
+    {4, {2.269028125, -0.544051747, -0.260145220}, {0.637710092, 2.489252137, -0.151534650}},
+    {7, {-2.695947314, -0.047855843, -0.255254285}, {-1.150241897, -2.634217285, -0.062811688}},
+    {10, {-1.463096519, 2.941220941, -0.050690596}, {-2.920170785, -0.128570718, -0.192003707}},
+    {15, {-2.917732497, -0.892729810, -0.631964786}, {-0.593695362, -2.846981447, -0.344367466}},
+    {16, {-1.242849429, 2.628005030, -0.089512291}, {-3.282259261, 0.116711828, 0.083619678}},
+    {31, {0.133298617, -3.523339605, -1.530284001}, {2.514747337, -1.997456990, -1.484614140}},
+    {52, {-0.365725588, 2.723611277, -0.185467622}, {-2.908550718, 0.125218764, 0.288377039}},
+    {65, {-3.156419406, -0.553766345, 0.114098490}, {-0.474040105, -2.927875317, 0.177901067}},
+    {87, {-1.364426877, 3.404533417, 0.441354196}, {-3.512235862, 1.335285024, 0.715928841}},
+    {88, {-3.004877139, -0.111188033, -0.274301203}, {-0.328508912, -2.413668122, -0.054162593}},
+    {107, {-1.605723564, 2.803140685, -0.452729331}, {-3.386563613, -0.033903873, 0.086011698}},
+    {511, {-2.958030842, 0.237256517, 0.785578349}, {-2.139249658, -2.811609551, 0.825254985}},
+    {704, {-2.297471446, -2.420090574, -0.838189867}, {0.760494143, -2.877399950, 0.074965324}},
+};
 
-// Test 2: Verify asteroid data validity
-TEST_F(AsteroidPerturbationsTest, AsteroidDataValidity) {
-    const auto& ast_list = asteroids.getAsteroids();
-    
-    for (const auto& ast : ast_list) {
-        // GM should be positive and reasonable (< 100 km³/s²)
-        EXPECT_GT(ast.gm, 0.0);
-        EXPECT_LT(ast.gm, 100.0);
-        
-        // Semi-major axis should be in main belt (2-4 AU)
-        EXPECT_GT(ast.a, 2.0);
-        EXPECT_LT(ast.a, 4.0);
-        
-        // Eccentricity should be < 1 (elliptical orbits)
-        EXPECT_GE(ast.e, 0.0);
-        EXPECT_LT(ast.e, 1.0);
-        
-        // Inclination should be reasonable (< 35°)
-        EXPECT_GE(ast.i, 0.0);
-        EXPECT_LT(ast.i, 35.0);
-        
-        // Mean motion should be positive
-        EXPECT_GT(ast.mean_motion, 0.0);
+double distance_au(const Eigen::Vector3d& position_au, const double (&reference_au)[3]) {
+    return (position_au - Eigen::Vector3d(reference_au[0], reference_au[1], reference_au[2])).norm();
+}
+}  // namespace
+
+// Regression: the old default table had elements 4-5 AU off (Ceres 4.5 AU).
+TEST(AsteroidPerturbationsTest, DefaultSetPositionsMatchJplEphemeris) {
+    AsteroidPerturbations ast;
+    ast.loadAstDynDefaultSet();
+    constexpr double AU_M = constants::AU * 1000.0;
+    for (const auto& reference : SB441_REFERENCE) {
+        const auto& all = ast.getAsteroids();
+        const auto it = std::find_if(all.begin(), all.end(),
+                                     [&](const AsteroidData& a) { return a.number == reference.number; });
+        ASSERT_NE(it, all.end()) << reference.number;
+        const Eigen::Vector3d at_epoch = ast.getPosition(*it, time::EpochTDB::from_mjd(61200.0)).to_eigen_si() / AU_M;
+        const Eigen::Vector3d one_year = ast.getPosition(*it, time::EpochTDB::from_mjd(61565.0)).to_eigen_si() / AU_M;
+        // Pluto: Horizons 999 is the body, the elements are AstDyS (134340).
+        const double epoch_tolerance_au = reference.number == 134340 ? 1.0e-4 : 1.0e-5;
+        EXPECT_LT(distance_au(at_epoch, reference.at_epoch_au), epoch_tolerance_au) << it->name;
+        EXPECT_LT(distance_au(one_year, reference.one_year_later_au), 1.0e-2) << it->name;
     }
 }
 
-// Test 3: Compute asteroid position
-TEST_F(AsteroidPerturbationsTest, ComputePosition) {
-    const auto& ceres = asteroids.getAsteroids()[0];  // (1) Ceres
-    
-    // Epoch J2000.0 (MJD 51544.5)
-    double mjd_tdb = 51544.5;
-    
-    auto pos = asteroids.getPosition(ceres, mjd_tdb);
-    
-    // Position should be near semi-major axis
-    double dist = pos.norm();
-    EXPECT_GT(dist, 2.0);  // > perihelion
-    EXPECT_LT(dist, 3.5);  // < aphelion
-    
-    // Components should be reasonable
-    EXPECT_LT(std::abs(pos[0]), 4.0);
-    EXPECT_LT(std::abs(pos[1]), 4.0);
-    EXPECT_LT(std::abs(pos[2]), 1.0);  // Low inclination
-}
-
-// Test 4: Mean anomaly propagation
-TEST_F(AsteroidPerturbationsTest, MeanAnomalyPropagation) {
-    const auto& ceres = asteroids.getAsteroids()[0];
-    
-    double mjd0 = 51544.5;  // J2000.0
-    double mjd1 = mjd0 + 365.25;  // 1 year later
-    
-    double M0 = ceres.meanAnomalyAt(mjd0);
-    double M1 = ceres.meanAnomalyAt(mjd1);
-    
-    // Mean anomaly should increase
-    EXPECT_GT(M1, M0);
-    
-    // Should increase by approximately n * 365.25 degrees
-    double dM = M1 - M0;
-    double expected_dM = ceres.mean_motion * 365.25;
-    
-    // Allow for angle wrapping
-    while (dM < 0) dM += 360.0;
-    while (dM > 360.0) dM -= 360.0;
-    while (expected_dM > 360.0) expected_dM -= 360.0;
-    
-    EXPECT_NEAR(dM, expected_dM, 1.0);  // Within 1 degree
-}
-
-// Test 5: Single perturbation calculation
-TEST_F(AsteroidPerturbationsTest, SinglePerturbationCalculation) {
-    // Test position: 1 AU from Sun on x-axis
-    Eigen::Vector3d spacecraft_pos(1.0, 0.0, 0.0);
-    
-    // Ceres position: 2.5 AU on x-axis (simplified)
-    Eigen::Vector3d ceres_pos(2.5, 0.0, 0.0);
-    
-    // Ceres GM in AU³/day²
-    double gm_ceres = 62.6284 * GM_KM3S2_TO_AU3DAY2;
-    
-    auto accel = AsteroidPerturbations::computeSinglePerturbation(
-        spacecraft_pos, ceres_pos, gm_ceres
-    );
-    
-    // Acceleration should be toward Ceres (positive x direction)
-    EXPECT_GT(accel[0], 0.0);
-    EXPECT_NEAR(accel[1], 0.0, 1e-15);  // No y component
-    EXPECT_NEAR(accel[2], 0.0, 1e-15);  // No z component
-    
-    // Magnitude should be reasonable (very small)
-    double mag = accel.norm();
-    EXPECT_GT(mag, 0.0);
-    EXPECT_LT(mag, 1e-6);  // Much smaller than Sun's gravity
-}
-
-// Test 6: Total perturbation from all asteroids
-TEST_F(AsteroidPerturbationsTest, TotalPerturbation) {
-    Eigen::Vector3d test_pos(1.0, 0.0, 0.0);  // 1 AU from Sun
-    double mjd_tdb = 60000.0;  // ~2023
-    
-    auto total_accel = asteroids.computePerturbation(test_pos, mjd_tdb);
-    
-    // Total acceleration should be non-zero
-    double mag = total_accel.norm();
-    EXPECT_GT(mag, 0.0);
-    
-    // Should be much smaller than Sun's gravity (~5.9e-6 AU/day²)
-    EXPECT_LT(mag, 1e-6);
-    
-    // Very small but measurable (> 1e-16 AU/day²)
-    // At 1 AU from Sun with asteroids at ~2.5-3 AU, perturbations are extremely weak
-    EXPECT_GT(mag, 1e-16);
-}
-
-// Test 7: Enable/disable asteroids
-TEST_F(AsteroidPerturbationsTest, EnableDisableAsteroids) {
-    // Enable only Ceres
-    for (int i = 2; i <= 704; ++i) {
-        asteroids.setAsteroidEnabled(i, false);
+TEST(AsteroidPerturbationsTest, DefaultSetUsesDe441Masses) {
+    AsteroidPerturbations ast;
+    ast.loadAstDynDefaultSet();
+    // JPL IOM 392R-21-005 Table 1 (DE441), km^3/s^2.
+    const std::pair<int, double> expected_gm[] = {{1, 62.628889}, {4, 17.288233}, {2, 13.665878},
+                                                  {10, 5.625148}, {511, 3.894483}, {65, 0.938106}};
+    for (const auto& [number, gm_km3_s2] : expected_gm) {
+        const auto& all = ast.getAsteroids();
+        const auto it = std::find_if(all.begin(), all.end(),
+                                     [&](const AsteroidData& a) { return a.number == number; });
+        ASSERT_NE(it, all.end());
+        EXPECT_NEAR(it->gm.to_km3_s2(), gm_km3_s2, 1.0e-6) << it->name;
     }
-    
-    EXPECT_TRUE(asteroids.isAsteroidEnabled(1));   // Ceres enabled
-    EXPECT_FALSE(asteroids.isAsteroidEnabled(2));  // Pallas disabled
-    EXPECT_FALSE(asteroids.isAsteroidEnabled(4));  // Vesta disabled
-    
-    // Compute perturbation with only Ceres
-    Eigen::Vector3d test_pos(1.0, 0.0, 0.0);
-    double mjd_tdb = 60000.0;
-    
-    auto accel_ceres_only = asteroids.computePerturbation(test_pos, mjd_tdb);
-    
-    // Re-enable all
-    asteroids.setAsteroidEnabled(2, true);
-    asteroids.setAsteroidEnabled(4, true);
-    
-    auto accel_all = asteroids.computePerturbation(test_pos, mjd_tdb);
-    
-    // Perturbations should be different (they might not necessarily be larger 
-    // depending on asteroid positions and cancellation effects)
-    EXPECT_NE(accel_all.norm(), accel_ceres_only.norm());
 }
 
-// Test 8: Total mass calculation
-TEST_F(AsteroidPerturbationsTest, TotalMass) {
-    double total_mass = asteroids.getTotalMass();
+TEST(AsteroidPerturbationsTest, LoadDefault30Set) {
+    AsteroidPerturbations ast;
+    ast.loadDefault30Asteroids();
     
-    // Total mass should be positive
-    EXPECT_GT(total_mass, 0.0);
+    const auto& asteroids = ast.getAsteroids();
+    EXPECT_EQ(asteroids.size(), 30);
     
-    // Should be roughly 8-9e-10 solar masses (from AST17 data)
-    // Ceres alone is about 4.7e-10 M☉
-    // Total of 16 asteroids should be around 8.9e-10 M☉
-    EXPECT_GT(total_mass, 5e-10);
-    EXPECT_LT(total_mass, 2e-9);
+    // Check some members
+    EXPECT_EQ(asteroids[0].name, "Ceres");
+    EXPECT_EQ(asteroids[3].name, "Vesta");
 }
 
-// Test 9: Perturbation varies with position
-TEST_F(AsteroidPerturbationsTest, PerturbationVariesWithPosition) {
-    double mjd_tdb = 60000.0;
+TEST(AsteroidPerturbationsTest, PropagatorSettingsDefaults) {
+    PropagatorSettings settings;
     
-    // Position 1: Near Sun
-    Eigen::Vector3d pos1(0.5, 0.0, 0.0);
-    auto accel1 = asteroids.computePerturbation(pos1, mjd_tdb);
-    
-    // Position 2: In main belt
-    Eigen::Vector3d pos2(2.5, 0.0, 0.0);
-    auto accel2 = asteroids.computePerturbation(pos2, mjd_tdb);
-    
-    // Position 3: Beyond main belt
-    Eigen::Vector3d pos3(5.0, 0.0, 0.0);
-    auto accel3 = asteroids.computePerturbation(pos3, mjd_tdb);
-    
-    // Perturbation should be largest in main belt
-    double mag1 = accel1.norm();
-    double mag2 = accel2.norm();
-    double mag3 = accel3.norm();
-    
-    // All should be non-zero
-    EXPECT_GT(mag1, 0.0);
-    EXPECT_GT(mag2, 0.0);
-    EXPECT_GT(mag3, 0.0);
-    
-    // Main belt should have significant perturbation
-    // (exact ordering depends on asteroid positions at epoch)
-    EXPECT_GT(mag2, 0.0);
+    // Check new high-precision defaults
+    EXPECT_TRUE(settings.include_asteroids);
+    EXPECT_TRUE(settings.use_default_asteroid_set);
+    EXPECT_FALSE(settings.use_default_30_set);
+    EXPECT_TRUE(settings.include_sun_j2);
+    EXPECT_TRUE(settings.include_earth_j2);
+
+    // No default SPK path, and that is correct: with use_default_asteroid_set
+    // ForceField calls loadAstDynDefaultSet(), which carries the seventeen
+    // massive perturbers as hardcoded Keplerian elements. The SPK file is an
+    // optional refinement, not the primary channel, so an empty path means
+    // "use the built-in set", not "no asteroids".
+    EXPECT_TRUE(settings.asteroid_ephemeris_file.empty());
 }
 
-// Test 10: Time evolution of perturbation
-TEST_F(AsteroidPerturbationsTest, TimeEvolution) {
-    Eigen::Vector3d test_pos(2.0, 0.0, 0.0);
+TEST(AsteroidPerturbationsTest, AccelerationCalculation) {
+    AsteroidPerturbations ast;
+    ast.loadAstDynDefaultSet();
     
-    // Compute at different times
-    double mjd0 = 60000.0;
-    double mjd1 = mjd0 + 100.0;  // 100 days later
-    double mjd2 = mjd0 + 365.25;  // 1 year later
+    // Test object at 2 AU
+    Eigen::Vector3d pos_au(2.0, 0.0, 0.0);
+    double mjd = 60000.0;
+    Eigen::Vector3d sun_pos_bary_au(0.0, 0.0, 0.0);
     
-    auto accel0 = asteroids.computePerturbation(test_pos, mjd0);
-    auto accel1 = asteroids.computePerturbation(test_pos, mjd1);
-    auto accel2 = asteroids.computePerturbation(test_pos, mjd2);
+    // Compute perturbation (analytical fallback since no SPK loaded here)
+    Eigen::Vector3d acc = ast.computePerturbationRaw(pos_au, mjd, sun_pos_bary_au, true);
     
-    // Perturbations should vary as asteroids move
-    EXPECT_NE(accel0.norm(), accel1.norm());
-    EXPECT_NE(accel1.norm(), accel2.norm());
+    // Acceleration should be non-zero
+    EXPECT_GT(acc.norm(), 0.0);
     
-    // But should remain in reasonable range
-    EXPECT_LT(accel0.norm(), 1e-6);
-    EXPECT_LT(accel1.norm(), 1e-6);
-    EXPECT_LT(accel2.norm(), 1e-6);
+    // Should be very small compared to Sun gravity (~mu/r^2 = 3e-4 / 4 = 7e-5)
+    // Massive asteroids produce around 1e-12 to 1e-10 AU/d^2
+    EXPECT_LT(acc.norm(), 1e-8);
 }
 
-// Test 11: AST17 namespace constants
-TEST(AsteroidConstantsTest, AST17Constants) {
-    using namespace ast17;
-    
-    // Verify major asteroid GMs
-    EXPECT_NEAR(GM_CERES, 62.6284, 1.0);
-    EXPECT_NEAR(GM_PALLAS, 13.8, 1.0);
-    EXPECT_NEAR(GM_VESTA, 17.8, 1.0);
-    EXPECT_NEAR(GM_HYGIEA, 5.78, 1.0);
-    
-    // All should be positive
-    EXPECT_GT(GM_CERES, 0.0);
-    EXPECT_GT(GM_EUNOMIA, 0.0);
-    EXPECT_GT(GM_DAVIDA, 0.0);
-}
-
-// Test 12: Direct vs indirect terms
-TEST_F(AsteroidPerturbationsTest, DirectAndIndirectTerms) {
-    // Spacecraft at 1 AU
-    Eigen::Vector3d sc_pos(1.0, 0.0, 0.0);
-    
-    // Ceres at 2.7 AU (simplified)
-    Eigen::Vector3d ceres_pos(2.7, 0.0, 0.0);
-    double gm = 62.6284 * GM_KM3S2_TO_AU3DAY2;
-    
-    // Relative vector: Ceres - spacecraft
-    Eigen::Vector3d delta = ceres_pos - sc_pos;
-    double delta_norm = delta.norm();
-    
-    // Direct term: toward Ceres
-    Eigen::Vector3d direct = gm * delta / (delta_norm * delta_norm * delta_norm);
-    
-    // Indirect term: Sun's acceleration toward Ceres
-    double ceres_dist = ceres_pos.norm();
-    Eigen::Vector3d indirect = -gm * ceres_pos / (ceres_dist * ceres_dist * ceres_dist);
-    
-    // Total
-    Eigen::Vector3d total = direct + indirect;
-    
-    // Verify against function
-    auto computed = AsteroidPerturbations::computeSinglePerturbation(sc_pos, ceres_pos, gm);
-    
-    EXPECT_NEAR(total[0], computed[0], 1e-15);
-    EXPECT_NEAR(total[1], computed[1], 1e-15);
-    EXPECT_NEAR(total[2], computed[2], 1e-15);
+int main(int argc, char **argv) {
+    testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

@@ -1,0 +1,112 @@
+# Public distribution: at every push to main of the development repository,
+#   1. regenerate the branch 'clean' from distribution/allowlist.txt;
+#   2. build it from scratch, run the unit tests and the repeatable validation;
+#   3. only if everything passes, push 'clean' and open (or update) a pull request
+#      towards main of ITALOccult/AstDyn. Nobody merges automatically: the PR waits for review.
+#
+# Needs the repository secret ITALOCCULT_PR_TOKEN: a fine-grained token limited to
+# ITALOccult/AstDyn with Contents and Pull requests set to read and write (distribution/README.md).
+name: Public distribution
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-distribution
+  cancel-in-progress: false
+
+env:
+  PUBLIC_REPOSITORY: ITALOccult/AstDyn
+  PUBLIC_BRANCH: distribution/update
+  DATA_DIRECTORY: /Users/runner/.ioccultcalc
+
+jobs:
+  distribution:
+    if: github.repository == 'manvalan/ITALOccultLibrary'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Check out the development repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Regenerate the branch clean
+        run: |
+          git config user.name "AstDyn distribution"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin clean:clean || echo "no clean branch yet"
+          python3 distribution/make_clean_branch.py --source HEAD --branch clean
+          rm -rf "$RUNNER_TEMP/clean" && mkdir -p "$RUNNER_TEMP/clean"
+          git archive clean | tar -x -C "$RUNNER_TEMP/clean"
+
+      - name: Install the build dependencies
+        run: brew install boost eigen nlohmann-json libomp
+
+      - name: Restore the external data
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DATA_DIRECTORY }}/ephemerides
+          key: external-data-de440s-sb441n16-v1
+
+      - name: Install the external data with the distribution's own installer
+        working-directory: ${{ runner.temp }}/clean
+        run: |
+          python3 astdyn/tools/ioccultcalc_setup.py --obscodes --ephemerides --perturbers
+          ls -l "$DATA_DIRECTORY/ephemerides" "$DATA_DIRECTORY/observatories"
+
+      - name: Build clean from scratch
+        working-directory: ${{ runner.temp }}/clean
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON \
+                -DASTDYN_BUILD_EXAMPLES=ON -DASTDYN_BUILD_VALIDATION=ON
+          cmake --build build -j 3
+
+      - name: Unit tests with the external data
+        working-directory: ${{ runner.temp }}/clean
+        env:
+          ASTDYN_EPHEMERIS_PATH: ${{ env.DATA_DIRECTORY }}/ephemerides/de440s.bsp
+          ASTDYN_ASTEROID_SPK: ${{ env.DATA_DIRECTORY }}/ephemerides/sb441-n16.bsp
+          ASTDYN_OBSCODES: ${{ env.DATA_DIRECTORY }}/observatories/ObsCodes.txt
+        run: ctest --test-dir build -j 3 --output-on-failure
+
+      - name: Repeatable validation
+        working-directory: ${{ runner.temp }}/clean
+        env:
+          ASTDYN_EPHEMERIS_PATH: ${{ env.DATA_DIRECTORY }}/ephemerides/de440s.bsp
+          ASTDYN_ASTEROID_SPK: ${{ env.DATA_DIRECTORY }}/ephemerides/sb441-n16.bsp
+        run: python3 astdyn/validation/run_validation.py build/astdyn/validation/astdyn_validation | tee "$RUNNER_TEMP/validation.txt"
+
+      - name: Push clean
+        run: git push origin clean
+
+      - name: Open or update the pull request towards ITALOccult/AstDyn
+        env:
+          GH_TOKEN: ${{ secrets.ITALOCCULT_PR_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "ITALOCCULT_PR_TOKEN is not set: no pull request"; exit 1; fi
+          git remote add public "https://x-access-token:${GH_TOKEN}@github.com/${PUBLIC_REPOSITORY}.git"
+          git fetch public main
+          # clean has its own history: the PR commit puts the clean tree on top of the public main.
+          tree=$(git rev-parse "clean^{tree}")
+          if [ "$tree" = "$(git rev-parse 'public/main^{tree}')" ]; then echo "public main is already up to date"; exit 0; fi
+          commit=$(git commit-tree "$tree" -p public/main -m "Public distribution from ${GITHUB_SHA}")
+          git push --force public "${commit}:refs/heads/${PUBLIC_BRANCH}"
+          summary=$(tail -1 "$RUNNER_TEMP/validation.txt")
+          body="Generated from ${GITHUB_REPOSITORY}@${GITHUB_SHA} by the workflow 'Public distribution'.
+
+          Built from scratch on macOS 15; unit tests with the external data passed; repeatable validation: ${summary}
+
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          open_pr=$(gh pr list --repo "$PUBLIC_REPOSITORY" --head "$PUBLIC_BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$open_pr" ]; then
+            gh pr comment "$open_pr" --repo "$PUBLIC_REPOSITORY" --body "$body"
+          else
+            gh pr create --repo "$PUBLIC_REPOSITORY" --base main --head "$PUBLIC_BRANCH" \
+                         --title "Public distribution from ${GITHUB_SHA::7}" --body "$body"
+          fi

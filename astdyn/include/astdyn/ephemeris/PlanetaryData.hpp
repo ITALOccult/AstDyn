@@ -12,6 +12,7 @@
 #include <vector>
 #include <string>
 #include <map>
+#include "astdyn/core/Constants.hpp"
 #include "astdyn/ephemeris/CelestialBody.hpp"
 
 namespace astdyn::ephemeris {
@@ -37,17 +38,20 @@ public:
     // Gravitational Parameters (GM) [km³/s²]
     // ========================================================================
     
-    static constexpr double GM_SUN     = 1.32712440041279419e11; ///< Sun
-    static constexpr double GM_MERCURY = 2.2031868551e4;         ///< Mercury
-    static constexpr double GM_VENUS   = 3.24858592e5;           ///< Venus
-    static constexpr double GM_EARTH   = 3.98600435507e5;        ///< Earth
-    static constexpr double GM_MARS    = 4.282837362e4;          ///< Mars
-    static constexpr double GM_JUPITER = 1.26712764100000e8;     ///< Jupiter
-    static constexpr double GM_SATURN  = 3.79405852000000e7;     ///< Saturn
-    static constexpr double GM_URANUS  = 5.79454900700000e6;     ///< Uranus
-    static constexpr double GM_NEPTUNE = 6.83653406400000e6;     ///< Neptune
-    static constexpr double GM_PLUTO   = 9.755e2;                ///< Pluto
-    static constexpr double GM_MOON    = 4.90280007e3;           ///< Moon
+    // The single GM table is in core/Constants.hpp (JPL DE440, system values).
+    // Until 2026-12-06 this class had its own table: Saturn, Uranus and Neptune
+    // from another ephemeris and Mars without its satellites (up to 1.3e-6).
+    static constexpr double GM_SUN     = constants::GM_SUN;      ///< Sun
+    static constexpr double GM_MERCURY = constants::GM_MERCURY;  ///< Mercury system
+    static constexpr double GM_VENUS   = constants::GM_VENUS;    ///< Venus
+    static constexpr double GM_EARTH   = constants::GM_EARTH;    ///< Earth
+    static constexpr double GM_MARS    = constants::GM_MARS;     ///< Mars system
+    static constexpr double GM_JUPITER = constants::GM_JUPITER;  ///< Jupiter system
+    static constexpr double GM_SATURN  = constants::GM_SATURN;   ///< Saturn system
+    static constexpr double GM_URANUS  = constants::GM_URANUS;   ///< Uranus system
+    static constexpr double GM_NEPTUNE = constants::GM_NEPTUNE;  ///< Neptune system
+    static constexpr double GM_PLUTO   = constants::GM_PLUTO;    ///< Pluto system
+    static constexpr double GM_MOON    = constants::GM_MOON;     ///< Moon
     
     // ========================================================================
     // Mean Radii [km]

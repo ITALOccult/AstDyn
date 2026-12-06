@@ -1,56 +1,61 @@
 /**
  * @file test_eq1_parser.cpp
- * @brief Test del parser EQ1
+ * @brief Object designation read from AstDyS .eq1 (OEF2.0) files.
+ *
+ * Regression: the name was read only from a "! Object" line, which AstDyS
+ * files do not have. The name stayed empty, the app could not find the
+ * measured diameter and fell back to the one from H (4.85 km instead of
+ * 4.304 km for (9091), duration 0.37 s instead of 0.33 s).
  */
 
-#include <astdyn/io/EQ1Parser.hpp>
-#include <iostream>
-#include <iomanip>
+#include <gtest/gtest.h>
+#include <astdyn/io/parsers/OrbFitEQ1Parser.hpp>
+#include <filesystem>
+#include <fstream>
 
-int main(int argc, char* argv[]) {
-    if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <file.eq1>\n";
-        return 1;
-    }
+using astdyn::io::parsers::OrbFitEQ1Parser;
 
-    try {
-        std::cout << "Parsing " << argv[1] << "...\n\n";
+namespace {
+const char* const HEADER =
+    "format  = 'OEF2.0'       ! file format\n"
+    "rectype = 'ML'           ! record type (1L/ML)\n"
+    "refsys  = ECLM J2000     ! default reference system\n"
+    "END_OF_HEADER\n";
+const char* const BODY =
+    "! Equinoctial elements: a, e*sin(LP), e*cos(LP), tan(i/2)*sin(LN), tan(i/2)*cos(LN), mean long.\n"
+    " EQU   2.4422006007606352E+00  -0.127068240804894   0.160903058776970   -0.000117172683929   -0.021044979438539  34.3772845966664\n"
+    " MJD     61200.000000000 TDT\n"
+    " MAG  14.249  0.150\n";
 
-        auto elem = astdyn::io::EQ1Parser::parse(argv[1]);
+std::string write_eq1(const std::string& file_name, const std::string& designation_line) {
+    const auto path = std::filesystem::temp_directory_path() / file_name;
+    std::ofstream(path) << HEADER << designation_line << BODY;
+    return path.string();
+}
+}  // namespace
 
-        std::cout << "Object: " << elem.object_name << "\n";
-        std::cout << "Epoch: MJD " << std::fixed << std::setprecision(6) << elem.epoch_mjd_tdb << " TDB\n\n";
+TEST(Eq1ParserTest, ReadsDesignationLineAfterHeader) {
+    const auto path = write_eq1("astdyn_test_designation.eq1", "9091\n");
+    EXPECT_EQ(OrbFitEQ1Parser().parse(path).object_name, "9091");
+}
 
-        std::cout << "Equinoctial Elements:\n";
-        std::cout << "  a      = " << std::setprecision(10) << elem.a << " AU\n";
-        std::cout << "  h      = " << elem.h << "\n";
-        std::cout << "  k      = " << elem.k << "\n";
-        std::cout << "  p      = " << elem.p << "\n";
-        std::cout << "  q      = " << elem.q << "\n";
-        std::cout << "  lambda = " << elem.lambda << "°\n\n";
+TEST(Eq1ParserTest, StripsQuotesFromProvisionalDesignation) {
+    const auto path = write_eq1("astdyn_test_provisional.eq1", "'2011JW2'\n");
+    EXPECT_EQ(OrbFitEQ1Parser().parse(path).object_name, "2011JW2");
+}
 
-        // Convert to Keplerian
-        double a, e, i, Omega, omega, M;
-        astdyn::io::EQ1Parser::equinoctial_to_keplerian(elem, a, e, i, Omega, omega, M);
+TEST(Eq1ParserTest, FallsBackToNumericFileName) {
+    const auto path = write_eq1("420248.eq1", "");
+    EXPECT_EQ(OrbFitEQ1Parser().parse(path).object_name, "420248");
+}
 
-        const double RAD_TO_DEG = 180.0 / 3.14159265358979323846;
+TEST(Eq1ParserTest, DoesNotInventANameFromANonNumericFileName) {
+    const auto path = write_eq1("astdyn_test_no_name.eq1", "");
+    EXPECT_EQ(OrbFitEQ1Parser().parse(path).object_name, "");
+}
 
-        std::cout << "Keplerian Elements:\n";
-        std::cout << "  a = " << std::setprecision(10) << a << " AU\n";
-        std::cout << "  e = " << std::setprecision(8) << e << "\n";
-        std::cout << "  i = " << std::setprecision(6) << i * RAD_TO_DEG << "°\n";
-        std::cout << "  Ω = " << Omega * RAD_TO_DEG << "°\n";
-        std::cout << "  ω = " << omega * RAD_TO_DEG << "°\n";
-        std::cout << "  M = " << M * RAD_TO_DEG << "°\n\n";
-
-        if (elem.magnitude != 0.0) {
-            std::cout << "Magnitude: H = " << elem.magnitude << ", G = " << elem.mag_slope << "\n";
-        }
-
-        return 0;
-
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << "\n";
-        return 1;
-    }
+TEST(Eq1ParserTest, ElementsAreStillParsed) {
+    const auto elements = OrbFitEQ1Parser().parse(write_eq1("astdyn_test_elements.eq1", "9091\n"));
+    EXPECT_NEAR(elements.semi_major_axis, 2.4422006007606352, 1e-15);
+    EXPECT_NEAR(elements.epoch.mjd(), 61200.0, 1e-9);
 }

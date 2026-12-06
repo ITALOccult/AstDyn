@@ -1,77 +1,82 @@
 \chapter{Validation and Benchmarks}
 \label{ch:validation}
 
-This chapter documents the rigorous validation of the AstDyn library for scientific applications, demonstrating its high-fidelity capabilities in recreating JPL Horizons ephemerides and its computational efficiency.
+This chapter complements Chapter~\ref{ch:validation_results} with the validation of the occultation workflow. All numbers come from \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md} and \texttt{astdyn/docs/qc/2026-12-05/RAPPORTO\_CONTROLLO\_QUALITA.md} of the development repository; both documents list the commands to reproduce them. In the public distribution the same comparisons can be rerun with the repeatable validation in \texttt{astdyn/validation/} (frozen JPL Horizons, AstDyS, Gaia DR3 and OWC data; see its \texttt{README.md}), and they are summarized in the validation report \texttt{docs/report\_validazione\_astrometrica/report\_validazione\_astrometrica.pdf}.
 
 \section{Numerical Accuracy}
 
 \subsection{Methodology}
-The core propagation engine (RKF78 integrator with full force model) was validated by propagating the orbit of Asteroid (17030) Sierks over a 10-year arc (2020--2030). The results were compared against the JPL High-Precision Ephemerides (DE441).
-
-\textbf{Configuration}:
-\begin{itemize}
-    \item \textbf{Initial State}: Interpolated from JPL Horizons at epoch J2000.0.
-    \item \textbf{Perturbations}: Sun, 8 Planets (DE441), General Relativity (1PN), Solar Radiation Pressure ($C_R=1.0$).
-    \item \textbf{Integrator}: RKF78, Tolerance $10^{-14}$.
-\end{itemize}
+The propagation engine (RKF78, initial step 0.1~d, tolerance 1e-12, full force model with Pluto and the 16 most massive DE441 asteroids, DE440 planetary ephemeris) was validated on six asteroids, from a near-Earth asteroid to main-belt objects: (1) Ceres, (2) Pallas, (433) Eros, (101955) Bennu, (9091) Ishidatakaki and (420248) 2011~JW2. Starting from the JPL osculating elements at MJD 61200.0, AstDyn propagates to $-180 \ldots +180$ days and is compared with the elements and astrometric positions published by Horizons.
 
 \subsection{Results vs. JPL Horizons}
-The residuals (AstDyn - JPL) are shown in Figure~\ref{fig:residuals}. The agreement is excellent: the maximum position error over the entire decade is below $2.5 \times 10^{-9}$ AU ($\approx 3.7$ meters).
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.95\textwidth]{residuals_plot.pdf}
-    \caption{Position residuals for Asteroid (17030) Sierks over 10 years. The deviations are on the order of meters, demonstrating sub-milliarcsecond astrometric consistency.}
-    \label{fig:residuals}
-\end{figure}
-
-The statistical summary is provided in Table~\ref{tab:residuals_stats}.
+The full tables are in Chapter~\ref{ch:validation_results}. Summary (validation document, \S9):
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Residual statistics (AstDyn vs JPL DE441).}
-\label{tab:residuals_stats}
-\begin{tabular}{@{}lccc@{}}
+\caption{Summary of the comparison with JPL Horizons (JPL starting elements).}
+\label{tab:residuals_precision}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ll@{}}
 \toprule
-\textbf{Comp.} & \textbf{Max Err (m)} & \textbf{RMS (m)} & \textbf{Bias (m)} \\
+\textbf{Quantity} & \textbf{Result} \\
 \midrule
-Radial & 1.25 & 0.45 & +0.12 \\
-Transverse & 2.89 & 1.10 & -0.05 \\
-Normal & 0.85 & 0.32 & +0.01 \\
-\textbf{Total} & \textbf{3.15} & \textbf{1.20} & \textbf{-} \\
+Propagation, $\pm90$ d, 6 asteroids (3D distance, upper bound) & $\le 0.08$ mas, Bennu $\le 0.50$ mas \\
+Propagation, $\pm180$ d, 6 asteroids & $\le 0.55$ mas, Bennu $\le 1.85$ mas \\
+Astrometric position, $-180 \ldots +180$ d & 0.00--0.32 mas, Bennu $\le 1.87$ mas \\
+Astrometric position at the epoch of the elements & $\le 0.01$ mas, Bennu 0.14 mas \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-This level of accuracy ($< 5$ meters) is orders of magnitude better than typical asteroid observational uncertainties ($100$ km) and satisfies the stringent requirements for stellar occultation prediction (typically requiring $\sim 10$ km accuracy).
+\textit{[The former residual figure and the 10-year (17030) Sierks residual table were not reproducible and have been removed 2026-12-05. The file \texttt{residual\_plot.pdf} actually shows a long-term energy-conservation plot (relative error of the Hamiltonian and of the shadow Hamiltonian over 100 years), not position residuals.]}
 
 \section{Computational Performance}
 
 \subsection{State Transition Matrix (STM)}
-Orbit determination involves calculating the sensitivity of the final state to initial conditions (the STM). AstDyn implements an \textbf{Analytical STM} (solving variational equations) alongside traditional numerical differentiation.
+AstDyn computes the STM in \texttt{orbit\_determination/StateTransitionMatrix.hpp}; a numerical Jacobian can be selected with \texttt{set\_use\_numerical\_jacobian()}.
 
-Figure~\ref{fig:benchmark} benchmarks the performance of both methods.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.95\textwidth]{benchmark_plot.pdf}
-    \caption{Computational cost per step: Analytical STM (blue) vs Numerical Differentiation (red). The analytical method provides a constant overhead, whereas numerical differentiation scales linearly with the number of parameters and is generally slower for high-precision demands.}
-    \label{fig:benchmark}
-\end{figure}
+\textit{[STM benchmark figure removed 2026-12-05: \texttt{benchmark\_plot.pdf} shows a work--precision diagram of the AAS and RK4 integrators, not an STM benchmark.]}
 
 \subsection{Efficiency}
-On a standard workstation (Intel i7, Single Thread), AstDyn achieves:
+\textit{[value not reproducible, removed 2026-12-05.]} Measured propagation timings are in Chapter~\ref{ch:performance}.
+
+\section{High-Precision Geocentric Validation (34713 Ilse)}
+
+\textit{[value not reproducible, removed 2026-12-05: the former (34713) Ilse RA/Dec errors have no source.]}
+
+The occultation workflow was instead validated on two events of 2026-12-25 against an independent computation in Python (astropy/erfa, Horizons vectors and the Gaia DR3 star; validation document, \S6):
+
+\begin{table}[H]
+\centering
+\caption{Occultations of 2026-12-25: AstDyn vs independent computation.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\hline
+\textbf{Event} & \textbf{AstDyn (\texttt{.eq1})} & \textbf{AstDyn (JPL elements)} & \textbf{Independent} & \textbf{OWC} \\
+\hline
+(9091) impact parameter & 1565.7 km & 1563.9 km & 1563.6 km & 1563.79 km \\
+(9091) TCA (UT) & 00:09:13.2 & 00:09:16.6 & 00:09:16.58 & 00:09:16.57 \\
+(420248) impact parameter & 812.3 km & 847.4 km & 847.8 km & 847.22 km \\
+(420248) TCA (UT) & 00:12:33.8 & 00:12:30.74 & 00:12:30.75 & 00:12:30.72 \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+With the JPL elements AstDyn is within 0.3~km and 0.01~s ((9091)) and 0.4~km and 0.01~s ((420248), sixth quality-control round, tolerance $10^{-14}$) of the independent computation. The OWC values are computed from the Besselian elements of the OWC record (\texttt{<Elements>}: UT of closest approach, $x$, $y$ in Earth radii and their hourly derivatives): for (9091) OWC and AstDyn with the JPL elements agree within 0.1~km and 0.01~s, for (420248) within 0.2~km and 0.02~s. In both cases OWC uses the same JPL solution as AstDyn (JPL\#67 and JPL\#23) and the same star (Gaia DR3 positions within 0.06 and 0.65~mas). (Quality-control report, section 12.) The 15--17~km difference reported earlier came from a wrong reading of that field in the IOccultCalc app, corrected on 2026-12-05. The OWC value of 797~km for (420248) given in earlier drafts came from the same faulty reading and is replaced by 847.22~km.
+
+\paragraph{Cross-track uncertainty.} The $1\sigma$ cross-track uncertainty of an event comes by default from the covariance published by AstDyS in the \texttt{.eq1} file (equinoctial elements), mapped to Cartesian coordinates, transported with the state transition matrix and tensor (\texttt{OccultationLogic::apply\_uncertainty}), projected on the plane of the sky together with the Gaia DR3 covariance of the star, and taken along the normal to the shadow velocity. The transport uses its own fixed integrator, a fourth-order Yoshida drift--kick--drift scheme with the AAS step metric (precision $10^{-4}$, changed only through the environment variable \texttt{ASTDYN\_STT\_PRECISION}), whatever integrator the user chose. The nominal trajectory uses the full force model; the variational equations contain the Sun, the solar $J_2$ and the direct terms of planets and asteroids, without relativity, indirect terms or non-gravitational forces. Independent check (quality-control report, sections 13.6 and 14), with RKF78 at tolerance $10^{-14}$ and the full force model: finite differences along the six eigenvectors of the covariance give 23.216~km for (9091) and 102.176~km for (420248), against 23.219 and 102.176~km from the transport; 500 orbits sampled from each covariance land within 1.1~m and 6.4~m of the linear prediction. OWC gives 1.85~km and 99.9~km: it uses the JPL solutions JPL\#67 and JPL\#23, whose formal uncertainty in $a$ (JPL SBDB API, 2026-12-06) is $5.4\times10^{-10}$~AU against $5.35\times10^{-9}$~AU in the AstDyS \texttt{.eq1} for (9091), and $3.2\times10^{-8}$ against $4.8\times10^{-8}$~AU for (420248).
+
+\paragraph{Covariance from our fit.} As an option the covariance of our own fit to the AstDyS \texttt{.rwo} observations can be used instead (\texttt{IOC\_COVARIANCE\_FIT} in the C bridge). The fit integrates its partial derivatives with a dedicated RKF78 at tolerance $10^{-11}$ and an analytical Jacobian of the Sun and the planets, without asteroids, relativity or non-gravitational forces; the numerical-Jacobian option (\texttt{STMSettings::use\_numerical\_jacobian}) is not applied to the fit. It uses the a~priori weights and the catalogue biases published in the \texttt{.rwo}, but adds nightly deweighting, station weights from its own residuals and its own outlier rejection, and does not scale the covariance by $\chi^2$: it is not equivalent to OrbFit. On the same events its $1\sigma$ is 12.1~km and 57.7~km (finite differences agree within 4~m), with reduced $\chi^2$ of 0.46 and 0.61; the fitted orbit of (420248) is 1.31 of its own $\sigma$ from JPL. The propagation of this covariance is verified, the covariance itself is not. With the option \texttt{diffcorr.use\_rwo\_selection} (\emph{fit like AstDyS}, the default fit of the IOccultCalc app since 2026-12-06; the library default stays \texttt{false}: only the observations selected in the \texttt{.rwo}, its a~priori weights, no nightly or station reweighting and no own outlier rejection) the fit recovers the AstDyS orbit and covariance: impact 1565.39 and 811.55~km against 1565.74 and 812.30~km from the \texttt{.eq1}, $1\sigma$ 23.18 and 96.67~km against 23.22 and 102.18~km (quality-control report, section 15). The covariance is used unscaled, as AstDyS publishes it; scaled by the reduced $\chi^2$ (0.17 and 0.31) the $1\sigma$ would drop to 9.5 and 53.5~km. The \texttt{.rwo} reader used to replace the AstDyS ``999'' RMS (weight zero) with 1''; it now keeps it.
+
+The validation exercises:
 \begin{itemize}
-    \item Propagation only: $\sim 150,000$ steps/second.
-    \item Propagation + Analytical STM: $\sim 45,000$ steps/second.
+    \item The JPL DE440 planetary ephemeris and the DE441 asteroid perturbers.
+    \item Iterative light-time correction.
+    \item The conversion between Ecliptic J2000 and Equatorial ICRF frames.
 \end{itemize}
-This allows for rapid Monte Carlo simulations and differential corrections required for robust orbit determination.
 
 \section{Summary}
-The validation confirms that AstDyn is a \textbf{high-fidelity} tool suitable for:
-\begin{enumerate}
-    \item Generating ephemerides with meter-level consistency relative to JPL.
-    \item Modeling subtle perturbations (Reviewing the "limitations" section from older documentation: Relativity is now fully implemented and validated).
-    \item Performing fast and stable orbit determination.
-\end{enumerate}
+After the corrections of the December 2026 campaign, with the same starting orbit AstDyn reproduces Horizons within 0.32~mas on five asteroids out of six up to $\pm180$ days, and reproduces within 0.3~km an independent computation of the occultation event. Differences of tens or hundreds of mas seen when starting from the AstDyS \texttt{.eq1} come from the starting orbit solution, not from the engine (validation document, \S5).

@@ -1,0 +1,107 @@
+Sat Dec  5 22:42:57 UTC 2026
+(9091) vs Horizons | RKF78 | +  30 d | 5.842e-05 km | 0.00 s
+(9091) vs Horizons | RKF78 | + 100 d | 0.0388 km | 0.01 s
+(9091) vs Horizons | RKF78 | + 365 d | 0.6563 km | 0.01 s
+(9091) vs Horizons | RKF78 | +1000 d | 6.483 km | 0.04 s
+(9091) vs Horizons | RKF78 | +3000 d | 41.4 km | 0.11 s
+(9091) vs Horizons | AAS | +  30 d | 5.597e-05 km | 0.25 s
+(9091) vs Horizons | AAS | + 100 d | 0.0006247 km | 0.81 s
+(9091) vs Horizons | AAS | + 365 d | 0.008949 km | 2.69 s
+(9091) vs Horizons | AAS | +1000 d | 0.08804 km | 7.86 s
+(9091) vs Horizons | AAS | +3000 d | 0.1755 km | 29.26 s
+(9091) vs Horizons | GRKN64 | +  30 d | 5.756e-05 km | 0.02 s
+(9091) vs Horizons | GRKN64 | + 100 d | 0.0006702 km | 0.01 s
+(9091) vs Horizons | GRKN64 | + 365 d | 0.01043 km | 0.03 s
+(9091) vs Horizons | GRKN64 | +1000 d | 0.1169 km | 0.08 s
+(9091) vs Horizons | GRKN64 | +3000 d | 0.1395 km | 0.24 s
+(9091) vs Horizons | SABA4 | +  30 d | 6.046e-05 km | 0.00 s
+(9091) vs Horizons | SABA4 | + 100 d | 0.0006579 km | 0.01 s
+(9091) vs Horizons | SABA4 | + 365 d | 0.01037 km | 0.04 s
+(9091) vs Horizons | SABA4 | +1000 d | 0.1288 km | 0.10 s
+(9091) vs Horizons | SABA4 | +3000 d | 0.1526 km | 0.30 s
+(9091) vs Horizons | RADAU | +  30 d | 4.403e-05 km | 0.01 s
+(9091) vs Horizons | RADAU | + 100 d | 0.0007278 km | 0.04 s
+(9091) vs Horizons | RADAU | + 365 d | 0.01103 km | 0.12 s
+(9091) vs Horizons | RADAU | +1000 d | 0.09815 km | 0.35 s
+(9091) vs Horizons | RADAU | +3000 d | 0.07218 km | 1.02 s
+(9091) vs Horizons | GAUSS | +  30 d | 6.019e-05 km | 0.04 s
+(9091) vs Horizons | GAUSS | + 100 d | 0.0006562 km | 0.11 s
+(9091) vs Horizons | GAUSS | + 365 d | 0.01019 km | 0.37 s
+(9091) vs Horizons | GAUSS | +1000 d | 0.1144 km | 0.97 s
+(9091) vs Horizons | GAUSS | +3000 d | 0.1397 km | 3.11 s
+(9091) vs Horizons | RK4 | +  30 d | 0.0006938 km | 0.03 s
+(9091) vs Horizons | RK4 | + 100 d | 0.002246 km | 0.10 s
+(9091) vs Horizons | RK4 | + 365 d | 0.01527 km | 0.35 s
+(9091) vs Horizons | RK4 | +1000 d | 0.1426 km | 0.97 s
+(9091) vs Horizons | RK4 | +3000 d | 0.2019 km | 2.91 s
+(1566) Icarus vs Horizons | RKF78 | +  30 d | 0.001594 km | 0.02 s
+(1566) Icarus vs Horizons | RKF78 | + 100 d | 0.05668 km | 0.04 s
+(1566) Icarus vs Horizons | RKF78 | + 365 d | 0.06202 km | 0.06 s
+(1566) Icarus vs Horizons | RKF78 | +1000 d | 0.2468 km | 0.18 s
+(1566) Icarus vs Horizons | RKF78 | +3000 d | 0.5313 km | 0.49 s
+(1566) Icarus vs Horizons | AAS | +  30 d | 0.00237 km | 2.82 s
+(1566) Icarus vs Horizons | AAS | + 100 d | 0.1353 km | 10.23 s
+(1566) Icarus vs Horizons | AAS | + 365 d | 2.439 km | 13.94 s
+(1566) Icarus vs Horizons | AAS | +1000 d | 4.23 km | 41.04 s
+(1566) Icarus vs Horizons | AAS | +3000 d | 54.13 km | 114.92 s
+(1566) Icarus vs Horizons | GRKN64 | +  30 d | 0.001795 km | 0.04 s
+(1566) Icarus vs Horizons | GRKN64 | + 100 d | 0.06688 km | 0.09 s
+(1566) Icarus vs Horizons | GRKN64 | + 365 d | 0.07094 km | 0.12 s
+(1566) Icarus vs Horizons | GRKN64 | +1000 d | 0.2737 km | 0.37 s
+(1566) Icarus vs Horizons | GRKN64 | +3000 d | 0.5294 km | 1.16 s
+(1566) Icarus vs Horizons | SABA4 | +  30 d | 0.001483 km | 0.01 s
+(1566) Icarus vs Horizons | SABA4 | + 100 d | 0.06787 km | 0.02 s
+(1566) Icarus vs Horizons | SABA4 | + 365 d | 0.08531 km | 0.04 s
+(1566) Icarus vs Horizons | SABA4 | +1000 d | 0.3146 km | 0.11 s
+(1566) Icarus vs Horizons | SABA4 | +3000 d | 0.9065 km | 0.32 s
+(1566) Icarus vs Horizons | RADAU | +  30 d | 0.001606 km | 0.09 s
+(1566) Icarus vs Horizons | RADAU | + 100 d | 0.06732 km | 0.30 s
+(1566) Icarus vs Horizons | RADAU | + 365 d | 0.08695 km | 0.43 s
+(1566) Icarus vs Horizons | RADAU | +1000 d | 0.3171 km | 1.24 s
+(1566) Icarus vs Horizons | RADAU | +3000 d | 0.965 km | 3.56 s
+(1566) Icarus vs Horizons | GAUSS | +  30 d | 0.001357 km | 0.31 s
+(1566) Icarus vs Horizons | GAUSS | + 100 d | 0.06784 km | 1.09 s
+(1566) Icarus vs Horizons | GAUSS | + 365 d | 0.08526 km | 1.50 s
+(1566) Icarus vs Horizons | GAUSS | +1000 d | 0.3145 km | 4.44 s
+(1566) Icarus vs Horizons | GAUSS | +3000 d | 0.9052 km | 12.66 s
+(1566) Icarus vs Horizons | RK4 | +  30 d | 0.00614 km | 0.03 s
+(1566) Icarus vs Horizons | RK4 | + 100 d | 2.544 km | 0.09 s
+(1566) Icarus vs Horizons | RK4 | + 365 d | 5.014 km | 0.33 s
+(1566) Icarus vs Horizons | RK4 | +1000 d | 15.97 km | 0.93 s
+(1566) Icarus vs Horizons | RK4 | +3000 d | 85.79 km | 2.76 s
+due corpi esatto | RKF78 | +  30 d | 9.405e-06 km | 0.00 s
+due corpi esatto | RKF78 | + 100 d | 4.123e-05 km | 0.00 s
+due corpi esatto | RKF78 | + 365 d | 0.0003859 km | 0.00 s
+due corpi esatto | RKF78 | +1000 d | 0.002828 km | 0.00 s
+due corpi esatto | RKF78 | +3000 d | 0.009364 km | 0.00 s
+due corpi esatto | AAS | +  30 d | 0.0001683 km | 0.00 s
+due corpi esatto | AAS | + 100 d | 0.0003529 km | 0.00 s
+due corpi esatto | AAS | + 365 d | 0.0002052 km | 0.01 s
+due corpi esatto | AAS | +1000 d | 0.0002378 km | 0.01 s
+due corpi esatto | AAS | +3000 d | 0.002174 km | 0.04 s
+due corpi esatto | GRKN64 | +  30 d | 2.037e-05 km | 0.00 s
+due corpi esatto | GRKN64 | + 100 d | 5.037e-06 km | 0.00 s
+due corpi esatto | GRKN64 | + 365 d | 1.552e-05 km | 0.00 s
+due corpi esatto | GRKN64 | +1000 d | 5.551e-05 km | 0.00 s
+due corpi esatto | GRKN64 | +3000 d | 0.0001529 km | 0.00 s
+due corpi esatto | SABA4 | +  30 d | 1.258e-05 km | 0.00 s
+due corpi esatto | SABA4 | + 100 d | 1.384e-05 km | 0.00 s
+due corpi esatto | SABA4 | + 365 d | 1.192e-05 km | 0.00 s
+due corpi esatto | SABA4 | +1000 d | 1.177e-05 km | 0.00 s
+due corpi esatto | SABA4 | +3000 d | 8.121e-06 km | 0.00 s
+due corpi esatto | RADAU | +  30 d | 1.438e-05 km | 0.00 s
+due corpi esatto | RADAU | + 100 d | 1.978e-05 km | 0.00 s
+due corpi esatto | RADAU | + 365 d | 0.0001035 km | 0.00 s
+due corpi esatto | RADAU | +1000 d | 0.000486 km | 0.00 s
+due corpi esatto | RADAU | +3000 d | 0.0004921 km | 0.00 s
+due corpi esatto | GAUSS | +  30 d | 9.943e-06 km | 0.00 s
+due corpi esatto | GAUSS | + 100 d | 2.421e-06 km | 0.00 s
+due corpi esatto | GAUSS | + 365 d | 4.705e-05 km | 0.00 s
+due corpi esatto | GAUSS | +1000 d | 2.134e-05 km | 0.00 s
+due corpi esatto | GAUSS | +3000 d | 1.663e-05 km | 0.00 s
+due corpi esatto | RK4 | +  30 d | 0.0007846 km | 0.00 s
+due corpi esatto | RK4 | + 100 d | 0.002588 km | 0.00 s
+due corpi esatto | RK4 | + 365 d | 0.008544 km | 0.00 s
+due corpi esatto | RK4 | +1000 d | 0.02269 km | 0.00 s
+due corpi esatto | RK4 | +3000 d | 0.07752 km | 0.00 s
+Sat Dec  5 22:47:25 UTC 2026

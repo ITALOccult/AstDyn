@@ -28,11 +28,11 @@ where $\mathbf{y}_0^*$ is the converged orbit.
 
 For RA/Dec:
 \begin{align}
-    \Delta\alpha_i &= (\alpha_{\text{obs}} - \alpha_{\text{comp}}) \cos\delta_{\text{obs}} \\
+    \Delta\alpha_i &= (\alpha_{\text{obs}} - \alpha_{\text{comp}}) \cos\delta_{\text{comp}} \\
     \Delta\delta_i &= \delta_{\text{obs}} - \delta_{\text{comp}}
 \end{align}
 
-Note: Multiply $\Delta\alpha$ by $\cos\delta$ to get linear separation.
+Note: Multiply $\Delta\alpha$ by $\cos\delta$ to get linear separation. AstDyn uses the computed declination, consistently with the observation partials (\texttt{Residuals.cpp}); the RA uncertainty is projected in the same way, so that $\Delta\alpha_i/\sigma_{\alpha}$ is unchanged.
 
 \subsection{Normalized Residuals}
 
@@ -57,6 +57,8 @@ where $h_{ii}$ is the $i$-th diagonal element of the hat matrix $\mathbf{S}$:
     \mathbf{S} = \mathbf{H}(\mathbf{H}^T\mathbf{W}\mathbf{H})^{-1}\mathbf{H}^T\mathbf{W}
 \end{equation}
 
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
+
 \section{Quality Metrics}
 
 \subsection{Root Mean Square (RMS)}
@@ -70,6 +72,12 @@ For equal weights:
 \begin{equation}
     \text{RMS} = \sqrt{\frac{1}{m} \sum_i r_i^2}
 \end{equation}
+
+AstDyn reports the unweighted form over the $N$ accepted observations, with RA and Dec counted separately ($m = 2N$):
+\begin{equation}
+    \text{RMS} = \sqrt{\frac{\sum_i (\Delta\alpha_i^2 + \Delta\delta_i^2)}{2N}}
+\end{equation}
+together with separate RA and Dec values (\texttt{ResidualCalculator::\allowbreak{}compute\_\allowbreak{}statistics}).
 
 \textbf{Interpretation}:
 \begin{itemize}
@@ -87,7 +95,7 @@ For unequal weights:
     \text{WRMS} = \sqrt{\frac{\chi^2}{m - n}}
 \end{equation}
 
-where $m$ is number of observations, $n = 6$ is number of parameters.
+where $m$ is the number of scalar residuals ($m = 2N$ for $N$ RA/Dec observations), $n = 6$ is number of parameters. This is the \texttt{weighted\_\allowbreak{}rms} of AstDyn.
 
 \subsection{Chi-Square Test}
 
@@ -115,6 +123,8 @@ Test statistic:
 \begin{equation}
     r_{\text{max}} = \max_i |r_i|
 \end{equation}
+
+AstDyn reports the maxima of $|\Delta\alpha_i|$ and $|\Delta\delta_i|$ separately.
 
 Flag observations with $|r_i| > 3\sigma$ as potential outliers.
 
@@ -160,7 +170,7 @@ Plot $\Delta\alpha \cos\delta$ vs. $\Delta\delta$. Look for:
 
 Plot ordered normalized residuals $\zeta_{(i)}$ vs. expected normal quantiles. Should be approximately linear if errors are Gaussian.
 
-\section{Outlier Detection}
+\section{Outlier Handling (High Chi-Squared)}
 
 \subsection{Threshold Method}
 
@@ -172,6 +182,8 @@ Flag observation if:
 
 Typical $k = 3$ (3-sigma rule) or $k = 2.5$ (more aggressive).
 
+AstDyn flags an observation when the normalized residual in RA or in Dec exceeds $k$; $k$ decreases from 10 to 3 over the first three iterations of the differential correction (Chapter~\ref{ch:differential_correction}).
+
 \subsection{Chauvenet's Criterion}
 
 Reject observation if probability of larger deviation is $< 1/(2m)$:
@@ -179,6 +191,8 @@ Reject observation if probability of larger deviation is $< 1/(2m)$:
 \begin{equation}
     P(|\zeta| > |\zeta_i|) < \frac{1}{2m}
 \end{equation}
+
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
 
 \subsection{Median Absolute Deviation (MAD)}
 
@@ -192,6 +206,8 @@ Scaled MAD: $\hat{\sigma} = 1.4826 \times \text{MAD}$
 
 Flag if $|r_i - \text{median}| > k\hat{\sigma}$.
 
+\textit{[Not implemented in the current library (verified 2026-12-05).]}
+
 \subsection{Iterative Outlier Removal}
 
 \begin{enumerate}
@@ -201,7 +217,9 @@ Flag if $|r_i - \text{median}| > k\hat{\sigma}$.
     \item Repeat until no more outliers found
 \end{enumerate}
 
-\textbf{Caution}: Don't remove too many observations. Typically remove $<$5\% of dataset.
+In AstDyn the outlier flags are recomputed at every iteration, so an observation rejected earlier can be readmitted.
+
+\textbf{Caution}: Don't remove too many observations.
 
 \section{Systematic Error Diagnosis}
 
@@ -262,144 +280,11 @@ If $|r_{\parallel}| \gg |r_{\perp}|$, suspect timing error.
 
 \section{Example Analysis}
 
-\begin{lstlisting}[language=C++,caption={Residual analysis implementation}]
-struct ResidualAnalysis {
-    double rms;
-    double wrms;
-    double chi2_red;
-    double max_residual;
-    std::vector<double> residuals;
-    std::vector<double> normalized_residuals;
-    std::vector<int> outlier_indices;
-};
-
-ResidualAnalysis analyze_residuals(
-    const std::vector<Observation>& obs,
-    const Vector6d& state,
-    double epoch,
-    const ForceModel& forces,
-    const EphemerisInterface& ephemeris)
-{
-    ResidualAnalysis result;
-    double chi2 = 0.0;
-    double sum_weights = 0.0;
-    
-    for (size_t i = 0; i < obs.size(); ++i) {
-        // Propagate and predict
-        Vector6d y_obs = propagate(state, epoch, obs[i].epoch, forces);
-        Vector2d computed = predict_observation(y_obs, 
-                                              obs[i].epoch, 
-                                              obs[i].obs_code, 
-                                              ephemeris);
-        
-        // Compute residual (in arcsec)
-        double dRA = (obs[i].ra - computed(0)) * cos(obs[i].dec) 
-                     * RAD_TO_ARCSEC;
-        double dDec = (obs[i].dec - computed(1)) * RAD_TO_ARCSEC;
-        double residual = sqrt(dRA*dRA + dDec*dDec);
-        
-        result.residuals.push_back(residual);
-        
-        // Normalized residual
-        double sigma = sqrt(obs[i].sigma_ra*obs[i].sigma_ra + 
-                          obs[i].sigma_dec*obs[i].sigma_dec) 
-                       * RAD_TO_ARCSEC;
-        double zeta = residual / sigma;
-        result.normalized_residuals.push_back(zeta);
-        
-        // Chi-square
-        double weight = 1.0 / (sigma * sigma);
-        chi2 += weight * residual * residual;
-        sum_weights += weight;
-        
-        // Max residual
-        if (residual > result.max_residual) {
-            result.max_residual = residual;
-        }
-        
-        // Outlier detection (3-sigma)
-        if (std::abs(zeta) > 3.0) {
-            result.outlier_indices.push_back(i);
-        }
-    }
-    
-    // RMS
-    result.rms = sqrt(chi2 / obs.size());
-    
-    // Weighted RMS
-    int dof = 2 * obs.size() - 6;
-    result.wrms = sqrt(chi2 / dof);
-    
-    // Reduced chi-square
-    result.chi2_red = chi2 / dof;
-    
-    return result;
-}
-
-// Print analysis report
-void print_residual_report(const ResidualAnalysis& analysis) {
-    std::cout << "Residual Analysis Report\n";
-    std::cout << "========================\n";
-    std::cout << "Number of observations: " << analysis.residuals.size() << "\n";
-    std::cout << "RMS: " << analysis.rms << " arcsec\n";
-    std::cout << "Weighted RMS: " << analysis.wrms << " arcsec\n";
-    std::cout << "Reduced chi-square: " << analysis.chi2_red << "\n";
-    std::cout << "Maximum residual: " << analysis.max_residual << " arcsec\n";
-    std::cout << "Number of outliers (>3-sigma): " << analysis.outlier_indices.size() << "\n";
-    
-    if (!analysis.outlier_indices.empty()) {
-        std::cout << "\nOutlier indices:\n";
-        for (int idx : analysis.outlier_indices) {
-            std::cout << "  " << idx << ": " << analysis.residuals[idx] 
-                     << " arcsec (" << analysis.normalized_residuals[idx] << "-sigma)\n";
-        }
-    }
-    
-    // Histogram of normalized residuals
-    std::cout << "\nNormalized residual distribution:\n";
-    auto hist = make_histogram(analysis.normalized_residuals, -4, 4, 16);
-    for (auto [bin, count] : hist) {
-        std::cout << std::setw(6) << std::fixed << std::setprecision(2) << bin << ": ";
-        std::cout << std::string(count, '*') << " (" << count << ")\n";
-    }
-}
-\end{lstlisting}
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Residual statistics of a fit are returned by \texttt{ResidualCalculator<Frame>::\allowbreak{}compute\_\allowbreak{}statistics} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}); a text report is produced by \texttt{ResidualAnalysis::\allowbreak{}analyze\_\allowbreak{}orbit} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}:52--55, \texttt{analyze\_\allowbreak{}orbit} computes residuals from the geometric direction without light-time correction, so they differ from the residuals of the fit.}
 
 \subsection{Example Output}
 
-\begin{verbatim}
-Residual Analysis Report
-========================
-Number of observations: 100
-RMS: 0.658 arcsec
-Weighted RMS: 0.661 arcsec
-Reduced chi-square: 1.02
-Maximum residual: 2.34 arcsec
-Number of outliers (>3-sigma): 2
-
-Outlier indices:
-  34: 2.34 arcsec (3.12-sigma)
-  78: 2.11 arcsec (3.05-sigma)
-
-Normalized residual distribution:
- -4.00: 
- -3.00: *
- -2.00: ****
- -1.00: ************
-  0.00: **********************************
-  1.00: ***************
-  2.00: *****
-  3.00: **
-  4.00: 
-\end{verbatim}
-
-\textbf{Interpretation}:
-\begin{itemize}
-    \item RMS $\approx$ 0.66": Excellent fit
-    \item $\chi^2_{\text{red}} \approx 1$: Weights are appropriate
-    \item 2 outliers: Typical for 100 observations (2\%)
-    \item Distribution approximately normal
-\end{itemize}
+\textit{[value not reproducible, removed 2026-12-05]}
 
 \section{Improving Orbit Quality}
 
@@ -415,7 +300,7 @@ Normalized residual distribution:
     \item Consider non-gravitational forces (if comet)
 \end{enumerate}
 
-\subsection{When $\chi^2_{\text{red}} \gg 1$}
+\subsection{\texorpdfstring{When $\chi^2_{\text{red}} \gg 1$}{When Chi-Square is Large}}
 
 \textbf{Causes}:
 \begin{itemize}
@@ -458,7 +343,7 @@ Always report:
 
 \textbf{Formal uncertainty}: From $\mathbf{C} = \mathbf{N}^{-1}$.
 
-\textbf{Realistic uncertainty}: Scale by $\sqrt{\chi^2_{\text{red}}}$ if $\chi^2_{\text{red}} > 1$.
+\textbf{Realistic uncertainty}: Scale by $\sqrt{\chi^2_{\text{red}}}$ if $\chi^2_{\text{red}} > 1$. AstDyn does not apply this scaling to the covariance; it only rescales the $\sigma$ of individual stations (\texttt{StationWeights.cpp}).
 
 \subsection{Orbit Arc Assessment}
 

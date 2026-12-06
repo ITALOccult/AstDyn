@@ -12,63 +12,179 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <cstdlib>
 #include <iomanip>
 #include <cmath>
+#include <algorithm>
+#include <optional>
+#include <vector>
 
 namespace astdyn {
 namespace observations {
 
+namespace {
+
+/// Diagnostica opzionale: ASTDYN_RWO_DEBUG=1 nelle variabili d'ambiente.
+const bool g_debug = std::getenv("ASTDYN_RWO_DEBUG") != nullptr;
+
+constexpr size_t RWO_RA_FIELDS = 50;          // hh mm ss acc rms F bias resid
+constexpr size_t RWO_DEC_FIELDS = 103;        // sdd mm ss acc rms F bias resid
+constexpr size_t RWO_FIELDS_WIDTH = 53;
+constexpr size_t RWO_BIAS_TOKEN = 6;
+constexpr size_t RWO_OBSERVATORY_COLUMN = 180;
+constexpr size_t RWO_MAG_COLUMN = 156;        // Val: mag apparente
+constexpr size_t RWO_MAG_WIDTH = 4;
+constexpr size_t RWO_SPACE_UNIT_COLUMN = 34;     // 1 = km, 2 = AU
+
+bool is_satellite_line(const std::string& line) {
+    return line.size() > 13 && line[11] == 'S' && line[13] == 'S';
+}
+
+bool is_satellite_position_line(const std::string& line) {
+    return line.size() > 13 && line[11] == 'S' && line[13] == 's';
+}
+
+std::optional<double> token_at(const std::string& fields, size_t index) {
+    std::istringstream in(fields);
+    std::string token;
+    for (size_t i = 0; i <= index; ++i) {
+        if (!(in >> token)) return std::nullopt;
+    }
+    try { return std::stod(token); } catch (...) { return std::nullopt; }
+}
+
+/// The FCCT14 catalogue debiasing that AstDyS publishes in the "Bias" columns,
+/// in arcsec of great circle. It is subtracted from the observation: AstDyS
+/// residuals equal (observed - bias) - computed, which on the 4641 accepted
+/// observations of (3830) brought ours from 0.10" to 0.05" of the theirs.
+void subtract_catalog_bias(const std::string& line, OpticalObservation& obs) {
+    if (line.size() < RWO_DEC_FIELDS + RWO_FIELDS_WIDTH) return;
+    const auto bias_ra_arcsec = token_at(line.substr(RWO_RA_FIELDS, RWO_FIELDS_WIDTH), RWO_BIAS_TOKEN);
+    const auto bias_dec_arcsec = token_at(line.substr(RWO_DEC_FIELDS, RWO_FIELDS_WIDTH), RWO_BIAS_TOKEN);
+    if (!bias_ra_arcsec || !bias_dec_arcsec) return;
+    const double cos_dec = std::max(std::cos(obs.dec.to_rad()), 1e-6);
+    const double arcsec_to_rad = constants::ARCSEC_TO_RAD;
+    obs.ra = astrometry::RightAscension::from_rad(obs.ra.to_rad() - *bias_ra_arcsec * arcsec_to_rad / cos_dec);
+    obs.dec = astrometry::Declination::from_rad(obs.dec.to_rad() - *bias_dec_arcsec * arcsec_to_rad);
+}
+
+/// Second line of a satellite observation: geocentric equatorial position of
+/// the observer, flag 1 = km, 2 = AU (MPC convention), read by COLUMN.
+///
+/// Splitting on blanks broke on the optional note in column 15: the TESS lines
+/// of 2023 carry it ("S s 0 2023 ..."), those of 2021 do not, and every field
+/// slid by one -- the date read as the unit flag, "1" as the x coordinate.
+/// (316) Goberta's 836 observations of late 2023 came out 50" off.
+std::optional<math::Vector3<core::GCRF, physics::Distance>> parse_space_observer(const std::string& line) {
+    if (line.size() <= RWO_SPACE_UNIT_COLUMN) return std::nullopt;
+    std::istringstream in(line.substr(RWO_SPACE_UNIT_COLUMN + 1));
+    double x = 0.0, y = 0.0, z = 0.0;
+    if (!(in >> x >> y >> z)) return std::nullopt;
+    const double unit_m = (line[RWO_SPACE_UNIT_COLUMN] == '2') ? constants::AU * 1000.0 : 1000.0;
+    return math::Vector3<core::GCRF, physics::Distance>::from_si(x * unit_m, y * unit_m, z * unit_m);
+}
+
+} // namespace
+
 using namespace utils;
+
+std::vector<OpticalObservation> RWOReader::readStream(std::istream& stream) {
+    std::vector<OpticalObservation> observations;
+    std::string line;
+    int line_num = 0;
+    std::optional<OpticalObservation> pending_satellite;
+    while (std::getline(stream, line)) {
+        line_num++;
+        if (line.empty() || line[0] == '#' || line[0] == '!') continue;
+        
+        // Skip header lines without noise
+        if (line.find(":") != std::string::npos || line.find("END_OF_HEADER") != std::string::npos) {
+            continue;
+        }
+
+        if (is_satellite_position_line(line)) {
+            if (pending_satellite) {
+                pending_satellite->space_observer_gcrf = parse_space_observer(line);
+                if (pending_satellite->space_observer_gcrf) observations.push_back(*pending_satellite);
+            }
+            pending_satellite.reset();
+            continue;
+        }
+        pending_satellite.reset();   // an S line without its s line is unusable
+
+        auto obs = parseLine(line);
+        if (obs && is_satellite_line(line)) {
+            pending_satellite = obs;
+        } else if (obs) {
+            observations.push_back(*obs);
+        } else {
+             // Only report failure for lines that look like observations (have 'O' or 'R' in the right place)
+             if (g_debug && line.length() > 12 && (line[11] == 'O' || line[11] == 'R')) {
+                 std::cerr << "RWOReader: riga " << line_num << " non interpretabile.\n";
+             }
+        }
+    }
+    if (g_debug) {
+        std::cerr << "RWOReader: " << observations.size() << " osservazioni da " << line_num << " righe.\n";
+    }
+    
+    return observations;
+}
 
 std::vector<OpticalObservation> RWOReader::readFile(const std::string& filepath) {
     // RWO format is OrbFit's proprietary format, NOT standard MPC!
     // We must parse it directly using the format specification from OrbFit
     
-    std::vector<OpticalObservation> observations;
     std::ifstream file(filepath);
     
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open file: " + filepath);
     }
     
-    std::string line;
-    while (std::getline(file, line)) {
-        if (line.empty() || line[0] == '#' || line[0] == '!') continue;
-        
-        auto obs = parseLine(line);
-        if (obs) {
-            observations.push_back(*obs);
-        }
-    }
-    
-    return observations;
+    return readStream(file);
 }
 
+namespace {
+/// Selection flags at the end of an optical .rwo line, "... Chi A M": A is the
+/// astrometry flag (1 = used in AstDyS's fit, 0 = rejected).
+std::optional<bool> astrometry_selection_flag(const std::string& line) {
+    std::istringstream tokens(line);
+    std::vector<std::string> fields;
+    for (std::string field; tokens >> field;) fields.push_back(field);
+    if (fields.size() < 3) return std::nullopt;
+    const std::string& flag = fields[fields.size() - 2];
+    if (flag == "1") return true;
+    if (flag == "0") return false;
+    return std::nullopt;
+}
+
+} // namespace
+
 std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) {
-    // Skip header lines and ensure line is long enough
-    if (line.length() < 150 || line[0] == '!' || line.find("END_OF_HEADER") != std::string::npos) {
+    if (line.empty() || line[0] == '!' || line.length() < 150) {
         return std::nullopt;
     }
-    
+
+    // Official RWO observation lines have 'O' at index 11 (optical) or 'R'
+    // (radar); a satellite observation is an 'S' line followed by its 's' line.
+    if (line[11] != 'O' && line[11] != 'R' && !is_satellite_line(line)) {
+        return std::nullopt;
+    }
+
     try {
         OpticalObservation obs;
         
-        // Fortran FORMAT 110: (1X,A9,1X,A1,1X,A1,1X,A1)
-        // Object designation: column 2-10 (1-indexed) = index 1-9 (0-indexed)
+        // Fortran FORMAT 110
         obs.object_designation = trim(line.substr(1, 9));
         
-        // Observation type: column 12 (1-indexed) = index 11 (0-indexed)
-        if (line.length() < 12 || line[11] != 'O') {
-            return std::nullopt;  // Not an optical observation
+        if (line.length() < 12 || (line[11] != 'O' && !is_satellite_line(line))) {
+             if (g_debug) std::cerr << "RWOReader: non ottica ('O' at 11): '" << line[11] << "'\n";
+             return std::nullopt;
         }
         
-        // Fortran FORMAT 120: (I4,1X,I2,1X,F13.10,1X,E10.3)
-        // Date starts at column 18 (1-indexed) = index 17 (0-indexed) in Fortran READ(record(18:),120)
-        // But since record starts at column 1, READ(record(18:)) means skip first 17 chars
-        // So in our 0-indexed string, date is at position 17
-        // Format is: "YYYY MM DD.dddddddddd" (4 + 1 + 2 + 1 + 13 = 21 chars)
         std::string date_str = line.substr(17, 21);
-        obs.mjd_utc = parseDate(date_str);
+        obs.time = parseDate(date_str);
+        // ... (rest of function)
         
         // Fortran FORMAT 521 starts at READ(record(51:),521)
         // In Fortran, record(51:) means from character 51 onwards (1-indexed)
@@ -85,8 +201,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
         // Dec sign is after: 1X,E10.3,1X,A8,1X,L1,1X,F8.3,A9,1X
         // That's about 40 chars after RA start
         // Dec: 1X,A1,I2,1X,I2,1X,F5.2
-        size_t dec_start = ra_start + 12 + 1 + 10 + 1 + 8 + 1 + 1 + 1 + 8 + 9 + 1;
-        // dec_start ≈ 50 + 54 = 104
+        size_t dec_start = 103; 
         if (line.length() < dec_start + 13) return std::nullopt;
         
         std::string dec_str = line.substr(dec_start, 13);
@@ -94,6 +209,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
         
         // Observatory code: parse from end of line
         obs.observatory_code = parseObservatory(line);
+        subtract_catalog_bias(line, obs);
         
         // Magnitude
         obs.magnitude = parseMagnitude(line);
@@ -121,7 +237,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
                     
                     if (!rms_str.empty()) {
                         double val = std::stod(rms_str);
-                        if (val > 0.001 && val < 100.0) {
+                        if (val > 0.001) {  // 999 = weight ~0 for AstDyS, not "use the default"
                             sigma_ra_arcsec = val;
                         }
                     }
@@ -143,7 +259,7 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
                     
                     if (!rms_str.empty()) {
                         double val = std::stod(rms_str);
-                        if (val > 0.001 && val < 100.0) {
+                        if (val > 0.001) {  // 999 = weight ~0 for AstDyS, not "use the default"
                             sigma_dec_arcsec = val;
                         }
                     }
@@ -153,13 +269,14 @@ std::optional<OpticalObservation> RWOReader::parseLine(const std::string& line) 
             }
         }
 
-        obs.sigma_ra = sigma_ra_arcsec * constants::ARCSEC_TO_RAD;
-        obs.sigma_dec = sigma_dec_arcsec * constants::ARCSEC_TO_RAD;
+        obs.sigma_ra = astrometry::Angle::from_arcsec(sigma_ra_arcsec);
+        obs.sigma_dec = astrometry::Angle::from_arcsec(sigma_dec_arcsec);
+        obs.astdys_selected = astrometry_selection_flag(line);
         
         return obs;
         
     } catch (const std::exception& e) {
-        std::cerr << "Error parsing RWO line: " << e.what() << std::endl;
+        std::cerr << "Error parsing RWO line: " << e.what() << "\n";
         return std::nullopt;
     }
 }
@@ -197,7 +314,7 @@ std::string RWOReader::parseDesignation(const std::string& line) {
     return trim(line.substr(0, 14));
 }
 
-double RWOReader::parseDate(const std::string& date_str) {
+time::EpochUTC RWOReader::parseDate(const std::string& date_str) {
     // Format: "YYYY MM DD.ddddddddddd" from Fortran FORMAT 120: (I4,1X,I2,1X,F13.10)
     std::istringstream iss(date_str);
     int year, month;
@@ -207,16 +324,17 @@ double RWOReader::parseDate(const std::string& date_str) {
     
     if (year < 1000 || year > 3000 || month < 1 || month > 12 || day < 1 || day > 32) {
         std::cerr << "WARNING: Invalid date parsed: " << year << "/" << month << "/" << day 
-                  << " from string: '" << date_str << "'" << std::endl;
+                  << " from string: '" << date_str << "'" << "\n";
     }
     
     // Convert to MJD
     int day_int = static_cast<int>(day);
     double fraction = day - day_int;
-    return time::calendar_to_mjd(year, month, day_int, fraction);
+    double mjd = time::calendar_to_mjd(year, month, day_int, fraction);
+    return time::EpochUTC::from_mjd(mjd);
 }
 
-double RWOReader::parseRA(const std::string& ra_str) {
+astrometry::RightAscension RWOReader::parseRA(const std::string& ra_str) {
     // Format: "HH MM SS.ddd"
     std::istringstream iss(ra_str);
     int hours, minutes;
@@ -224,12 +342,12 @@ double RWOReader::parseRA(const std::string& ra_str) {
     
     iss >> hours >> minutes >> seconds;
     
-    // Convert to degrees, then radians
+    // Convert to degrees
     double ra_deg = hours * 15.0 + minutes * 0.25 + seconds * (15.0 / 3600.0);
-    return ra_deg * constants::DEG_TO_RAD;
+    return astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
 }
 
-double RWOReader::parseDec(const std::string& dec_str) {
+astrometry::Declination RWOReader::parseDec(const std::string& dec_str) {
     // Format: "sDD MM SS.dd" where s is + or -
     char sign = dec_str[0];
     
@@ -245,10 +363,17 @@ double RWOReader::parseDec(const std::string& dec_str) {
         dec_deg = -dec_deg;
     }
     
-    return dec_deg * constants::DEG_TO_RAD;
+    return astrometry::Declination(astrometry::Angle::from_deg(dec_deg));
 }
 
 std::string RWOReader::parseObservatory(const std::string& line) {
+    // The RWO record puts the code in a fixed column; the scan below is only
+    // the fallback for truncated lines.
+    if (line.size() >= RWO_OBSERVATORY_COLUMN + 3) {
+        const std::string code = line.substr(RWO_OBSERVATORY_COLUMN, 3);
+        if (std::all_of(code.begin(), code.end(), [](unsigned char c) { return std::isalnum(c); }))
+            return code;
+    }
     // Observatory code is typically near the end
     // Look for 3-character code after magnitude info
     // In the example: "... V D29 ..." where D29 is observatory
@@ -276,32 +401,21 @@ std::string RWOReader::parseObservatory(const std::string& line) {
 }
 
 std::optional<double> RWOReader::parseMagnitude(const std::string& line) {
-    // Magnitude is typically around column 120-125
-    // Format: "13.67o" or "14.1 R" etc.
-    
-    // Search for a number followed by optional magnitude band
-    for (size_t i = 110; i < line.length() - 5 && i < 140; i++) {
-        if (std::isdigit(line[i]) && i + 4 < line.length()) {
-            std::string mag_str;
-            size_t j = i;
-            while (j < line.length() && (std::isdigit(line[j]) || line[j] == '.' || line[j] == '-')) {
-                mag_str += line[j];
-                j++;
-            }
-            
-            if (!mag_str.empty()) {
-                try {
-                    double mag = std::stod(mag_str);
-                    if (mag >= 0.0 && mag < 30.0) {  // Reasonable range
-                        return mag;
-                    }
-                } catch (...) {
-                    // Continue searching
-                }
-            }
-        }
+    // Campo "Val" a colonna 156 (0-based), 4 caratteri: "18.1", "19.13" troncato
+    // dal formato stesso. La ricerca a tappeto partiva da colonna 110 e trovava
+    // i secondi di declinazione, restituendo 26.5 come magnitudine.
+    if (line.length() <= RWO_MAG_COLUMN) return std::nullopt;
+    std::string mag_str = trim(line.substr(RWO_MAG_COLUMN, RWO_MAG_WIDTH));
+    if (mag_str.empty()) return std::nullopt;
+    mag_str.erase(std::remove_if(mag_str.begin(), mag_str.end(),
+                                 [](unsigned char c) { return !std::isdigit(c) && c != '.'; }),
+                  mag_str.end());
+    if (mag_str.empty()) return std::nullopt;
+    try {
+        const double mag = std::stod(mag_str);
+        if (mag >= 0.0 && mag < 30.0) return mag;  // intervallo plausibile
+    } catch (...) {
     }
-    
     return std::nullopt;
 }
 

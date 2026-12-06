@@ -1,0 +1,9 @@
+[apophis] yarkovsky=0 JD 2.46047e+06 error 8.89777 km
+[apophis] yarkovsky=0 JD 2.46084e+06 error 2.9432 km
+[apophis] yarkovsky=0 JD 2.46157e+06 error 1.05089 km
+[apophis] yarkovsky=0 JD 2.46193e+06 error 0.492593 km
+[apophis] yarkovsky=1 JD 2.46047e+06 error 0.0346425 km
+[apophis] yarkovsky=1 JD 2.46084e+06 error 0.0184247 km
+[apophis] yarkovsky=1 JD 2.46157e+06 error 0.0260618 km
+[apophis] yarkovsky=1 JD 2.46193e+06 error 0.0631726 km
+[apophis] max error without 8.89777 km, with 0.0631726 km

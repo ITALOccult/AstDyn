@@ -31,18 +31,18 @@ For a main-belt asteroid at 2.5 AU:
 
 \begin{table}[htbp]
 \centering
-\begin{tabular}{lcc}
+\begin{tabular}{@{}l p{3.3cm} p{3.3cm}@{}}
 \toprule
 \textbf{Perturbation} & \textbf{Acceleration} & \textbf{Relative to Sun} \\
 \midrule
-Solar gravity & $3.8 \times 10^{-3}$ m/s$^2$ & 1 \\
-Jupiter & $\sim 10^{-6}$ m/s$^2$ & $3 \times 10^{-4}$ \\
-Earth J$_2$ (at LEO) & $\sim 10^{-6}$ m/s$^2$ & — \\
-Solar radiation & $\sim 10^{-8}$ m/s$^2$ & $3 \times 10^{-6}$ \\
-Relativity & $\sim 10^{-10}$ m/s$^2$ & $3 \times 10^{-8}$ \\
+Solar gravity & $9.5 \times 10^{-4}$ m/s$^2$ & 1 \\
+Jupiter & $\sim 10^{-6}$ m/s$^2$ & $\sim 10^{-3}$ \\
+Earth J$_2$ (at LEO) & $\sim 10^{-2}$ m/s$^2$ & — \\
+Solar radiation & \multicolumn{2}{l}{depends on $A/m$; \textit{[value not reproducible, removed 2026-12-05]}} \\
+Relativity & $\sim 10^{-11}$ m/s$^2$ & $\sim 10^{-8}$ \\
 \bottomrule
 \end{tabular}
-\caption{Typical magnitudes of perturbing accelerations for asteroids.}
+\caption{Typical magnitudes of perturbing accelerations for asteroids (computed 2026-12-05 with the constants of \texttt{include/astdyn/core/Constants.hpp}: Sun and 1PN at 2.5~AU, Jupiter direct term at 2.7~AU, Earth J$_2$ at 400~km altitude).}
 \label{tab:pert_magnitudes}
 \end{table}
 
@@ -86,14 +86,26 @@ The first term is the direct gravitational pull from planet $p$, and the second 
 Accurate N-body modeling requires high-precision planetary positions. Common sources:
 
 \begin{itemize}
-    \item \textbf{JPL DE440/DE441}: NASA's latest planetary ephemerides (2021)
+    \item \textbf{JPL \path{DE440/DE441}}: NASA's latest planetary ephemerides (2021)
     \item \textbf{INPOP}: French planetary ephemerides from IMCCE
     \item \textbf{SPICE}: NASA's toolkit for spacecraft and planetary geometry
 \end{itemize}
 
-AstDyn can use SPICE kernels to obtain planetary states at any epoch.
+AstDyn reads JPL binary SPK files (DE440/DE441) with its own reader, without the CSPICE toolkit (\path{src/io/SPKReader.cpp}, \path{src/ephemeris/DE441Provider.cpp}). The planetary perturbers are Mercury to Neptune (system barycenters) and, optionally, the Moon (\path{src/propagation/ForceField.cpp}); Pluto is part of the asteroid set.\footnote{Known code issue (2026-12-05): \path{include/astdyn/propagation/PropagatorSettings.hpp:24-31}, the flags \texttt{perturb\_mercury}\ldots\texttt{perturb\_neptune} are ignored by \texttt{ForceField} (all eight planets are always used) but used by the state transition matrix.}
 
-\section{Oblateness Perturbations (J$_2$)}
+\subsection{Asteroid Perturbations}
+
+For highest precision (milliarcsecond level), the gravitational influence of the most massive asteroids must be considered. AstDyn supports several levels of asteroid modeling:
+\begin{itemize}
+    \item \textbf{Default set}: Pluto and the 16 asteroids of \path{sb441-n16.bsp} (Ceres, Pallas, Juno, Vesta, Iris, Hygiea, Eunomia, Psyche, Euphrosyne, Europa, Cybele, Sylvia, Thisbe, Camilla, Davida, Interamnia); elements from AstDyS-2 at MJD 61200, GM from JPL IOM 392R-21-005, the values used for DE441 (\path{src/ephemeris/AsteroidPerturbations.cpp}).
+    \item \textbf{Selection}: the $N$ most massive of the 373 DE441 perturbers, or an explicit list (\texttt{asteroid\_count}, \texttt{include\_asteroids\_list}; \path{include/astdyn/ephemeris/De441Perturbers.hpp}). Pluto is always added.
+    \item \textbf{SPK Support}: perturber positions are read from \path{sb441-n16.bsp} or \path{sb441-n373s.bsp} (heliocentric, J2000); without an SPK they are computed as two-body orbits from the elements.
+    \item \textbf{Extended 30 set}: legacy table, not recommended.\footnote{Known code issue (2026-12-05): \path{src/ephemeris/AsteroidPerturbations.cpp:74-111}, the elements of the 30-asteroid table are 4--7~AU away from the positions in \path{sb441-n16.bsp} at their own epoch.}
+\end{itemize}
+
+The acceleration is computed similarly to planetary perturbations, accounting for both direct and indirect terms relative to the Sun.
+
+\section{Oblateness Perturbations (J2)}
 
 \subsection{Non-Spherical Mass Distribution}
 
@@ -111,7 +123,7 @@ where:
     \item $\phi$ is the latitude
 \end{itemize}
 
-\subsection{The J$_2$ Term}
+\subsection{The J2 Term}
 
 The dominant term is $J_2$ (quadrupole moment), representing equatorial bulge:
 
@@ -121,9 +133,9 @@ The dominant term is $J_2$ (quadrupole moment), representing equatorial bulge:
 
 where $P_2(\sin\phi) = \frac{1}{2}(3\sin^2\phi - 1)$.
 
-For Earth: $J_2 = 1.08263 \times 10^{-3}$ (about 0.1\%)
+For Earth: $J_2 = 1.08263 \times 10^{-3}$ (about 0.1\%). AstDyn applies the full zonal $J_2$ acceleration of the Earth (\path{src/propagation/ForceField.cpp}, \texttt{include\_earth\_j2}, on by default) with $J_2 = 1.082626322\times10^{-3}$, computed in the equatorial frame from the geocentric position of the body and rotated to the integration frame; the test \texttt{ValidazioneEsterna.J2TerrestreValoreAnalitico} checks it against the analytic value 7000~km from the Earth to $10^{-6}$. It matters only for close approaches to the Earth.
 
-\subsection{J$_2$ Acceleration}
+\subsection{J2 Acceleration}
 
 The perturbing acceleration in Cartesian coordinates is:
 
@@ -151,9 +163,15 @@ where $n = \sqrt{\mu/a^3}$ is the mean motion.
     \item The combination creates complex patterns in ground tracks
 \end{itemize}
 
-For low Earth orbit (LEO), J$_2$ can cause $\Omega$ to change by several degrees per day.
+For low Earth orbit (LEO), J$_2$ can cause $\Omega$ to change by \textit{[value not reproducible, removed 2026-12-05]}.
+
+\subsection{\texorpdfstring{J\textsubscript{2}}{J2} Perturbation}
+
+AstDyn also includes the effect of the Sun's oblateness, which is critical for long-term stability and precise propagation of inner-solar system bodies. The Sun's $J_2 = 2.2 \times 10^{-7}$ (\texttt{constants::SUN\_J2}) is small but persistent, contributing to the secular precession of perihelia. AstDyn applies it with the formula above about the $z$-axis of the integration frame (ecliptic J2000 by default), not about the Sun's spin axis (\path{src/propagation/ForceField.cpp}).
 
 \section{Solar Radiation Pressure}
+
+AstDyn applies a radial solar radiation pressure (switch \texttt{include\_radiation\_pressure}, \path{src/propagation/ForceField.cpp}); the implemented formula and its check against Horizons are at the end of this section.
 
 \subsection{Physical Mechanism}
 
@@ -179,6 +197,12 @@ The acceleration depends on the \textbf{area-to-mass ratio}:
 \begin{equation}
     \mathbf{a}_{\text{SRP}} = P_\odot \frac{A}{m} C_R \left(\frac{r_0}{r}\right)^2 \hat{\mathbf{r}}_\odot
 \end{equation}
+
+\subsection{Implementation in AstDyn}
+
+AstDyn uses $P_\odot = S_\odot / c$ with the nominal total solar irradiance $S_\odot = 1361$~W/m$^2$ (IAU 2015 Resolution B3), i.e.\ $P_\odot = 4.540\times10^{-6}$~N/m$^2$ (\texttt{constants::SOLAR\_PRESSURE\_1AU\_PA}), $r_0 = 1$~AU and $\hat{\mathbf{r}}_\odot$ the heliocentric direction of the body. The parameters are $A/m$ in m$^2$/kg (\texttt{PropagatorSettings::\allowbreak{}srp\_area\_to\_mass\_m2\_kg}) and $C_R$ (\texttt{srp\_reflectivity\_coefficient}, default 1). The JPL parameter AMRAT has the same meaning with total absorption: the Horizons manual states that a non-zero AMRAT activates the solar radiation pressure, that total absorption is assumed, and that the value must be scaled by $1 + \rho$ for a reflectivity $\rho$. A JPL AMRAT is therefore used with $C_R = 1$. The value of the solar constant used internally by Horizons is not given in its manual.
+
+Check against Horizons (test \texttt{ValidazioneEsterna.\allowbreak{}PressioneRadiazioneBennuControJPL118}): (101955) Bennu, Horizons trajectory \texttt{sb-101955-118\_long} (JPL\#118), AMRAT $= 2.635943157\times10^{-6}$~m$^2$/kg from JPL SBDB, propagated from the Horizons state of JD 2461200.5 to $-180$, $-90$, $+90$ and $+180$ days. Largest distance from Horizons: 2.31~km without the term, 0.59~km with it (0.58~km with the 343 perturbers of \path{sb441-n373s.bsp}). The Horizons header of the same object prints AMRAT as \texttt{.00000026}, ten times smaller than the SBDB value; the SBDB value is the one that reproduces Horizons (test A of the validation, $-180$ days: 1.85~mas without the term, 1.71~mas with $2.6\times10^{-7}$, 0.47~mas with the SBDB value). The remaining 0.6~km comes from the thermophysical Yarkovsky model of that solution (Farnocchia et al.\ 2021), which is not published as $A_1$, $A_2$ and is not reproduced here.
 
 Small objects (dust, small asteroids) are more affected than large ones.
 
@@ -208,10 +232,18 @@ The \textbf{Yarkovsky effect} is a thermal recoil force:
 This is important for small asteroids ($< 20$ km) over long timescales (millions of years). It can change the semi-major axis:
 
 \begin{equation}
-    \frac{da}{dt} \approx \pm 10^{-4} \text{ AU/Myr}
+    \frac{da}{dt} \approx \pm \text{[value not reproducible, removed 2026-12-05]}
 \end{equation}
 
 The sign depends on the sense of rotation (prograde vs retrograde).
+
+For orbit propagation AstDyn uses the empirical non-gravitational model of JPL (Marsden et al., 1973), as described in the Horizons manual:
+\begin{equation}
+    \mathbf{a}_{\mathrm{NG}} = g(r)\left(A_1\,\hat{\mathbf{r}} + A_2\,\hat{\mathbf{t}} + A_3\,\hat{\mathbf{n}}\right),\qquad
+    g(r) = \mathrm{ALN}\left(\frac{r}{R_0}\right)^{-\mathrm{NM}}\left[1 + \left(\frac{r}{R_0}\right)^{\mathrm{NN}}\right]^{-\mathrm{NK}},
+\end{equation}
+where for asteroids the JPL Small-Body Database uses $R_0 = 1$~AU, ALN $= 1$, NM $= 2$, NK $= 0$, i.e.\ $g(r) = (1\,\mathrm{AU}/r)^2$ (the AstDyn default, \texttt{nongrav\_r0\_au}, \texttt{nongrav\_aln}, \texttt{nongrav\_nm}, \texttt{nongrav\_nn}, \texttt{nongrav\_nk}); for comets SBDB publishes its own constants. The comet delay parameter DT is not implemented.
+with $\mathbf{r}$, $\mathbf{v}$ heliocentric, $\hat{\mathbf{r}} = \mathbf{r}/r$, $\hat{\mathbf{n}} = \mathbf{r}\times\mathbf{v}/|\mathbf{r}\times\mathbf{v}|$ and $\hat{\mathbf{t}} = \hat{\mathbf{n}}\times\hat{\mathbf{r}}$ (in the orbital plane, on the side of the motion). $A_1$, $A_2$, $A_3$ are in AU/day$^2$, as published by JPL (\texttt{PropagatorSettings::\allowbreak{}yarkovsky\_a1}, \texttt{yarkovsky\_a2}, \texttt{yarkovsky\_a3}, switch \texttt{include\_yarkovsky}; \path{src/propagation/ForceField.cpp}). Check (test \texttt{ValidazioneEsterna.YarkovskyApophisControJPL220}): (99942) Apophis from the Horizons state of JD 2461200.5, solution JPL\#220 ($A_1 = 5.0\times10^{-13}$, $A_2 = -2.90\times10^{-14}$ AU/day$^2$), propagated 1 and 2 years backward and forward: largest distance from Horizons 8.90~km without the term, 0.063~km with it. The term is not yet included in the state transition matrix.
 
 \section{Relativistic Effects}
 
@@ -223,7 +255,11 @@ General relativity introduces corrections to Newtonian gravity. The dominant ter
     \mathbf{a}_{\text{GR}} = \frac{\mu}{c^2 r^3}\left[4\frac{\mu}{r}\mathbf{r} - (\mathbf{v} \cdot \mathbf{v})\mathbf{r} + 4(\mathbf{r} \cdot \mathbf{v})\mathbf{v}\right]
 \end{equation}
 
-This is the first-order post-Newtonian (1PN) approximation.
+This is the first-order post-Newtonian (1PN) approximation for $\beta = \gamma = 1$. AstDyn implements the PPN form for the Sun only (\path{src/propagation/ForceField.cpp}):
+\begin{equation}
+    \mathbf{a}_{\text{GR}} = \frac{\mu}{c^2 r^3}\left[\left(2(\beta+\gamma)\frac{\mu}{r} - \gamma v^2\right)\mathbf{r} + 2(1+\gamma)(\mathbf{r} \cdot \mathbf{v})\mathbf{v}\right]
+\end{equation}
+AstDyn allows the user to specify the Parametrized Post-Newtonian (PPN) parameters $\beta$ and $\gamma$, which are equal to 1 in General Relativity but can be varied for testing alternative gravity theories.
 
 \subsection{Perihelion Precession}
 
@@ -248,7 +284,7 @@ Electromagnetic signals travel at finite speed. When measuring asteroid position
     \Delta t = \frac{|\mathbf{r}_{\text{obs}} - \mathbf{r}_{\text{ast}}|}{c}
 \end{equation}
 
-This is the \textbf{light-time correction}. For orbit determination, we must iterate to find the position of the asteroid at the time of observation, not at the time of detection.
+This is the \textbf{light-time correction}. For orbit determination, we must iterate to find the position of the asteroid at the time of emission, not at the time of detection. AstDyn performs 5 fixed iterations and includes the motion of the Sun during the light time (\path{src/astrometry/Astrometry.cpp}).
 
 \subsection{Shapiro Delay}
 
@@ -258,11 +294,11 @@ Gravitational fields slow down light. The \textbf{Shapiro delay} is:
     \Delta t_{\text{Shapiro}} = \frac{2GM_\odot}{c^3}\ln\left(\frac{r_1 + r_2 + d}{r_1 + r_2 - d}\right)
 \end{equation}
 
-where $r_1$, $r_2$ are distances from the Sun to the two endpoints, and $d$ is their separation. This is typically $\sim 100$ microseconds but is measurable with precision ranging.
+where $r_1$, $r_2$ are distances from the Sun to the two endpoints, and $d$ is their separation. This is typically \textit{[value not reproducible, removed 2026-12-05]} but is measurable with precision ranging. It is not applied in AstDyn's optical astrometry.
 
 \section{Atmospheric Drag}
 
-For satellites in low Earth orbit (LEO), atmospheric drag is a major perturbation.
+\textit{[Not implemented in the current library (verified 2026-12-05).]} For satellites in low Earth orbit (LEO), atmospheric drag is a major perturbation.
 
 \subsection{Drag Equation}
 
@@ -295,7 +331,7 @@ Common models: NRLMSISE-00, JB2008, DTM2000.
 Drag causes the semi-major axis to decrease:
 
 \begin{equation}
-    \frac{da}{dt} = -\frac{2a^2}{v}\frac{C_D A}{m}\rho v^2 = -\frac{C_D A}{m}\rho a^2 v
+    \frac{da}{dt} = \frac{2a^2}{\mu}\,\mathbf{v}\cdot\mathbf{a}_{\text{drag}} = -\frac{C_D A}{m}\frac{\rho a^2 v^3}{\mu}
 \end{equation}
 
 Satellites in LEO gradually spiral inward and eventually re-enter the atmosphere.
@@ -367,64 +403,59 @@ Modern orbit determination often uses:
 
 \section{AstDyn Implementation}
 
-AstDyn provides a modular perturbation framework:
+AstDyn provides a modular perturbation framework centered around the \texttt{PropagatorSettings} and \texttt{ForceField} classes. An explicit \texttt{include\_asteroids\_list} or \texttt{asteroid\_count} overrides the default asteroid set, and \texttt{PlanetaryEphemeris} must be given an ephemeris provider, otherwise the planetary terms are silently omitted (\path{src/propagation/ForceField.cpp}). The JPL non-gravitational model ($A_1$, $A_2$, $A_3$) and a radial solar radiation pressure are available (switches \texttt{include\_yarkovsky}, \texttt{include\_radiation\_pressure}); drag is not modelled.
 
-\begin{lstlisting}[language=C++,caption={Perturbations in AstDyn}]
-#include <astdyn/dynamics/Perturbations.hpp>
-#include <astdyn/dynamics/NBody.hpp>
+\begin{lstlisting}[language=C++,caption={Configuring Perturbations via PropagatorSettings}]
+using namespace astdyn::propagation;
 
-using namespace astdyn;
+// 1. Define high-precision settings
+PropagatorSettings settings;
+settings.include_planets = true;
+settings.include_moon = true;
+settings.include_asteroids = true;
+settings.use_default_asteroid_set = true; // Pluto + 16 massive asteroids
+settings.asteroid_count = 0;              // > 0: the N most massive DE441 perturbers
+settings.include_asteroids_list = {};     // explicit list, e.g. {1, 2, 4}: overrides the default set
+settings.exclude_asteroids_list = {10};   // Exclude Hygiea (e.g. when propagating Hygiea itself)
+settings.asteroid_ephemeris_file = "sb441-n16.bsp"; // SPK positions of the perturbers
 
-// Create state vector
-Vector6d state = ...;  // [x, y, z, vx, vy, vz]
+settings.include_relativity = true;
+settings.ppn_beta = 1.0;                  // GR value
+settings.ppn_gamma = 1.0;                 // GR value
 
-// N-body perturbations from planets
-PlanetaryEphemeris ephem("de440.bsp");
-Vector3d acc_planets = NBody::compute_perturbation(
-    state, time, ephem, {"Jupiter", "Saturn", "Earth"}
+settings.include_sun_j2 = true;           // Sun oblateness
+settings.include_earth_j2 = false;        // placeholder implementation, see Section J2
+
+// 2. Initialize the planetary ephemeris with a JPL SPK
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>(
+    std::make_shared<ephemeris::DE441Provider>("de441.bsp"));
+
+// 3. Create a force field aggregator
+ForceField field(settings, ephem);
+
+// 4. Computation (Internal or Advanced use)
+using namespace astdyn::time;
+auto acc = field.total_acceleration(
+    EpochTDB::from_mjd(60000.0),
+    pos_au,  // Eigen::Vector3d [AU]
+    vel_aud  // Eigen::Vector3d [AU/day]
 );
-
-// J2 perturbation (for Earth orbiter)
-Vector3d acc_j2 = Perturbations::j2_acceleration(
-    state, MU_EARTH, R_EARTH, J2_EARTH
-);
-
-// Solar radiation pressure
-double area_mass_ratio = 0.01;  // m^2/kg
-double Cr = 1.3;
-Vector3d sun_direction = ...;   // Unit vector to Sun
-Vector3d acc_srp = Perturbations::solar_radiation_pressure(
-    state, area_mass_ratio, Cr, sun_direction
-);
-
-// Relativistic correction
-Vector3d acc_gr = Perturbations::schwarzschild_correction(
-    state, MU_SUN
-);
-
-// Total perturbing acceleration
-Vector3d acc_total = acc_planets + acc_j2 + acc_srp + acc_gr;
-
-// Add to equations of motion
-Vector6d derivatives;
-derivatives.head<3>() = state.tail<3>();  // velocity
-derivatives.tail<3>() = -MU_SUN * state.head<3>() / r^3 + acc_total;
 \end{lstlisting}
 
-\subsection{Perturbation Selection}
+\subsection{Programmatic Control}
 
-AstDyn allows users to enable/disable perturbations:
+The \texttt{Propagator} class automatically handles these settings during integration:
 
-\begin{lstlisting}[language=C++,caption={Configuring perturbations}]
-PerturbationModel model;
-model.enable_planets({"Jupiter", "Saturn", "Uranus", "Neptune"});
-model.enable_j2(false);  // Not relevant for heliocentric orbits
-model.enable_srp(true);
-model.enable_relativity(true);
+\begin{lstlisting}[language=C++,caption={Propagation with perturbations}]
+// Create propagator with chosen integrator and settings
+auto integrator = std::make_shared<RKF78Integrator>(0.1, 1e-12);
+Propagator prop(integrator, ephem, settings);
 
-// Use in propagation
-Propagator prop(model);
-auto final_state = prop.propagate(initial_state, t0, tf);
+// Propagate a strongly-typed state
+auto final_state = prop.propagate_cartesian<astdyn::core::GCRF>(
+    initial_state, 
+    target_epoch
+);
 \end{lstlisting}
 
 \section{Summary}

@@ -1,0 +1,11 @@
+/usr/local/include/gtest/gtest-printers.h:502:35: warning: implicit conversion from 'char8_t' to 'char32_t' may change the meaning of the represented code unit [-Wcharacter-conversion]
+/usr/local/include/gtest/gtest.h:1379:11: warning: comparison of integers of different signs: 'const unsigned long' and 'const int' [-Wsign-compare]
+include/astdyn/propagation/GRKNIntegrator.hpp:65:10: warning: 'set_tolerance' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+ld: warning: ignoring duplicate libraries: '/usr/local/lib/libgtest.a'
+src/astrometry/OccultationLogic.cpp:62:12: warning: unused function 'find_tca' [-Wunused-function]
+src/catalog/GaiaDR3Catalog.cpp:429:20: warning: 'GaiaClient' is deprecated: Use UnifiedGaiaCatalog instead [-Wdeprecated-declarations]
+src/catalog/GaiaDR3Catalog.cpp:495:20: warning: 'GaiaClient' is deprecated: Use UnifiedGaiaCatalog instead [-Wdeprecated-declarations]
+tests/test_coordinates.cpp:645:12: warning: unused variable 'q' [-Wunused-variable]
+tests/test_propagation.cpp:271:12: warning: unused variable 'energy0' [-Wunused-variable]
+tests/test_propagation.cpp:321:12: warning: unused variable 'r_0' [-Wunused-variable]
+warning: implicit conversion from 'char8_t' to 'char32_t' may change the meaning of the represented code unit [-Wcharacter-conversion]

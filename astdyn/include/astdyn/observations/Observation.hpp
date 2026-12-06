@@ -15,10 +15,12 @@
 #ifndef ASTDYN_OBSERVATIONS_OBSERVATION_HPP
 #define ASTDYN_OBSERVATIONS_OBSERVATION_HPP
 
-#include "astdyn/core/Types.hpp"
 #include "astdyn/core/Constants.hpp"
-#include <string>
-#include <vector>
+#include "astdyn/time/epoch.hpp"
+#include "astdyn/astrometry/sky_types.hpp"
+#include "astdyn/math/frame_algebra.hpp"
+#include "astdyn/core/physics_types.hpp"
+#include "astdyn/core/frame_tags.hpp"
 #include <optional>
 
 namespace astdyn {
@@ -75,13 +77,13 @@ struct OpticalObservation {
     std::string observatory_code;    ///< MPC observatory code (e.g., "568" = Mauna Kea)
     
     // Time
-    double mjd_utc;                  ///< Modified Julian Date in UTC
+    time::EpochUTC time;             ///< Time of observation (UTC)
     
     // Astrometry
-    double ra;                       ///< Right Ascension [radians]
-    double dec;                      ///< Declination [radians]
-    double sigma_ra;                 ///< RA uncertainty [radians], σ_α*cos(δ)
-    double sigma_dec;                ///< Dec uncertainty [radians]
+    astrometry::RightAscension ra;   ///< Right Ascension
+    astrometry::Declination dec;    ///< Declination
+    astrometry::Angle sigma_ra;      ///< RA uncertainty, σ_α*cos(δ)
+    astrometry::Angle sigma_dec;     ///< Dec uncertainty
     
     // Photometry (optional)
     std::optional<double> magnitude; ///< Apparent magnitude
@@ -95,13 +97,31 @@ struct OpticalObservation {
     // Quality flags
     bool is_discovery;               ///< Discovery observation flag
     bool is_offset;                  ///< Offset observation (from nearby reference)
+
+    /// Geocentric position of a space-based observer (TESS, WISE, ...), GCRF.
+    /// Absent for ground sites, whose position comes from the MPC catalogue.
+    /// TESS orbits out to ~375 000 km: reducing it from the geocentre would
+    /// cost up to 0.5" on a main-belt asteroid.
+    std::optional<math::Vector3<core::GCRF, physics::Distance>> space_observer_gcrf;
+
+    /// Full covariance of (alpha*cos(delta), delta) [arcsec^2], when the two
+    /// errors are correlated. Gaia's are: a transit measures along the scan to
+    /// ~2 mas and across it to ~500 mas, a correlation of -0.99999 in (RA, Dec).
+    /// Absent, the independent sigma_ra and sigma_dec apply.
+    std::optional<Eigen::Matrix2d> radec_covariance_arcsec2;
+
+    /// Astrometry selection flag of an OrbFit .rwo line (column "A": true =
+    /// used by AstDyS's own fit, false = rejected). Absent for other formats.
+    std::optional<bool> astdys_selected;
     
     /**
      * @brief Default constructor
      */
     OpticalObservation()
-        : mjd_utc(0.0), ra(0.0), dec(0.0), 
-          sigma_ra(1e-5), sigma_dec(1e-5),
+        : time(time::EpochUTC::from_mjd(0.0)),
+          ra(), dec(), 
+          sigma_ra(astrometry::Angle::from_arcsec(0.5)), 
+          sigma_dec(astrometry::Angle::from_arcsec(0.5)),
           catalog(CatalogCode::UNKNOWN),
           is_discovery(false), is_offset(false) {}
 };
@@ -118,22 +138,22 @@ struct RadarObservation {
     std::string receiver_code;       ///< Receiving station (can differ from TX)
     
     // Time
-    double mjd_utc;                  ///< Time of observation (bounce time for range)
+    time::EpochUTC time;             ///< Time of observation
     
     // Measurement type
     ObservationType type;            ///< RADAR_RANGE, RADAR_DOPPLER, or RADAR_RANGE_RATE
     
     // Range measurement
-    std::optional<double> range;     ///< Range [km] (round-trip time / 2c)
-    std::optional<double> sigma_range; ///< Range uncertainty [km]
+    std::optional<physics::Distance> range;           ///< Range [m] (round-trip time / 2c)
+    std::optional<physics::Distance> sigma_range;    ///< Range uncertainty [m]
     
     // Doppler measurement  
     std::optional<double> doppler;   ///< Doppler shift [Hz]
     std::optional<double> sigma_doppler; ///< Doppler uncertainty [Hz]
     
     // Range-rate measurement
-    std::optional<double> range_rate; ///< Range rate [km/s]
-    std::optional<double> sigma_range_rate; ///< Range rate uncertainty [km/s]
+    std::optional<physics::Velocity> range_rate;    ///< Range rate [m/s]
+    std::optional<physics::Velocity> sigma_range_rate; ///< Range rate uncertainty [m/s]
     
     // Frequency
     double frequency_mhz;            ///< Radar frequency [MHz]
@@ -142,7 +162,7 @@ struct RadarObservation {
      * @brief Default constructor
      */
     RadarObservation()
-        : mjd_utc(0.0), type(ObservationType::RADAR_RANGE),
+        : time(time::EpochUTC::from_mjd(0.0)), type(ObservationType::RADAR_RANGE),
           frequency_mhz(0.0) {}
 };
 
@@ -157,7 +177,7 @@ struct PhotometricObservation {
     std::string observatory_code;
     
     // Time
-    double mjd_utc;
+    time::EpochUTC time;             ///< Time of observation
     
     // Photometry
     double magnitude;                ///< Apparent magnitude
@@ -166,14 +186,14 @@ struct PhotometricObservation {
     
     // Phase information (for lightcurve analysis)
     std::optional<double> phase_angle; ///< Phase angle [degrees]
-    std::optional<double> heliocentric_distance; ///< r [AU]
-    std::optional<double> geocentric_distance;   ///< Δ [AU]
+    std::optional<double> heliocentric_distance; ///< r [m]
+    std::optional<double> geocentric_distance;   ///< Δ [m]
     
     /**
      * @brief Default constructor
      */
     PhotometricObservation()
-        : mjd_utc(0.0), magnitude(0.0), sigma_magnitude(0.1), band('V') {}
+        : time(time::EpochUTC::from_mjd(0.0)), magnitude(0.0), sigma_magnitude(0.1), band('V') {}
 };
 
 /**
@@ -192,22 +212,24 @@ struct OccultationObservation {
     double altitude;                 ///< Observer altitude [m]
     
     // Timing
-    double mjd_utc_start;            ///< Immersion time
-    double mjd_utc_end;              ///< Emersion time
+    time::EpochUTC time_start;       ///< Immersion time
+    time::EpochUTC time_end;         ///< Emersion time
     double sigma_time;               ///< Timing uncertainty [seconds]
     
     // Star information
     std::string star_designation;
-    double star_ra;                  ///< Star RA [radians]
-    double star_dec;                 ///< Star Dec [radians]
+    astrometry::RightAscension star_ra;  ///< Star RA
+    astrometry::Declination    star_dec; ///< Star Dec
     
     /**
      * @brief Default constructor
      */
     OccultationObservation()
         : longitude(0.0), latitude(0.0), altitude(0.0),
-          mjd_utc_start(0.0), mjd_utc_end(0.0), sigma_time(0.001),
-          star_ra(0.0), star_dec(0.0) {}
+          time_start(time::EpochUTC::from_mjd(0.0)), 
+          time_end(time::EpochUTC::from_mjd(0.0)), 
+          sigma_time(0.001),
+          star_ra(), star_dec() {}
 };
 
 /**
@@ -246,12 +268,12 @@ struct Observation {
     /**
      * @brief Get time of observation (works for all types)
      */
-    double getMJD() const {
-        if (optical) return optical->mjd_utc;
-        if (radar) return radar->mjd_utc;
-        if (photometric) return photometric->mjd_utc;
-        if (occultation) return occultation->mjd_utc_start;
-        return 0.0;
+    time::EpochUTC getEpoch() const {
+        if (optical) return optical->time;
+        if (radar) return radar->time;
+        if (photometric) return photometric->time;
+        if (occultation) return occultation->time_start;
+        return time::EpochUTC::from_mjd(0.0);
     }
     
     /**
@@ -292,9 +314,9 @@ struct ObservationSet {
     void sortByTime();
     
     /**
-     * @brief Get time span [days]
+     * @brief Get time span
      */
-    double getTimeSpan() const;
+    time::TimeDuration getTimeSpan() const;
     
     /**
      * @brief Get optical observations only

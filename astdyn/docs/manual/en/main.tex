@@ -21,6 +21,10 @@
 \usepackage{float}
 \usepackage{algorithm}
 \usepackage{algorithmic}
+\usepackage{url}
+\usepackage[utf8]{inputenc}
+\usepackage{newunicodechar}
+
 
 % Font similar to Optima - using Palatino (elegant serif) or Charter
 % classico package not available, using alternative
@@ -37,7 +41,7 @@
     bottom=3cm,
     left=3.5cm,
     right=2.5cm,
-    headheight=15pt
+    headheight=28pt
 }
 
 % ============================================================================
@@ -69,7 +73,7 @@
 % ============================================================================
 \lstset{
     backgroundcolor=\color{codebackground},
-    basicstyle=\ttfamily\small,
+    basicstyle=\ttfamily\footnotesize\setstretch{1.0},
     keywordstyle=\color{codekeyword}\bfseries,
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestring},
@@ -88,13 +92,28 @@
     breakatwhitespace=false,
     escapeinside={\%*}{*)},
     xleftmargin=1.5em,
-    xrightmargin=0.5em
+    xrightmargin=0.5em,
+    literate={_}{\_}{1}
 }
 
 % C++ language definition
 \lstdefinestyle{cpp}{
     language=C++,
     morekeywords={constexpr,nullptr,override,final}
+}
+
+\lstdefinestyle{output}{
+    backgroundcolor=\color{white},   % Sfondo bianco per l'output
+    basicstyle=\ttfamily\small\setstretch{1.0},
+    numbers=none,                    % Rimuove i numeri di riga per l'output
+    frame=single,                    % Cornice semplice
+    rulecolor=\color{gray},          % Cornice grigia leggera
+    keywordstyle=\color{black},      % Nessuna evidenziazione sintattica
+    commentstyle=\color{black},
+    stringstyle=\color{black},
+    showstringspaces=false,
+    breaklines=true,
+    literate={_}{\_}{1}              % Protegge eventuali underscore nell'output
 }
 
 % ============================================================================
@@ -123,6 +142,7 @@
 \newtheorem{remark}{Remark}[chapter]
 \newtheorem{note}{Note}[chapter]
 
+\newcommand{\mystar}{$\star$}
 % ============================================================================
 % HEADERS AND FOOTERS
 % ============================================================================
@@ -191,15 +211,18 @@
 \part{AstDyn Library Implementation}
 \include{16_architecture}
 \include{17_core_modules}
-\include{18_parsers}
-\include{19_api_reference}
-\include{20_examples}
+\include{18_library_types}
+\include{19_parsers}
+\include{20_api_reference}
+\include{21_examples}
 
 % Part V: Validation and Testing
 \part{Validation and Applications}
+\include{18_validation_results}
 \include{21_validation}
 \include{22_case_studies}
 \include{23_performance}
+\include{23_high_precision_workflow}
 
 % Part VI: Future Developments
 \part{Future Developments and Extensions}

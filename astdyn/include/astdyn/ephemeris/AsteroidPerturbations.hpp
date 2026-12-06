@@ -20,6 +20,7 @@
 #define ASTDYN_ASTEROID_PERTURBATIONS_HPP
 
 #include <astdyn/coordinates/CartesianState.hpp>
+#include <astdyn/core/physics_state.hpp>
 #include <astdyn/core/Constants.hpp>
 #include <Eigen/Dense>
 #include <vector>
@@ -30,6 +31,10 @@
 // Forward declaration
 namespace astdyn { namespace io { class SPKReader; } }
 
+#include <astdyn/core/physics_types.hpp>
+#include <astdyn/astrometry/sky_types.hpp>
+#include <astdyn/time/epoch.hpp>
+
 namespace astdyn {
 namespace ephemeris {
 
@@ -37,23 +42,49 @@ namespace ephemeris {
  * @brief Asteroid data for perturbation calculations
  */
 struct AsteroidData {
-    int number;              ///< Asteroid number
-    std::string name;        ///< Name
-    double gm;               ///< Gravitational parameter [km³/s²]
-    double a;                ///< Semi-major axis [AU]
-    double e;                ///< Eccentricity
-    double i;                ///< Inclination [degrees]
-    double omega;            ///< Argument of perihelion [degrees]
-    double Omega;            ///< Longitude of ascending node [degrees]
-    double M0;               ///< Mean anomaly at epoch [degrees]
-    double epoch_mjd;        ///< Epoch [MJD TDB]
-    double mean_motion;      ///< Mean motion [deg/day]
+    int number;                           ///< Asteroid number (displayed/config)
+    int naif_id;                          ///< NAIF ID for SPK lookup
+    std::string name;                     ///< Name
+    physics::GravitationalParameter gm;    ///< Gravitational parameter
+    physics::Distance a;                  ///< Semi-major axis
+    double e;                             ///< Eccentricity
+    astrometry::Angle i;                  ///< Inclination
+    astrometry::Angle omega;              ///< Argument of perihelion
+    astrometry::Angle Omega;              ///< Longitude of ascending node
+    astrometry::Angle M0;                 ///< Mean anomaly at epoch
+    time::EpochTDB epoch;                 ///< Epoch
+    double mean_motion_deg_day;           ///< Mean motion [deg/day]
+    /// False for bodies known only through an SPK (no elements to fall back on).
+    bool has_analytic_elements = true;
     
+    /**
+     * @brief Construct from raw values (for compatibility with existing data tables)
+     */
+    AsteroidData(int num, std::string nam, double gm_val, double a_au, double ecc, 
+                 double i_deg, double om_deg, double Om_deg, double m0_deg, 
+                 double mjd, double n_deg_day, int naif = -1)
+        : number(num), naif_id(naif == -1 ? (num < 1000000 ? 2000000 + num : num) : naif), 
+          name(std::move(nam)), 
+          gm(physics::GravitationalParameter::from_km3_s2(gm_val)),
+          a(physics::Distance::from_au(a_au)), e(ecc),
+          i(astrometry::Angle::from_deg(i_deg)),
+          omega(astrometry::Angle::from_deg(om_deg)),
+          Omega(astrometry::Angle::from_deg(Om_deg)),
+          M0(astrometry::Angle::from_deg(m0_deg)),
+          epoch(time::EpochTDB::from_mjd(mjd)),
+          mean_motion_deg_day(n_deg_day) {}
+
+    /**
+     * @brief Default constructor
+     */
+    AsteroidData() = default;
+
     /**
      * @brief Compute mean anomaly at given time
      */
-    double meanAnomalyAt(double mjd_tdb) const {
-        return M0 + mean_motion * (mjd_tdb - epoch_mjd);
+    astrometry::Angle meanAnomalyAt(time::EpochTDB t) const {
+        double dt = t.mjd() - epoch.mjd();
+        return astrometry::Angle::from_deg(M0.to_deg() + mean_motion_deg_day * dt).wrap_0_2pi();
     }
 };
 
@@ -80,31 +111,46 @@ public:
     /**
      * @brief Compute position of asteroid at given time
      * @param asteroid Asteroid data
-     * @param mjd_tdb Time [MJD TDB]
-     * @return Heliocentric position [AU] in J2000 ecliptic
+     * @param t Time
+     * @return Heliocentric position in J2000 ecliptic
      */
-    Eigen::Vector3d getPosition(const AsteroidData& asteroid, double mjd_tdb) const;
+    math::Vector3<core::ECLIPJ2000, physics::Distance> getPosition(const AsteroidData& asteroid, time::EpochTDB t) const;
     
     /**
      * @brief Compute total perturbation acceleration from all loaded asteroids
-     * @param position Helper position of target body (Heliocentric) [AU]
-     * @param mjd_tdb Time [MJD TDB]
-     * @param sun_pos_bary Position of Sun relative to SSB [AU]
-     * @return Acceleration vector [AU/d^2]
+     * 
+     * @param state Heliocentric state of interest
+     * @param sun_pos_bary Position of Sun relative to SSB (optional)
+     * 
+     * @return Acceleration vector in Frame
      */
-    Eigen::Vector3d computePerturbation(const Eigen::Vector3d& position, double mjd_tdb, const Eigen::Vector3d& sun_pos_bary) const;
+    template <typename Frame>
+    math::Vector3<Frame, physics::Acceleration> computePerturbation(
+        const physics::CartesianStateTyped<Frame>& state, 
+        const math::Vector3<core::GCRF, physics::Distance>& sun_pos_bary = math::Vector3<core::GCRF, physics::Distance>::from_si(0,0,0)) const;
     
     /**
      * @brief Compute perturbation from single asteroid
-     * @param position Spacecraft position [AU]
-     * @param asteroid_pos Asteroid position [AU]
-     * @param gm Asteroid GM [km³/s²]
-     * @return Acceleration [AU/day²]
+     * @param target_pos Position of object being perturbed
+     * @param asteroid_pos Asteroid position
+     * @param gm Asteroid GM
+     * @return Acceleration
      */
-    static Eigen::Vector3d computeSinglePerturbation(
-        const Eigen::Vector3d& position,
-        const Eigen::Vector3d& asteroid_pos,
-        double gm);
+    template <typename Frame>
+    static math::Vector3<Frame, physics::Acceleration> computeSinglePerturbation(
+        const math::Vector3<Frame, physics::Distance>& target_pos,
+        const math::Vector3<Frame, physics::Distance>& asteroid_pos,
+        const physics::GravitationalParameter& gm);
+    
+    /**
+     * @brief Compute perturbation using raw Eigen vectors (AU for pos, MJD for time).
+     * Returns acceleration in AU/day^2.
+     */
+    Eigen::Vector3d computePerturbationRaw(
+        const Eigen::Vector3d& pos_au,
+        double mjd,
+        const Eigen::Vector3d& sun_pos_bary_au,
+        bool in_ecliptic) const;
     
     /**
      * @brief Get list of included asteroids
@@ -132,6 +178,33 @@ public:
     void loadDefaultAsteroids();
 
     /**
+     * @brief Load the AstDyn default set: Pluto + the 16 most massive asteroids
+     * (number = asteroid number, Pluto = 134340).
+     */
+    void loadAstDynDefaultSet();
+
+    /**
+     * @brief Perturbers chosen from the DE441 list (De441Perturbers.hpp).
+     *
+     * With a non-empty list of asteroid numbers that list is used, otherwise
+     * the first most_massive_count bodies of the DE441 list. Pluto is always
+     * added. GM from the DE441 list; positions from the SPK, or from the
+     * default-set elements for the 17 bodies that have them.
+     */
+    void loadSelection(int most_massive_count, const std::vector<int>& numbers);
+
+    /**
+     * @brief Drops the bodies with neither an SPK segment nor elements.
+     * @return how many were dropped.
+     */
+    int dropBodiesWithoutPositions();
+
+    /**
+     * @brief Load the top 30 most massive asteroids
+     */
+    void loadDefault30Asteroids();
+
+    /**
      * @brief Load asteroid SPK file for precise positions
      */
     void loadSPK(const std::string& filename);
@@ -151,6 +224,10 @@ private:
     
     // Optional SPK Reader for precise positions
     std::unique_ptr<io::SPKReader> spk_reader_;
+
+    // Cache for same-time evaluations
+    mutable double last_mjd_cached_ = -1.0;
+    mutable std::vector<Eigen::Vector3d> pos_cache_ecl_au_;
 };
 
 /**
@@ -167,23 +244,24 @@ namespace ast17 {
      */
     std::vector<AsteroidData> getDefaultAsteroids();
     
-    // Constants for most massive asteroids (GM in km³/s²)
-    constexpr double GM_CERES = 62.6284;         // (1) Ceres (dwarf planet)
-    constexpr double GM_PALLAS = 13.8;           // (2) Pallas
-    constexpr double GM_VESTA = 17.8;            // (4) Vesta
-    constexpr double GM_HYGIEA = 5.78;           // (10) Hygiea
-    constexpr double GM_EUNOMIA = 2.1;           // (15) Eunomia
-    constexpr double GM_PSYCHE = 1.8;            // (16) Psyche
-    constexpr double GM_EUPHROSYNE = 1.7;        // (31) Euphrosyne
-    constexpr double GM_EUROPA = 1.59;           // (52) Europa
-    constexpr double GM_CYBELE = 1.58;           // (65) Cybele
-    constexpr double GM_SYLVIA = 1.50;           // (87) Sylvia
-    constexpr double GM_THISBE = 1.3;            // (88) Thisbe
-    constexpr double GM_DAVIDA = 2.0;            // (511) Davida
-    constexpr double GM_INTERAMNIA = 2.1;        // (704) Interamnia
-    constexpr double GM_BAMBERGA = 0.7;          // (324) Bamberga
-    constexpr double GM_PATIENTIA = 0.8;         // (451) Patientia
-    constexpr double GM_CAMILLA = 1.12;          // (107) Camilla
+    // GM in km^3/s^2 from JPL IOM 392R-21-005 (Farnocchia 2021) Table 1,
+    // the values used for DE441 (previous values were 1-68% off).
+    constexpr double GM_CERES = 62.628889;         // (1) Ceres (dwarf planet)
+    constexpr double GM_PALLAS = 13.665878;           // (2) Pallas
+    constexpr double GM_VESTA = 17.288233;            // (4) Vesta
+    constexpr double GM_HYGIEA = 5.625148;           // (10) Hygiea
+    constexpr double GM_EUNOMIA = 2.023021;           // (15) Eunomia
+    constexpr double GM_PSYCHE = 1.589658;            // (16) Psyche
+    constexpr double GM_EUPHROSYNE = 1.079371;        // (31) Euphrosyne
+    constexpr double GM_EUROPA = 2.683036;           // (52) Europa
+    constexpr double GM_CYBELE = 0.938106;           // (65) Cybele
+    constexpr double GM_SYLVIA = 2.168232;           // (87) Sylvia
+    constexpr double GM_THISBE = 1.189808;            // (88) Thisbe
+    constexpr double GM_DAVIDA = 3.894483;            // (511) Davida
+    constexpr double GM_INTERAMNIA = 2.830410;        // (704) Interamnia
+    constexpr double GM_BAMBERGA = 0.619300;          // (324) Bamberga
+    constexpr double GM_PATIENTIA = 0.581856;         // (451) Patientia
+    constexpr double GM_CAMILLA = 1.443738;          // (107) Camilla
 }
 
 } // namespace ephemeris

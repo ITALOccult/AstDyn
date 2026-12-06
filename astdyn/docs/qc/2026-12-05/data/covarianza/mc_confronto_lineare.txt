@@ -1,0 +1,2 @@
+9091 N 500 sigma MC 21.848 lineare sulle stesse orbite 21.847 FD 23.216 residuo max 0.0011 rms 0.0003 media 0.0001 km dev. autovettori [1.005 1.004 0.994 0.953 1.038 0.97 ]
+420248 N 500 sigma MC 102.736 lineare sulle stesse orbite 102.736 FD 102.176 residuo max 0.0064 rms 0.0012 media 0.0006 km dev. autovettori [1.005 1.004 0.994 0.953 1.038 0.97 ]

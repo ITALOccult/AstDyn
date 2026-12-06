@@ -17,17 +17,17 @@ int main(int argc, char* argv[]) {
     try {
         // Check arguments
         if (argc < 4) {
-            std::cerr << "Usage: " << argv[0] << " <observations.rwo> <elements.eq1> <config.oop>\n";
+            std::cerr << "Usage: " << argv[0] << " <observations.rwo> <elements.eq1> <config.json>\n";
             std::cerr << "\nExample:\n";
             std::cerr << "  " << argv[0] << " astdyn/tools/203_astdys_recent100.rwo "
                       << "astdyn/tools/203_astdys_latest.eq1 "
-                      << "astdyn/tools/astdyn.oop\n";
+                      << "astdyn/tools/astdyn.json\n";
             return 1;
         }
 
         std::string rwo_file = argv[1];
         std::string eq1_file = argv[2];
-        std::string oop_file = argv[3];
+        std::string config_file = argv[3];
 
         std::cout << "╔═══════════════════════════════════════════════════════════╗\n";
         std::cout << "║      AstDyS Orbit Fitter - Simple Example                ║\n";
@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
 
         // Step 3: Load configuration
         std::cout << "3. Loading configuration...\n";
-        fitter.set_config_file(oop_file);
+        fitter.set_config_file(config_file);
         std::cout << "\n";
 
         // Step 4: Run differential correction
@@ -76,13 +76,13 @@ int main(int argc, char* argv[]) {
 
         // Fitted orbital elements
         std::cout << "Fitted Orbital Elements:\n";
-        std::cout << "  a = " << std::setprecision(6) << result.fitted_orbit.semi_major_axis << " AU\n";
-        std::cout << "  e = " << std::setprecision(6) << result.fitted_orbit.eccentricity << "\n";
-        std::cout << "  i = " << std::setprecision(4) << result.fitted_orbit.inclination * 180.0 / M_PI << "°\n";
-        std::cout << "  Ω = " << std::setprecision(4) << result.fitted_orbit.longitude_ascending_node * 180.0 / M_PI << "°\n";
-        std::cout << "  ω = " << std::setprecision(4) << result.fitted_orbit.argument_perihelion * 180.0 / M_PI << "°\n";
-        std::cout << "  M = " << std::setprecision(4) << result.fitted_orbit.mean_anomaly * 180.0 / M_PI << "°\n";
-        std::cout << "  Epoch: MJD " << std::setprecision(6) << result.fitted_orbit.epoch_mjd_tdb << " TDB\n\n";
+        std::cout << "  a = " << std::setprecision(6) << result.fitted_orbit.a.to_au() << " AU\n";
+        std::cout << "  e = " << std::setprecision(6) << result.fitted_orbit.e << "\n";
+        std::cout << "  i = " << std::setprecision(4) << result.fitted_orbit.i.to_deg() << "°\n";
+        std::cout << "  Ω = " << std::setprecision(4) << result.fitted_orbit.node.to_deg() << "°\n";
+        std::cout << "  ω = " << std::setprecision(4) << result.fitted_orbit.omega.to_deg() << "°\n";
+        std::cout << "  M = " << std::setprecision(4) << result.fitted_orbit.M.to_deg() << "°\n";
+        std::cout << "  Epoch: MJD " << std::setprecision(6) << result.fitted_orbit.epoch.mjd() << " TDB\n\n";
 
         // Comparison with reference orbit
         if (result.delta_a_km.has_value()) {

@@ -6,19 +6,32 @@
 #include "astdyn/AstDynEngine.hpp"
 #include "astdyn/propagation/Integrator.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
+#include "astdyn/orbit_determination/DifferentialCorrector.hpp"
+#include "astdyn/orbit_determination/Residuals.hpp"
 #include "astdyn/orbit_determination/GaussIOD.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/observations/MPCReader.hpp"
 #include "astdyn/coordinates/KeplerianElements.hpp"
-#include "astdyn/time/TimeScale.hpp"
+#include "astdyn/astrometry/Astrometry.hpp"
+#include "astdyn/astrometry/sky_types.hpp"
+#include "astdyn/catalog/CatalogTypes.hpp"
+#include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include "astdyn/io/AstDynConfig.hpp"
 #include "astdyn/ephemeris/DE441Provider.hpp"
+#include "astdyn/propagation/GaussIntegrator.hpp"
+#include "astdyn/propagation/RadauIntegrator.hpp"
+#include "astdyn/propagation/saba4_integrator.hpp"
+#include "astdyn/propagation/AASIntegrator.hpp"
+#include "astdyn/propagation/GRKNIntegrator.hpp"
+#include "astdyn/core/IOCConfig.hpp"
+#include <nlohmann/json.hpp>
 #include <iostream>
 #include <iomanip>
 #include <fstream>
 #include <algorithm>
 #include <stdexcept>
+#include <mutex>
 
 namespace astdyn {
 
@@ -26,6 +39,28 @@ using namespace propagation;
 using namespace observations;
 using namespace orbit_determination;
 using namespace close_approach;
+
+namespace {
+
+/// Le osservazioni arrivano in due dialetti: MPC 80 colonne e OrbFit .rwo.
+/// RWOReader e MPCReader hanno offset di colonna incompatibili, quindi il
+/// formato va riconosciuto: l'estensione da sola non basta (i file scaricati
+/// dai mirror a volte non ne hanno una).
+bool looks_like_rwo(const std::string& filename) {
+    if (filename.size() >= 4 && filename.compare(filename.size() - 4, 4, ".rwo") == 0) {
+        return true;
+    }
+    std::ifstream file(filename);
+    std::string line;
+    for (int i = 0; i < 8 && std::getline(file, line); ++i) {
+        if (line.rfind("version", 0) == 0 || line.find("END_OF_HEADER") != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
 
 // ============================================================================
 // Construction and Initialization
@@ -36,9 +71,6 @@ AstDynEngine::AstDynEngine()
 {
     ephemeris_ = std::make_shared<ephemeris::PlanetaryEphemeris>();
     update_propagator();
-    
-    // CloseApproachDetector requires propagator, not just ephemeris
-    ca_detector_ = std::make_unique<CloseApproachDetector>(propagator_, config_.ca_settings);
 }
 
 AstDynEngine::AstDynEngine(const AstDynConfig& config)
@@ -46,137 +78,157 @@ AstDynEngine::AstDynEngine(const AstDynConfig& config)
 {
     ephemeris_ = std::make_shared<ephemeris::PlanetaryEphemeris>();
     update_propagator();
-    
-    // CloseApproachDetector requires propagator, not just ephemeris
-    ca_detector_ = std::make_unique<CloseApproachDetector>(propagator_, config_.ca_settings);
+}
+
+std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
+    switch (config_.integrator_type) {
+        case IntegratorType::RKF78: return std::make_unique<RKF78Integrator>(config_.initial_step_size, config_.tolerance);
+        case IntegratorType::RK4: return std::make_unique<RK4Integrator>(config_.initial_step_size);
+        // SABA4 rewritten on 2026-12-05 with a Keplerian drift and the
+        // Laskar-Robutel coefficients (the old one was second order).
+        case IntegratorType::SABA4: return std::make_unique<SABA4Integrator>(config_.initial_step_size, config_.tolerance);
+        case IntegratorType::GAUSS: return std::make_unique<GaussIntegrator>(config_.initial_step_size, config_.tolerance);
+        case IntegratorType::RADAU: return std::make_unique<RadauIntegrator>(config_.initial_step_size, config_.tolerance);
+        case IntegratorType::AAS: {
+            auto aas = std::make_unique<AASIntegrator>(config_.aas_precision, std::vector<double>{config_.propagator_settings.central_body_gm});
+            aas->set_time_symmetric_step(config_.aas_time_symmetric);
+            return aas;
+        }
+        case IntegratorType::GRKN64: return std::make_unique<GRKNIntegrator>(config_.tolerance, config_.initial_step_size);
+        default: return std::make_unique<RK4Integrator>(config_.initial_step_size);
+    }
+}
+
+void AstDynEngine::load_ephemeris_provider() {
+    if (config_.ephemeris_type != EphemerisType::DE441 || config_.ephemeris_file.empty()) {
+        ephemeris_->setProvider(nullptr);
+        ephemeris::PlanetaryEphemeris::setGlobalProvider(nullptr);
+        ephemeris_loaded_ = false;
+        return;
+    }
+
+    static std::mutex mtx;
+    static std::string last_path;
+    static std::shared_ptr<ephemeris::EphemerisProvider> cache;
+    std::lock_guard lock(mtx);
+
+    std::shared_ptr<ephemeris::EphemerisProvider> provider;
+    if (last_path != config_.ephemeris_file) {
+        try {
+            auto new_provider = std::make_shared<ephemeris::DE441Provider>(config_.ephemeris_file);
+            cache = new_provider; last_path = config_.ephemeris_file;
+            provider = new_provider;
+        } catch (...) { ephemeris_loaded_ = false; return; }
+    } else {
+        provider = cache;
+    }
+    // setProvider and ephemeris_loaded_ write are per-instance; safe under static lock.
+    ephemeris_->setProvider(provider);
+    ephemeris_loaded_ = true;
+    // setGlobalProvider mutates global state — set outside the static lock scope
+    // to avoid holding the lock longer than necessary. Callers in single-threaded
+    // contexts rely on this for astrometry; in multi-threaded use, pass the provider
+    // explicitly via AstDynEngine::getEphemeris().
+    ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
 }
 
 void AstDynEngine::update_propagator() {
-    // Create integrator based on configuration
-    std::unique_ptr<Integrator> integrator;
-    
-    if (config_.integrator_type == "RKF78") {
-        integrator = std::make_unique<RKF78Integrator>(
-            config_.initial_step_size,
-            config_.tolerance);
-    } else if (config_.integrator_type == "RK4") {
-        integrator = std::make_unique<RK4Integrator>(
-            config_.initial_step_size);
-    } else {
-        // Default to RK4
-        if (config_.verbose) {
-            std::cerr << "WARNING: Unknown integrator type '" << config_.integrator_type 
-                      << "', using RK4\n";
-        }
-        integrator = std::make_unique<RK4Integrator>(
-            config_.initial_step_size);
+    load_ephemeris_provider();
+    // The top-level field only overrides when set: callers that configure the
+    // SPK directly in propagator_settings (the app bridge does) must not have
+    // it silently cleared, or the propagation falls back to the analytic
+    // perturber table.
+    if (!config_.asteroid_ephemeris_file.empty()) {
+        config_.propagator_settings.asteroid_ephemeris_file = config_.asteroid_ephemeris_file;
     }
-    
-    
-    // Update Ephemeris Provider based on config
-    if (config_.ephemeris_type == "DE441" && !config_.ephemeris_file.empty()) {
-        static std::string loaded_file = "";
-        static bool is_loaded = false;
-        
-        // Avoid reloading if same file
-        if (!is_loaded || loaded_file != config_.ephemeris_file) {
-            try {
-                if (config_.verbose) std::cout << "Loading DE441 Ephemeris: " << config_.ephemeris_file << "...\n";
-                auto provider = std::make_shared<ephemeris::DE441Provider>(config_.ephemeris_file);
-                ephemeris::PlanetaryEphemeris::setProvider(provider);
-                loaded_file = config_.ephemeris_file;
-                is_loaded = true;
-                if (config_.verbose) std::cout << "DE441 Loaded successfully.\n";
-            } catch (const std::exception& e) {
-                std::cerr << "Error loading DE441: " << e.what() << ". Using analytical ephemeris.\n";
-                // Fallback
-                ephemeris::PlanetaryEphemeris::setProvider(nullptr);
-                is_loaded = false;
-            }
-        }
-    } else {
-        // Default / Analytical
-        // ephemeris::PlanetaryEphemeris::setProvider(nullptr); 
-        // Note: we don't reset to nullptr automatically to preserve "manual" setting if user did it elsewhere? 
-        // No, config should rule.
-        if (config_.ephemeris_type == "Analytical") {
-             ephemeris::PlanetaryEphemeris::setProvider(nullptr);
-        }
-    }
-
-        // Ephemeris Provider based on config
-    // ...
-    
-    // Sync asteroid file to settings
-    config_.propagator_settings.asteroid_ephemeris_file = config_.asteroid_ephemeris_file;
-
-    propagator_ = std::make_shared<Propagator>(
-        std::move(integrator),
-        ephemeris_,
-        config_.propagator_settings);
+    propagator_ = std::make_shared<Propagator>(create_integrator(), ephemeris_, config_.propagator_settings);
+    ca_detector_ = std::make_unique<CloseApproachDetector>(propagator_, ephemeris_, config_.ca_settings);
 }
 
-void AstDynEngine::load_config(const std::string& oop_file) {
-    config::OptionFileParser parser;
-    
-    if (!parser.load(oop_file)) {
-        if (config_.verbose) {
-            std::cerr << "WARNING: Could not load config file " << oop_file 
-                      << ", using defaults\n";
-        }
-        return;
+void AstDynEngine::load_integrator_settings(const core::IOCConfig& ioc) {
+    config_.integrator_type = string_to_integrator(ioc.get<std::string>("integrator.type", "RK4"));
+    config_.initial_step_size = ioc.get<double>("integrator.step_size", 0.1);
+    // Default 1e-14 dal 2026-12-05 (RKF78 su (9091) contro Horizons a 3000 giorni:
+    // 41 km a 1e-12, 5.8 km a 1e-13, 0.067 km a 1e-14). Prima, 1e-13. Misurato su (3830), 565 giorni, contro RADAU a 1e-13:
+    // RKF78 sbaglia di 55 km a 1e-11, 1.5 km a 1e-12, 0.07 km a 1e-13 -- e i
+    // 55 km finivano dritti sulla traccia d'ombra. La campagna completa costa
+    // il 27% in piu' (386 s contro 305 s). Il vecchio timore che 1e-12 facesse
+    // collassare il passo valeva prima del fix del deadlock: oggi non succede.
+    config_.tolerance = ioc.get<double>("integrator.tolerance", 1e-14);
+    config_.aas_precision = ioc.get<double>("integrator.aas_precision", 1e-2);
+    config_.aas_time_symmetric = ioc.get<bool>("integrator.aas_time_symmetric", false);
+}
+
+void AstDynEngine::load_physics_settings(const core::IOCConfig& ioc) {
+    // Delegate all physics/force-model flags to PropagatorSettings::from_config()
+    // which covers per-planet flags, Yarkovsky, J2, PPN, etc.
+    config_.propagator_settings = propagation::PropagatorSettings::from_config(ioc);
+    // Also preserve legacy key for asteroid default set (separate from use_30_set)
+    config_.propagator_settings.use_default_asteroid_set =
+        ioc.get<bool>("physics.asteroids.use_default_17", config_.propagator_settings.use_default_asteroid_set);
+    config_.ephemeris_type = string_to_ephemeris(ioc.get<std::string>("ephemeris.type", "DE441"));
+    config_.ephemeris_file = ioc.get<std::string>("ephemeris.file", config_.ephemeris_file);
+    config_.asteroid_ephemeris_file = ioc.get<std::string>("ephemeris.asteroid_file", "");
+}
+
+void AstDynEngine::load_fitting_settings(const core::IOCConfig& ioc) {
+    config_.max_iterations        = ioc.get<int>   ("diffcorr.max_iter",          config_.max_iterations);
+    config_.convergence_threshold = ioc.get<double>("diffcorr.convergence",        config_.convergence_threshold);
+    config_.outlier_sigma         = ioc.get<double>("diffcorr.outlier_sigma",      config_.outlier_sigma);
+    config_.outlier_max_sigma     = ioc.get<double>("diffcorr.outlier_max_sigma",  config_.outlier_max_sigma);
+    config_.outlier_min_sigma     = ioc.get<double>("diffcorr.outlier_min_sigma",  config_.outlier_min_sigma);
+    config_.light_time_correction      = ioc.get<bool>("diffcorr.light_time",       config_.light_time_correction);
+    config_.aberrazione_differenziale  = ioc.get<bool>("diffcorr.aberration",       config_.aberrazione_differenziale);
+    config_.deflessione_relativistica  = ioc.get<bool>("diffcorr.light_deflection", config_.deflessione_relativistica);
+
+    // Fit orbitale on-demand (Fase 5)
+    config_.fit_enabled   = ioc.get<bool>  ("diffcorr.enabled",   config_.fit_enabled);
+    // Arc of observations of the fit. Canonical key diffcorr.window_days (days, as
+    // written by the IOccultCalc app); diffcorr.obs_years (years) is still read, and
+    // window_days wins when both are present.
+    config_.fit_obs_years = ioc.get<double>("diffcorr.obs_years", config_.fit_obs_years);
+    if (ioc.has("diffcorr.window_days")) {
+        config_.fit_obs_years = ioc.get<double>("diffcorr.window_days", 0.0) / constants::DAYS_PER_YEAR;
     }
+    config_.fit_tolerance = ioc.get<double>("diffcorr.tolerance", config_.fit_tolerance);
+    config_.fit_batch_deweighting = ioc.get<bool>("diffcorr.batch_deweighting", config_.fit_batch_deweighting);
+    config_.fit_station_weights   = ioc.get<bool>("diffcorr.station_weights", config_.fit_station_weights);
+    config_.fit_use_rwo_selection = ioc.get<bool>("diffcorr.use_rwo_selection", config_.fit_use_rwo_selection);
+}
+
+void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {
+    auto& occ = config_.occultation_settings;
+    occ.min_sun_altitude = ioc.get<double>("occultation.min_sun_alt", -12.0);
+    occ.min_object_altitude = ioc.get<double>("occultation.min_obj_alt", 10.0);
+    occ.min_moon_dist = ioc.get<double>("occultation.min_moon_dist", 5.0);
+    occ.min_mag_drop = ioc.get<double>("occultation.min_mag_drop", 0.05);
+    occ.max_mag_star = ioc.get<double>("occultation.max_mag_star", 16.0);
+    occ.filter_daylight = ioc.get<bool>("occultation.filter_daylight", true);
+    occ.use_proper_motion = ioc.get<bool>("occultation.use_proper_motion", true);
+    occ.use_parallax = ioc.get<bool>("occultation.use_parallax", true);
+    occ.max_shadow_distance = physics::Distance::from_km(ioc.get<double>("occultation.max_shadow_dist", 10000.0));
     
-    // Load integrator configuration
-    config_.integrator_type = parser.getString("integrator.type", "RK4");
-    config_.initial_step_size = parser.getDouble("integrator.step_size", 0.1);
-    config_.tolerance = parser.getDouble("integrator.tolerance", 1e-12);
-    
-    // Load perturbation settings
-    config_.propagator_settings.include_planets = parser.getBool("perturb.planets", true);
-    config_.propagator_settings.include_asteroids = parser.getBool("perturb.asteroids", false);
-    config_.propagator_settings.include_relativity = parser.getBool("perturb.relativity", false);
-    
-    // Load Ephemeris settings
-    config_.ephemeris_type = parser.getString("ephemeris.type", "Analytical");
-    config_.ephemeris_file = parser.getString("ephemeris.file", "");
-    
-    // Load EOP settings
-    config_.eop_file = parser.getString("eop.file", "");
-    if (!config_.eop_file.empty()) {
-        if (config_.verbose) std::cout << "Loading EOP file: " << config_.eop_file << "...\n";
-        if (time::load_dut1_data(config_.eop_file)) {
-             if (config_.verbose) std::cout << "EOP data loaded successfully.\n";
-        } else {
-             if (config_.verbose) std::cerr << "WARNING: Failed to load EOP file: " << config_.eop_file << "\n";
-        }
-    }
-    
-    // Load differential correction settings
-    config_.max_iterations = parser.getInt("diffcorr.max_iter", 20);
-    config_.convergence_threshold = parser.getDouble("diffcorr.convergence", 1e-6);
-    config_.convergence_threshold = parser.getDouble("diffcorr.convergence", 1e-6);
-    config_.outlier_sigma = parser.getDouble("diffcorr.outlier_threshold", 3.0);
-    
-    // Load residual settings
-    config_.aberration_correction = parser.getBool("residuals.aberration", true);
-    config_.light_time_correction = parser.getBool("residuals.light_time", true);
-    
-    // Load output settings
-    config_.verbose = parser.getBool("verbose", true);
-    
-    // Update propagator with new settings
+    // New Advanced Filters
+    occ.min_duration_s = ioc.get<double>("occultation.min_duration", 0.0);
+    occ.min_asteroid_diameter_km = ioc.get<double>("occultation.min_diameter", 0.0);
+    occ.max_obs_dist_km = ioc.get<double>("occultation.max_dist_km", 0.0);
+    occ.obs_lat = ioc.get<double>("occultation.lat", 0.0);
+    occ.obs_lon = ioc.get<double>("occultation.lon", 0.0);
+
+    // New Scientific Quality Filters
+    occ.max_gaia_ruwe = ioc.get<double>("occultation.max_ruwe", 99.0);
+    occ.max_moon_phase = ioc.get<double>("occultation.max_moon_phase", 1.0);
+}
+
+void AstDynEngine::load_config(const std::string& config_file) {
+    if (config_.verbose) std::cout << "Loading configuration from: " << config_file << "\n";
+    core::IOCConfig ioc; if (!ioc.load(config_file)) return;
+    load_integrator_settings(ioc);
+    load_physics_settings(ioc);
+    load_fitting_settings(ioc);
+    load_occultation_settings(ioc);
+    config_.verbose = ioc.get<bool>("verbose", true);
     update_propagator();
-    
-    // Always print configuration details
-    std::cout << "   Configuration loaded:\n";
-    std::cout << "   • Integrator: " << config_.integrator_type << "\n";
-    std::cout << "   • Step size: " << config_.initial_step_size << " days\n";
-    std::cout << "   • Tolerance: " << config_.tolerance << "\n";
-    std::cout << "   • Max iterations: " << config_.max_iterations << "\n";
-    if (!config_.eop_file.empty()) {
-        std::cout << "   • EOP File: " << config_.eop_file << "\n";
-    }
 }
 
 // ============================================================================
@@ -184,365 +236,118 @@ void AstDynEngine::load_config(const std::string& oop_file) {
 // ============================================================================
 
 int AstDynEngine::load_observations(const std::string& filename) {
-    if (config_.verbose) {
-        std::cout << "Loading observations from: " << filename << "\n";
-    }
-    
-    observations_ = MPCReader::readFile(filename);
-    
-    validate_observations();
-    
-    if (config_.verbose) {
-        std::cout << "Loaded " << observations_.size() << " observations\n";
-        if (!observations_.empty()) {
-            std::cout << "Time span: " 
-                     << observations_.front().mjd_utc << " - "
-                     << observations_.back().mjd_utc << " MJD UTC\n";
-        }
-    }
-    
-    return observations_.size();
+    int count = looks_like_rwo(filename) ? obs_context_.load_rwo(filename)
+                                         : obs_context_.load_mpc(filename);
+    obs_context_.sort_by_time();
+    return count;
 }
 
 void AstDynEngine::add_observation(const OpticalObservation& obs) {
-    observations_.push_back(obs);
-}
-
-void AstDynEngine::validate_observations() {
-    if (observations_.empty()) {
-        return;
-    }
-    
-    // Sort by time
-    std::sort(observations_.begin(), observations_.end(),
-        [](const OpticalObservation& a, const OpticalObservation& b) {
-            return a.mjd_utc < b.mjd_utc;
-        });
-    
-    // Check for valid observatory codes
-    ObservatoryDatabase& db = ObservatoryDatabase::getInstance();
-    int unknown_count = 0;
-    
-    for (const auto& obs : observations_) {
-        if (!db.hasObservatory(obs.observatory_code)) {
-            unknown_count++;
-        }
-    }
-    
-    if (unknown_count > 0 && config_.verbose) {
-        std::cout << "Warning: " << unknown_count 
-                 << " observations from unknown observatories\n";
-    }
+    obs_context_.add(obs);
 }
 
 // ============================================================================
 // Orbit Determination
 // ============================================================================
 
-void AstDynEngine::set_initial_orbit(const KeplerianElements& elements) {
+void AstDynEngine::set_initial_orbit_ecl(const physics::KeplerianStateTyped<core::ECLIPJ2000>& elements) {
     current_orbit_ = elements;
     has_orbit_ = true;
-    
-    if (config_.verbose) {
-        std::cout << "\nInitial orbit set:\n";
-        std::cout << "  Epoch: " << std::fixed << std::setprecision(6) 
-                 << elements.epoch_mjd_tdb << " MJD TDB\n";
-        std::cout << "  a = " << elements.semi_major_axis << " AU\n";
-        std::cout << "  e = " << elements.eccentricity << "\n";
-        std::cout << "  i = " << (elements.inclination * constants::RAD_TO_DEG) << " deg\n";
-    }
 }
 
-KeplerianElements AstDynEngine::initial_orbit_determination() {
-    if (observations_.size() < 3) {
-        throw std::runtime_error(
-            "Insufficient observations for IOD (need at least 3, have " +
-            std::to_string(observations_.size()) + ")");
-    }
-    
-    if (config_.verbose) {
-        std::cout << "\n=== Initial Orbit Determination ===\n";
-        std::cout << "Using Gauss method with " << observations_.size() 
-                 << " observations\n";
-    }
-    
-    // Convert observations to optical format
-    std::vector<observations::OpticalObservation> optical_obs;
-    for (const auto& obs : observations_) {
-        observations::OpticalObservation opt_obs;
-        opt_obs.mjd_utc = obs.mjd_utc;
-        opt_obs.ra = obs.ra;
-        opt_obs.dec = obs.dec;
-        opt_obs.sigma_ra = 1.0 / 206265.0;  // ~1 arcsec default
-        opt_obs.sigma_dec = 1.0 / 206265.0;
-        // Copy observatory code
-        optical_obs.push_back(opt_obs);
-    }
-    
-    // Setup Gauss IOD
-    orbit_determination::GaussIODSettings gauss_settings;
-    gauss_settings.verbose = config_.verbose;
-    gauss_settings.max_iterations = 50;
-    gauss_settings.tolerance = 1e-8;
-    
-    orbit_determination::GaussIOD gauss(gauss_settings);
-    
-    // Compute preliminary orbit
-    auto result = gauss.compute(optical_obs);
-    
-    if (!result.success) {
-        throw std::runtime_error("Gauss IOD failed: " + result.error_message);
-    }
-    
-    if (config_.verbose) {
-        result.print_summary();
-    }
-    
-    // Store the Cartesian state and compute basic Keplerian elements
-    has_orbit_ = true;
-    
-    // Simple conversion to Keplerian elements for initial orbit
-    const auto& r = result.state.position;
-    const auto& v = result.state.velocity;
-    
-    double r_mag = r.norm();
-    double v_mag = v.norm();
-    
-    // Specific angular momentum
-    Vector3d h = r.cross(v);
-    double h_mag = h.norm();
-    
-    // Inclination
-    double i = std::acos(h[2] / h_mag);
-    
-    // Node vector
-    Vector3d n = Vector3d(0, 0, 1).cross(h);
-    double n_mag = n.norm();
-    
-    // Longitude of ascending node
-    double Omega = (n_mag > 1e-10) ? std::atan2(n[1], n[0]) : 0.0;
-    if (Omega < 0) Omega += 2.0 * constants::PI;
-    
-    // Eccentricity vector
-    Vector3d e_vec = ((v_mag*v_mag - constants::GMS/r_mag) * r - r.dot(v) * v) / constants::GMS;
-    double e = e_vec.norm();
-    
-    // Argument of periapsis
-    double omega = (n_mag > 1e-10 && e > 1e-10) ? std::acos(n.dot(e_vec) / (n_mag * e)) : 0.0;
-    if (e_vec[2] < 0) omega = 2.0 * constants::PI - omega;
-    
-    // True anomaly
-    double nu = (e > 1e-10) ? std::acos(e_vec.dot(r) / (e * r_mag)) : 0.0;
-    if (r.dot(v) < 0) nu = 2.0 * constants::PI - nu;
-    
-    // Semi-major axis
-    double a = 1.0 / (2.0/r_mag - v_mag*v_mag/constants::GMS);
-    
-    // Eccentric anomaly and mean anomaly
-    double E = 2.0 * std::atan(std::sqrt((1-e)/(1+e)) * std::tan(nu/2.0));
-    double M = E - e * std::sin(E);
-    
-    // Create Keplerian elements
-    KeplerianElements kep_result;
-    kep_result.semi_major_axis = a;
-    kep_result.eccentricity = e;
-    kep_result.inclination = i;
-    kep_result.longitude_ascending_node = Omega;
-    kep_result.argument_perihelion = omega;
-    kep_result.mean_anomaly = M;
-    kep_result.epoch_mjd_tdb = result.epoch_mjd_tdb;
-    kep_result.gravitational_parameter = constants::GMS;
-    
-    current_orbit_ = kep_result;
-    
-    return kep_result;
+physics::KeplerianStateTyped<core::ECLIPJ2000> AstDynEngine::initial_orbit_determination() {
+    if (obs_context_.observations().size() < 3) throw std::runtime_error("Insufficient observations for IOD (need 3)");
+    GaussIOD iod(ephemeris_); auto iod_res = iod.compute(obs_context_.observations());
+    if (!iod_res.success) throw std::runtime_error("IOD failed: " + iod_res.error_message);
+    auto pos_e = coordinates::ReferenceFrame::transform_pos<core::GCRF, core::ECLIPJ2000>(iod_res.state.position, iod_res.state.epoch);
+    auto vel_e = coordinates::ReferenceFrame::transform_vel<core::GCRF, core::ECLIPJ2000>(iod_res.state.position, iod_res.state.velocity, iod_res.state.epoch);
+    current_orbit_ = propagation::cartesian_to_keplerian<core::ECLIPJ2000>({iod_res.state.epoch, pos_e, vel_e, iod_res.state.gm});
+    has_orbit_ = true; return current_orbit_;
 }
 
 OrbitDeterminationResult AstDynEngine::fit_orbit() {
-    if (!has_orbit_) {
-        throw std::runtime_error(
-            "No initial orbit available. Call set_initial_orbit() or "
-            "initial_orbit_determination() first.");
-    }
-    
-    if (observations_.empty()) {
-        throw std::runtime_error("No observations loaded");
-    }
-    
-    if (config_.verbose) {
-        std::cout << "\n=== Differential Correction ===\n";
-        std::cout << "Observations: " << observations_.size() << "\n";
-        std::cout << "Max iterations: " << config_.max_iterations << "\n";
-        std::cout << "Convergence threshold: " << config_.convergence_threshold << "\n";
-    }
-    
-    // Create residual calculator and STM computer (both need propagator)
-    auto residual_calc = std::make_shared<orbit_determination::ResidualCalculator>(ephemeris_, propagator_);
-    residual_calc->set_aberration_correction(config_.aberration_correction);
-    residual_calc->set_light_time_correction(config_.light_time_correction);
-    
-    auto stm_computer = std::make_shared<orbit_determination::StateTransitionMatrix>(propagator_);
-    
-    // Create differential corrector
-    auto corrector = std::make_unique<orbit_determination::DifferentialCorrector>(
-        residual_calc, stm_computer);
-    
-    // Convert initial orbit to Cartesian at reference epoch
-    propagation::CartesianElements initial_state = keplerian_to_cartesian(current_orbit_);
-    
-    // Setup differential corrector settings
-    orbit_determination::DifferentialCorrectorSettings dc_settings;
-    dc_settings.max_iterations = config_.max_iterations;
-    dc_settings.convergence_tolerance = config_.convergence_threshold;
-    dc_settings.outlier_sigma = config_.outlier_sigma;
-    dc_settings.verbose = config_.verbose;
-    
-    // Perform differential correction using fit() method
-    auto result_dc = corrector->fit(observations_, initial_state, dc_settings);
-    
-    // Convert final state back to Keplerian
-    current_orbit_ = cartesian_to_keplerian(result_dc.final_state);
-    
-    // Build result structure
-    OrbitDeterminationResult result;
-    result.orbit = current_orbit_;
-    result.covariance = result_dc.covariance;
-    result.rms_ra = result_dc.statistics.rms_ra * 3600.0;  // Convert to arcsec (already in arcsec from ResidualStatistics)
-    result.rms_dec = result_dc.statistics.rms_dec * 3600.0;
-    result.chi_squared = result_dc.statistics.chi_squared;
-    result.num_observations = result_dc.statistics.num_observations;
-    result.num_rejected = result_dc.statistics.num_outliers;
-    result.num_iterations = result_dc.iterations;
-    result.converged = result_dc.converged;
-    
-    // Extract residuals (convert rad to arcsec)
-    for (const auto& res : result_dc.residuals) {
-        if (!res.outlier) {
-            result.residuals_ra.push_back(res.residual_ra * 3600.0 * constants::RAD_TO_DEG);
-            result.residuals_dec.push_back(res.residual_dec * 3600.0 * constants::RAD_TO_DEG);
-        }
-    }
-    
-    last_result_ = result;
-    
-    if (config_.verbose) {
-        std::cout << "\n=== Final Orbit ===\n";
-        print_orbit_summary();
-        print_residuals_summary();
-    }
-    
-    return result;
+    if (!has_orbit_ || obs_context_.observations().empty()) throw std::runtime_error("No orbit or observations for fitting");
+    if (config_.verbose) std::cout << "\n=== Differential Correction ===\nObservations: " << obs_context_.observations().size() << "\n";
+    last_result_ = (propagator_->settings().integrate_in_ecliptic) ? run_fit_in_frame<core::ECLIPJ2000>() : run_fit_in_frame<core::GCRF>();
+    return last_result_;
 }
 
-// ============================================================================
-// Ephemeris Generation
-// ============================================================================
-
-std::vector<CartesianElements> AstDynEngine::compute_ephemeris(
-    double start_mjd,
-    double end_mjd,
-    double step_days)
-{
-    if (!has_orbit_) {
-        throw std::runtime_error("No orbit available");
+std::vector<physics::CartesianStateTyped<core::GCRF>> AstDynEngine::compute_ephemeris(time::EpochTDB start_time, time::EpochTDB end_time, double step_days) {
+    if (!has_orbit_) throw std::runtime_error("No orbit available");
+    std::vector<time::EpochTDB> times;
+    for (time::EpochTDB t = start_time; t <= end_time; t += time::TimeDuration::from_days(step_days)) times.push_back(t);
+    auto res_ecl = propagator_->propagate_ephemeris(propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_), times);
+    std::vector<physics::CartesianStateTyped<core::GCRF>> res_gcrf; res_gcrf.reserve(res_ecl.size());
+    for (const auto& s : res_ecl) {
+        auto p_g = coordinates::ReferenceFrame::transform_pos<core::ECLIPJ2000, core::GCRF>(s.position, s.epoch);
+        auto v_g = coordinates::ReferenceFrame::transform_vel<core::ECLIPJ2000, core::GCRF>(s.position, s.velocity, s.epoch);
+        res_gcrf.push_back({s.epoch, p_g, v_g, s.gm});
     }
-    
-    if (config_.verbose) {
-        std::cout << "\n=== Computing Ephemeris ===\n";
-        std::cout << "Start: " << start_mjd << " MJD\n";
-        std::cout << "End:   " << end_mjd << " MJD\n";
-        std::cout << "Step:  " << step_days << " days\n";
-    }
-    
-    // Generate epoch list
-    std::vector<double> epochs;
-    for (double mjd = start_mjd; mjd <= end_mjd; mjd += step_days) {
-        epochs.push_back(mjd);
-    }
-    if (epochs.back() < end_mjd) {
-        epochs.push_back(end_mjd);
-    }
-    
-    // Convert orbit to Cartesian
-    CartesianElements initial = keplerian_to_cartesian(current_orbit_);
-    
-    // Propagate to all epochs
-    auto ephemeris = propagator_->propagate_ephemeris(initial, epochs);
-    
-    if (config_.verbose) {
-        std::cout << "Generated " << ephemeris.size() << " ephemeris points\n";
-    }
-    
-    return ephemeris;
+    return res_gcrf;
 }
 
-KeplerianElements AstDynEngine::propagate_to(double target_mjd) {
-    if (!has_orbit_) {
-        throw std::runtime_error("No orbit available");
-    }
+physics::KeplerianStateTyped<core::ECLIPJ2000> AstDynEngine::propagate_to(time::EpochTDB target_time) {
+    if (!has_orbit_) throw std::runtime_error("No orbit available");
     
-    return propagator_->propagate_keplerian(current_orbit_, target_mjd);
+    auto cart0 = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_);
+    auto cart_f = propagator_->propagate_cartesian(cart0, target_time);
+    return propagation::cartesian_to_keplerian<core::ECLIPJ2000>(cart_f);
 }
 
 // ============================================================================
 // Close Approach Analysis
 // ============================================================================
 
-std::vector<CloseApproach> AstDynEngine::find_close_approaches(
-    double start_mjd,
-    double end_mjd)
-{
-    if (!has_orbit_) {
-        throw std::runtime_error("No orbit available");
-    }
+std::vector<CloseApproach> AstDynEngine::find_close_approaches(time::EpochTDB start_time, time::EpochTDB end_time) {
+    if (!has_orbit_) throw std::runtime_error("No orbit available");
     
-    if (config_.verbose) {
-        std::cout << "\n=== Close Approach Search ===\n";
-        std::cout << "Searching from " << start_mjd << " to " << end_mjd << " MJD\n";
-    }
-    
-    // Convert orbit to Cartesian
-    CartesianElements initial = keplerian_to_cartesian(current_orbit_);
-    
-    // Search for close approaches
-    auto approaches = ca_detector_->find_approaches(
-        initial,
-        start_mjd,
-        end_mjd);
-    
-    if (config_.verbose) {
-        std::cout << "Found " << approaches.size() << " close approaches\n";
-        for (const auto& ca : approaches) {
-            std::cout << "  " << static_cast<int>(ca.body) 
-                     << " at " << ca.mjd_tdb << " MJD: "
-                     << ca.distance << " AU ("
-                     << ca.distance_in_radii(0.0001) << " radii)\n";  // Need planet radius
-        }
-    }
-    
-    return approaches;
+    return ca_detector_->detect(current_orbit_, start_time, end_time);
 }
 
 double AstDynEngine::compute_moid(ephemeris::CelestialBody planet) {
-    if (!has_orbit_) {
-        throw std::runtime_error("No orbit available");
+    if (!has_orbit_) return 1e9;
+    
+    // Bridge to propagation::KeplerianElements for MOID calculator
+    auto els = current_orbit_;
+    propagation::KeplerianElements legacy;
+    legacy.semi_major_axis = els.a.to_au();
+    legacy.eccentricity = els.e;
+    legacy.inclination = els.i.to_rad();
+    legacy.longitude_ascending_node = els.node.to_rad();
+    legacy.argument_perihelion = els.omega.to_rad();
+    legacy.mean_anomaly = els.M.to_rad();
+    legacy.gravitational_parameter = els.gm.to_au3_d2();
+
+    close_approach::BodyType b_type = static_cast<close_approach::BodyType>(planet);
+    return close_approach::MOIDCalculator::compute_moid(legacy, b_type);
+}
+
+ApparentPlace AstDynEngine::compute_asteroid_apparent_place(time::EpochTDB t_occult, const std::string& observatory_code) {
+    if (!has_orbit_) throw std::runtime_error("No orbit available for apparent place");
+    auto obs_res = astrometry::AstrometryReducer::compute_topocentric_observation(current_orbit_, current_orbit_.epoch, t_occult, observatory_code, config_);
+    if (!obs_res) return {t_occult, astrometry::RightAscension::from_rad(0.0), astrometry::Declination::from_rad(0.0), physics::Distance::from_au(1.0)};
+    return {t_occult, obs_res->ra, obs_res->dec, obs_res->distance};
+}
+
+ApparentPlace AstDynEngine::compute_star_apparent_place(const catalog::Star& star, time::EpochTDB t, const std::string& obs_code) {
+    Eigen::Vector3d obs_pos_gcrf = Eigen::Vector3d::Zero();
+    if (!obs_code.empty() && obs_code != "500" && obs_code != "@ssb") {
+        auto& db = observations::ObservatoryDatabase::getInstance();
+        auto obs = db.getObservatory(obs_code);
+        if (obs) {
+            obs_pos_gcrf = obs->getPositionGCRF(time::to_utc(t)).to_eigen_si();
+        }
     }
     
-    if (config_.verbose) {
-        std::cout << "\n=== MOID Computation ===\n";
-        std::cout << "Computing MOID with planet " 
-                 << static_cast<int>(planet) << "\n";
+    std::optional<Eigen::Vector3d> observer_bary = std::nullopt;
+    if (ephemeris_) {
+        auto earth_h = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t);
+        auto earth_b = ephemeris_->heliocentricToBarycentric(earth_h, t);
+        observer_bary = earth_b.position.to_eigen_si() + obs_pos_gcrf;
     }
-    
-    // TODO: Implement MOID computation from original Fortran software
-    // For now, use a simplified approach: search minimum distance over orbit period
-    double moid = 999.0;  // Placeholder
-    
-    if (config_.verbose) {
-        std::cout << "MOID = " << moid << " AU (placeholder)\n";
-    }
-    
-    return moid;
+
+    auto star_at_t = star.predict_at(t, observer_bary);
+    return {t, star_at_t.ra(), star_at_t.dec(), physics::Distance::from_au(1000.0)};
 }
 
 // ============================================================================
@@ -550,81 +355,70 @@ double AstDynEngine::compute_moid(ephemeris::CelestialBody planet) {
 // ============================================================================
 
 void AstDynEngine::print_orbit_summary(std::ostream& os) const {
-    if (!has_orbit_) {
-        os << "No orbit available\n";
-        return;
-    }
-    
-    os << std::fixed << std::setprecision(6);
-    os << "Epoch:    " << current_orbit_.epoch_mjd_tdb << " MJD TDB\n";
-    os << "a:        " << std::setprecision(9) << current_orbit_.semi_major_axis << " AU\n";
-    os << "e:        " << std::setprecision(9) << current_orbit_.eccentricity << "\n";
-    os << "i:        " << std::setprecision(6) 
-       << (current_orbit_.inclination * constants::RAD_TO_DEG) << " deg\n";
-    os << "Ω:        " << (current_orbit_.longitude_ascending_node * constants::RAD_TO_DEG) << " deg\n";
-    os << "ω:        " << (current_orbit_.argument_perihelion * constants::RAD_TO_DEG) << " deg\n";
-    os << "M:        " << (current_orbit_.mean_anomaly * constants::RAD_TO_DEG) << " deg\n";
-    os << "Period:   " << std::setprecision(3) << (current_orbit_.period() / constants::DAY) << " days\n";
-    os << "q:        " << std::setprecision(6) << current_orbit_.perihelion_distance() << " AU\n";
-    os << "Q:        " << current_orbit_.aphelion_distance() << " AU\n";
+    os << "Orbit Summary (Ecliptic J2000):\n";
+    os << "  Epoch: " << current_orbit_.epoch.mjd() << " MJD TDB\n";
+    os << "  a: " << current_orbit_.a.to_au() << " AU\n";
+    os << "  e: " << current_orbit_.e << "\n";
+    os << "  i: " << current_orbit_.i.to_deg() << " deg\n";
 }
 
 void AstDynEngine::print_residuals_summary(std::ostream& os) const {
-    if (last_result_.num_observations == 0) {
-        os << "No residuals available\n";
-        return;
-    }
-    
-    os << "\n=== Residuals Summary ===\n";
-    os << "Observations:  " << last_result_.num_observations << "\n";
-    os << "Rejected:      " << last_result_.num_rejected << "\n";
-    os << "RMS (RA):      " << std::fixed << std::setprecision(3) 
-       << last_result_.rms_ra << " arcsec\n";
-    os << "RMS (Dec):     " << last_result_.rms_dec << " arcsec\n";
-    os << "Chi²:          " << std::setprecision(2) << last_result_.chi_squared << "\n";
-    os << "Iterations:    " << last_result_.num_iterations << "\n";
-    os << "Converged:     " << (last_result_.converged ? "Yes" : "No") << "\n";
+    os << "Residuals Summary:\n";
+    os << "  RMS RA: " << last_result_.rms_ra << " arcsec\n";
+    os << "  RMS Dec: " << last_result_.rms_dec << " arcsec\n";
 }
 
-void AstDynEngine::export_orbit(const std::string& filename, 
-                                const std::string& format)
-{
-    if (!has_orbit_) {
-        throw std::runtime_error("No orbit to export");
+void AstDynEngine::export_orbit(const std::string& filename, const std::string& format) {
+    if (!has_orbit_) throw std::runtime_error("No orbit available to export");
+    if (filename.empty()) throw std::runtime_error("export_orbit: filename cannot be empty");
+
+    std::ofstream out(filename);
+    if (!out.is_open()) throw std::runtime_error("export_orbit: cannot open file for writing: " + filename);
+
+    const auto& o = current_orbit_;
+
+    if (format == "json") {
+        nlohmann::json j;
+        j["frame"]         = "ECLIPJ2000";
+        j["epoch_mjd_tdb"] = o.epoch.mjd();
+        j["elements"] = {
+            {"a_au",      o.a.to_au()},
+            {"e",         o.e},
+            {"i_deg",     o.i.to_deg()},
+            {"node_deg",  o.node.to_deg()},
+            {"omega_deg", o.omega.to_deg()},
+            {"M_deg",     o.M.to_deg()}
+        };
+        j["gm_au3_d2"] = o.gm.to_au3_d2();
+        out << j.dump(4) << "\n";
+    } else {
+        // Plain text (default)
+        out << std::fixed << std::setprecision(10);
+        out << "# AstDyn Orbit Export\n";
+        out << "# Frame: ECLIPJ2000\n";
+        out << "# Epoch [MJD TDB]  = " << o.epoch.mjd() << "\n";
+        out << "a [AU]             = " << o.a.to_au()       << "\n";
+        out << "e                  = " << o.e               << "\n";
+        out << "i [deg]            = " << o.i.to_deg()      << "\n";
+        out << "node [deg]         = " << o.node.to_deg()   << "\n";
+        out << "omega [deg]        = " << o.omega.to_deg()  << "\n";
+        out << "M [deg]            = " << o.M.to_deg()      << "\n";
+        out << "GM [AU^3/day^2]    = " << o.gm.to_au3_d2()  << "\n";
     }
-    
-    std::ofstream file(filename);
-    if (!file) {
-        throw std::runtime_error("Cannot open file: " + filename);
+}
+
+double AstDynEngine::shadow_hamiltonian_drift() const {
+    if (propagator_) {
+        return propagator_->statistics().shadow_hamiltonian_drift;
     }
-    
-    if (format == "oef" || format == "OEF") {
-        // AstDyn Orbit Element Format
-        file << std::fixed << std::setprecision(9);
-        file << "! AstDyn orbit elements\n";
-        file << "! Epoch (MJD TDB): " << current_orbit_.epoch_mjd_tdb << "\n";
-        file << current_orbit_.semi_major_axis << "  ! a (AU)\n";
-        file << current_orbit_.eccentricity << "  ! e\n";
-        file << (current_orbit_.inclination * constants::RAD_TO_DEG) << "  ! i (deg)\n";
-        file << (current_orbit_.longitude_ascending_node * constants::RAD_TO_DEG) << "  ! Omega (deg)\n";
-        file << (current_orbit_.argument_perihelion * constants::RAD_TO_DEG) << "  ! omega (deg)\n";
-        file << (current_orbit_.mean_anomaly * constants::RAD_TO_DEG) << "  ! M (deg)\n";
+    return 0.0;
+}
+
+long AstDynEngine::total_force_evaluations() const {
+    if (propagator_) {
+        return static_cast<long>(propagator_->statistics().num_function_evals);
     }
-    else if (format == "mpc" || format == "MPC") {
-        // MPC format (simplified)
-        file << "! MPC orbital elements\n";
-        file << "! Epoch: " << current_orbit_.epoch_mjd_tdb << " MJD\n";
-        file << "! a=" << current_orbit_.semi_major_axis 
-             << " e=" << current_orbit_.eccentricity 
-             << " i=" << (current_orbit_.inclination * constants::RAD_TO_DEG) << "\n";
-    }
-    else {
-        throw std::runtime_error("Unknown format: " + format);
-    }
-    
-    if (config_.verbose) {
-        std::cout << "Orbit exported to: " << filename << " (" << format << " format)\n";
-    }
+    return 0;
 }
 
 } // namespace astdyn

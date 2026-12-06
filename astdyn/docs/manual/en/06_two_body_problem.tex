@@ -23,13 +23,13 @@ The equations of motion are:
 
 \subsection{Reduction to One-Body Problem}
 
-By introducing the relative position $\mathbf{r} = \mathbf{r}_2 - \mathbf{r}_1$ and the reduced mass $\mu = G(m_1 + m_2)$, the problem reduces to:
+By introducing the relative position $\mathbf{r} = \mathbf{r}_2 - \mathbf{r}_1$ and the gravitational parameter $\mu = G(m_1 + m_2)$, the problem reduces to:
 
 \begin{equation}
     \ddot{\mathbf{r}} = -\frac{\mu}{r^3}\mathbf{r}
 \end{equation}
 
-This is the \textbf{central force equation} with gravitational parameter $\mu$. For the Sun-planet system, $\mu_\odot = 1.327 \times 10^{20}$ m$^3$ s$^{-2}$.
+This is the \textbf{central force equation} with gravitational parameter $\mu$. For the Sun-planet system, $\mu_\odot = 1.327 \times 10^{20}$ m$^3$ s$^{-2}$ (\texttt{constants::GM\_SUN} in \path{include/astdyn/core/Constants.hpp}). AstDyn integrates heliocentric orbits with $\mu = k^2$ in AU$^3$/day$^2$ ($k$ = Gaussian constant, \texttt{constants::GMS}).
 
 \section{Conservation Laws}
 
@@ -275,7 +275,7 @@ Three related angles describe position in an elliptical orbit:
 \label{fig:anomalies}
 \end{figure}
 
-\subsection{Kepler's Equation}
+\subsection{Mean Anomaly and Kepler's Equation}
 
 The mean anomaly advances uniformly with time:
 \begin{equation}
@@ -291,7 +291,7 @@ Kepler's equation relates $M$ to $E$:
 
 This is a transcendental equation with no closed-form solution. It must be solved iteratively.
 
-\subsection{Solving Kepler's Equation}
+\subsection{Solving Kepler's Equation (M to E)}
 
 \textbf{Newton-Raphson Method}:
 
@@ -302,9 +302,9 @@ Given $M$ and $e$, find $E$ iteratively:
     E_{n+1} &= E_n - \frac{f(E_n)}{f'(E_n)} = E_n - \frac{E_n - e\sin E_n - M}{1 - e\cos E_n}
 \end{align}
 
-Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$).
+Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn (\path{include/astdyn/math/kepler_solver.hpp}) starts from Danby's guess $E_0 = M + 0.85\,e\,\mathrm{sign}(\sin M)$ and safeguards Newton's iteration with bisection on $[0, 2\pi]$, where $f$ is increasing and changes sign; a Newton step that leaves the bracket is replaced by a bisection step. Tolerance $10^{-12}$ rad, at most 100 iterations, then one final Newton step. The solver converges for every $0 \le e < 1$: on 36\,000 values of $M$ at $e = 0.98$, $0.99$, $0.995$ and $0.999$ the largest residual $|E - e\sin E - M|$ is $8.9\times10^{-16}$ (test \texttt{KeplerSolver.ConvergesForNearParabolicOrbits}). For $e \ge 1$ it returns no solution and the conversion to Cartesian gives NaN instead of a wrong state.
 
-Convergence is typically achieved in 3-5 iterations for $\epsilon < 10^{-12}$.
+Measured with the AstDyn solver (2026-12-05, tolerance $10^{-12}$): at most 3, 4, 5, 6, 8 iterations for $e = 0.01, 0.1, 0.3, 0.6, 0.9$.
 
 \subsection{Relationship Between Anomalies}
 
@@ -358,28 +358,28 @@ This is derived from energy conservation and is valid for all conic orbits.
 
 \section{Parabolic and Hyperbolic Orbits}
 
-\subsection{Parabolic Orbits ($e = 1$)}
+\subsection{Parabolic Orbits (e = 1)}
 
 For escape trajectories, the orbit equation becomes:
 \begin{equation}
     r = \frac{p}{1 + \cos\nu}
 \end{equation}
 
-where $p$ is the periapsis distance.
+where $p = 2q$ is the semi-latus rectum ($q$ = perihelion distance).
 
 The time-of-flight is given by Barker's equation:
 \begin{equation}
     t - t_p = \frac{1}{2}\sqrt{\frac{p^3}{\mu}}\left(\tan\frac{\nu}{2} + \frac{1}{3}\tan^3\frac{\nu}{2}\right)
 \end{equation}
 
-\subsection{Hyperbolic Orbits ($e > 1$)}
+\subsection{Hyperbolic Orbits (e > 1)}
 
 For interstellar or flyby trajectories:
 \begin{equation}
-    r = \frac{a(e^2-1)}{1 + e\cos\nu}
+    r = \frac{a(1-e^2)}{1 + e\cos\nu}
 \end{equation}
 
-Note: $a < 0$ for hyperbolic orbits (negative energy).
+Note: $a < 0$ for hyperbolic orbits (positive energy).
 
 The hyperbolic anomaly $F$ satisfies:
 \begin{equation}
@@ -393,7 +393,7 @@ And the true anomaly is:
 
 The asymptotic velocity at infinity is:
 \begin{equation}
-    v_\infty = \sqrt{-\frac{\mu}{a}} = \sqrt{\mu\frac{e^2-1}{a}}
+    v_\infty = \sqrt{-\frac{\mu}{a}}
 \end{equation}
 
 \section{Lagrange Coefficients}
@@ -417,7 +417,7 @@ For elliptical orbits:
 \begin{align}
     f &= 1 - \frac{a}{r_0}(1 - \cos\Delta E) \\
     g &= t - t_0 + \sqrt{\frac{a^3}{\mu}}(\sin\Delta E - \Delta E) \\
-    \dot{f} &= -\sqrt{\frac{\mu a}{rr_0}}\sin\Delta E \\
+    \dot{f} &= -\frac{\sqrt{\mu a}}{r r_0}\sin\Delta E \\
     \dot{g} &= 1 - \frac{a}{r}(1 - \cos\Delta E)
 \end{align}
 
@@ -434,44 +434,40 @@ This is the \textbf{Lagrange identity}, which ensures conservation of the Wronsk
 
 \section{AstDyn Implementation}
 
-AstDyn provides functions for solving the two-body problem:
+AstDyn provides functions for solving the two-body problem (\path{include/astdyn/propagation/OrbitalElements.hpp}, \path{include/astdyn/propagation/Propagator.hpp}). Lagrange coefficients are not implemented; two-body propagation advances the mean anomaly (\texttt{TwoBodyPropagator::propagate}):
 
 \begin{lstlisting}[language=C++,caption={Two-body problem in AstDyn}]
-#include <astdyn/dynamics/TwoBody.hpp>
-#include <astdyn/core/OrbitalElements.hpp>
+#include <astdyn/propagation/OrbitalElements.hpp>
+#include <astdyn/propagation/Propagator.hpp>
+#include <astdyn/core/Constants.hpp>
 
 using namespace astdyn;
+using namespace astdyn::propagation;
+using constants::DEG_TO_RAD;
+using constants::RAD_TO_DEG;
 
 // Solve Kepler's equation
 double M = 45.0 * DEG_TO_RAD;  // Mean anomaly
 double e = 0.3;                 // Eccentricity
-double E = TwoBody::solve_kepler_equation(M, e);
+double E = solve_kepler_equation(M, e);
 std::cout << "Eccentric anomaly: " << E * RAD_TO_DEG << " deg\n";
 
 // Convert E to true anomaly
-double nu = TwoBody::eccentric_to_true_anomaly(E, e);
+double nu = eccentric_to_true_anomaly(E, e);
 std::cout << "True anomaly: " << nu * RAD_TO_DEG << " deg\n";
 
-// Compute position and velocity from orbital elements
-OrbitalElements kep;
-kep.a = 2.5;  // AU
-kep.e = 0.15;
-kep.M = M;
-// ... set other elements
+// Keplerian elements (ecliptic J2000, AU and degrees)
+auto epoch = time::EpochTDB::from_mjd(60000.0);
+auto kep = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+    epoch, 2.5, 0.15, 10.0, 80.0, 70.0, 45.0);
 
-auto [r, v] = kep.to_position_velocity();
+// Two-body propagation: only the mean anomaly advances
+auto kep_new = TwoBodyPropagator::propagate(kep, time::EpochTDB::from_mjd(60100.0));
 
-// Propagate using Lagrange coefficients
-double dt = 100.0;  // days
-auto [f, g, fdot, gdot] = TwoBody::lagrange_coefficients(
-    r, v, dt, MU_SUN
-);
-
-Vector3d r_new = f * r + g * v;
-Vector3d v_new = fdot * r + gdot * v;
-
-std::cout << "New position: " << r_new.transpose() << " AU\n";
-std::cout << "New velocity: " << v_new.transpose() << " AU/day\n";
+// Position and velocity at the new epoch
+auto sv = keplerian_to_cartesian(kep_new);
+std::cout << "New position: " << sv.to_eigen_au_aud().head<3>().transpose() << " AU\n";
+std::cout << "New velocity: " << sv.to_eigen_au_aud().tail<3>().transpose() << " AU/day\n";
 \end{lstlisting}
 
 \section{Summary}
@@ -485,7 +481,7 @@ Key points about the two-body problem:
     \item \textbf{Kepler's laws} are direct consequences of Newton's gravity
     \item \textbf{Kepler's equation} ($M = E - e\sin E$) relates mean and eccentric anomalies
     \item The \textbf{vis-viva equation} relates velocity to position
-    \item \textbf{Lagrange coefficients} enable efficient orbit propagation
+    \item \textbf{Lagrange coefficients} enable efficient orbit propagation (not implemented in AstDyn)
 \end{enumerate}
 
 Understanding the two-body problem is essential for:

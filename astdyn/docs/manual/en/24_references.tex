@@ -3,37 +3,38 @@
 
 \section{Introduction}
 
-This chapter provides practical guidelines for using AstDyn effectively, covering configuration choices, workflow patterns, and common pitfalls to avoid.
+This chapter provides practical guidelines for using AstDyn effectively, covering configuration choices, workflow patterns, and common pitfalls to avoid. Code fragments use the current API (verified 2026-12-05); complete programs are in Chapter~\ref{ch:examples}.
 
 \section{Integration Settings}
 
 \subsection{Choosing Tolerance}
 
-Match tolerance to your accuracy requirements:
+Match tolerance to your accuracy requirements. Measured values (validation document \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S2, and Chapter~\ref{ch:performance}):
 
 \begin{table}[h]
 \centering
-\caption{Recommended integration tolerances}
-\begin{tabular}{lcp{6cm}}
+\caption{RKF78 tolerance: accuracy and cost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{7cm}p{4cm}}
 \hline
-\textbf{Application} & \textbf{Tolerance} & \textbf{Rationale} \\
+\textbf{Tolerance} & \textbf{Accuracy} & \textbf{Time, 10 years (Apple M4)} \\
 \hline
-Preliminary studies & $10^{-10}$ & Fast, 50 km accuracy over 60 days \\
-Standard orbit determination & $10^{-12}$ & Default, 3 km accuracy \\
-High-precision ephemerides & $10^{-14}$ & Research-grade, sub-km accuracy \\
-Numerical experiments & $10^{-16}$ & Maximum precision, slow \\
+$10^{-12}$ (default) & up to 0.07~mas after $\pm180$ days on (9091) & 22.3--22.7 ms \\
+$10^{-13}$ & 0.00~mas on (9091) & 28.8--29.2 ms \\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-\textbf{Rule of thumb}: Tighter tolerance $\Rightarrow$ more steps $\Rightarrow$ slower but more accurate.
+\textbf{Rule of thumb}: Tighter tolerance $\Rightarrow$ more steps $\Rightarrow$ slower but more accurate. The Gauss integrator (step 0.1~d) also gave 0.00~mas.
 
 \subsection{Step Size Limits}
 
-Configure adaptive step size bounds:
+Configure adaptive step size bounds (\texttt{propagation/Integrator.hpp}):
 
 \begin{lstlisting}[language=C++]
-auto integrator = std::make_shared<RKF78>(
+auto integrator = std::make_shared<propagation::RKF78Integrator>(
+    0.1,        // initial step (days)
     1e-12,      // tolerance
     1e-6,       // min step (days) - prevents excessive refinement
     100.0       // max step (days) - limits coarse steps
@@ -42,8 +43,7 @@ auto integrator = std::make_shared<RKF78>(
 
 \textbf{Guidelines}:
 \begin{itemize}
-    \item \textbf{Min step}: Set to $10^{-6}$ days (0.1 seconds) to prevent near-singular behavior
-    \item \textbf{Max step}: Limit to orbital period / 100 for smooth sampling
+    \item \textbf{Min step}: The default $10^{-6}$ days (0.1 seconds) prevents near-singular behavior
     \item \textbf{High eccentricity}: Reduce max step near perihelion
 \end{itemize}
 
@@ -56,161 +56,80 @@ For $e > 0.9$:
 double tol = (elem.e > 0.9) ? 1e-14 : 1e-12;
 
 // Smaller max step
-double max_step = elem.period() / 1000.0;  // 1000 steps per orbit
+double max_step = elem.period_days() / 1000.0;  // 1000 steps per orbit
 
-auto integrator = std::make_shared<RKF78>(tol, 1e-6, max_step);
+auto integrator = std::make_shared<propagation::RKF78Integrator>(
+    0.1, tol, 1e-6, max_step);
 \end{lstlisting}
 
 \section{Force Model Selection}
 
 \subsection{Main-Belt Asteroids}
 
-Standard configuration:
+The force model is selected with \texttt{PropagatorSettings} (\texttt{propagation/PropagatorSettings.hpp}). The defaults include all planets, the Moon, the asteroid perturbers (Pluto and the 16 most massive DE441 asteroids), relativity, Earth J2 and solar J2; they were used for the validation.
 
 \begin{lstlisting}[language=C++]
-auto forces = std::make_shared<PointMassGravity>(
-    ephemeris, 
-    std::vector<std::string>{"JUPITER", "SATURN"}
-);
+propagation::PropagatorSettings settings;   // full default model
+settings.asteroid_ephemeris_file = "sb441-n16.bsp";  // perturber positions
+settings.exclude_asteroids_list = {1};  // when propagating (1) Ceres itself
 \end{lstlisting}
-
-\textbf{Rationale}:
-\begin{itemize}
-    \item Jupiter: Dominates perturbations ($\sim$99\% of effect)
-    \item Saturn: Next largest ($\sim$1\%)
-    \item Uranus, Neptune: Negligible ($< 0.01\%$)
-    \item Inner planets: Minimal for main-belt
-\end{itemize}
 
 \subsection{Near-Earth Asteroids}
 
-Include Earth and Mars:
-
-\begin{lstlisting}[language=C++]
-auto forces = std::make_shared<PointMassGravity>(
-    ephemeris,
-    std::vector<std::string>{"EARTH", "JUPITER", "MARS", "VENUS"}
-);
-\end{lstlisting}
-
-\textbf{Priority}: Earth $>$ Jupiter $>$ Mars $>$ Venus for typical NEAs.
+Keep the default model: Earth, Moon (\texttt{include\_moon}) and Earth J2 (\texttt{include\_earth\_j2}) are included.
 
 \subsection{Outer Solar System}
 
-Include all giant planets:
-
-\begin{lstlisting}[language=C++]
-auto forces = std::make_shared<PointMassGravity>(
-    ephemeris,
-    std::vector<std::string>{"JUPITER", "SATURN", "URANUS", "NEPTUNE"}
-);
-\end{lstlisting}
+All giant planets are included by default (\texttt{perturb\_jupiter} \ldots\ \texttt{perturb\_neptune}).
 
 \subsection{Performance Considerations}
 
-\begin{table}[h]
-\centering
-\caption{Force model cost vs. benefit}
-\begin{tabular}{lccc}
-\hline
-\textbf{Bodies} & \textbf{Time} & \textbf{Accuracy (60d)} & \textbf{Use When} \\
-\hline
-Sun only & 1.0$\times$ & 15,000 km & Never (educational) \\
-+ Jupiter & 1.4$\times$ & 150 km & Quick estimates \\
-+ Saturn & 1.6$\times$ & 3 km & Standard \\
-+ 4 giants & 2.0$\times$ & 2 km & High precision \\
-+ all planets & 2.6$\times$ & 1 km & Research \\
-\hline
-\end{tabular}
-\end{table}
-
-\textbf{Recommendation}: Sun + Jupiter + Saturn for production work.
+\textit{[value not reproducible, removed 2026-12-05.]} From the validation (\S5.2): on (9091), about 180 days from the \texttt{.eq1} epoch, the Sun-only model differs from Horizons by 13.68$''$ (mean) against 0.0320$''$ with the full model. \textbf{Recommendation}: keep the full default model for production work.
 
 \section{Observation Handling}
 
 \subsection{Weighting Strategy}
 
-Use inverse-variance weighting:
-
-\begin{lstlisting}[language=C++]
-// Default: uniform 0.5 arcsec uncertainty
-for (auto& obs : observations) {
-    if (obs.sigma_ra == 0.0) {
-        obs.sigma_ra = 0.5 * ARCSEC_TO_RAD;
-        obs.sigma_dec = 0.5 * ARCSEC_TO_RAD;
-    }
-}
-\end{lstlisting}
-
-\textbf{Guidelines}:
+Use inverse-variance weighting. Observation uncertainties are carried in \texttt{OpticalObservation::sigma\_ra} and \texttt{sigma\_dec}. \texttt{AstDynConfig} (\texttt{AstDynEngine.hpp}) adds:
 \begin{itemize}
-    \item \textbf{Modern CCD (Pan-STARRS, etc.)}: 0.1-0.3 arcsec
-    \item \textbf{Older CCD}: 0.5-1.0 arcsec
-    \item \textbf{Photographic plates}: 1-3 arcsec
-    \item \textbf{Visual observations}: 5-10 arcsec (avoid if possible)
+    \item \texttt{fit\_batch\_deweighting} (default true): $\sigma \sqrt{N/4}$ for more than 4 observations per night (Veres 2017);
+    \item \texttt{fit\_station\_weights} (default true): second pass with per-station weights from the residuals.
 \end{itemize}
 
 \subsection{Outlier Detection}
 
-Implement 3-sigma rejection:
+Outlier rejection is built into \texttt{DifferentialCorrector}:
 
 \begin{lstlisting}[language=C++]
-// After initial solution
-auto result = diff_corrector.solve(initial_guess, observations, obs_coords);
+orbit_determination::DifferentialCorrectorSettings settings;
+settings.reject_outliers = true;     // default
+settings.outlier_max_sigma = 10.0;   // start threshold (default)
+settings.outlier_min_sigma = 3.0;    // end threshold (default)
 
-// Compute 3-sigma threshold
-double threshold = 3.0 * result.rms_residual;
-
-// Filter outliers
-std::vector<Observation> filtered_obs;
-for (size_t i = 0; i < observations.size(); ++i) {
-    double residual = result.residuals(i);
-    if (std::abs(residual) < threshold) {
-        filtered_obs.push_back(observations[i]);
-    }
-}
-
-// Re-solve with filtered observations
-result = diff_corrector.solve(result.elements, filtered_obs, obs_coords);
+auto result = dc.fit(observations, initial_guess, settings);
 \end{lstlisting}
 
 \subsection{Arc Length Selection}
 
-\begin{table}[h]
-\centering
-\caption{Optimal arc length by object type}
-\begin{tabular}{lcc}
-\hline
-\textbf{Object Type} & \textbf{Minimum Arc} & \textbf{Optimal Arc} \\
-\hline
-NEA (fast motion) & 3 days & 7-14 days \\
-Main-belt asteroid & 14 days & 30-60 days \\
-Outer main-belt & 30 days & 60-90 days \\
-Trojan/Centaur & 60 days & 90-180 days \\
-\hline
-\end{tabular}
-\end{table}
+\textit{[value not reproducible, removed 2026-12-05.]}
 
-\textbf{Principle}: Arc should span $\geq 3°$ of sky motion for good orbit determination.
+\textbf{Principle}: Longer arcs constrain the orbit better.
 
 \section{Convergence Criteria}
 
 \subsection{Differential Correction Settings}
 
 \begin{lstlisting}[language=C++]
-DifferentialCorrector corrector(
-    propagator,
-    20,      // max_iterations
-    1e-8     // convergence_tol (AU for position)
-);
+orbit_determination::DifferentialCorrectorSettings settings;
+settings.max_iterations = 20;                                   // default
+settings.convergence_tolerance = physics::Distance::from_au(1e-6);  // default
+settings.rms_tolerance_arcsec = 0.001;                          // default
 \end{lstlisting}
 
 \textbf{Guidelines}:
 \begin{itemize}
-    \item \textbf{Max iterations}: 20 sufficient for well-conditioned problems
-    \item \textbf{Convergence tolerance}: $10^{-8}$ AU $\approx$ 1.5 km (typical)
-    \item \textbf{Good initial guess}: Converges in 3-5 iterations
-    \item \textbf{Poor initial guess}: May need 10-15 iterations
+    \item \textbf{Max iterations}: 20 (default) sufficient for well-conditioned problems
+    \item \textbf{Good initial guess}: Converges in few iterations
 \end{itemize}
 
 \subsection{Monitoring Convergence}
@@ -218,13 +137,13 @@ DifferentialCorrector corrector(
 Check iteration metrics:
 
 \begin{lstlisting}[language=C++]
-auto result = corrector.solve(initial_guess, observations, obs_coords);
+auto result = dc.fit(observations, initial_guess, settings);
 
 if (!result.converged) {
-    std::cerr << "Warning: Did not converge in " 
+    std::cerr << "Warning: Did not converge in "
               << result.iterations << " iterations\n";
-    std::cerr << "Final RMS: " << result.rms_residual << " arcsec\n";
-    
+    result.print();   // statistics and rejection reason
+
     // Possible causes:
     // - Poor initial guess (try different IOD method)
     // - Observation outliers (filter and retry)
@@ -238,10 +157,10 @@ if (!result.converged) {
 Troubleshooting steps:
 
 \begin{enumerate}
-    \item \textbf{Check initial guess}: $|\Delta a| < 0.1$ AU from true orbit?
+    \item \textbf{Check initial guess}: Is it close to the true orbit?
     \item \textbf{Filter outliers}: Remove observations with residuals $> 3\sigma$
-    \item \textbf{Adjust tolerance}: Temporarily loosen to $10^{-6}$ AU
-    \item \textbf{Try different IOD}: Gauss, Laplace, or Gooding method
+    \item \textbf{Adjust tolerance}: Temporarily loosen \texttt{convergence\_tolerance}
+    \item \textbf{Try different IOD}: Gauss (\texttt{GaussIOD.hpp}) or Gooding (\texttt{GoodingIOD.hpp})
     \item \textbf{Split arc}: Try shorter arc to diagnose problem
 \end{enumerate}
 
@@ -249,175 +168,113 @@ Troubleshooting steps:
 
 \subsection{Observation Selection}
 
-Gauss method requires 3 well-separated observations:
+The Gauss method requires at least 3 well-separated observations (\texttt{orbit\_determination/GaussIOD.hpp}):
 
 \begin{lstlisting}[language=C++]
-// Select observations: first, middle, last
-auto obs1 = observations.front();
-auto obs2 = observations[observations.size() / 2];
-auto obs3 = observations.back();
-
-GaussIOD gauss;
-auto initial_elements = gauss.solve(obs1, obs2, obs3);
+orbit_determination::GaussIOD gauss(ephem);
+auto iod = gauss.compute(observations);   // requires >= 3 observations
 \end{lstlisting}
 
 \textbf{Guidelines}:
 \begin{itemize}
-    \item Observations should span $> 50\%$ of total arc
+    \item Observations should span a large part of the arc
     \item Avoid clustered observations (poor geometry)
     \item Prefer observations with good SNR
 \end{itemize}
 
 \subsection{Validating IOD Solution}
 
-\begin{lstlisting}[language=C++]
-auto elem = gauss.solve(obs1, obs2, obs3);
-
-// Sanity checks
-if (!elem.is_valid()) {
-    std::cerr << "Invalid orbital elements from Gauss IOD\n";
-    // Try different observation triplet
-}
-
-if (elem.e >= 1.0) {
-    std::cerr << "Warning: Hyperbolic orbit (e >= 1)\n";
-    // May indicate poor observation geometry
-}
-
-if (elem.a < 0.5 || elem.a > 50.0) {
-    std::cerr << "Warning: Unusual semimajor axis: " << elem.a << " AU\n";
-    // Outside typical asteroid range
-}
-\end{lstlisting}
+Sanity checks on the result: eccentricity below 1 (otherwise poor observation geometry is likely) and a semi-major axis in the expected range for the object class.
 
 \section{Ephemeris Configuration}
 
 \subsection{Choosing Ephemeris Provider}
 
-\begin{table}[h]
-\centering
-\caption{Ephemeris comparison}
-\begin{tabular}{lccc}
-\hline
-\textbf{Provider} & \textbf{Accuracy} & \textbf{Speed} & \textbf{Use Case} \\
-\hline
-SPICE (DE440) & $< 1$ km & Slow & Production \\
-SPICE (DE440s) & $< 1$ km & Medium & Limited time span \\
-Analytic & $\sim 100$ km & Fast & Quick estimates \\
-\hline
-\end{tabular}
-\end{table}
+Planetary positions come from JPL DE SPK files read by the native reader \texttt{DE441Provider} (\texttt{ephemeris/DE441Provider.hpp}); no SPICE toolkit is needed. The validation used \texttt{de440\_full.bsp}; the default path of \texttt{AstDynConfig} is \texttt{\textasciitilde/.ioccultcalc/ephemerides/de441.bsp}.
 
 \subsection{SPICE Configuration}
 
+\textit{[Not implemented in the current library (verified 2026-12-05).]} Configure the native provider instead:
+
 \begin{lstlisting}[language=C++]
-// Load appropriate kernel
-auto ephemeris = std::make_shared<SPICEEphemeris>();
-
-// Standard kernel (1850-2150)
-ephemeris->load_kernel("de440.bsp");
-
-// Optionally: leapseconds kernel for UTC conversion
-ephemeris->load_kernel("naif0012.tls");
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440_full.bsp"));
 \end{lstlisting}
 
-\textbf{Kernel selection}:
+\textbf{Kernel files} (sizes of the local files, 2026-12-05):
 \begin{itemize}
-    \item \textbf{de440s.bsp}: 1849-2150, 18 MB (recommended)
-    \item \textbf{de440.bsp}: 1550-2650, 115 MB (extended)
-    \item \textbf{de441.bsp}: -13200-17191, 302 MB (research)
+    \item \textbf{\path{de440s.bsp}}: 32{,}726{,}016 bytes
+    \item \textbf{\path{de440_full.bsp}}: 119{,}799{,}808 bytes
+    \item \textbf{\path{sb441-n16.bsp}}: asteroid perturbers, 645{,}727{,}232 bytes
+    \item \textbf{\path{sb441-n373s.bsp}}: 373 DE441 perturbers, 982{,}106{,}112 bytes
 \end{itemize}
 
 \section{Error Handling}
 
 \subsection{Exception Strategy}
 
+AstDyn throws standard exceptions (\texttt{std::runtime\_error}, \texttt{std::invalid\_argument}):
+
 \begin{lstlisting}[language=C++]
 try {
     // Parse orbital elements
-    auto parser = ParserFactory::create(filename);
+    auto parser = io::ParserFactory::create_orbit_parser(filename);
     auto elements = parser->parse(filename);
-    
+
     // Setup and propagate
-    auto state = propagator.propagate(elements.to_cartesian(), target_epoch);
-    
-} catch (const ParseError& e) {
-    std::cerr << "Parse error: " << e.what() << "\n";
-    // Handle: check file format, try different parser
-    
-} catch (const PropagationError& e) {
-    std::cerr << "Propagation error: " << e.what() << "\n";
-    // Handle: check integration settings, force model
-    
-} catch (const ConvergenceError& e) {
-    std::cerr << "Convergence error: " << e.what() << "\n";
-    // Handle: adjust settings, filter outliers
-    
+    auto final_state = prop.propagate_keplerian(initial, target_epoch);
+
+} catch (const std::invalid_argument& e) {
+    std::cerr << "Invalid argument: " << e.what() << "\n";
+    // Handle: check integration settings
+
+} catch (const std::runtime_error& e) {
+    std::cerr << "Runtime error: " << e.what() << "\n";
+    // Handle: file format, missing file, integrator failure
+
 } catch (const std::exception& e) {
     std::cerr << "Unexpected error: " << e.what() << "\n";
-    // General error handling
 }
 \end{lstlisting}
 
 \subsection{Logging Best Practices}
 
 \begin{lstlisting}[language=C++]
-// Enable diagnostic output
-std::ofstream logfile("astdyn.log");
+auto& log = astdyn::utils::Logger::getInstance();
+log.setLogFile("astdyn.log");
 
-logfile << "Starting orbit determination for " << object_name << "\n";
-logfile << "Observations: " << observations.size() << "\n";
-logfile << "Arc: " << (observations.back().epoch - observations.front().epoch) 
-        << " days\n";
-
-// Log iteration progress
-for (int iter = 0; iter < max_iterations; ++iter) {
-    logfile << "Iteration " << iter << ": RMS = " 
-            << current_rms << " arcsec\n";
-}
-
-logfile << "Converged: " << (result.converged ? "Yes" : "No") << "\n";
-logfile << "Final RMS: " << result.rms_residual << " arcsec\n";
+log.info("Starting orbit determination for " + object_name);
+log.info("Observations: " + std::to_string(observations.size()));
+log.info(std::string("Converged: ") + (result.converged ? "Yes" : "No"));
 \end{lstlisting}
 
 \section{Performance Optimization}
 
 \subsection{Compilation Flags}
 
-Always compile with optimization:
+Always compile with optimization. The library's Release build already uses \texttt{-O3 -march=native}:
 
 \begin{lstlisting}[language=bash]
-cmake .. \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_CXX_FLAGS="-O3 -march=native -DEIGEN_VECTORIZE" \
-    -DEIGEN_NO_DEBUG=ON
+cmake -B build -DCMAKE_BUILD_TYPE=Release
 \end{lstlisting}
-
-\textbf{Impact}: 7-8$\times$ speedup vs. debug build.
 
 \subsection{Batch Processing}
 
-Process multiple objects efficiently:
+Process multiple objects efficiently by creating the ephemeris and the propagator once:
 
 \begin{lstlisting}[language=C++]
 // Setup once, reuse for all objects
-auto ephemeris = std::make_shared<SPICEEphemeris>();
-ephemeris->load_kernel("de440s.bsp");
-
-auto forces = std::make_shared<PointMassGravity>(
-    ephemeris, std::vector<std::string>{"JUPITER", "SATURN"});
-
-auto integrator = std::make_shared<RKF78>(1e-12);
-Propagator propagator(integrator, forces, ephemeris);
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440_full.bsp"));
+auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+auto prop = std::make_shared<propagation::Propagator>(integrator, ephem);
 
 // Process each object
 for (const auto& object_file : object_files) {
-    auto observations = MPCReader::read_file(object_file);
+    auto observations = observations::MPCReader::readFile(object_file);
     // ... orbit determination ...
 }
 \end{lstlisting}
-
-\textbf{Benefit}: Avoid repeated ephemeris loading (saves $\sim$700 ms per object).
 
 \section{Validation Checklist}
 
@@ -438,84 +295,27 @@ Before trusting results:
 
 \subsection{Standard Orbit Determination}
 
-\begin{lstlisting}[language=C++]
-// 1. Load observations
-auto observations = MPCReader::read_file("observations.txt");
-
-// 2. Load observatory coordinates
-std::vector<ObservatoryCoordinates> obs_coords = 
-    load_observatory_database();
-
-// 3. Initial orbit (Gauss)
-GaussIOD gauss;
-auto initial_elem = gauss.solve(
-    observations[0], 
-    observations[observations.size()/2], 
-    observations.back()
-);
-
-// 4. Setup propagator
-auto eph = std::make_shared<SPICEEphemeris>();
-eph->load_kernel("de440s.bsp");
-auto forces = std::make_shared<PointMassGravity>(
-    eph, std::vector<std::string>{"JUPITER", "SATURN"});
-auto integrator = std::make_shared<RKF78>(1e-12);
-auto prop = std::make_shared<Propagator>(integrator, forces, eph);
-
-// 5. Differential correction
-DifferentialCorrector dc(prop, 20, 1e-8);
-auto result = dc.solve(initial_elem, observations, obs_coords);
-
-// 6. Validate
-if (result.converged && result.rms_residual < 2.0) {
-    std::cout << "Success!\n";
-    std::cout << "a = " << result.elements.a << " AU\n";
-    std::cout << "e = " << result.elements.e << "\n";
-    std::cout << "RMS = " << result.rms_residual << " arcsec\n";
-} else {
-    std::cerr << "Solution questionable\n";
-}
-\end{lstlisting}
+See Example 3 in Chapter~\ref{ch:examples} (MPC observations, \texttt{DifferentialCorrector}, compiled 2026-12-05), or \texttt{OrbFitAPI::run\_fit(eq1, rwo)} for OrbFit-format files.
 
 \subsection{Ephemeris Generation}
 
-\begin{lstlisting}[language=C++]
-// Generate 1-year ephemeris at daily intervals
-auto state0 = elements.to_cartesian();
-double start = elements.epoch;
-double end = elements.epoch + 365.0;
-double step = 1.0;  // days
-
-auto ephemeris_table = propagator.generate_ephemeris(
-    state0, start, end, step);
-
-// Write to file
-std::ofstream outfile("ephemeris.txt");
-for (const auto& state : ephemeris_table) {
-    outfile << std::fixed << std::setprecision(6)
-            << state.epoch << " "
-            << state.position[0] << " "
-            << state.position[1] << " "
-            << state.position[2] << "\n";
-}
-\end{lstlisting}
+See Example 2 in Chapter~\ref{ch:examples} (\texttt{Propagator::propagate\_ephemeris()}, compiled and run 2026-12-05).
 
 \section{Troubleshooting Guide}
 
-See Chapter 25 for detailed troubleshooting procedures.
+See Chapter~\ref{ch:troubleshooting} for detailed troubleshooting procedures.
 
 \section{Summary}
 
 Key recommendations:
 
 \begin{enumerate}
-    \item \textbf{Integration}: Use $10^{-12}$ tolerance, Sun+Jupiter+Saturn for main-belt
-    \item \textbf{Observations}: Weight by inverse variance, filter 3-sigma outliers
-    \item \textbf{Arc length}: 30-60 days optimal for main-belt asteroids
-    \item \textbf{Convergence}: Monitor RMS, expect 3-5 iterations for good IOD
+    \item \textbf{Integration}: RKF78 with $10^{-12}$ tolerance (or $10^{-13}$ for sub-0.1~mas), full default force model
+    \item \textbf{Observations}: Weight by inverse variance, let the corrector reject outliers
+    \item \textbf{Convergence}: Monitor RMS and iterations
     \item \textbf{Validation}: Check residuals, compare with published orbits
-    \item \textbf{Performance}: Compile with -O3, reuse ephemeris objects
-    \item \textbf{Error handling}: Use exceptions, log diagnostics
+    \item \textbf{Performance}: Release build, reuse ephemeris objects
+    \item \textbf{Error handling}: Catch standard exceptions, log diagnostics
 \end{enumerate}
 
 Following these practices ensures reliable, efficient orbit determination.

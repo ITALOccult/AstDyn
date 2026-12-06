@@ -4,9 +4,9 @@
 % 6x9 INCH FORMAT SETUP
 % ============================================================================
 \usepackage[paperwidth=6in, paperheight=9in, 
-            top=0.8in, bottom=0.8in, 
-            inner=1.15in, outer=0.5in, 
-            headheight=15pt, headsep=15pt, footskip=0.5in]{geometry}
+            top=0.75in, bottom=0.75in, 
+            inner=0.875in, outer=0.625in, 
+            headheight=28pt, headsep=15pt, footskip=0.5in]{geometry}
 
 % ============================================================================
 % PACKAGES
@@ -28,7 +28,8 @@
 \usepackage{float}
 \usepackage{algorithm}
 \usepackage{algorithmic}
-\usepackage{microtype} % KEY FIX: Improves justification in narrow columns
+\usepackage{microtype} 
+\usepackage{url}
 
 % Global Table Spacing - reduced for 6x9
 \setlength{\tabcolsep}{3pt} 
@@ -82,7 +83,7 @@
 % ============================================================================
 \lstset{
     backgroundcolor=\color{codebackground},
-    basicstyle=\ttfamily\tiny, % Tiny font to prevent overflow
+    basicstyle=\ttfamily\tiny\setstretch{1.0}, % Tiny font + single space to prevent overflow
     keywordstyle=\color{codekeyword}\bfseries,
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestring},
@@ -143,7 +144,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}[chapter]
 \newtheorem{note}{Note}[chapter]
-
+\newcommand{\mystar}{$\star$}
 % ============================================================================
 % HEADER/FOOTER
 % ============================================================================
@@ -201,20 +202,27 @@
 \part{AstDyn Library Implementation}
 \include{16_architecture}
 \include{17_core_modules}
-\include{18_parsers}
-\include{19_api_reference}
-\include{20_examples}
+\include{18_library_types}
+\include{19_parsers}
+\include{20_api_reference}
+\include{21_examples}
 
 % Part V
 \part{Validation and Applications}
+\include{18_validation_results}
 \include{21_validation}
 \include{22_case_studies}
 \include{23_high_precision_workflow}
+\include{23_performance}
+
+% Part VI
+\part{Future Developments and Extensions}
+\include{26_future}
 
 % Back matter
 \backmatter
+\include{24_references}
 \include{A_constants}
-% \include{25_appendices} 
-% Placeholder for bibliography if needed
+\include{25_appendices}
 
 \end{document}

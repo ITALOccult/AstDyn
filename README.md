@@ -1,76 +1,123 @@
-# AstDyn: High-Fidelity Asteroid Dynamics Library
+# AstDyn — Asteroid Dynamics
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Standard: C++17](https://img.shields.io/badge/standard-C%2B%2B17-blue.svg)
-![Status: Stable](https://img.shields.io/badge/Status-Stable-green.svg)
+![Standard: C++23](https://img.shields.io/badge/standard-C%2B%2B23-blue.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21630566.svg)](https://doi.org/10.5281/zenodo.21630566)
 
-**AstDyn** is a high-performance C++ library designed for precision asteroid orbit propagation and determination. It focuses on speed, accuracy, and modern software architecture, making it suitable for demanding applications like stellar occultation prediction and hazard assessment.
+**AstDyn** (Asteroid Dynamics) is a C++23 library that propagates and determines asteroid orbits and
+predicts stellar occultations by asteroids. It reads the orbits, covariances and observations that
+the AstDyS-2 service publishes (`.eq1` and `.rwo` files), and the JPL planetary and asteroid
+ephemerides. AstDyn is an independent project and is not affiliated with AstDyS or JPL.
 
-## Key Features
+The repository contains:
 
-*   **Precision Integrators**: Implements adaptive Runge-Kutta-Fehlberg 7(8), RK4, and Symplectic Gauss-Legendre methods.
-*   **Perturbation Modeling**: Full N-body solar system gravity (JPL DE440/441), Relativistic effects (1PN), and Solar Radiation Pressure.
-*   **Orbit Determination**: Robust differential correction (least squares) with analytic State Transition Matrix (STM) computation.
-*   **Validated Accuracy**: Validated against NASA/JPL Horizons Ephemeris System with residuals $< 2.5 \mu\text{m}$ ($10^{-9}$ AU) over 10-year propagation arcs.
-*   **Performance**: Optimized C++17 architecture, ~8x faster than numerical STM approaches.
+- **the library** (`astdyn/include`, `astdyn/src`), which covers:
+  - numerical propagation with planetary, lunar and asteroid perturbations, general relativity, solar and terrestrial J2, and optional non-gravitational forces;
+  - orbit fitting to astrometric observations, with covariance;
+  - propagation of the covariance to the event;
+  - astrometric reduction (IAU 2006/2000A, IERS polar motion);
+  - occultation geometry;
+- **`ioccultcalc`**, the command-line occultation search, and **`bsp_info`**, which lists the contents of an SPK file;
+- **`ioccultcalc_setup.py`**, which installs and checks the external data;
+- **three basic examples** (`astdyn/examples/basic/`);
+- **a repeatable validation** on frozen real data (`astdyn/validation/`);
+- **the unit tests** (`astdyn/tests/`).
+
+## Verified numbers
+
+All values below were measured on 2026-12-06 with `astdyn/validation/run_validation.py`, on
+the real data frozen in the repository. Each run of the script recomputes them.
+
+| Comparison | Reference | Result |
+|---|---|---|
+| Propagation of the JPL state ±180 days, 6 asteroids | JPL Horizons | ≤ 0.046 mas for five objects; Bennu 1.85 mas |
+| Geocentric astrometric position, 9 epochs | JPL Horizons (`QUANTITIES=1`) | ≤ 0.045 mas for five objects; Bennu 1.86 mas |
+| Position from the AstDyS orbit | JPL Horizons | 2.3–490 mas. This is the difference between two orbit solutions, not an engine error. |
+| (9091), occultation of 2026-12-25, same JPL orbit | OWC elements | impact +0.09 km, TCA +0.016 s |
+| (420248), occultation of 2026-12-25, same JPL orbit | OWC elements | impact +0.18 km, TCA +0.011 s |
+| Event 1σ from the AstDyS covariance | — | 23.2 km ((9091)), 102.2 km ((420248)) |
+
+There are 166 comparisons, all within the declared tolerances. The tolerances, the data and their
+sources are in [`astdyn/validation/README.md`](astdyn/validation/README.md).
+
+**Bennu.** Its JPL ephemeris includes non-gravitational forces from the OSIRIS-REx solution, and
+the default force model omits them. That explains the larger Bennu values.
+
+The unit-test suite has 266 tests. With the external data, 266 of 266 pass. Without it, 252 pass
+and 14 are skipped with a message.
+
+## Quick start
+
+```bash
+git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
+cmake --build build -j
+python3 astdyn/tools/ioccultcalc_setup.py --essential
+ctest --test-dir build
+```
+
+Requirements, external data, build options and how to run the validation are in
+[`docs/INSTALL.md`](docs/INSTALL.md).
+
+## Using the library
+
+```cpp
+#include <astdyn/AstDynEngine.hpp>
+
+astdyn::AstDynConfig config;
+config.ephemeris_type = astdyn::EphemerisType::DE441;     // reads any DE4xx SPK file
+config.ephemeris_file = "/path/to/de440s.bsp";
+config.integrator_type = astdyn::IntegratorType::RKF78;
+config.tolerance = 1e-14;
+config.propagator_settings.include_planets = true;
+config.propagator_settings.include_relativity = true;
+
+// (9091), AstDyS orbit at MJD 61200: a [AU], e, i, node, argument of perihelion, M [deg]
+auto orbit = astdyn::physics::KeplerianStateTyped<astdyn::core::ECLIPJ2000>::from_traditional(
+    astdyn::time::EpochTDB::from_mjd(61200.0), 2.442200601, 0.205027150, 2.411258, 180.319004, 141.382167, 72.676114);
+
+astdyn::AstDynEngine engine(config);
+engine.set_initial_orbit(orbit);
+auto at_event = engine.propagate_to(astdyn::time::EpochTDB::from_mjd(61399.0));
+```
+
+Frames and time scales are types. A position in GCRF and one in ECLIPJ2000 cannot be mixed, nor
+can a TT epoch and a UTC one: a frame or time-scale mix-up is caught at compile time.
+
+The complete examples are in [`astdyn/examples/basic/`](astdyn/examples/basic/README.md):
+
+- propagating an AstDyS orbit;
+- the astrometric position, as given by Horizons;
+- the orbit fit to AstDyS observations.
+
+## Searching for occultations
+
+```bash
+ioccultcalc --asteroid 9091 --jd-start 2461399.0 --duration 1.0 --min-moon-dist 0 \
+            --out-dir out --xml-output events.xml --json-output events.json
+```
+
+`ioccultcalc --help` lists all options. The search needs the Gaia DR3 star catalogue
+(`ioccultcalc_setup.py --packages`). The output is in Occult4's XML format, described in
+[`docs/FORMATS.md`](docs/FORMATS.md).
 
 ## Documentation
 
-Full scientific and technical documentation is available in the `astdyn/docs` directory:
+| Document | Content |
+|---|---|
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Requirements, build, external data, tests, validation |
+| [`docs/FORMATS.md`](docs/FORMATS.md) | AstDyS `.eq1` and `.rwo`, Occult4 and OWC XML elements |
+| [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
+| [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |
+| [`astdyn/validation/README.md`](astdyn/validation/README.md) | Repeatable validation: data, tolerances, results |
 
-*   **[Scientific Paper (RASTI Submission)](astdyn/docs/AstDyn_RASTI_Paper.pdf)**: Detailed methodology, algorithms, and validation results.
-*   **[User Manual](astdyn/docs/AstDyn_User_Manual.pdf)**: Comprehensive guide to the API, installation, and theoretical background.
+## Contributing, citing, license
 
-## Quick Start
+Contributions and problem reports are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md).
 
-### Prerequisites
-*   C++17 compliant compiler (GCC 9+, Clang 10+, MSVC 2019+)
-*   CMake 3.15+
-*   Eigen3 library
+If this software contributes to work you publish, please cite it:
 
-### Installation
+> Bigi, M. (2026). *ioccultcalc / AstDyn*. Zenodo. https://doi.org/10.5281/zenodo.21630566
 
-```bash
-git clone https://github.com/your-username/astdyn.git
-cd astdyn
-mkdir build && cd build
-cmake ..
-make
-sudo make install
-```
-
-### Example Usage
-
-```cpp
-#include <astdyn/propagation/Propagator.hpp>
-#include <iostream>
-
-int main() {
-    using namespace astdyn;
-
-    // 1. Setup Force Model (Sun + Planets)
-    ForceModel forces;
-    forces.enable_planets({"Earth", "Jupiter", "Mars"});
-
-    // 2. Initial State (Position/Velocity in AU, AU/day)
-    Vector6d y0; 
-    y0 << 2.5, 0.0, 0.0, 0.0, 0.01, 0.0; 
-    
-    // 3. Propagate for 30 days
-    Propagator prop(forces);
-    auto result = prop.propagate(y0, 0.0, 30.0);
-
-    std::cout << "Final State: " << result.state.transpose() << std::endl;
-    return 0;
-}
-```
-
-## Citation
-
-If you use AstDyn in your research, please cite the accompanying paper (in review):
-
-> Bigi, M., et al. (2025). "AstDyn: A High-Fidelity C++ Library for Asteroid Dynamics and Occultation Prediction." Submitted to RASTI.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License; see [LICENSE](LICENSE).

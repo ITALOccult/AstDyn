@@ -1,0 +1,453 @@
+\chapter{Examples and Tutorials}
+\label{ch:examples}
+
+\section{Introduction}
+
+This chapter provides step-by-step tutorials demonstrating AstDyn's capabilities. Examples 1--5 were compiled against the current headers (C++23) on 2026-12-05; outputs shown were produced by running them on that date.
+
+\subsection{Prerequisites}
+
+Ensure AstDyn is installed and configured:
+
+\begin{lstlisting}[language=bash]
+# Build AstDyn
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+make -j4
+
+# Set library path
+export LD_LIBRARY_PATH=/path/to/astdyn/lib:$LD_LIBRARY_PATH
+\end{lstlisting}
+
+\section{Example 1: Basic Orbit Propagation}
+
+\subsection{Goal}
+
+Propagate asteroid (203) Pompeja for one year with the default force model.
+
+\subsection{Code}
+
+\begin{lstlisting}[language=C++, caption={example1\_propagation.cpp}, mathescape=false]
+#include <astdyn/AstDyn.hpp>
+#include <iostream>
+
+using namespace astdyn;
+using namespace astdyn::physics;
+using namespace astdyn::core;
+using namespace astdyn::time;
+using namespace astdyn::propagation;
+
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <planetary.bsp>\n";
+        return 1;
+    }
+
+    // 1. Initial orbit: (203) Pompeja, AstDyS-2 elements (ecliptic J2000),
+    //    epoch MJD 61000 (tools/203_astdys_latest.eq1)
+    auto initial = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
+        EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381,
+        GravitationalParameter::sun()
+    );
+
+    // 2. Propagator: default force model (planets, Moon, asteroids, relativity)
+    PropagatorSettings settings;
+    settings.include_planets = true;
+    settings.include_relativity = true;
+
+    auto integrator = std::make_shared<RKF78Integrator>(0.1, 1e-12);
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
+
+    Propagator prop(integrator, ephem, settings);
+
+    // 3. Propagate 1 year
+    auto target_epoch = initial.epoch + TimeDuration::from_days(365.25);
+    auto final_state = prop.propagate_keplerian(initial, target_epoch);
+
+    // 4. Results
+    std::cout << "Initial a: " << initial.a.to_au() << " AU\n";
+    std::cout << "Final a:   " << final_state.a.to_au() << " AU\n";
+    std::cout << "Change:    " << (final_state.a - initial.a).to_km() << " km\n";
+    std::cout << "Steps:     " << prop.statistics().num_steps << "\n";
+
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Compilation}
+
+\begin{lstlisting}[language=bash]
+c++ -std=c++23 -O3 example1_propagation.cpp -o example1 \
+    -I/path/to/astdyn/include -I/path/to/build/include \
+    -I/path/to/eigen3 \
+    /path/to/build/src/libastdyn.a \
+    -lboost_filesystem -lcurl -lsqlite3 -lxml2 -lz -lomp
+\end{lstlisting}
+
+With CMake, link the exported target \texttt{AstDyn::astdyn} instead (see below).
+
+\subsection{Output}
+
+Output of \texttt{./example1 de440\_full.bsp} (Apple M4, 2026-12-05):
+
+\begin{lstlisting}[style=output]
+Initial a: 2.73852 AU
+Final a:   2.736 AU
+Change:    -377001 km
+Steps:     16
+\end{lstlisting}
+
+The change of the osculating semi-major axis over one year is due to the planetary perturbations.
+
+\section{Example 2: Ephemeris Generation}
+
+\subsection{Goal}
+
+Generate daily ephemerides for 30 days and write to file.
+
+\subsection{Code}
+
+\begin{lstlisting}[language=C++,caption={example2\_ephemeris.cpp}]
+#include <astdyn/AstDyn.hpp>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+
+using namespace astdyn;
+using namespace astdyn::physics;
+using namespace astdyn::core;
+
+int main(int argc, char* argv[]) {
+    // Initial elements: (203) Pompeja, AstDyS-2, ecliptic J2000
+    auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381);
+    auto state0 = propagation::keplerian_to_cartesian(kep);
+
+    // Setup propagator (default force model)
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    propagation::Propagator prop(integrator, ephem);
+
+    // Daily epochs for 30 days
+    std::vector<time::EpochTDB> epochs;
+    for (int day = 0; day <= 30; ++day) {
+        epochs.push_back(time::EpochTDB::from_mjd(61000.0 + day));
+    }
+    auto ephemeris = prop.propagate_ephemeris(state0, epochs);
+
+    // Write to file (heliocentric ecliptic J2000, AU and AU/day)
+    std::ofstream outfile("pompeja_ephemeris.txt");
+    outfile << std::fixed << std::setprecision(6);
+    outfile << "# Ephemeris for Pompeja\n";
+    outfile << "# Epoch (MJD TDB)  X (AU)  Y (AU)  Z (AU)  VX (AU/d)  VY (AU/d)  VZ (AU/d)\n";
+    for (const auto& state : ephemeris) {
+        Eigen::VectorXd y = state.to_eigen_au_aud();
+        outfile << std::setw(14) << state.epoch.mjd();
+        for (int k = 0; k < 6; ++k) outfile << "  " << std::setw(12) << y[k];
+        outfile << "\n";
+    }
+    std::cout << "Generated " << ephemeris.size() << " states\n";
+    return 0;
+}
+\end{lstlisting}
+
+Run as \texttt{./example2 de440\_full.bsp}; it prints \texttt{Generated 31 states}.
+
+\section{Example 3: Orbit Determination}
+
+\subsection{Goal}
+
+Determine an orbit from MPC observations using differential correction.
+
+\subsection{Code}
+
+\begin{lstlisting}[language=C++,caption={example3\_orbit\_determination.cpp}]
+#include <astdyn/AstDyn.hpp>
+#include <astdyn/observations/MPCReader.hpp>
+#include <iostream>
+
+using namespace astdyn;
+using namespace astdyn::physics;
+using namespace astdyn::core;
+
+int main(int argc, char* argv[]) {
+    // 1. Initial guess (Cartesian, AU and AU/day)
+    Eigen::Matrix<double, 6, 1> y0;
+    y0 << 1.1, 0.2, 0.05, -0.01, 0.02, 0.005;
+    auto initial_guess = CartesianStateTyped<GCRF>::from_au_aud(
+        time::EpochTDB::from_mjd(60000.0), y0, GravitationalParameter::sun());
+
+    // 2. Load observations (MPC 80-column file)
+    auto obs = observations::MPCReader::readFile(argv[1]);
+
+    // 3. Setup Differential Corrector
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[2]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    auto prop = std::make_shared<propagation::Propagator>(integrator, ephem);
+
+    auto rc = std::make_shared<orbit_determination::ResidualCalculator<GCRF>>(ephem, prop);
+    auto stm = std::make_shared<orbit_determination::StateTransitionMatrix<GCRF>>(prop, ephem);
+
+    orbit_determination::DifferentialCorrector<GCRF> dc(rc, stm);
+    orbit_determination::DifferentialCorrectorSettings settings;
+    settings.verbose = true;
+
+    // 4. Solve
+    auto result = dc.fit(obs, initial_guess, settings);
+
+    // 5. Results
+    result.print();
+    if (result.converged) {
+        std::cout << "Final distance: " << result.final_state.position.norm().to_km() << " km\n";
+    }
+    return 0;
+}
+\end{lstlisting}
+
+Run as \texttt{./example3 observations.txt de440\_full.bsp}. The initial guess must be close enough to the true orbit for the correction to converge (e.g. from \texttt{GaussIOD}).
+
+\subsection{Expected Output}
+
+\textit{[value not reproducible, removed 2026-12-05.]} \texttt{result.print()} reports convergence status, iterations and residual statistics.
+
+\section{Example 4: Reading MPC Observations}
+
+\subsection{Goal}
+
+Parse a real MPC observation file and summarize it.
+
+\subsection{Code}
+
+\begin{lstlisting}[language=C++,caption={example4\_mpc\_parser.cpp}]
+#include <astdyn/observations/MPCReader.hpp>
+#include <iostream>
+#include <iomanip>
+#include <map>
+
+using namespace astdyn;
+
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        std::cerr << "Usage: " << argv[0] << " <observations.txt>\n";
+        return 1;
+    }
+    
+    // Parse MPC observations
+    std::string filename = argv[1];
+    auto observations = observations::MPCReader::readFile(filename);
+    if (observations.empty()) {
+        std::cerr << "No observations parsed\n";
+        return 1;
+    }
+    
+    std::cout << "Loaded " << observations.size() << " observations\n";
+    std::cout << "Time span: " << std::fixed << std::setprecision(1)
+              << (observations.back().time.mjd() - observations.front().time.mjd())
+              << " days\n\n";
+    
+    // Display first 5 observations
+    std::cout << "First 5 observations:\n";
+    std::cout << "Epoch (MJD UTC)  RA (deg)      Dec (deg)     Obs Code\n";
+    
+    for (size_t i = 0; i < std::min<size_t>(5, observations.size()); ++i) {
+        const auto& obs = observations[i];
+        std::cout << std::setw(14) << std::setprecision(5) << obs.time.mjd() << "  "
+                  << std::setw(12) << std::setprecision(6) << obs.ra.to_deg() << "  "
+                  << std::setw(12) << obs.dec.to_deg() << "  "
+                  << obs.observatory_code << "\n";
+    }
+    
+    // Count observations by observatory
+    std::map<std::string, int> obs_counts;
+    for (const auto& obs : observations) {
+        obs_counts[obs.observatory_code]++;
+    }
+    
+    std::cout << "\nObservations by observatory:\n";
+    for (const auto& [code, count] : obs_counts) {
+        std::cout << "  " << code << ": " << count << "\n";
+    }
+    
+    return 0;
+}
+\end{lstlisting}
+
+\section{Example 5: State Transition Matrix}
+
+\subsection{Goal}
+
+Propagate orbit with STM and analyze sensitivity to initial conditions.
+
+\subsection{Code}
+
+\begin{lstlisting}[language=C++,caption={example5\_stm.cpp}]
+#include <astdyn/AstDyn.hpp>
+#include <iostream>
+
+using namespace astdyn;
+using namespace astdyn::physics;
+using namespace astdyn::core;
+
+int main(int argc, char* argv[]) {
+    // 1. Propagator (default force model) and STM engine
+    auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+    ephem->setProvider(std::make_shared<ephemeris::DE441Provider>(argv[1]));
+    auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12);
+    auto prop = std::make_shared<propagation::Propagator>(integrator, ephem);
+    orbit_determination::StateTransitionMatrix<ECLIPJ2000> stm(prop, ephem);
+
+    // 2. Initial state: (203) Pompeja, AstDyS-2 elements at MJD 61000
+    auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
+        time::EpochTDB::from_mjd(61000.0),
+        2.738524993, 0.06109718107, 3.172079174,
+        347.5959599, 59.96170858, 64.7651381);
+    auto initial = propagation::keplerian_to_cartesian(kep);
+
+    // 3. Propagate state and STM for 60 days
+    auto result = stm.compute(initial, time::EpochTDB::from_mjd(61060.0));
+
+    // 4. Sensitivity of the final position to the initial position
+    std::cout << "STM determinant: " << result.phi.determinant() << "\n";
+    std::cout << "Sensitivity dr(tf)/dr(t0):\n" << result.phi.block<3,3>(0,0) << "\n";
+    return 0;
+}
+\end{lstlisting}
+
+Output of \texttt{./example5 de440\_full.bsp} (2026-12-05):
+
+\begin{lstlisting}[style=output]
+STM determinant: 1
+Sensitivity dr(tf)/dr(t0):
+   0.997756   -0.037737 -0.00174381
+ -0.0376324     1.03018  0.00265798
+-0.00173816  0.00265673      0.9728
+\end{lstlisting}
+
+\section{Example 6: Custom Force Model}
+
+\subsection{Goal}
+
+Implement and use custom force model for radiation pressure.
+
+\subsection{Current Implementation}
+
+The interface \texttt{propagation::ForceModel} (\texttt{propagation/ForceField.hpp}) can be implemented by user classes (\texttt{compute\_acceleration(time::EpochTDB, pos\_au, vel\_au\_d)}, AU/day$^2$), but \texttt{Propagator} always builds its own \texttt{ForceField} from \texttt{PropagatorSettings} and has no method to add an extra force. A new force must therefore be added to \texttt{ForceField} (and to the multi-body dynamics) in the library itself. Solar radiation pressure is not implemented.
+
+\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
+
+\section{Building and Running Examples}
+
+\subsection{CMakeLists.txt}
+
+\begin{lstlisting}[caption={CMakeLists.txt for examples}]
+cmake_minimum_required(VERSION 3.12)
+project(AstDynExamples)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find AstDyn
+find_package(AstDyn REQUIRED)
+find_package(Eigen3 REQUIRED)
+
+# Example executables
+add_executable(example1 example1_propagation.cpp)
+target_link_libraries(example1 AstDyn::astdyn Eigen3::Eigen)
+
+add_executable(example2 example2_ephemeris.cpp)
+target_link_libraries(example2 AstDyn::astdyn Eigen3::Eigen)
+
+add_executable(example3 example3_orbit_determination.cpp)
+target_link_libraries(example3 AstDyn::astdyn Eigen3::Eigen)
+
+add_executable(example4 example4_mpc_parser.cpp)
+target_link_libraries(example4 AstDyn::astdyn Eigen3::Eigen)
+
+add_executable(example5 example5_stm.cpp)
+target_link_libraries(example5 AstDyn::astdyn Eigen3::Eigen)
+
+\end{lstlisting}
+
+\subsection{Build Commands}
+
+\begin{lstlisting}[language=bash]
+mkdir build && cd build
+cmake ..
+make -j4
+
+# Run examples
+./example1 de440_full.bsp
+./example2 de440_full.bsp
+./example3 observations.txt de440_full.bsp
+./example4 observations.txt
+./example5 de440_full.bsp
+\end{lstlisting}
+
+\section{Example 7: High-Precision Batch Search with ioccultcalc}
+
+\subsection{Goal}
+
+Perform a massive search for occultations by asteroids (1000) through (1050) using Gaia DR3 stars, filtering for high-quality events (RUWE < 1.4, Moon distance $> 30^\circ$).
+
+\subsection{Command Line Usage}
+
+The \texttt{ioccultcalc} tool provides a powerful interface for automating large-scale predictions:
+
+\begin{lstlisting}[language=bash,caption={Massive search with scientific filters}]
+# Search asteroids 1000 to 1050
+# Max shadow distance: 1000 km (broad search)
+# Max RUWE: 1.4 (Gaia quality)
+# Min Moon Distance: 30 degrees
+./ioccultcalc --asteroid 1000-1050 \
+              --jd-start <JD> --duration <days> \
+              --max-shadow-dist 1000 \
+              --max-ruwe 1.4 \
+              --min-moon-dist 30 \
+              --max-moon-phase 0.8 \
+              --out-dir ./search_results \
+              --prefix march_massive_ \
+              --xml-output events.xml --svg-output paths.svg --kml track.kml
+\end{lstlisting}
+
+\subsection{Key Parameters Explained}
+
+\begin{itemize}
+    \item \textbf{--asteroid}: Asteroid designations, comma-separated, ranges like \texttt{1000-1050}, or \texttt{@file}.
+    \item \textbf{--max-shadow-dist}: The maximum distance (in km) from the observer at which a shadow track is still considered a hit.
+    \item \textbf{--max-ruwe}: Filters out stars with unreliable astrometry (Renormalized Unit Weight Error).
+    \item \textbf{--min-moon-dist}: Ensures the event occurs far from the Moon to avoid glare.
+\end{itemize}
+
+\subsection{Output Files}
+
+Output files are written to \texttt{--out-dir} only when requested:
+\begin{itemize}
+    \item \textbf{KML Files} (\texttt{--kml}): For visualization in Google Earth.
+    \item \textbf{SVG Maps} (\texttt{--svg-output}): Static predicted path maps.
+    \item \textbf{Occult XML} (\texttt{--xml-output}): Standard format for observational campaign coordination.
+    \item \textbf{JSON} (\texttt{--json-output}).
+\end{itemize}
+The tool is built from \texttt{tools/ioccultcalc.cpp}; the IOccultCalc application does not use it.
+
+\section{Summary}
+
+This chapter demonstrated:
+
+\begin{enumerate}
+    \item \textbf{Basic propagation}: Converting elements, setting up propagator, integrating equations.
+    \item \textbf{Ephemeris generation}: Creating tables of states.
+    \item \textbf{Orbit determination}: Differential correction with MPC observations.
+    \item \textbf{MPC parsing}: Reading real observation files.
+    \item \textbf{STM propagation}: Sensitivity analysis.
+    \item \textbf{Custom forces}: The \texttt{ForceModel} interface (no user extension of \texttt{Propagator}).
+    \item \textbf{Advanced tools}: Using \texttt{ioccultcalc} for professional-grade batch searches.
+\end{enumerate}
+
+Examples 1--5 compile against the current library and can be adapted for real applications.

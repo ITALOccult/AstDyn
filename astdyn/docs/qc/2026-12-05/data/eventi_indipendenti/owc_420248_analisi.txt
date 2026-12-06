@@ -1,0 +1,6 @@
+UT di riferimento 0.208535 h = 12:30.73
+sqrt(x^2+y^2) all'ora di riferimento = 0.1328325 R = 847.22 km
+minimo: t = -0.002 s, TCA = 00:12:30.72 UT, impatto = 847.22 km
+velocita' dell'ombra = 14.763 km/s; durata = diametro 4.600 km / v = 0.312 s (OWC 0.31 s)
+Errors: path_widths 15.817, major 0.0590", minor 0.0267", PA 76, 1sigma 0.0647" = 64.7 mas = 99.86 km a 2.1280 AU, base Known errors
+stella OWC 103.29010275 24.8000711; Gaia DR3 propagata col moto proprio a 2026.980: 103.29010268 24.8000713; differenza +0.236 mas in RA*, -0.605 mas in Dec = 1.002 km

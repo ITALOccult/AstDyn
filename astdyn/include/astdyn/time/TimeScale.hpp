@@ -14,6 +14,7 @@
 
 #include <astdyn/core/Types.hpp>
 #include <astdyn/core/Constants.hpp>
+#include <astdyn/time/epoch.hpp>
 #include <string>
 #include <optional>
 
@@ -89,7 +90,20 @@ double calendar_to_mjd(int year, int month, int day, double fraction = 0.0);
  * @param leap_seconds Number of leap seconds (default: use current value)
  * @return MJD in TAI scale
  */
-double utc_to_tai(double mjd_utc, int leap_seconds = LEAP_SECONDS_2025);
+double utc_to_tai(double mjd_utc, int leap_seconds);
+
+/**
+ * @brief Convert UTC to TAI with the TAI-UTC valid at that date.
+ *
+ * Leap seconds from 1972, the 1961-1971 rate offsets, and before 1961 the
+ * instant is taken as UT and converted with Delta T.
+ */
+double utc_to_tai(double mjd_utc);
+
+/**
+ * @brief TAI - UTC [s] at a UTC date (before 1961: Delta T - 32.184 s).
+ */
+double tai_minus_utc_seconds(double mjd_utc);
 
 /**
  * @brief Convert TAI to UTC
@@ -100,7 +114,12 @@ double utc_to_tai(double mjd_utc, int leap_seconds = LEAP_SECONDS_2025);
  * @param leap_seconds Number of leap seconds (default: use current value)
  * @return MJD in UTC scale
  */
-double tai_to_utc(double mjd_tai, int leap_seconds = LEAP_SECONDS_2025);
+double tai_to_utc(double mjd_tai, int leap_seconds);
+
+/**
+ * @brief Convert TAI to UTC with the TAI-UTC valid at that date.
+ */
+double tai_to_utc(double mjd_tai);
 
 /**
  * @brief Convert TAI to TT (Terrestrial Time)
@@ -184,6 +203,52 @@ inline double tdb_to_utc(double mjd_tdb) {
     return tt_to_utc(tdb_to_tt(mjd_tdb));
 }
 
+// ============================================================================
+// Type-Safe Overloads (Epoch based)
+// ============================================================================
+
+/**
+ * @brief Convert EpochUTC to EpochTDB
+ */
+inline EpochTDB to_tdb(EpochUTC t_utc) {
+    return EpochTDB::from_mjd(utc_to_tdb(t_utc.mjd()));
+}
+
+/**
+ * @brief Convert EpochTDB to EpochUTC
+ */
+inline EpochUTC to_utc(EpochTDB t_tdb) {
+    return EpochUTC::from_mjd(tdb_to_utc(t_tdb.mjd()));
+}
+
+/**
+ * @brief Convert EpochUTC to EpochTT
+ */
+inline EpochTT to_tt(EpochUTC t_utc) {
+    return EpochTT::from_mjd(utc_to_tt(t_utc.mjd()));
+}
+
+/**
+ * @brief Convert EpochTT to EpochUTC
+ */
+inline EpochUTC to_utc(EpochTT t_tt) {
+    return EpochUTC::from_mjd(tt_to_utc(t_tt.mjd()));
+}
+
+/**
+ * @brief Convert EpochTT to EpochTDB
+ */
+inline EpochTDB to_tdb(EpochTT t_tt) {
+    return EpochTDB::from_mjd(tt_to_tdb(t_tt.mjd()));
+}
+
+/**
+ * @brief Convert EpochTDB to EpochTT
+ */
+inline EpochTT to_tt(EpochTDB t_tdb) {
+    return EpochTT::from_mjd(tdb_to_tt(t_tdb.mjd()));
+}
+
 /**
  * @brief Convert TAI to GPS time
  * 
@@ -218,6 +283,16 @@ double gps_to_tai(double mjd_gps);
  * @return UT1-UTC in seconds (typically -0.9 to +0.9)
  */
 double get_dut1(double mjd_utc);
+
+/**
+ * @brief Convert EpochUTC to EpochUT1 by applying DUT1.
+ *
+ * The single place where DUT1 is applied, so it cannot drift between callers.
+ */
+inline EpochUT1 to_ut1(EpochUTC t_utc) {
+    return EpochUT1::from_mjd(t_utc.mjd() + get_dut1(t_utc.mjd()) / constants::SECONDS_PER_DAY);
+}
+
 
 /**
  * @brief Convert UTC to UT1
@@ -370,27 +445,37 @@ bool load_leap_seconds(const std::string& filepath);
 int get_leap_seconds(double mjd_utc);
 
 /**
- * @brief Load ΔUT1 (UT1-UTC) data from IERS finals.data file
- * 
- * If filepath is empty, initializes with approximate values for 2020-2025.
- * For production use, download finals.data from:
- * https://datacenter.iers.org/data/latestVersion/finals.data
- * 
- * @param filepath Path to IERS finals.data file (empty for defaults)
- * @return true if successful
+ * @brief Load UT1-UTC from an IERS file (finals2000A.all or "MJD UT1-UTC" lines).
+ *
+ * Without an explicit call, the first use looks for $ASTDYN_EOP_FILE, then
+ * ~/.ioccultcalc/iers/finals2000A.all (https://datacenter.iers.org/data/9/finals2000A.all),
+ * and only then falls back to a built-in table of yearly IERS values, with a
+ * warning on stderr.
+ *
+ * @param filepath Path to the IERS file (empty: built-in table)
+ * @return true if at least one value was read
  */
 bool load_dut1_data(const std::string& filepath = "");
 
+/** @brief Where the UT1-UTC values in use come from (file and MJD range, or the built-in table). */
+std::string dut1_source();
+
+/// Pole coordinates of the CIP in the ITRS (IERS Bulletin A x_p, y_p).
+struct PolarMotion {
+    double x_arcsec;
+    double y_arcsec;
+    bool is_from_iers;   ///< false: no IERS values loaded, both set to zero
+};
+
 /**
- * @brief Get ΔUT1 (UT1-UTC) for a given date
- * 
- * Uses linear interpolation between loaded values.
- * Auto-initializes with default values if not loaded.
- * 
- * @param mjd_utc MJD in UTC
- * @return ΔUT1 in seconds
+ * @brief Pole coordinates at mjd_utc, linearly interpolated between the daily
+ *        values of the IERS file read by load_dut1_data (finals2000A.all).
+ *
+ * Beyond the file the nearest value is held, with a warning. Without IERS pole
+ * coordinates (built-in table, two-column file) returns zeros with a warning.
  */
-double get_dut1(double mjd_utc);
+PolarMotion get_polar_motion(double mjd_utc);
+
 
 } // namespace time
 } // namespace astdyn

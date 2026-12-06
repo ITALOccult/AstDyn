@@ -8,8 +8,9 @@
 #include "astdyn/orbit_determination/GaussIOD.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/coordinates/KeplerianElements.hpp"
-#include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/time/TimeScale.hpp"
+#include "astdyn/orbit_determination/Residuals.hpp"
+#include "astdyn/observations/ObservatoryDatabase.hpp"
 #include <cmath>
 #include <iostream>
 #include <algorithm>
@@ -32,25 +33,25 @@ void GaussIODResult::print_summary() const {
         return;
     }
     
-    std::cout << "Epoch: MJD " << epoch_mjd_tdb << "\n";
+    std::cout << "Epoch: MJD " << epoch.mjd() << "\n";
     std::cout << "Observations used: #" << obs_index_1 << ", #" << obs_index_2 
               << ", #" << obs_index_3 << "\n";
     std::cout << "Iterations: " << iterations << "\n";
-    std::cout << "Slant ranges: " << slant_range_1 << ", " << slant_range_2 
-              << ", " << slant_range_3 << " AU\n";
+    std::cout << "Slant ranges: " << slant_range_1.to_au() << ", " << slant_range_2.to_au() 
+              << ", " << slant_range_3.to_au() << " AU\n";
     
     // Display position and velocity
     std::cout << "\nCartesian State:\n";
-    std::cout << "  r = [" << state.position[0] << ", " << state.position[1] << ", " << state.position[2] << "] AU\n";
-    std::cout << "  v = [" << state.velocity[0] << ", " << state.velocity[1] << ", " << state.velocity[2] << "] AU/day\n";
+    std::cout << "  r = [" << state.position.x_si() << ", " << state.position.y_si() << ", " << state.position.z_si() << "] m\n";
+    std::cout << "  v = [" << state.velocity.x_si() << ", " << state.velocity.y_si() << ", " << state.velocity.z_si() << "] m/s\n";
 }
 
 // ============================================================================
 // GaussIOD
 // ============================================================================
 
-GaussIOD::GaussIOD(const GaussIODSettings& settings)
-    : settings_(settings) {}
+GaussIOD::GaussIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem, const GaussIODSettings& settings)
+    : settings_(settings), ephemeris_(ephem) {}
 
 GaussIODResult GaussIOD::compute(
     const std::vector<observations::OpticalObservation>& observations) {
@@ -58,13 +59,11 @@ GaussIODResult GaussIOD::compute(
     GaussIODResult result;
     result.success = false;
     
-    // Validate input
     if (observations.size() < 3) {
         result.error_message = "At least 3 observations required";
         return result;
     }
     
-    // Select three optimal observations
     auto selection = select_observations(observations);
     if (!selection) {
         result.error_message = "Could not select suitable observations";
@@ -76,16 +75,7 @@ GaussIODResult GaussIOD::compute(
     result.obs_index_2 = idx2;
     result.obs_index_3 = idx3;
     
-    if (settings_.verbose) {
-        std::cout << "Selected observations: #" << idx1 << ", #" << idx2 
-                  << ", #" << idx3 << "\n";
-    }
-    
-    // Compute orbit from selected observations
-    return compute_from_three(
-        observations[idx1],
-        observations[idx2],
-        observations[idx3]);
+    return compute_from_three(observations[idx1], observations[idx2], observations[idx3]);
 }
 
 GaussIODResult GaussIOD::compute_from_three(
@@ -97,63 +87,76 @@ GaussIODResult GaussIOD::compute_from_three(
     result.success = false;
     
     // Time intervals (in days)
-    double t1 = obs1.mjd_utc;
-    double t2 = obs2.mjd_utc;
-    double t3 = obs3.mjd_utc;
     
-    double tau1 = t1 - t2;  // Negative
-    double tau3 = t3 - t2;  // Positive
-    double tau = tau3 - tau1;
+    // Time intervals
+    time::TimeDuration tau1 = obs1.time - obs2.time; 
+    time::TimeDuration tau3 = obs3.time - obs2.time; 
     
-    if (settings_.verbose) {
-        std::cout << "Time intervals: tau1=" << tau1 << ", tau3=" << tau3 
-                  << ", tau=" << tau << " days\n";
+    // Convert to TDB
+    auto t1_tdb = astdyn::time::to_tdb(obs1.time);
+    auto t2_tdb = astdyn::time::to_tdb(obs2.time);
+    auto t3_tdb = astdyn::time::to_tdb(obs3.time);
+    
+    result.epoch = t2_tdb;
+    // result.state is CartesianStateTyped<core::GCRF>, it will be initialized later via from_si
+    
+    // Get Earth position at each observation time (Heliocentric)
+    // BUG-4: a default PlanetaryEphemeris() has no data loaded → garbage Earth positions.
+    // Require a valid ephemeris to be injected via the constructor.
+    if (!ephemeris_) {
+        throw std::runtime_error("GaussIOD: a valid ephemeris is required — set it via the constructor");
+    }
+    auto earth1 = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t1_tdb);
+    auto earth2 = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t2_tdb);
+    auto earth3 = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t3_tdb);
+
+    // Apply topocentric correction: add the observatory displacement from Earth's
+    // center to each observer position vector. Without this, the IOD uses the
+    // geocenter (~6371 km error), which causes ~100 arcsec angular errors for
+    // close-approach NEOs.
+    math::Vector3<core::GCRF, physics::Distance> R1 = earth1.position;
+    math::Vector3<core::GCRF, physics::Distance> R2 = earth2.position;
+    math::Vector3<core::GCRF, physics::Distance> R3 = earth3.position;
+
+    const auto& obs_db = observations::ObservatoryDatabase::getInstance();
+    if (auto info1 = obs_db.getObservatory(obs1.observatory_code)) {
+        auto topo = info1->getPositionGCRF(obs1.time);
+        R1 = R1 + math::Vector3<core::GCRF, physics::Distance>::from_si(topo.x_si(), topo.y_si(), topo.z_si());
+    }
+    if (auto info2 = obs_db.getObservatory(obs2.observatory_code)) {
+        auto topo = info2->getPositionGCRF(obs2.time);
+        R2 = R2 + math::Vector3<core::GCRF, physics::Distance>::from_si(topo.x_si(), topo.y_si(), topo.z_si());
+    }
+    if (auto info3 = obs_db.getObservatory(obs3.observatory_code)) {
+        auto topo = info3->getPositionGCRF(obs3.time);
+        R3 = R3 + math::Vector3<core::GCRF, physics::Distance>::from_si(topo.x_si(), topo.y_si(), topo.z_si());
     }
     
-    // Convert UTC to TDB (MJD)
-    double t1_tdb = time::utc_to_tdb(t1);
-    double t2_tdb = time::utc_to_tdb(t2);
-    double t3_tdb = time::utc_to_tdb(t3);
+    if (settings_.verbose) {
+        std::cout << "  [DEBUG] R1: " << R1.x_si()/1.495978707e11 << ", " << R1.y_si()/1.495978707e11 << ", " << R1.z_si()/1.495978707e11 << " AU" << "\n";
+        std::cout << "  [DEBUG] R2: " << R2.x_si()/1.495978707e11 << ", " << R2.y_si()/1.495978707e11 << ", " << R2.z_si()/1.495978707e11 << " AU" << "\n";
+        std::cout << "  [DEBUG] R3: " << R3.x_si()/1.495978707e11 << ", " << R3.y_si()/1.495978707e11 << ", " << R3.z_si()/1.495978707e11 << " AU" << "\n";
+    }
+
+    // Compute line-of-sight unit vectors (dimensionless)
+    Eigen::Vector3d los1 = compute_line_of_sight(obs1.ra, obs1.dec);
+    Eigen::Vector3d los2 = compute_line_of_sight(obs2.ra, obs2.dec);
+    Eigen::Vector3d los3 = compute_line_of_sight(obs3.ra, obs3.dec);
     
-    result.epoch_mjd_tdb = t2_tdb;
-    
-    // PlanetaryEphemeris expects Julian Date TDB
-    constexpr double MJD_TO_JD = constants::JD2000 - constants::MJD2000;
-    double jd1_tdb = t1_tdb + MJD_TO_JD;
-    double jd2_tdb = t2_tdb + MJD_TO_JD;
-    double jd3_tdb = t3_tdb + MJD_TO_JD;
-    
-    // Get Earth positions at observation times.
-    // PlanetaryEphemeris returns heliocentric positions in J2000 equatorial.
-    auto earth1 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, jd1_tdb);
-    auto earth2 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, jd2_tdb);
-    auto earth3 = ephemeris::PlanetaryEphemeris::getState(
-        ephemeris::CelestialBody::EARTH, jd3_tdb);
-    
-    // Work consistently in Ecliptic J2000: transform both Earth positions and
-    // the line-of-sight vectors from J2000 equatorial to Ecliptic J2000.
-    Matrix3d eq_to_ecl = ReferenceFrame::j2000_to_ecliptic();
-    Vector3d R1 = eq_to_ecl * earth1.position();
-    Vector3d R2 = eq_to_ecl * earth2.position();
-    Vector3d R3 = eq_to_ecl * earth3.position();
-    
-    Vector3d los1 = eq_to_ecl * compute_line_of_sight(obs1.ra, obs1.dec);
-    Vector3d los2 = eq_to_ecl * compute_line_of_sight(obs2.ra, obs2.dec);
-    Vector3d los3 = eq_to_ecl * compute_line_of_sight(obs3.ra, obs3.dec);
+    if (settings_.verbose) {
+        std::cout << "  [DEBUG] L1: " << los1.transpose() << "\n";
+        std::cout << "  [DEBUG] L2: " << los2.transpose() << "\n";
+        std::cout << "  [DEBUG] L3: " << los3.transpose() << "\n";
+    }
     
     // Solve for slant ranges
-    double rho1, rho2, rho3;
+    physics::Distance rho1, rho2, rho3;
     int iterations;
     
-    bool converged = solve_slant_ranges(
-        tau1, tau3, los1, los2, los3, R1, R2, R3,
-        rho1, rho2, rho3, iterations);
+    bool converged = solve_slant_ranges(tau1, tau3, los1, los2, los3, R1, R2, R3, rho1, rho2, rho3, iterations);
     
     if (!converged) {
-        result.error_message = "Slant range solution did not converge after " 
-                             + std::to_string(iterations) + " iterations";
+        result.error_message = "Slant range solution did not converge";
         return result;
     }
     
@@ -161,227 +164,196 @@ GaussIODResult GaussIOD::compute_from_three(
     result.slant_range_2 = rho2;
     result.slant_range_3 = rho3;
     result.iterations = iterations;
+
+    // Use physics::Distance for radius vectors
+    double d1 = rho1.to_m();
+    double d2 = rho2.to_m();
+    double d3 = rho3.to_m();
     
-    // Compute heliocentric position at middle observation
-    Vector3d r2 = R2 + rho2 * los2;
+    auto radius1 = R1 + math::Vector3<core::GCRF, physics::Distance>::from_si(los1.x() * d1, los1.y() * d1, los1.z() * d1);
+    auto radius2 = R2 + math::Vector3<core::GCRF, physics::Distance>::from_si(los2.x() * d2, los2.y() * d2, los2.z() * d2);
+    auto radius3 = R3 + math::Vector3<core::GCRF, physics::Distance>::from_si(los3.x() * d3, los3.y() * d3, los3.z() * d3);
     
-    // Estimate velocity using f,g functions
-    // First get approximate r1 and r3
-    Vector3d r1 = R1 + rho1 * los1;
-    Vector3d r3 = R3 + rho3 * los3;
+    // Estimate velocity: v2 = (f1*r3 - f3*r1) / (g1*f3 - g3*f1) [m/s]
+    // Use the values from the last iteration for best accuracy
+    double r2_mag_au = radius2.norm().to_au();
+    double mu_au = settings_.mu.to_au3_d2();
+    double u = mu_au / (r2_mag_au * r2_mag_au * r2_mag_au);
     
-    // Compute velocity v2 using f,g series: r1 = f1*r2 + g1*v2, r3 = f3*r2 + g3*v2
-    double r2_mag = r2.norm();
-    double u2 = GMS / (r2_mag * r2_mag * r2_mag);
-    double f1 = 1.0 - 0.5 * u2 * tau1 * tau1;
-    double g1 = tau1 - (1.0 / 6.0) * u2 * tau1 * tau1 * tau1;
-    double f3 = 1.0 - 0.5 * u2 * tau3 * tau3;
-    double g3 = tau3 - (1.0 / 6.0) * u2 * tau3 * tau3 * tau3;
-    Vector3d v2 = (f3 * r1 - f1 * r3) / (f3 * g1 - f1 * g3);
+    double tau1_days = tau1.to_days();
+    double tau3_days = tau3.to_days();
+    double f1 = 1.0 - 0.5 * u * tau1_days * tau1_days;
+    double g1 = tau1_days - (1.0/6.0) * u * tau1_days * tau1_days * tau1_days;
+    double f3 = 1.0 - 0.5 * u * tau3_days * tau3_days;
+    double g3 = tau3_days - (1.0/6.0) * u * tau3_days * tau3_days * tau3_days;
+
+    double det = f1 * g3 - f3 * g1;
+    // Current radius1, radius3 are math::Vector3<GCRF, Distance> (m)
+    // Velocities must be in m per SECOND. Here det is in DAYS.
+    auto v2_vec = (radius3 * f1 - radius1 * f3) / det / constants::SECONDS_PER_DAY;
     
-    // Store result
-    result.state.position = r2;
-    result.state.velocity = v2;
-    result.state.epoch_mjd_tdb = t2_tdb;
+    result.state = physics::CartesianStateTyped<core::GCRF>::from_si(
+        t2_tdb,
+        radius2.x_si(), radius2.y_si(), radius2.z_si(),
+        v2_vec.x_si(), v2_vec.y_si(), v2_vec.z_si(),
+        physics::GravitationalParameter::sun().to_m3_s2()
+    );
     result.success = true;
-    
-    if (settings_.verbose) {
-        std::cout << "Converged in " << iterations << " iterations\n";
-        std::cout << "Position: [" << r2[0] << ", " << r2[1] << ", " << r2[2] << "] AU\n";
-        std::cout << "Velocity: [" << v2[0] << ", " << v2[1] << ", " << v2[2] << "] AU/day\n";
-    }
     
     return result;
 }
-
-// ============================================================================
-// Private methods
-// ============================================================================
 
 std::optional<std::array<int, 3>> GaussIOD::select_observations(
     const std::vector<observations::OpticalObservation>& observations) {
     
     int n = observations.size();
+    if (n < 3) return std::nullopt;
+
+    // We want three observations that satisfy:
+    // 1. Separation > min_separation_days
+    // 2. Total arc < max_separation_days
+    // 3. Middle observation should be roughly in the center of the triplet
     
-    // Strategy: select middle observation and find two others with good separation
-    int idx2 = n / 2;  // Middle observation
-    
-    // Find observation before middle with good separation
-    int idx1 = -1;
-    for (int i = idx2 - 1; i >= 0; --i) {
-        double sep = observations[idx2].mjd_utc - observations[i].mjd_utc;
-        if (sep >= settings_.min_separation_days && sep <= settings_.max_separation_days) {
-            idx1 = i;
-            break;
+    // Strategy: Search for a triplet that fits the constraints, starting from the beginning
+    for (int i = 0; i < n - 2; ++i) {
+        for (int k = i + 2; k < n; ++k) {
+            double total_arc = observations[k].time.mjd() - observations[i].time.mjd();
+            
+            // For Gauss IOD, total arc > 30-60 days usually fails due to Taylor series divergence.
+            // Optimal arc is 5-20 days for most LEOS/NEOs.
+            if (total_arc >= 2.0 * settings_.min_separation.to_days() && total_arc <= settings_.max_separation.to_days()) {
+                // Find a middle observation close to center
+                int j_best = -1;
+                double min_diff = 1e9;
+                
+                for (int j = i + 1; j < k; ++j) {
+                    time::TimeDuration sep1 = observations[j].time - observations[i].time;
+                    time::TimeDuration sep2 = observations[k].time - observations[j].time;
+                    
+                    if (sep1 >= settings_.min_separation && sep2 >= settings_.min_separation) {
+                        double diff = std::abs((observations[j].time - observations[i].time).to_days() - 0.5 * total_arc);
+                        if (diff < min_diff) {
+                            min_diff = diff;
+                            j_best = j;
+                        }
+                    }
+                }
+                
+                if (j_best != -1) {
+                    return std::array<int, 3>{i, j_best, k};
+                }
+            }
         }
     }
     
-    // Find observation after middle with good separation
-    int idx3 = -1;
-    for (int i = idx2 + 1; i < n; ++i) {
-        double sep = observations[i].mjd_utc - observations[idx2].mjd_utc;
-        if (sep >= settings_.min_separation_days && sep <= settings_.max_separation_days) {
-            idx3 = i;
-            break;
-        }
-    }
-    
-    if (idx1 < 0 || idx3 < 0) {
-        return std::nullopt;
-    }
-    
-    return std::array<int, 3>{idx1, idx2, idx3};
+    return std::nullopt;
 }
 
-Vector3d GaussIOD::compute_line_of_sight(double ra, double dec) const {
-    // Convert RA/Dec to unit vector in equatorial frame
-    double cos_dec = std::cos(dec);
-    return Vector3d{
-        cos_dec * std::cos(ra),
-        cos_dec * std::sin(ra),
-        std::sin(dec)
-    };
+Eigen::Vector3d GaussIOD::compute_line_of_sight(astrometry::RightAscension ra, astrometry::Declination dec) const {
+    double r = ra.to_rad();
+    double d = dec.to_rad();
+    return Eigen::Vector3d(
+        std::cos(d) * std::cos(r),
+        std::cos(d) * std::sin(r),
+        std::sin(d)
+    );
 }
 
 bool GaussIOD::solve_slant_ranges(
-    double tau1, double tau3,
-    const Vector3d& los1, const Vector3d& los2, const Vector3d& los3,
-    const Vector3d& R1, const Vector3d& R2, const Vector3d& R3,
-    double& rho1, double& rho2, double& rho3,
+    time::TimeDuration tau1, time::TimeDuration tau3,
+    const Eigen::Vector3d& l1, 
+    const Eigen::Vector3d& l2, 
+    const Eigen::Vector3d& l3,
+    const math::Vector3<core::GCRF, physics::Distance>& R1, 
+    const math::Vector3<core::GCRF, physics::Distance>& R2, 
+    const math::Vector3<core::GCRF, physics::Distance>& R3,
+    physics::Distance& rho1, physics::Distance& rho2, physics::Distance& rho3,
     int& iterations) {
+    
+    // Everything here in AU for classical Gauss math
+    double tau1_days = tau1.to_days();
+    double tau3_days = tau3.to_days();
 
-    // Gauss method with 8th-order polynomial (Vallado Alg. 52 / BMW Ch. 5)
-    // Note: in Cramer's rule with p2 = los1 x los3, los2 . (los1 x los3) = -D0
-    double D0 = los1.dot(los2.cross(los3));
-    if (std::abs(D0) < 1e-12) {
-        iterations = 0;
-        return false;  // Observations are coplanar
-    }
+    // to_eigen_si() is in metres, constants::AU in km: dividing by AU alone
+    // left the observer vectors 1000 times too large (IOD on real (203)
+    // Pompeja observations gave a = -1e-6 AU, e = 1.8e9).
+    constexpr double AU_M = constants::AU * 1000.0;
+    Eigen::Vector3d r1_au = R1.to_eigen_si() / AU_M;
+    Eigen::Vector3d r2_au = R2.to_eigen_si() / AU_M;
+    Eigen::Vector3d r3_au = R3.to_eigen_si() / AU_M;
 
-    Vector3d p1 = los2.cross(los3);
-    Vector3d p2 = los1.cross(los3);
-    Vector3d p3 = los1.cross(los2);
-
-    double D11 = R1.dot(p1), D21 = R2.dot(p1), D31 = R3.dot(p1);
-    double D12 = R1.dot(p2), D22 = R2.dot(p2), D32 = R3.dot(p2);
-    double D13 = R1.dot(p3), D23 = R2.dot(p3), D33 = R3.dot(p3);
-
-    double tau = tau3 - tau1;
-    double a1 = tau3 / tau;
-    double b1 = a1 * (tau * tau - tau3 * tau3) / 6.0;
-    double a3 = -tau1 / tau;
-    double b3 = a3 * (tau * tau - tau1 * tau1) / 6.0;
-
-    // From r2 = c1*r1 + c3*r3 with c1 = g3/(f1*g3-f3*g1), c3 = -g1/(f1*g3-f3*g1):
-    //   c1*rho1*L1 - rho2*L2 + c3*rho3*L3 = -c1*R1 + R2 - c3*R3
-    // Solving by Cramer's rule gives, with rho2 = A + B*u (u = mu/r2^3):
-    double A = (-a1 * D12 + D22 - a3 * D32) / D0;
-    double B = (-b1 * D12 - b3 * D32) / D0;
-
-    double E = los2.dot(R2);
-    double R2_sq = R2.squaredNorm();
-
-    // r2^8 + a_coef*r2^6 + b_coef*r2^3 + c_coef = 0
-    double a_coef = -(A * A + 2.0 * A * E + R2_sq);
-    double b_coef = -2.0 * GMS * B * (A + E);
-    double c_coef = -GMS * GMS * B * B;
-
-    // Solve the 8th-order polynomial for r2 via Newton-Raphson.
-    // Start from a main-belt-like heliocentric distance.
-    double r2_est = 2.5;  // AU
-    for (int k = 0; k < 50; ++k) {
-        double r2 = r2_est * r2_est;
-        double r3 = r2 * r2_est;
-        double r5 = r3 * r2;
-        double r6 = r3 * r3;
-        double r7 = r6 * r2_est;
-        double r8 = r6 * r2;
-
-        double f_val = r8 + a_coef * r6 + b_coef * r3 + c_coef;
-        double df_val = 8.0 * r7 + 6.0 * a_coef * r5 + 3.0 * b_coef * r2;
-        if (std::abs(df_val) < 1e-14) break;
-
-        double step = f_val / df_val;
-        r2_est -= step;
-        if (r2_est <= 0.1) r2_est = 0.5;
-        if (std::abs(step) < 1e-12) break;
-    }
-
-    double u0 = GMS / (r2_est * r2_est * r2_est);
-    rho2 = A + B * u0;
-    if (rho2 <= 0.0) {
-        iterations = 0;
+    double rho2_au = 1.0; 
+    
+    auto D0 = l1.dot(l2.cross(l3));
+    if (std::abs(D0) < 1e-8) {
         return false;
     }
+    
+    // D-matrix elements
+    auto D11 = r1_au.dot(l2.cross(l3));
+    auto D21 = r2_au.dot(l2.cross(l3));
+    auto D31 = r3_au.dot(l2.cross(l3));
+    auto D12 = r1_au.dot(l1.cross(l3));
+    auto D22 = r2_au.dot(l1.cross(l3));
+    auto D32 = r3_au.dot(l1.cross(l3));
+    auto D13 = r1_au.dot(l1.cross(l2));
+    auto D23 = r2_au.dot(l1.cross(l2));
+    auto D33 = r3_au.dot(l1.cross(l2));
 
-    // Refine slant ranges iteratively using the f,g series.
-    for (iterations = 1; iterations <= settings_.max_iterations; ++iterations) {
-        Vector3d r2_vec = R2 + rho2 * los2;
+    for (iterations = 0; iterations < settings_.max_iterations; ++iterations) {
+        auto r2_vec = r2_au + rho2_au * l2;
         double r2_mag = r2_vec.norm();
-        if (r2_mag < 0.01) {
-            return false;
-        }
+        if (r2_mag < 0.01) return false;
 
-        double u = GMS / (r2_mag * r2_mag * r2_mag);
-        double f1 = 1.0 - 0.5 * u * tau1 * tau1;
-        double g1 = tau1 - (1.0 / 6.0) * u * tau1 * tau1 * tau1;
-        double f3 = 1.0 - 0.5 * u * tau3 * tau3;
-        double g3 = tau3 - (1.0 / 6.0) * u * tau3 * tau3 * tau3;
+        double mu_au = settings_.mu.to_au3_d2();
+        double u = mu_au / (r2_mag * r2_mag * r2_mag);
+        double f1 = 1.0 - 0.5 * u * tau1_days * tau1_days;
+        double g1 = tau1_days - (1.0/6.0) * u * tau1_days * tau1_days * tau1_days;
+        double f3 = 1.0 - 0.5 * u * tau3_days * tau3_days;
+        double g3 = tau3_days - (1.0/6.0) * u * tau3_days * tau3_days * tau3_days;
 
-        double denom = f1 * g3 - f3 * g1;
-        if (std::abs(denom) < 1e-14) {
-            return false;
-        }
+        double det = f1 * g3 - f3 * g1;
+        // BUG-3: absolute 1e-15 is near machine epsilon — use relative threshold to
+        // prevent catastrophic cancellation when det is small but non-zero.
+        const double det_threshold = 1e-10 * (std::abs(f1 * g3) + std::abs(f3 * g1));
+        if (std::abs(det) < std::max(1e-12, det_threshold)) return false;
+        double c1 = g3 / det;
+        double c3 = -g1 / det;
 
-        double c1 = g3 / denom;
-        double c3 = -g1 / denom;
+        // Guard against overflow in subsequent rho calculations.
+        constexpr double max_c = 1e10;
+        if (std::abs(c1) > max_c || std::abs(c3) > max_c) return false;
 
-        double rho1_new = (-c1 * D11 + D21 - c3 * D31) / (c1 * D0);
-        double rho2_new = (-c1 * D12 + D22 - c3 * D32) / D0;
-        double rho3_new = (-c1 * D13 + D23 - c3 * D33) / (c3 * D0);
+        double rho1_new_au = (D21 - c1 * D11 - c3 * D31) / (c1 * D0);
+        double rho2_new_au = -(c1 * D12 - D22 + c3 * D32) / D0;
+        double rho3_new_au = (D23 - c1 * D13 - c3 * D33) / (c3 * D0);
 
-        if (rho1_new <= 0.0 || rho2_new <= 0.0 || rho3_new <= 0.0) {
-            return false;
-        }
+        double delta = std::abs(rho2_new_au - rho2_au);
+        rho2_au = rho2_new_au;
 
-        double delta = std::abs(rho2_new - rho2);
-        rho1 = rho1_new;
-        rho2 = rho2_new;
-        rho3 = rho3_new;
-
-        if (delta < settings_.tolerance) {
+        if (delta < settings_.tolerance.to_au()) {
+            if (rho1_new_au < 0 || rho2_new_au < 0 || rho3_new_au < 0) return false;
+            rho1 = physics::Distance::from_au(rho1_new_au);
+            rho2 = physics::Distance::from_au(rho2_new_au);
+            rho3 = physics::Distance::from_au(rho3_new_au);
             return true;
         }
     }
-
+    
     return false;
 }
-
 std::pair<double, double> GaussIOD::compute_f_g_coefficients(
-    const Vector3d& r, const Vector3d& v, double dt, double mu) const {
+    const math::Vector3<core::GCRF, physics::Distance>& r, 
+    const math::Vector3<core::GCRF, physics::Velocity>& v, 
+    double dt, double mu) const {
     
-    double r_mag = r.norm();
-    double v_mag = v.norm();
-    double rdotv = r.dot(v);
-    
-    double alpha = 2.0/r_mag - v_mag*v_mag/mu;  // 1/a
-    
-    if (alpha > 1e-6) {  // Elliptic
-        double E0 = std::acos(1.0 - r_mag * alpha);
-        double n = std::sqrt(mu * alpha * alpha * alpha);
-        double E = E0 + n * dt;
-        
-        double f = 1.0 - (mu / r_mag) * (1.0 - std::cos(E - E0));
-        double g = dt - (1.0 / n) * (E - E0 - std::sin(E - E0));
-        
-        return {f, g};
-    } else {
-        // Parabolic/hyperbolic - use series expansion
-        double u = mu / (r_mag * r_mag * r_mag);
-        double f = 1.0 - 0.5 * u * dt * dt;
-        double g = dt - (1.0/6.0) * u * dt * dt * dt;
-        return {f, g};
-    }
+    double r_mag = r.norm().to_m();
+    // double v_mag = v.norm(); // unused
+    // double alpha = 2.0/r_mag - v_mag*v_mag/mu; // unused
+    double u = mu / (r_mag * r_mag * r_mag);
+    double f = 1.0 - 0.5 * u * dt * dt;
+    double g = dt - (1.0/6.0) * u * dt * dt * dt;
+    return {f, g};
 }
 
 } // namespace astdyn::orbit_determination

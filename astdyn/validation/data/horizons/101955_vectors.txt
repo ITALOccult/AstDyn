@@ -1,0 +1,127 @@
+API VERSION: 1.2
+API SOURCE: NASA/JPL Horizons API
+
+
+Statistical uncertainties not available for object due to:
+  truncated database EST list: +
+
+
+
+*******************************************************************************
+Ephemeris / API_USER Sun Dec  6 00:23:59 2026 Pasadena, USA      / Horizons
+*******************************************************************************
+Target body name: 101955 Bennu (1999 RQ36) (2101955) {source: ORX_merged_DE424}
+Center body name: Sun (10)                        {source: ORX_merged_DE424}
+Center-site name: BODY CENTER
+*******************************************************************************
+Start time      : A.D. 2025-Dec-11 00:00:00.0000 TDB
+Stop  time      : A.D. 2026-Dec-06 00:00:00.0000 TDB
+Step-size       : DISCRETE TIME-LIST
+*******************************************************************************
+Center geodetic : 0.0, 0.0, 0.0                   {E-lon(deg),Lat(deg),Alt(km)}
+Center cylindric: 0.0, 0.0, 0.0                   {E-lon(deg),Dxy(km),Dz(km)}
+Center radii    : 695700.0, 695700.0, 695700.0 km {Equator_a, b, pole_c}
+Output units    : AU-D
+Calendar mode   : Mixed Julian/Gregorian
+Output type     : GEOMETRIC cartesian states
+Output format   : 2 (position and velocity)
+Reference frame : Ecliptic of J2000.0
+*******************************************************************************
+JDTDB
+   X     Y     Z
+   VX    VY    VZ
+*******************************************************************************
+$$SOE
+2461020.500000000 = A.D. 2025-Dec-11 00:00:00.0000 TDB
+ X = 9.560350511431600E-01 Y =-5.736578204833933E-01 Z =-6.406152681247249E-02
+ VX= 5.422941907335038E-03 VY= 1.533528599891815E-02 VZ= 1.600040738225149E-03
+2461110.500000000 = A.D. 2026-Mar-11 00:00:00.0000 TDB
+ X = 3.705110170950757E-01 Y = 8.123066229752239E-01 Z = 8.445209270100293E-02
+ VX=-1.821443951282828E-02 VY= 8.032622646729947E-03 VZ= 9.145449389548720E-04
+2461140.500000000 = A.D. 2026-Apr-10 00:00:00.0000 TDB
+ X =-2.092291768730500E-01 Y = 8.954116713732321E-01 Z = 9.533416703242585E-02
+ VX=-1.926406850874333E-02 VY=-2.497899622683479E-03 VZ=-1.939193428706157E-04
+2461170.500000000 = A.D. 2026-May-10 00:00:00.0000 TDB
+ X =-7.265364230140869E-01 Y = 6.872382670302096E-01 Z = 7.522341139537801E-02
+ VX=-1.454963211821084E-02 VY=-1.069836508441666E-02 VZ=-1.077211747964430E-03
+2461200.500000000 = A.D. 2026-Jun-09 00:00:00.0000 TDB
+ X =-1.060773470000052E+00 Y = 2.973104222572990E-01 Z = 3.525022137468389E-02
+ VX=-7.632470150069474E-03 VY=-1.461429727418587E-02 VZ=-1.515935669674371E-03
+2461230.500000000 = A.D. 2026-Jul-09 00:00:00.0000 TDB
+ X =-1.187730402934949E+00 Y =-1.551873867966516E-01 Z =-1.208397058140555E-02
+ VX=-9.840882991081254E-04 VY=-1.509119073372718E-02 VZ=-1.590427047179921E-03
+2461260.500000000 = A.D. 2026-Aug-08 00:00:00.0000 TDB
+ X =-1.131558877189006E+00 Y =-5.863114978113348E-01 Z =-5.782496765198220E-02
+ VX= 4.511919718076203E-03 VY=-1.336744751418390E-02 VZ=-1.428296633459143E-03
+2461290.500000000 = A.D. 2026-Sep-07 00:00:00.0000 TDB
+ X =-9.302619217075528E-01 Y =-9.438081036109940E-01 Z =-9.631554564621524E-02
+ VX= 8.688214239866999E-03 VY=-1.028893296582512E-02 VZ=-1.118277731544020E-03
+2461380.500000000 = A.D. 2026-Dec-06 00:00:00.0000 TDB
+ X = 1.510982110130489E-01 Y =-1.299207517907966E+00 Z =-1.377754584076211E-01
+ VX= 1.331429542984567E-02 VY= 3.133807380152981E-03 VZ= 2.827460470746352E-04
+$$EOE
+*******************************************************************************
+ 
+TIME
+
+  Barycentric Dynamical Time ("TDB" or T_eph) output was requested. This
+continuous coordinate time is equivalent to the relativistic proper time
+of a clock at rest in a reference frame co-moving with the solar system
+barycenter but outside the system's gravity well. It is the independent
+variable in the solar system relativistic equations of motion.
+
+  TDB runs at a uniform rate of one SI second per second and is independent
+of irregularities in Earth's rotation.
+ 
+CALENDAR SYSTEM
+
+  Mixed calendar mode was active such that calendar dates after AD 1582-Oct-15
+(if any) are in the modern Gregorian system. Dates prior to 1582-Oct-5 (if any)
+are in the Julian calendar system, which is automatically extended for dates
+prior to its adoption on 45-Jan-1 BC.  The Julian calendar is useful for
+matching historical dates. The Gregorian calendar more accurately corresponds
+to the Earth's orbital motion and seasons. A "Gregorian-only" calendar mode is
+available if such physical events are the primary interest.
+
+REFERENCE FRAME AND COORDINATES
+
+  Ecliptic at the standard reference epoch
+
+    Reference epoch: J2000.0
+    X-Y plane: adopted Earth orbital plane at the reference epoch
+               Note: IAU76 obliquity of 84381.448 arcseconds wrt ICRF X-Y plane
+    X-axis   : ICRF
+    Z-axis   : perpendicular to the X-Y plane in the directional (+ or -) sense
+               of Earth's north pole at the reference epoch.
+
+  Symbol meaning [1 au= 149597870.700 km, 1 day= 86400.0 s]:
+
+    JDTDB    Julian Day Number, Barycentric Dynamical Time
+      X      X-component of position vector (au)
+      Y      Y-component of position vector (au)
+      Z      Z-component of position vector (au)
+      VX     X-component of velocity vector (au/day)                           
+      VY     Y-component of velocity vector (au/day)                           
+      VZ     Z-component of velocity vector (au/day)                           
+
+ABERRATIONS AND CORRECTIONS
+
+ Geometric state vectors have NO corrections or aberrations applied.
+
+Computations by ...
+
+    Solar System Dynamics Group, Horizons On-Line Ephemeris System
+    4800 Oak Grove Drive, Jet Propulsion Laboratory
+    Pasadena, CA  91109   USA
+
+    General site: https://ssd.jpl.nasa.gov/
+    Mailing list: https://ssd.jpl.nasa.gov/email_list.html
+    System news : https://ssd.jpl.nasa.gov/horizons/news.html
+    User Guide  : https://ssd.jpl.nasa.gov/horizons/manual.html
+    Connect     : browser        https://ssd.jpl.nasa.gov/horizons/app.html#/x
+                  API            https://ssd-api.jpl.nasa.gov/doc/horizons.html
+                  command-line   telnet ssd.jpl.nasa.gov 6775
+                  e-mail/batch   https://ssd.jpl.nasa.gov/ftp/ssd/horizons_batch.txt
+                  scripts        https://ssd.jpl.nasa.gov/ftp/ssd/SCRIPTS
+    Inquiries   : Jon.D.Giorgini@jpl.nasa.gov
+*******************************************************************************

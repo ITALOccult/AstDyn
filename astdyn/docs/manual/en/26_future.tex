@@ -3,186 +3,58 @@
 
 \section{Introduction}
 
-This chapter outlines planned enhancements and future research directions for AstDyn. While the current v1.0 release provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
+This chapter outlines planned enhancements and future research directions for AstDyn. While the current release (3.0.0, \texttt{Version.hpp}) provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
 
 \section{Non-Gravitational Forces}
 
-\subsection{Solar Radiation Pressure}
+\subsection{Yarkovsky and YORP Effects}
 
-\textbf{Status}: Partial implementation exists (example in Chapter 20).
+\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.radiation\_pressure.enabled}, \texttt{physics.radiation\_pressure.area\_to\_mass}, \texttt{physics.radiation\_pressure.cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models, the comet delay DT (it needs the heliocentric distance at $t - \mathrm{DT}$, i.e.\ the past trajectory inside the integrator), and the non-gravitational terms in the state transition matrix (their gradient is about $2\times10^{-10}$ of the solar one for Bennu's radiation pressure at 1~AU).
 
 \textbf{Planned}:
 \begin{itemize}
-    \item Full integration into force model framework
-    \item Shadowing model (Earth/Moon occultation)
-    \item Thermal re-radiation (Yarkovsky effect)
-    \item Parameter estimation in differential correction
+    \item Diurnal and seasonal Yarkovsky models.
+    \item Standard thermal model (STM) integration for diameter/albedo dependent forces.
+    \item Parameter estimation (drift rate $da/dt$) in differential correction.
 \end{itemize}
 
 \textbf{Implementation sketch}:
 \begin{lstlisting}[language=C++]
-class SolarRadiationPressure : public ForceModel {
+class YarkovskyForce : public ForceModel {
 public:
-    SolarRadiationPressure(
-        double area_mass_ratio,
-        double reflectivity = 1.0,
-        bool include_yarkovsky = false
-    );
+    YarkovskyForce(double A2_scaled, double dAdt_estimated);
     
-    Vector3d acceleration(double t, const Vector3d& pos, 
-                         const Vector3d& vel) const override;
-    
-    // For differential correction
-    bool supports_partials() const override { return true; }
-    std::pair<Matrix3d, Matrix3d> partials(...) const override;
-    
-private:
-    double area_mass_ratio_;
-    double reflectivity_;
-    bool include_yarkovsky_;
-    
-    // Shadow computation
-    double shadow_function(double t, const Vector3d& pos) const;
+    Eigen::Vector3d compute_acceleration(time::EpochTDB t,
+        const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const override;
 };
 \end{lstlisting}
 
-\textbf{Scientific impact}: Critical for small NEAs and space debris tracking.
+\textbf{Scientific impact}: Crucial for long-term impact risk assessment (e.g., Apophis, Bennu).
 
 \subsection{Cometary Outgassing}
+% ... (existing Marsden model content)
 
-\textbf{Motivation}: Comets exhibit non-gravitational accelerations from sublimating volatiles.
+\section{Propagating Uncertainties}
 
-\textbf{Planned model}:
+\subsection{Current Implementation}
+
+AstDyn includes a complete suite of both linear and non-linear uncertainty propagation tools:
 \begin{itemize}
-    \item Marsden's formulation: $A_1/r^2 + A_2/r^3 + A_3$ terms
-    \item Radial, transverse, and normal components
-    \item Temperature-dependent activity curve
+    \item \textbf{CovariancePropagator}: Linear propagation via numeric or analytical STM, including process noise support.
+    \item \textbf{MonteCarloUncertainty}: Non-linear ensemble propagation with OpenMP parallelization and full statistical reduction.
 \end{itemize}
 
-\begin{lstlisting}[language=C++]
-class CometaryOutgassing : public ForceModel {
-public:
-    CometaryOutgassing(double A1, double A2, double A3);
-    
-    Vector3d acceleration(double t, const Vector3d& pos, 
-                         const Vector3d& vel) const override {
-        Vector3d r_sun = pos;  // Heliocentric position
-        double r = r_sun.norm();
-        
-        // Marsden model
-        Vector3d radial = r_sun.normalized();
-        Vector3d transverse = /* compute from velocity */;
-        Vector3d normal = radial.cross(transverse);
-        
-        double g = activity_function(r);  // Activity curve
-        
-        return g * (A1_ * radial + A2_ * transverse + A3_ * normal) / (r * r);
-    }
-    
-private:
-    double A1_, A2_, A3_;
-    double activity_function(double r) const;
-};
-\end{lstlisting}
+These features, previously planned as future enhancements, are now core components of the library and are detailed in Chapter~\ref{ch:state_transition}.
 
-\textbf{Use case}: Long-period comets, short-period comets with significant outgassing.
+\subsection{Future Enhancements}
 
-\subsection{General Relativity}
-
-\textbf{Current limitation}: Post-Newtonian effects neglected.
-
-\textbf{Planned}: First-order relativistic corrections.
-
-\textbf{Formulation}:
-\[
-\mathbf{a}_{\text{rel}} = \frac{GM_\odot}{c^2 r^3} \left[ 4 \frac{GM_\odot}{r} - v^2 \right] \mathbf{r} + 4 \frac{GM_\odot}{c^2 r^3} (\mathbf{r} \cdot \mathbf{v}) \mathbf{v}
-\]
-
-\textbf{Implementation}:
-\begin{lstlisting}[language=C++]
-class RelativisticCorrection : public ForceModel {
-public:
-    Vector3d acceleration(double t, const Vector3d& pos, 
-                         const Vector3d& vel) const override {
-        double r = pos.norm();
-        double v2 = vel.squaredNorm();
-        double rdotv = pos.dot(vel);
-        
-        double factor1 = 4.0 * GM_SUN / r - v2;
-        double factor2 = 4.0 * rdotv;
-        
-        return (GM_SUN / (C * C * r * r * r)) * 
-               (factor1 * pos + factor2 * vel);
-    }
-};
-\end{lstlisting}
-
-\textbf{Magnitude}: $\sim 10^{-8}$ m/s$^2$ at 1 AU—affects Mercury significantly, negligible for asteroids beyond Mars.
-
-\section{Uncertainty Propagation}
-
-\subsection{Covariance Propagation}
-
-\textbf{Current}: Single STM per iteration.
-
-\textbf{Planned}: Full covariance matrix propagation with process noise.
-
-\begin{lstlisting}[language=C++]
-class CovariancePropagator {
-public:
-    struct Result {
-        CartesianState mean_state;
-        Matrix6d covariance;
-    };
-    
-    Result propagate_with_covariance(
-        const CartesianState& initial_state,
-        const Matrix6d& initial_covariance,
-        double target_epoch,
-        const Matrix6d& process_noise
-    );
-};
-\end{lstlisting}
-
-\textbf{Application}: Uncertainty forecasting, collision probability.
-
-\subsection{Monte Carlo Methods}
-
-\textbf{Motivation}: Non-linear uncertainty propagation.
-
-\textbf{Planned}:
-\begin{lstlisting}[language=C++]
-class MonteCarloUncertainty {
-public:
-    struct Sample {
-        orbit::KeplerianElements elements;
-        double weight;
-    };
-    
-    std::vector<Sample> generate_samples(
-        const orbit::KeplerianElements& nominal,
-        const Matrix6d& covariance,
-        size_t n_samples = 10000
-    );
-    
-    std::vector<CartesianState> propagate_ensemble(
-        const std::vector<Sample>& samples,
-        double target_epoch
-    );
-    
-    // Statistical summary
-    struct Statistics {
-        CartesianState mean;
-        CartesianState median;
-        Matrix6d covariance;
-        double position_rms;
-    };
-    
-    Statistics compute_statistics(
-        const std::vector<CartesianState>& ensemble
-    );
-};
-\end{lstlisting}
+Planned extensions to the uncertainty engine include:
+\begin{itemize}
+    \item \textbf{Gaussian Mixture Models (GMM)}: For representing highly non-Gaussian distributions in non-linear regimes.
+    \item \textbf{Covariance Refinement}: Automatic iterative refinement of the covariance matrix during orbit determination.
+    \item \textbf{Process Noise Modeling}: Advanced models for integration noise and dynamical mismodeling.
+\end{itemize}
 
 \textbf{Use case}: Collision avoidance, close approach analysis.
 
@@ -203,7 +75,7 @@ Transforms singular two-body problem into regular harmonic oscillator.
 
 \textbf{Implementation outline}:
 \begin{lstlisting}[language=C++]
-class KSRegularizedIntegrator : public IIntegrator {
+class KSRegularizedIntegrator : public Integrator {
 public:
     void integrate(double t0, double tf, std::vector<double>& y,
                   const std::function<...>& derivs) override {
@@ -235,41 +107,21 @@ public:
     \item Post-encounter orbital element prediction
 \end{itemize}
 
-\section{Parallel Processing}
+\section{Performance and Parallelization}
 
-\subsection{OpenMP Parallelization}
+\subsection{OpenMP and HPC}
 
-\textbf{Current limitation}: Single-threaded only.
+\textbf{Status}: Implemented (OpenMP, \texttt{ASTDYN\_USE\_OPENMP=ON} by default) for occultation searches and Monte Carlo propagation (\texttt{src/astrometry/OccultationLogic.cpp}, \texttt{src/propagation/MonteCarloUncertainty.cpp}).
 
-\textbf{Target operations}:
-\begin{enumerate}
-    \item Batch orbit propagation
-    \item Observation residual computation
-    \item Monte Carlo sampling
-    \item Parameter grid search
-\end{enumerate}
-
-\textbf{Implementation}:
-\begin{lstlisting}[language=C++]
-// Parallel batch propagation
-#pragma omp parallel for schedule(dynamic)
-for (int i = 0; i < n_orbits; ++i) {
-    auto state = propagator.propagate(initial_states[i], target_epoch);
-    results[i] = state;
-}
-
-// Parallel residual computation in differential correction
-#pragma omp parallel for
-for (int i = 0; i < n_observations; ++i) {
-    auto computed = compute_predicted_observation(obs[i]);
-    residuals[2*i] = obs[i].ra - computed.ra;
-    residuals[2*i+1] = obs[i].dec - computed.dec;
-}
-\end{lstlisting}
-
-\textbf{Expected speedup}: 6-7$\times$ on 8-core CPU for batch operations.
+\textbf{Planned}:
+\begin{itemize}
+    \item Fine-grained parallelization of the numerical integration steps (vectorization).
+    \item Multi-threaded differential correction (parallel evaluation of the Jacobian).
+    \item Native support for Apple Silicon Accelerate framework.
+\end{itemize}
 
 \subsection{GPU Acceleration}
+% ... (rest unchanged)
 
 \textbf{Long-term goal}: CUDA/OpenCL for massive parallelism.
 
@@ -288,10 +140,12 @@ for (int i = 0; i < n_observations; ++i) {
 
 \textbf{Motivation}: Energy-conserving for long-term stability studies.
 
+\textbf{Available}: a symplectic SABA4 integrator (\texttt{propagation/saba4\_integrator.hpp}) and the AAS integrator (\texttt{propagation/AASIntegrator.hpp}).
+
 \textbf{Planned}: Wisdom-Holman symplectic map for hierarchical systems.
 
 \begin{lstlisting}[language=C++]
-class SymplecticIntegrator : public IIntegrator {
+class SymplecticIntegrator : public Integrator {
 public:
     SymplecticIntegrator(double fixed_step_size);
     
@@ -308,7 +162,7 @@ private:
 
 \subsection{Implicit Methods}
 
-\textbf{Planned}: Radau IIA for stiff problems.
+\textbf{Implemented}: Radau IIA (\texttt{propagation/RadauIntegrator.hpp}).
 
 \textbf{Advantage}: Unconditional stability, good for tightly-bound systems.
 
@@ -319,6 +173,8 @@ private:
 \subsection{pybind11 Interface}
 
 \textbf{Goal}: Seamless Python access to AstDyn.
+
+\textbf{Status}: pybind11 bindings exist in \texttt{src/python/bindings.cpp} (CMake option \texttt{ASTDYN\_BUILD\_PYTHON}, default OFF); the API below is the planned one.
 
 \textbf{Planned API}:
 \begin{lstlisting}[language=Python]
@@ -379,7 +235,7 @@ print(f"Converged: {result.converged}")
 
 \textbf{Preliminary concept}:
 \begin{lstlisting}[language=C++]
-class NeuralPropagator : public IIntegrator {
+class NeuralPropagator : public Integrator {
 public:
     NeuralPropagator(const std::string& model_file);
     
@@ -404,7 +260,7 @@ private:
 
 \subsection{Radar Observations}
 
-\textbf{Planned}: Support for range and range-rate measurements.
+\textbf{Status}: Radar observation types exist (\texttt{ObservationType::RADAR\_RANGE}, \texttt{RADAR\_DOPPLER}, \texttt{RADAR\_RANGE\_RATE} in \texttt{observations/Observation.hpp}); their use in the orbit fit is planned.
 
 \begin{lstlisting}[language=C++]
 struct RadarObservation {
@@ -428,7 +284,9 @@ struct RadarObservation {
 
 \subsection{Gaia Astrometry}
 
-\textbf{Planned}: Native support for Gaia spacecraft observations.
+\textbf{Status}: Gaia asteroid astrometry (DR3/FPR \texttt{sso\_observation} CSV) can be read with \texttt{observations/GaiaSSOReader.hpp}.
+
+\textbf{Planned}: Full native support for Gaia spacecraft observations.
 
 \textbf{Features}:
 \begin{itemize}
@@ -445,18 +303,18 @@ struct RadarObservation {
 \textbf{Vision}: Cloud-based orbit determination service.
 
 \textbf{Planned endpoints}:
-\begin{verbatim}
+\begin{lstlisting}[style=output]
 POST /api/v1/propagate
-  Body: { "elements": {...}, "target_epoch": 2460100.5 }
+  Body: { "elements": {...}, ... }
   Returns: { "state": {...}, "elapsed_ms": 1.82 }
 
 POST /api/v1/orbit_determination
-  Body: { "observations": [...], "method": "differential_correction" }
-  Returns: { "elements": {...}, "rms": 0.658, "iterations": 4 }
+  Body: { "observations": [...], "method": "diff_corr" }
+  Returns: { "elements": {...}, "rms": 0.658 }
 
-GET /api/v1/ephemeris?object=pompeja&start=2460000&end=2460100&step=1
-  Returns: [ { "epoch": 2460000.5, "position": [...], ...}, ... ]
-\end{verbatim}
+GET /api/v1/ephemeris?obj=pompeja&...
+  Returns: [ { "epoch": 2460000.5, ... }, ... ]
+\end{lstlisting}
 
 \textbf{Technology stack}:
 \begin{itemize}
@@ -558,34 +416,35 @@ emcc -O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 \
 
 \section{Development Roadmap}
 
+\textit{Note (2026-12-05): this roadmap was written for the 1.x series; the current version is 3.0.0 and the dates below are not up to date. Some items are partly implemented (see the sections above).}
+
 \subsection{Version 1.1 (Q2 2026)}
 
 Priority features:
 \begin{itemize}
-    \item OpenMP parallelization
-    \item Python bindings (pybind11)
-    \item Solar radiation pressure
-    \item Radar observations support
+    \item Yarkovsky effect modeling and estimation.
+    \item Python bindings (pybind11) complete release.
+    \item Radar observations support and integration.
+    \item Gaussian Mixture Models (GMM) for non-linear propagation.
 \end{itemize}
 
 \subsection{Version 1.2 (Q4 2026)}
 
 Extended capabilities:
 \begin{itemize}
-    \item Covariance propagation
-    \item Monte Carlo uncertainty
-    \item Cometary outgassing model
-    \item Symplectic integrator
+    \item Cometary outgassing model (Marsden).
+    \item Symplectic integrators for long-term stability.
+    \item IAU-CSN star catalog integration.
+    \item Automated survey processing pipelines.
 \end{itemize}
 
 \subsection{Version 2.0 (2027)}
 
-Major enhancements:
+Major architecture shifts:
 \begin{itemize}
-    \item Close encounter handling (KS regularization)
-    \item General relativity corrections
-    \item GPU acceleration (CUDA)
-    \item Web service deployment
+    \item Kustaanheimo-Stiefel (KS) regularization.
+    \item GPU-accelerated massive occultation searches.
+    \item Cloud-native REST API deployment.
 \end{itemize}
 
 \section{Community Contributions}
@@ -594,7 +453,7 @@ Major enhancements:
 
 AstDyn welcomes community contributions:
 
-\textbf{GitHub repository}: \url{https://github.com/user/astdyn}
+\textbf{GitHub repository}: \url{https://github.com/ITALOccult/AstDyn}
 
 \textbf{Contribution areas}:
 \begin{itemize}
@@ -612,15 +471,15 @@ AstDyn welcomes community contributions:
 
 If using AstDyn in research, please cite:
 
-\begin{verbatim}
+\begin{lstlisting}[language=TeX]
 @software{astdyn2025,
   author = {Bigi, Michele and Contributors},
   title = {AstDyn: Modern C++ Library for Asteroid Orbit Determination},
   year = {2025},
   version = {1.0.0},
-  url = {https://github.com/user/astdyn}
+  url = {https://github.com/ITALOccult/AstDyn}
 }
-\end{verbatim}
+\end{lstlisting}
 
 \section{Research Directions}
 

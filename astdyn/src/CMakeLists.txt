@@ -12,8 +12,12 @@ file(GLOB_RECURSE ASTDYN_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/propagation/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/orbit_determination/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/close_approach/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/api/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/astrometry/*.cpp
 )
+
+file(GLOB CATALOG_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/catalog/*.cpp)
+file(GLOB GAIA_SOURCES   ${CMAKE_CURRENT_SOURCE_DIR}/catalog/gaia/*.cpp)
+list(APPEND ASTDYN_SOURCES ${CATALOG_SOURCES} ${GAIA_SOURCES})
 
 # Add AstDynEngine to the library
 list(APPEND ASTDYN_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/AstDynEngine.cpp)
@@ -46,17 +50,27 @@ target_link_libraries(astdyn
         Boost::filesystem
         Boost::program_options
         Boost::date_time
+        $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
+    PRIVATE
+        $<BUILD_INTERFACE:CURL::libcurl>
 )
 
-# Optionally link CSPICE
-if(ASTDYN_USE_SPICE AND CSPICE_FOUND)
-    target_link_libraries(astdyn PUBLIC CSPICE::CSPICE)
+target_link_libraries(astdyn PRIVATE
+    SQLite::SQLite3
+    LibXml2::LibXml2
+    ZLIB::ZLIB
+)
+
+if(OpenMP_FOUND)
+    target_link_libraries(astdyn PUBLIC OpenMP::OpenMP_CXX)
 endif()
+
 
 # Include directories for static library
 target_include_directories(astdyn
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}>
         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
@@ -69,15 +83,26 @@ if(ASTDYN_BUILD_SHARED)
             Boost::filesystem
             Boost::program_options
             Boost::date_time
+            $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
+        PRIVATE
+            $<BUILD_INTERFACE:CURL::libcurl>
+    )
+
+    target_link_libraries(astdyn_shared PRIVATE
+        SQLite::SQLite3
+        LibXml2::LibXml2
+        ZLIB::ZLIB
     )
     
-    if(ASTDYN_USE_SPICE AND CSPICE_FOUND)
-        target_link_libraries(astdyn_shared PUBLIC CSPICE::CSPICE)
+    if(OpenMP_FOUND)
+        target_link_libraries(astdyn_shared PUBLIC OpenMP::OpenMP_CXX)
     endif()
+    
     
     target_include_directories(astdyn_shared
         PUBLIC
             $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
+            $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}>
             $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
             $<INSTALL_INTERFACE:include>
     )
@@ -100,35 +125,16 @@ install(EXPORT AstDynTargets
 )
 
 # ============================================================================
-# Main Programs
+# Development programs: astdyn (orbit determination) and astdyn_convert
+# (configuration converter). Built only with ASTDYN_BUILD_DEVELOPMENT_TOOLS
+# and where their sources are present: the public distribution does not ship them.
 # ============================================================================
 
-# astdyn - Main orbit determination program
-add_executable(astdyn_program
-    astdyn_main.cpp
-)
-
-target_link_libraries(astdyn_program
-    PRIVATE
-        astdyn
-)
-
-set_target_properties(astdyn_program PROPERTIES
-    OUTPUT_NAME astdyn
-)
-
-# astdyn_convert - Configuration converter tool
-add_executable(astdyn_convert
-    astdyn_convert.cpp
-    io/AstDynConfig.cpp
-)
-
-target_link_libraries(astdyn_convert
-    PRIVATE
-        astdyn
-)
-
-# Install programs
-install(TARGETS astdyn_program astdyn_convert
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-)
+if(ASTDYN_BUILD_DEVELOPMENT_TOOLS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/astdyn_main.cpp")
+    add_executable(astdyn_program astdyn_main.cpp)
+    target_link_libraries(astdyn_program PRIVATE astdyn)
+    set_target_properties(astdyn_program PROPERTIES OUTPUT_NAME astdyn)
+    add_executable(astdyn_convert astdyn_convert.cpp io/AstDynConfig.cpp)
+    target_link_libraries(astdyn_convert PRIVATE astdyn)
+    install(TARGETS astdyn_program astdyn_convert RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

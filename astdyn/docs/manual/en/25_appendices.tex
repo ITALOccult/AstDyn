@@ -9,14 +9,8 @@ This chapter provides solutions to common problems encountered when using AstDyn
 
 \subsection{Eigen3 Not Found}
 
-\textbf{Symptom}:
-\begin{verbatim}
-CMake Error: Could not find Eigen3
-\end{verbatim}
+CMake looks for Eigen $\ge 3.4$ and, if it is not found, downloads Eigen 3.4.0 automatically (\texttt{CMakeLists.txt}). A network connection is needed in that case. To use a local copy:
 
-\textbf{Solutions}:
-
-1. Install Eigen3 development package:
 \begin{lstlisting}[language=bash]
 # Ubuntu/Debian
 sudo apt-get install libeigen3-dev
@@ -24,56 +18,30 @@ sudo apt-get install libeigen3-dev
 # macOS
 brew install eigen
 
-# From source
-git clone https://gitlab.com/libeigen/eigen.git
-cd eigen && mkdir build && cd build
-cmake .. && sudo make install
+# Or specify the location
+cmake .. -DEigen3_DIR=/path/to/eigen3/share/eigen3/cmake
 \end{lstlisting}
 
-2. Specify Eigen3 location manually:
+\subsection{Missing Required Libraries}
+
+\textbf{Symptom}: CMake stops at \texttt{find\_package} for Boost, CURL, SQLite3, LibXml2 or ZLIB.
+
+\textbf{Solution}: Install them; Boost $\ge 1.70$ with the \texttt{filesystem}, \texttt{program\_options} and \texttt{date\_time} components.
+
 \begin{lstlisting}[language=bash]
-cmake .. -DEigen3_DIR=/path/to/eigen3/share/eigen3/cmake
+# macOS
+brew install boost curl sqlite libxml2 libomp
 \end{lstlisting}
 
 \subsection{SPICE Library Not Found}
 
-\textbf{Symptom}:
-\begin{verbatim}
-CMake Error: Could not find CSPICE
-\end{verbatim}
+SPICE is not required: SPK files are read by the native \texttt{DE441Provider}. The option \texttt{ASTDYN\_USE\_SPICE} is OFF by default and links no CSPICE library.
 
-\textbf{Solutions}:
+\subsection{C++23 Standard Not Supported}
 
-1. Download and install CSPICE:
-\begin{lstlisting}[language=bash]
-# Linux
-wget https://naif.jpl.nasa.gov/pub/naif/toolkit//C/PC_Linux_GCC_64bit/packages/cspice.tar.Z
-tar xzf cspice.tar.Z
-export CSPICE_DIR=$(pwd)/cspice
-\end{lstlisting}
+\textbf{Symptom}: errors on C++20/23 features (concepts, \texttt{std::string::starts\_with}, \ldots).
 
-2. Build without SPICE (use analytic ephemeris):
-\begin{lstlisting}[language=bash]
-cmake .. -DUSE_SPICE=OFF
-\end{lstlisting}
-
-\subsection{C++17 Standard Not Supported}
-
-\textbf{Symptom}:
-\begin{verbatim}
-error: 'std::optional' has not been declared
-\end{verbatim}
-
-\textbf{Solution}: Update compiler to support C++17:
-\begin{lstlisting}[language=bash]
-# Check compiler version
-g++ --version  # Need GCC >= 7.0
-clang++ --version  # Need Clang >= 5.0
-
-# Ubuntu: update GCC
-sudo apt-get install g++-11
-export CXX=g++-11
-\end{lstlisting}
+\textbf{Solution}: AstDyn requires C++23 (\texttt{CMAKE\_CXX\_STANDARD 23}); use a recent compiler. It is built with Apple clang 21.0.0 on macOS (Chapter~\ref{ch:performance}).
 
 \section{Runtime Errors}
 
@@ -83,25 +51,24 @@ export CXX=g++-11
 
 \textbf{Possible Causes}:
 
-1. \textbf{Missing SPICE kernel}:
+1. \textbf{Missing ephemeris file}:
 \begin{lstlisting}[language=C++]
-// Check kernel exists before loading
-if (!std::filesystem::exists("de440.bsp")) {
-    std::cerr << "Error: SPICE kernel not found\n";
+// Check the SPK file exists before loading
+if (!std::filesystem::exists("de440_full.bsp")) {
+    std::cerr << "Error: ephemeris file not found\n";
     return 1;
 }
-ephemeris->load_kernel("de440.bsp");
+ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440_full.bsp"));
 \end{lstlisting}
 
 2. \textbf{Uninitialized ephemeris pointer}:
 \begin{lstlisting}[language=C++]
 // Wrong:
-std::shared_ptr<IEphemeris> eph;  // nullptr!
-auto forces = std::make_shared<PointMassGravity>(eph, bodies);  // Crash
+std::shared_ptr<ephemeris::PlanetaryEphemeris> eph;  // nullptr!
 
 // Correct:
-auto eph = std::make_shared<SPICEEphemeris>();
-eph->load_kernel("de440.bsp");
+auto eph = std::make_shared<ephemeris::PlanetaryEphemeris>();
+eph->setProvider(std::make_shared<ephemeris::DE441Provider>("de440_full.bsp"));
 \end{lstlisting}
 
 \subsection{NaN or Inf in Results}
@@ -113,15 +80,11 @@ eph->load_kernel("de440.bsp");
 1. \textbf{Invalid orbital elements}:
 \begin{lstlisting}[language=C++]
 // Check validity before use
-if (!elements.is_valid()) {
-    std::cerr << "Invalid elements:\n";
-    if (elements.e < 0 || elements.e >= 1) {
-        std::cerr << "  Bad eccentricity: " << elements.e << "\n";
-    }
-    if (elements.a <= 0) {
-        std::cerr << "  Bad semimajor axis: " << elements.a << "\n";
-    }
-    return;
+if (elements.e < 0 || elements.e >= 1) {
+    std::cerr << "  Bad eccentricity: " << elements.e << "\n";
+}
+if (elements.a.to_au() <= 0) {
+    std::cerr << "  Bad semimajor axis: " << elements.a.to_au() << "\n";
 }
 \end{lstlisting}
 
@@ -134,13 +97,13 @@ if (std::abs(elements.e - 1.0) < 1e-10) {
 }
 \end{lstlisting}
 
-3. \textbf{Integration divergence}:
+3. \textbf{Integration divergence}: \texttt{RKF78Integrator} throws \texttt{std::runtime\_error} with ``RKF78Integrator: Max iterations exceeded'' or ``Too many consecutive rejections'' (\texttt{src/propagation/Integrator.cpp}):
 \begin{lstlisting}[language=C++]
 try {
-    auto state = propagator.propagate(state0, target_epoch);
-} catch (const PropagationError& e) {
+    auto state = prop.propagate_keplerian(initial, target_epoch);
+} catch (const std::runtime_error& e) {
     std::cerr << "Propagation failed: " << e.what() << "\n";
-    // Reduce tolerance or check force model
+    // Check tolerance, step limits or force model
 }
 \end{lstlisting}
 
@@ -148,33 +111,32 @@ try {
 
 \subsection{Cannot Parse OrbFit File}
 
-\textbf{Symptom}:
-\begin{verbatim}
-ParseError: Invalid file format
-\end{verbatim}
+\textbf{Symptom}: exception ``Could not open EQ1 file'', or elements left at zero.
 
 \textbf{Solutions}:
 
 1. \textbf{Check file format}:
 \begin{lstlisting}[language=bash]
 # Verify it's actually .eq1 format
-head -20 pompeja.eq1
+head -20 203.eq1
 \end{lstlisting}
 
-Expected format:
+Expected format (OEF2.0, see Chapter~\ref{ch:parsers}):
 \begin{verbatim}
-! Object name
-Pompeja
-! Epoch (MJD)
-58000.0
-! Equinoctial elements
-...
+format  = 'OEF2.0'       ! file format
+rectype = 'ML'           ! record type (1L/ML)
+refsys  = ECLM J2000     ! default reference system
+END_OF_HEADER
+203
+ EQU   2.7385249933616391E+00   0.045087089252389 ...
+ MJD     61000.000000000 TDT
+ MAG   8.958  0.150
 \end{verbatim}
 
 2. \textbf{Check for BOM or encoding issues}:
 \begin{lstlisting}[language=bash]
-file pompeja.eq1  # Should be ASCII text
-dos2unix pompeja.eq1  # Convert line endings if needed
+file 203.eq1  # Should be ASCII text
+dos2unix 203.eq1  # Convert line endings if needed
 \end{lstlisting}
 
 \subsection{MPC Observation Parse Failures}
@@ -183,26 +145,19 @@ dos2unix pompeja.eq1  # Convert line endings if needed
 
 \textbf{Debug}:
 \begin{lstlisting}[language=C++]
-auto observations = MPCReader::read_file("obs.txt");
+auto observations = observations::MPCReader::readFile("obs.txt");
 
 if (observations.empty()) {
     std::cerr << "No observations parsed!\n";
     std::cerr << "Check file format (MPC 80-column)\n";
-}
-
-// Count by type
-int ccd_count = 0, other_count = 0;
-for (const auto& obs : observations) {
-    // MPCReader only reads CCD observations (column 15 = 'C')
-    if (obs.obs_code == "F51") ccd_count++;
 }
 std::cout << "Parsed " << observations.size() << " observations\n";
 \end{lstlisting}
 
 \textbf{Common issues}:
 \begin{itemize}
-    \item Non-CCD observations (photographic, visual) are skipped
-    \item Lines shorter than 80 columns ignored
+    \item Lines shorter than 80 columns are ignored (\texttt{MPCReader::parseLine})
+    \item Columns shifted (the format is fixed-width)
     \item Invalid date format
     \item Missing observatory code
 \end{itemize}
@@ -215,54 +170,30 @@ std::cout << "Parsed " << observations.size() << " observations\n";
 
 \textbf{Diagnostic}:
 \begin{lstlisting}[language=C++]
-auto result = corrector.solve(initial_guess, observations, obs_coords);
+auto result = dc.fit(observations, initial_guess, settings);
 
 if (!result.converged) {
     std::cout << "Iterations: " << result.iterations << "\n";
-    std::cout << "Final RMS: " << result.rms_residual << " arcsec\n";
-    
-    // Check if improving
-    if (result.rms_residual < 10.0) {
-        std::cout << "Close to convergence, increase max iterations\n";
-    } else {
-        std::cout << "Not improving, check initial guess\n";
-    }
+    result.print();   // residual statistics and rejection reason
+    // result.rms_history shows whether the RMS was improving
 }
 \end{lstlisting}
 
 \textbf{Solutions}:
 
-1. \textbf{Improve initial guess}:
-\begin{lstlisting}[language=C++]
-// Try different observation triplet for Gauss
-auto obs1 = observations[0];
-auto obs2 = observations[observations.size() / 3];  // Earlier middle point
-auto obs3 = observations.back();
-
-auto initial = gauss.solve(obs1, obs2, obs3);
-\end{lstlisting}
+1. \textbf{Improve initial guess}: use \texttt{GaussIOD::compute()} on a different set of observations, or a catalog orbit.
 
 2. \textbf{Increase iteration limit}:
 \begin{lstlisting}[language=C++]
-DifferentialCorrector corrector(propagator, 50, 1e-8);  // 50 iterations
+settings.max_iterations = 50;
 \end{lstlisting}
 
 3. \textbf{Loosen tolerance temporarily}:
 \begin{lstlisting}[language=C++]
-DifferentialCorrector corrector(propagator, 20, 1e-6);  // Looser tolerance
+settings.convergence_tolerance = physics::Distance::from_au(1e-5);
 \end{lstlisting}
 
-4. \textbf{Filter outliers first}:
-\begin{lstlisting}[language=C++]
-// Remove observations with large residuals
-std::vector<Observation> filtered;
-for (const auto& obs : observations) {
-    // Manual filtering based on known good range
-    if (obs.ra > min_ra && obs.ra < max_ra) {
-        filtered.push_back(obs);
-    }
-}
-\end{lstlisting}
+4. \textbf{Filter outliers first}: \texttt{settings.reject\_outliers = true} (default), with thresholds \texttt{outlier\_max\_sigma} $\rightarrow$ \texttt{outlier\_min\_sigma}.
 
 \subsection{Oscillating RMS}
 
@@ -272,20 +203,14 @@ for (const auto& obs : observations) {
 
 \textbf{Solutions}:
 
-1. \textbf{Reduce damping}:
-\begin{lstlisting}[language=C++]
-// In differential corrector implementation
-delta_elements = 0.5 * (H.transpose() * H).inverse() * H.transpose() * residuals;
-// Reduce multiplier from 1.0 to 0.5
-\end{lstlisting}
+1. \textbf{Damping}: the corrector already uses a line search on the correction (\texttt{use\_line\_search = true}, \texttt{line\_search\_min\_alpha}, \texttt{max\_line\_search\_steps} in \texttt{DifferentialCorrectorSettings}).
 
 2. \textbf{Check observation weights}:
 \begin{lstlisting}[language=C++]
 // Ensure all observations have reasonable uncertainties
 for (auto& obs : observations) {
-    if (obs.sigma_ra < 0.01 * ARCSEC_TO_RAD) {
+    if (obs.sigma_ra.to_arcsec() < 0.01) {
         std::cerr << "Warning: Very tight uncertainty\n";
-        obs.sigma_ra = 0.1 * ARCSEC_TO_RAD;  // Regularize
     }
 }
 \end{lstlisting}
@@ -294,95 +219,70 @@ for (auto& obs : observations) {
 
 \subsection{Integration Fails with Small Step Size}
 
-\textbf{Symptom}:
-\begin{verbatim}
-PropagationError: Step size below minimum
-\end{verbatim}
+\textbf{Symptom}: \texttt{std::runtime\_error} ``RKF78Integrator: Too many consecutive rejections''.
 
 \textbf{Causes}:
 \begin{itemize}
     \item Very high eccentricity near perihelion
     \item Close planetary encounter
-    \item Singularity in force model
+    \item Singularity in force model (e.g. the propagated asteroid included among the perturbers: exclude it with \texttt{exclude\_asteroids\_list})
 \end{itemize}
 
 \textbf{Solutions}:
 
-1. \textbf{Increase minimum step}:
+1. \textbf{Adjust step limits}:
 \begin{lstlisting}[language=C++]
-auto integrator = std::make_shared<RKF78>(
+auto integrator = std::make_shared<propagation::RKF78Integrator>(
+    0.1,      // initial step
     1e-12,    // tolerance
     1e-5,     // min step (increased from 1e-6)
     100.0     // max step
 );
 \end{lstlisting}
 
-2. \textbf{Use cometary elements for high eccentricity}:
-\begin{lstlisting}[language=C++]
-if (elem.e > 0.95) {
-    // Convert to cometary elements
-    CometaryElements comet_elem = elem.to_cometary();
-    // Propagate using specialized method
-}
-\end{lstlisting}
+2. \textbf{Use cometary elements for high eccentricity}: \texttt{coordinates::CometaryElements::from\_keplerian()}.
 
 \subsection{Energy Not Conserved}
 
-\textbf{Symptom}: Energy drift $> 10^{-10}$ in unperturbed two-body problem.
+\textbf{Symptom}: Energy drift in the unperturbed two-body problem.
 
 \textbf{Diagnostic}:
 \begin{lstlisting}[language=C++]
-// Compute energy before and after propagation
-auto compute_energy = [](const CartesianState& state) {
-    double r = state.position.norm();
-    double v = state.velocity.norm();
-    return 0.5 * v * v - GM_SUN / r;
+// Specific energy in AU^2/day^2
+auto compute_energy = [](const Eigen::VectorXd& y) {
+    double r = y.head<3>().norm();
+    double v = y.tail<3>().norm();
+    return 0.5 * v * v - constants::GMS / r;
 };
-
-double E0 = compute_energy(state0);
-auto state_final = propagator.propagate(state0, state0.epoch + 60.0);
-double Ef = compute_energy(state_final);
-
-double dE = std::abs(Ef - E0) / std::abs(E0);
-if (dE > 1e-10) {
-    std::cerr << "Energy not conserved: " << dE << "\n";
-}
 \end{lstlisting}
+
+Apply it to \texttt{state.to\_eigen\_au\_aud()} before and after propagation.
 
 \textbf{Solutions}:
 
 1. \textbf{Tighten tolerance}:
 \begin{lstlisting}[language=C++]
-auto integrator = std::make_shared<RKF78>(1e-14);  // Tighter
+auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-14);
 \end{lstlisting}
 
-2. \textbf{Check force model}:
-\begin{lstlisting}[language=C++]
-// For two-body test, ensure no perturbations
-auto forces = std::make_shared<PointMassGravity>(
-    eph, std::vector<std::string>{});  // Empty list = Sun only
-\end{lstlisting}
+2. \textbf{Check force model}: for a two-body test set \texttt{include\_planets}, \texttt{include\_moon}, \texttt{include\_asteroids}, \texttt{include\_relativity}, \texttt{include\_earth\_j2} and \texttt{include\_sun\_j2} to \texttt{false} in \texttt{PropagatorSettings}.
 
 \section{Performance Issues}
 
 \subsection{Slow Orbit Determination}
 
-\textbf{Symptom}: Takes $> 10$ seconds for 100 observations.
+\textbf{Symptom}: Orbit determination much slower than expected.
 
 \textbf{Diagnostic}:
 \begin{lstlisting}[language=C++]
-auto start = std::chrono::high_resolution_clock::now();
-
-auto result = corrector.solve(initial_guess, observations, obs_coords);
-
-auto end = std::chrono::high_resolution_clock::now();
-auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
-    end - start).count();
-
-std::cout << "Time: " << duration << " ms\n";
-std::cout << "Steps per propagation: " 
-          << integrator->steps_taken() / result.iterations / observations.size() 
-          << "\n";
+auto start = std::chrono::steady_clock::now();
+auto result = dc.fit(observations, initial_guess, settings);
+auto end = std::chrono::steady_clock::now();
+std::cout << "Time: "
+          << std::chrono::duration<double, std::milli>(end - start).count()
+          << " ms, iterations: " << result.iterations << "\n";
+std::cout << "Steps of last propagation: "
+          << integrator->statistics().num_steps << "\n";
 \end{lstlisting}
 
 \textbf{Solutions}:
@@ -396,16 +296,10 @@ grep CMAKE_BUILD_TYPE CMakeCache.txt
 
 2. \textbf{Loosen integration tolerance}:
 \begin{lstlisting}[language=C++]
-auto integrator = std::make_shared<RKF78>(1e-10);  // Faster, less accurate
+auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-10);
 \end{lstlisting}
 
-3. \textbf{Reduce force model complexity}:
-\begin{lstlisting}[language=C++]
-// Instead of all planets:
-auto forces = std::make_shared<PointMassGravity>(
-    eph, std::vector<std::string>{"JUPITER", "SATURN"}  // Just 2 bodies
-);
-\end{lstlisting}
+3. \textbf{Reduce the number of asteroid perturbers}: the default set has 17 bodies; the full DE441 list (373) takes 3.04~s instead of 1.25~s per occultation event (quality-control report, \S2).
 
 \subsection{Memory Usage Grows Over Time}
 
@@ -414,6 +308,7 @@ auto forces = std::make_shared<PointMassGravity>(
 \textbf{Diagnostic}:
 \begin{lstlisting}[language=bash]
 valgrind --leak-check=full ./astdyn_app
+# or build with -fsanitize=address (as in the QC report)
 \end{lstlisting}
 
 \textbf{Common causes}:
@@ -423,47 +318,13 @@ valgrind --leak-check=full ./astdyn_app
     \item Logging to memory buffer without flushing
 \end{itemize}
 
-\textbf{Solution}:
-\begin{lstlisting}[language=C++]
-for (const auto& object_file : object_files) {
-    std::vector<Observation> observations = load_observations(object_file);
-    
-    // Process object
-    auto result = corrector.solve(initial, observations, obs_coords);
-    
-    // Clear memory
-    observations.clear();
-    observations.shrink_to_fit();
-}
-\end{lstlisting}
-
 \section{Observation Issues}
 
 \subsection{Large Residuals (Greater Than 5 arcsec)}
 
 \textbf{Symptom}: RMS residual much larger than expected.
 
-\textbf{Diagnostic}:
-\begin{lstlisting}[language=C++]
-// Check residual distribution
-std::vector<double> residuals_ra, residuals_dec;
-for (size_t i = 0; i < observations.size(); ++i) {
-    residuals_ra.push_back(result.residuals(2*i));
-    residuals_dec.push_back(result.residuals(2*i + 1));
-}
-
-// Find outliers
-double mean_ra = std::accumulate(residuals_ra.begin(), residuals_ra.end(), 0.0) 
-                 / residuals_ra.size();
-double threshold = 3.0 * result.rms_residual;
-
-for (size_t i = 0; i < observations.size(); ++i) {
-    if (std::abs(residuals_ra[i] - mean_ra) > threshold) {
-        std::cout << "Outlier at observation " << i << ": "
-                  << observations[i].epoch << "\n";
-    }
-}
-\end{lstlisting}
+\textbf{Diagnostic}: inspect \texttt{result.residuals} (one \texttt{ObservationResidual} per observation) and \texttt{result.statistics} after \texttt{dc.fit()}.
 
 \textbf{Possible causes}:
 \begin{itemize}
@@ -477,16 +338,6 @@ for (size_t i = 0; i < observations.size(); ++i) {
 
 \textbf{Symptom}: Residuals consistently positive or negative.
 
-\textbf{Diagnostic}:
-\begin{lstlisting}[language=C++]
-double mean_residual = result.residuals.mean();
-std::cout << "Mean residual: " << mean_residual * RAD_TO_ARCSEC << " arcsec\n";
-
-if (std::abs(mean_residual) > 0.5 * ARCSEC_TO_RAD) {
-    std::cout << "Warning: Systematic bias detected\n";
-}
-\end{lstlisting}
-
 \textbf{Possible causes}:
 \begin{itemize}
     \item Incorrect observatory coordinates (elevation, lat/lon)
@@ -499,58 +350,37 @@ if (std::abs(mean_residual) > 0.5 * ARCSEC_TO_RAD) {
 
 \subsection{SPICE Kernel Out of Range}
 
-\textbf{Symptom}:
-\begin{verbatim}
-SPICE Error: Requested time outside kernel coverage
-\end{verbatim}
+\textbf{Symptom}: requested time outside the coverage of the SPK file.
 
-\textbf{Solution}:
-\begin{lstlisting}[language=C++]
-// Check coverage before using
-double jd = 2460000.5;
-if (jd < 2287184.5 || jd > 2688976.5) {  // DE440s range
-    std::cerr << "Date outside DE440s coverage (1849-2150)\n";
-    std::cerr << "Use DE440 (extended) or DE441 (long-term)\n";
-}
-\end{lstlisting}
+\textbf{Solution}: use a file covering the requested epochs (\texttt{de440s.bsp} has the shortest span; \texttt{de440\_full.bsp} or DE441 cover longer periods), and for asteroid perturbers an SPK covering the propagation arc (\texttt{sb441-n373s.bsp}: 1550--2650, quality-control report \S4).
 
 \subsection{Different Results with Different Ephemerides}
 
-\textbf{Symptom}: Position differs by $> 5$ km when using DE440 vs. DE441.
+\textbf{Symptom}: Positions differ slightly between DE440 and DE441.
 
-\textbf{Explanation}: Normal—different ephemerides have different accuracy models.
-
-\textbf{Check}:
-\begin{lstlisting}[language=C++]
-// Compare ephemeris outputs
-auto pos_de440 = eph_de440->position("JUPITER", 2460000.5);
-auto pos_de441 = eph_de441->position("JUPITER", 2460000.5);
-
-double diff = (pos_de440 - pos_de441).norm() * AU_TO_KM;
-std::cout << "Jupiter position difference: " << diff << " km\n";
-// Expect < 1 km for major planets
-\end{lstlisting}
+\textbf{Explanation}: Normal. In the validation (AstDyn with DE440, Horizons with DE441) the difference at the epoch of the elements was $\le 0.01$~mas (Bennu 0.14~mas; \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S8).
 
 \section{Platform-Specific Issues}
 
 \subsection{Windows: Missing DLLs}
 
 \textbf{Symptom}:
-\begin{verbatim}
-The code execution cannot proceed because [library].dll was not found.
-\end{verbatim}
+\begin{lstlisting}[style=output]
+The code execution cannot proceed because
+[library].dll was not found.
+\end{lstlisting}
 
 \textbf{Solution}: Add library directories to PATH:
 \begin{lstlisting}[language=bash]
-set PATH=%PATH%;C:\path\to\eigen;C:\path\to\boost
+set PATH=%PATH%;C:\path\to\boost;C:\path\to\astdyn\lib
 \end{lstlisting}
 
 \subsection{macOS: Library Not Loaded}
 
 \textbf{Symptom}:
-\begin{verbatim}
+\begin{lstlisting}[style=output]
 dyld: Library not loaded: libastdyn.dylib
-\end{verbatim}
+\end{lstlisting}
 
 \textbf{Solution}:
 \begin{lstlisting}[language=bash]
@@ -572,18 +402,18 @@ If problems persist:
 \subsection{Bug Report Template}
 
 \begin{lstlisting}
-**AstDyn Version**: 1.0.0
-**OS**: Ubuntu 22.04
-**Compiler**: GCC 11.4
+**AstDyn Version**: 3.0.0 (commit ...)
+**OS**: macOS 27.2.1
+**Compiler**: Apple clang 21.0.0
 
 **Problem**: Differential correction fails to converge
 
 **Steps to Reproduce**:
-1. Load observations from pompeja.obs
+1. Load observations from 203.rwo
 2. Run Gauss IOD
 3. Call differential corrector
 
-**Expected**: Convergence in 4-5 iterations
+**Expected**: Convergence
 **Actual**: Reaches 20 iterations without convergence
 
 **Code**:
@@ -598,7 +428,7 @@ If problems persist:
 Most common issues:
 
 \begin{enumerate}
-    \item \textbf{Compilation}: Missing Eigen3 or outdated compiler
+    \item \textbf{Compilation}: Missing required libraries or a compiler without C++23
     \item \textbf{Convergence}: Poor initial guess or outliers
     \item \textbf{Performance}: Debug build or tight tolerance
     \item \textbf{Parsing}: File format mismatch or encoding issues

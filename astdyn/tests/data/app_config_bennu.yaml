@@ -1,0 +1,68 @@
+# IOccultCalc calculation configuration (keys: Help > Configuration file)
+
+ephemeris:
+  file: "ephemerides/de440_full.bsp"
+  asteroid_file: "ephemerides/sb441-n16.bsp"
+
+occultation:
+  max_mag_star: 14.0
+  min_mag_drop: 0.05
+  min_sun_alt: -6.0
+  min_moon_dist: 3.0
+  min_obj_alt: 10.0
+  use_proper_motion: true
+  use_parallax: true
+  filter_daylight: true
+  max_shadow_dist: 10000.0
+  compute_uncertainty: true
+  min_duration: 0.0
+  min_diameter: 5.0
+  max_diameter: 0.0
+  max_ruwe: 99.0
+  max_moon_phase: 1.0
+  covariance_eq1: ""
+  max_dist_km: 500.0
+  lat: 0.0
+  lon: 0.0
+
+orbit:
+  use_jpl_horizons: false
+
+diffcorr:
+  enabled: false
+  window_days: 3650.0
+
+integrator:
+  type: RKF78
+  step_size: 0.1
+  tolerance: 1e-12
+
+physics:
+  force_preset: complete
+  planets: true
+  moon: true
+  relativity: true
+  ppn_beta: 1.0
+  ppn_gamma: 1.0
+  earth_j2: true
+  sun_j2: true
+  asteroids:
+    enabled: true
+    count: 0
+    list: []
+  yarkovsky:
+    enabled: false
+    source: manual
+    a1: 0.0
+    a2: 0.0
+    a3: 0.0
+    r0: 1.0
+    aln: 1.0
+    nm: 2.0
+    nn: 0.0
+    nk: 0.0
+    values_from: "JPL SBDB #118: AMRAT, RHO"
+  radiation_pressure:
+    enabled: true
+    area_to_mass: 2.635943157e-06
+    cr: 1.0
