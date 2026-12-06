@@ -127,7 +127,7 @@ struct Band {
 
 Band band_of(const std::string& label, const std::vector<OffsetSample>& samples, double total,
              const Arguments& a, double speed_km_s) {
-    Band band{label, samples.size() / total, summarize_region(samples)};
+    Band band{label, static_cast<double>(samples.size()) / total, summarize_region(samples)};
     band.chord_width_km = effective_chord_width_km(band.summary.satellite_radius_median_km, a.minimum_chord_km);
     band.satellite_duration_s = 2.0 * band.summary.satellite_radius_median_km / speed_km_s;
     band.stations = recommend_stations(samples, a.station_count, band.chord_width_km);
