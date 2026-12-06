@@ -1,0 +1,2 @@
+source_id,model_number,number_mp,pole_long,pole_lat,weight,rel_separation1,rel_separation1_error,rel_separation2,rel_separation2_error,average_rel_separation,average_rel_separation_error,min_rel_separation,max_rel_separation,k1,k1error,k2,k2error,min_k1,max_k1,min_k2,max_k2
+-4284923926,1,4337,71.0,63.0,1,7.85,1.32,8.45,1.58,8.15,2.05,,,0.2939,0.0862,0.768,0.0944,,,,
