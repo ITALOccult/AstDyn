@@ -81,6 +81,20 @@ TEST(ReferenceFrameTest, J2000ToICRS) {
     EXPECT_TRUE((bias * bias.transpose()).isApprox(Matrix3d::Identity(), 1e-10));
 }
 
+TEST(ReferenceFrameTest, FrameBiasDirectionMatchesErfa) {
+    // ERFA eraBp06(2451545, 0) rb: GCRS (ICRS) -> mean J2000, pyerfa 2.0.1.5.
+    const double rb[9] = {0.9999999999999941, -7.078368960971559e-08, 8.056213977613186e-08,
+                          7.078368694637678e-08, 0.9999999999999969, 3.305943738009795e-08,
+                          -8.056214211620057e-08, -3.305943169468331e-08, 0.9999999999999962};
+    Matrix3d icrs_to_j2000_erfa;
+    for (int i = 0; i < 9; ++i) icrs_to_j2000_erfa(i / 3, i % 3) = rb[i];
+    const Matrix3d residual = ReferenceFrame::icrs_to_j2000() * icrs_to_j2000_erfa.transpose();
+    const Eigen::Vector3d rotation(residual(2, 1) - residual(1, 2), residual(0, 2) - residual(2, 0), residual(1, 0) - residual(0, 1));
+    constexpr double RAD_TO_MAS = 206264806.247;
+    // Before 2026-12-06 j2000_to_icrs() returned this matrix itself: 46 mas off.
+    EXPECT_LT(0.5 * rotation.norm() * RAD_TO_MAS, 0.001);
+}
+
 TEST(ReferenceFrameTest, ICRSToJ2000Inverse) {
     Matrix3d j2000_to_icrs = ReferenceFrame::j2000_to_icrs();
     Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();

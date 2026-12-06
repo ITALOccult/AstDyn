@@ -124,30 +124,29 @@ public:
     // ========================================================================
     
     /**
-     * @brief Get transformation matrix from J2000 to ICRS
-     * 
-     * The frame bias matrix accounts for the small offset between
-     * the J2000 (FK5) and ICRS frames (~0.02 arcsec).
-     * 
-     * @return 3x3 rotation matrix
+     * @brief Frame bias: rotation from ICRS (GCRS) to the mean equator and
+     *        equinox of J2000.0 (FK5 dynamical frame).
+     *
+     * IERS Conventions 2010, eq. 5.33, as in SOFA/ERFA iauBi00:
+     * B = R1(-eta0) R2(xi0) R3(d_alpha0), with xi0 = -16.617 mas,
+     * eta0 = -6.8192 mas, d_alpha0 = -14.6 mas. Equals ERFA eraBp06 rb within
+     * 0.001 mas (tests/test_reference_frames.cpp).
+     */
+    static Matrix3d icrs_to_j2000_frame_bias() {
+        constexpr double xi0_rad = -0.0166170 * constants::ARCSEC_TO_RAD;
+        constexpr double eta0_rad = -0.0068192 * constants::ARCSEC_TO_RAD;
+        constexpr double d_alpha0_rad = -0.0146 * constants::ARCSEC_TO_RAD;
+        return rotation_x(-eta0_rad) * rotation_y(xi0_rad) * rotation_z(d_alpha0_rad);
+    }
+
+    /**
+     * @brief Transformation from J2000 (mean equator and equinox) to ICRS.
+     *
+     * Until 2026-12-06 this returned the ICRS -> J2000 matrix (direction
+     * inverted, 46 mas off); no caller in src/ used it.
      */
     static Matrix3d j2000_to_icrs() {
-        // Frame bias angles from IERS Conventions 2010
-        // ξ₀ = -0.0166170 arcsec (x-axis offset)
-        // η₀ = -0.0068192 arcsec (y-axis offset)  
-        // da₀ = -0.014506 arcsec (z-axis offset)
-        
-        constexpr double xi0  = -0.0166170 * constants::ARCSEC_TO_RAD;
-        constexpr double eta0 = -0.0068192 * constants::ARCSEC_TO_RAD;
-        constexpr double da0  = -0.014506  * constants::ARCSEC_TO_RAD;
-        
-        // Frame bias matrix (simplified for small angles)
-        Matrix3d bias;
-        bias << 1.0,  da0,  -xi0,
-               -da0,  1.0, -eta0,
-                xi0, eta0,   1.0;
-        
-        return bias;
+        return icrs_to_j2000_frame_bias().transpose();
     }
     
     /**
