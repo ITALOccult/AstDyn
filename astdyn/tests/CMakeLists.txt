@@ -48,18 +48,8 @@ endif()
 
 gtest_discover_tests(astdyn_unit_tests)
 
-# Benchmarks moved to /benchmarks directory
-# add_executable(astdyn_benchmark_aas ...)
-# add_executable(benchmark_multi_integrator ...)
-# add_executable(benchmark_extended ...)
-
-# Fetch Horizons Vectors Tool (Kept in tools, built here for convenience)
-add_executable(fetch_horizons_vectors
-    ../tools/fetch_horizons_vectors.cpp
-)
-
-target_link_libraries(fetch_horizons_vectors
-    PRIVATE
-        astdyn
-        curl
-)
+# Development tool, built only with the development tools and where its source is present.
+if(ASTDYN_BUILD_DEVELOPMENT_TOOLS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/fetch_horizons_vectors.cpp")
+    add_executable(fetch_horizons_vectors ../tools/fetch_horizons_vectors.cpp)
+    target_link_libraries(fetch_horizons_vectors PRIVATE astdyn curl)
+endif()

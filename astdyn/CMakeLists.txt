@@ -16,7 +16,10 @@ project(OrbFit
 # ============================================================================
 
 option(ASTDYN_BUILD_TESTS "Build unit tests" OFF)
-option(ASTDYN_BUILD_EXAMPLES "Build examples" ON)
+option(ASTDYN_BUILD_EXAMPLES "Build the basic examples (examples/basic)" OFF)
+option(ASTDYN_BUILD_DEVELOPMENT_EXAMPLES "Build the development examples (examples/)" OFF)
+option(ASTDYN_BUILD_DEVELOPMENT_TOOLS "Build the research and development tools (tools/)" OFF)
+option(ASTDYN_BUILD_VALIDATION "Build the validation program (validation/)" OFF)
 option(ASTDYN_BUILD_DOCS "Build documentation" OFF)
 option(ASTDYN_USE_SPICE "Use SPICE toolkit for ephemerides" OFF)
 option(ASTDYN_ENABLE_PROFILING "Enable profiling support" OFF)
@@ -232,7 +235,15 @@ if(ASTDYN_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
+if(ASTDYN_BUILD_VALIDATION)
+    add_subdirectory(validation)
+endif()
+
 if(ASTDYN_BUILD_EXAMPLES)
+    add_subdirectory(examples/basic)
+endif()
+
+if(ASTDYN_BUILD_DEVELOPMENT_EXAMPLES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/examples/CMakeLists.txt")
     add_subdirectory(examples)
 endif()
 
