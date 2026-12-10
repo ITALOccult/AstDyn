@@ -164,13 +164,9 @@ private:
     ObserverPosition observer_position(
         const observations::OpticalObservation& obs) const;
 
-    /// Earth position plus the observatory displacement, when known.
-    ObserverPosition topocentric_position(
-        const observations::OpticalObservation& obs) const;
-
     /// Time intervals, lines of sight and observer positions [AU].
-    gauss_iod::GaussGeometry geometry_of(
-        const ObservationTriple& obs, const ObserverTriple& observers) const;
+    gauss_iod::GaussGeometry geometry_of(const ObservationTriple& obs,
+                                         const ObserverTriple& observers) const;
 
     /// Fills ranges, iterations and the middle state of a converged solve.
     void fill_solution(GaussIODResult& result,

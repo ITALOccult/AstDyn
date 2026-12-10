@@ -54,7 +54,7 @@ TEST(GoodingIod, PompejaOrbitIsPhysical) {
 
     orbit_determination::GoodingIOD iod(ephemeris);
     const auto guess = physics::Distance::from_au(2.0);
-    const auto result = iod.compute(all[0], all[6], all[10], guess, guess);
+    const auto result = iod.compute(all[0], all[6], all[10], {guess, guess});
 
     ASSERT_TRUE(result.success) << result.error_message;
     ASSERT_EQ(result.solutions.size(), 1u);
@@ -66,9 +66,9 @@ TEST(GoodingIod, PompejaOrbitIsPhysical) {
 
     // Another start converges to the same ranges, not to the guess; the
     // 1e-7 rad tolerance on a 4-day arc fixes them to ~5e-3 AU.
-    const auto other =
-        iod.compute(all[0], all[6], all[10], physics::Distance::from_au(3.0),
-                    physics::Distance::from_au(3.0));
+    const auto other = iod.compute(
+        all[0], all[6], all[10],
+        {physics::Distance::from_au(3.0), physics::Distance::from_au(3.0)});
     ASSERT_TRUE(other.success) << other.error_message;
     const auto& again = other.solutions[0];
     EXPECT_NEAR(again.rho1.to_au(), solution.rho1.to_au(), 0.01);

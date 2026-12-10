@@ -49,8 +49,20 @@ void bind_optical_observation(py::module_& m) {
         .def_readwrite("magnitude", &OpticalObservation::magnitude);
 }
 
+void bind_gooding_guess(py::module_& m) {
+    using Guess = od::GoodingRangeGuess;
+    py::class_<Guess>(m, "GoodingRangeGuess")
+        .def(py::init([](physics::Distance rho1, physics::Distance rho3) {
+                 return Guess{rho1, rho3};
+             }),
+             py::arg("rho1"), py::arg("rho3"))
+        .def_readwrite("rho1", &Guess::rho1)
+        .def_readwrite("rho3", &Guess::rho3);
+}
+
 void bind_gooding(py::module_& m) {
     using Result = od::GoodingIODResult;
+    bind_gooding_guess(m);
     py::class_<od::GoodingIOD>(m, "GoodingIOD")
         .def(py::init<std::shared_ptr<ephemeris::PlanetaryEphemeris>>(),
              py::arg("ephem"))

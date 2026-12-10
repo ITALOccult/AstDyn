@@ -13,8 +13,8 @@
 
 #include "GaussIODConstants.hpp"
 #include "GaussIODGeometry.hpp"
+#include "IODObserver.hpp"
 #include "astdyn/core/Constants.hpp"
-#include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
 namespace astdyn::orbit_determination {
@@ -116,24 +116,7 @@ ObserverPosition GaussIOD::observer_position(const Observation& obs) const {
         throw std::runtime_error(
             "GaussIOD: a valid ephemeris is required — set it via the "
             "constructor");
-    return topocentric_position(obs);
-}
-
-// Apply topocentric correction: add the observatory displacement from
-// Earth's center to the observer position. Without this, the IOD uses the
-// geocenter (~6371 km error), which causes ~100 arcsec angular errors for
-// close-approach NEOs.
-ObserverPosition GaussIOD::topocentric_position(const Observation& obs) const {
-    const auto t_tdb = astdyn::time::to_tdb(obs.time);
-    ObserverPosition R =
-        ephemeris_->getState(ephemeris::CelestialBody::EARTH, t_tdb).position;
-    const auto& obs_db = observations::ObservatoryDatabase::getInstance();
-    if (auto info = obs_db.getObservatory(obs.observatory_code)) {
-        auto topo = info->getPositionGCRF(obs.time);
-        R = R +
-            ObserverPosition::from_si(topo.x_si(), topo.y_si(), topo.z_si());
-    }
-    return R;
+    return iod::observer_position(*ephemeris_, obs);
 }
 
 gauss_iod::GaussGeometry GaussIOD::geometry_of(
@@ -231,10 +214,7 @@ std::optional<std::array<int, IOD_OBSERVATIONS>> GaussIOD::select_observations(
 
 Eigen::Vector3d GaussIOD::compute_line_of_sight(
     astrometry::RightAscension ra, astrometry::Declination dec) const {
-    double r = ra.to_rad();
-    double d = dec.to_rad();
-    return Eigen::Vector3d(std::cos(d) * std::cos(r), std::cos(d) * std::sin(r),
-                           std::sin(d));
+    return iod::line_of_sight(ra, dec);
 }
 
 }  // namespace astdyn::orbit_determination

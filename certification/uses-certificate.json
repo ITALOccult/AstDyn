@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 511,
-      "none": 25
+      "gold": 519,
+      "none": 24
     },
     "class": {
-      "gold": 499,
-      "none": 46,
+      "gold": 505,
+      "none": 44,
       "silver": 1
     },
     "function": {
-      "gold": 2806,
-      "none": 231,
+      "gold": 2832,
+      "none": 226,
       "silver": 3
     }
   },
@@ -34411,11 +34411,11 @@
       "language": "cpp",
       "lines": [
         1,
-        189
+        185
       ],
-      "sha256": "4e9a4851eea7797d119a79392347d627072fa2bf8493e89b60b6c3ac71ba2428",
+      "sha256": "eb1a1bb89131c8d3800b9aeaa6db01d1017c8f83ee2c8920733891cc07972881",
       "metrics": {
-        "length_lines": 189,
+        "length_lines": 185,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -34424,7 +34424,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "68CE-3CDC-F7F0-7103",
+      "stamp": "0344-EADB-A19B-1257",
       "children": [
         {
           "kind": "class",
@@ -34512,12 +34512,12 @@
       "language": "cpp",
       "lines": [
         1,
-        102
+        89
       ],
-      "sha256": "0d0673a4b0123114ec96acd916ac88f8e40cafb190a47941a00da90d565a73a8",
+      "sha256": "d77ca15ffb2bc583b633d9583d57effb861ec7601f37de41f26bd4fd4a9f525a",
       "metrics": {
-        "length_lines": 102,
-        "max_line_width": 80,
+        "length_lines": 89,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -34525,7 +34525,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "C866-06F9-2D1C-8F0D",
+      "stamp": "CE10-7BD3-408F-F1D2",
       "children": [
         {
           "kind": "class",
@@ -34533,8 +34533,8 @@
           "path": "astdyn/include/astdyn/orbit_determination/GoodingIOD.hpp",
           "language": "cpp",
           "lines": [
-            59,
-            63
+            65,
+            69
           ],
           "sha256": "1c56d35329e2164f20c683e494b0b71c250c3d024e092fddf7693402fb50822e",
           "metrics": {
@@ -34554,8 +34554,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/GoodingIOD.hpp",
               "language": "cpp",
               "lines": [
-                59,
-                63
+                65,
+                69
               ],
               "sha256": "84d7cbd1b8a9c2a7f5be044a3c7cc5abd1c8ce40d1e0135a5cbea2befc5709cf",
               "metrics": {
@@ -84837,11 +84837,11 @@
       "language": "cpp",
       "lines": [
         1,
-        240
+        220
       ],
-      "sha256": "166a0e61953b06d2cc6ef86791127fc6a5db08163fe148aa9282cae5611006e1",
+      "sha256": "d02df9174987420648d98617d0dc3e42277caef3d935bd1a6ebcc6f4083e8534",
       "metrics": {
-        "length_lines": 240,
+        "length_lines": 220,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -84850,7 +84850,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "6F6A-A4BC-E20D-751F",
+      "stamp": "A5B7-0FAA-84E3-0470",
       "children": [
         {
           "kind": "class",
@@ -85040,19 +85040,19 @@
           "language": "cpp",
           "lines": [
             88,
-            238
+            218
           ],
-          "sha256": "2d18d11279c87f200be498d53f88932b8d529c5d6d2e787076206430cb7631bc",
+          "sha256": "6173a914db62aeaed3293949917e5e2bf643dd4a804a2c84de733f4eaf7f645a",
           "metrics": {
-            "method_count": 10,
-            "weighted_complexity": 26,
-            "length_lines": 151
+            "method_count": 9,
+            "weighted_complexity": 24,
+            "length_lines": 131
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "95F0-C526-9824-2DB9",
+          "stamp": "9CAC-8736-F118-85E6",
           "children": [
             {
               "kind": "function",
@@ -85117,7 +85117,7 @@
                 114,
                 120
               ],
-              "sha256": "7b288174d1af417ec560a3379120e5999656ae10745f0011aa37d87d80b13679",
+              "sha256": "69474a02aa85c86fd4c59fea3c5c0709dca394cbc017794cebe3afb4f5d0b1a4",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
@@ -85132,34 +85132,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "7A39-3EB6-8CCF-D462",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::GaussIOD::topocentric_position",
-              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
-              "language": "cpp",
-              "lines": [
-                126,
-                137
-              ],
-              "sha256": "6765c20de19763e7ca898c83c89a85ecb05bf246c5662680017a41d7e08fedc1",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 12,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4626-5B81-30D9-A076",
+              "stamp": "8236-8A20-FBB1-BAC8",
               "children": []
             },
             {
@@ -85168,8 +85141,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                139,
-                152
+                122,
+                135
               ],
               "sha256": "a093f350f2d04aea885445d2d512967e4a1470fcfbf1d75ea3a85007ad7527e1",
               "metrics": {
@@ -85195,8 +85168,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                154,
-                174
+                137,
+                157
               ],
               "sha256": "23254306d43b5e2f78bb6f1101d8fde44b861f91a2d619edd893b9fe15f816a5",
               "metrics": {
@@ -85222,8 +85195,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                176,
-                188
+                159,
+                171
               ],
               "sha256": "ccac6802ae9c85506a26dc7130a35858811670981261c05e47ce098d2e5efa50",
               "metrics": {
@@ -85245,7 +85218,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 176,
+                  "line": 159,
                   "suppressed": false
                 }
               ],
@@ -85261,8 +85234,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                192,
-                210
+                175,
+                193
               ],
               "sha256": "a8ba3d339d4ca14163462dc51a8f10b70a9cae1768b1ee7aa49a8949b5afff9a",
               "metrics": {
@@ -85288,8 +85261,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                215,
-                230
+                198,
+                213
               ],
               "sha256": "9d52b104214f3c933c54ded4240471bd0f6e77a9312b289e42c3988b05f4106e",
               "metrics": {
@@ -85315,15 +85288,15 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                232,
-                238
+                215,
+                218
               ],
-              "sha256": "c4f38b2fcb74414712bb09ca43234aee7af67c27e1a209ffc872f7ea09d0b445",
+              "sha256": "dad957f0c90c33ff0030d333d78f4504271bf785349f604cda351887b59678f5",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 7,
-                "max_line_width": 80,
+                "length_lines": 4,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -85333,7 +85306,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0A16-8230-5635-46C2",
+              "stamp": "8498-F8A7-7CC9-8FA6",
               "children": []
             }
           ]
@@ -85680,32 +85653,20 @@
       "language": "cpp",
       "lines": [
         1,
-        339
+        86
       ],
-      "sha256": "2d2b68f4358f0f6a397787f81993511c13f27c99e7693cce15c35c717f759981",
+      "sha256": "f63347e266a626b93c66f9cea411bc6df320b3eae543481a3d5faac65cea42c5",
       "metrics": {
-        "length_lines": 339,
+        "length_lines": 86,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "D7F1-1E1E-A11E-31BE",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1984-AEB0-952B-D2F2",
       "children": [
         {
           "kind": "class",
@@ -85713,169 +85674,100 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            23,
-            90
+            22,
+            60
           ],
-          "sha256": "864ea85f266e714e34e427aba5c769a03ea51c6f205909b50ae45f43a5ed0258",
+          "sha256": "7fdfde14c02a5d7152ac05e4542957017c4fe0016f486bc31f0ee85e6dc9b660",
           "metrics": {
             "method_count": 3,
-            "weighted_complexity": 12,
-            "length_lines": 68
+            "weighted_complexity": 6,
+            "length_lines": 39
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "2761-8FF0-D5FD-1007",
+          "level": "gold",
+          "certified": true,
+          "stamp": "F302-6541-A1B9-AA3D",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::orbit_determination::stumpff_C",
+              "name": "astdyn::orbit_determination::geometry_of",
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                23,
-                30
+                22,
+                34
               ],
-              "sha256": "ba43fb0bc602a8a787384d47b09020c23b74f322adf5976fe2a662d4c277924e",
+              "sha256": "19223486e053b7f19d59343404a291f69ca139346847ca3cacf22b43371db7e1",
               "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 55,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 23,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9274-C37C-E4E1-0DF7",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2DE1-9713-BDED-39BE",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::orbit_determination::stumpff_S",
+              "name": "astdyn::orbit_determination::print_geometry",
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                31,
-                41
+                36,
+                47
               ],
-              "sha256": "16c6cb37279289e277927c0d3f5b453ae51d61710196699829f36248852e81d9",
+              "sha256": "122b85b5ff34c129630838f0e88e1948b3bec1208cce1f6ee01d80e56f76b211",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 11,
-                "max_line_width": 54,
+                "length_lines": 12,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 31,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8FD1-34F1-FFB9-59CA",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4F83-2F1B-523E-38CD",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::orbit_determination::kepler_prop",
+              "name": "astdyn::orbit_determination::solution_of",
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                47,
-                90
+                49,
+                60
               ],
-              "sha256": "95ad029e0028a4231641e4219d181476b49cf822b6c6fb8b99269881fb3ac04a",
+              "sha256": "773ec4e08dda2a2aa77386342f304c3ae32b837ba6e11bff23445849be69d188",
               "metrics": {
-                "cyclomatic_complexity": 6,
-                "parameter_count": 5,
-                "length_lines": 44,
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 12,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 47,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 47,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 44,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 47,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 47,
-                  "suppressed": false
-                }
-              ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "0FC6-9494-59A1-04C2",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C3C9-06C6-2580-6F43",
               "children": []
             }
           ]
@@ -85886,20 +85778,20 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            92,
-            337
+            64,
+            84
           ],
-          "sha256": "1dd5783e1616c0c8b50b4a8e8b41b4916f6d2f9029036d09b34b0c2feed05cee",
+          "sha256": "043a0266e17615a2127cc0f51946847ef9ee54fe33cc033ccf920a0d4155d1ac",
           "metrics": {
-            "method_count": 3,
-            "weighted_complexity": 20,
-            "length_lines": 246
+            "method_count": 2,
+            "weighted_complexity": 4,
+            "length_lines": 21
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "AB2F-4695-3CB5-D643",
+          "level": "gold",
+          "certified": true,
+          "stamp": "33B4-28DE-BD65-84AB",
           "children": [
             {
               "kind": "function",
@@ -85907,8 +85799,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                92,
-                94
+                64,
+                66
               ],
               "sha256": "defc40cb18c5124004a68b730d1b313a7dea833daabfbaef8da8f884ba255740",
               "metrics": {
@@ -85934,90 +85826,18 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                96,
-                196
+                68,
+                84
               ],
-              "sha256": "badd26da975074bab704b35d2219432c25f89814a8464b7fc540eb27e0c16000",
+              "sha256": "61a5e04a778452cea9286bb313b5485cf1ac8edbb8e66f15391a5eea4ccff641",
               "metrics": {
-                "cyclomatic_complexity": 6,
-                "parameter_count": 5,
-                "length_lines": 101,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 9,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 96,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 96,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 101,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 96,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 96,
-                  "suppressed": false
-                }
-              ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "BBA2-9CDF-4CF8-1BAA",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::GoodingIOD::solve_iteration",
-              "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
-              "language": "cpp",
-              "lines": [
-                198,
-                337
-              ],
-              "sha256": "cae2f8ed8ca9ba1ca7885bd38b307fa5d787904ebf729c37b236f2d674fc87df",
-              "metrics": {
-                "cyclomatic_complexity": 13,
-                "parameter_count": 12,
-                "length_lines": 140,
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 17,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 8,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -86026,66 +85846,559 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 12,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 198,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 8,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 198,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 13,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 198,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 140,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 198,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 12,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 198,
+                  "line": 68,
                   "suppressed": false
                 }
               ],
-              "score": 31,
-              "level": "none",
-              "certified": false,
-              "stamp": "A26D-BE24-D230-C600",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8C4E-BB04-93DF-0CE8",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GoodingIODConstants.hpp",
+      "path": "astdyn/src/orbit_determination/GoodingIODConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        49
+      ],
+      "sha256": "8d25ae97a885311310c3547cdb18b008d7872be601acd1e45b9da35e7521e4f0",
+      "metrics": {
+        "length_lines": 49,
+        "max_line_width": 71,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "5DC5-DBD6-B28D-20A1",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+      "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        158
+      ],
+      "sha256": "232a2b9979ffdc5d443d79ee08ae21635854af66085fb14974c5cbf8bb5a594f",
+      "metrics": {
+        "length_lines": 158,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "29C6-59DB-4E03-3F98",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::gooding_iod",
+          "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            26
+          ],
+          "sha256": "bd5ce5db80d9e5d3d4a48ea930c0b938fcc2be640a1c02f15e50c5684c51f18c",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 4,
+            "length_lines": 10
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6825-1F99-F5C5-0310",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::wrapped_ra_difference",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                22
+              ],
+              "sha256": "9a28a5bbcbcc94d1fa0efb13e94e8c0877e56e979438b0c086d13a0266b46a1b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A3CA-D327-88C8-B906",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::clamped_range",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                24,
+                26
+              ],
+              "sha256": "3bf0cab840317e52cb0efb5f69225af0c10c2d16424b046b337ac4e675b11dfc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E026-2BE8-95FA-7230",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver",
+          "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+          "language": "cpp",
+          "lines": [
+            30,
+            156
+          ],
+          "sha256": "41492985f9238105d8a1bb88b33b501771d4f7cbd405d2e0d91d7fa19783ba68",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 20,
+            "length_lines": 127
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8765-8D44-F02D-30BC",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::GoodingSolver",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                37
+              ],
+              "sha256": "93fdef58b7bb19811d7ecad5dd69514d0276963de8ae7727531197292acc5a29",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4A3E-4365-AD8A-8E51",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::object_position",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                46
+              ],
+              "sha256": "df0ad1238bf5b80a29bf7d23c3800e0e26fc198e38642c96f3b7553606dd39d1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A90B-4A6E-E53E-555A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::predicted_middle_au",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                59
+              ],
+              "sha256": "d4bbd000c2d3d4d27c286503032d19eadf3b8cf23224e7a6f55e7b127c52cacb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6EB6-AFEF-681D-2758",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::residual",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                62,
+                73
+              ],
+              "sha256": "5e21a812fe3bd989ad1f1a9b26689fe12ca49a2c28ec85d12648babbbee4b65d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6096-0E97-A2EB-82D0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::jacobian_at",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                89
+              ],
+              "sha256": "8a49cdefd4078086a5c96b091f9e1c0fca7f91671ffcfd972f94f8ef9ef42a5f",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DDFE-D5C1-A130-1E62",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::newton_step",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                92,
+                103
+              ],
+              "sha256": "3fa9c650fef9a096427d25389473365c7c336ba9b3042c2cbaf0121261b65a73",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "51E1-6914-D174-2D90",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::converged",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                105,
+                118
+              ],
+              "sha256": "6752509d80e7da8fcdd962a78ca12ab078453ee4b0257fdf530c2b0e6bf08da4",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6DA1-4629-481E-C7E1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::state_at_t1",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                140
+              ],
+              "sha256": "b91c4f3723bf937606b8d5244c1c45b5550f3ba9ec9db513ec1968b271d59e8d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 21,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8F97-4CAF-DF18-076D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::GoodingSolver::middle_range",
+              "path": "astdyn/src/orbit_determination/GoodingSolver.cpp",
+              "language": "cpp",
+              "lines": [
+                144,
+                156
+              ],
+              "sha256": "ae09b4562448c9128fa9808a36d40fd311aacce0ab52e19f9b7377f0ff1a97e3",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "51EB-4B99-E10E-61AC",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GoodingSolver.hpp",
+      "path": "astdyn/src/orbit_determination/GoodingSolver.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        65
+      ],
+      "sha256": "0e21c56d8286fb3c129b0a5a9ef382854fe46305c8d2934ad5b85e27cd17dbf1",
+      "metrics": {
+        "length_lines": 65,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "9787-1119-632F-302A",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/IODObserver.cpp",
+      "path": "astdyn/src/orbit_determination/IODObserver.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        35
+      ],
+      "sha256": "7fe1ec282e5adcea9d7165128a6d305a0784f9ac60fcb81cc07b8109a5255e08",
+      "metrics": {
+        "length_lines": 35,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "F541-2555-017C-D86B",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::iod",
+          "path": "astdyn/src/orbit_determination/IODObserver.cpp",
+          "language": "cpp",
+          "lines": [
+            12,
+            33
+          ],
+          "sha256": "363c40c4a824187f583d9efc62606d5d866d32352a827ff57d170dcaf3686266",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 3,
+            "length_lines": 22
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "5510-9E31-8789-EAF3",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::iod::observer_position",
+              "path": "astdyn/src/orbit_determination/IODObserver.cpp",
+              "language": "cpp",
+              "lines": [
+                12,
+                25
+              ],
+              "sha256": "e40d415b79d0088f9c024560fddf9f72f6e24bd88f120f711751706f367477d8",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 14,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F10-E5AB-5131-743F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::iod::line_of_sight",
+              "path": "astdyn/src/orbit_determination/IODObserver.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                33
+              ],
+              "sha256": "cd31c8a566f569841d744017683f6120131004f273bfea064b0b5ed31ec49fde",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FB47-CC11-5C60-A9F7",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/IODObserver.hpp",
+      "path": "astdyn/src/orbit_determination/IODObserver.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        26
+      ],
+      "sha256": "94655f921b2429a75d3844bd153c0ed4dcda59726b06ffd8175530cdc435473a",
+      "metrics": {
+        "length_lines": 26,
+        "max_line_width": 70,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C05E-F318-BD95-B818",
+      "children": []
     },
     {
       "kind": "module",
@@ -90892,6 +91205,319 @@
       "level": "gold",
       "certified": true,
       "stamp": "7820-ADA2-9CCA-BB40",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+      "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        112
+      ],
+      "sha256": "2e6fbb3b900d7313fc1c935875c68590e841772fa9e52a9869f24e60fda1756b",
+      "metrics": {
+        "length_lines": 112,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "216B-5940-130D-5729",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::gooding_iod",
+          "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            110
+          ],
+          "sha256": "f18d2eb60dc379017921c5018ac8e0df8e488feb9e0d5f5350a9c532701fd1fa",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 18,
+            "length_lines": 91
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "32AA-B02D-B7DD-2132",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::universal_orbit",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                27
+              ],
+              "sha256": "7d1057c5c095654f281383a4c4ae1c324c8031b06914752cc5963f308925da96",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6C2F-1F90-5A9F-CCCD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::hyperbolic_first_guess",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                29,
+                39
+              ],
+              "sha256": "31624a4612914d838a5ee27361c61432546ae3ff9a01b940f4d4a8a770854b56",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "47ED-670C-3F78-A58C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::first_guess",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                48
+              ],
+              "sha256": "9a5f7d0b1a3639cd87b35f1e947b7bbb55a21c0db36a9a7a2d15f4e708af7168",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E075-B74D-85CF-979C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::radius_at",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                55
+              ],
+              "sha256": "3ae63084c1419a1757f223414b578f99c3e00b11e21278ba5de5a8e38e8ada84",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A731-BB34-C85E-142C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::time_at",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                64
+              ],
+              "sha256": "c1cc80bfffa1620ccf2242fbf99eaf5f0eceaf74781940663cbf0146b9849eb9",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3FCE-F69E-C299-5921",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::universal_anomaly",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                66,
+                77
+              ],
+              "sha256": "dad005ebe2b645282e2632c7dc46163de69d20dd5a3d9ee4da4201f7d8252c10",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F1ED-1308-B743-DC58",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::stumpff_c",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                81,
+                86
+              ],
+              "sha256": "03639b0f7953df14c6be41cac32806d640cc0f9bfdd1a72ea28ad6b422eb4c61",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0C53-39CE-AB6E-BFA8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::stumpff_s",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                88,
+                98
+              ],
+              "sha256": "6424ae0528050e42c0da6341604638810fed4aa07354d2fe821006f0bf295f9c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A15D-63CA-8135-6CCB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gooding_iod::kepler_position",
+              "path": "astdyn/src/orbit_determination/UniversalKepler.cpp",
+              "language": "cpp",
+              "lines": [
+                100,
+                110
+              ],
+              "sha256": "ceb8533885a2cdb35fea1a429c406ed65de28a1b44d4496de1501bce1485cc5a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3DD2-A08E-4B6A-44F5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/UniversalKepler.hpp",
+      "path": "astdyn/src/orbit_determination/UniversalKepler.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        26
+      ],
+      "sha256": "c50f130f871078b6e40d0ced46ee3c4466a6471a1dd3636a3d7a18e8d5105db1",
+      "metrics": {
+        "length_lines": 26,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E7E0-D4FC-48E6-D837",
       "children": []
     },
     {
@@ -107023,11 +107649,11 @@
       "language": "cpp",
       "lines": [
         1,
-        155
+        167
       ],
-      "sha256": "2878025e19152f3125ff347a5a2488859254d534185b4d17623ebe4a80414f04",
+      "sha256": "5a1c24bcef919a485bb8502e4f78eabc5859ad2439223ff9d78d9cc1d0d36537",
       "metrics": {
-        "length_lines": 155,
+        "length_lines": 167,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -107036,7 +107662,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "3520-064D-9286-2051",
+      "stamp": "97D5-5845-2FA8-221C",
       "children": [
         {
           "kind": "class",
@@ -107045,19 +107671,19 @@
           "language": "cpp",
           "lines": [
             27,
-            153
+            165
           ],
-          "sha256": "9c692067fe2806fdc0c171c3cc1ea94faecb6c0ade57364a61de2c2d1e8f11c5",
+          "sha256": "68f18291241a9f942550cfb8f8ecb53fd0e8ebab2ff40b1edd7385db437fa8c7",
           "metrics": {
-            "method_count": 10,
-            "weighted_complexity": 10,
-            "length_lines": 127
+            "method_count": 11,
+            "weighted_complexity": 11,
+            "length_lines": 139
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "2568-C876-F505-62D4",
+          "stamp": "29D5-1830-74B6-91C3",
           "children": [
             {
               "kind": "function",
@@ -107115,18 +107741,45 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::python::bind_gooding",
+              "name": "astdyn::python::bind_gooding_guess",
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
                 52,
-                68
+                61
               ],
-              "sha256": "acb1c773c47080ef66a6267911ceee603bf081656d0d39f5740bbcdc6402145f",
+              "sha256": "94f0cb3cfa4f0c7c8545ffdea6726abce600359ae9cb66461149e7af3e1713a3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 17,
+                "length_lines": 10,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "986A-2D0A-0F62-8921",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_gooding",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                80
+              ],
+              "sha256": "ff725dd134febecb7c185f0bc932662c2e1a7b5d2bda6d82475379ed1dab68af",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 18,
                 "max_line_width": 72,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -107137,7 +107790,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4428-8779-7269-139C",
+              "stamp": "F9DB-92DD-03F9-954E",
               "children": []
             },
             {
@@ -107146,8 +107799,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                70,
-                79
+                82,
+                91
               ],
               "sha256": "d39e4b8846065e89b45f034d8d43eaf477524a638423a43bbd7f63ebb90dd65a",
               "metrics": {
@@ -107173,8 +107826,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                81,
-                90
+                93,
+                102
               ],
               "sha256": "b076d511dd69e7ae352377579ca10e4bcd2dbff3ac7a96d3e0264fd60afe0efd",
               "metrics": {
@@ -107200,8 +107853,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                92,
-                98
+                104,
+                110
               ],
               "sha256": "6783f3416c240a799b1b6ae670936df3f42a4626da9851b4239c5b0c02fbf541",
               "metrics": {
@@ -107227,8 +107880,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                100,
-                116
+                112,
+                128
               ],
               "sha256": "1f15a47f3e7ab66f65da11e0fa5193085eda3f148075473ec265692f50a4a70b",
               "metrics": {
@@ -107254,8 +107907,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                118,
-                127
+                130,
+                139
               ],
               "sha256": "04419dec9080633b8bba758bb725b6032db36b4f12d80f31ef57fb85bdca2b47",
               "metrics": {
@@ -107281,8 +107934,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                130,
-                139
+                142,
+                151
               ],
               "sha256": "2fa96edc25c4000fc3316afbdbd425f21f71e84ca18c7367036da33b243a961a",
               "metrics": {
@@ -107308,8 +107961,8 @@
               "path": "astdyn/src/python/BindOrbitDetermination.cpp",
               "language": "cpp",
               "lines": [
-                143,
-                153
+                155,
+                165
               ],
               "sha256": "3b219d7ac54ba87714c4104fefcb20ff4ff2a58ea983572c0a6f3da724b348b8",
               "metrics": {
@@ -116241,5 +116894,5 @@
       "children": []
     }
   ],
-  "certificate_id": "B8CD-1709-7C82-A3B7"
+  "certificate_id": "EFBB-9722-D61F-B91B"
 }

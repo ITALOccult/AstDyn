@@ -37,6 +37,12 @@ struct GoodingIODResult {
     std::vector<Solution> solutions;
 };
 
+/// Starting slant ranges of the first and last observations.
+struct GoodingRangeGuess {
+    physics::Distance rho1;
+    physics::Distance rho3;
+};
+
 /**
  * @brief Gooding's method for Initial Orbit Determination.
  *
@@ -66,35 +72,16 @@ public:
     explicit GoodingIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem,
                         const Settings& settings = Settings());
 
-    /**
-     * @brief Compute orbit using Gooding's algorithm.
-     *
-     * @param obs1 First observation
-     * @param obs2 Second observation
-     * @param obs3 Third observation
-     * @param rho1_guess Initial guess for slant range 1 [AU]
-     * @param rho3_guess Initial guess for slant range 3 [AU]
-     * @return Result with potential solutions.
-     */
+    /// Orbit through three observations, starting from the first and
+    /// last slant ranges of the guess.
     GoodingIODResult compute(const observations::OpticalObservation& obs1,
                              const observations::OpticalObservation& obs2,
                              const observations::OpticalObservation& obs3,
-                             physics::Distance rho1_guess,
-                             physics::Distance rho3_guess);
+                             const GoodingRangeGuess& guess);
 
 private:
     Settings settings_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem_;
-
-    /** @brief Newton iteration core. */
-    bool solve_iteration(const time::EpochTDB& t1, const time::EpochTDB& t2,
-                         const time::EpochTDB& t3, const Eigen::Vector3d& L1,
-                         const Eigen::Vector3d& L2, const Eigen::Vector3d& L3,
-                         const math::Vector3<core::GCRF, physics::Distance>& R1,
-                         const math::Vector3<core::GCRF, physics::Distance>& R2,
-                         const math::Vector3<core::GCRF, physics::Distance>& R3,
-                         physics::Distance& rho1, physics::Distance& rho3,
-                         physics::CartesianStateTyped<core::GCRF>& final_state);
 };
 
 }  // namespace astdyn::orbit_determination

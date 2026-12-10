@@ -346,8 +346,8 @@ int main(int argc, char** argv) {
             } else {
                 iod_name = (tgt.gooding_max_iter == 0) ? "LambertIOD" : "GoodingIOD";
                 GoodingIOD::Settings gs; gs.max_iterations = tgt.gooding_max_iter;
-                auto res = GoodingIOD(ephem, gs).compute(iod_obs[0], iod_obs[1], iod_obs[2], 
-                    physics::Distance::from_au(tgt.r1), physics::Distance::from_au(tgt.r3));
+                auto res = GoodingIOD(ephem, gs).compute(iod_obs[0], iod_obs[1], iod_obs[2],
+                    GoodingRangeGuess{physics::Distance::from_au(tgt.r1), physics::Distance::from_au(tgt.r3)});
                 iod_ok = res.success && !res.solutions.empty();
                 if (iod_ok) {
                     iod_state_gcrf = res.solutions[0].state;
