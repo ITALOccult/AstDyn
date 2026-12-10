@@ -130,7 +130,8 @@ std::string OccultationJSONIO::write_string(const std::vector<OccultationEvent>&
 
 bool OccultationJSONIO::write_file(const std::vector<OccultationEvent>& events,
                                    const std::string& filename) {
-    std::ofstream out(filename);
+    // Binary: LF on every system, so the file is the same byte for byte.
+    std::ofstream out(filename, std::ios::binary);
     if (!out.is_open()) return false;
     out << write_string(events);
     return out.good();

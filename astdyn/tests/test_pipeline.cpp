@@ -224,6 +224,27 @@ TEST(PipelineExport, MapWritersReportAFileThatCannotBeWritten) {
     std::filesystem::remove_all(directory);
 }
 
+/// The XML ends its lines with CR LF and the JSON with LF on every system, so the
+/// files are the same byte for byte on Windows, Linux and macOS (text mode on
+/// Windows wrote CR CR LF in the XML and CR LF in the JSON).
+TEST(PipelineExport, XmlAndJsonLineEndingsDoNotDependOnTheSystem) {
+    const auto directory = std::filesystem::temp_directory_path() / "pipeline_out_eol";
+    const auto read_bytes = [](const std::filesystem::path& file) {
+        std::ifstream in(file, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    };
+    ASSERT_TRUE(write_occelmnt_xml({}, (directory / "events.xml").string()));
+    ASSERT_TRUE(write_events_json({}, (directory / "events.json").string()));
+    const std::string xml = read_bytes(directory / "events.xml");
+    const std::string json = read_bytes(directory / "events.json");
+    ASSERT_NE(xml.find("\r\n"), std::string::npos);
+    EXPECT_EQ(xml.find("\r\r"), std::string::npos);
+    for (std::size_t i = xml.find('\n'); i != std::string::npos; i = xml.find('\n', i + 1))
+        EXPECT_TRUE(i > 0 && xml[i - 1] == '\r');
+    EXPECT_EQ(json.find('\r'), std::string::npos);
+    std::filesystem::remove_all(directory);
+}
+
 TEST(PipelineExport, PrefetchNeverAsksTheArchiveForAStarList) {
     catalog::Star star;
     star.source_id = 3363101199707149440;
