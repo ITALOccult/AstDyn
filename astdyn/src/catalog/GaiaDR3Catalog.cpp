@@ -21,7 +21,10 @@
 #  pragma clang diagnostic pop
 #endif
 
+#include "astdyn/io/NetworkPolicy.hpp"
+
 #include <sqlite3.h>
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <memory>
@@ -126,6 +129,50 @@ ioc::gaia::OrbitQueryParams to_upstream(const OrbitQuery& q) {
     return p;
 }
 
+// ---------------------------------------------------------------------------
+// Fixed star list (initialize_from_stars): same corridor geometry as upstream
+// ---------------------------------------------------------------------------
+
+/// G of 99 is the Star type's "not measured"; a star the caller listed
+/// explicitly is not dropped for lacking a magnitude.
+bool is_within_magnitude(const Star& star, double max_magnitude) {
+    constexpr double kMissingMagnitude = 99.0;
+    return star.g_mag >= kMissingMagnitude || star.g_mag <= max_magnitude;
+}
+
+std::vector<Star> stars_near_path(const std::vector<Star>& stars,
+                                  const std::vector<ioc::gaia::CelestialPoint>& path,
+                                  double width_deg, double max_magnitude) {
+    std::vector<Star> near;
+    for (const auto& star : stars) {
+        const double distance_deg = ioc::gaia::distanceToPath(star.ra.to_deg(), star.dec.to_deg(), path);
+        if (distance_deg <= width_deg && is_within_magnitude(star, max_magnitude)) near.push_back(star);
+    }
+    return near;
+}
+
+std::vector<ioc::gaia::CelestialPoint> corridor_path(const CorridorQuery& q) {
+    std::vector<ioc::gaia::CelestialPoint> path;
+    for (const auto& point : q.path) path.emplace_back(point.ra().to_deg(), point.dec().to_deg());
+    return path;
+}
+
+StarAstrometricErrors errors_of(const Star& s) {
+    StarAstrometricErrors e;
+    e.ra_error_mas = s.ra_error_mas;
+    e.dec_error_mas = s.dec_error_mas;
+    e.parallax_error_mas = s.parallax_error_mas;
+    e.pmra_error_mas_yr = s.pmra_error_mas_yr;
+    e.pmdec_error_mas_yr = s.pmdec_error_mas_yr;
+    e.astrometric_params_solved = s.astrometric_params_solved;
+    e.ra_dec_corr = s.ra_dec_corr;           e.ra_parallax_corr = s.ra_parallax_corr;
+    e.ra_pmra_corr = s.ra_pmra_corr;         e.ra_pmdec_corr = s.ra_pmdec_corr;
+    e.dec_parallax_corr = s.dec_parallax_corr; e.dec_pmra_corr = s.dec_pmra_corr;
+    e.dec_pmdec_corr = s.dec_pmdec_corr;     e.parallax_pmra_corr = s.parallax_pmra_corr;
+    e.parallax_pmdec_corr = s.parallax_pmdec_corr; e.pmra_pmdec_corr = s.pmra_pmdec_corr;
+    return e;
+}
+
 } // namespace
 
 // ============================================================================
@@ -175,6 +222,15 @@ struct GaiaDR3Catalog::Impl {
     // UnifiedGaiaCatalog is a singleton itself; we just hold a reference to it
     // after initialization.
     bool initialized = false;
+    /// Set by initialize_from_stars(): queries never reach UnifiedGaiaCatalog.
+    std::optional<std::vector<Star>> star_list;
+
+    [[nodiscard]] const Star* find_in_list(int64_t source_id) const {
+        if (!star_list) return nullptr;
+        const auto it = std::find_if(star_list->begin(), star_list->end(),
+                                     [source_id](const Star& s) { return s.source_id == source_id; });
+        return it == star_list->end() ? nullptr : &*it;
+    }
 };
 
 // ============================================================================
@@ -189,6 +245,10 @@ namespace {
 
 void GaiaDR3Catalog::initialize(const std::string& json_config_path) {
     std::lock_guard<std::mutex> lock(g_mutex);
+    // The online backends swallow network errors into empty results, which in
+    // off-line mode would look like "no star on the path".
+    if (io::is_offline_mode() && json_config_path.find("online") != std::string::npos)
+        throw io::OfflineModeError("Gaia archive (online catalog backend)");
     bool ok = ioc::gaia::UnifiedGaiaCatalog::initialize(json_config_path);
     if (!ok) {
         throw CatalogError("GaiaDR3Catalog: failed to initialize from config: " + json_config_path);
@@ -197,6 +257,15 @@ void GaiaDR3Catalog::initialize(const std::string& json_config_path) {
         g_instance.reset(new GaiaDR3Catalog());
     }
     g_instance->impl_->initialized = true;
+    g_instance->impl_->star_list.reset();
+    g_initialized.store(true, std::memory_order_release);
+}
+
+void GaiaDR3Catalog::initialize_from_stars(std::vector<Star> stars) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_instance) g_instance.reset(new GaiaDR3Catalog());
+    g_instance->impl_->initialized = true;
+    g_instance->impl_->star_list = std::move(stars);
     g_initialized.store(true, std::memory_order_release);
 }
 
@@ -216,7 +285,7 @@ void GaiaDR3Catalog::shutdown() noexcept {
     if (g_instance) {
         // Mark as uninitialized before destruction to prevent concurrent access.
         g_initialized.store(false, std::memory_order_release);
-        ioc::gaia::UnifiedGaiaCatalog::shutdown();
+        if (!g_instance->impl_->star_list) ioc::gaia::UnifiedGaiaCatalog::shutdown();
         g_instance.reset();
     }
 }
@@ -232,16 +301,27 @@ bool GaiaDR3Catalog::is_initialized() const noexcept {
     return impl_->initialized;
 }
 
+bool GaiaDR3Catalog::is_star_list() const noexcept {
+    return impl_->star_list.has_value();
+}
+
 // ============================================================================
 // Spatial queries
 // ============================================================================
 
 std::vector<Star> GaiaDR3Catalog::query_cone(const ConeQuery& params) const {
+    if (impl_->star_list) {
+        const std::vector<ioc::gaia::CelestialPoint> centre{{params.ra.to_deg(), params.dec.to_deg()}};
+        return stars_near_path(*impl_->star_list, centre, params.radius.to_deg(), params.max_magnitude);
+    }
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     return from_upstream(upstream.queryCone(to_upstream(params)));
 }
 
 std::vector<Star> GaiaDR3Catalog::query_corridor(const CorridorQuery& params) const {
+    if (impl_->star_list)
+        return stars_near_path(*impl_->star_list, corridor_path(params), params.width.to_deg(),
+                               params.max_magnitude);
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     return from_upstream(upstream.queryCorridor(to_upstream(params)));
 }
@@ -250,6 +330,9 @@ std::vector<Star> GaiaDR3Catalog::query_orbit(
     const OrbitQuery& params,
     ProgressCallback /*progress*/) const
 {
+    if (impl_->star_list)
+        return stars_near_path(*impl_->star_list, ioc::gaia::sampleOrbitPath(to_upstream(params)),
+                               params.width.to_deg(), params.max_magnitude);
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     return from_upstream(upstream.queryOrbit(to_upstream(params)));
 }
@@ -259,6 +342,10 @@ std::vector<Star> GaiaDR3Catalog::query_orbit(
 // ============================================================================
 
 std::optional<Star> GaiaDR3Catalog::by_source_id(int64_t source_id) const {
+    if (impl_->star_list) {
+        if (const Star* star = impl_->find_in_list(source_id)) return *star;
+        return std::nullopt;
+    }
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto result = upstream.queryBySourceId(static_cast<uint64_t>(source_id));
     if (!result) return std::nullopt;
@@ -266,6 +353,7 @@ std::optional<Star> GaiaDR3Catalog::by_source_id(int64_t source_id) const {
 }
 
 std::optional<Star> GaiaDR3Catalog::by_name(const std::string& name) const {
+    if (impl_->star_list) return std::nullopt;
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto result = upstream.queryByName(name);
     if (!result) return std::nullopt;
@@ -273,6 +361,7 @@ std::optional<Star> GaiaDR3Catalog::by_name(const std::string& name) const {
 }
 
 std::optional<Star> GaiaDR3Catalog::by_hd(const std::string& hd) const {
+    if (impl_->star_list) return std::nullopt;
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto result = upstream.queryByHD(hd);
     if (!result) return std::nullopt;
@@ -280,6 +369,7 @@ std::optional<Star> GaiaDR3Catalog::by_hd(const std::string& hd) const {
 }
 
 std::optional<Star> GaiaDR3Catalog::by_hipparcos(const std::string& hip) const {
+    if (impl_->star_list) return std::nullopt;
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto result = upstream.queryByHipparcos(hip);
     if (!result) return std::nullopt;
@@ -287,6 +377,7 @@ std::optional<Star> GaiaDR3Catalog::by_hipparcos(const std::string& hip) const {
 }
 
 std::optional<Star> GaiaDR3Catalog::by_tycho2(const std::string& tyc) const {
+    if (impl_->star_list) return std::nullopt;
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto result = upstream.queryByTycho2(tyc);
     if (!result) return std::nullopt;
@@ -300,6 +391,7 @@ std::optional<Star> GaiaDR3Catalog::by_tycho2(const std::string& tyc) const {
 CatalogStats GaiaDR3Catalog::statistics() const noexcept {
     // IOC_GaiaLib exposes stats via getStatistics() returning its own struct.
     // We do a best-effort mapping; unmapped fields remain zero-initialised.
+    if (impl_->star_list) return {};
     auto& upstream = ioc::gaia::UnifiedGaiaCatalog::getInstance();
     auto s = upstream.getStatistics();
     CatalogStats out;
@@ -311,6 +403,7 @@ CatalogStats GaiaDR3Catalog::statistics() const noexcept {
 }
 
 void GaiaDR3Catalog::clear_cache() noexcept {
+    if (impl_->star_list) return;
     ioc::gaia::UnifiedGaiaCatalog::getInstance().clearCache();
 }
 
@@ -416,6 +509,13 @@ void cache_write(sqlite3* db, int64_t sid, const StarAstrometricErrors& e) {
 
 std::optional<StarAstrometricErrors>
 GaiaDR3Catalog::fetch_astrometric_errors(int64_t source_id) const {
+    // A fixed list is the whole truth: its errors, or none, never the archive.
+    if (impl_->star_list) {
+        const Star* star = impl_->find_in_list(source_id);
+        const bool has_errors = star && (star->ra_error_mas > 0.0 || star->pmra_error_mas_yr > 0.0);
+        if (!has_errors) return std::nullopt;
+        return errors_of(*star);
+    }
     // 1. Local cache first (offline path).
     sqlite3* cache = open_error_cache();
     if (auto hit = cache_read(cache, source_id)) {
@@ -446,6 +546,9 @@ GaiaDR3Catalog::fetch_astrometric_errors(int64_t source_id) const {
         e.parallax_pmra_corr = s.parallax_pmra_corr;
         e.parallax_pmdec_corr= s.parallax_pmdec_corr;
         e.pmra_pmdec_corr    = s.pmra_pmdec_corr;
+    } catch (const io::OfflineModeError&) {
+        if (cache) sqlite3_close(cache);
+        throw;
     } catch (const std::exception&) {
         if (cache) sqlite3_close(cache);
         return std::nullopt;  // offline and not cached: honest failure
@@ -497,6 +600,8 @@ std::optional<StarPhotometry> photometry_from_archive(int64_t source_id) {
         if (rows.empty()) return std::nullopt;
         const auto& s = rows.front();
         return StarPhotometry{s.phot_g_mean_mag, s.phot_bp_mean_mag, s.phot_rp_mean_mag};
+    } catch (const io::OfflineModeError&) {
+        throw;
     } catch (const std::exception&) {
         return std::nullopt;  // offline and not cached: honest failure
     }
@@ -505,6 +610,11 @@ std::optional<StarPhotometry> photometry_from_archive(int64_t source_id) {
 } // namespace
 
 std::optional<StarPhotometry> GaiaDR3Catalog::fetch_photometry(int64_t source_id) const {
+    if (impl_->star_list) {
+        const Star* star = impl_->find_in_list(source_id);
+        if (!star) return std::nullopt;
+        return StarPhotometry{star->g_mag, star->bp_mag, star->rp_mag};
+    }
     sqlite3* cache = open_error_cache();
     auto photometry = photometry_cache_read(cache, source_id);
     if (!photometry) {

@@ -1,4 +1,5 @@
 #include "astdyn/io/HorizonsClient.hpp"
+#include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
@@ -57,6 +58,7 @@ HorizonsClient::~HorizonsClient() {
 }
 
 std::expected<std::string, HorizonsError> HorizonsClient::fetch_url(const std::string& url) {
+    require_network_access("JPL Horizons");
     CURL* curl = curl_easy_init();
     if (!curl) return std::unexpected(HorizonsError::NetworkError);
 

@@ -917,19 +917,8 @@ namespace {
     }
 }
 
-std::vector<GaiaStar> UnifiedGaiaCatalog::queryOrbit(const OrbitQueryParams& params) const {
-    if (!params.isValid()) {
-        throw std::runtime_error("Invalid orbit query parameters");
-    }
-
-    // Convert orbit to corridor path
-    CorridorQueryParams corridor_params;
-    corridor_params.width = params.width;
-    corridor_params.max_magnitude = params.max_magnitude;
-    corridor_params.min_parallax = -1.0; // Default
-    corridor_params.max_results = 0; // Default
-    corridor_params.max_cones = params.max_cones; // propaga il cap sui coni
-
+std::vector<CelestialPoint> sampleOrbitPath(const OrbitQueryParams& params) {
+    std::vector<CelestialPoint> path;
     double step = params.step_size;
     if (step <= 0) {
         // Default sampling: 100 points across the interval
@@ -962,7 +951,7 @@ std::vector<GaiaStar> UnifiedGaiaCatalog::queryOrbit(const OrbitQueryParams& par
             double ra = evaluateChebyshev(t, active_poly->t_start, active_poly->t_end, active_poly->coeffs_ra);
             double dec = evaluateChebyshev(t, active_poly->t_start, active_poly->t_end, active_poly->coeffs_dec);
             
-            corridor_params.path.emplace_back(ra, dec);
+            path.emplace_back(ra, dec);
         }
     }
     
@@ -982,13 +971,36 @@ std::vector<GaiaStar> UnifiedGaiaCatalog::queryOrbit(const OrbitQueryParams& par
              double dec = evaluateChebyshev(t, active_poly->t_start, active_poly->t_end, active_poly->coeffs_dec);
              
              // Avoid duplicate if step landed exactly on end
-             if (corridor_params.path.empty() || 
-                 std::abs(corridor_params.path.back().ra - ra) > 1e-6 || 
-                 std::abs(corridor_params.path.back().dec - dec) > 1e-6) {
-                 corridor_params.path.emplace_back(ra, dec);
+             if (path.empty() || 
+                 std::abs(path.back().ra - ra) > 1e-6 || 
+                 std::abs(path.back().dec - dec) > 1e-6) {
+                 path.emplace_back(ra, dec);
              }
          }
     }
+    return path;
+}
+
+double distanceToPath(double ra_deg, double dec_deg, const std::vector<CelestialPoint>& path) {
+    if (path.empty()) return std::numeric_limits<double>::max();
+    if (path.size() == 1)
+        return angularDistance({ra_deg, dec_deg}, {path.front().ra, path.front().dec});
+    return pointToPolylineDistance(ra_deg, dec_deg, path);
+}
+
+std::vector<GaiaStar> UnifiedGaiaCatalog::queryOrbit(const OrbitQueryParams& params) const {
+    if (!params.isValid()) {
+        throw std::runtime_error("Invalid orbit query parameters");
+    }
+
+    // Convert orbit to corridor path
+    CorridorQueryParams corridor_params;
+    corridor_params.width = params.width;
+    corridor_params.max_magnitude = params.max_magnitude;
+    corridor_params.min_parallax = -1.0; // Default
+    corridor_params.max_results = 0; // Default
+    corridor_params.max_cones = params.max_cones; // propaga il cap sui coni
+    corridor_params.path = sampleOrbitPath(params);
 
     if (corridor_params.path.size() < 2) {
          // Need at least 2 points for a corridor.

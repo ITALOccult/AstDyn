@@ -31,6 +31,8 @@ struct AstDysOrbit {
     double epoch_mjd_tt = 0.0;
     /// Absolute magnitude and slope, when the MAG record is present.
     double h_mag = 0.0, g_slope = 0.15;
+    /// True when the file has a MAG record (h_mag and g_slope come from it).
+    bool has_magnitude = false;
 };
 
 /**
@@ -77,7 +79,7 @@ public:
             } else if (tag == "MJD") {
                 ss >> orb.epoch_mjd_tt;      // the trailing "TDT" is left in the stream
             } else if (tag == "MAG") {
-                ss >> orb.h_mag >> orb.g_slope;
+                orb.has_magnitude = static_cast<bool>(ss >> orb.h_mag >> orb.g_slope);
             } else if (tag == "COV") {
                 double v;
                 while (ss >> v) cov_values.push_back(v);

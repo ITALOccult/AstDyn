@@ -33,6 +33,7 @@ add_executable(astdyn_unit_tests
     test_rwo_parser.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
+    test_offline_inputs.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

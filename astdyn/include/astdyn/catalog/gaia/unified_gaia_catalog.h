@@ -318,6 +318,18 @@ private:
     friend class std::default_delete<UnifiedGaiaCatalog>; // Allow std::unique_ptr to delete
 };
 
+/**
+ * @brief Sky path of an orbit query: the Chebyshev polynomials sampled every
+ *        step_size (100 samples when step_size is 0), end point included.
+ */
+std::vector<CelestialPoint> sampleOrbitPath(const OrbitQueryParams& params);
+
+/**
+ * @brief Smallest angular distance [deg] from a point to a sky path; with a
+ *        single-point path, the distance to that point.
+ */
+double distanceToPath(double ra_deg, double dec_deg, const std::vector<CelestialPoint>& path);
+
 } // namespace ioc::gaia
 
 #endif // IOC_GAIALIB_UNIFIED_CATALOG_H

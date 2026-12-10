@@ -114,6 +114,17 @@ public:
     static void initialize(const std::string& json_config_path);
 
     /**
+     * @brief Initialize the catalog with a fixed list of stars, held in memory.
+     *
+     * Used when the caller supplies the stars itself (ioccultcalc --star
+     * <file.csv>): every query is answered from this list, by the same
+     * corridor geometry as the full catalogue, and the error model and
+     * photometry come from the list too, so no catalogue file and no network
+     * access is ever needed.
+     */
+    static void initialize_from_stars(std::vector<Star> stars);
+
+    /**
      * @brief Access the singleton instance.
      * @throws CatalogNotInitialized if initialize() was not called.
      */
@@ -125,6 +136,9 @@ public:
     static void shutdown() noexcept;
 
     [[nodiscard]] bool is_initialized() const noexcept;
+
+    /// True when the catalog was initialized from a fixed list of stars.
+    [[nodiscard]] bool is_star_list() const noexcept;
 
     // -----------------------------------------------------------------------
     // Spatial queries

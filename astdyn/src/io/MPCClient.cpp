@@ -1,5 +1,6 @@
 #include "astdyn/io/MPCClient.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/io/NetworkPolicy.hpp"
 #include <curl/curl.h>
 #include <sstream>
 #include <iostream>
@@ -30,6 +31,7 @@ MPCClient::~MPCClient() {
 
 std::expected<std::vector<observations::OpticalObservation>, MPCError> 
 MPCClient::fetch_observations(const std::string& target) {
+    require_network_access("Minor Planet Center");
     if (!curl_handle_) return std::unexpected(MPCError::NetworkError);
 
     // MPC Query URL (simplified for example, real implementation would use MPC's export API)

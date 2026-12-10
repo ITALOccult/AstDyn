@@ -14,6 +14,7 @@ This manual supersedes the earlier separate documents `ioccultcalc_guide.md`,
 1. [What ioccultcalc does](#1-what-ioccultcalc-does)
 2. [Installation and external data](#2-installation-and-external-data)
 3. [Quick start](#3-quick-start)
+3bis. [Off-line use with local data (OccultWatcher Cloud)](#3bis-off-line-use-with-local-data-occultwatcher-cloud)
 4. [Configuration files](#4-configuration-files)
 5. [Selecting objects and the time window](#5-selecting-objects-and-the-time-window)
 6. [The physical model](#6-the-physical-model)
@@ -200,9 +201,58 @@ ioccultcalc --conf vesta.yaml
 | `--svg-output <f>` | world map |
 | `--bsp <file>` | SPK file with satellite ephemerides |
 | `--system-ids <ids>` | NAIF IDs of system bodies, e.g. `101,201` |
+| `--star <id or file>` | a Gaia `source_id` to keep, or a CSV file of stars searched instead of the catalogue (§3bis) |
+| `--asteroid-info <file>` | CSV with name, diameter and diameter error per asteroid (§3bis) |
+| `--eq1 <file>` | AstDyS `.eq1` orbit of the single `--asteroid` |
+| `--elements-dir <dir>` | directory of `<number>.eq1` orbits (same as `objects.elements_dir`) |
+| `--ephemeris <file>` | planetary ephemeris (`ephemeris.file`) |
+| `--asteroid-ephemeris <file>` | SPK of the perturbing asteroids (`ephemeris.asteroid_file`) |
+| `--off-line-mode` | never go online (§3bis) |
 
 Where a setting exists in both places, the configuration file takes precedence
 over the command line, which in turn takes precedence over the legacy flat keys.
+
+---
+
+## 3bis. Off-line use with local data (OccultWatcher Cloud)
+
+`ioccultcalc` can run with every input supplied locally, one asteroid and one star at a
+time, for example to compute an AstDyS-based prediction next to a JPL-based one:
+
+```bash
+ioccultcalc --off-line-mode \
+    --asteroid 9091 --eq1 9091.eq1 --asteroid-info asteroids.csv \
+    --star star.csv \
+    --ephemeris de440s.bsp --asteroid-ephemeris sb441-n16.bsp \
+    --jd-start 2461399.5 --duration 1 \
+    --xml-output 9091.xml
+```
+
+| Input | Option | Format |
+|---|---|---|
+| Orbit, H and G | `--eq1` (one asteroid) or `--elements-dir` | AstDyS `.eq1`; H and G from its `MAG` record |
+| Name, diameter, diameter error | `--asteroid-info` | CSV, see `docs/FORMATS.md` §6 |
+| Stars | `--star <file.csv>` | CSV with Gaia `gaia_source` column names, see `docs/FORMATS.md` §5 |
+| Planetary ephemeris | `--ephemeris` | JPL DE `.bsp` |
+| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers) |
+
+With `--off-line-mode`:
+
+- any attempt to reach JPL Horizons, the Gaia archive, AstDyS or the MPC stops the program
+  with exit code 3 and a message naming the service;
+- a missing or unreadable `.eq1` is an error (exit code 1), never a silent fall back to a
+  Horizons orbit; the same holds whenever `--eq1` is given, on line or not;
+- an asteroid without a diameter (from `--asteroid-info` or the local diameter catalogue) or
+  without a `MAG` record is an error, not a default value;
+- any error in one asteroid stops the run instead of skipping it.
+
+Without `--off-line-mode` the same files can be used, and Horizons fills only what they leave
+empty. When the orbit comes from `--eq1` or `--elements-dir` and the `.eq1` has a
+covariance, the path uncertainty is computed from it. The diameter error goes into the
+occelmnt `<Object>` record, H and G into `<Orbit>`.
+
+Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
+3 network access refused in off-line mode.
 
 ---
 

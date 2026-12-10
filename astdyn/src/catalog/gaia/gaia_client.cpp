@@ -1,4 +1,5 @@
 #include <astdyn/catalog/gaia/gaia_client.h>
+#include <astdyn/io/NetworkPolicy.hpp>
 #include <sstream>
 #include <iomanip>
 #include <chrono>
@@ -141,6 +142,7 @@ size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp) {
 }
 
 std::string curlPost(const std::string& url, const std::string& data) {
+    astdyn::io::require_network_access("Gaia archive (" + url + ")");
     CURL* curl = curl_easy_init();
     if (!curl) {
         throw GaiaException(ErrorCode::NETWORK_ERROR, "Failed to initialize CURL");

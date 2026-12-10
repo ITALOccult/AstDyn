@@ -12,6 +12,9 @@
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/astrometry/OccultationMapper.hpp"
 #include "astdyn/io/HorizonsClient.hpp"
+#include "astdyn/io/NetworkPolicy.hpp"
+#include "astdyn/io/AsteroidInfoReader.hpp"
+#include "astdyn/catalog/StarCsvReader.hpp"
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
 #include "astdyn/catalog/GaiaToJohnson.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
@@ -82,7 +85,7 @@ static std::string nome_da_catalogo(const std::string& numero) {
         if (sqlite3_open_v2(db.c_str(), &conn, SQLITE_OPEN_READONLY, nullptr) != SQLITE_OK) {
             if (conn) sqlite3_close(conn);
             std::cout << "[nomi] catalogo non disponibile (" << db << "): "
-                      << "gli asteroidi compariranno con il solo numero\#include <utility>\nn";
+                      << "gli asteroidi compariranno con il solo numero\n";
             return "";
         }
         sqlite3_stmt* st = nullptr;
@@ -233,10 +236,23 @@ void assegna_magnitudini_johnson(const catalog::Star& stella, OccultationEvent& 
     if (auto r = catalog::cousins_r_from_gaia(fotometria.g_mag, bp_rp_mag)) ev.mag_r = *r;
 }
 
+/// Physical data of one body as written to the occelmnt <Object> and <Orbit>
+/// records. Where each value came from is decided in resolve_asteroid_physics.
+struct AsteroidPhysics {
+    std::string name;                 ///< empty: the number is used
+    double diameter_km = 0.0;
+    double diameter_sigma_km = 0.0;   ///< 0 when not known
+    double h_mag = 0.0;
+    double g_slope = 0.15;
+};
+
 OccultationEvent candidate_to_event(const OccultationCandidate& cand, const std::string& ast_id,
                                     const physics::KeplerianStateTyped<core::ECLIPJ2000>& el,
-                                    double diameter_km, double h_mag,
-                                    const std::string& ast_name = "", double g_slope = 0.15) {
+                                    const AsteroidPhysics& body) {
+    const double diameter_km = body.diameter_km;
+    const double h_mag = body.h_mag;
+    const double g_slope = body.g_slope;
+    const std::string& ast_name = body.name;
     constexpr double kEarthRadiusM = 6378137.0;
     const auto& pr = cand.params;
     OccultationEvent ev;
@@ -361,7 +377,7 @@ OccultationEvent candidate_to_event(const OccultationCandidate& cand, const std:
     ev.d_ra_s_hr   = pr.d_ra_arcsec_hr / 15.0;
     ev.d_dec_as_hr = pr.d_dec_arcsec_hr;
     ev.taxonomy = "";
-    ev.diameter_uncertainty_km = 0.0;
+    ev.diameter_uncertainty_km = body.diameter_sigma_km;
     ev.moon_in_planet_shadow   = 0;
 
     // ---- <Orbit> : low-precision, for plotting only -----------------------
@@ -377,7 +393,7 @@ OccultationEvent candidate_to_event(const OccultationCandidate& cand, const std:
     ev.perihelion_au      = el.a.to_au() * (1.0 - el.e);
     ev.h0          = h_mag;
     ev.coeff_log_r = 5.0;           // standard for asteroids
-    ev.g_param     = 0.15;
+    ev.g_param     = g_slope;
 
     // ---- <Errors> : this is where SCOPE surfaces --------------------------
     // These fields are only meaningful when a covariance was supplied and
@@ -545,7 +561,200 @@ static std::string default_planetary_ephemeris_path() {
     return directory + "de440s.bsp";
 }
 
+/// Value of --star: a local file of stars, or a source_id kept after the search.
+struct StarSelection {
+    std::string star_file;
+    std::optional<std::string> source_id;
+};
+
+StarSelection parse_star_option(const po::variables_map& vm) {
+    if (!vm.count("star")) return {};
+    const std::string value = vm["star"].as<std::string>();
+    if (std::filesystem::is_regular_file(value)) return {value, std::nullopt};
+    const bool is_source_id = !value.empty() && value.find_first_not_of("0123456789") == std::string::npos;
+    if (!is_source_id)
+        throw std::runtime_error("--star: '" + value + "' is neither an existing file nor a Gaia source_id");
+    return {"", value};
+}
+
+/// Stars come from the --star file when given, otherwise from the configured catalogue.
+void initialize_star_catalog(const StarSelection& stars, const core::IOCConfig& adv_cfg) {
+    if (!stars.star_file.empty()) {
+        auto list = catalog::read_gaia_star_csv(stars.star_file);
+        std::cout << "[stelle] " << list.size() << " stelle da " << stars.star_file
+                  << " (nessun catalogo, nessun accesso all'archivio Gaia)\n";
+        catalog::GaiaDR3Catalog::initialize_from_stars(std::move(list));
+        return;
+    }
+    // M2 fix: catalog config from --conf or hardcoded default
+    const std::string catalog_json = adv_cfg.get<std::string>("catalog_config",
+        R"({"catalog_type":"sqlite_dr3","sqlite_file_path":"~/.catalog/crossreference/gaia_dr3_occult_pro.db"})");
+    catalog::GaiaDR3Catalog::initialize(catalog_json);
+}
+
+/// --ephemeris and --asteroid-ephemeris override the configuration.
+void apply_ephemeris_options(const po::variables_map& vm, AstDynEngine& engine) {
+    if (!vm.count("ephemeris") && !vm.count("asteroid-ephemeris")) return;
+    AstDynConfig cfg = engine.config();
+    if (vm.count("ephemeris")) cfg.ephemeris_file = vm["ephemeris"].as<std::string>();
+    if (vm.count("asteroid-ephemeris")) cfg.asteroid_ephemeris_file = vm["asteroid-ephemeris"].as<std::string>();
+    engine.set_config(cfg);
+}
+
+/// In off-line mode every input file must be readable before any computation.
+void require_readable_file(const std::string& path, const std::string& what) {
+    if (!std::ifstream(path).good())
+        throw std::runtime_error(what + " not found or unreadable: " + path);
+}
+
+/// Orbit of one asteroid and the data that came with it from the .eq1.
+struct LoadedOrbit {
+    physics::KeplerianStateTyped<core::ECLIPJ2000> elements;
+    std::optional<astdyn::Matrix6d> covariance_au_day;     ///< from the COV records
+    std::optional<std::pair<double, double>> h_and_g;     ///< from the MAG record
+};
+
+/// Covariance of an .eq1 as Cartesian ECLIPJ2000 in AU and days, the same
+/// route as the --covariance flow: to_si (a->km, lambda->rad), then the
+/// Jacobian of the equinoctial elements. Works on a copy: the raw elements
+/// are still needed in AstDyS units by equinoctial_to_keplerian.
+astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit) {
+    constexpr double kAuKm = 149597870.700;
+    io::CovarianceIO::to_si(orbit);
+    coordinates::EquinoctialElements equinoctial(
+        orbit.elements(0), orbit.elements(1), orbit.elements(2),
+        orbit.elements(3), orbit.elements(4), orbit.elements(5));
+    const astdyn::Matrix6d jacobian = equinoctial.jacobian_to_cartesian();
+    const astdyn::Matrix6d covariance_km = jacobian * orbit.covariance * jacobian.transpose();
+    Eigen::Matrix<double, 6, 1> scale;
+    scale << 1.0 / kAuKm, 1.0 / kAuKm, 1.0 / kAuKm,
+             constants::SECONDS_PER_DAY / kAuKm, constants::SECONDS_PER_DAY / kAuKm,
+             constants::SECONDS_PER_DAY / kAuKm;
+    return scale.asDiagonal() * covariance_km * scale.asDiagonal();
+}
+
+/// Reads one AstDyS .eq1; throws if the file cannot be read or parsed.
+LoadedOrbit orbit_from_eq1(const std::string& path, const std::string& id) {
+    const auto orbit = io::CovarianceIO::read_eq1(path);
+    const auto epoch = time::to_tdb(time::EpochTT::from_mjd(orbit.epoch_mjd_tt));
+    LoadedOrbit loaded;
+    // read_eq1 da' a in AU e lambda in GRADI (unita' AstDyS grezze), che e'
+    // cio' che equinoctial_to_keplerian si aspetta: passare lambda gia' in
+    // radianti lo converte due volte e sbaglia M di decine di gradi.
+    loaded.elements = io::AstDysOrbitFitter::equinoctial_to_keplerian(
+        orbit.elements(0), orbit.elements(1), orbit.elements(2),
+        orbit.elements(3), orbit.elements(4), orbit.elements(5), epoch);
+    if (!orbit.covariance.isZero(0.0)) loaded.covariance_au_day = eq1_cartesian_covariance(orbit);
+    if (orbit.has_magnitude) loaded.h_and_g = std::make_pair(orbit.h_mag, orbit.g_slope);
+    std::cout << "[ioccultcalc] '" << id << "' caricato da " << path
+              << " (elementi @MJD " << orbit.epoch_mjd_tt << " TT"
+              << (orbit.has_magnitude ? ", H e G dal record MAG" : "") << ")\n";
+    return loaded;
+}
+
+/// Where the orbits come from: --eq1 for a single asteroid, else <dir>/<id>.eq1.
+struct OrbitFiles {
+    std::string single_eq1;     ///< --eq1
+    std::string elements_dir;   ///< --elements-dir or objects.elements_dir
+    bool is_offline = false;
+
+    [[nodiscard]] std::string path_for(const std::string& id) const {
+        if (!single_eq1.empty()) return single_eq1;
+        return elements_dir.empty() ? std::string() : elements_dir + "/" + id + ".eq1";
+    }
+    /// A missing or unreadable .eq1 is an error, never a silent Horizons fallback.
+    [[nodiscard]] bool is_eq1_mandatory() const { return is_offline || !single_eq1.empty(); }
+};
+
+/// The .eq1 orbit, or nullopt when there is none and a Horizons orbit is allowed.
+std::optional<LoadedOrbit> load_local_orbit(const std::string& id, const OrbitFiles& files) {
+    const std::string path = files.path_for(id);
+    const bool has_file = !path.empty() && std::filesystem::exists(path);
+    if (!has_file) {
+        if (!files.is_eq1_mandatory()) return std::nullopt;
+        throw std::runtime_error(path.empty()
+            ? "no .eq1 orbit for '" + id + "' (off-line mode: give --eq1 or --elements-dir)"
+            : "orbit file not found: " + path);
+    }
+    try {
+        return orbit_from_eq1(path, id);
+    } catch (const std::exception& e) {
+        if (files.is_eq1_mandatory())
+            throw std::runtime_error("cannot read orbit file " + path + ": " + e.what());
+        std::cerr << "[ioccultcalc] '" << id << "': errore leggendo " << path
+                  << " (" << e.what() << "); fallback a Horizons\n";
+        return std::nullopt;
+    }
+}
+
+/// Inputs from which the physical data of one asteroid are taken.
+struct PhysicsSources {
+    const io::AsteroidInfo* info = nullptr;                 ///< --asteroid-info row
+    std::optional<std::pair<double, double>> h_and_g;      ///< .eq1 MAG record
+    bool is_offline = false;
+};
+
+/// Local sources first: --asteroid-info, then the local diameter catalogue,
+/// then H and G from the .eq1.
+AsteroidPhysics physics_from_local_sources(const std::string& id, const PhysicsSources& sources) {
+    AsteroidPhysics body;
+    if (sources.info) {
+        body.name = sources.info->name;
+        body.diameter_km = sources.info->diameter_km.value_or(0.0);
+        body.diameter_sigma_km = sources.info->diameter_error_km.value_or(0.0);
+    }
+    if (body.diameter_km <= 0.0) {
+        const auto [catalog_km, catalog_sigma_km] = diametro_da_catalogo(id);
+        body.diameter_km = catalog_km;
+        body.diameter_sigma_km = catalog_sigma_km;
+    }
+    if (sources.h_and_g) std::tie(body.h_mag, body.g_slope) = *sources.h_and_g;
+    return body;
+}
+
+/// Horizons fills only what the local sources left empty.
+void complete_from_horizons(const std::string& id, bool has_h_and_g,
+                            io::HorizonsClient& horizons, AsteroidPhysics& body) {
+    const bool is_complete = !body.name.empty() && body.diameter_km > 0.0 && has_h_and_g;
+    if (is_complete) return;
+    const auto props = horizons.query_physical_properties(id);
+    if (!props) return;
+    if (body.name.empty()) body.name = props->name;
+    if (body.diameter_km <= 0.0 && props->diameter_km > 0.0) body.diameter_km = props->diameter_km;
+    if (!has_h_and_g) body.h_mag = props->h_mag;
+}
+
+AsteroidPhysics resolve_asteroid_physics(const std::string& id, const PhysicsSources& sources,
+                                         io::HorizonsClient& horizons) {
+    constexpr double kDefaultDiameterKm = 100.0;
+    AsteroidPhysics body = physics_from_local_sources(id, sources);
+    if (!sources.is_offline) complete_from_horizons(id, sources.h_and_g.has_value(), horizons, body);
+    if (sources.is_offline && body.diameter_km <= 0.0)
+        throw std::runtime_error("diameter of '" + id + "' unknown (off-line mode: give it in --asteroid-info)");
+    if (sources.is_offline && !sources.h_and_g)
+        throw std::runtime_error("H and G of '" + id + "' unknown (off-line mode: the .eq1 has no MAG record)");
+    // Diametro ignoto: il predefinito serve perche' con 0 il filtro sul
+    // diametro non potrebbe mai scartare il corpo.
+    if (body.diameter_km <= 0.0) body.diameter_km = kDefaultDiameterKm;
+    return body;
+}
+
+int run(int argc, char** argv);
+
 int main(int argc, char** argv) {
+    // Exit codes: 0 done, 1 error, 3 refused network access in off-line mode.
+    try {
+        return run(argc, argv);
+    } catch (const io::OfflineModeError& e) {
+        std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
+        return 3;
+    } catch (const std::exception& e) {
+        std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
+        return 1;
+    }
+}
+
+int run(int argc, char** argv) {
     po::options_description desc("ioccultcalc: AstDyn Occultation Tool CLI\nUsage: ioccultcalc --asteroid <num1,num2,start-end...> --jd-start <jd> --duration <days>");
     desc.add_options()
         ("help,h", "produce help message")
@@ -580,7 +789,17 @@ int main(int argc, char** argv) {
         ("catalog", po::value<std::string>()->default_value("gaia_dr3"), "stellar catalog to use (gaia_dr3, legacy)")
         ("multibody", po::bool_switch()->default_value(false), "use high-precision multibody propagator for refinement")
         ("star-offset-mas", po::value<double>()->default_value(0.0), "apply RA offset to star in mas (e.g. for duplicity correction)")
-        ("star", po::value<std::string>(), "filter by star source ID")
+        ("star", po::value<std::string>(), "Gaia source_id to keep, or a local CSV file of stars "
+                                           "(gaia_source column names) searched instead of the catalogue")
+        ("asteroid-info", po::value<std::string>(), "local CSV with name, diameter and diameter_error "
+                                                    "per asteroid number (km)")
+        ("eq1", po::value<std::string>(), "local AstDyS .eq1 orbit for the single --asteroid")
+        ("elements-dir", po::value<std::string>(), "directory of <number>.eq1 orbits (same as objects.elements_dir)")
+        ("ephemeris", po::value<std::string>(), "planetary ephemeris (JPL DE .bsp)")
+        ("asteroid-ephemeris", po::value<std::string>(), "SPK of the perturbing asteroids (e.g. sb441-n16.bsp)")
+        ("off-line-mode", po::bool_switch()->default_value(false),
+                          "never go online: any access to Horizons, the Gaia archive, AstDyS or MPC "
+                          "is an error, and so is a missing or unreadable .eq1")
     ;
 
     po::variables_map vm;
@@ -595,6 +814,10 @@ int main(int argc, char** argv) {
         std::cout << desc << "\n";
         return 0;
     }
+    const bool is_offline = vm["off-line-mode"].as<bool>();
+    io::set_offline_mode(is_offline);
+    if (is_offline) std::cout << "[ioccultcalc] modalita' off-line: nessun accesso alla rete\n";
+    const StarSelection star_selection = parse_star_option(vm);
 
     // --- 1. Load Configuration ---
     core::IOCConfig adv_cfg;
@@ -616,16 +839,17 @@ int main(int argc, char** argv) {
         cfg.preferred_catalog = vm["catalog"].as<std::string>();
         engine.set_config(cfg);
     }
-    
+    apply_ephemeris_options(vm, engine);
+    if (is_offline) require_readable_file(engine.config().ephemeris_file, "planetary ephemeris");
+
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem_ptr;
     try {
         auto provider = std::make_shared<ephemeris::DE441Provider>(engine.config().ephemeris_file);
         ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
         ephem_ptr = std::make_shared<ephemeris::PlanetaryEphemeris>(provider);
-        // M2 fix: catalog config from --conf or hardcoded default
-        std::string catalog_json = adv_cfg.get<std::string>("catalog_config",
-            R"({"catalog_type":"sqlite_dr3","sqlite_file_path":"~/.catalog/crossreference/gaia_dr3_occult_pro.db"})");
-        catalog::GaiaDR3Catalog::initialize(catalog_json);
+        initialize_star_catalog(star_selection, adv_cfg);
+    } catch (const io::OfflineModeError&) {
+        throw;
     } catch (const std::exception& e) { 
         std::cerr << "Error initializing engine: " << e.what() << "\n";
         return 1; 
@@ -688,7 +912,11 @@ int main(int argc, char** argv) {
     } else {
         duration = (!vm["duration"].defaulted()) ? vm["duration"].as<double>() : adv_cfg.get<double>("duration", 1.0);
     }
-    double mag_limit = (!vm["mag"].defaulted()) ? vm["mag"].as<double>() : adv_cfg.get<double>("mag", 15.0);
+    // Stars listed in a --star file were chosen by the caller: no magnitude
+    // cut unless one is asked for explicitly.
+    constexpr double kNoMagnitudeLimit = 99.0;
+    const double default_mag_limit = star_selection.star_file.empty() ? 15.0 : kNoMagnitudeLimit;
+    double mag_limit = (!vm["mag"].defaulted()) ? vm["mag"].as<double>() : adv_cfg.get<double>("mag", default_mag_limit);
     
     std::string out_dir = vm.count("out-dir") ? vm["out-dir"].as<std::string>() : adv_cfg.get<std::string>("out-dir", "");
     std::string prefix = (!vm["prefix"].defaulted()) ? vm["prefix"].as<std::string>() : adv_cfg.get<std::string>("prefix", "occ");
@@ -706,7 +934,21 @@ int main(int argc, char** argv) {
     // convertiamo con la catena tipizzata (read_eq1 -> to_si ->
     // equinoctial_to_keplerian), che rispetta frame e unita'. Fallback a
     // Horizons se il file manca o e' illeggibile.
-    std::string elements_dir = adv_cfg.get<std::string>("objects.elements_dir", "");
+    OrbitFiles orbit_files;
+    orbit_files.is_offline = is_offline;
+    orbit_files.elements_dir = vm.count("elements-dir") ? vm["elements-dir"].as<std::string>()
+                                                        : adv_cfg.get<std::string>("objects.elements_dir", "");
+    if (vm.count("eq1")) {
+        if (asteroid_ids.size() != 1)
+            throw std::runtime_error("--eq1 needs exactly one --asteroid");
+        orbit_files.single_eq1 = vm["eq1"].as<std::string>();
+    }
+    std::map<std::string, io::AsteroidInfo> asteroid_info;
+    if (vm.count("asteroid-info")) {
+        asteroid_info = io::read_asteroid_info_csv(vm["asteroid-info"].as<std::string>());
+        std::cout << "[ioccultcalc] dati fisici di " << asteroid_info.size() << " asteroidi da "
+                  << vm["asteroid-info"].as<std::string>() << "\n";
+    }
     // Fase 5: directory dei .rwo per il fit orbitale. L'orchestrator li scarica
     // per i soli positivi del secondo stadio.
     // Catalogo osservatori MPC: senza, le osservazioni vengono ridotte dal
@@ -761,8 +1003,7 @@ int main(int argc, char** argv) {
     constexpr double DEFAULT_SATELLITE_H_MAG       = 15.0;
     // Full properties, not just {H, D}: the designation is needed for the
     // occelmnt <Object> record, which wants "2015 BK290" and not "820987".
-    std::map<std::string, io::PhysicalProperties> stored_props;
-    std::map<std::string, double> stored_diameter_sigma;
+    std::map<std::string, AsteroidPhysics> stored_physics;
     std::unique_ptr<io::SPKReader> system_reader;
 
     // --- 2a. Load Primary Asteroids ---
@@ -770,66 +1011,16 @@ int main(int argc, char** argv) {
         std::cout << "[ioccultcalc] Pre-calcolo polinomi per " << asteroid_ids.size() << " corpi over " << duration << " giorni...\n";
         size_t skipped_count = 0;
         for (const auto& id : asteroid_ids) {
-            // Fase 0: prima l'elemento locale <elements_dir>/<id>.eq1, poi Horizons.
+            // Fase 0: prima l'orbita locale (.eq1), poi Horizons se consentito.
             // Stesso tipo di query_elements (expected), cosi' il resto del loop
             // (if(!elements_opt), *elements_opt) resta invariato.
-            // Covarianza cartesiana (AU/day) calcolata dall'.eq1 se presente,
-            // trasferita al blocco storage per stored_covariances[id].
+            const std::optional<LoadedOrbit> local_orbit = load_local_orbit(id, orbit_files);
             std::optional<astdyn::Matrix6d> eq1_cov_cart_opt;
-                        std::expected<physics::KeplerianStateTyped<core::ECLIPJ2000>, io::HorizonsError> elements_opt =
+            std::expected<physics::KeplerianStateTyped<core::ECLIPJ2000>, io::HorizonsError> elements_opt =
                 std::unexpected(io::HorizonsError{});
-            std::string ef = elements_dir.empty() ? std::string()
-                                                  : (elements_dir + "/" + id + ".eq1");
-            if (!ef.empty() && std::filesystem::exists(ef)) {
-                try {
-                    // read_eq1 da' gli elementi equinoziali in unita' AstDyS grezze:
-                    // a in AU, angoli in rad/deg. equinoctial_to_keplerian vuole
-                    // proprio a in AU (converte lei internamente), quindi NON si
-                    // applica to_si. Gli elementi portano la loro epoca (61200);
-                    // add_asteroid/fit_chebyshev propagano da elements.epoch alla
-                    // finestra usando la via gia' collaudata -- non propaghiamo qui.
-                    auto orb = io::CovarianceIO::read_eq1(ef);
-                    auto t0 = time::to_tdb(time::EpochTT::from_mjd(orb.epoch_mjd_tt));
-                    // Se l'.eq1 porta la covarianza (AstDyS), la trasformo in
-                    // cartesiana AU/day con la STESSA via del flusso --covariance:
-                    // to_si (a->km, lambda->rad) -> EquinoctialElements -> jacobiana.
-                    // Lavoro su una COPIA (orb_cov) per non alterare gli elementi
-                    // grezzi usati subito sotto per equinoctial_to_keplerian.
-                    if (!orb.covariance.isZero(0.0)) {
-                        try {
-                            constexpr double kAuKm_c = 149597870.700;
-                            io::AstDysOrbit orb_cov = orb;
-                            io::CovarianceIO::to_si(orb_cov);   // a->km, lambda->rad
-                            coordinates::EquinoctialElements eqc(
-                                orb_cov.elements(0), orb_cov.elements(1), orb_cov.elements(2),
-                                orb_cov.elements(3), orb_cov.elements(4), orb_cov.elements(5));
-                            const astdyn::Matrix6d Jc = eqc.jacobian_to_cartesian();
-                            const astdyn::Matrix6d C_km_c = Jc * orb_cov.covariance * Jc.transpose();
-                            Eigen::Matrix<double, 6, 1> dc;
-                            dc << 1.0/kAuKm_c, 1.0/kAuKm_c, 1.0/kAuKm_c,
-                                  86400.0/kAuKm_c, 86400.0/kAuKm_c, 86400.0/kAuKm_c;
-                            eq1_cov_cart_opt = dc.asDiagonal() * C_km_c * dc.asDiagonal();
-                        } catch (const std::exception& ce) {
-                            std::cerr << "[ioccultcalc] '" << id << "': covarianza .eq1 non trasformata ("
-                                      << ce.what() << ")\n";
-                        }
-                    }
-                    // read_eq1 restituisce a in AU e lambda in GRADI (unita'
-                    // AstDyS grezze); equinoctial_to_keplerian converte lui
-                    // lambda in radianti quando calcola M = lambda - varpi.
-                    // Passare lambda gia' in radianti lo converte due volte e
-                    // sbaglia M di decine di gradi (osservato: 38.9 invece di
-                    // 72.7 gradi, cioe' 0.2 AU sulla posizione a sei mesi).
-                    elements_opt = io::AstDysOrbitFitter::equinoctial_to_keplerian(
-                        orb.elements(0), orb.elements(1), orb.elements(2),
-                        orb.elements(3), orb.elements(4),
-                        orb.elements(5), t0);
-                    std::cout << "[ioccultcalc] '" << id << "' caricato da " << ef
-                              << " (elementi @MJD " << orb.epoch_mjd_tt << " TT)\n";
-                                } catch (const std::exception& e) {
-                    std::cerr << "[ioccultcalc] '" << id << "': errore leggendo " << ef
-                              << " (" << e.what() << "); fallback a Horizons\n";
-                }
+            if (local_orbit) {
+                elements_opt = local_orbit->elements;
+                eq1_cov_cart_opt = local_orbit->covariance_au_day;
             }
             if (!elements_opt) {
                 elements_opt = horizons.query_elements(id, start_epoch);
@@ -921,34 +1112,17 @@ int main(int argc, char** argv) {
                     if (cov_dal_fit)              stored_covariances[id] = *cov_dal_fit;
                     else if (eq1_cov_cart_opt)    stored_covariances[id] = *eq1_cov_cart_opt;
 
-                    // Il messaggio di provenienza (Horizons o .eq1) e' gia' stato
-                    // stampato nel ramo di caricamento; qui non ripetiamo "Horizons".
-                    auto props = horizons.query_physical_properties(id);
-
-                    // Il diametro MISURATO del catalogo locale ha la precedenza:
-                    // e' lo stesso dato che Horizons restituirebbe, ma disponibile
-                    // senza rete e con la sua incertezza. Horizons resta per gli
-                    // oggetti non numerati o non coperti.
-                    const auto [d_cat, sigma_cat] = diametro_da_catalogo(id);
-
-                    double d = 0.0, sigma = 0.0;
-                    if (d_cat > 0.0) {
-                        d = d_cat; sigma = sigma_cat;
-                    } else if (props && props->diameter_km > 0.0) {
-                        d = props->diameter_km;
-                    } else {
-                        // Diametro ignoto: il predefinito serve perche' con 0 il
-                        // filtro sul diametro non potrebbe mai scartare il corpo.
-                        d = DEFAULT_ASTEROID_DIAMETER_KM;
-                    }
-
-                    io::PhysicalProperties pp = props ? *props
-                                              : io::PhysicalProperties{"", 0.0, d, 0.0};
-                    pp.diameter_km = d;
-                    stored_props[id] = pp;
-                    stored_diameter_sigma[id] = sigma;
-                    manager.set_diameter(id, d);
+                    PhysicsSources sources;
+                    const auto info_it = asteroid_info.find(id);
+                    sources.info = (info_it == asteroid_info.end()) ? nullptr : &info_it->second;
+                    if (local_orbit) sources.h_and_g = local_orbit->h_and_g;
+                    sources.is_offline = is_offline;
+                    const AsteroidPhysics body = resolve_asteroid_physics(id, sources, horizons);
+                    stored_physics[id] = body;
+                    manager.set_diameter(id, body.diameter_km);
                 } catch (const std::exception& e) {
+                    // In off-line mode an incomplete data set is an error, not a skip.
+                    if (is_offline) throw;
                     std::cerr << "[ioccultcalc] SKIP '" << id << "': " << e.what() << "\n";
                     ++skipped_count;
                     continue;
@@ -1011,7 +1185,7 @@ int main(int argc, char** argv) {
                           << ": diametro " << diam << " km, H=" << hmag << "\n";
             }
 
-            stored_props[id_str] = io::PhysicalProperties{nome, hmag, diam, 0.0};
+            stored_physics[id_str] = AsteroidPhysics{nome, diam, 0.0, hmag, 0.15};
             manager.set_diameter(id_str, diam);
         }
     }
@@ -1075,7 +1249,7 @@ int main(int argc, char** argv) {
             try {
                 manager.add_orbiting_body(sat_id, it->second, orb, start_epoch, end_epoch);
                 asteroid_ids.push_back(sat_id);
-                stored_props[sat_id] = io::PhysicalProperties{nome, hmag, diam, 0.0};
+                stored_physics[sat_id] = AsteroidPhysics{nome, diam, 0.0, hmag, 0.15};
                 manager.set_diameter(sat_id, diam);
 
                 std::cout << "[sistema] " << sat_id
@@ -1151,8 +1325,13 @@ int main(int argc, char** argv) {
     // La covarianza si calcola quando richiesta: via --covariance/config (cov_file),
     // oppure quando gli .eq1 in elements_dir hanno portato covarianze per-asteroide
     // (campagna AstDyS) e il calcolo e' abilitato (config physics.covariance:true).
+    // Orbits given on the command line (--eq1, --elements-dir) bring their
+    // covariance with them: an AstDyS prediction without it would lose the
+    // path uncertainty that the JPL prediction it is compared with carries.
+    const bool is_cli_orbit = vm.count("eq1") || vm.count("elements-dir");
     bool want_covariance = !cov_file.empty()
-                        || (adv_cfg.get<bool>("physics.covariance", false) && !stored_covariances.empty());
+                        || ((adv_cfg.get<bool>("physics.covariance", false) || is_cli_orbit)
+                            && !stored_covariances.empty());
     if (want_covariance && !results.empty()) {
         try {
             constexpr double kAuKm = 149597870.700;
@@ -1218,6 +1397,8 @@ int main(int argc, char** argv) {
                               << " km   N=" << res.params.nonlinearity_index << "\n";
                 }
             }
+        } catch (const io::OfflineModeError&) {
+            throw;
         } catch (const std::exception& e) {
             std::cerr << "[ioccultcalc] Warning: covariance application failed (" << e.what() << "). Results will have no uncertainty.\n";
         }
@@ -1268,7 +1449,7 @@ int main(int argc, char** argv) {
         std::vector<MatchedResult> matched;
 
         for (auto& res : results) {
-            if (vm.count("star") && std::to_string(res.star.source_id) != vm["star"].as<std::string>()) continue;
+            if (star_selection.source_id && std::to_string(res.star.source_id) != *star_selection.source_id) continue;
 
             if (vm["star-offset-mas"].as<double>() != 0.0) {
                 double offset_deg = vm["star-offset-mas"].as<double>() / 3600000.0;
@@ -1281,8 +1462,8 @@ int main(int argc, char** argv) {
             }
 
             double diam = DEFAULT_ASTEROID_DIAMETER_KM;
-            auto it = stored_props.find(res.asteroid_id);
-            if (it != stored_props.end()) diam = it->second.diameter_km;
+            auto it = stored_physics.find(res.asteroid_id);
+            if (it != stored_physics.end()) diam = it->second.diameter_km;
 
             time::EpochUTC tca_utc = time::to_utc(res.params.t_ca);
             auto path = OccultationMapper::compute_path(res.params, res.star.ra, res.star.dec,
@@ -1312,21 +1493,13 @@ int main(int argc, char** argv) {
                 } else if (engine.has_orbit()) {
                     el = engine.orbit();
                 }
-                // Diameter fix: use real H mag and diameter from Horizons, not fallback
-                double ev_h_mag  = 0.0;
-                double ev_diam   = DEFAULT_ASTEROID_DIAMETER_KM;
-                std::string ev_name;
-                auto props_it = stored_props.find(m.result.asteroid_id);
-                if (props_it != stored_props.end()) {
-                    ev_h_mag = props_it->second.h_mag;
-                    ev_diam  = props_it->second.diameter_km;
-                    ev_name  = props_it->second.name;
-                }
-                // Horizons non viene interrogato quando gli elementi vengono da
-                // AstDyS: in quel caso il nome si prende dal catalogo locale.
-                if (ev_name.empty()) ev_name = nome_da_catalogo(m.result.asteroid_id);
-                events.push_back(candidate_to_event(m.result, m.result.asteroid_id, el,
-                                                    ev_diam, ev_h_mag, ev_name));
+                AsteroidPhysics body;
+                body.diameter_km = DEFAULT_ASTEROID_DIAMETER_KM;
+                if (const auto it = stored_physics.find(m.result.asteroid_id); it != stored_physics.end())
+                    body = it->second;
+                // Senza nome da --asteroid-info o da Horizons, si prende dal catalogo locale.
+                if (body.name.empty()) body.name = nome_da_catalogo(m.result.asteroid_id);
+                events.push_back(candidate_to_event(m.result, m.result.asteroid_id, el, body));
             }
             std::filesystem::path p = std::filesystem::path(out_dir) / xml_file;
             std::filesystem::create_directories(p.parent_path());

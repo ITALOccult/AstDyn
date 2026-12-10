@@ -5,6 +5,7 @@
 
 #include <astdyn/io/AstDysOrbitFitter.hpp>
 #include <astdyn/observations/MPCReader.hpp>
+#include <astdyn/io/NetworkPolicy.hpp>
 #include <curl/curl.h>
 #include <fstream>
 #include <sstream>
@@ -20,6 +21,7 @@ namespace {
     }
 
     bool download_file(const std::string& url, const std::string& path) {
+        astdyn::io::require_network_access("AstDyS (" + url + ")");
         CURL* curl = curl_easy_init();
         if (!curl) return false;
         FILE* fp = fopen(path.c_str(), "wb");

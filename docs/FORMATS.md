@@ -1,11 +1,12 @@
 # Data formats
 
-This document covers the four external formats that AstDyn reads or writes:
+This document covers the external formats that AstDyn reads or writes:
 
 - the AstDyS orbit file `.eq1`;
 - the AstDyS observation file `.rwo`;
 - the Occult4 occultation-elements XML;
-- the same XML as exported by Occult Watcher Cloud (OWC).
+- the same XML as exported by Occult Watcher Cloud (OWC);
+- the two local CSV files of `ioccultcalc` for off-line use: stars and asteroid data.
 
 All the examples are real files frozen in `astdyn/validation/data/`.
 
@@ -38,7 +39,7 @@ END_OF_HEADER
 | object line | Number or designation | — |
 | `EQU` | Equinoctial elements: a; h = e sin ϖ; k = e cos ϖ; p = tan(i/2) sin Ω; q = tan(i/2) cos Ω; λ = mean longitude. Here ϖ = Ω + ω. | a in AU; λ in degrees |
 | `MJD` | Epoch of the elements and of the covariance | MJD, TDT (= TT) |
-| `MAG` | Absolute magnitude H and slope G | mag |
+| `MAG` | Absolute magnitude H and slope G. `ioccultcalc` writes both into `<Orbit>` of the occelmnt output when the orbit comes from the `.eq1`. | mag |
 | `! RMS` | Square roots of the covariance diagonal (comment line) | same as `EQU` |
 | `COV` | The 21 independent entries of the 6×6 covariance of (a, h, k, p, q, λ), upper triangle, row by row: C00 C01 … C05 C11 … C55 | AU and degrees, as `EQU` |
 | `NOR` | Normal matrix, the inverse of the covariance (not used by AstDyn) | — |
@@ -116,7 +117,7 @@ Each tag holds comma-separated values:
 | `<Elements>` | source of the orbit and date; maximum duration (s); year; month; day; **UT of closest approach to the geocentre (h)**; **x, y** (Earth radii); **dX, dY** (Earth radii per hour); d2X, d2Y; d3X, d3Y |
 | `<Earth>` | sub-star longitude and latitude; sub-solar longitude and latitude (deg); JWST flag |
 | `<Star>` | identifier; RA (h) and Dec (deg), ICRS at the event epoch; magnitudes B, V, R; diameter (mas); double-star code; K2 flag; apparent RA and Dec; magnitude drop V and R; magnitude-drops-adjusted flag; bright and total nearby counts |
-| `<Object>` | number; name; magnitude; diameter (km); geocentric distance (AU); number of rings; number of moons; dRA (s of time per hour); dDec (″ per hour); taxonomy; diameter uncertainty; in-planet-shadow flag; magnitudes V and R |
+| `<Object>` | number; name; magnitude; diameter (km); geocentric distance (AU); number of rings; number of moons; dRA (s of time per hour); dDec (″ per hour); taxonomy; diameter uncertainty (km, one decimal; from `--asteroid-info` or the local diameter catalogue, 0 when unknown); in-planet-shadow flag; magnitudes V and R |
 | `<Orbit>` | equinox; M; epoch year, month and day; ω; Ω; i; e; a; q; H0; coefficient of log r; G. Low precision, for plotting only. |
 | `<Errors>` | path-location error in path widths; ellipse major axis (″); minor axis (″); PA (deg); **1σ (″)**; error basis; reliability (usually the RUWE); duplicate flag; non-Gaia proper-motion flag; proper motion from UCAC4 |
 | `<ID>` | event identifier; MJD on which the prediction was computed. This is not the epoch of the event. |
@@ -148,3 +149,55 @@ Points to watch:
 - **Star identifier.** The star is identified by its Tycho-2 or UCAC4 name, not by Gaia DR3. The position in `<Star>` lets you match it to Gaia. For the two validation events, the Gaia coordinates propagated to the event differ from OWC's by 0.06 and 0.65 mas.
 - **Event uncertainty.** The 1σ of the event is the **fifth** field of `<Errors>`, in arcseconds. To get km, multiply it by the geocentric distance in `<Object>`.
 - **Time scale.** The UT in `<Elements>` is UTC. AstDyn computes the TCA in TDB. In 2025–2027, TT − UTC = 69.184 s, and TDB − TT is below 2 ms.
+
+---
+
+## 5. Local stars for `ioccultcalc --star <file.csv>`
+
+Reader: `catalog::read_gaia_star_csv`. One or more stars, one per row, with a header row that
+uses the column names of the Gaia archive table `gaiadr3.gaia_source`. A query of the archive
+with `FORMAT=csv` gives a valid file as it is:
+
+```
+source_id,ra,dec,parallax,pmra,pmdec,ra_error,dec_error,parallax_error,pmra_error,pmdec_error,astrometric_params_solved,ra_dec_corr,ra_parallax_corr,ra_pmra_corr,ra_pmdec_corr,dec_parallax_corr,dec_pmra_corr,dec_pmdec_corr,parallax_pmra_corr,parallax_pmdec_corr,pmra_pmdec_corr,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag,ruwe,astrometric_excess_noise
+```
+
+| Column | Content | Units |
+|---|---|---|
+| `source_id` | Gaia DR3 identifier (required) | — |
+| `ra`, `dec` | ICRS position at the Gaia epoch J2016.0 (required) | deg |
+| `parallax`, `pmra`, `pmdec` | parallax and proper motion (`pmra` is μα*) | mas, mas/yr |
+| `*_error` | formal errors of the five parameters | mas, mas/yr |
+| `astrometric_params_solved` | Gaia's code (31 = five parameters, 95 = six, 3 = position only); correlations are used only for five- and six-parameter solutions | — |
+| `*_corr` | the ten correlation coefficients | — |
+| `phot_g_mean_mag`, `phot_bp_mean_mag`, `phot_rp_mean_mag` | G, BP, RP; V and R for the occelmnt `<Star>` are derived from them | mag |
+| `ruwe`, `astrometric_excess_noise` | quality; the RUWE goes into the reliability field of `<Errors>` | —, mas |
+
+Rules:
+
+- Columns may be in any order; unknown columns are ignored; only `source_id`, `ra` and `dec` are required.
+- An empty field, `null` or `nan` means "not available", as in the archive output. A missing magnitude is not a magnitude of zero.
+- Blank lines and lines starting with `#` are skipped. Windows line ends are accepted. Numbers always use the decimal point.
+- With a star file, the search looks only at these stars (same corridor geometry as with the full catalogue), and no magnitude limit is applied unless `--mag` is given. The star errors and photometry come from the file: the Gaia archive is never queried.
+
+---
+
+## 6. Asteroid data for `ioccultcalc --asteroid-info <file.csv>`
+
+Reader: `io::read_asteroid_info_csv`. The `.eq1` carries the orbit, H and G, but not the name or
+the diameter. This file supplies them, one row per asteroid:
+
+```
+number,name,diameter,diameter_error
+4337,Arecibo,24.03,0.21
+9091,Ishidatakaki,4.3,0.4
+```
+
+| Column | Content | Units |
+|---|---|---|
+| `number` | the designation passed to `--asteroid` (required, unique) | — |
+| `name` | name written in `<Object>`; empty → local name catalogue, then the number | — |
+| `diameter` | diameter written in `<Object>` and used for the shadow width | km |
+| `diameter_error` | 1σ of the diameter, written in `<Object>` | km |
+
+Unknown columns are ignored, so columns can be added later without breaking existing files.
