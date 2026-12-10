@@ -22,16 +22,16 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 586,
-      "none": 10
+      "gold": 591,
+      "none": 9
     },
     "class": {
-      "gold": 563,
-      "none": 23
+      "gold": 566,
+      "none": 22
     },
     "function": {
-      "gold": 3113,
-      "none": 100,
+      "gold": 3134,
+      "none": 96,
       "silver": 2
     }
   },
@@ -37045,11 +37045,11 @@
       "language": "cpp",
       "lines": [
         1,
-        107
+        82
       ],
-      "sha256": "094a34b7b6bf3605a688a5f9a5cd2da419d8eaa4ace6e157f05e88319c7132d0",
+      "sha256": "b7f149d9234c49d48bd6a55f8ed2d3b4e54d8d4795b2ea7149771444c3645026",
       "metrics": {
-        "length_lines": 107,
+        "length_lines": 82,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -37058,7 +37058,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2068-DD54-31DF-059F",
+      "stamp": "7204-3C9A-4090-CB40",
       "children": []
     },
     {
@@ -103007,6 +103007,498 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+      "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        120
+      ],
+      "sha256": "393beb036317c5ff8cd93be84b51a87fbc3240f83c3173516c0c55a50dede548",
+      "metrics": {
+        "length_lines": 120,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8811-113E-7B77-7CB9",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::periodic",
+          "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+          "language": "cpp",
+          "lines": [
+            24,
+            118
+          ],
+          "sha256": "ba1df0fd172d75fdde8927a0f2aef011070932f4ead4d7ddf775b84221c87f09",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 26,
+            "length_lines": 95
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "66AB-C1DA-E3A4-DCE8",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::leading_factor",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                24,
+                28
+              ],
+              "sha256": "76584cdbc13bd88f695b072c71e838a4118c63877c1da6d2db5229b8a1ad8e1b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "76FC-922B-80EF-0D71",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::harmonic_zero",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                47
+              ],
+              "sha256": "77ed566f5c3414bd5f4ba9baff6e42a1eb09daa8f78b7a22fc241206ce329439",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 17,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F68-4183-B948-8766",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::harmonic",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                65
+              ],
+              "sha256": "a1af33e98686b2e8f9fa9dc8dc29178738531fce85863492d6490c6f694cc2bf",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D52D-506F-F66C-E61E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::harmonic_derivative",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                67,
+                87
+              ],
+              "sha256": "91baa7d3f165275c3780cfca0e846320e91e9e546d46b5fb36dca8117c03ee7b",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 2,
+                "length_lines": 21,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4513-2BD1-D013-A9C7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::series_of",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                91,
+                106
+              ],
+              "sha256": "86f31be79817edb71fa068595c3c79f70de7dce21bb01312188a4f0ffc1ebda1",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 4,
+                "length_lines": 16,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 91,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4CDB-3CFC-0694-4517",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::laplace_coefficients",
+              "path": "astdyn/src/propagation/LaplaceCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                110,
+                118
+              ],
+              "sha256": "3b826baf8db83ab477d13794c9c6082b8081fcb3d750a116f63db627bcfdf45c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E22C-FB8E-D023-E8EA",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/LaplaceCoefficients.hpp",
+      "path": "astdyn/src/propagation/LaplaceCoefficients.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        33
+      ],
+      "sha256": "2c64d874876021130f815041882abdf5c6723dac1c0cec90659c96c8f577e317",
+      "metrics": {
+        "length_lines": 33,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3527-8613-957D-213B",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+      "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        83
+      ],
+      "sha256": "7f817f235c7b667a860b8155506ae0d7e56760298db4caa4e13b6085e5975923",
+      "metrics": {
+        "length_lines": 83,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "6E49-E36C-DE60-491C",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::periodic",
+          "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            81
+          ],
+          "sha256": "1c5de51fc965ce03729497a38a3580c7170d63df0535f2957b5bb5b9f547be88",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 61
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "57C6-9C36-001E-C03B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::harmonic_b",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                25
+              ],
+              "sha256": "5e237bddb55a8709ad6270bba99908df3cafbf4344775b8392dd751088d3cbd9",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "05AD-A38E-91FD-0E02",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::cl4",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                32
+              ],
+              "sha256": "ba64c0d2fd572e79de46ed44dc5ddd28d37353d978eb5465d00201ce2b1006cc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7065-3D12-3FD1-2F89",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::cl5",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                39
+              ],
+              "sha256": "60317250b251755562b29bad140788ff48186740d0ae7b5a248142151fc35712",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EEFD-9B80-8D52-DA0C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::cl6",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                48
+              ],
+              "sha256": "e2de51244f901f2d1c6eb2760d8f6ed08b43791d84448be7713377041824b432",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D90B-70D7-4F53-71FE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::set_b_terms",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                59
+              ],
+              "sha256": "18af4bdb9ac7f53d730953d456b19fc101f7bed8879164b3e3b0347a357a0113",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7B65-5FE5-B07C-83D5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::set_c_terms",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                70
+              ],
+              "sha256": "f97eb78e7f66268cbfc95987b4f98d33c4f613b023c251f8e0e1aa7a0536b555",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 10,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 61,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AC28-9DE2-61E6-7C78",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::periodic::leverrier_coefficients",
+              "path": "astdyn/src/propagation/LeverrierCoefficients.cpp",
+              "language": "cpp",
+              "lines": [
+                74,
+                81
+              ],
+              "sha256": "21cea7fda8a60a6d1b348d3291101c56f237e4a8306e70f97bd3614ed923ef2f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B42-1ED9-4F41-46A7",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/propagation/MeanOsculatingElements.cpp",
       "path": "astdyn/src/propagation/MeanOsculatingElements.cpp",
       "language": "cpp",
@@ -103014,7 +103506,7 @@
         1,
         126
       ],
-      "sha256": "886e6abb107f2ff1757422e95e5a746616c7194c792bbda67f7dc80a429545c1",
+      "sha256": "ab722076d75f702d0451e0c0ebb8150016b269b21e9b4388e54645a21d0d867d",
       "metrics": {
         "length_lines": 126,
         "max_line_width": 79,
@@ -103025,7 +103517,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "E0F9-F2B2-2F88-991F",
+      "stamp": "3607-D48C-CF54-C8D1",
       "children": [
         {
           "kind": "class",
@@ -103036,7 +103528,7 @@
             31,
             124
           ],
-          "sha256": "2de1beb35e028b3c1ca69363897b09a721347d2343fc64e760af2322967cf4bd",
+          "sha256": "ad5792a3b08f0618464b3436df2ba2430696bb9961cec2d81b02e614cf4ec921",
           "metrics": {
             "method_count": 9,
             "weighted_complexity": 14,
@@ -103046,7 +103538,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "828A-7DA3-7947-7CE7",
+          "stamp": "0D6D-0D56-A243-7B7F",
           "children": [
             {
               "kind": "function",
@@ -103165,12 +103657,12 @@
                 64,
                 72
               ],
-              "sha256": "9e7b4ed3c91c9726dd00a5eab85355b450f856feb88937ee8cd3c4b5b09ab037",
+              "sha256": "d7d24ae6fbebd9ea8c97cbee8dabaa9782110d2a522afa40d5a9995ccdef2c5e",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
                 "length_lines": 9,
-                "max_line_width": 71,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -103180,7 +103672,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9FE1-3882-EA9C-6755",
+              "stamp": "A2AC-24EF-AABB-9E34",
               "children": []
             },
             {
@@ -105077,43 +105569,20 @@
       "language": "cpp",
       "lines": [
         1,
-        575
+        146
       ],
-      "sha256": "5fcd9039a5a322f7a551df1388df0d599646af1a63b47da338564b3aeee1e8f3",
+      "sha256": "cc1e32a3e2fc2d76f3a712fb44afe8b82726c38bbceb3054e43640ef6b0625af",
       "metrics": {
-        "length_lines": 575,
+        "length_lines": 146,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 511
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-009",
-          "severity": "warning",
-          "title": "Source file of at most 500 lines",
-          "metric": "length_lines",
-          "value": 575,
-          "threshold": 500,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        },
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 511,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 73,
-      "level": "none",
-      "certified": false,
-      "stamp": "1867-BAD5-E484-611E",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "9C2D-BF25-013A-4293",
       "children": [
         {
           "kind": "class",
@@ -105121,20 +105590,20 @@
           "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
           "language": "cpp",
           "lines": [
-            56,
-            60
+            40,
+            124
           ],
-          "sha256": "1dd3cb90692ea5f31454c36b330395fb0352653b6c2a7ccf3224c68fb55883ea",
+          "sha256": "8b417137f8175eed50bd977d58fade270a1cb8fa80dc94cf91b72a2dbc058b8d",
           "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 2,
-            "length_lines": 5
+            "method_count": 8,
+            "weighted_complexity": 16,
+            "length_lines": 85
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "1823-8F50-5AC2-819F",
+          "stamp": "9D8B-265E-55D6-A824",
           "children": [
             {
               "kind": "function",
@@ -105142,15 +105611,15 @@
               "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                56,
-                60
+                40,
+                44
               ],
-              "sha256": "6484e91ede0d150aaa8233bc41e7a1c0aa02c2d14c6afa8e968cfb6e237b07e1",
+              "sha256": "41e540a9c6798e1830443dfce4d3031184fb7d17c91ec0bc189ec667e0471662",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 5,
-                "max_line_width": 35,
+                "max_line_width": 29,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -105160,7 +105629,232 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2783-3A2D-F960-AFFB",
+              "stamp": "2811-1AB4-2306-E81A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::power_or_one",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                48
+              ],
+              "sha256": "496f626e2677cec4c2462912e1e136d17a54f6e4a82d4135e7614af65e89cc75",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F655-48A6-7A26-C03F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::asteroid_arguments",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                55
+              ],
+              "sha256": "14b3c73f64faf1b1ae19a3d5a03da7f283c27d45c3a6e135c67575d71cd71efe",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "17DC-4C4A-E895-0AB1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::planet_factors",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                66
+              ],
+              "sha256": "39d0d11d90d5d2785e8edebfa863f992447dccb8b4d2a3ed73d717e2b411efec",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D8A3-8300-51F9-1A8E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::term_amplitude",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                68,
+                77
+              ],
+              "sha256": "f3ac0a9d26e028019263d95093a30305485f28de1835f37be1672acceff0bacf",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 10,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 68,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "100A-6A83-69A4-71E2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::term_argument",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                87
+              ],
+              "sha256": "300e902bb26be985c7d9a6afeb848f255deacd7d60b2f6da8291fd6ac02e4afb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3623-22B0-59F2-8AD9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::delta_a_of",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                91,
+                105
+              ],
+              "sha256": "a3b65b7a406a44022ffdceb42bb2d21e78f90c651726da4f6356173d79170cdc",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 4,
+                "length_lines": 15,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 91,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4721-90E8-EABF-130D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::add_planet",
+              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                124
+              ],
+              "sha256": "1ea479c582de2067ed8308c75ee6af2b7b2a09b6c6e128b019242cc28122cc34",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 4,
+                "length_lines": 18,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 107,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E44B-D205-7571-1AC0",
               "children": []
             }
           ]
@@ -105171,20 +105865,20 @@
           "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
           "language": "cpp",
           "lines": [
-            279,
-            573
+            128,
+            144
           ],
-          "sha256": "181646c2ebf3ccb221af689246d45b7a77d8f7cead8e773ebd7178c084607660",
+          "sha256": "bacd4e2acc23e38f4592ac5601b41eab252e44e14e3873067c16dd087617d411",
           "metrics": {
-            "method_count": 5,
-            "weighted_complexity": 45,
-            "length_lines": 295
+            "method_count": 2,
+            "weighted_complexity": 4,
+            "length_lines": 17
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "EA5E-C778-2EDB-55F3",
+          "level": "gold",
+          "certified": true,
+          "stamp": "AF77-3AE7-8957-32CA",
           "children": [
             {
               "kind": "function",
@@ -105192,8 +105886,8 @@
               "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                279,
-                279
+                128,
+                128
               ],
               "sha256": "d777cbd20a0d22e058ddabad5c3a79e04ae2f62040d63ad6298ebb90c4c680aa",
               "metrics": {
@@ -105215,306 +105909,57 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::PlanetaryPeriodicPerturbations::deriv",
-              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
-              "language": "cpp",
-              "lines": [
-                289,
-                330
-              ],
-              "sha256": "a58dfcf44e26825d06e874e2eacab72fc66e3da030f92636675d9c6b3db587df",
-              "metrics": {
-                "cyclomatic_complexity": 11,
-                "parameter_count": 6,
-                "length_lines": 42,
-                "max_line_width": 71,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 289,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 289,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 289,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 42,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 289,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 289,
-                  "suppressed": false
-                }
-              ],
-              "score": 31,
-              "level": "none",
-              "certified": false,
-              "stamp": "1E03-F727-D22E-7CB6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::PlanetaryPeriodicPerturbations::lapco",
-              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
-              "language": "cpp",
-              "lines": [
-                332,
-                427
-              ],
-              "sha256": "cc2b3d920d4889e4e0f07ec920922c20359063567e15b7ed0cef1642d8010f21",
-              "metrics": {
-                "cyclomatic_complexity": 20,
-                "parameter_count": 15,
-                "length_lines": 96,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 26,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 15,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 332,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 26,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 332,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 20,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 332,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 96,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 332,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 15,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 332,
-                  "suppressed": false
-                }
-              ],
-              "score": 31,
-              "level": "none",
-              "certified": false,
-              "stamp": "E707-B839-E9F7-27C7",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::PlanetaryPeriodicPerturbations::levco",
-              "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
-              "language": "cpp",
-              "lines": [
-                429,
-                457
-              ],
-              "sha256": "2dbbe03e2e6fa141ce0e98d774f5434c2ce829601d1d2bc1baeb16c7d4d2d7c6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 13,
-                "length_lines": 29,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 31,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 13,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 429,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 31,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 429,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 29,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 429,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 13,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 429,
-                  "suppressed": false
-                }
-              ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "8481-EE5C-C037-30B5",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::propagation::PlanetaryPeriodicPerturbations::calculateCorrections",
               "path": "astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                459,
-                573
+                130,
+                144
               ],
-              "sha256": "1497786a9b63d990877b72a9076d700fcc5b78aa029b9f2e0b781e2ecbceaca3",
+              "sha256": "f91ba45c3cbbfa23b5ee0733a79e12105e5cafe9c0dcfd4580d5026cc18bccbe",
               "metrics": {
-                "cyclomatic_complexity": 12,
-                "parameter_count": 3,
-                "length_lines": 115,
-                "max_line_width": 80,
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 11,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 11,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 459,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 12,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 459,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 115,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 459,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "D79D-200D-812F-1291",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D09B-8B86-289D-2578",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/PlanetaryPerturbationTables.hpp",
+      "path": "astdyn/src/propagation/PlanetaryPerturbationTables.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        325
+      ],
+      "sha256": "3afa527099c7b18b45c498af89b672e6296477aa87c1e421234c790771a3a749",
+      "metrics": {
+        "length_lines": 325,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "ECD2-50C3-761E-AD0E",
+      "children": []
     },
     {
       "kind": "module",
@@ -120306,5 +120751,5 @@
       "children": []
     }
   ],
-  "certificate_id": "5C05-3B27-0893-CD17"
+  "certificate_id": "B190-81A8-F6DC-0A7E"
 }

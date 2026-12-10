@@ -74,32 +74,7 @@ public:
      * @return Array of 6 corrections to Delaunay-like variables
      */
     std::array<double, 6> calculateCorrections(
-        const KeplerianElements& elements, double mjd,
-        bool verbose = false) const;
-
-private:
-    // Ported routines from OrbFit
-    void lapco(double a, int np, double excrit, std::vector<double>& b,
-               std::vector<double>& b1, std::vector<double>& b2,
-               std::vector<double>& b3, std::vector<double>& b4,
-               std::vector<double>& b5, std::vector<double>& c,
-               std::vector<double>& c1, std::vector<double>& c2,
-               std::vector<double>& c3, std::vector<double>& e,
-               std::vector<double>& e1) const;
-
-    void levco(int i, const std::vector<double>& b,
-               const std::vector<double>& b1, const std::vector<double>& b2,
-               const std::vector<double>& b3, const std::vector<double>& b4,
-               const std::vector<double>& c, const std::vector<double>& c1,
-               const std::vector<double>& c2, const std::vector<double>& e,
-               double a, double pai, std::vector<double>& cl) const;
-
-    void deriv(double s, int j, double& dv, double a, double excrit,
-               int ider) const;
-
-    // Series data (static constants defined in CPP)
-    static const std::vector<DirectHamTerm> directSeries;
-    static const std::vector<IndirectHamTerm> indirectSeries;
+        const KeplerianElements& elements, double mjd) const;
 };
 
 }  // namespace astdyn::propagation
