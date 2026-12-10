@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 201,
-      "none": 108,
+      "gold": 209,
+      "none": 105,
       "silver": 6
     },
     "class": {
-      "gold": 203,
-      "none": 158,
+      "gold": 208,
+      "none": 155,
       "silver": 10
     },
     "function": {
-      "gold": 1548,
-      "none": 698,
+      "gold": 1556,
+      "none": 690,
       "silver": 49,
       "bronze": 1
     }
@@ -24146,6 +24146,29 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/math/MathTolerances.hpp",
+      "path": "astdyn/include/astdyn/math/MathTolerances.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        15
+      ],
+      "sha256": "3dd3be9c9b923432a579260e1b1a57216376ff3655517ea2eaf17953ab4e044f",
+      "metrics": {
+        "length_lines": 15,
+        "max_line_width": 70,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "33EE-3215-C605-9F8B",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/math/MathUtils.hpp",
       "path": "astdyn/include/astdyn/math/MathUtils.hpp",
       "language": "cpp",
@@ -27736,6 +27759,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/observations/ObservationNames.hpp",
+      "path": "astdyn/include/astdyn/observations/ObservationNames.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        63
+      ],
+      "sha256": "6061fc441b68b5f0f02f944a92af6888a3fa655377326cca686307ff6b1301f0",
+      "metrics": {
+        "length_lines": 63,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "ECCB-7589-DD02-AD4E",
+      "children": []
     },
     {
       "kind": "module",
@@ -37599,92 +37645,84 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/include/astdyn/time/TimeScale.hpp",
-      "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+      "name": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+      "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
       "language": "cpp",
       "lines": [
         1,
-        473
+        96
       ],
-      "sha256": "cc903fa64b7420b0973a758667ed82746378b13b6b0a3a80a92577cb5cd5109f",
+      "sha256": "d4d0fddd89942e051e668bacd0fdd74757a095ac3f8328d9a549c23a2733abe7",
       "metrics": {
-        "length_lines": 473,
-        "max_line_width": 80,
+        "length_lines": 96,
+        "max_line_width": 70,
         "todo_count": 0,
-        "magic_numbers": 3
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 3,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "BBBB-9698-B378-16A9",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "53EA-EA06-5A5A-B57B",
       "children": [
         {
           "kind": "class",
           "name": "astdyn::time",
-          "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+          "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
           "language": "cpp",
           "lines": [
-            47,
-            414
+            19,
+            92
           ],
-          "sha256": "9649b68569a824e91a83e7582e4abdd4f3c25081282eb21d6ce25572e68583bb",
+          "sha256": "1ff89c0ec3c03fccfc571d89e710831cef2bd5585038ca7115b882dd4d310414",
           "metrics": {
-            "method_count": 17,
-            "weighted_complexity": 17,
-            "length_lines": 368
+            "method_count": 8,
+            "weighted_complexity": 8,
+            "length_lines": 74
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 368,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 47,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 17,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 47,
-              "suppressed": false
-            }
-          ],
-          "score": 86,
-          "level": "none",
-          "certified": false,
-          "stamp": "886A-F364-4DAD-956F",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "F0E6-1DC8-DB1C-133C",
           "children": [
             {
               "kind": "function",
               "name": "astdyn::time::mjd_to_jd",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
               "language": "cpp",
               "lines": [
-                47,
-                47
+                19,
+                19
               ],
-              "sha256": "caaaf52630174bdc37ad80324c415d8016a69ccf2a50e054616f04ec68cfa610",
+              "sha256": "c5f845c0913a2b581b9a63f474c089a23728998de0d6d8995a068a11928a1699",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "48E5-AE37-D15A-2403",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::time::jd_to_mjd",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                27
+              ],
+              "sha256": "aa9a993a4b5697c7c53e99e90ac112277e4b552a7f0dbf6a786bcb43c877aeea",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -37692,75 +37730,256 @@
                 "max_line_width": 63,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 47,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0A15-99FD-2629-F0E6",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "707A-DBC1-2171-5FCC",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::time::jd_to_mjd",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+              "name": "astdyn::time::time_difference_days",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
               "language": "cpp",
               "lines": [
-                55,
-                55
+                36,
+                38
               ],
-              "sha256": "57133c0689d2c050e09ee4dfc2526f0eaf974fb35fdd4324dad1d56d7f054138",
+              "sha256": "03e548ca94b2d159e679d73b1bfdd8848f635ff3db9b27e38ed047648bd83ecb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F8E7-EC69-C3B0-880E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::time::time_difference_seconds",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                47,
+                49
+              ],
+              "sha256": "967c3bfc0c82211c226192f2dcb767a2ce7718620fe132564d5ff2efad178b1f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F6B0-BC11-D831-06AB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::time::add_seconds",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                60
+              ],
+              "sha256": "758f262ab1f36ad231956b70f164c069427a6122c03aad71d4dffc63d5c8206a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D85C-CBC5-8FEA-B811",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::time::add_days",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                69
+              ],
+              "sha256": "5ddae0e0d069d73d5ce639338c4c8febc984a4672db5e03481c2638941907490",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 1,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E3F2-55B8-2566-5663",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::time::julian_centuries_j2000",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                80,
+                82
+              ],
+              "sha256": "08a1f332f56e64f74549c99e13603270c2457d7eda0f2534cb5426fdebb03a1b",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 61,
+                "length_lines": 3,
+                "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 55,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "2804-31F7-8A86-33EF",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "63A3-9AD4-5F85-F37A",
               "children": []
             },
+            {
+              "kind": "function",
+              "name": "astdyn::time::mjd_to_julian_centuries",
+              "path": "astdyn/include/astdyn/time/TimeArithmetic.hpp",
+              "language": "cpp",
+              "lines": [
+                90,
+                92
+              ],
+              "sha256": "43e927860d58876d5aec3d90046a7600b47ee906cd1101cad609e74861a648b2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 51,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "449C-1907-3DE7-9D61",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/time/TimeConstants.hpp",
+      "path": "astdyn/include/astdyn/time/TimeConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        24
+      ],
+      "sha256": "517daca15dcc45cae18930f4187d345cce3c3826cd5e52da7cdbc45e8c5dfdf7",
+      "metrics": {
+        "length_lines": 24,
+        "max_line_width": 73,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3C0A-2006-3BFA-85CC",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/time/TimeScale.hpp",
+      "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        381
+      ],
+      "sha256": "0fdb225c12882cf538146c6306a94b84e9237ee3101ea96fee6a3111fc7f72d5",
+      "metrics": {
+        "length_lines": 381,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FD1E-24F0-C797-3F7E",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::time",
+          "path": "astdyn/include/astdyn/time/TimeScale.hpp",
+          "language": "cpp",
+          "lines": [
+            161,
+            264
+          ],
+          "sha256": "e462bfae1373c4f2816c4a3d69674bd34042a3f645ce3356020430cbb8a46af2",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 9,
+            "length_lines": 104
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9FF6-FC7F-BB76-7BCB",
+          "children": [
             {
               "kind": "function",
               "name": "astdyn::time::utc_to_tdb",
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                188,
-                190
+                161,
+                163
               ],
               "sha256": "1f84141904598ee8199f673189474da1c78aaa707380fca8534db9597af8b54f",
               "metrics": {
@@ -37786,8 +38005,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                198,
-                200
+                171,
+                173
               ],
               "sha256": "ce99ab61233c17e7d599541e2d47d2578406c1fe4a72066cecddc26cf99c94f3",
               "metrics": {
@@ -37813,8 +38032,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                209,
-                211
+                182,
+                184
               ],
               "sha256": "4289744cb610d63492011636f42cb506930800cb13bfde3f690679dc55682d81",
               "metrics": {
@@ -37840,8 +38059,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                216,
-                218
+                189,
+                191
               ],
               "sha256": "2f7b8cf6efad45e2387e821a8eb3582441d08484c67307b3b790694ff785cb82",
               "metrics": {
@@ -37867,8 +38086,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                223,
-                225
+                196,
+                198
               ],
               "sha256": "496ae8dd515ad3198b1d3d601aa96455e8a197e4d152957ec7a3c41a57d4c875",
               "metrics": {
@@ -37894,8 +38113,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                230,
-                232
+                203,
+                205
               ],
               "sha256": "5d5b72cfd578df9522576e865dd0490c8e74268fac2b23db4ce3b7e3f35bda14",
               "metrics": {
@@ -37921,8 +38140,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                237,
-                239
+                210,
+                212
               ],
               "sha256": "56f0f7bb5cca74b3d67afdb5d933b83bc34dc32e2f1a5b99df935f19482195f3",
               "metrics": {
@@ -37948,8 +38167,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                244,
-                246
+                217,
+                219
               ],
               "sha256": "8159545706976d4b9fbf7fb39e41d10d8d4a5f55b56f51eb1c72e7e052431735",
               "metrics": {
@@ -37975,8 +38194,8 @@
               "path": "astdyn/include/astdyn/time/TimeScale.hpp",
               "language": "cpp",
               "lines": [
-                288,
-                291
+                261,
+                264
               ],
               "sha256": "4917cd40462aaa967e45df07e63346fd247d1fec72595759d43eca3cf11fbe21",
               "metrics": {
@@ -37994,168 +38213,6 @@
               "level": "gold",
               "certified": true,
               "stamp": "F7AE-5AE1-FFA8-AAB0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::time_difference_days",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                324,
-                326
-              ],
-              "sha256": "03e548ca94b2d159e679d73b1bfdd8848f635ff3db9b27e38ed047648bd83ecb",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 3,
-                "max_line_width": 62,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3F11-B753-5BD8-8F90",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::time_difference_seconds",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                335,
-                337
-              ],
-              "sha256": "967c3bfc0c82211c226192f2dcb767a2ce7718620fe132564d5ff2efad178b1f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 3,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6E18-08F9-BB70-6C12",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::add_seconds",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                346,
-                348
-              ],
-              "sha256": "758f262ab1f36ad231956b70f164c069427a6122c03aad71d4dffc63d5c8206a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B5F4-97EC-8B6B-BD77",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::add_days",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                357,
-                357
-              ],
-              "sha256": "5ddae0e0d069d73d5ce639338c4c8febc984a4672db5e03481c2638941907490",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 1,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C59A-8FA0-9C07-9C22",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::julian_centuries_j2000",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                402,
-                404
-              ],
-              "sha256": "08a1f332f56e64f74549c99e13603270c2457d7eda0f2534cb5426fdebb03a1b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 66,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0E04-4423-8DE9-BCE1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::time::mjd_to_julian_centuries",
-              "path": "astdyn/include/astdyn/time/TimeScale.hpp",
-              "language": "cpp",
-              "lines": [
-                412,
-                414
-              ],
-              "sha256": "43e927860d58876d5aec3d90046a7600b47ee906cd1101cad609e74861a648b2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B267-ACC9-FA0E-EBEF",
               "children": []
             }
           ]
@@ -72231,25 +72288,396 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/src/math/MathUtils.cpp",
-      "path": "astdyn/src/math/MathUtils.cpp",
+      "name": "astdyn/src/math/MathNumerics.cpp",
+      "path": "astdyn/src/math/MathNumerics.cpp",
       "language": "cpp",
       "lines": [
         1,
-        314
+        175
       ],
-      "sha256": "9a65a5163069ca4961cfd83a4640bb00dbf366055efce7b341879cec54201174",
+      "sha256": "2d269ce8e086eaf8734c3f4159d684dc5a56cedbbb9f4fc0a2b4065dca946588",
       "metrics": {
-        "length_lines": 314,
+        "length_lines": 175,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "8EA9-25AF-E9DF-8C63",
+      "level": "gold",
+      "certified": true,
+      "stamp": "2BE7-19C0-AEC9-8A26",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::math",
+          "path": "astdyn/src/math/MathNumerics.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            173
+          ],
+          "sha256": "94fe5e4f4b75bf1f12f9d3b0e3a17ba0f114e883d925f3c7f7203413a3eb9ed9",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 35,
+            "length_lines": 154
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2D5A-BE26-03C0-BE8E",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::math::safe_divide",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                33
+              ],
+              "sha256": "ab682a18dbcdcef17f6a2e667fadaed82733beed5a2f11a25bd79b21ba1765b3",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EF7D-937B-6CEA-1811",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::is_symmetric",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                35,
+                49
+              ],
+              "sha256": "735b58add7838d0b9fa6983f5124f881fe56693f19584d5dce9fb1698ca4402d",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E5D5-FA6F-7936-B986",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::is_positive_definite",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                51,
+                62
+              ],
+              "sha256": "217c9a753b7837900a18347dd69032a90df40aeb87b59513081748fb06a10006",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8F76-FD43-0D17-5B38",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::matrix_rank",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                64,
+                77
+              ],
+              "sha256": "e69201d05afeb567e226c83f43e98084a7c2c44545a751bf897fb69aa1b7ce2c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 14,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8FEF-145E-D54D-6B02",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::condition_number",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                88
+              ],
+              "sha256": "db622b26a24f6b675d0a1fdda259797cbb86fc7080b8a5643d0443977a7b749a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0AEC-25ED-023C-AB5C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::standard_deviation",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                94,
+                105
+              ],
+              "sha256": "00a32c812b56b6159948a72aa2e7cb4b00e642b2db8afadde6efbb912579821a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "506A-D936-D81A-DBC5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::median",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                120
+              ],
+              "sha256": "bd7f1bb2f6fa43ce8252056b6f34b2272b83d07ba15ed387069e54869b240c0e",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F14A-7474-F8B4-5AE7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::covariance",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                122,
+                136
+              ],
+              "sha256": "4c1387a59e70cd4d0cbc18c0ac3973b605c389c5a86eb03c42c2b9c600b589b0",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8D3E-65CE-48BF-28EF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::correlation",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                138,
+                148
+              ],
+              "sha256": "9f64e6c2123f6b2909932c6dda822839cc99cc0f628b8dd969b3e302559a6911",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9C06-75A5-0839-6604",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::normalize_angle_positive",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                154,
+                160
+              ],
+              "sha256": "ecb2f833befee0ccc5b6c8dac102f5fb5a7a21cd10072ace58888f9a96a8506e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2DBF-0209-0B9E-9642",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::normalize_angle_symmetric",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                162,
+                168
+              ],
+              "sha256": "ad17cc8f44bcbb8883bf46ae58739a4267a7f786089d73d0a614b55c95094c9a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F3D2-D475-5C3C-88DB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::angular_difference",
+              "path": "astdyn/src/math/MathNumerics.cpp",
+              "language": "cpp",
+              "lines": [
+                170,
+                173
+              ],
+              "sha256": "37fb25b4b5967c22382812146e1098d9f7bfe349d67d138d3717ab274335ecf6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AD17-A990-605D-CEBB",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/math/MathUtils.cpp",
+      "path": "astdyn/src/math/MathUtils.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        154
+      ],
+      "sha256": "0c1f8268655415b1f3c084015807b27e7c261f72e80d637acd60d1fe71f6897b",
+      "metrics": {
+        "length_lines": 154,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A75D-B463-BF92-A789",
       "children": [
         {
           "kind": "class",
@@ -72258,42 +72686,19 @@
           "language": "cpp",
           "lines": [
             20,
-            311
+            152
           ],
-          "sha256": "c0a59a20e223297bce76cc74f789dbb21e7613f26babde1fde3d079ce928ad58",
+          "sha256": "f500c15b26940c206d048cccc71645875c89c4c9dd3e1e287e3302fd915d1c35",
           "metrics": {
-            "method_count": 22,
-            "weighted_complexity": 60,
-            "length_lines": 292
+            "method_count": 10,
+            "weighted_complexity": 25,
+            "length_lines": 133
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 22,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 20,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-009",
-              "severity": "warning",
-              "title": "Total class complexity of at most 49 (7x7)",
-              "metric": "weighted_complexity",
-              "value": 60,
-              "threshold": 49,
-              "operator": "<=",
-              "line": 20,
-              "suppressed": false
-            }
-          ],
-          "score": 86,
-          "level": "none",
-          "certified": false,
-          "stamp": "6A68-4AEE-0AC4-3977",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "880A-431A-40FA-8048",
           "children": [
             {
               "kind": "function",
@@ -72385,7 +72790,7 @@
                 60,
                 74
               ],
-              "sha256": "dee4c155480fa9b2323b110b6355c48ff8cbf86dbedbd0e1f765642627db6808",
+              "sha256": "4c7605bd06fcbc7cff9e43be2a0c0162191a50b4255f9a70db267084ae7358c4",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
@@ -72393,26 +72798,14 @@
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 60,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6583-BE45-961B-7989",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F686-A2E5-EC3A-F991",
               "children": []
             },
             {
@@ -72575,354 +72968,6 @@
               "level": "gold",
               "certified": true,
               "stamp": "5B11-1EEE-CE39-100F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::safe_divide",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                158,
-                171
-              ],
-              "sha256": "ab682a18dbcdcef17f6a2e667fadaed82733beed5a2f11a25bd79b21ba1765b3",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 3,
-                "length_lines": 14,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1B30-27DB-0724-751A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::is_symmetric",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                173,
-                187
-              ],
-              "sha256": "735b58add7838d0b9fa6983f5124f881fe56693f19584d5dce9fb1698ca4402d",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 2,
-                "length_lines": 15,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F576-E8AC-CA12-3120",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::is_positive_definite",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                189,
-                200
-              ],
-              "sha256": "217c9a753b7837900a18347dd69032a90df40aeb87b59513081748fb06a10006",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 12,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "73C9-46A0-4E1F-999D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::matrix_rank",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                202,
-                215
-              ],
-              "sha256": "e69201d05afeb567e226c83f43e98084a7c2c44545a751bf897fb69aa1b7ce2c",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 14,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1DF1-EB5C-D3D3-087F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::condition_number",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                217,
-                226
-              ],
-              "sha256": "fc992b5807a9eceb49adb6275b4576151ce4de4604493b89592fb5f5f0d8f18a",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 10,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 217,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "F76F-FC3F-7C5D-45A9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::standard_deviation",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                232,
-                243
-              ],
-              "sha256": "00a32c812b56b6159948a72aa2e7cb4b00e642b2db8afadde6efbb912579821a",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 12,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0A4E-7AA1-7EAD-63C3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::median",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                245,
-                258
-              ],
-              "sha256": "bd7f1bb2f6fa43ce8252056b6f34b2272b83d07ba15ed387069e54869b240c0e",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 14,
-                "max_line_width": 60,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6CE7-41A6-4F18-59BC",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::covariance",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                260,
-                274
-              ],
-              "sha256": "4c1387a59e70cd4d0cbc18c0ac3973b605c389c5a86eb03c42c2b9c600b589b0",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 2,
-                "length_lines": 15,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4DBB-BD59-105E-1AEF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::correlation",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                276,
-                286
-              ],
-              "sha256": "6777a75c1b224e53a7ac2da661ec69ce50df4a88657477838845ed19e53e98db",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 11,
-                "max_line_width": 58,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 276,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B354-339C-67F7-EF5D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::normalize_angle_positive",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                292,
-                298
-              ],
-              "sha256": "ecb2f833befee0ccc5b6c8dac102f5fb5a7a21cd10072ace58888f9a96a8506e",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 7,
-                "max_line_width": 60,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FF3B-1A9F-883B-7B19",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::normalize_angle_symmetric",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                300,
-                306
-              ],
-              "sha256": "ad17cc8f44bcbb8883bf46ae58739a4267a7f786089d73d0a614b55c95094c9a",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 7,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E7BB-9FB9-5AA7-D268",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::angular_difference",
-              "path": "astdyn/src/math/MathUtils.cpp",
-              "language": "cpp",
-              "lines": [
-                308,
-                311
-              ],
-              "sha256": "37fb25b4b5967c22382812146e1098d9f7bfe349d67d138d3717ab274335ecf6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 4,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E83D-DEC8-34E6-D693",
               "children": []
             }
           ]
@@ -74127,20 +74172,20 @@
       "language": "cpp",
       "lines": [
         1,
-        165
+        77
       ],
-      "sha256": "ecba16ce02b71b3ff7f9d661ebe573e8b56067cf4e674358881af148cddd42eb",
+      "sha256": "853f68b29f1855e3af56f7c3ae1b84a1f42700bc6b7737803dc0916b1c154fc0",
       "metrics": {
-        "length_lines": 165,
+        "length_lines": 77,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "8262-65A5-1308-9612",
+      "level": "gold",
+      "certified": true,
+      "stamp": "5EBF-3330-BEC0-FBC2",
       "children": [
         {
           "kind": "class",
@@ -74148,8 +74193,8 @@
           "path": "astdyn/src/observations/Observation.cpp",
           "language": "cpp",
           "lines": [
-            15,
-            55
+            16,
+            56
           ],
           "sha256": "4aac1f59686308897868bbb85d65778bf289298c1f1978b73f5274f32bcb3d72",
           "metrics": {
@@ -74169,8 +74214,8 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                15,
-                20
+                16,
+                21
               ],
               "sha256": "0f5b34a7f814bd12d95eb2d6bdb86e15c4b4ac4df150a1b1989a85f00343b237",
               "metrics": {
@@ -74196,8 +74241,8 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                22,
-                35
+                23,
+                36
               ],
               "sha256": "c173a14c2a818434893f8bfdcd07ef32ab45357a950d6cdc47bddc983cf7fb40",
               "metrics": {
@@ -74223,8 +74268,8 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                45
+                38,
+                46
               ],
               "sha256": "ae8a9e1e9edb274cb2491419f3c8f709f5c53d7ad169d10c9089e054392128f2",
               "metrics": {
@@ -74250,8 +74295,8 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                47,
-                55
+                48,
+                56
               ],
               "sha256": "7d7b72d4e48b09fed7f3a6d6e4d3e1142bee92b4b14df044af28b0907d84574d",
               "metrics": {
@@ -74279,20 +74324,20 @@
           "path": "astdyn/src/observations/Observation.cpp",
           "language": "cpp",
           "lines": [
-            57,
-            162
+            58,
+            74
           ],
-          "sha256": "f96c816a3d73a0e1a69b957498a227591244dabf44d9d7b7173aee629098b616",
+          "sha256": "cc9b5bdc84ecc6ebf2e0731e15fe62b0c13cfbad3acd37a107c1efd6bd4845e6",
           "metrics": {
             "method_count": 3,
-            "weighted_complexity": 46,
-            "length_lines": 106
+            "weighted_complexity": 9,
+            "length_lines": 17
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "48E4-B115-04D4-EA56",
+          "level": "gold",
+          "certified": true,
+          "stamp": "ED85-4B4F-98E8-A563",
           "children": [
             {
               "kind": "function",
@@ -74300,48 +74345,25 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                57,
-                96
+                58,
+                62
               ],
-              "sha256": "41a70dce287c5e15a3ee7de6a3062abe4966ed0e541c72d56938a3a9ee409c87",
+              "sha256": "ec78bbbc6f9e2638dbc43b82c097fc7c550de2e95cc278e729de74caa6d65796",
               "metrics": {
-                "cyclomatic_complexity": 18,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 40,
-                "max_line_width": 41,
+                "length_lines": 5,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 18,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 57,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 40,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 57,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "A73C-3F7E-5153-2BB9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "49BE-5DDE-F39C-B055",
               "children": []
             },
             {
@@ -74350,48 +74372,25 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                98,
-                137
+                64,
+                68
               ],
-              "sha256": "9a8eb0ef1f1254e35364e8676459e37ef444967fe135f260211b43d791077171",
+              "sha256": "78baa8517ec56c70d775ae7a04a2fb30d24d67b597db2d25e48f2f3fb47d41d7",
               "metrics": {
-                "cyclomatic_complexity": 18,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 40,
-                "max_line_width": 51,
+                "length_lines": 5,
+                "max_line_width": 53,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 18,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 98,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 40,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 98,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "D923-A01C-CE8B-3A96",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A193-B911-26C9-4E08",
               "children": []
             },
             {
@@ -74400,37 +74399,25 @@
               "path": "astdyn/src/observations/Observation.cpp",
               "language": "cpp",
               "lines": [
-                139,
-                162
+                70,
+                74
               ],
-              "sha256": "0574bd56b8542a894ce4bb99ea17274278623ebb642e1147d2ef1701f5fa9918",
+              "sha256": "12aea6728a1ffd58eb37b028edfe3df59cb0e75d8f7d8d367561cf420f4802a0",
               "metrics": {
-                "cyclomatic_complexity": 10,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 24,
+                "length_lines": 5,
                 "max_line_width": 59,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 10,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 139,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DD5A-473D-4BD3-725F",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "713D-ACDE-5C54-DB95",
               "children": []
             }
           ]
@@ -98400,5 +98387,5 @@
       ]
     }
   ],
-  "certificate_id": "C21D-5DEB-FFF4-D270"
+  "certificate_id": "2583-959A-9461-B655"
 }
