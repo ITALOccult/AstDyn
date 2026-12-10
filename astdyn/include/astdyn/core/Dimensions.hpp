@@ -10,6 +10,9 @@ namespace astdyn {
 /// Cartesian components of a position or of a velocity.
 inline constexpr int SPACE_DIMENSIONS = 3;
 
+/// Elements of a 3x3 matrix stored row by row.
+inline constexpr int MATRIX3_ELEMENTS = SPACE_DIMENSIONS * SPACE_DIMENSIONS;
+
 /// Components of a state vector (position and velocity).
 inline constexpr int STATE_SIZE = 6;
 

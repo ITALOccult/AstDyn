@@ -40,13 +40,6 @@ public:
         return PhysUnit::from_si(std::sqrt(squared_norm_si()));
     }
 
-    // Arithmetic: Adding two vectors requires SAME Frame and SAME Unit
-    [[nodiscard]] constexpr Vector3 operator+(const Vector3& o) const noexcept {
-        return Vector3(x_ + o.x_, y_ + o.y_, z_ + o.z_);
-    }
-    [[nodiscard]] constexpr Vector3 operator-(const Vector3& o) const noexcept {
-        return Vector3(x_ - o.x_, y_ - o.y_, z_ - o.z_);
-    }
     constexpr Vector3& operator+=(const Vector3& o) noexcept {
         x_ += o.x_;
         y_ += o.y_;
@@ -60,31 +53,41 @@ public:
         return *this;
     }
 
-    // Scalar operations
-    [[nodiscard]] constexpr Vector3 operator*(double scalar) const noexcept {
-        return Vector3(x_ * scalar, y_ * scalar, z_ * scalar);
-    }
-    [[nodiscard]] constexpr Vector3 operator/(double scalar) const noexcept {
-        return Vector3(x_ / scalar, y_ / scalar, z_ / scalar);
-    }
-
-    // ========================================================================
-    // DELETED operators for mixed Frames to prevent compile-time bugs
-    // ========================================================================
-    template <typename OtherFrame>
-    Vector3<OtherFrame, PhysUnit> operator+(
-        const Vector3<OtherFrame, PhysUnit>&) const = delete;
-
-    template <typename OtherFrame>
-    Vector3<OtherFrame, PhysUnit> operator-(
-        const Vector3<OtherFrame, PhysUnit>&) const = delete;
-
 private:
     explicit constexpr Vector3(double x, double y, double z) noexcept
         : x_(x), y_(y), z_(z) {}
     double x_, y_,
         z_;  // Internal representation is always SI units matching PhysUnit
 };
+
+// Arithmetic is defined only between vectors of the SAME Frame and SAME Unit:
+// a mixed-frame sum or difference finds no operator and does not compile.
+template <typename Frame, typename PhysUnit>
+[[nodiscard]] constexpr Vector3<Frame, PhysUnit> operator+(
+    const Vector3<Frame, PhysUnit>& a,
+    const Vector3<Frame, PhysUnit>& b) noexcept {
+    return Vector3<Frame, PhysUnit>::from_si(
+        a.x_si() + b.x_si(), a.y_si() + b.y_si(), a.z_si() + b.z_si());
+}
+template <typename Frame, typename PhysUnit>
+[[nodiscard]] constexpr Vector3<Frame, PhysUnit> operator-(
+    const Vector3<Frame, PhysUnit>& a,
+    const Vector3<Frame, PhysUnit>& b) noexcept {
+    return Vector3<Frame, PhysUnit>::from_si(
+        a.x_si() - b.x_si(), a.y_si() - b.y_si(), a.z_si() - b.z_si());
+}
+template <typename Frame, typename PhysUnit>
+[[nodiscard]] constexpr Vector3<Frame, PhysUnit> operator*(
+    const Vector3<Frame, PhysUnit>& v, double scalar) noexcept {
+    return Vector3<Frame, PhysUnit>::from_si(
+        v.x_si() * scalar, v.y_si() * scalar, v.z_si() * scalar);
+}
+template <typename Frame, typename PhysUnit>
+[[nodiscard]] constexpr Vector3<Frame, PhysUnit> operator/(
+    const Vector3<Frame, PhysUnit>& v, double scalar) noexcept {
+    return Vector3<Frame, PhysUnit>::from_si(
+        v.x_si() / scalar, v.y_si() / scalar, v.z_si() / scalar);
+}
 
 // ============================================================================
 // Strongly-Typed Rotation Matrix

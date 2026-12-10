@@ -19,6 +19,18 @@ inline constexpr int KEPLER_NEWTON_ITERATIONS = 10;
 /// PositionCalculator Kepler solver: convergence on E [rad].
 inline constexpr double KEPLER_NEWTON_TOLERANCE = 1e-12;
 
+/// Asteroid fit: first integration step [days].
+inline constexpr double FIT_INITIAL_STEP_DAYS = 0.5;
+
+/// Asteroid fit: integrator tolerance.
+inline constexpr double FIT_TOLERANCE = 1e-12;
+
+/// Asteroid fit: largest outlier rejection threshold [sigma].
+inline constexpr double FIT_OUTLIER_MAX_SIGMA = 10.0;
+
+/// Asteroid fit: smallest outlier rejection threshold [sigma].
+inline constexpr double FIT_OUTLIER_MIN_SIGMA = 3.0;
+
 }  // namespace astdyn::ephemeris
 
 #endif  // ASTDYN_EPHEMERIS_EPHEMERIS_CONSTANTS_HPP

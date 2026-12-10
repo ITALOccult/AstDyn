@@ -4,6 +4,7 @@
 #ifndef ASTDYN_EPHEMERIS_ASTEROIDFITCONFIG_HPP
 #define ASTDYN_EPHEMERIS_ASTEROIDFITCONFIG_HPP
 
+#include "astdyn/ephemeris/EphemerisConstants.hpp"
 #include <cstring>
 #include <string>
 #include <vector>
@@ -59,16 +60,16 @@ struct EngineConfig {
     bool perturb_pluto = false;
 
     std::string integrator_type = "RKF78";
-    double initial_step_size = 0.5;
-    double tolerance = 1e-12;
+    double initial_step_size = FIT_INITIAL_STEP_DAYS;
+    double tolerance = FIT_TOLERANCE;
 
     // Non-Gravitational Forces
     bool include_yarkovsky = false;
     double yarkovsky_a2 = 0.0;
 
     // Differential Correction (Carpentry)
-    double outlier_max_sigma = 10.0;
-    double outlier_min_sigma = 3.0;
+    double outlier_max_sigma = FIT_OUTLIER_MAX_SIGMA;
+    double outlier_min_sigma = FIT_OUTLIER_MIN_SIGMA;
 };
 
 /**
@@ -100,93 +101,87 @@ struct AsteroidFitConfig {
     bool output_equatorial = true;
 };
 
-// JSON Parser Implementation
-inline AsteroidFitConfig loadAsteroidFitConfig(const std::string& config_file) {
-    AsteroidFitConfig config;
+/// Per-planet perturbation switches from JSON.
+inline void read_perturbers(const nlohmann::json& ec, EngineConfig& c) {
+    c.perturb_mercury = ec.value("perturb_mercury", c.perturb_mercury);
+    c.perturb_venus = ec.value("perturb_venus", c.perturb_venus);
+    c.perturb_earth = ec.value("perturb_earth", c.perturb_earth);
+    c.perturb_mars = ec.value("perturb_mars", c.perturb_mars);
+    c.perturb_jupiter = ec.value("perturb_jupiter", c.perturb_jupiter);
+    c.perturb_saturn = ec.value("perturb_saturn", c.perturb_saturn);
+    c.perturb_uranus = ec.value("perturb_uranus", c.perturb_uranus);
+    c.perturb_neptune = ec.value("perturb_neptune", c.perturb_neptune);
+    c.perturb_pluto = ec.value("perturb_pluto", c.perturb_pluto);
+}
+
+/// Engine settings from JSON; a missing key keeps the EngineConfig default.
+inline EngineConfig parse_engine_config(const nlohmann::json& ec) {
+    EngineConfig c;
+    c.ephemeris_file = ec.value("ephemeris_file", c.ephemeris_file);
+    c.asteroid_ephemeris_file =
+        ec.value("asteroid_ephemeris_file", c.asteroid_ephemeris_file);
+    c.catalog_bias_file = ec.value("catalog_bias_file", c.catalog_bias_file);
+    c.asteroid_mode = ec.value("asteroid_mode", c.asteroid_mode);
+    c.include_planets = ec.value("include_planets", c.include_planets);
+    c.include_relativity = ec.value("include_relativity", c.include_relativity);
+    c.include_moon = ec.value("include_moon", c.include_moon);
+    read_perturbers(ec, c);
+    c.include_yarkovsky = ec.value("include_yarkovsky", c.include_yarkovsky);
+    c.yarkovsky_a2 = ec.value("yarkovsky_a2", c.yarkovsky_a2);
+    c.outlier_max_sigma = ec.value("outlier_max_sigma", c.outlier_max_sigma);
+    c.outlier_min_sigma = ec.value("outlier_min_sigma", c.outlier_min_sigma);
+    c.integrator_type = ec.value("integrator_type", c.integrator_type);
+    c.initial_step_size = ec.value("initial_step_size", c.initial_step_size);
+    c.tolerance = ec.value("tolerance", c.tolerance);
+    return c;
+}
+
+/// Initial orbit from JSON; missing elements are zero.
+inline SimpleKeplerianElements parse_initial_orbit(const nlohmann::json& orb) {
+    SimpleKeplerianElements orbit;
+    orbit.a = orb.value("a", 0.0);
+    orbit.e = orb.value("e", 0.0);
+    orbit.i = orb.value("i", 0.0);
+    orbit.Omega = orb.value("Omega", 0.0);
+    orbit.omega = orb.value("omega", 0.0);
+    orbit.M = orb.value("M", 0.0);
+    orbit.epoch = time::EpochTDB::from_mjd(orb.value("epoch_mjd_tdb", 0.0));
+    return orbit;
+}
+
+/// Reads a JSON file into a JSON document.
+inline nlohmann::json read_json_file(const std::string& config_file) {
     std::ifstream f(config_file);
     if (!f.is_open()) {
         throw std::runtime_error("Could not open config file: " + config_file);
     }
-
     nlohmann::json j;
     f >> j;
+    return j;
+}
 
-    // Parse File Paths
+/// Input and output file paths from JSON.
+inline void read_paths(const nlohmann::json& j, AsteroidFitConfig& config) {
     if (j.contains("eq1_file")) config.eq1_file = j["eq1_file"];
     if (j.contains("rwo_file")) config.rwo_file = j["rwo_file"];
     if (j.contains("oop_file")) config.oop_file = j["oop_file"];
     if (j.contains("output_file")) config.output_file = j["output_file"];
+}
 
-    // Parse Observations
+/// Loads the fitting workflow configuration from a JSON file.
+inline AsteroidFitConfig loadAsteroidFitConfig(const std::string& config_file) {
+    AsteroidFitConfig config;
+    const nlohmann::json j = read_json_file(config_file);
+    read_paths(j, config);
     if (j.contains("mjd_observations")) {
-        auto mjds = j["mjd_observations"].get<std::vector<double>>();
-        for (double mjd : mjds) {
+        for (double mjd : j["mjd_observations"].get<std::vector<double>>())
             config.t_observations.push_back(time::EpochUTC::from_mjd(mjd));
-        }
     }
-
-    // Parse Initial Orbit (if provided directly)
-    if (j.contains("initial_orbit")) {
-        auto& orb = j["initial_orbit"];
-        config.orbit.a = orb.value("a", 0.0);
-        config.orbit.e = orb.value("e", 0.0);
-        config.orbit.i = orb.value("i", 0.0);
-        config.orbit.Omega = orb.value("Omega", 0.0);
-        config.orbit.omega = orb.value("omega", 0.0);
-        config.orbit.M = orb.value("M", 0.0);
-        config.orbit.epoch =
-            time::EpochTDB::from_mjd(orb.value("epoch_mjd_tdb", 0.0));
-    }
-
-    // Parse Output Options
+    if (j.contains("initial_orbit"))
+        config.orbit = parse_initial_orbit(j["initial_orbit"]);
     config.output_equatorial = j.value("output_equatorial", true);
-
-    // Parse Engine Config
-    if (j.contains("engine_config")) {
-        auto& ec = j["engine_config"];
-        config.engine_config.ephemeris_file = ec.value("ephemeris_file", "");
-        config.engine_config.asteroid_ephemeris_file =
-            ec.value("asteroid_ephemeris_file", "");
-        config.engine_config.catalog_bias_file =
-            ec.value("catalog_bias_file", "");
-        config.engine_config.asteroid_mode =
-            ec.value("asteroid_mode", "major_17");
-
-        config.engine_config.include_planets =
-            ec.value("include_planets", true);
-        config.engine_config.include_relativity =
-            ec.value("include_relativity", false);
-        config.engine_config.include_moon = ec.value("include_moon", true);
-
-        config.engine_config.perturb_mercury =
-            ec.value("perturb_mercury", true);
-        config.engine_config.perturb_venus = ec.value("perturb_venus", true);
-        config.engine_config.perturb_earth = ec.value("perturb_earth", true);
-        config.engine_config.perturb_mars = ec.value("perturb_mars", true);
-        config.engine_config.perturb_jupiter =
-            ec.value("perturb_jupiter", true);
-        config.engine_config.perturb_saturn = ec.value("perturb_saturn", true);
-        config.engine_config.perturb_uranus = ec.value("perturb_uranus", true);
-        config.engine_config.perturb_neptune =
-            ec.value("perturb_neptune", true);
-        config.engine_config.perturb_pluto = ec.value("perturb_pluto", false);
-
-        config.engine_config.include_yarkovsky =
-            ec.value("include_yarkovsky", false);
-        config.engine_config.yarkovsky_a2 = ec.value("yarkovsky_a2", 0.0);
-
-        config.engine_config.outlier_max_sigma =
-            ec.value("outlier_max_sigma", 10.0);
-        config.engine_config.outlier_min_sigma =
-            ec.value("outlier_min_sigma", 3.0);
-
-        config.engine_config.integrator_type =
-            ec.value("integrator_type", "RKF78");
-        config.engine_config.initial_step_size =
-            ec.value("initial_step_size", 0.5);
-        config.engine_config.tolerance = ec.value("tolerance", 1e-12);
-    }
-
+    if (j.contains("engine_config"))
+        config.engine_config = parse_engine_config(j["engine_config"]);
     return config;
 }
 

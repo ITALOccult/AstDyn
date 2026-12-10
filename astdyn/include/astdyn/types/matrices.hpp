@@ -2,6 +2,7 @@
 #define ASTDYN_TYPES_MATRICES_HPP
 
 #include <array>
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/math/frame_algebra.hpp"
 
 namespace astdyn::types {
@@ -13,48 +14,43 @@ namespace astdyn::types {
  * CTFYH adherence: Immutable, minimalist.
  */
 struct Matrix3x3 {
-    const std::array<double, 9> elements;
+    using Elements = std::array<double, MATRIX3_ELEMENTS>;
+    const Elements elements;
 
-    explicit constexpr Matrix3x3(const std::array<double, 9>& el) noexcept
-        : elements(el) {}
+    explicit constexpr Matrix3x3(const Elements& el) noexcept : elements(el) {}
 
     /** @brief Matrix-Vector multiplication. */
     template <typename Frame, typename Unit>
     [[nodiscard]] constexpr math::Vector3<Frame, Unit> multiply(
         const math::Vector3<Frame, Unit>& vec) const noexcept {
-        const double x = elements[0] * vec.x_si() + elements[1] * vec.y_si() +
-                         elements[2] * vec.z_si();
-        const double y = elements[3] * vec.x_si() + elements[4] * vec.y_si() +
-                         elements[5] * vec.z_si();
-        const double z = elements[6] * vec.x_si() + elements[7] * vec.y_si() +
-                         elements[8] * vec.z_si();
-        return math::Vector3<Frame, Unit>::from_si(x, y, z);
+        const double vx = vec.x_si();
+        const double vy = vec.y_si();
+        const double vz = vec.z_si();
+        return math::Vector3<Frame, Unit>::from_si(row_times(0, vx, vy, vz),
+                                                   row_times(1, vx, vy, vz),
+                                                   row_times(2, vx, vy, vz));
     }
 
     /** @brief Matrix-Matrix multiplication. */
     [[nodiscard]] constexpr Matrix3x3 multiply(
         const Matrix3x3& other) const noexcept {
-        return Matrix3x3(
-            {elements[0] * other.elements[0] + elements[1] * other.elements[3] +
-                 elements[2] * other.elements[6],
-             elements[0] * other.elements[1] + elements[1] * other.elements[4] +
-                 elements[2] * other.elements[7],
-             elements[0] * other.elements[2] + elements[1] * other.elements[5] +
-                 elements[2] * other.elements[8],
+        Elements product{};
+        for (int row = 0; row < SPACE_DIMENSIONS; ++row)
+            for (int col = 0; col < SPACE_DIMENSIONS; ++col)
+                product[row * SPACE_DIMENSIONS + col] =
+                    row_times(row, other.elements[col],
+                              other.elements[SPACE_DIMENSIONS + col],
+                              other.elements[2 * SPACE_DIMENSIONS + col]);
+        return Matrix3x3(product);
+    }
 
-             elements[3] * other.elements[0] + elements[4] * other.elements[3] +
-                 elements[5] * other.elements[6],
-             elements[3] * other.elements[1] + elements[4] * other.elements[4] +
-                 elements[5] * other.elements[7],
-             elements[3] * other.elements[2] + elements[4] * other.elements[5] +
-                 elements[5] * other.elements[8],
-
-             elements[6] * other.elements[0] + elements[7] * other.elements[3] +
-                 elements[8] * other.elements[6],
-             elements[6] * other.elements[1] + elements[7] * other.elements[4] +
-                 elements[8] * other.elements[7],
-             elements[6] * other.elements[2] + elements[7] * other.elements[5] +
-                 elements[8] * other.elements[8]});
+private:
+    /// Row @p row of the matrix times the column vector (a, b, c).
+    [[nodiscard]] constexpr double row_times(int row, double a, double b,
+                                             double c) const noexcept {
+        const int first = row * SPACE_DIMENSIONS;
+        return elements[first] * a + elements[first + 1] * b +
+               elements[first + 2] * c;
     }
 };
 

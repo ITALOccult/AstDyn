@@ -70,6 +70,18 @@ std::optional<double> parse_classic_double(const std::string& text) {
     return value;
 }
 
+/// Removes a UTF-8 byte-order mark (Excel, .NET StreamWriter): it would
+/// become part of the first column name, which then is never found.
+void strip_byte_order_mark(std::string& line) {
+    const std::string bom = "\xEF\xBB\xBF";
+    if (line.rfind(bom, 0) == 0) line.erase(0, bom.size());
+}
+
+std::runtime_error not_an_integer(const std::string& where,
+                                  const std::string& field) {
+    return std::runtime_error(where + ": '" + field + "' is not an integer");
+}
+
 }  // namespace
 
 CsvTable::CsvTable(std::istream& input, std::string source_name)
@@ -78,24 +90,23 @@ CsvTable::CsvTable(std::istream& input, std::string source_name)
     int line_number = 0;
     while (std::getline(input, line)) {
         ++line_number;
-        // A UTF-8 byte-order mark (Excel, .NET StreamWriter) would become
-        // part of the first column name, which then is never found.
-        if (line_number == 1 && line.rfind("\xEF\xBB\xBF", 0) == 0)
-            line.erase(0, 3);
-        if (is_skipped_line(line)) continue;
-        auto fields = split_fields(line);
-        if (header_.empty()) {
-            for (auto& name : fields) header_.push_back(lower_case(name));
-            continue;
-        }
-        if (fields.size() > header_.size())
-            throw std::runtime_error(
-                source_name_ + ", line " + std::to_string(line_number) +
-                ": more fields than columns in the header");
-        rows_.push_back({std::move(fields), line_number});
+        if (line_number == 1) strip_byte_order_mark(line);
+        if (!is_skipped_line(line)) add_line(split_fields(line), line_number);
     }
     if (header_.empty())
         throw std::runtime_error(source_name_ + ": no header row");
+}
+
+void CsvTable::add_line(std::vector<std::string> fields, int line_number) {
+    if (header_.empty()) {
+        for (auto& name : fields) header_.push_back(lower_case(name));
+        return;
+    }
+    if (fields.size() > header_.size())
+        throw std::runtime_error(source_name_ + ", line " +
+                                 std::to_string(line_number) +
+                                 ": more fields than columns in the header");
+    rows_.push_back({std::move(fields), line_number});
 }
 
 CsvTable CsvTable::from_file(const std::string& path) {
@@ -158,10 +169,9 @@ std::optional<std::int64_t> CsvTable::integer(const Row& row,
         const long long value = std::stoll(*field, &used);
         if (used == field->size()) return static_cast<std::int64_t>(value);
     } catch (const std::exception&) {
-        // reported below with the location
+        throw not_an_integer(location(row, column), *field);
     }
-    throw std::runtime_error(location(row, column) + ": '" + *field +
-                             "' is not an integer");
+    throw not_an_integer(location(row, column), *field);
 }
 
 }  // namespace astdyn::io

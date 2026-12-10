@@ -82,16 +82,6 @@ public:
     [[nodiscard]] double z_m() const noexcept { return v_.z(); }
     [[nodiscard]] double norm_m() const noexcept { return v_.norm(); }
 
-    /// Same-frame arithmetic only: Vec3<GCRF> + Vec3<ITRF> does not compile.
-    [[nodiscard]] Vec3 operator+(const Vec3& o) const noexcept {
-        return Vec3(v_ + o.v_);
-    }
-    [[nodiscard]] Vec3 operator-(const Vec3& o) const noexcept {
-        return Vec3(v_ - o.v_);
-    }
-    [[nodiscard]] Vec3 operator*(double s) const noexcept {
-        return Vec3(v_ * s);
-    }
     [[nodiscard]] double dot(const Vec3& o) const noexcept {
         return v_.dot(o.v_);
     }
@@ -109,6 +99,22 @@ private:
     friend class Rotation;
     Eigen::Vector3d v_{0, 0, 0};
 };
+
+/// Same-frame arithmetic only: Vec3<GCRF> + Vec3<ITRF> does not compile.
+template <class Frame>
+[[nodiscard]] Vec3<Frame> operator+(const Vec3<Frame>& a,
+                                    const Vec3<Frame>& b) noexcept {
+    return Vec3<Frame>::from_m(a.to_m() + b.to_m());
+}
+template <class Frame>
+[[nodiscard]] Vec3<Frame> operator-(const Vec3<Frame>& a,
+                                    const Vec3<Frame>& b) noexcept {
+    return Vec3<Frame>::from_m(a.to_m() - b.to_m());
+}
+template <class Frame>
+[[nodiscard]] Vec3<Frame> operator*(const Vec3<Frame>& v, double s) noexcept {
+    return Vec3<Frame>::from_m(v.to_m() * s);
+}
 
 template <class Frame>
 Vec3<Frame> Direction<Frame>::operator*(double metres) const {

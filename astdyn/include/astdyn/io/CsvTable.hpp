@@ -58,6 +58,8 @@ public:
     }
 
 private:
+    /// First line: header (lower-case names); then one data row.
+    void add_line(std::vector<std::string> fields, int line_number);
     [[nodiscard]] int column_index(const std::string& name) const;
     [[nodiscard]] std::string location(const Row& row,
                                        const std::string& column) const;

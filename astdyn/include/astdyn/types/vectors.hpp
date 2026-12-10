@@ -61,33 +61,6 @@ struct Vector3 {
         return Vector3(x / n, y / n, z / n);
     }
 
-    /** @brief Subtraction. */
-    [[nodiscard]] constexpr Vector3 operator-(
-        const Vector3& other) const noexcept {
-        return Vector3(x - other.x, y - other.y, z - other.z);
-    }
-
-    /** @brief Addition. */
-    [[nodiscard]] constexpr Vector3 operator+(
-        const Vector3& other) const noexcept {
-        return Vector3(x + other.x, y + other.y, z + other.z);
-    }
-
-    /** @brief Negation. */
-    [[nodiscard]] constexpr Vector3 operator-() const noexcept {
-        return Vector3(-x, -y, -z);
-    }
-
-    /** @brief Scalar multiplication. */
-    [[nodiscard]] constexpr Vector3 operator*(double scalar) const noexcept {
-        return Vector3(x * scalar, y * scalar, z * scalar);
-    }
-
-    /** @brief Scalar division. */
-    [[nodiscard]] constexpr Vector3 operator/(double scalar) const noexcept {
-        return Vector3(x / scalar, y / scalar, z / scalar);
-    }
-
     /** @brief In-place addition. */
     constexpr Vector3& operator+=(const Vector3& other) noexcept {
         x += other.x;
@@ -111,13 +84,49 @@ struct Vector3 {
         z += other.z();
         return *this;
     }
-
-    /** @brief Friend scalar multiplication (scalar * vector). */
-    friend constexpr Vector3 operator*(double scalar,
-                                       const Vector3& vec) noexcept {
-        return vec * scalar;
-    }
 };
+
+/** @brief Subtraction. */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator-(
+    const Vector3<Frame, Unit>& a, const Vector3<Frame, Unit>& b) noexcept {
+    return Vector3<Frame, Unit>(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+/** @brief Addition. */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator+(
+    const Vector3<Frame, Unit>& a, const Vector3<Frame, Unit>& b) noexcept {
+    return Vector3<Frame, Unit>(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+/** @brief Negation. */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator-(
+    const Vector3<Frame, Unit>& v) noexcept {
+    return Vector3<Frame, Unit>(-v.x, -v.y, -v.z);
+}
+
+/** @brief Scalar multiplication. */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator*(
+    const Vector3<Frame, Unit>& v, double scalar) noexcept {
+    return Vector3<Frame, Unit>(v.x * scalar, v.y * scalar, v.z * scalar);
+}
+
+/** @brief Scalar multiplication (scalar * vector). */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator*(
+    double scalar, const Vector3<Frame, Unit>& v) noexcept {
+    return v * scalar;
+}
+
+/** @brief Scalar division. */
+template <typename Frame, typename Unit>
+[[nodiscard]] constexpr Vector3<Frame, Unit> operator/(
+    const Vector3<Frame, Unit>& v, double scalar) noexcept {
+    return Vector3<Frame, Unit>(v.x / scalar, v.y / scalar, v.z / scalar);
+}
 
 }  // namespace astdyn::types
 
