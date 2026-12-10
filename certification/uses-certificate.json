@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 362,
-      "none": 68
+      "gold": 368,
+      "none": 67
     },
     "class": {
-      "gold": 344,
-      "none": 103,
+      "gold": 348,
+      "none": 101,
       "silver": 3
     },
     "function": {
-      "gold": 2130,
-      "none": 498,
+      "gold": 2144,
+      "none": 487,
       "silver": 28,
       "bronze": 1
     }
@@ -22238,11 +22238,11 @@
       "language": "cpp",
       "lines": [
         1,
-        69
+        61
       ],
-      "sha256": "b13e4362f38be396610156c1eff8655144f459fd21cc7484e0a7fd35ff42fd87",
+      "sha256": "98a74c9b98e458be942dce7e7599639e169f19da293dcd16a79fbab8d7c88f92",
       "metrics": {
-        "length_lines": 69,
+        "length_lines": 61,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -22251,7 +22251,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "6DE3-EF5F-30C2-F160",
+      "stamp": "9EDD-9B43-35E9-C8B7",
       "children": []
     },
     {
@@ -75567,101 +75567,62 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/src/io/OccultationXMLIO.cpp",
-      "path": "astdyn/src/io/OccultationXMLIO.cpp",
+      "name": "astdyn/src/io/OccultationXMLFields.cpp",
+      "path": "astdyn/src/io/OccultationXMLFields.cpp",
       "language": "cpp",
       "lines": [
         1,
-        367
+        103
       ],
-      "sha256": "ed194685ac0270b7d6b99522dc0fcabdd7685da068d001779675ece24b2f12f6",
+      "sha256": "58b46986f4d3209438e61c8fd22cc4e59d7661f14dab788b842b3ac9f74ef618",
       "metrics": {
-        "length_lines": 367,
-        "max_line_width": 80,
+        "length_lines": 103,
+        "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "B165-0169-F7C3-C989",
+      "level": "gold",
+      "certified": true,
+      "stamp": "B06C-A048-76B0-E2C2",
       "children": [
         {
           "kind": "class",
-          "name": "astdyn::io",
-          "path": "astdyn/src/io/OccultationXMLIO.cpp",
+          "name": "astdyn::io::occelmnt",
+          "path": "astdyn/src/io/OccultationXMLFields.cpp",
           "language": "cpp",
           "lines": [
-            19,
-            235
+            13,
+            101
           ],
-          "sha256": "8390ada5c8b709e83b80eb062366d08bd3b328353e00556d4987acafcc1b0430",
+          "sha256": "8d8dcaa2185417d7ada8028b754deb1f1c9a201ebd47f965080c1a70f0f56c43",
           "metrics": {
-            "method_count": 13,
-            "weighted_complexity": 40,
-            "length_lines": 217
+            "method_count": 8,
+            "weighted_complexity": 20,
+            "length_lines": 89
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 13,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 19,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "7AD5-D972-9B0F-93A9",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "FD93-FE34-0A50-F5E3",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::io::extract_tag",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
+              "name": "astdyn::io::occelmnt::trimmed",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
               "language": "cpp",
               "lines": [
-                19,
-                27
+                13,
+                18
               ],
-              "sha256": "f126cbae5239ec744c3b01594a08612fbe4a0847df0e8b4e6816c1f662d12d33",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 9,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4BD7-6BE5-A297-8EAD",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::trim",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                29,
-                34
-              ],
-              "sha256": "ccb72c7e5740211313704bdb87da6bf0af6e354a2baae0ea98f85ec5cb1d8dd2",
+              "sha256": "23b6143c8bc531cddb977cf642ed2083032a9a21a5eac8ae7fa07a439684cb8a",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 6,
-                "max_line_width": 50,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -75671,24 +75632,105 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "FA96-3E2D-87F3-7A1E",
+              "stamp": "5462-81A0-4D91-A070",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::io::split",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
+              "name": "astdyn::io::occelmnt::number_or",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                43
+                21,
+                28
               ],
-              "sha256": "f71e0887d274a85a1ca46b870ee16c386dd732f4c1107b01ce621353b503a641",
+              "sha256": "1679d519c7ceca6666527f536e2a0cd06d5440277cbca59628579614b87ca79a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4032-0950-E336-B753",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::integer_or",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                37
+              ],
+              "sha256": "dd143863be022975bcaf77454145eb3ee14e4df5aba291d8ba68ec69a0c5d332",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D7B7-B34B-1836-02C6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::extract_tag",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                73
+              ],
+              "sha256": "d42aba583a4e39a17e70ca2bd077d96f068b28ec6fa44559b083eb868816bda8",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F1B8-27BD-A29F-0B7A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::split_fields",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                81
+              ],
+              "sha256": "ad69b6325a20739586f150b9ef95ef7d560cd2486718076c4a4f19fc0f912d97",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 7,
-                "max_line_width": 66,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -75698,159 +75740,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0B0E-4005-E918-9F42",
+              "stamp": "F36F-09B0-12E4-BFC3",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::io::path_widths_record",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
+              "name": "astdyn::io::occelmnt::read_section",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
               "language": "cpp",
               "lines": [
-                50,
-                52
+                83,
+                93
               ],
-              "sha256": "d662991310cd7cb5de8abea14d46b6cae2e4140d8293ca6f05636b82f7e1d335",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "77E9-A49C-8697-447D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::path_widths_from_record",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                54,
-                56
-              ],
-              "sha256": "48cc65e15850eebc139992aec802f1314b351c27f6f77b2f3b8e0d1f3025b6e4",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9AF5-6FD1-56A3-53A0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::num",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                59,
-                66
-              ],
-              "sha256": "d9169ac472007e833ecb5db7deff46a760a4ab82f165046b4b848a85d85e0086",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 3,
-                "length_lines": 8,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DE4B-5CF7-1F61-C932",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::inum",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                68,
-                75
-              ],
-              "sha256": "5b042e1f8210c6d1fb5b89a6284f194f8a5f66e432703a7dc47d60a102c5de11",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 3,
-                "length_lines": 8,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "7DEA-F862-9E26-6F17",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::str",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                77,
-                79
-              ],
-              "sha256": "2a00e19f5b0ac5fb49f7c58da1bd5891c9ed6bbef5f9ac5c622ecc5441e8b244",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 3,
-                "max_line_width": 62,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C65A-45E9-7EE9-18C9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::flag",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                85
-              ],
-              "sha256": "7b64d984cf89a7e0869b9ab5eb46c9a695a42cd59cb3158e501c15d2efd784ad",
+              "sha256": "83348bb841bcb99aa79bd28c3d70f0b7dd0ade90b513f83c986a77b705e17fed",
               "metrics": {
                 "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 4,
-                "max_line_width": 56,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -75860,198 +75767,263 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D237-7BD1-D385-6C26",
+              "stamp": "3B12-BAC3-5F96-7D9A",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::io::mag_disponibile",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
+              "name": "astdyn::io::occelmnt::path_widths_record",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
               "language": "cpp",
               "lines": [
-                202,
-                202
+                95,
+                97
               ],
-              "sha256": "f806d6a98579fc0003facd6cd8679801f0a2db29a0327d5e15372033603d6eba",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 75,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 202,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "7793-4F7C-2685-1453",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::magnitudini_occult4",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                213,
-                222
-              ],
-              "sha256": "7c584f10c8009a86451253c81158421b9fc65ae1ec8d7964f698bf534c8d25e7",
-              "metrics": {
-                "cyclomatic_complexity": 10,
-                "parameter_count": 1,
-                "length_lines": 10,
-                "max_line_width": 66,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 213,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 10,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 213,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "5E1E-3922-5432-705E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::f",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                224,
-                228
-              ],
-              "sha256": "bf9cbb16262153120c1274daede58d1a3490cd16a13095f303e35e4de5f04456",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 5,
-                "max_line_width": 56,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "216A-74DB-0DB1-ECC6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::in_giro",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                232,
-                235
-              ],
-              "sha256": "c44eeeeba95ec7041b0383b2dea1715f508729cf4949fcafbefcb4dcda84aef9",
+              "sha256": "e70f36cb672466d120ca91954b412cfa413a40d6db03af679df2d52a150228c4",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 37,
+                "length_lines": 3,
+                "max_line_width": 69,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 232,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "51A7-5322-4B88-9D98",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::path_widths_from_record",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                101
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "7598-EC14-5BAF-2F02",
+              "sha256": "ac153675dbb9a52c8881154ab93df3af02093ba92641241308cdc9590da6718f",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "47FC-1482-8EE4-A233",
               "children": []
             }
           ]
         },
         {
           "kind": "class",
+          "name": "astdyn::io::occelmnt::FieldAssignment",
+          "path": "astdyn/src/io/OccultationXMLFields.cpp",
+          "language": "cpp",
+          "lines": [
+            45,
+            60
+          ],
+          "sha256": "20a91aadf67002452987d7cb13571ca345fd6db6646d01743f06900e55e950ce",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 6,
+            "length_lines": 16
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C85D-14D7-9522-016C",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::FieldAssignment::operator ( )",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                47
+              ],
+              "sha256": "cd07191ec0963546ef1376fedfe3de837574026586f79dca4cbe6b7c0144c6a6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 61,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "427F-1E7E-4D48-6CC2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::FieldAssignment::operator ( )#2",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                51
+              ],
+              "sha256": "ecef1fb4fee8bc3fa2da181d5e7fd3e5f40090ff62ca2f6545722ddc998970c1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "554C-1FD6-3C4A-679F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::FieldAssignment::operator ( )#3",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                53,
+                55
+              ],
+              "sha256": "19f1f23343c1b04cf0d2dd17776274c5d03af19ee100a7e1e8827bba85e35c9a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D932-8D75-3860-BE98",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::FieldAssignment::operator ( )#4",
+              "path": "astdyn/src/io/OccultationXMLFields.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                60
+              ],
+              "sha256": "7ecafe5faa826ebb782f00af24cc5bba13223f58839761117d265fe3ad440b1a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5056-E2AD-40BA-DC52",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/OccultationXMLFields.hpp",
+      "path": "astdyn/src/io/OccultationXMLFields.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        33
+      ],
+      "sha256": "0f9926c8345eadfa4f1fcce512fa5cf7ccef2ac650873066d36c930b8cd81e71",
+      "metrics": {
+        "length_lines": 33,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2F89-481B-1D8B-9DB5",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/OccultationXMLIO.cpp",
+      "path": "astdyn/src/io/OccultationXMLIO.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        81
+      ],
+      "sha256": "7e28490e498a63f29759c183fa15ea23b2031600a64140baeece7f06eb017965",
+      "metrics": {
+        "length_lines": 81,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "786A-7ADE-6108-B25C",
+      "children": [
+        {
+          "kind": "class",
           "name": "astdyn::io::OccultationXMLIO",
           "path": "astdyn/src/io/OccultationXMLIO.cpp",
           "language": "cpp",
           "lines": [
-            89,
-            365
+            19,
+            79
           ],
-          "sha256": "272957515c689e045ac29e9b64f10737795d778fae510627b4edc86d3578eca7",
+          "sha256": "ace08eb099275f95b348762acc8391dd0c5f7504f70a0d22f4a7100489702111",
           "metrics": {
-            "method_count": 14,
-            "weighted_complexity": 21,
-            "length_lines": 277
+            "method_count": 6,
+            "weighted_complexity": 12,
+            "length_lines": 61
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 14,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 89,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "106A-F414-C187-015D",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0F01-8978-D184-B43F",
           "children": [
             {
               "kind": "function",
@@ -76059,48 +76031,25 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                89,
-                193
+                19,
+                26
               ],
-              "sha256": "499f5c9b0352f590ba91a5973812fd0a5965c1adbae95f9eab32a16ade464823",
+              "sha256": "e2527866e860a87b9fe170ef71821a5fa433153c69174e7bcb15ae03cf298995",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 105,
-                "max_line_width": 80,
+                "length_lines": 8,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 59,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 59,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 89,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 105,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 89,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "8490-59F4-CFDC-A91B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4D64-007E-62C9-AEF7",
               "children": []
             },
             {
@@ -76109,317 +76058,17 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                239,
-                246
+                28,
+                33
               ],
-              "sha256": "5ad934893e7d70f57ccaebeb6b86782a4b4922bc9d6c07de40b95d478fb535bc",
+              "sha256": "2cdbbcdb0608f1ca3fab5d9e66a8ce9b9cf0aa5cb3a50ea33d11824858a91e8f",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "7230-8C73-2BBC-14AF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::elements_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                248,
-                255
-              ],
-              "sha256": "d056ac129793ac6a1a868b09f9950b66c78468284a99583f9731ca17904a0644",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 9,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 248,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "C567-C86A-2E80-237F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::earth_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                257,
-                262
-              ],
-              "sha256": "6189f04d6cd9de51991887ede51fb08c39f0bba873c9c5bc8f484aafea81a386",
-              "metrics": {
-                "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 6,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 257,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8857-D683-738E-8C2B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::star_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                264,
-                275
-              ],
-              "sha256": "d2a9443ff1e6719c0f36a3eedffbfab5ff57e35ec56d1ef990ee51b405c79017",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 12,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 264,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "46AE-9900-694D-7554",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::object_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                277,
-                288
-              ],
-              "sha256": "38e106e8ba5feb706f97a8d97e611c48e50ec58de9883700b5fabf56a1dac4cc",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 12,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 3,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 277,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0010-D2C2-E4E4-DF38",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::orbit_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                290,
-                300
-              ],
-              "sha256": "586fb27f75e975d508b2bfd903648fdebcdc4ad371eeb9e6b2d353950314f488",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 11,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 290,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4A1F-2242-66E6-4BD4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::errors_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                302,
-                310
-              ],
-              "sha256": "03e44ec569355f134724a37610ce89752f533dc2e68671148cef859cd158e545",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 9,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 302,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "A067-4F6A-A3BC-EECB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::id_line",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                312,
-                315
-              ],
-              "sha256": "5aa537b1612d3cbe5ec97db3f4fb1f1c8d3d830d2dca052f6122d5c46b48798b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 312,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B5E9-9565-9B72-D2CF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::OccultationXMLIO::split_csv",
-              "path": "astdyn/src/io/OccultationXMLIO.cpp",
-              "language": "cpp",
-              "lines": [
-                317,
-                319
-              ],
-              "sha256": "b77a004113366f68d6cfb429188e7d3e03f44abeb1c1844fa551865b16bae990",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
@@ -76427,7 +76076,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AD7D-84D4-9F58-8A2D",
+              "stamp": "0197-9563-C1E5-842A",
               "children": []
             },
             {
@@ -76436,8 +76085,8 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                321,
-                334
+                35,
+                48
               ],
               "sha256": "0fbe782b5a6c68a3f05d5191d4432e8c3515715737a6907bb590b02d463cdc52",
               "metrics": {
@@ -76463,8 +76112,8 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                336,
-                343
+                50,
+                57
               ],
               "sha256": "a5bb87e1e1d9c147851ce09e0216fd03eb97d0d5e69963d8d9d0dbe2a952f2e6",
               "metrics": {
@@ -76490,10 +76139,10 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                345,
-                355
+                59,
+                69
               ],
-              "sha256": "a9fd144f6f52c1ce0309857f802a69b93d49222c248f76af009fe1e22d1ad44a",
+              "sha256": "3547f1b623a7a6c4006ad6d53cdb54ce091fee1cd703124d69970aa14ea248c2",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
@@ -76508,7 +76157,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1C76-AAAE-C93F-7B0F",
+              "stamp": "DBCD-ADD4-6005-BFFA",
               "children": []
             },
             {
@@ -76517,8 +76166,8 @@
               "path": "astdyn/src/io/OccultationXMLIO.cpp",
               "language": "cpp",
               "lines": [
-                357,
-                365
+                71,
+                79
               ],
               "sha256": "dff100da90481ba34c03c962816834dbf50001a3299049bddeeb35fc6cdf8c35",
               "metrics": {
@@ -76541,6 +76190,423 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/OccultationXMLLayout.hpp",
+      "path": "astdyn/src/io/OccultationXMLLayout.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        202
+      ],
+      "sha256": "4e7a4ca0b57f6bbd5e1bb82e211422278a2f24852735d0c1c22aaa5f7c9375ee",
+      "metrics": {
+        "length_lines": 202,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "01D8-454A-9179-C02A",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/OccultationXMLLines.cpp",
+      "path": "astdyn/src/io/OccultationXMLLines.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        156
+      ],
+      "sha256": "e34032bb202a115f3bfbd3ac0250ba102918f777c897240f53650d92b5795da7",
+      "metrics": {
+        "length_lines": 156,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "06B4-78DD-5115-ACAA",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::io::occelmnt",
+          "path": "astdyn/src/io/OccultationXMLLines.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            154
+          ],
+          "sha256": "5c82e3f636631fa616e82916b9d61ea757cfbd11eb42313fcf2159045f97cfe1",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 20,
+            "length_lines": 138
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D6BD-F044-33CD-6DCD",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::fixed",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                21
+              ],
+              "sha256": "db74036e5dfe3855fe1846554111726860ebf3c52d52585dc8c613d0e9bfba7e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "708B-3003-BAF6-BD36",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::integer",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                23
+              ],
+              "sha256": "ac6a1b2fdeaebc65ecd40ee2f0c205b4193b98d3016d348175ae1944008d3d46",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "906D-A89F-4945-1C1D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::usable_or_zero",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                38
+              ],
+              "sha256": "e9525d7bea11b280ac79a4f2874bba93bb202e4db6e2571d3901ad575bbd29d9",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AA83-15E5-18B4-4480",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::occult4_magnitudes",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                50
+              ],
+              "sha256": "7e5728497ea01b27f1fa65abe43a2a406c4473d4a1aac9bfa1ee7bad637bea00",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E634-5103-D6ED-91D5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::within_full_turn",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                57
+              ],
+              "sha256": "69708088b7fbe7e32a30c81fdc7c03be6b8d311f3a9e3ee07aae843e888a83c5",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DF7A-7073-D463-0179",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::elements_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                73
+              ],
+              "sha256": "73e5ada32f764b5ce5796b36f18764736fb9d5dd54e47989aa29cfb5d8c98a6a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3A50-992E-15B7-688F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::earth_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                82
+              ],
+              "sha256": "bff7e76c7f54542eadb46f78aa170580825f89b829c1243c71a58cc130403d67",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "01C5-D587-454D-4F7E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::star_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                84,
+                100
+              ],
+              "sha256": "2243049e4c396866c772eb5c2589a42e3b7bd93ae0edffb3ebc27f36c8856589",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F11D-AB5A-258D-FE37",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::object_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                102,
+                116
+              ],
+              "sha256": "508760e87c051da004462521f9617d1089ed4520736a018b1e133623a977211e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2996-05C4-FBEE-FF7A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::orbit_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                135
+              ],
+              "sha256": "48e1ed371d226657066ff815dc65e20fbd0b87da91a40a947ec757611ce149b4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 18,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FD6A-2600-75BB-291A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::errors_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                137,
+                149
+              ],
+              "sha256": "daf67d073f3c749012d6e9eb82931b8fb0a5b0313235730ea0675d86c104449f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8D11-29F5-078B-B27F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::occelmnt::id_line",
+              "path": "astdyn/src/io/OccultationXMLLines.cpp",
+              "language": "cpp",
+              "lines": [
+                151,
+                154
+              ],
+              "sha256": "07a21d4dbf19df697f13934d182d48cfdd96df7ffbc997623e26cdc828dc7eea",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5DAD-9989-FF12-7094",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/OccultationXMLLines.hpp",
+      "path": "astdyn/src/io/OccultationXMLLines.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        37
+      ],
+      "sha256": "08266fa07c68a4238f373e79059b2a445d74760c11681d7ad4f4dac6f9fd5827",
+      "metrics": {
+        "length_lines": 37,
+        "max_line_width": 73,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "EAE3-82BF-6FF6-C9E5",
+      "children": []
     },
     {
       "kind": "module",
@@ -107400,5 +107466,5 @@
       ]
     }
   ],
-  "certificate_id": "B2BF-3EAE-B917-079A"
+  "certificate_id": "3F78-3C49-CD19-7814"
 }
