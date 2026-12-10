@@ -408,14 +408,17 @@ OutputFiles requested_outputs(const po::variables_map& vm, const core::IOCConfig
 }
 
 void write_event_files(const std::vector<PredictedEvent>& events, const OutputFiles& files) {
-    if (files.xml.empty()) return;
+    // XML and JSON are independent: --json-output alone must write the JSON.
+    if (files.xml.empty() && files.json.empty()) return;
     std::vector<OccultationEvent> records;
     for (const auto& event : events) records.push_back(to_occult_event(event.candidate, event.elements, event.physics));
-    const std::string xml_path = files.in_directory(files.xml);
-    if (write_occelmnt_xml(records, xml_path))
-        std::cout << "[ioccultcalc] Saved " << records.size() << " events to " << xml_path << "\n";
-    else
-        std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << xml_path << "\n";
+    if (!files.xml.empty()) {
+        const std::string xml_path = files.in_directory(files.xml);
+        if (write_occelmnt_xml(records, xml_path))
+            std::cout << "[ioccultcalc] Saved " << records.size() << " events to " << xml_path << "\n";
+        else
+            std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << xml_path << "\n";
+    }
     if (files.json.empty()) return;
     write_events_json(records, files.in_directory(files.json));
     std::cout << "[ioccultcalc] Saved " << records.size() << " events (JSON) to " << files.in_directory(files.json) << "\n";
