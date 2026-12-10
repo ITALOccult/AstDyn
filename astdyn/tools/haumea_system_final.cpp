@@ -123,10 +123,10 @@ int main() {
             double ddec_hr = (vy_fp / rho.norm().to_m()) * 206265.0 * 3600.0;
 
             auto params = OccultationLogic::compute_parameters(
-                star_ra, star_dec, star_ra, star_dec, 
-                rho.norm(), Angle::from_arcsec(dra_hr), Angle::from_arcsec(ddec_hr), 
-                physics::Velocity::from_ms(v_si.dot(rho.to_eigen_si().normalized())), t_ca, de441
-            );
+                {{star_ra, star_dec},
+                 {{star_ra, star_dec}, rho.norm(), Angle::from_arcsec(dra_hr),
+                  Angle::from_arcsec(ddec_hr)}},
+                t_ca, de441);
             
             return OccultationMapper::compute_path(params, star_ra, star_dec, diam, time::to_utc(t_ca), de441);
         };

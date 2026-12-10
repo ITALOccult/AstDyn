@@ -1,0 +1,31 @@
+#ifndef ASTDYN_SRC_ASTROMETRY_OCCULTATION_STAR_ERRORS_HPP
+#define ASTDYN_SRC_ASTROMETRY_OCCULTATION_STAR_ERRORS_HPP
+
+/**
+ * @file OccultationStarErrors.hpp
+ * @brief The occulted star's own contribution to the plane-of-sky
+ *        uncertainty (Eq. 17 of SCOPE; internal to OccultationLogic).
+ */
+
+#include "astdyn/catalog/CatalogTypes.hpp"
+#include "astdyn/time/epoch.hpp"
+
+#include <Eigen/Dense>
+#include <optional>
+
+namespace astdyn::astrometry::occultation {
+
+/**
+ * @brief Covariance of the star's place at `t`, in (alpha*, delta), rad^2.
+ *
+ * The local catalogue carries geometry only: when the formal errors are
+ * absent they are fetched by source_id (cached locally). A 2-parameter
+ * solution has no proper motion and gives nothing: the star's contribution
+ * is then unknown, not zero, and is left out rather than approximated.
+ */
+[[nodiscard]] std::optional<Eigen::Matrix2d> star_covariance(
+    const catalog::Star& star, time::EpochTDB t);
+
+}  // namespace astdyn::astrometry::occultation
+
+#endif  // ASTDYN_SRC_ASTROMETRY_OCCULTATION_STAR_ERRORS_HPP

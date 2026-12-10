@@ -181,13 +181,11 @@ int main() {
                          (rot_ecl_to_icrf * cart_at_tca.position).to_eigen_si()).norm() / (constants::AU * 1000.0);
 
         OccultationParameters params = OccultationLogic::compute_parameters(
-            star_ra, star_dec,
-            s_tdb.ra(), s_tdb.dec(),
-            physics::Distance::from_au(dist_au),
-            Angle::from_deg(dra_dt / 3600.0), Angle::from_deg(ddec_dt / 3600.0),
-            physics::Velocity::from_ms(0.0), 
-            tca_tdb, ephem
-        );
+            {{star_ra, star_dec},
+             {{s_tdb.ra(), s_tdb.dec()}, physics::Distance::from_au(dist_au),
+              Angle::from_deg(dra_dt / 3600.0),
+              Angle::from_deg(ddec_dt / 3600.0)}},
+            tca_tdb, ephem);
         
         // 6. MAP GENERATION
         std::cout << "Constructing geographical path for map...\n";

@@ -58,11 +58,10 @@ int main() {
         double ddec_dt = (app2.dec.to_deg() - app1.dec.to_deg()) / (0.2/24.0);
         
         auto params = OccultationLogic::compute_parameters(
-            star_ra, star_dec, app_ast.ra, app_ast.dec,
-            app_ast.dist,
-            Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt),
-            physics::Velocity::from_ms(0), t_ca, de441
-        );
+            {{star_ra, star_dec},
+             {{app_ast.ra, app_ast.dec}, app_ast.dist,
+              Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt)}},
+            t_ca, de441);
         
         auto path = OccultationMapper::compute_path(params, star_ra, star_dec, physics::Distance::from_km(2224.0), time::to_utc(t_ca), de441);
         

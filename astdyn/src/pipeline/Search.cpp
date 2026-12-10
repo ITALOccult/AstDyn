@@ -60,8 +60,9 @@ std::vector<Candidate> find_occultations(BodySet& bodies,
                                          const SearchSettings& settings,
                                          AstDynEngine& engine) {
     return astrometry::OccultationLogic::find_multi_asteroid_occultations(
-        bodies.ids(), bodies.ephemerides(), bodies.window().start,
-        bodies.window().end, settings, engine);
+        {bodies.ids(), bodies.ephemerides(), bodies.window().start,
+         bodies.window().end, settings},
+        engine);
 }
 
 std::vector<Candidate> find_spk_system_occultations(
@@ -70,7 +71,7 @@ std::vector<Candidate> find_spk_system_occultations(
     AstDynEngine& engine) {
     std::vector<Candidate> candidates;
     const auto systems = astrometry::OccultationLogic::find_system_occultations(
-        naif_ids, kernel_file, window.start, window.end, settings, engine);
+        {naif_ids, kernel_file, window.start, window.end, settings}, engine);
     for (const auto& system : systems) {
         for (const auto& body : system.bodies)
             candidates.push_back({body.name, system.star, body.params});
@@ -94,16 +95,21 @@ void apply_uncertainty(std::vector<Candidate>& candidates,
             body != nullptr && body->initial_state.has_value();
         if (has_state && body->covariance_au_day) {
             astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params, candidate.star, *body->covariance_au_day,
-                *body->initial_state, engine);
+                candidate.params,
+                {candidate.star, *body->covariance_au_day,
+                 *body->initial_state},
+                engine);
         } else if (fallback && fallback->state) {
             astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params, candidate.star, fallback->covariance_au_day,
-                *fallback->state, engine);
+                candidate.params,
+                {candidate.star, fallback->covariance_au_day, *fallback->state},
+                engine);
         } else if (fallback && has_state) {
             astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params, candidate.star, fallback->covariance_au_day,
-                *body->initial_state, engine);
+                candidate.params,
+                {candidate.star, fallback->covariance_au_day,
+                 *body->initial_state},
+                engine);
         }
     }
 }

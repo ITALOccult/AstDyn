@@ -20,6 +20,19 @@ class PlanetaryEphemeris;
 
 namespace astdyn::astrometry {
 
+/// Absolute magnitude H and slope parameter G (0.15 by convention when
+/// unmeasured) of the IAU HG system.
+struct HgParameters {
+    double h_mag;
+    double g;
+};
+
+/// Heliocentric and geocentric distances of the object, AU.
+struct ObjectDistances {
+    double r_au;
+    double d_au;
+};
+
 /**
  * @brief Apparent magnitude in the IAU HG system.
  *
@@ -30,14 +43,31 @@ namespace astdyn::astrometry {
  * claim an object brighter than Vega and wreck any magnitude drop computed from
  * it. The same convention is used here.
  *
- * @param h_mag  Absolute magnitude H.
- * @param g      Slope parameter G (0.15 by convention when unmeasured).
- * @param r_au   Heliocentric distance.
- * @param d_au   Geocentric distance.
  * @param alpha  Sun-object-Earth phase angle.
  */
-[[nodiscard]] double hg_magnitude(double h_mag, double g, double r_au,
-                                  double d_au, Angle alpha);
+[[nodiscard]] double hg_magnitude(const HgParameters& hg,
+                                  const ObjectDistances& distances,
+                                  Angle alpha);
+
+/// A direction on the sky, equatorial (GCRF).
+struct SkyDirection {
+    RightAscension ra;
+    Declination dec;
+};
+
+/// Geocentric place of the occulting body and its apparent hourly motion.
+struct AsteroidSighting {
+    SkyDirection place;
+    physics::Distance distance;
+    Angle dra_dt;   ///< per hour
+    Angle ddec_dt;  ///< per hour
+};
+
+/// Star (astrometric, as seen from the Earth) and occulting body at an event.
+struct EventDirections {
+    SkyDirection star;
+    AsteroidSighting asteroid;
+};
 
 struct OccultationParameters {
     physics::Distance xi_ca;
@@ -137,131 +167,6 @@ struct OccultationSystemCandidate {
     std::vector<BodyOccultation> bodies;
 };
 
-enum class OccultationRefinementMode {
-    ChebyshevDaily,
-    Propagate,
-    FitObservations
-};
-
-class OccultationLogic {
-public:
-    static OccultationParameters compute_parameters(
-        const RightAscension& star_ra, const Declination& star_dec,
-        const RightAscension& ast_ra, const Declination& ast_dec,
-        const physics::Distance& ast_dist, const Angle& ast_dra_dt,
-        const Angle& ast_ddec_dt, const physics::Velocity& ast_ddist_dt,
-        const time::EpochTDB& t_ca,
-        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem);
-
-    /**
-     * @brief Cerca le occultazioni di un asteroide contro il catalogo.
-     *
-     * @param progress Callback opzionale chiamato con l'avanzamento 0..1 di
-     *                 ogni segmento giornaliero elaborato. Restituire `false`
-     *                 annulla la ricerca: i segmenti restanti vengono saltati
-     *                 e la funzione torna i risultati trovati finora.
-     */
-    static std::vector<OccultationCandidate> find_occultations(
-        const std::string& asteroid_id,
-        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start, time::EpochTDB end,
-        const struct OccultationConfig& config, AstDynEngine& engine,
-        OccultationRefinementMode mode =
-            OccultationRefinementMode::ChebyshevDaily,
-        const std::function<bool(double)>& progress = nullptr);
-
-    static std::vector<OccultationSystemCandidate> find_system_occultations(
-        const std::vector<std::string>& body_ids, const std::string& bsp_path,
-        time::EpochTDB start, time::EpochTDB end,
-        const struct OccultationConfig& config, AstDynEngine& engine);
-
-    static std::vector<OccultationCandidate> find_multi_asteroid_occultations(
-        const std::vector<std::string>& asteroid_ids,
-        class ChebyshevEphemerisManager& manager, time::EpochTDB start,
-        time::EpochTDB end, const struct OccultationConfig& config,
-        AstDynEngine& engine);
-
-    /**
-     * @brief SCOPE: propagate the orbit covariance to the event and project it.
-     *
-     * @param covariance_t0  Orbit covariance at the epoch of @p initial_state,
-     *        in AU and AU/day, ECLIPJ2000. From AstDyS via
-     *        EquinoctialElements::jacobian_to_cartesian().
-     * @param initial_state  State at t0. The frame tag is ECLIPJ2000 and it is
-     *        meant literally: the previous signature said GCRF while being fed
-     * a heliocentric ecliptic state through cast_frame, which is exactly the
-     *        kind of silent relabelling the frame tags exist to prevent.
-     */
-    static void apply_uncertainty(
-        OccultationParameters& params, const catalog::Star& star,
-        const Eigen::Matrix<double, 6, 6>& covariance_t0,
-        const physics::CartesianStateTyped<core::ECLIPJ2000>& initial_state,
-        AstDynEngine& engine);
-
-private:
-    static OccultationParameters compute_fundamental_plane_geometry(
-        const RightAscension& star_ra, const Declination& star_dec,
-        const RightAscension& ast_ra, const Declination& ast_dec,
-        const physics::Distance& ast_dist);
-
-    /// Campiona xi ed eta attorno al TCA e ne adatta un polinomio cubico,
-    /// riempiendo i termini di ordine superiore di `params`. Serve il segmento
-    /// di Chebyshev perche' la geometria va rivalutata a piu' istanti: le
-    /// derivate analitiche da sole descrivono solo la tangente.
-    static void compute_higher_order_motion(
-        OccultationParameters& params, const catalog::ChebyshevSegment& segment,
-        const RightAscension& star_ra, const Declination& star_dec);
-
-    static void compute_shadow_velocity(OccultationParameters& params,
-                                        const Declination& star_dec,
-                                        const physics::Distance& ast_dist,
-                                        const Angle& ast_dra_dt,
-                                        const Angle& ast_ddec_dt);
-
-    /// Geodetic lat/lon of the shadow centre at t_ca (uses the impact
-    /// parameter xi/eta; NOT the sub-asteroid point).
-    static void set_apparent_star(OccultationParameters& params,
-                                  const RightAscension& star_ra,
-                                  const Declination& star_dec,
-                                  const time::EpochTDB& t_ca,
-                                  const ephemeris::PlanetaryEphemeris& ephem);
-
-    static void compute_shadow_centre(OccultationParameters& params,
-                                      const time::EpochTDB& t_ca,
-                                      const RightAscension& star_ra,
-                                      const Declination& star_dec);
-
-    static void compute_sky_conditions(
-        OccultationParameters& params, const time::EpochTDB& t_ca,
-        const RightAscension& ast_ra, const Declination& ast_dec,
-        const physics::Distance& ast_distance, const RightAscension& star_ra,
-        const Declination& star_dec,
-        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem);
-
-    static void process_day_window(
-        std::vector<OccultationCandidate>& results, double day_jd,
-        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        const OccultationConfig& config, AstDynEngine& engine,
-        double t_start_jd, double t_end_jd);
-
-    /// @param diameter_km  Occulting object's diameter, needed for the maximum
-    ///        duration. Zero leaves max_duration at zero, which the duration
-    ///        filter reads: pass it whenever it is known.
-    static void evaluate_candidate(std::vector<OccultationCandidate>& results,
-                                   const catalog::ChebyshevSegment& segment,
-                                   const catalog::Star& star,
-                                   const OccultationConfig& config,
-                                   AstDynEngine& engine, double t_start_jd,
-                                   double t_end_jd, double diameter_km = 0.0);
-
-    static void evaluate_candidate(
-        const std::string& id, const catalog::Star& star,
-        const catalog::ChebyshevSegment& segment,
-        const std::vector<ClosestApproachResult>& candidates,
-        std::vector<OccultationCandidate>& results,
-        const OccultationConfig& config, AstDynEngine& engine);
-};
-
 struct OccultationConfig {
     double max_mag_star = 14.0;
     double min_mag_drop = 0.05;
@@ -289,6 +194,88 @@ struct OccultationConfig {
     double max_gaia_ruwe =
         99.0;  // Rejects targets with RUWE > limit (e.g. 1.4)
     double max_moon_phase = 1.0;  // 0.0 to 1.0 (Full)
+};
+
+/// Inputs of the occultation search of one asteroid against the catalog.
+struct OccultationSearchRequest {
+    std::string asteroid_id;
+    physics::KeplerianStateTyped<core::ECLIPJ2000> initial_elements;
+    time::EpochTDB start;
+    time::EpochTDB end;
+    OccultationConfig config;
+    /// Optional: called with the progress 0..1 after each daily segment.
+    /// Returning `false` cancels the search: the remaining segments are
+    /// skipped and the events found so far are returned.
+    std::function<bool(double)> progress;
+};
+
+/**
+ * @brief Inputs of the plane-of-sky uncertainty of an event (SCOPE).
+ *
+ * covariance_t0 is the orbit covariance at the epoch of initial_state, in AU
+ * and AU/day, ECLIPJ2000 (from AstDyS via
+ * EquinoctialElements::jacobian_to_cartesian()). The frame tag of
+ * initial_state is ECLIPJ2000 and it is meant literally: an older signature
+ * said GCRF while being fed a heliocentric ecliptic state through cast_frame,
+ * which is exactly the kind of silent relabelling the frame tags exist to
+ * prevent.
+ */
+struct UncertaintyInputs {
+    catalog::Star star;
+    Eigen::Matrix<double, 6, 6> covariance_t0;
+    physics::CartesianStateTyped<core::ECLIPJ2000> initial_state;
+};
+
+/// Bodies of a ChebyshevEphemerisManager searched over [start, end]. A view:
+/// the referenced objects must outlive the call.
+struct ManagedBodiesSearch {
+    const std::vector<std::string>& ids;
+    const class ChebyshevEphemerisManager& manager;
+    time::EpochTDB start;
+    time::EpochTDB end;
+    const OccultationConfig& config;
+};
+
+/// Bodies of an SPK kernel (NAIF ids as text) searched over [start, end]. A
+/// view: the referenced objects must outlive the call.
+struct SpkSystemSearch {
+    const std::vector<std::string>& naif_ids;
+    const std::string& kernel_path;
+    time::EpochTDB start;
+    time::EpochTDB end;
+    const OccultationConfig& config;
+};
+
+/// Occultation search and event geometry.
+class OccultationLogic {
+public:
+    /// Every parameter of the event at t_ca that needs no orbit covariance.
+    /// Without an ephemeris only the fundamental-plane quantities are filled.
+    static OccultationParameters compute_parameters(
+        const EventDirections& event, const time::EpochTDB& t_ca,
+        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem);
+
+    /// Searches the occultations of one asteroid against the Gaia catalog,
+    /// one daily Chebyshev segment at a time; sorted by closest approach.
+    static std::vector<OccultationCandidate> find_occultations(
+        const OccultationSearchRequest& request, AstDynEngine& engine);
+
+    /// Candidates grouped by star: several bodies (e.g. the moons of a
+    /// system) can occult the same star. Empty when the kernel or an id is
+    /// unusable.
+    static std::vector<OccultationSystemCandidate> find_system_occultations(
+        const SpkSystemSearch& search, AstDynEngine& engine);
+
+    /// Candidates of every managed body, body after body; bodies outside the
+    /// diameter limits are skipped before their paths are searched.
+    static std::vector<OccultationCandidate> find_multi_asteroid_occultations(
+        const ManagedBodiesSearch& search, AstDynEngine& engine);
+
+    /// SCOPE: propagates the orbit covariance to the event and projects it
+    /// on the plane of sky, adding the star's own uncertainty.
+    static void apply_uncertainty(OccultationParameters& params,
+                                  const UncertaintyInputs& inputs,
+                                  AstDynEngine& engine);
 };
 
 }  // namespace astdyn::astrometry

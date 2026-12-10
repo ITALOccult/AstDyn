@@ -25,17 +25,11 @@ TEST(OccultationTest, BasicLogic) {
     // Velocity: moves East at 0.01 deg/sec (for visibility in test)
     auto dra_dt = Angle::from_deg(0.01);
     auto ddec_dt = Angle::from_deg(0.0);
-    auto ddist_dt = astdyn::physics::Velocity::from_ms(0.0);
     auto t_ca = astdyn::time::EpochTDB::from_mjd(60000.0);
     
     auto params = OccultationLogic::compute_parameters(
-        star_ra, star_dec,
-        ast_ra, ast_dec,
-        dist,
-        dra_dt, ddec_dt, ddist_dt,
-        t_ca,
-        nullptr
-    );
+        {{star_ra, star_dec}, {{ast_ra, ast_dec}, dist, dra_dt, ddec_dt}},
+        t_ca, nullptr);
 
     // Expected: the impact parameter is dist * sin(separation), where the
     // separation is the FULL angle between the two directions.

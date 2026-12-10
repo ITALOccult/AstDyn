@@ -248,9 +248,10 @@ OccultationEvent to_occult_event(const Candidate& cand,
     // HG apparent magnitude. Occult4 writes -5.00 when it cannot compute one;
     // zero would claim an object brighter than Vega and poison the magnitude
     // drop below, so the sentinel is honoured rather than reinvented.
-    ev.object_mag =
-        hg_magnitude(h_mag, g_slope, pr.heliocentric_distance.to_au(),
-                     pr.geocentric_distance.to_au(), pr.phase_angle);
+    ev.object_mag = hg_magnitude(
+        {h_mag, g_slope},
+        {pr.heliocentric_distance.to_au(), pr.geocentric_distance.to_au()},
+        pr.phase_angle);
 
     // Magnitudini dell'asteroide in V e R come le scrive Occult4 quando non ha
     // dati di colore: V e' la magnitudine dell'asteroide, R = V - 0.45

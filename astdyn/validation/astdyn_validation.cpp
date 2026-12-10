@@ -179,15 +179,17 @@ void print_event(AstDynEngine& engine, const EclipticElements& orbit,
         R"({"catalog_type":"sqlite_dr3","sqlite_file_path":")" +
         request.catalog_path + "\"}");
     auto candidates = astrometry::OccultationLogic::find_occultations(
-        "target", orbit, time::EpochTDB::from_mjd(request.start_mjd_tdb),
-        time::EpochTDB::from_mjd(request.end_mjd_tdb), geometry_only_config(),
+        {"target", orbit, time::EpochTDB::from_mjd(request.start_mjd_tdb),
+         time::EpochTDB::from_mjd(request.end_mjd_tdb), geometry_only_config(),
+         nullptr},
         engine);
     const auto covariance = astdys_covariance(request.covariance_eq1_path);
     for (auto& candidate : candidates) {
         if (candidate.star.source_id != request.gaia_source_id) continue;
         astrometry::OccultationLogic::apply_uncertainty(
-            candidate.params, candidate.star, covariance.covariance_au_day,
-            covariance.state, engine);
+            candidate.params,
+            {candidate.star, covariance.covariance_au_day, covariance.state},
+            engine);
         const auto& event = candidate.params;
         std::printf("event %.9f %.4f %.5f %.3f\n", event.t_ca.mjd(),
                     event.impact_parameter.to_km(),

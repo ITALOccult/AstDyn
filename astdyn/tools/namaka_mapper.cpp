@@ -76,11 +76,10 @@ int main() {
             double ddec_dt = (sky2.dec().to_deg() - sky1.dec().to_deg()) / (0.2/24.0);
             
             auto params = OccultationLogic::compute_parameters(
-                star_ra, star_dec, sky0.ra(), sky0.dec(),
-                physics::Distance::from_m(dist_m),
-                Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt),
-                physics::Velocity::from_ms(0), ep_tca, de441
-            );
+                {{star_ra, star_dec},
+                 {{sky0.ra(), sky0.dec()}, physics::Distance::from_m(dist_m),
+                  Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt)}},
+                ep_tca, de441);
             
             return OccultationMapper::compute_path(params, star_ra, star_dec, physics::Distance::from_km(diam_km), time::to_utc(ep_tca), de441);
         };
