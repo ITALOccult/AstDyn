@@ -136,9 +136,10 @@ TEST(KeplerianElementsTest, Construction) {
     double Omega = 30.0 * DEG_TO_RAD;
     double omega = 60.0 * DEG_TO_RAD;
     double M = 90.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep(a, e, i, Omega, omega, M, GM_EARTH);
-    
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
+
     EXPECT_NEAR(kep.semi_major_axis(), a, 1e-10);
     EXPECT_NEAR(kep.eccentricity(), e, 1e-10);
     EXPECT_NEAR(kep.inclination(), i, 1e-10);
@@ -147,9 +148,9 @@ TEST(KeplerianElementsTest, Construction) {
 TEST(KeplerianElementsTest, DerivedQuantities) {
     double a = 10000.0;
     double e = 0.2;
-    
-    KeplerianElements kep(a, e, 0, 0, 0, 0, GM_EARTH);
-    
+
+    KeplerianElements kep(KeplerianElementValues{a, e, 0, 0, 0, 0, GM_EARTH});
+
     double q = kep.periapsis_distance();
     EXPECT_NEAR(q, a * (1.0 - e), 1e-6);
     
@@ -189,16 +190,18 @@ TEST(KeplerianElementsTest, AnomalyConversions) {
 }
 
 TEST(KeplerianElementsTest, CircularOrbit) {
-    KeplerianElements kep(7000.0, 0.0, 0.0, 0.0, 0.0, 0.0, GM_EARTH);
-    
+    KeplerianElements kep(
+        KeplerianElementValues{7000.0, 0.0, 0.0, 0.0, 0.0, 0.0, GM_EARTH});
+
     EXPECT_TRUE(kep.is_circular());
     EXPECT_TRUE(kep.is_elliptic());
     EXPECT_FALSE(kep.is_hyperbolic());
 }
 
 TEST(KeplerianElementsTest, HyperbolicOrbit) {
-    KeplerianElements kep(7000.0, 1.5, 0.0, 0.0, 0.0, 0.0, GM_EARTH);
-    
+    KeplerianElements kep(
+        KeplerianElementValues{7000.0, 1.5, 0.0, 0.0, 0.0, 0.0, GM_EARTH});
+
     EXPECT_TRUE(kep.is_hyperbolic());
     EXPECT_FALSE(kep.is_elliptic());
     
@@ -211,8 +214,9 @@ TEST(KeplerianElementsTest, HyperbolicOrbit) {
 TEST(ConversionTest, CircularEquatorialOrbit) {
     // Simple circular equatorial orbit
     double a = 7000.0;
-    KeplerianElements kep(a, 0.0, 0.0, 0.0, 0.0, 0.0, GM_EARTH);
-    
+    KeplerianElements kep(
+        KeplerianElementValues{a, 0.0, 0.0, 0.0, 0.0, 0.0, GM_EARTH});
+
     CartesianState cart = kep.to_cartesian();
     
     // Should be at periapsis (x = a, y = 0, z = 0)
@@ -234,9 +238,10 @@ TEST(ConversionTest, EllipticOrbit) {
     double a = 10000.0;
     double e = 0.3;
     double i = 30.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep(a, e, i, 0.0, 0.0, 0.0, GM_EARTH);
-    
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, 0.0, 0.0, 0.0, GM_EARTH});
+
     CartesianState cart = kep.to_cartesian();
     KeplerianElements kep_back = KeplerianElements::from_cartesian(cart);
     
@@ -248,9 +253,10 @@ TEST(ConversionTest, EllipticOrbit) {
 TEST(ConversionTest, InclinedOrbit) {
     double a = 7000.0;
     double i = 63.4 * DEG_TO_RAD; // Molniya
-    
-    KeplerianElements kep(a, 0.1, i, 0.0, 0.0, 0.0, GM_EARTH);
-    
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, 0.1, i, 0.0, 0.0, 0.0, GM_EARTH});
+
     CartesianState cart = kep.to_cartesian();
     KeplerianElements kep_back = KeplerianElements::from_cartesian(cart);
     
@@ -265,9 +271,10 @@ TEST(ConversionTest, RoundTrip) {
     double Omega = 30.0 * DEG_TO_RAD;
     double omega = 60.0 * DEG_TO_RAD;
     double M = 120.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep_orig(a, e, i, Omega, omega, M, GM_EARTH);
-    
+
+    KeplerianElements kep_orig(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
+
     // Kep → Cart → Kep
     CartesianState cart = kep_orig.to_cartesian();
     KeplerianElements kep_final = KeplerianElements::from_cartesian(cart);
@@ -332,9 +339,10 @@ TEST(EquinoctialElementsTest, KeplerianConversion) {
     double Omega = 45.0 * DEG_TO_RAD;
     double omega = 60.0 * DEG_TO_RAD;
     double M = 90.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep(a, e, i, Omega, omega, M, GM_EARTH);
-    
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
+
     // Convert to equinoctial
     EquinoctialElements eq = EquinoctialElements::from_keplerian(kep);
     
@@ -375,8 +383,9 @@ TEST(EquinoctialElementsTest, NoSingularityCircular) {
     double Omega = 45.0 * DEG_TO_RAD;
     double omega = 60.0 * DEG_TO_RAD;  // Should be well-defined even for e=0
     double M = 90.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep(a, e, i, Omega, omega, M, GM_EARTH);
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
     EquinoctialElements eq = EquinoctialElements::from_keplerian(kep);
     
     // h and k should both be zero
@@ -397,8 +406,9 @@ TEST(EquinoctialElementsTest, NoSingularityEquatorial) {
     double Omega = 45.0 * DEG_TO_RAD;  // Should be well-defined even for i=0
     double omega = 60.0 * DEG_TO_RAD;
     double M = 90.0 * DEG_TO_RAD;
-    
-    KeplerianElements kep(a, e, i, Omega, omega, M, GM_EARTH);
+
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
     EquinoctialElements eq = EquinoctialElements::from_keplerian(kep);
     
     // p and q should both be zero
@@ -621,7 +631,8 @@ TEST(CometaryElementsTest, HyperbolicAfterPerihelion) {
 TEST(KeplerianElementsTest, NearRetrogradeOrbit) {
     // i = 179.9°, eccentricity = 0.5 — tests tan(i/2) singularity guard
     double i_near_retrograde = 179.9 * DEG_TO_RAD;
-    KeplerianElements kep(1.0 * AU, 0.5, i_near_retrograde, 0.0, 0.0, 0.5, GM_SUN);
+    KeplerianElements kep(KeplerianElementValues{
+        1.0 * AU, 0.5, i_near_retrograde, 0.0, 0.0, 0.5, GM_SUN});
 
     CartesianState cart = kep.to_cartesian();
     EXPECT_TRUE(cart.position().allFinite());
@@ -631,7 +642,8 @@ TEST(KeplerianElementsTest, NearRetrogradeOrbit) {
 // ========== Edge Case: Exactly Zero Eccentricity (e = 0) ==========
 
 TEST(KeplerianElementsTest, ExactlyCircularOrbit) {
-    KeplerianElements kep(AU, 0.0, 0.0, 0.0, 0.0, 1.0, GM_SUN);
+    KeplerianElements kep(
+        KeplerianElementValues{AU, 0.0, 0.0, 0.0, 0.0, 1.0, GM_SUN});
     CartesianState cart = kep.to_cartesian();
     EXPECT_NEAR(cart.radius(), AU, 1.0);
     EXPECT_TRUE(cart.position().allFinite());
@@ -643,7 +655,8 @@ TEST(CometaryElementsTest, AcosArgumentClampDoesNotNaN) {
     // Very small eccentricity combined with near-circular velocity
     // can push acos arguments to 1+eps — verify no NaN
     double q = AU * (1.0 - 0.001);
-    KeplerianElements kep(AU, 0.001, 0.01, 0.0, 0.0, 0.0, GM_SUN);
+    KeplerianElements kep(
+        KeplerianElementValues{AU, 0.001, 0.01, 0.0, 0.0, 0.0, GM_SUN});
     CartesianState cart_k = kep.to_cartesian();
     KeplerianElements kep2 = KeplerianElements::from_cartesian(cart_k);
     EXPECT_TRUE(std::isfinite(kep2.eccentricity()));

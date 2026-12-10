@@ -57,7 +57,8 @@ void example_iss_orbit() {
     double M = 90.0 * DEG_TO_RAD;
     
     std::cout << "\n1. Starting with Keplerian Elements:\n";
-    KeplerianElements kep(a, e, i, Omega, omega, M, GM_EARTH);
+    KeplerianElements kep(
+        KeplerianElementValues{a, e, i, Omega, omega, M, GM_EARTH});
     std::cout << "  a = " << a << " km\n";
     std::cout << "  e = " << e << "\n";
     std::cout << "  i = " << i * RAD_TO_DEG << " deg\n";
@@ -267,13 +268,15 @@ void example_orbit_classification() {
     std::cout << "\nClassifying different orbit types:\n\n";
     
     // 1. Circular LEO
-    KeplerianElements leo(6778.0, 0.0001, 51.6*DEG_TO_RAD, 0, 0, 0, GM_EARTH);
+    KeplerianElements leo(KeplerianElementValues{
+        6778.0, 0.0001, 51.6 * DEG_TO_RAD, 0, 0, 0, GM_EARTH});
     std::cout << "1. LEO (e=" << leo.eccentricity() << "):\n";
     std::cout << "   Circular: " << (leo.is_circular() ? "YES" : "NO") << "\n";
     std::cout << "   Elliptic: " << (leo.is_elliptic() ? "YES" : "NO") << "\n\n";
     
     // 2. Molniya orbit
-    KeplerianElements molniya(26554.0, 0.74, 63.4*DEG_TO_RAD, 0, 0, 0, GM_EARTH);
+    KeplerianElements molniya(KeplerianElementValues{
+        26554.0, 0.74, 63.4 * DEG_TO_RAD, 0, 0, 0, GM_EARTH});
     std::cout << "2. Molniya (e=" << molniya.eccentricity() << "):\n";
     std::cout << "   Circular: " << (molniya.is_circular() ? "YES" : "NO") << "\n";
     std::cout << "   Elliptic: " << (molniya.is_elliptic() ? "YES" : "NO") << "\n";

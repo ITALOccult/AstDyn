@@ -192,7 +192,8 @@ public:
         double M = mean_anomaly_at_time(t);
         double a = semi_major_axis();
 
-        return KeplerianElements(a, e_, i_, Omega_, omega_, M, mu_);
+        return KeplerianElements(
+            KeplerianElementValues{a, e_, i_, Omega_, omega_, M, mu_});
     }
 
     /**

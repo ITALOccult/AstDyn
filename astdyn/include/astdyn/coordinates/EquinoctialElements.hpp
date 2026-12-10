@@ -174,8 +174,8 @@ public:
             return angle;
         };
 
-        return KeplerianElements(a_, e, i, normalize(Omega), normalize(omega),
-                                 normalize(M), mu_);
+        return KeplerianElements(KeplerianElementValues{
+            a_, e, i, normalize(Omega), normalize(omega), normalize(M), mu_});
     }
 
     /**

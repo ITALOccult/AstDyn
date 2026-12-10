@@ -52,8 +52,9 @@ int main() {
             io::EQ1Parser::equinoctial_to_keplerian(eq);
         
         std::cout << "AstDys Epoch: " << eq.epoch.mjd() << " MJD\n";
-        
-        coordinates::KeplerianElements kep(a_au * constants::AU, e, i, Omega, omega, M);
+
+        coordinates::KeplerianElements kep(coordinates::KeplerianElementValues{
+            a_au * constants::AU, e, i, Omega, omega, M});
         auto cart = kep.to_cartesian(); // Heliocentric Ecliptic (J2000)
 
         std::vector<MultiBodyState> initial;

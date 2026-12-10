@@ -15,10 +15,10 @@ using namespace astdyn::constants;
 
 TEST(JacobianTest, KeplerianToCartesianJacobian) {
     // Test that Jacobian has correct dimensions
-    KeplerianElements kep(7000.0, 0.1, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 0.1, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d J = kep.jacobian_to_cartesian();
     
     // Check dimensions
@@ -46,10 +46,10 @@ TEST(JacobianTest, CartesianToKeplerianJacobian) {
 
 TEST(JacobianTest, JacobianInverseRelationship) {
     // J_kep_to_cart * J_cart_to_kep should be approximately identity
-    KeplerianElements kep(8000.0, 0.2, 45.0*DEG_TO_RAD, 
-                         30.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         120.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        8000.0, 0.2, 45.0 * DEG_TO_RAD, 30.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        120.0 * DEG_TO_RAD, GM_EARTH});
+
     CartesianState cart = kep.to_cartesian();
     
     Matrix6d J_to = kep.jacobian_to_cartesian();
@@ -64,10 +64,10 @@ TEST(JacobianTest, JacobianInverseRelationship) {
 
 TEST(JacobianTest, FiniteDifferenceValidation) {
     // Manually verify Jacobian using finite differences
-    KeplerianElements kep(7000.0, 0.1, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 0.1, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d J = kep.jacobian_to_cartesian();
     
     // Verify one column manually (∂state/∂a)
@@ -90,10 +90,10 @@ TEST(JacobianTest, FiniteDifferenceValidation) {
 
 TEST(JacobianTest, CircularOrbitJacobian) {
     // Test Jacobian for circular orbit (e ≈ 0)
-    KeplerianElements kep(7000.0, 1e-8, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 1e-8, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d J = kep.jacobian_to_cartesian();
     
     // Should still be well-defined
@@ -103,10 +103,10 @@ TEST(JacobianTest, CircularOrbitJacobian) {
 
 TEST(JacobianTest, EquatorialOrbitJacobian) {
     // Test Jacobian for equatorial orbit (i ≈ 0)
-    KeplerianElements kep(7000.0, 0.1, 1e-8, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(
+        KeplerianElementValues{7000.0, 0.1, 1e-8, 45.0 * DEG_TO_RAD,
+                               60.0 * DEG_TO_RAD, 90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d J = kep.jacobian_to_cartesian();
     
     // Should still be well-defined
@@ -116,10 +116,10 @@ TEST(JacobianTest, EquatorialOrbitJacobian) {
 
 TEST(JacobianTest, CovariancePropagation) {
     // Test practical use case: propagating covariance matrix
-    KeplerianElements kep(7000.0, 0.1, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 0.1, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     // Assumed Keplerian covariance (diagonal for simplicity)
     Matrix6d P_kep = Matrix6d::Identity();
     P_kep(0,0) = 1.0;      // a uncertainty: 1 km²
@@ -143,10 +143,10 @@ TEST(JacobianTest, CovariancePropagation) {
 
 TEST(JacobianTest, SymmetryCheck) {
     // Covariance matrices should remain symmetric
-    KeplerianElements kep(7000.0, 0.1, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 0.1, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d P_kep = Matrix6d::Identity();
     Matrix6d J = kep.jacobian_to_cartesian();
     Matrix6d P_cart = J * P_kep * J.transpose();
@@ -157,10 +157,10 @@ TEST(JacobianTest, SymmetryCheck) {
 
 TEST(JacobianTest, EccentricOrbitJacobian) {
     // Test Jacobian for highly eccentric orbit
-    KeplerianElements kep(10000.0, 0.8, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        10000.0, 0.8, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d J_to = kep.jacobian_to_cartesian();
     CartesianState cart = kep.to_cartesian();
     Matrix6d J_from = KeplerianElements::jacobian_from_cartesian(cart);
@@ -176,10 +176,10 @@ TEST(JacobianTest, EccentricOrbitJacobian) {
 
 TEST(JacobianTest, RoundTripCovariance) {
     // Test: Kep → Cart → Kep covariance round-trip
-    KeplerianElements kep(7000.0, 0.1, 30.0*DEG_TO_RAD, 
-                         45.0*DEG_TO_RAD, 60.0*DEG_TO_RAD, 
-                         90.0*DEG_TO_RAD, GM_EARTH);
-    
+    KeplerianElements kep(KeplerianElementValues{
+        7000.0, 0.1, 30.0 * DEG_TO_RAD, 45.0 * DEG_TO_RAD, 60.0 * DEG_TO_RAD,
+        90.0 * DEG_TO_RAD, GM_EARTH});
+
     Matrix6d P_kep_orig = Matrix6d::Identity() * 0.01;
     
     // Kep → Cart

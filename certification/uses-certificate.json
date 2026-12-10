@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 448,
-      "none": 40
+      "gold": 455,
+      "none": 38
     },
     "class": {
-      "gold": 430,
-      "none": 64,
+      "gold": 439,
+      "none": 62,
       "silver": 1
     },
     "function": {
-      "gold": 2510,
-      "none": 322,
-      "silver": 12
+      "gold": 2545,
+      "none": 314,
+      "silver": 11
     }
   },
   "failures": {},
@@ -8846,11 +8846,11 @@
       "language": "cpp",
       "lines": [
         1,
-        389
+        390
       ],
-      "sha256": "d60ac2142917d890fc9342272bd6db3bd36893c84685c8552a56404a3123241f",
+      "sha256": "c2181f915a4ef7eb4fbb9dc80642026403a69c62897b7085b2d4e5b5b816eddf",
       "metrics": {
-        "length_lines": 389,
+        "length_lines": 390,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -8859,7 +8859,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "D105-45C3-FA25-0769",
+      "stamp": "1E0C-A23C-E1AE-6EB0",
       "children": [
         {
           "kind": "class",
@@ -8868,13 +8868,13 @@
           "language": "cpp",
           "lines": [
             55,
-            374
+            375
           ],
-          "sha256": "4bdca941a8e70c43f3d579a17fe0a56d264244fe72431d61b79ae6ddde3b1147",
+          "sha256": "047934d9ab61e790580f1dcfd311bb964ceeb15c0d16566e79b1c574e077b0e5",
           "metrics": {
             "method_count": 34,
             "weighted_complexity": 51,
-            "length_lines": 320
+            "length_lines": 321
           },
           "violations": [
             {
@@ -8882,7 +8882,7 @@
               "severity": "warning",
               "title": "Class of at most 300 lines",
               "metric": "length_lines",
-              "value": 320,
+              "value": 321,
               "threshold": 300,
               "operator": "<=",
               "line": 55,
@@ -8914,7 +8914,7 @@
           "score": 79,
           "level": "none",
           "certified": false,
-          "stamp": "6F0D-C068-BDD5-67CD",
+          "stamp": "9358-3BE4-FDFB-F7F5",
           "children": [
             {
               "kind": "function",
@@ -9564,14 +9564,14 @@
               "language": "cpp",
               "lines": [
                 191,
-                196
+                197
               ],
-              "sha256": "e1e413131a0b5086834f09c067afb54675bb2f61f20758f6b5deadad1914070b",
+              "sha256": "6a06a353e775aae8eef34e8664949e58232b3ed46e466afd0cb64bcffbe82f66",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 68,
+                "length_lines": 7,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -9581,7 +9581,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8BC5-DB6A-A3E9-FD88",
+              "stamp": "7CB9-749C-E2B5-5684",
               "children": []
             },
             {
@@ -9590,8 +9590,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                204,
-                212
+                205,
+                213
               ],
               "sha256": "3e8d07aa43454a96cd6679a8d363f9ba6273521c44d629d15b11a62319e9f6ef",
               "metrics": {
@@ -9617,8 +9617,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                225,
-                269
+                226,
+                270
               ],
               "sha256": "b63ecbd304f0e5a0dacfc31abe8ae4faee3a4bb9fa67cdd96daff20b4a241e13",
               "metrics": {
@@ -9640,7 +9640,7 @@
                   "value": 9,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 225,
+                  "line": 226,
                   "suppressed": false
                 },
                 {
@@ -9651,7 +9651,7 @@
                   "value": 9,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 225,
+                  "line": 226,
                   "suppressed": false
                 },
                 {
@@ -9662,7 +9662,7 @@
                   "value": 45,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 225,
+                  "line": 226,
                   "suppressed": false
                 }
               ],
@@ -9678,8 +9678,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                281,
-                312
+                282,
+                313
               ],
               "sha256": "07e9e3670d5b6a96a5d2a11d560f5613e3b010953fafbd91e271d459118cbc68",
               "metrics": {
@@ -9701,7 +9701,7 @@
                   "value": 32,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 281,
+                  "line": 282,
                   "suppressed": false
                 }
               ],
@@ -9717,8 +9717,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                320,
-                324
+                321,
+                325
               ],
               "sha256": "74fc2984108e8a3873864696f05798562af5a4aa0df95d492bf94ee589cc6826",
               "metrics": {
@@ -9744,8 +9744,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                330,
-                330
+                331,
+                331
               ],
               "sha256": "c1548fa4cb9704d77d119cb759b4d1f20d50ce4ba184356f6d9b1c5728cdb55a",
               "metrics": {
@@ -9771,8 +9771,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                331,
-                333
+                332,
+                334
               ],
               "sha256": "722be621cd66def60a280f891245eeaf6612648f2815fae371b44cdc8154d37a",
               "metrics": {
@@ -9794,7 +9794,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 331,
+                  "line": 332,
                   "suppressed": false
                 }
               ],
@@ -9810,8 +9810,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                334,
-                334
+                335,
+                335
               ],
               "sha256": "03f1e0c7e57aa6a674c645a5744d7419843fb2e5540b8a73cd94ffb733b60bf9",
               "metrics": {
@@ -9837,8 +9837,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                335,
-                335
+                336,
+                336
               ],
               "sha256": "eee1c52e2d117f69ed1093d2ab5f8ad4a77b02a39ad159443d770a1919311c27",
               "metrics": {
@@ -9860,7 +9860,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 335,
+                  "line": 336,
                   "suppressed": false
                 }
               ],
@@ -9876,8 +9876,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                340,
-                340
+                341,
+                341
               ],
               "sha256": "d54b0b126c57aba5615bc0896af48cd37de5c701e6576cfce7a4d60a12545b33",
               "metrics": {
@@ -9903,8 +9903,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                345,
-                345
+                346,
+                346
               ],
               "sha256": "38e042a16d51fe0f9d61c1fdeb58e1b2ff576698e76e6f3fb57e0a87fc61d3e7",
               "metrics": {
@@ -9930,8 +9930,8 @@
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                351,
-                374
+                352,
+                375
               ],
               "sha256": "014ca47d906f39e562900350169021885667411ff844389ffabe425be3abfb22",
               "metrics": {
@@ -9964,7 +9964,7 @@
         1,
         348
       ],
-      "sha256": "2594551f7a29e94d98cd85341cdb331a4a9d47a9fdb7273084f91b144f777c4a",
+      "sha256": "f525dea63c36b09a1dcc70fb279f7abdda7677442251fa3f4efcd09f0a8fffad",
       "metrics": {
         "length_lines": 348,
         "max_line_width": 80,
@@ -9975,7 +9975,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "2FE5-2D8F-800E-55C9",
+      "stamp": "6319-05F0-1CE4-7E84",
       "children": [
         {
           "kind": "class",
@@ -9986,7 +9986,7 @@
             53,
             333
           ],
-          "sha256": "d21102b791f889982b3c3ded537b517906b3d6c49a259598f017da2e5bdf20b9",
+          "sha256": "457be3d6a50206b97c2eb4b74220659bf41b504c8bcc4ebfb13a6ce7d78d5ef7",
           "metrics": {
             "method_count": 33,
             "weighted_complexity": 43,
@@ -10008,7 +10008,7 @@
           "score": 93,
           "level": "none",
           "certified": false,
-          "stamp": "1B73-B288-6AD4-5921",
+          "stamp": "1241-2D3B-D428-39A5",
           "children": [
             {
               "kind": "function",
@@ -10690,7 +10690,7 @@
                 163,
                 179
               ],
-              "sha256": "d4b9e75d7883384e03910d362c338fcd70bddb735b25cda547db0dda6bd82df4",
+              "sha256": "45adc64565241c6bd72d710cd04232aecb49e6c263619e1b4f97f9075f10d9a3",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 0,
@@ -10705,7 +10705,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "BD18-8956-3B21-772D",
+              "stamp": "DC8C-DBAB-3E96-1683",
               "children": []
             },
             {
@@ -11540,694 +11540,65 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-      "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+      "name": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
+      "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
       "language": "cpp",
       "lines": [
         1,
-        326
+        71
       ],
-      "sha256": "1cf42cd4da8a6a6ee23fe41f27c2c6b823eb2d1c216e16d1ed657c5697d9b4d1",
+      "sha256": "37b88ade80f169da569d1e3ad557f9e52a61d81cdd05b8a9bbb1ffe1a71b8eb9",
       "metrics": {
-        "length_lines": 326,
-        "max_line_width": 79,
+        "length_lines": 71,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "C671-FDA8-C108-3126",
+      "level": "gold",
+      "certified": true,
+      "stamp": "5A8B-0270-CAF3-B05B",
       "children": [
         {
           "kind": "class",
-          "name": "astdyn::coordinates::KeplerianElements",
-          "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+          "name": "astdyn::coordinates::KeplerAnomaly",
+          "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
           "language": "cpp",
           "lines": [
-            43,
-            311
+            21,
+            66
           ],
-          "sha256": "6e8bead7b50bb5a98d803d0aee1bd1b1622b8c9803b78df79210b452648cf276",
+          "sha256": "dc393c2caa60b16d9bce183c53086ebd6b06304b35c67c6490e2cbf8644d98be",
           "metrics": {
-            "method_count": 36,
-            "weighted_complexity": 42,
-            "length_lines": 269
+            "method_count": 6,
+            "weighted_complexity": 8,
+            "length_lines": 46
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 36,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 43,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "A8A3-60DD-5810-CA31",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BA13-1691-C145-554D",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::KeplerianElements",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::mean_to_eccentric_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                43,
-                50
+                21,
+                33
               ],
-              "sha256": "d25e4ca6ca9fef7761e5f38ac98f0c4b7ef1a3b98bac1e43a07b2924562f5b14",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 8,
-                "max_line_width": 35,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DC4C-B96D-20CA-7281",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::KeplerianElements#2",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                62,
-                64
-              ],
-              "sha256": "5ca17f2c0a68782373967721e77def780c702358c6fc6dcf7ac2ab4031bb1ada",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 7,
-                "length_lines": 3,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 62,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 62,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
-              "certified": true,
-              "stamp": "B5F3-6896-33C6-5DB8",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                70,
-                70
-              ],
-              "sha256": "9523beef5c12920e503e4cf5c015a1e869ef88505945f2291aa4ce0bdf6bdd27",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 49,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0DD0-D0A4-2D20-9D51",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::eccentricity",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                71,
-                71
-              ],
-              "sha256": "bd06b7535ff63f73b137ad2040bc8e586aed64cae3391b8e9862c49b5aff0694",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 46,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6EC9-FE0E-57D6-E5D3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::inclination",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                72,
-                72
-              ],
-              "sha256": "01aba5c8a42e01eeb5d489de2f94393928d8bc5f24dba3cc0641336b8196a633",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 45,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A15D-AE6E-81AC-6B98",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::RAAN",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                73,
-                73
-              ],
-              "sha256": "168c49c11eadbc1e18c08ee64cb6dba8783761568e8b2fd07d51decf372a6b22",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 42,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3B1F-5B25-D88B-4CF1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::argument_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                74,
-                74
-              ],
-              "sha256": "c1de8bc97becafc991e05fc0f2b60f0c6fb9d4c42033854137c9f3029576018a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "46AB-EAB3-79CB-9B30",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::mean_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                75,
-                75
-              ],
-              "sha256": "25081eea06bd5fde2c2a3fe8d8226082d94d2458750109246d10df2e372fb8b9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 46,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8AFB-1ED4-16B1-643D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::mu",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                76,
-                76
-              ],
-              "sha256": "6b565c94f1fa18c32afa3bcaedad6e01aa81b87b95b3ac08df1bd12b627ce041",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F7D2-5887-F401-6F20",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                78,
-                78
-              ],
-              "sha256": "c8b1019d4853c8c96eca80da80b5792cf98fc55fb648ce43510857cf8adcae53",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 50,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3AF3-BDA2-2A09-35B5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_eccentricity",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                79,
-                79
-              ],
-              "sha256": "41183ca71d5e38595c272ebd5e2c79eda56df53e90a7bf1cb70f10c78928710f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1CB1-3967-A013-87B4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_inclination",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                80,
-                80
-              ],
-              "sha256": "623c808fd6ac508d494a6a7f33cd396e634f7b5b8b28ceb06751565049214c24",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 46,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0006-1E40-0E07-24DB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_RAAN",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                81,
-                81
-              ],
-              "sha256": "f44391a3df81ba2fe43dcd78cca22eb889018028139f354bc9c36834f0307812",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FE4D-9953-1D59-A2A0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_argument_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                82
-              ],
-              "sha256": "a63deae34a07ffda5544e31f73536e86dbc5a66b9113ff5904f09eb31a875097",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0FCD-5300-2EA9-6F32",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_mean_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                83,
-                83
-              ],
-              "sha256": "fdecd90b94b6818ed71d10748f0324c293c9afd83e7e43cfa0e5b40d11719e9d",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2EA5-FAD3-272D-41A6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::set_mu",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                84,
-                84
-              ],
-              "sha256": "097bf1f7258c3e4fed016491ece3c65554c805328d2b262ec1cb25ee386278e9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 40,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "442C-14F3-D636-829F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::periapsis_distance",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                94,
-                94
-              ],
-              "sha256": "e11eded7eeda96ad27d4d39b10c5064d672a078930434b4446409a9b5ad7348a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "03B0-77D8-0FC1-BFD7",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::apoapsis_distance",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                100,
-                105
-              ],
-              "sha256": "19f330ff15d22f20960b228ca179969d4cd90f1ef35edc5afb4702109fc61bed",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 6,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2E14-B177-0E89-41F4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::period",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                111,
-                116
-              ],
-              "sha256": "134274695b797fadb210ee0c5558d09906b4e21582009d61938f583ef22633b1",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 0,
-                "length_lines": 6,
-                "max_line_width": 67,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0786-F7E9-52CB-2248",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::mean_motion",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                122,
-                122
-              ],
-              "sha256": "4a79a1c66ef1acfc3a58c8184a0992550fd79e4421a4b17f1c9cdcce7d6e7dc5",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6FF9-7427-EB66-D6C6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::specific_energy",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                128,
-                128
-              ],
-              "sha256": "979f92c44ad34fb8d1dddee67c1fc296296e34c41b3586614dfb7f8e7461db7d",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F50D-172C-4281-6161",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::semi_latus_rectum",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                134,
-                134
-              ],
-              "sha256": "399dcfb8661d2718b753780fdd8373fc013271a6a125cd1438d5176680b78296",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 69,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FEF2-2E51-68F9-2425",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::mean_to_eccentric_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                148,
-                166
-              ],
-              "sha256": "90bf398ac8462479570050532d5c461c06f367344f1c7c987bc899f1f367903f",
+              "sha256": "008cfa198eee747566ca0b71c7198a19403ac8569d858a946629fe1b8d0c9731",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 19,
-                "max_line_width": 69,
+                "length_lines": 13,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -12239,35 +11610,24 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 148,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 148,
+                  "line": 21,
                   "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "A58B-BC4F-9B5B-9660",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E2A5-B774-C0EF-CBA4",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::eccentric_to_mean_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::eccentric_to_mean_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                174,
-                176
+                36,
+                38
               ],
               "sha256": "c419c8aa1bb8763f8917540e6d0749bd421b147a6758ced7b46e622d37549cde",
               "metrics": {
@@ -12284,17 +11644,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8F36-2051-022C-3967",
+              "stamp": "836F-C7F4-D93F-BDEA",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::eccentric_to_true_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::eccentric_to_true_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                184,
-                189
+                41,
+                46
               ],
               "sha256": "7c6d8587089162e7789b4c1e9e78e51c27499e40915d29a964e8cccf6ede0468",
               "metrics": {
@@ -12311,17 +11671,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D574-AD5A-09BA-4039",
+              "stamp": "8D53-E0CB-D6A6-9FD0",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::true_to_eccentric_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::true_to_eccentric_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                197,
-                202
+                49,
+                54
               ],
               "sha256": "1bbd71362422fb894c3a45319e0d404ba52dfab2923e122ab4122170b6304015",
               "metrics": {
@@ -12338,17 +11698,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8DC4-DFCD-2CFA-9B69",
+              "stamp": "6461-9157-B85D-57C3",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::mean_to_true_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::mean_to_true_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                210,
-                213
+                57,
+                60
               ],
               "sha256": "dc4af918938ccb12315d6379f0b83611c1196236b1fad24bc5736bf93476d59e",
               "metrics": {
@@ -12365,17 +11725,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2DFE-95E6-46B5-8826",
+              "stamp": "7A91-12E1-2482-7B61",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::true_to_mean_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerAnomaly::true_to_mean_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                221,
-                224
+                63,
+                66
               ],
               "sha256": "af66652d99c831640fdfad5c5780c4196a662841d8a37906b0ca1b15eab629d0",
               "metrics": {
@@ -12392,24 +11752,781 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "A008-5279-233A-133F",
+              "stamp": "5AC5-567E-C45F-1F69",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+      "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        151
+      ],
+      "sha256": "5ca1b0924b5fdbdf0fee6f8f23a984cef219d1cb6175b09f0b24eaf012e19e70",
+      "metrics": {
+        "length_lines": 151,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FC1B-DC18-0817-FDE5",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::KeplerianValues",
+          "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+          "language": "cpp",
+          "lines": [
+            54,
+            75
+          ],
+          "sha256": "c0f90ee1af7a87fcd9bb899c4ad63417ef459789d87e0ca6ee1574a2d8c51b75",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 10,
+            "length_lines": 22
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CA4F-A56F-9DEC-3330",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::KeplerianValues",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                54
+              ],
+              "sha256": "110efe40dcaff060f325ccb1adc3419cc1c08b64229b4cbddc4a031efc7e9a4a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "80B3-0EC6-79E6-17AF",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::eccentric_anomaly",
+              "name": "astdyn::coordinates::KeplerianValues::KeplerianValues#2",
               "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
               "language": "cpp",
               "lines": [
-                230,
-                232
+                57,
+                58
               ],
-              "sha256": "7dab0e788e9bfa7d1893b4b09bfbd6699344aa5c435aa56682c34c136a9a1743",
+              "sha256": "118720d2573b056b6f63f4d26d2a06554180d6bea674c22cb249115a3e7f0919",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AA77-A601-FF39-DB5C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::semi_major_axis",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                61
+              ],
+              "sha256": "f62a682ced95db9579e2b6170cac198dc78223143b153e78a3a45f682efbfb3f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "62DF-EF78-986B-BF83",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::eccentricity",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                63
+              ],
+              "sha256": "fdfa396c389d63508aaefad74b85ff244e0c729e3be43f59e86626038fbd0114",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5567-1884-627D-E6E7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::inclination",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                65
+              ],
+              "sha256": "f349821756ef72845f33702da2b6f260970d18a8eb1ce1e7e9665a68ee38f4c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "28D1-ACE7-2A6B-26C2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::RAAN",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                67,
+                67
+              ],
+              "sha256": "5fa26c557b2d86d80d0754ec8ec195a2729bdca95450701b736b712d505674c3",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 49,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E238-AC64-19A7-CD69",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::argument_of_periapsis",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                69
+              ],
+              "sha256": "e4fc65f8b138da640d69f25eddac27348ee2767b0ecb318da92e412008fc570b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4F49-2C78-4094-58FC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::mean_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                71
+              ],
+              "sha256": "3e35b06565cc2146ae7cffbd87e3081f90116a570e28a6391fe1f3b6b1b3b87b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D826-4FAF-F26E-6EE9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::mu",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                73
+              ],
+              "sha256": "d2479ed95ed35678f291fd3adb5b1e9df197f2688fed37c9dfc884dea718ac07",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F5F7-4941-103A-1B7F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianValues::values",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                75
+              ],
+              "sha256": "2a5ea3932321bf045c57fca81d64aaec3f1eb3e69e2cd7514a08288adf253f9a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8FED-4B38-D963-9392",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::KeplerianSetters",
+          "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+          "language": "cpp",
+          "lines": [
+            89,
+            101
+          ],
+          "sha256": "8652b6939ca7b8df90daf5310a71ecc5e40f7ed927c28e10dc8304878e04d0a6",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 13
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D2CC-D28A-89C7-2FF7",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_semi_major_axis",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                89
+              ],
+              "sha256": "d60deeb95b47325832d13987d3f7a6612b8020a234d08b488e02e1e026f846b8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DFFB-68A4-68F0-EC84",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_eccentricity",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                91,
+                91
+              ],
+              "sha256": "b18fb6f62323441cbc5dc3a0aa942f8b468706c8ce39edd6db82c1908dc6519e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EC73-E435-1816-9AB5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_inclination",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                93,
+                93
+              ],
+              "sha256": "c99656060eb1b871ce4b8860c51c7048ca05ff086338071ea2226de7d67c12b4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F317-A253-3A9B-4C67",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_RAAN",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                95,
+                95
+              ],
+              "sha256": "e54ea8efedd2d0c7abcafdebe6aae8bdc0ad241ba583baaf28ee25c43e40d184",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2074-C763-05C8-4203",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_argument_of_periapsis",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                97,
+                97
+              ],
+              "sha256": "12953ff49ef7dd542917595c31af9501a375f7fe75ef1614cdf00147b6c3b83d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0A6F-5157-930F-7A56",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_mean_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                99
+              ],
+              "sha256": "74e2903f8d87a3850ff25f66e4a9906883912b8117fd8ba9388667d7e34fb781",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F129-297F-6A45-F369",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianSetters::set_mu",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                101,
+                101
+              ],
+              "sha256": "da6813ab6397a5dcf668d555ff74e2c5048e8e830bac7cfaf87d843bd565f89d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "ACC6-B416-F656-D037",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::KeplerianElements",
+          "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+          "language": "cpp",
+          "lines": [
+            117,
+            145
+          ],
+          "sha256": "9c665d6e2fd287e9bcb636f64687054d379b6cfd6d65fdb49d574460771d2fae",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 2,
+            "length_lines": 29
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6817-87B4-D683-47A8",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianElements::KeplerianElements",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                117,
+                118
+              ],
+              "sha256": "446dd3e5f2e49a4f5db7daeb2b7bf68b1daa249c5a7779cd394af75db660591f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2DB0-5F6F-6951-297F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianElements::to_string",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "language": "cpp",
+              "lines": [
+                133,
+                145
+              ],
+              "sha256": "4321915d3688f3d5e24e1fc2f4fb3bbd8d3fd9de8040f51fd182806f052dd62d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2CBC-15A2-750E-C0E4",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/KeplerianElementsConstants.hpp",
+      "path": "astdyn/include/astdyn/coordinates/KeplerianElementsConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        34
+      ],
+      "sha256": "8c30c883c17e9c399b5512d8587d9a07a3dbe7c785d23d7b9a3c9d77102aa648",
+      "metrics": {
+        "length_lines": 34,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3ED6-1065-B462-C354",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+      "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        109
+      ],
+      "sha256": "60af088d24a6dcd04ac609d468be188b46caa33bfc8ba69d0a0b0d307d0761d2",
+      "metrics": {
+        "length_lines": 109,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C9DC-3CD0-4277-C963",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::KeplerianShape",
+          "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+          "language": "cpp",
+          "lines": [
+            25,
+            70
+          ],
+          "sha256": "c604856a69f29b7a292ebf3bcac675b471f67ccf46418b9c9e0495aae24134fe",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 15,
+            "length_lines": 46
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "A97D-0F90-A1D2-8397",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::periapsis_distance",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                25
+              ],
+              "sha256": "417f386bf696eb0ad7a8f2fa0c4c10e5bff2706094d1ce27d76c79fdf1ae6a0a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "594C-2309-90E7-B774",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::apoapsis_distance",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                31
+              ],
+              "sha256": "2a89f2552c32ae032e7c2c553fda997223d15c676dfc349f4494dfa77ffedb9b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7EE0-1844-F3FD-A98D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::period",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                39
+              ],
+              "sha256": "b1483cc959b5b71b65d0d734df7338e348ef68bd4b11efc62e6dc0cfa7a90749",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6F9D-7F89-970C-C608",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::mean_motion",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                44
+              ],
+              "sha256": "d5c70677f88dff5d9e59dd72d726843f3b9facbd88a5535a64b7fff4a4d4bfbd",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 3,
-                "max_line_width": 49,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -12419,24 +12536,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2DCB-5186-1F76-F9E1",
+              "stamp": "99DB-E56B-A4E2-E726",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::true_anomaly",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerianShape::specific_energy",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
               "language": "cpp",
               "lines": [
-                238,
-                238
+                47,
+                47
               ],
-              "sha256": "f011b833deab80a937a5a3b2931c7150ccc2f7b95285af41aa689a5eaa8a895d",
+              "sha256": "f729d2f94a005835bdad0b28e73b1bcc25a3569d27b149e4ab56313c07b3e6c4",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 72,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -12446,24 +12563,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8218-724B-2F55-5508",
+              "stamp": "39C9-71E5-D9DB-683E",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::is_elliptic",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerianShape::semi_latus_rectum",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
               "language": "cpp",
               "lines": [
-                287,
-                287
+                50,
+                52
               ],
-              "sha256": "c1548fa4cb9704d77d119cb759b4d1f20d50ce4ba184356f6d9b1c5728cdb55a",
+              "sha256": "7d179c06929c37acbbabc24ae3e608b7675ff630bf826df134f774f7b619ca41",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 49,
+                "length_lines": 3,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -12473,58 +12590,154 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "B41E-D4A4-F6DA-69DD",
+              "stamp": "A6DD-8AA2-6632-4320",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::is_parabolic",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerianShape::eccentric_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
               "language": "cpp",
               "lines": [
-                288,
-                288
+                55,
+                58
               ],
-              "sha256": "8c838b8c31b37dbfe2e9e313c98e3560bfd80a1c4381d5e3b1d8d483caffe2a8",
+              "sha256": "61618870e007f1ba41bc50e9bfb0b8e580e5eafcbc0398f64e28cfd6a7546da9",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8EC8-7F02-97A3-ABE2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::true_anomaly",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                64
+              ],
+              "sha256": "d8de21d93c2a44f7aa0ceac19e647c60258c7c4d78e2e01f78b29abf77164fc0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1E60-19DC-A7DF-6893",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::self",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                67,
+                67
+              ],
+              "sha256": "8a5bbf3bc8e3aa6b8d6e2b9e03a3da11de0cbfe3567a7c803a221cdf75a30347",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 67,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 288,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "F0CF-9BC5-5C7B-315B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3052-CC41-9FDE-0842",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::is_hyperbolic",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerianShape::shape_a",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
               "language": "cpp",
               "lines": [
-                289,
-                289
+                68,
+                68
               ],
-              "sha256": "03f1e0c7e57aa6a674c645a5744d7419843fb2e5540b8a73cd94ffb733b60bf9",
+              "sha256": "c1761df20e8b3bf455e9054d98ae89291fd39d0beb795fd0eb1503c145233fbf",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5E2F-59EE-96A3-D998",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::shape_e",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                69
+              ],
+              "sha256": "55ab91a2e6c1046c70a49c6d48090b27ff85966d6f0f7da4002fb2f477c7f186",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EE50-B60E-3182-1CBC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianShape::shape_mu",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                70
+              ],
+              "sha256": "2cebe0dd4bcd4eeadac8f283be8cbd272014a448316b022fdae689baf11dd71c",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -12539,102 +12752,47 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "3936-15DB-E38C-EEA8",
+              "stamp": "79D5-874D-4CF9-E59F",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::KeplerianRegime",
+          "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+          "language": "cpp",
+          "lines": [
+            81,
+            104
+          ],
+          "sha256": "1101f6e10d20f44756c9764cc80c98c51af335b3694993d4316d20bfbed9310f",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 8,
+            "length_lines": 24
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8B41-F4EE-ED3D-59FF",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::is_circular",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
+              "name": "astdyn::coordinates::KeplerianRegime::is_elliptic",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
               "language": "cpp",
               "lines": [
-                290,
-                290
+                81,
+                81
               ],
-              "sha256": "eee1c52e2d117f69ed1093d2ab5f8ad4a77b02a39ad159443d770a1919311c27",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 66,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 290,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0907-EC74-EFEC-23AE",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::is_equatorial",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                291,
-                293
-              ],
-              "sha256": "284f35dff0d86eeaa4857520a9ef4535c278c9a67878fc1da6eebefd1c3a785a",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 62,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 291,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "27D0-80B6-05FC-1FF1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::KeplerianElements::to_string",
-              "path": "astdyn/include/astdyn/coordinates/KeplerianElements.hpp",
-              "language": "cpp",
-              "lines": [
-                299,
-                311
-              ],
-              "sha256": "411b4c78aded9b520880afa26baac81a27d758451ce23a44b132a0abb2ad098b",
+              "sha256": "6573c4f3cb47495aa659442be29325c4923e7964c21dad872737cbc945b34e67",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 13,
-                "max_line_width": 71,
+                "length_lines": 1,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -12644,7 +12802,169 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8481-476A-66FC-C285",
+              "stamp": "2503-1915-69AB-9329",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::is_parabolic",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                84,
+                86
+              ],
+              "sha256": "15fbd2592929d4e74fdb1569dcd30abe3770452fd4d69edba16d3988c1c50df7",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2EFA-B638-010A-E9B5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::is_hyperbolic",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                89
+              ],
+              "sha256": "18e6d7273fd09fbd72e548f8546f3249b8e8dd246d822d2bee716646a64787c0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B079-1EB1-024F-FF50",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::is_circular",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                92,
+                94
+              ],
+              "sha256": "b4e8594e090e410dcb202f0ab5b58f0c72f1e32f4ed2c7965b731abdbe799ade",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE9F-5107-557E-F2AF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::is_equatorial",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                97,
+                100
+              ],
+              "sha256": "6c860d1f403717492de632ba9a02784c2b85a4f26b82f7e3a6c5d8f4f4326c9d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A755-D048-B00E-3CD8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::self",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                103,
+                103
+              ],
+              "sha256": "8a5bbf3bc8e3aa6b8d6e2b9e03a3da11de0cbfe3567a7c803a221cdf75a30347",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C203-27A4-C526-3804",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerianRegime::shape_e",
+              "path": "astdyn/include/astdyn/coordinates/KeplerianShape.hpp",
+              "language": "cpp",
+              "lines": [
+                104,
+                104
+              ],
+              "sha256": "55ab91a2e6c1046c70a49c6d48090b27ff85966d6f0f7da4002fb2f477c7f186",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6629-1F97-C045-B88E",
               "children": []
             }
           ]
@@ -65564,6 +65884,319 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+      "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        111
+      ],
+      "sha256": "91b3d3a7da7eff63b58bbd9d89cde52294c7fc99e49e51bc68e713e24a16216d",
+      "metrics": {
+        "length_lines": 111,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B9DD-11A1-CE01-2172",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates",
+          "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+          "language": "cpp",
+          "lines": [
+            30,
+            109
+          ],
+          "sha256": "6c4507f40d4884d6a00a0e97634ee07cb81ae2c8868953e358b0713883eb2f1a",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 18,
+            "length_lines": 80
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1D94-AFC0-07E2-2F12",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::orbit_vectors",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                43
+              ],
+              "sha256": "477b331d8de72425013f0d22a963cd2159331bb455d64c40dd615570a02b7431",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2228-A104-8073-F1B4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::semi_major_axis_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                51
+              ],
+              "sha256": "a6b01729ee4a3b04ba74dff4bd89101a3be0037977b5cebe8cffd38392176f8f",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 61,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9C5A-5AC7-99E4-EF52",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::inclination_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                53,
+                56
+              ],
+              "sha256": "34857c9509953d8f854ba519d9d42b4e5906105a1072cdfd62f4b4e19e5d375e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C505-200F-766C-C1D3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::angle_from_cosine",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                59,
+                63
+              ],
+              "sha256": "76dbe27037c844be72a7e29336d205e2d6fe63442c9338ae98fc99cb66dbb24d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE00-DDC7-0A31-436D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::ascending_node_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                68
+              ],
+              "sha256": "00f43550ad25abfb1ce59ae54a53f16da46001adc5cc6ab0f55ef9ca5dc62584",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1381-11A0-31D3-C85A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::periapsis_argument_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                77
+              ],
+              "sha256": "c2316b9e07a6e2e5bc0a8a741c964789a07adeedaa46ab82aff60e7289b2e3c2",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F9A1-477D-7B6C-7271",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::true_anomaly_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                80,
+                87
+              ],
+              "sha256": "faa31c6a5cea9a811320197579e9476002a89345f809745677d0f0cac16653c8",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1876-96EF-80E3-3357",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::normalized_angle",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                93
+              ],
+              "sha256": "4e6a6a34be62019ec7c6da4b443c8513c06bfa880e523342d3df15b085d90eb9",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 50,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "11F1-3019-0433-C917",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::keplerian_values_of",
+              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
+              "language": "cpp",
+              "lines": [
+                97,
+                109
+              ],
+              "sha256": "dc0230964fb5fd9b2f1ece47cc89ee5709534e0c5d3898d3917965ef9f6347dc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4F8C-37D8-D4D8-34B6",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/coordinates/CartesianToKeplerian.hpp",
+      "path": "astdyn/src/coordinates/CartesianToKeplerian.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        20
+      ],
+      "sha256": "6304316053ef97fd6264af04790d8312d96dcd8db751869684d578bcb5b51a78",
+      "metrics": {
+        "length_lines": 20,
+        "max_line_width": 72,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8A80-DBA5-5C81-8294",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/coordinates/CelestialToTerrestrial.cpp",
       "path": "astdyn/src/coordinates/CelestialToTerrestrial.cpp",
       "language": "cpp",
@@ -65956,41 +66589,307 @@
       "language": "cpp",
       "lines": [
         1,
-        298
+        172
       ],
-      "sha256": "99b297f0cf4f9faee979aa9c47a77f0b78ce19bafd1abb89cd55b6a3cd49e4d4",
+      "sha256": "672912fee394c1fd7f7cd936127edc6b0b0673451154dd58c64e24ad604ab0eb",
       "metrics": {
-        "length_lines": 298,
-        "max_line_width": 79,
+        "length_lines": 172,
+        "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "FF66-4C22-60C5-42C2",
+      "level": "gold",
+      "certified": true,
+      "stamp": "BF87-C9D0-ED47-978F",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates",
+          "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+          "language": "cpp",
+          "lines": [
+            43,
+            123
+          ],
+          "sha256": "5b1f979d938e4584b273c2e9a75cdb5bfe5fa54dcf44ba02261cc7a776c28bdb",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 13,
+            "length_lines": 81
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "148B-0BE0-6C56-64F5",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::perifocal_state",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                43,
+                52
+              ],
+              "sha256": "0b3c5672e89ac5a2991235dd62e1bc65a3744a6079dd719adcfa1d28ac0cfb56",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C2BE-A040-3074-89D2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::trigonometry_of",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                58
+              ],
+              "sha256": "02d8213de6b37c7a707a6257e574dcd7d034bdc96e320694b83da19dcc3f2da0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4D17-AE4A-B73A-BD5D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::perifocal_to_inertial",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                75
+              ],
+              "sha256": "de406582d61fb2a407f4a87e497c12f2a67538f3a72971f9b9a42fe8af566742",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1A63-EB16-DCA2-857A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::element_steps",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                77,
+                84
+              ],
+              "sha256": "2fb7cbfc3840ef170ab1be1b36ecbab6374d6e0a03ffd932fce6e87010b625a1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "73CC-BEBA-A2B2-BB47",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::cartesian_step",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                91
+              ],
+              "sha256": "013c87fe6e207d4d8556fe2fa70785ccadf9bffd097c13e339cdb22be1fe111d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "92E0-E818-2EEF-4EB9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::state_vector",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                93,
+                97
+              ],
+              "sha256": "17adae2a6a6a8c373311c947a6f4b81b196fbb2ad22323f92f4f4e9b87bef754",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E1AB-A0F4-432D-E68C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::element_vector",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                104
+              ],
+              "sha256": "0118af523cc9b5686835bcfb201f3722f22c7c7cf9874623c63abc9e22e36195",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C2CC-1F78-15FA-377C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::shifted_state",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                106,
+                112
+              ],
+              "sha256": "6393603435072cb875b01c766c463dfeb43bb4f96f1e7feb4f4fd7ec1b2c744c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7907-A9AD-B4FF-064F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::unwrapped_angles",
+              "path": "astdyn/src/coordinates/KeplerianElements.cpp",
+              "language": "cpp",
+              "lines": [
+                115,
+                123
+              ],
+              "sha256": "bd1746cc87d89be0b3db54b9dda5e4055139e97bc6b0c307eac301c42935ec11",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DF8B-C455-9179-02B4",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::coordinates::KeplerianElements",
           "path": "astdyn/src/coordinates/KeplerianElements.cpp",
           "language": "cpp",
           "lines": [
-            14,
-            295
+            127,
+            169
           ],
-          "sha256": "2678bd12374c0acba910183711052bdcdd26bdddfe001c59f0b3e0f97659a0b7",
+          "sha256": "f2e7456d553d6d88a04f786446e1bc627d433b40ae518efb229170d26e015782",
           "metrics": {
             "method_count": 4,
-            "weighted_complexity": 29,
-            "length_lines": 282
+            "weighted_complexity": 6,
+            "length_lines": 43
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "8B54-F1A9-017B-3859",
+          "level": "gold",
+          "certified": true,
+          "stamp": "F0A3-5843-CE98-E7F2",
           "children": [
             {
               "kind": "function",
@@ -65998,37 +66897,25 @@
               "path": "astdyn/src/coordinates/KeplerianElements.cpp",
               "language": "cpp",
               "lines": [
-                14,
-                61
+                127,
+                134
               ],
-              "sha256": "746b100cf62d81a72777b20838f93539a26506b003a8f11fd99cfe5f734b0b41",
+              "sha256": "02ba0820b382f224be88159ccee37e157373f23e3b79f67cc61e4ea7c15db2c2",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 48,
-                "max_line_width": 77,
+                "length_lines": 8,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 48,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 14,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0EA8-69D6-19A2-2BC9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BBE0-9897-9D87-88F9",
               "children": []
             },
             {
@@ -66037,59 +66924,25 @@
               "path": "astdyn/src/coordinates/KeplerianElements.cpp",
               "language": "cpp",
               "lines": [
-                63,
-                164
+                136,
+                139
               ],
-              "sha256": "a1d07fa3fcf0a9893c1044c26ec39960de92f94f410c19502cdf0c9a6660964b",
+              "sha256": "74615221c7f395803d76d819623dcc62ef95147e806fb65d75ba9bd6b3bfcd44",
               "metrics": {
-                "cyclomatic_complexity": 13,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 102,
-                "max_line_width": 78,
+                "length_lines": 4,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 7,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 63,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 13,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 63,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 102,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 63,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "B90F-3DD0-57B5-F798",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A090-99CF-2ECE-54A2",
               "children": []
             },
             {
@@ -66098,59 +66951,25 @@
               "path": "astdyn/src/coordinates/KeplerianElements.cpp",
               "language": "cpp",
               "lines": [
-                170,
-                234
+                143,
+                155
               ],
-              "sha256": "7af004874263aa8882733ea362052e6bd804327acdbae152a761b33f3a7e540a",
+              "sha256": "6d40b59cc40c71680adc95adf7368179c9895809b507d575523136171384fadf",
               "metrics": {
-                "cyclomatic_complexity": 8,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 0,
-                "length_lines": 65,
-                "max_line_width": 75,
+                "length_lines": 13,
+                "max_line_width": 72,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 13,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 13,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 170,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 170,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 65,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 170,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "AE03-DFC8-26A6-423F",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BC99-9751-E119-2A3A",
               "children": []
             },
             {
@@ -66159,48 +66978,25 @@
               "path": "astdyn/src/coordinates/KeplerianElements.cpp",
               "language": "cpp",
               "lines": [
-                236,
-                295
+                157,
+                169
               ],
-              "sha256": "b827a6985d0e4ccc3fd2d3577ebc6950a88290b194bde0b10ccc10dca81fd0f3",
+              "sha256": "5ce39486eb48d080927a02b5f47a140442e59cd2c25560cc0320e57d72b426b6",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 60,
+                "length_lines": 13,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 10,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 10,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 236,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 60,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 236,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "65E4-82E0-AE65-B0E1",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4813-462C-91F8-18FC",
               "children": []
             }
           ]
@@ -110885,5 +111681,5 @@
       "children": []
     }
   ],
-  "certificate_id": "A46C-AC51-352D-A2FA"
+  "certificate_id": "38BE-C8AC-900C-20E4"
 }
