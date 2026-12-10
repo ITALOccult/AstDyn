@@ -15,7 +15,9 @@ SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
     jd_end_ = end_time.jd();
 
     // Create daily segments
-    double current_jd = std::floor(jd_start_ - 0.5) + 0.5;
+    using constants::JD_MIDNIGHT_OFFSET;
+    double current_jd =
+        std::floor(jd_start_ - JD_MIDNIGHT_OFFSET) + JD_MIDNIGHT_OFFSET;
     while (current_jd < jd_end_) {
         time::EpochTDB midnight = time::EpochTDB::from_jd(current_jd);
         auto seg =
@@ -43,8 +45,9 @@ const catalog::ChebyshevSegment& SPKChebyshevEphemeris::get_segment(
         throw std::out_of_range("SPKChebyshevEphemeris: epoch out of range");
     }
 
-    size_t idx =
-        static_cast<size_t>(std::floor(jd - std::floor(jd_start_ - 0.5) - 0.5));
+    using constants::JD_MIDNIGHT_OFFSET;
+    size_t idx = static_cast<size_t>(std::floor(
+        jd - std::floor(jd_start_ - JD_MIDNIGHT_OFFSET) - JD_MIDNIGHT_OFFSET));
     if (idx >= segments_.size()) {
         idx = segments_.size() - 1;
     }

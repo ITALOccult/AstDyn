@@ -41,6 +41,12 @@ constexpr double RAD_TO_DEG = 180.0 / PI;
 /// Arcseconds to radians
 constexpr double ARCSEC_TO_RAD = PI / (180.0 * 3600.0);
 
+/// Degrees in a full circle
+constexpr double FULL_CIRCLE_DEG = 360.0;
+
+/// Degrees in a right angle (|declination| and |latitude| limit)
+constexpr double RIGHT_ANGLE_DEG = 90.0;
+
 /// Radians to arcseconds
 constexpr double RAD_TO_ARCSEC = (180.0 * 3600.0) / PI;
 
@@ -59,6 +65,9 @@ constexpr double MJD2000 = 51544.5;
 
 /// Seconds per day
 constexpr double SECONDS_PER_DAY = 86400.0;
+
+/// Julian days start at noon: JD - 0.5 is the preceding midnight
+constexpr double JD_MIDNIGHT_OFFSET = 0.5;
 
 /// Meters in a kilometer
 constexpr double METERS_PER_KM = 1000.0;

@@ -15,6 +15,7 @@
 #ifndef ASTDYN_OBSERVATIONS_OBSERVATION_HPP
 #define ASTDYN_OBSERVATIONS_OBSERVATION_HPP
 
+#include "astdyn/observations/ObservationCodes.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/astrometry/sky_types.hpp"
@@ -39,30 +40,6 @@ enum class ObservationType {
     OCCULTATION,        ///< Stellar occultation timing
     SATELLITE_IMAGING,  ///< Space-based imaging
     ROVING_OBSERVER     ///< Roving observer (mobile telescope)
-};
-
-/**
- * @brief Observation catalog code
- */
-enum class CatalogCode {
-    UNKNOWN = 0,
-    USNO_A2 = 1,
-    USNO_B1 = 2,
-    UCAC1 = 3,
-    UCAC2 = 4,
-    UCAC3 = 5,
-    UCAC4 = 6,
-    USNO_SA2 = 7,
-    TYCHO_1 = 8,
-    TYCHO_2 = 9,
-    GAIA_DR1 = 10,
-    GAIA_DR2 = 11,
-    GAIA_DR3 = 12,
-    GSC_1_2 = 13,
-    GSC_2_3 = 14,
-    CMC_14 = 15,
-    CMC_15 = 16,
-    PPMXL = 17
 };
 
 /**
@@ -124,8 +101,8 @@ struct OpticalObservation {
         : time(time::EpochUTC::from_mjd(0.0)),
           ra(),
           dec(),
-          sigma_ra(astrometry::Angle::from_arcsec(0.5)),
-          sigma_dec(astrometry::Angle::from_arcsec(0.5)),
+          sigma_ra(astrometry::Angle::from_arcsec(DEFAULT_SIGMA_ARCSEC)),
+          sigma_dec(astrometry::Angle::from_arcsec(DEFAULT_SIGMA_ARCSEC)),
           catalog(CatalogCode::UNKNOWN),
           is_discovery(false),
           is_offset(false) {}
@@ -204,7 +181,7 @@ struct PhotometricObservation {
     PhotometricObservation()
         : time(time::EpochUTC::from_mjd(0.0)),
           magnitude(0.0),
-          sigma_magnitude(0.1),
+          sigma_magnitude(DEFAULT_SIGMA_MAGNITUDE),
           band('V') {}
 };
 
@@ -242,7 +219,7 @@ struct OccultationObservation {
           altitude(0.0),
           time_start(time::EpochUTC::from_mjd(0.0)),
           time_end(time::EpochUTC::from_mjd(0.0)),
-          sigma_time(0.001),
+          sigma_time(DEFAULT_SIGMA_TIMING_S),
           star_ra(),
           star_dec() {}
 };

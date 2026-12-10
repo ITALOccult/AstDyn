@@ -8,6 +8,8 @@
 #define ASTDYN_EPHEMERIS_POSITIONCALCULATOR_HPP
 
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/ephemeris/EphemerisConstants.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/math/frame_algebra.hpp"
@@ -43,52 +45,51 @@ public:
     static math::Vector3<core::GCRF, physics::Distance> computePosition(
         const KeplerianElements& elem, time::EpochTDB target_time,
         bool outputEquatorial = true) {
-        // Time since epoch in days (not used for pure Keplerian propagation).
-        // For a simple two‑body problem the mean motion n = sqrt(mu / a^3).
-        // Using Gaussian gravitational constant k = 0.01720209895 AU^{3/2} /
-        // day.
-        constexpr double k = 0.01720209895;
-        double a_au =
-            elem.a;  // Assuming elem.a is in AU for this specific calculator
-        double n = k * std::sqrt(1.0 / (a_au * a_au * a_au));  // rad/day
-        double dt = target_time.mjd() - elem.epoch.mjd();
-        double M = elem.M + n * dt;  // propagate mean anomaly
-        // Normalize M to [0, 2π)
-        M = std::fmod(M, 2.0 * M_PI);
-        if (M < 0) M += 2.0 * M_PI;
-        // Solve Kepler's equation: M = E - e sin E
-        double E = solveKepler(M, elem.e);
-        // True anomaly
-        double nu =
-            2.0 * std::atan2(std::sqrt(1.0 + elem.e) * std::sin(E / 2.0),
-                             std::sqrt(1.0 - elem.e) * std::cos(E / 2.0));
-        // Distance r
-        double r = elem.a * (1.0 - elem.e * std::cos(E));
-        // Position in orbital plane (PQW)
-        double x_orb = r * std::cos(nu);
-        double y_orb = r * std::sin(nu);
-        // Rotate to inertial frame
-        Eigen::Vector3d pos = orbitalToInertial(x_orb, y_orb, elem);
-        // If the input was equatorial, we need to rotate back to ecliptic for a
-        // heliocentric ecliptic coordinates (the library works internally in
-        // the ecliptic frame). The obliquity of the ecliptic J2000 is ε
-        // = 23.43928°.
+        const double M = propagated_mean_anomaly(elem, target_time);
+        Eigen::Vector3d pos = orbit_position_au(elem, M);
+        // The library works internally in the ecliptic frame.
         if (elem.equatorial) {
             auto R =
                 coordinates::ReferenceFrame::j2000_to_ecliptic(target_time);
             pos = R * pos;  // convert equatorial -> ecliptic
         }
         if (outputEquatorial) {
-            // Convert back to equatorial frame
             auto R =
                 coordinates::ReferenceFrame::ecliptic_to_j2000(target_time);
             pos = R * pos;  // ecliptic -> equatorial
         }
-
-        // Convert to meters
         using namespace astdyn::constants;
         return math::Vector3<core::GCRF, physics::Distance>::from_si(
             pos.x() * AU, pos.y() * AU, pos.z() * AU);
+    }
+
+    /// Two-body mean anomaly at @p target_time, normalized to [0, 2 pi).
+    /// elem.a is in AU; k is the Gaussian gravitational constant.
+    static double propagated_mean_anomaly(const KeplerianElements& elem,
+                                          time::EpochTDB target_time) {
+        constexpr double k = constants::K_GAUSS;
+        double a_au = elem.a;
+        double n = k * std::sqrt(1.0 / (a_au * a_au * a_au));  // rad/day
+        double dt = target_time.mjd() - elem.epoch.mjd();
+        double M = elem.M + n * dt;  // propagate mean anomaly
+        M = std::fmod(M, 2.0 * M_PI);
+        if (M < 0) M += 2.0 * M_PI;
+        return M;
+    }
+
+    /// Position [AU] in the frame of the elements at mean anomaly @p M.
+    static Eigen::Vector3d orbit_position_au(const KeplerianElements& elem,
+                                             double M) {
+        // Solve Kepler's equation: M = E - e sin E
+        double E = solveKepler(M, elem.e);
+        double nu =
+            2.0 * std::atan2(std::sqrt(1.0 + elem.e) * std::sin(E / 2.0),
+                             std::sqrt(1.0 - elem.e) * std::cos(E / 2.0));
+        double r = elem.a * (1.0 - elem.e * std::cos(E));
+        // Position in orbital plane (PQW)
+        double x_orb = r * std::cos(nu);
+        double y_orb = r * std::sin(nu);
+        return orbitalToInertial(x_orb, y_orb, elem);
     }
 
     // Compute position directly from a Cartesian state vector.
@@ -96,9 +97,9 @@ public:
     computePositionFromState(const Eigen::VectorXd& state,
                              bool outputEquatorial = true) {
         // Ensure the state has at least 3 components.
-        assert(state.size() >= 3 &&
+        assert(state.size() >= SPACE_DIMENSIONS &&
                "State vector must contain at least 3 elements (x, y, z)");
-        Eigen::Vector3d pos = state.head<3>();
+        Eigen::Vector3d pos = state.head<SPACE_DIMENSIONS>();
         if (outputEquatorial) {
             auto R = coordinates::ReferenceFrame::
                 ecliptic_to_j2000();  // Assume J2000 if no time context
@@ -113,13 +114,13 @@ public:
     // Newton‑Raphson solver for Kepler's equation.
     static double solveKepler(double M, double e) {
         // Initial guess
-        double E = (e < 0.8) ? M : M_PI;
-        for (int iter = 0; iter < 10; ++iter) {
+        double E = (e < KEPLER_HIGH_ECCENTRICITY) ? M : M_PI;
+        for (int iter = 0; iter < KEPLER_NEWTON_ITERATIONS; ++iter) {
             double f = E - e * std::sin(E) - M;
             double fprime = 1.0 - e * std::cos(E);
             double delta = -f / fprime;
             E += delta;
-            if (std::abs(delta) < 1e-12) break;
+            if (std::abs(delta) < KEPLER_NEWTON_TOLERANCE) break;
         }
         return E;
     }

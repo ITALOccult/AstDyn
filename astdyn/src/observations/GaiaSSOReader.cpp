@@ -4,6 +4,7 @@
  */
 #include "astdyn/observations/GaiaSSOReader.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/observations/GaiaSSOConstants.hpp"
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -13,9 +14,6 @@ namespace astdyn::observations {
 
 namespace {
 
-/// epoch_utc counts days from J2010.0 UTC, 2010-01-01T00:00.
-constexpr double JD_J2010_UTC = 2455197.5;
-constexpr double MAS_TO_ARCSEC = 1.0e-3;
 const std::string GAIA_OBSERVATORY_CODE = "258";
 
 using Record = std::map<std::string, std::string>;
@@ -45,9 +43,17 @@ Eigen::Matrix2d component_covariance(const Record& r, const std::string& kind) {
     return c;
 }
 
+/// Geocentric position of Gaia (columns in AU).
+math::Vector3<core::GCRF, physics::Distance> gaia_position(const Record& r) {
+    const double au_m = constants::AU * constants::METERS_PER_KM;
+    return math::Vector3<core::GCRF, physics::Distance>::from_si(
+        number(r, "x_gaia_geocentric") * au_m,
+        number(r, "y_gaia_geocentric") * au_m,
+        number(r, "z_gaia_geocentric") * au_m);
+}
+
 OpticalObservation to_observation(const Record& r,
                                   int observations_in_transit) {
-    const double au_m = constants::AU * 1000.0;
     OpticalObservation obs;
     obs.observatory_code = GAIA_OBSERVATORY_CODE;
     obs.object_designation =
@@ -55,11 +61,7 @@ OpticalObservation to_observation(const Record& r,
     obs.time = time::EpochUTC::from_jd(JD_J2010_UTC + number(r, "epoch_utc"));
     obs.ra = astrometry::RightAscension::from_deg(number(r, "ra"));
     obs.dec = astrometry::Declination::from_deg(number(r, "dec"));
-    obs.space_observer_gcrf =
-        math::Vector3<core::GCRF, physics::Distance>::from_si(
-            number(r, "x_gaia_geocentric") * au_m,
-            number(r, "y_gaia_geocentric") * au_m,
-            number(r, "z_gaia_geocentric") * au_m);
+    obs.space_observer_gcrf = gaia_position(r);
     // The systematic error is common to the ~8 CCD observations of a transit:
     // counted once per observation it was trusted N times over. Inflating it by
     // N keeps the transit mean's systematic uncertainty whole (as Veres 2017
@@ -73,6 +75,14 @@ OpticalObservation to_observation(const Record& r,
     return obs;
 }
 
+Record make_record(const std::vector<std::string>& header,
+                   const std::vector<std::string>& fields) {
+    Record r;
+    for (size_t i = 0; i < header.size() && i < fields.size(); ++i)
+        r[header[i]] = fields[i];
+    return r;
+}
+
 }  // namespace
 
 std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path) {
@@ -84,10 +94,7 @@ std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path) {
     std::vector<Record> records;
     std::map<std::string, int> count_per_transit;
     while (std::getline(in, line)) {
-        const auto fields = split_csv(line);
-        Record r;
-        for (size_t i = 0; i < header.size() && i < fields.size(); ++i)
-            r[header[i]] = fields[i];
+        Record r = make_record(header, split_csv(line));
         if (r["is_rejected"] == "true") continue;
         ++count_per_transit[r["transit_id"]];
         records.push_back(std::move(r));

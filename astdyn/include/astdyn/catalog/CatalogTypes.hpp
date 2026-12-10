@@ -17,6 +17,7 @@
 #include <tuple>
 
 #include "astdyn/astrometry/sky_types.hpp"
+#include "astdyn/catalog/CatalogLimits.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include "astdyn/core/frame_tags.hpp"
 
@@ -28,7 +29,7 @@ using namespace astdyn::astrometry;
 // Module-local constants
 // ============================================================================
 namespace constants {
-inline constexpr double AU_PER_PARSEC = 206264.806;  ///< 1 pc = 206264.806 AU
+inline constexpr double AU_PER_PARSEC = PARSEC_IN_AU;  ///< 1 pc in AU
 }
 
 // ============================================================================
@@ -89,10 +90,10 @@ struct Star {
     double pmra_pmdec_corr = 0.0;
 
     // --- Photometry ---
-    double g_mag = 99.0;   ///< Gaia G-band magnitude
-    double bp_mag = 99.0;  ///< Gaia BP-band magnitude
-    double rp_mag = 99.0;  ///< Gaia RP-band magnitude
-    double bp_rp = 0.0;    ///< BP-RP color index
+    double g_mag = MISSING_MAGNITUDE;   ///< Gaia G-band magnitude
+    double bp_mag = MISSING_MAGNITUDE;  ///< Gaia BP-band magnitude
+    double rp_mag = MISSING_MAGNITUDE;  ///< Gaia RP-band magnitude
+    double bp_rp = 0.0;                 ///< BP-RP color index
 
     // --- Quality ---
     double ruwe = 0.0;  ///< Renormalised unit weight error
@@ -121,11 +122,11 @@ struct Star {
  * @brief Parameters for a circular cone search.
  */
 struct ConeQuery {
-    RightAscension ra;            ///< Center RA
-    Declination dec;              ///< Center Dec
-    Angle radius;                 ///< Search radius
-    double max_magnitude = 18.0;  ///< Faint limit (Gaia G)
-    Parallax min_parallax;        ///< Optional parallax cut
+    RightAscension ra;                             ///< Center RA
+    Declination dec;                               ///< Center Dec
+    Angle radius;                                  ///< Search radius
+    double max_magnitude = DEFAULT_FAINT_LIMIT_G;  ///< Faint limit (Gaia G)
+    Parallax min_parallax;                         ///< Optional parallax cut
 };
 
 /**
@@ -144,18 +145,52 @@ struct SkyPoint {
 struct CorridorQuery {
     std::vector<SkyCoord<core::GCRF>> path;  ///< Ordered sky positions
     Angle width;                             ///< Half-width of corridor
-    double max_magnitude = 18.0;             ///< Faint magnitude limit (Gaia G)
-    Parallax min_parallax;                   ///< Optional parallax cut
-    size_t max_results = 10000;  ///< Maximum number of returned stars
+    double max_magnitude =
+        DEFAULT_FAINT_LIMIT_G;  ///< Faint magnitude limit (Gaia G)
+    Parallax min_parallax;      ///< Optional parallax cut
+    size_t max_results =
+        DEFAULT_CORRIDOR_MAX_RESULTS;  ///< Maximum number of returned stars
 };
+
+/**
+ * @brief Value and time derivative of a Chebyshev series at @p tau.
+ *
+ * T_0 = 1, T_1 = x, T_n = 2xT_{n-1} - T_{n-2}; U holds dT/dtau, with
+ * U_n = 2xU_{n-1} - U_{n-2} + 2T_{n-1}. The derivative is scaled by
+ * @p dtau_dt.
+ */
+inline std::pair<double, double> chebyshev_value_and_rate(
+    const std::vector<double>& cs, double tau, double dtau_dt) {
+    if (cs.empty()) return {0.0, 0.0};
+    if (cs.size() == 1) return {cs[0], 0.0};
+    size_t n = cs.size();
+    std::vector<double> T(n), U(n);
+    T[0] = 1.0;
+    U[0] = 0.0;
+    if (n > 1) {
+        T[1] = tau;
+        U[1] = 1.0;
+    }
+    for (size_t k = 2; k < n; ++k) {
+        T[k] = 2.0 * tau * T[k - 1] - T[k - 2];
+        U[k] = 2.0 * tau * U[k - 1] - U[k - 2] + 2.0 * T[k - 1];
+    }
+
+    double p = 0.0, v = 0.0;
+    for (size_t k = 0; k < n; ++k) {
+        p += cs[k] * T[k];
+        v += cs[k] * U[k];
+    }
+    return {p, v * dtau_dt};
+}
 
 /**
  * @brief Chebyshev polynomial representing RA or Dec as a function of time.
  *
  * Covers the interval [t_start, t_end] (Julian Date, TDB).
  * The polynomial is evaluated as:
- *   f(t) = sum_k coeffs[k] * T_k(tau),  tau = 2*(t - t_start)/(t_end - t_start)
- * - 1
+ *   f(t) = sum_k coeffs[k] * T_k(tau),
+ *   tau = 2*(t - t_start)/(t_end - t_start) - 1
  */
 struct ChebyshevSegment {
     double t_start = 0.0;            ///< Segment start [JD TDB]
@@ -194,40 +229,16 @@ struct ChebyshevSegment {
         double tau = (2.0 * jd - (t_end + t_start)) / dt;
         double dtau_dt = 2.0 / dt;
 
-        auto eval =
-            [&](const std::vector<double>& cs) -> std::pair<double, double> {
-            if (cs.empty()) return {0.0, 0.0};
-            if (cs.size() == 1) return {cs[0], 0.0};
-
-            // Use Clenshaw-like recurrence for position and derivative
-            // T_0 = 1, T_1 = x, T_n = 2xT_{n-1} - T_{n-2}
-            // T'_n = n U_{n-1}
-            // Faster: T_buf approach
-            size_t n = cs.size();
-            std::vector<double> T(n), U(n);
-            T[0] = 1.0;
-            U[0] = 0.0;
-            if (n > 1) {
-                T[1] = tau;
-                U[1] = 1.0;
-            }
-            for (size_t k = 2; k < n; ++k) {
-                T[k] = 2.0 * tau * T[k - 1] - T[k - 2];
-                U[k] = 2.0 * tau * U[k - 1] - U[k - 2] + 2.0 * T[k - 1];
-            }
-
-            double p = 0.0, v = 0.0;
-            for (size_t k = 0; k < n; ++k) {
-                p += cs[k] * T[k];
-                v += cs[k] * U[k];
-            }
-            return {p, v * dtau_dt};
+        auto eval = [&](const std::vector<double>& cs) {
+            return chebyshev_value_and_rate(cs, tau, dtau_dt);
         };
 
         auto [ra, vra] = eval(ra_coeffs);
         auto [dec, vdec] = eval(dec_coeffs);
         auto [dist, vdist] =
-            dist_coeffs.empty() ? std::make_pair(2.5, 0.0) : eval(dist_coeffs);
+            dist_coeffs.empty()
+                ? std::make_pair(DEFAULT_SEGMENT_DISTANCE_AU, 0.0)
+                : eval(dist_coeffs);
 
         return {{ra, dec, dist}, {vra, vdec, vdist}};
     }
@@ -249,9 +260,10 @@ struct OrbitQuery {
     time::EpochTDB t_start;  ///< Search window start
     time::EpochTDB t_end;    ///< Search window end
     std::vector<ChebyshevSegment>
-        segments;                 ///< Chebyshev approximation of the orbit
-    Angle width;                  ///< Corridor half-width
-    double max_magnitude = 18.0;  ///< Faint magnitude limit (Gaia G)
+        segments;  ///< Chebyshev approximation of the orbit
+    Angle width;   ///< Corridor half-width
+    double max_magnitude =
+        DEFAULT_FAINT_LIMIT_G;  ///< Faint magnitude limit (Gaia G)
     double step_days = 1.0;  ///< Discretisation step for orbit sampling [days]
 };
 

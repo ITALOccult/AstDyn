@@ -1,5 +1,7 @@
 #include "astdyn/catalog/StarCsvReader.hpp"
 #include "astdyn/io/CsvTable.hpp"
+#include "astdyn/catalog/CatalogLimits.hpp"
+#include "astdyn/core/Constants.hpp"
 
 #include <fstream>
 #include <stdexcept>
@@ -10,9 +12,6 @@ namespace {
 
 using io::CsvTable;
 
-/// Magnitude value the Star type uses for "not measured".
-constexpr double kMissingMagnitude = 99.0;
-
 double value_or(const CsvTable& table, const CsvTable::Row& row,
                 const std::string& column, double fallback) {
     return table.number(row, column).value_or(fallback);
@@ -20,8 +19,10 @@ double value_or(const CsvTable& table, const CsvTable::Row& row,
 
 void check_position(const CsvTable& table, const CsvTable::Row& row,
                     double ra_deg, double dec_deg) {
-    const bool is_valid =
-        ra_deg >= 0.0 && ra_deg < 360.0 && dec_deg >= -90.0 && dec_deg <= 90.0;
+    const bool is_valid = ra_deg >= 0.0 &&
+                          ra_deg < astdyn::constants::FULL_CIRCLE_DEG &&
+                          dec_deg >= -astdyn::constants::RIGHT_ANGLE_DEG &&
+                          dec_deg <= astdyn::constants::RIGHT_ANGLE_DEG;
     if (!is_valid)
         throw std::runtime_error(table.source_name() + ", line " +
                                  std::to_string(row.line_number) +
@@ -81,11 +82,11 @@ void read_correlations(const CsvTable& table, const CsvTable::Row& row,
 
 void read_photometry_and_quality(const CsvTable& table,
                                  const CsvTable::Row& row, Star& star) {
-    star.g_mag = value_or(table, row, "phot_g_mean_mag", kMissingMagnitude);
-    star.bp_mag = value_or(table, row, "phot_bp_mean_mag", kMissingMagnitude);
-    star.rp_mag = value_or(table, row, "phot_rp_mean_mag", kMissingMagnitude);
+    star.g_mag = value_or(table, row, "phot_g_mean_mag", MISSING_MAGNITUDE);
+    star.bp_mag = value_or(table, row, "phot_bp_mean_mag", MISSING_MAGNITUDE);
+    star.rp_mag = value_or(table, row, "phot_rp_mean_mag", MISSING_MAGNITUDE);
     const bool has_colour =
-        star.bp_mag != kMissingMagnitude && star.rp_mag != kMissingMagnitude;
+        star.bp_mag != MISSING_MAGNITUDE && star.rp_mag != MISSING_MAGNITUDE;
     star.bp_rp = has_colour ? star.bp_mag - star.rp_mag : 0.0;
     star.ruwe = value_or(table, row, "ruwe", 0.0);
     star.astrometric_excess_noise =

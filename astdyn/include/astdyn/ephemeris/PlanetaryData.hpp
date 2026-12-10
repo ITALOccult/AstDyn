@@ -14,6 +14,7 @@
 #include <map>
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/ephemeris/CelestialBody.hpp"
+#include "astdyn/ephemeris/PlanetaryBodyTable.hpp"
 
 namespace astdyn::ephemeris {
 
@@ -62,161 +63,76 @@ public:
     // Mean Radii [km]
     // ========================================================================
 
-    static constexpr double RADIUS_SUN = 695700.0;     ///< Sun
-    static constexpr double RADIUS_MERCURY = 2439.7;   ///< Mercury
-    static constexpr double RADIUS_VENUS = 6051.8;     ///< Venus
-    static constexpr double RADIUS_EARTH = 6371.0084;  ///< Earth
-    static constexpr double RADIUS_MARS = 3389.5;      ///< Mars
-    static constexpr double RADIUS_JUPITER = 69911.0;  ///< Jupiter
-    static constexpr double RADIUS_SATURN = 58232.0;   ///< Saturn
-    static constexpr double RADIUS_URANUS = 25362.0;   ///< Uranus
-    static constexpr double RADIUS_NEPTUNE = 24622.0;  ///< Neptune
-    static constexpr double RADIUS_PLUTO = 1188.3;     ///< Pluto
-    static constexpr double RADIUS_MOON = 1737.4;      ///< Moon
+    static constexpr double RADIUS_SUN = MEAN_RADIUS_SUN_KM;  ///< Sun
+    static constexpr double RADIUS_MERCURY =
+        MEAN_RADIUS_MERCURY_KM;                                   ///< Mercury
+    static constexpr double RADIUS_VENUS = MEAN_RADIUS_VENUS_KM;  ///< Venus
+    static constexpr double RADIUS_EARTH = MEAN_RADIUS_EARTH_KM;  ///< Earth
+    static constexpr double RADIUS_MARS = MEAN_RADIUS_MARS_KM;    ///< Mars
+    static constexpr double RADIUS_JUPITER =
+        MEAN_RADIUS_JUPITER_KM;                                     ///< Jupiter
+    static constexpr double RADIUS_SATURN = MEAN_RADIUS_SATURN_KM;  ///< Saturn
+    static constexpr double RADIUS_URANUS = MEAN_RADIUS_URANUS_KM;  ///< Uranus
+    static constexpr double RADIUS_NEPTUNE =
+        MEAN_RADIUS_NEPTUNE_KM;                                   ///< Neptune
+    static constexpr double RADIUS_PLUTO = MEAN_RADIUS_PLUTO_KM;  ///< Pluto
+    static constexpr double RADIUS_MOON = MEAN_RADIUS_MOON_KM;    ///< Moon
 
     // ========================================================================
     // Masses [kg]
     // ========================================================================
 
-    static constexpr double MASS_SUN = 1.98847e30;      ///< Sun
-    static constexpr double MASS_MERCURY = 3.30110e23;  ///< Mercury
-    static constexpr double MASS_VENUS = 4.86732e24;    ///< Venus
-    static constexpr double MASS_EARTH = 5.97217e24;    ///< Earth
-    static constexpr double MASS_MARS = 6.41693e23;     ///< Mars
-    static constexpr double MASS_JUPITER = 1.89813e27;  ///< Jupiter
-    static constexpr double MASS_SATURN = 5.68319e26;   ///< Saturn
-    static constexpr double MASS_URANUS = 8.68103e25;   ///< Uranus
-    static constexpr double MASS_NEPTUNE = 1.02410e26;  ///< Neptune
-    static constexpr double MASS_PLUTO = 1.46000e22;    ///< Pluto
-    static constexpr double MASS_MOON = 7.34630e22;     ///< Moon
+    static constexpr double MASS_SUN = MASS_SUN_KG;          ///< Sun
+    static constexpr double MASS_MERCURY = MASS_MERCURY_KG;  ///< Mercury
+    static constexpr double MASS_VENUS = MASS_VENUS_KG;      ///< Venus
+    static constexpr double MASS_EARTH = MASS_EARTH_KG;      ///< Earth
+    static constexpr double MASS_MARS = MASS_MARS_KG;        ///< Mars
+    static constexpr double MASS_JUPITER = MASS_JUPITER_KG;  ///< Jupiter
+    static constexpr double MASS_SATURN = MASS_SATURN_KG;    ///< Saturn
+    static constexpr double MASS_URANUS = MASS_URANUS_KG;    ///< Uranus
+    static constexpr double MASS_NEPTUNE = MASS_NEPTUNE_KG;  ///< Neptune
+    static constexpr double MASS_PLUTO = MASS_PLUTO_KG;      ///< Pluto
+    static constexpr double MASS_MOON = MASS_MOON_KG;        ///< Moon
 
     // ========================================================================
     // Helper Functions
     // ========================================================================
 
     static double getGM(CelestialBody body) {
-        switch (body) {
-            case CelestialBody::SUN:
-                return GM_SUN;
-            case CelestialBody::MERCURY:
-                return GM_MERCURY;
-            case CelestialBody::VENUS:
-                return GM_VENUS;
-            case CelestialBody::EARTH:
-                return GM_EARTH;
-            case CelestialBody::MARS:
-                return GM_MARS;
-            case CelestialBody::JUPITER:
-                return GM_JUPITER;
-            case CelestialBody::SATURN:
-                return GM_SATURN;
-            case CelestialBody::URANUS:
-                return GM_URANUS;
-            case CelestialBody::NEPTUNE:
-                return GM_NEPTUNE;
-            case CelestialBody::PLUTO:
-                return GM_PLUTO;
-            case CelestialBody::MOON:
-                return GM_MOON;
-            default:
-                return 0.0;
-        }
+        const BodyConstants* c = find_constants(body);
+        return c ? c->gm_km3_s2 : 0.0;
     }
 
     static double getRadius(CelestialBody body) {
-        switch (body) {
-            case CelestialBody::SUN:
-                return RADIUS_SUN;
-            case CelestialBody::MERCURY:
-                return RADIUS_MERCURY;
-            case CelestialBody::VENUS:
-                return RADIUS_VENUS;
-            case CelestialBody::EARTH:
-                return RADIUS_EARTH;
-            case CelestialBody::MARS:
-                return RADIUS_MARS;
-            case CelestialBody::JUPITER:
-                return RADIUS_JUPITER;
-            case CelestialBody::SATURN:
-                return RADIUS_SATURN;
-            case CelestialBody::URANUS:
-                return RADIUS_URANUS;
-            case CelestialBody::NEPTUNE:
-                return RADIUS_NEPTUNE;
-            case CelestialBody::PLUTO:
-                return RADIUS_PLUTO;
-            case CelestialBody::MOON:
-                return RADIUS_MOON;
-            default:
-                return 0.0;
-        }
+        const BodyConstants* c = find_constants(body);
+        return c ? c->mean_radius_km : 0.0;
     }
 
     static std::string getName(CelestialBody body) {
-        switch (body) {
-            case CelestialBody::SUN:
-                return "Sun";
-            case CelestialBody::MERCURY:
-                return "Mercury";
-            case CelestialBody::VENUS:
-                return "Venus";
-            case CelestialBody::EARTH:
-                return "Earth";
-            case CelestialBody::MARS:
-                return "Mars";
-            case CelestialBody::JUPITER:
-                return "Jupiter";
-            case CelestialBody::SATURN:
-                return "Saturn";
-            case CelestialBody::URANUS:
-                return "Uranus";
-            case CelestialBody::NEPTUNE:
-                return "Neptune";
-            case CelestialBody::PLUTO:
-                return "Pluto";
-            case CelestialBody::MOON:
-                return "Moon";
-            default:
-                return "Unknown";
-        }
+        const BodyConstants* c = find_constants(body);
+        return c ? c->name : "Unknown";
     }
 
     /**
      * @brief Get mass of celestial body [kg]
      */
     static double getMass(CelestialBody body) {
-        switch (body) {
-            case CelestialBody::SUN:
-                return MASS_SUN;
-            case CelestialBody::MERCURY:
-                return MASS_MERCURY;
-            case CelestialBody::VENUS:
-                return MASS_VENUS;
-            case CelestialBody::EARTH:
-                return MASS_EARTH;
-            case CelestialBody::MARS:
-                return MASS_MARS;
-            case CelestialBody::JUPITER:
-                return MASS_JUPITER;
-            case CelestialBody::SATURN:
-                return MASS_SATURN;
-            case CelestialBody::URANUS:
-                return MASS_URANUS;
-            case CelestialBody::NEPTUNE:
-                return MASS_NEPTUNE;
-            case CelestialBody::PLUTO:
-                return MASS_PLUTO;
-            case CelestialBody::MOON:
-                return MASS_MOON;
-            default:
-                return 0.0;
-        }
+        const BodyConstants* c = find_constants(body);
+        return c ? c->mass_kg : 0.0;
     }
 
     /**
      * @brief Get full planetary data structure
      */
     static PlanetaryBody getBodyData(CelestialBody body);
+
+private:
+    /// Entry of @p body in BODY_CONSTANTS, or nullptr.
+    static const BodyConstants* find_constants(CelestialBody body) {
+        for (const auto& c : BODY_CONSTANTS)
+            if (c.body == body) return &c;
+        return nullptr;
+    }
 };
 
 }  // namespace astdyn::ephemeris
