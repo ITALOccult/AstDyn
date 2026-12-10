@@ -486,12 +486,12 @@ void write_maps(const std::vector<PredictedEvent>& events, const OutputFiles& fi
 void write_empty_event_files(const OutputFiles& files) {
     if (!files.should_write_empty) return;
     if (!files.xml.empty()) {
-        write_occelmnt_xml({}, files.in_directory(files.xml));
-        std::cout << "[ioccultcalc] Saved 0 events (write_empty) to " << files.in_directory(files.xml) << "\n";
+        const std::string xml_path = files.in_directory(files.xml);
+        report_written(write_occelmnt_xml({}, xml_path), 0, " (write_empty)", xml_path);
     }
     if (!files.json.empty()) {
-        write_events_json({}, files.in_directory(files.json));
-        std::cout << "[ioccultcalc] Saved 0 events (write_empty, JSON) to " << files.in_directory(files.json) << "\n";
+        const std::string json_path = files.in_directory(files.json);
+        report_written(write_events_json({}, json_path), 0, " (write_empty, JSON)", json_path);
     }
 }
 
