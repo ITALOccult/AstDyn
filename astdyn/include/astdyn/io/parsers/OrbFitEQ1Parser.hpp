@@ -2,6 +2,7 @@
 #define ASTDYN_IO_PARSERS_ORBFITEQ1PARSER_HPP
 
 #include "astdyn/io/IParser.hpp"
+#include "astdyn/time/TimeScale.hpp"
 #include <fstream>
 #include <sstream>
 #include <cmath>
@@ -73,7 +74,9 @@ public:
                 std::istringstream iss(trimmed.substr(3));
                 double mjd_val;
                 if (iss >> mjd_val) {
-                    elem.epoch = time::EpochTDB::from_mjd(mjd_val);
+                    // The .eq1 epoch is TT ("MJD ... TDT"); taken as TDB it shifted the
+                    // orbit by TDB-TT (0.7 ms at MJD 61200), 1 ms and 7 m on (420248).
+                    elem.epoch = time::EpochTDB::from_mjd(time::tt_to_tdb(mjd_val));
                 }
             } else if (trimmed.starts_with("MAG")) {
                 std::istringstream iss(trimmed.substr(3));
