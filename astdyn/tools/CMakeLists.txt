@@ -44,3 +44,13 @@ if(ASTDYN_BUILD_DEVELOPMENT_TOOLS)
         endif()
     endforeach()
 endif()
+
+# CLI test with real data: needs the ephemerides installed by ioccultcalc_setup.py,
+# skipped (return code 77) where they are missing.
+if(ASTDYN_BUILD_TESTS)
+    add_test(NAME ioccultcalc_json_output_alone
+             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/json_output_alone.sh
+                     $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
+                     ${CMAKE_CURRENT_BINARY_DIR}/json_output_alone)
+    set_tests_properties(ioccultcalc_json_output_alone PROPERTIES SKIP_RETURN_CODE 77)
+endif()
