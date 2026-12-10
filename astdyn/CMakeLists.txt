@@ -59,6 +59,11 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         -Wextra 
         -Wpedantic
         -Wno-unused-parameter
+        # No fused multiply-add unless written in the code: with -march=native on a CPU
+        # with FMA (Apple silicon, recent x86-64) the compiler contracted a*b+c and
+        # predictions changed with the machine, 0.24 ms and 0.4 m on (9091) between
+        # macOS arm64 and Linux x86-64 without FMA. Off, the two agree within 1 mm.
+        -ffp-contract=off
     )
     
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
