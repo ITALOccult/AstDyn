@@ -32,6 +32,7 @@
 #include "astdyn/core/frame_tags.hpp"
 #include <vector>
 #include <memory>
+#include <map>
 #include <optional>
 #include "astdyn/close_approach/CloseApproachConstants.hpp"
 
@@ -202,28 +203,42 @@ private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     CloseApproachSettings settings_;
 
-    /**
-     * @brief Process a single body for close approaches during a step
-     */
-    void check_body_approaches(
-        BodyType body, time::EpochTDB t_next,
-        const physics::CartesianStateTyped<core::GCRF>& current_state,
-        const physics::CartesianStateTyped<core::GCRF>& prev_state,
-        double t_prev_val, std::map<BodyType, double>& prev_distances,
-        std::vector<CloseApproach>& approaches);
+    using GcrfState = physics::CartesianStateTyped<core::GCRF>;
 
-    double compute_distance(
-        time::EpochTDB t, const physics::CartesianStateTyped<core::GCRF>& state,
-        BodyType body) const;
-    time::EpochTDB detect_approach_time(
-        const physics::CartesianStateTyped<core::GCRF>& s1,
-        const physics::CartesianStateTyped<core::GCRF>& s2, time::EpochTDB t1,
-        time::EpochTDB t2, BodyType body) const;
-    CloseApproach build_approach(
-        time::EpochTDB t, const physics::CartesianStateTyped<core::GCRF>& state,
-        BodyType body) const;
-    ephemeris::CelestialBody to_celestial_body(BodyType body) const;
-    double get_planet_radius(BodyType body) const;
+    /// One search step: from t_prev_mjd (prev_state) to t_next.
+    struct ScanStep {
+        double t_prev_mjd;
+        time::EpochTDB t_next;
+        const GcrfState& prev_state;
+        const GcrfState& current_state;
+    };
+
+    /// Distance from each body at the previous step [m].
+    using BodyDistances = std::map<BodyType, double>;
+
+    /// Distance from each body [m] at time t.
+    BodyDistances distances_at(time::EpochTDB t, const GcrfState& state,
+                               const std::vector<BodyType>& bodies) const;
+
+    /// Records the approach to body when the distance passed a minimum
+    /// inside the detection distance during the step.
+    void check_body_approaches(BodyType body, const ScanStep& step,
+                               BodyDistances& prev_distances,
+                               std::vector<CloseApproach>& approaches);
+
+    /// Approach at the refined time of the step, if close enough.
+    std::optional<CloseApproach> approach_in(const ScanStep& step,
+                                             BodyType body) const;
+
+    double compute_distance(time::EpochTDB t, const GcrfState& state,
+                            BodyType body) const;
+
+    /// Golden-section search of the minimum distance inside the step.
+    time::EpochTDB detect_approach_time(const ScanStep& step,
+                                        BodyType body) const;
+
+    CloseApproach build_approach(time::EpochTDB t, const GcrfState& state,
+                                 BodyType body) const;
 };
 
 /**
