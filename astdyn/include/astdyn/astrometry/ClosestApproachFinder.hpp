@@ -41,6 +41,16 @@ struct ClosestApproachResult {
 // Finder
 // ============================================================================
 
+/// Window [t1, t2] (TDB), largest separation reported, number of coarse
+/// samples and the asteroid diameter [km] for the occultation flag.
+struct ApproachSearch {
+    time::EpochTDB t1;
+    time::EpochTDB t2;
+    Angle max_sep = Angle::from_arcsec(120.0);
+    int n_coarse = 1440;
+    std::optional<double> ast_diameter_km = std::nullopt;
+};
+
 /**
  * @brief Finds all closest approach minima between an asteroid Chebyshev
  *        ephemeris and a catalog star in a given time window.
@@ -66,21 +76,15 @@ public:
      * @param ephem        Chebyshev ephemeris covering [t1, t2]
      * @param star         Gaia DR3 star record (proper motion applied if
      * available)
-     * @param t1           Search window start
-     * @param t2           Search window end
-     * @param max_sep      Only return results with separation < max_sep
-     * (default: 120 arcsec)
-     * @param n_coarse     Number of coarse sampling points (default: 1440, ~1
-     * min for 1-day window)
-     * @param ast_diameter_km  Optional: asteroid diameter in km for occultation
-     * flag
+     * @param search       Window [t1, t2]; results with separation <
+     * max_sep (default 120 arcsec); n_coarse coarse samples (default 1440,
+     * ~1 min for a 1-day window); optional asteroid diameter [km] for the
+     * occultation flag
      * @return             All minima with separation < max_sep, sorted by time
      */
     static std::vector<ClosestApproachResult> find(
         const IChebyshevEphemeris& ephem, const catalog::Star& star,
-        time::EpochTDB t1, time::EpochTDB t2,
-        Angle max_sep = Angle::from_arcsec(120.0), int n_coarse = 1440,
-        std::optional<double> ast_diameter_km = std::nullopt);
+        const ApproachSearch& search);
 
     /**
      * @brief Find closest approaches using a single ChebyshevSegment.
@@ -90,9 +94,7 @@ public:
      */
     static std::vector<ClosestApproachResult> find_in_segment(
         const catalog::ChebyshevSegment& segment, const catalog::Star& star,
-        time::EpochTDB t1, time::EpochTDB t2,
-        Angle max_sep = Angle::from_arcsec(120.0), int n_coarse = 1440,
-        std::optional<double> ast_diameter_km = std::nullopt);
+        const ApproachSearch& search);
 
 private:
     // -------------------------------------------------------------------------

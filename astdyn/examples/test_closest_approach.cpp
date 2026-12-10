@@ -81,9 +81,8 @@ int main() {
     const auto t2 = EpochTDB::from_jd(segment.t_end);
 
     const auto results = ClosestApproachFinder::find_in_segment(
-        segment, star, t1, t2,
-        Angle::from_arcsec(120.0),
-        /*n_coarse=*/200);
+        segment, star,
+        {t1, t2, Angle::from_arcsec(120.0), /*n_coarse=*/200});
 
     verify_result(results);
     return 0;

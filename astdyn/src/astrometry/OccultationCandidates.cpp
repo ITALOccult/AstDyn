@@ -26,9 +26,9 @@ std::vector<ClosestApproachResult> close_approaches(
                     search.config, SEARCH_RADIUS_MARGIN);
     auto approaches = ClosestApproachFinder::find_in_segment(
         segment, star,
-        time::EpochTDB::from_jd(std::max(segment.t_start, search.t_start_jd)),
-        time::EpochTDB::from_jd(std::min(segment.t_end, search.t_end_jd)),
-        max_separation, CLOSE_APPROACH_SAMPLES);
+        {time::EpochTDB::from_jd(std::max(segment.t_start, search.t_start_jd)),
+         time::EpochTDB::from_jd(std::min(segment.t_end, search.t_end_jd)),
+         max_separation, CLOSE_APPROACH_SAMPLES});
     if (is_debug_enabled())
         std::cerr << "[DBG]     star " << star.source_id << " G=" << star.g_mag
                   << " -> " << approaches.size() << " CA entro "

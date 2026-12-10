@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 533,
-      "none": 21
+      "gold": 539,
+      "none": 20
     },
     "class": {
-      "gold": 514,
-      "none": 40,
+      "gold": 518,
+      "none": 39,
       "silver": 1
     },
     "function": {
-      "gold": 2881,
-      "none": 208,
+      "gold": 2905,
+      "none": 203,
       "silver": 2
     }
   },
@@ -1491,11 +1491,11 @@
       "language": "cpp",
       "lines": [
         1,
-        149
+        151
       ],
-      "sha256": "8da14c64049e33a6e14be28cea7fa0dff011d43f5e3b153436c705cba562c1fb",
+      "sha256": "76acc45035e1b26f286dcf902474299d35af2df0cb81051130b752511ff7ab71",
       "metrics": {
-        "length_lines": 149,
+        "length_lines": 151,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -1504,7 +1504,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "24E7-3D81-70DC-44E1",
+      "stamp": "5B3B-DAA4-6359-7617",
       "children": []
     },
     {
@@ -45641,7 +45641,7 @@
         1,
         117
       ],
-      "sha256": "890ffe24cd3db15c3443398daf4c4fa8afe5c810ed0a764d7393c937ad677c33",
+      "sha256": "4a362c4fdd3ad1137e0b8de7928fd4d00cb99c842fdc57c12a6561f6af024f19",
       "metrics": {
         "length_lines": 117,
         "max_line_width": 80,
@@ -45652,7 +45652,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2820-61D4-388C-1846",
+      "stamp": "207C-B85A-5DF0-2DF0",
       "children": [
         {
           "kind": "class",
@@ -45663,7 +45663,7 @@
             21,
             115
           ],
-          "sha256": "211de2e9f2a72ab1c025d5115ae99d94f0856bd956fd0e5f2338cce19d13d2f6",
+          "sha256": "89955302ba7d3bd351c138a3800e84ad53e9e1bc6e6f782651e6357a33629bca",
           "metrics": {
             "method_count": 7,
             "weighted_complexity": 19,
@@ -45673,7 +45673,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "3D24-DD84-643E-42B3",
+          "stamp": "1FD0-55BC-416F-F1BA",
           "children": [
             {
               "kind": "function",
@@ -45684,7 +45684,7 @@
                 21,
                 37
               ],
-              "sha256": "f9839d56b9a09d4511dedcc8f0ec2d5a0cfd7332670ef5995268829da9b3ba59",
+              "sha256": "8b02e7405bca3f33f41e8a092ed69a4f07a42847552e71d9cb3945ec7c6fc7be",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 3,
@@ -45699,7 +45699,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "44BC-E8BC-698F-0C2D",
+              "stamp": "FA80-6338-E4B3-D6A3",
               "children": []
             },
             {
@@ -65708,81 +65708,459 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+      "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        99
+      ],
+      "sha256": "2af6c21fe62b8d98fb40e1025e435bd9e28b650d296a20372b19e1d1a0810db1",
+      "metrics": {
+        "length_lines": 99,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7AF1-F9E3-6337-89F4",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::close_approach::closest",
+          "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            97
+          ],
+          "sha256": "bd217453fb7f2015667d2884b18276b6f41a1063e528a8055636978107066a00",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 16,
+            "length_lines": 77
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8004-4E1F-EB20-D59A",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::arrange_bracket",
+              "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                35
+              ],
+              "sha256": "542f513ed9c331bc33e4cd9777e44c7b7306bb932be0b6b6dd474a519c06e7b6",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1B63-33A5-A935-E55B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::interpolation",
+              "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                46
+              ],
+              "sha256": "825df944ed81905db51dbcbde97b0fe4a06a6804601bfd2bcd7e313e69f9f368",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3386-A6B1-DB61-E2C8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::choose_step",
+              "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                70
+              ],
+              "sha256": "2c2f9b2b8f502a25747d299cba77fb62563aaa13c36ec9d1f9a83b6f699800a7",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 21,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AB58-9D6B-3769-E5E2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::brent_root",
+              "path": "astdyn/src/close_approach/ClosestApproachBrent.cpp",
+              "language": "cpp",
+              "lines": [
+                74,
+                97
+              ],
+              "sha256": "cd54b89d6bbd2d44864a25c13f670433c93205da212ca890772b02e660756c53",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 3,
+                "length_lines": 24,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CDC0-611D-9BBF-8942",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/close_approach/ClosestApproachBrent.hpp",
+      "path": "astdyn/src/close_approach/ClosestApproachBrent.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        21
+      ],
+      "sha256": "421d75d621bf8e1e8892089ff1d1445cda7c14764668cb61d163edc73ec7e21f",
+      "metrics": {
+        "length_lines": 21,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "06EF-340A-F452-DACB",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/close_approach/ClosestApproachConstants.hpp",
+      "path": "astdyn/src/close_approach/ClosestApproachConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        29
+      ],
+      "sha256": "67f9762fb1cdfb80ff28357e1dff3df07b99395908636b4b418d31ce49c6e4d9",
+      "metrics": {
+        "length_lines": 29,
+        "max_line_width": 70,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D23F-B1AA-82AE-EE21",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
       "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
       "language": "cpp",
       "lines": [
         1,
-        444
+        214
       ],
-      "sha256": "c2a2951e01720c90dd45a183fc0edd274a90f8b03a4f3c1785c716bb7173327b",
+      "sha256": "a275c166fd3c28f05574586a5dee6774e04499871e05d871be3bf6c979757c4a",
       "metrics": {
-        "length_lines": 444,
-        "max_line_width": 82,
+        "length_lines": 214,
+        "max_line_width": 79,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        },
-        {
-          "rule_id": "CTF-005",
-          "severity": "warning",
-          "title": "Source lines at most 80 characters wide (80/24 rule)",
-          "metric": "max_line_width",
-          "value": 82,
-          "threshold": 80,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 73,
-      "level": "none",
-      "certified": false,
-      "stamp": "55CC-97AA-229F-F057",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1553-69DF-B07F-922B",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry",
+          "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+          "language": "cpp",
+          "lines": [
+            31,
+            112
+          ],
+          "sha256": "ff6f0bb3099f349bf03b77ccccc09554eacb3c3e9dbf7549a4edc844a7c85ecd",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 17,
+            "length_lines": 82
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2A9D-A623-8776-4BA7",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::brackets_minimum",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                36
+              ],
+              "sha256": "69da983dbd6e83cea4b2add4bf4aa9c399f1ddf3d5b41c070d110be16263ef51",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D40E-6913-49CE-1670",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::coarse_samples",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                54
+              ],
+              "sha256": "9c4a82b1f2e96a990088ecc077f3887985ba4239791097d3ea3667e43e3365c6",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CFFB-F60A-AED0-0262",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::search_in",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                70
+              ],
+              "sha256": "30159d427baf7c34df0784bf78bb31d628842ca1919cf294143db8ae0a80ffca",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7268-95B4-AF1E-AA3B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::sort_by_time",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                72,
+                78
+              ],
+              "sha256": "96a525f531380536960ef70b83c4918cababf76ba689579fa507038fa2a6d3ac",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8D02-D6C1-A64C-662E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::remove_duplicates",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                81,
+                89
+              ],
+              "sha256": "7292bcc5924589f0cb6d15c30f0bb011f8a7d3fc2898588565925c4895aba99f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FA48-862E-5823-1BCA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::star_angles",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                93,
+                100
+              ],
+              "sha256": "213d7614edc63a847d2064cb47ec45487bdf0490af2cabff33c97408cdd69a06",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "607C-0472-DC1B-5271",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::check_window",
+              "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
+              "language": "cpp",
+              "lines": [
+                102,
+                112
+              ],
+              "sha256": "78123dcff17704a0314d35755955c19df6c5bae5821dbffd0e71d10df631f10b",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "927A-14BB-677F-CD8F",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::astrometry::ClosestApproachFinder",
           "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
           "language": "cpp",
           "lines": [
-            59,
-            442
+            116,
+            212
           ],
-          "sha256": "fbb811372f1411158b9f34f818da32eeba786d92ec04e0cfad6d430f31972230",
+          "sha256": "6bc8a04d6629feddbbe087bba457e9a243baf1ef7ae6c8babc55be3c4ec9605b",
           "metrics": {
             "method_count": 5,
-            "weighted_complexity": 40,
-            "length_lines": 384
+            "weighted_complexity": 13,
+            "length_lines": 97
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 384,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 59,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "C4C2-2A29-0545-7ABC",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "052B-39DC-673E-2D9A",
           "children": [
             {
               "kind": "function",
@@ -65790,48 +66168,25 @@
               "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
               "language": "cpp",
               "lines": [
-                59,
-                147
+                116,
+                126
               ],
-              "sha256": "b0be1bc67d7716ac38ec859565702d882b25db7161a0826b3dc9677af6bb8e2e",
+              "sha256": "384cfeb24eb96eba44e488a876cfaf1eec1966c1a10884b34b364f7c901e8b2a",
               "metrics": {
-                "cyclomatic_complexity": 4,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 89,
-                "max_line_width": 80,
+                "length_lines": 11,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 59,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 89,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 59,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "E17C-26F7-2B12-A6F3",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8607-0F65-9157-0773",
               "children": []
             },
             {
@@ -65840,18 +66195,18 @@
               "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
               "language": "cpp",
               "lines": [
-                152,
-                232
+                130,
+                144
               ],
-              "sha256": "9bfaa5049c43e03c995e823279a842291435efe5cf76f9a2c1918fd6988f4930",
+              "sha256": "a1bea0223879995367094ee0ee8a238bad37283e5c4bcc5ca6f639edb3a6f5cd",
               "metrics": {
-                "cyclomatic_complexity": 15,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 81,
-                "max_line_width": 79,
+                "length_lines": 15,
+                "max_line_width": 67,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -65863,47 +66218,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 152,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 152,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 15,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 152,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 81,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 152,
+                  "line": 130,
                   "suppressed": false
                 }
               ],
-              "score": 38,
-              "level": "none",
-              "certified": false,
-              "stamp": "6CB9-B001-6664-D192",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A7A1-A0C9-5FF4-0A0E",
               "children": []
             },
             {
@@ -65912,48 +66234,25 @@
               "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
               "language": "cpp",
               "lines": [
-                237,
-                297
+                146,
+                166
               ],
-              "sha256": "525b315228cb3b0682899ceff8a60ae34d0777135fb7dfa2e87b35d24397661a",
+              "sha256": "bddb6b08cb44d23daa451f22ca869e3572f7b28746e3655fa7fb8bc1f4f93ab6",
               "metrics": {
-                "cyclomatic_complexity": 6,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 61,
-                "max_line_width": 80,
+                "length_lines": 21,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 8,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 8,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 237,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 61,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 237,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "9CA6-03B2-1D57-74BD",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5E9D-618E-1E98-3CB0",
               "children": []
             },
             {
@@ -65962,92 +66261,25 @@
               "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
               "language": "cpp",
               "lines": [
-                302,
-                373
+                170,
+                190
               ],
-              "sha256": "882205889012b1fc6c55bcb087a2cf493361bcf7ee23970b168e2e7744db4a82",
+              "sha256": "0e94c36a1e66c6f8d0d5d5664b2261db9b9e231b40e8e15e6389bbcc1808f685",
               "metrics": {
-                "cyclomatic_complexity": 9,
-                "parameter_count": 7,
-                "length_lines": 72,
-                "max_line_width": 82,
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 21,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 302,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 302,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 9,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 302,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 72,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 302,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-004",
-                  "severity": "warning",
-                  "title": "Method lines at most 80 characters wide (80/24 rule)",
-                  "metric": "max_line_width",
-                  "value": 82,
-                  "threshold": 80,
-                  "operator": "<=",
-                  "line": 302,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 302,
-                  "suppressed": false
-                }
-              ],
-              "score": 24,
-              "level": "none",
-              "certified": false,
-              "stamp": "4E92-08B1-8D2F-6E72",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9612-FFA3-3FDB-D4D9",
               "children": []
             },
             {
@@ -66056,75 +66288,316 @@
               "path": "astdyn/src/close_approach/ClosestApproachFinder.cpp",
               "language": "cpp",
               "lines": [
-                378,
-                442
+                194,
+                212
               ],
-              "sha256": "61e69a91cbf75a6ad674b8088faae38b35810d6d6f91a27e895ac775f192264b",
+              "sha256": "ab5c59d05d6cbaa5e8e39d9316dee91bae3833d95fb12b926010f183afa1ba1d",
               "metrics": {
-                "cyclomatic_complexity": 6,
-                "parameter_count": 7,
-                "length_lines": 65,
-                "max_line_width": 80,
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 19,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 378,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 378,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 65,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 378,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 378,
-                  "suppressed": false
-                }
-              ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "31A4-E5D6-D869-C189",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B5A9-13E4-10AE-E9A6",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+      "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        93
+      ],
+      "sha256": "9828b13c6938213f8e5e25c354edbd78c1ab83dd4dc65687fac72cba42995edd",
+      "metrics": {
+        "length_lines": 93,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7D45-BFE8-D472-A3A0",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::close_approach::closest",
+          "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+          "language": "cpp",
+          "lines": [
+            18,
+            91
+          ],
+          "sha256": "d2f86bb49f7b9f9e909e6fb2c04e6262b21050184f838cb214a18f84643a675b",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 11,
+            "length_lines": 74
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8140-C45B-0E47-27DB",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::cross",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                18,
+                21
+              ],
+              "sha256": "b65c7332f1552b424a42c1d900b9d947921036bc4a5bbd0923f14576111cc583",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3A43-3629-6EAE-17FC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::dot",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                25
+              ],
+              "sha256": "f4af19b76ac3e7316edcc6ce1fe552e032af11601355a2d688c3e62eadcca95c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 45,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7D19-71CA-E164-E694",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::versor",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                31
+              ],
+              "sha256": "b0d1be0fbbb283c4e4fbb400bae99226dd831e8442251535b6cbfe9609ac5829",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "43A5-9059-FDEB-DE43",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::versor_rate",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                43
+              ],
+              "sha256": "749651597add4dbfa4e1b233f58dd0e9c67057b60c189ba64d3ed8de9824f448",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6CBB-F18B-BAF1-2465",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::separation_and_rate",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                64
+              ],
+              "sha256": "2ba0a9b68769a2bb8d42d6920326b2cc8204c9e8e7fb9125113cbf06c007fe63",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2B7E-B1FF-5755-1D7E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::position_angle_deg",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                66,
+                77
+              ],
+              "sha256": "498567688973ad515448e7a4fa67264cd82d1a709f562d163970ac3414499414",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D00D-51B0-7241-5111",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::rate_arcsec_min",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                84
+              ],
+              "sha256": "39da92a062f1a90e04b1d6308d43788fefda8b6104632bddd979e36a6d493bcb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F4D7-F283-5853-C4A6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::close_approach::closest::apparent_diameter_arcsec",
+              "path": "astdyn/src/close_approach/ClosestApproachGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                91
+              ],
+              "sha256": "e2a75206c86438e4dbf62113e14d0f41ab8cd49156ac09a3c4394b8d4da237fc",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E2CD-ABEC-DE34-4588",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/close_approach/ClosestApproachGeometry.hpp",
+      "path": "astdyn/src/close_approach/ClosestApproachGeometry.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        41
+      ],
+      "sha256": "3100d533c6659cb1ba3d78de9af22502ef238da890e92436b8217fd426460e60",
+      "metrics": {
+        "length_lines": 41,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "EDCE-D0D8-C18D-5F77",
+      "children": []
     },
     {
       "kind": "module",
@@ -117617,5 +118090,5 @@
       "children": []
     }
   ],
-  "certificate_id": "759D-A555-1442-859B"
+  "certificate_id": "151D-8573-0B6B-76B8"
 }
