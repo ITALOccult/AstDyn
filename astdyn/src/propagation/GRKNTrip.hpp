@@ -1,0 +1,34 @@
+/**
+ * @file GRKNTrip.hpp
+ * @brief Checkpoints of a GRKN integration.
+ */
+#ifndef ASTDYN_SRC_PROPAGATION_GRKN_TRIP_HPP
+#define ASTDYN_SRC_PROPAGATION_GRKN_TRIP_HPP
+
+#include "GRKNStep.hpp"
+
+namespace astdyn::propagation::grkn {
+
+/// +1 if the end lies ahead of the orbit time, else -1.
+double toward_end(const Trip& trip, const Orbit& orbit);
+
+/// The next checkpoint, or the end when none is left.
+double next_stop(const Trip& trip);
+
+/// Records the state for every checkpoint the last step (of size @p h)
+/// reached or passed.
+void record_passed(Trip& trip, const Orbit& orbit, double h);
+
+/// Records the state for the checkpoint at the current time.
+void record_current(Trip& trip, const Orbit& orbit);
+
+/// Throws std::runtime_error past grkn::MAX_STEPS accepted steps.
+void check_step_limit(const IntegrationStatistics& stats, const Orbit& orbit,
+                      const Trip& trip);
+
+/// Records the state for the checkpoints left at the end.
+void record_remaining(Trip& trip, const Orbit& orbit);
+
+}  // namespace astdyn::propagation::grkn
+
+#endif  // ASTDYN_SRC_PROPAGATION_GRKN_TRIP_HPP

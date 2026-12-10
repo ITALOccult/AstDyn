@@ -268,7 +268,7 @@ TEST(IntegratorComparative, OrderOfConvergenceAtFixedStep) {
         {"RKF78", 20.0, 8.0, [](double h) { return std::make_shared<RKF78Integrator>(h, BIG, h, h); }},
         {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(GaussSettings{h, 1e-14, 1e-8, h}); }},
         {"RADAU", 20.0, 5.0, [](double h) { return std::make_shared<RadauIntegrator>(RadauSettings{h, BIG, h * 0.999999, h}); }},
-        {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(BIG, h, h, h); }},
+        {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(GRKNSettings{BIG, h, h, h}); }},
         {"AAS4", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4); }},
         {"AAS6", 0.2, 6.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 6); }},
     };
@@ -296,7 +296,7 @@ TEST(IntegratorComparative, GRKNIntegrateAtHitsTheEpochs) {
     propagation::PropagatorSettings s;
     s.include_planets = s.include_moon = s.include_relativity = false;
     s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
-    propagation::Propagator prop(std::make_shared<propagation::GRKNIntegrator>(1e-13, 1.0), std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
+    propagation::Propagator prop(std::make_shared<propagation::GRKNIntegrator>(propagation::GRKNSettings{1e-13, 1.0}), std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const KeplerOrbit orbit{2.5, 0.3, 5.0, 30.0, 40.0, 0.0, 2461200.5};
     const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
     std::vector<time::EpochTDB> epochs;

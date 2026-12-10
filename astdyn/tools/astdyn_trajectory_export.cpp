@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
             if (integrator_name == "AAS") integrator = std::make_shared<AASIntegrator>(tol);
             else if (integrator_name == "RKF78") integrator = std::make_shared<RKF78Integrator>(0.1, tol);
             else if (integrator_name == "GL8") integrator = std::make_shared<GaussIntegrator>(GaussSettings{0.01, tol}); // Smaller initial step for stability
-            else if (integrator_name == "GRKN") integrator = std::make_shared<GRKNIntegrator>(tol, 0.001); // Even smaller for GRKN
+            else if (integrator_name == "GRKN") integrator = std::make_shared<GRKNIntegrator>(GRKNSettings{tol, 0.001}); // Even smaller for GRKN
             else if (integrator_name == "SABA4") integrator = std::make_shared<SABA4Integrator>(0.01, tol);
             else if (integrator_name == "SABA2") integrator = std::make_shared<SABA4Integrator>(0.01, tol); 
             else if (integrator_name == "IAS15") integrator = std::make_shared<RadauIntegrator>(RadauSettings{0.01, tol});

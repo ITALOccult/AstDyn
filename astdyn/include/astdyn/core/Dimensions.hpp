@@ -16,6 +16,9 @@ inline constexpr int MATRIX3_ELEMENTS = SPACE_DIMENSIONS * SPACE_DIMENSIONS;
 /// Components of a state vector (position and velocity).
 inline constexpr int STATE_SIZE = 6;
 
+/// State vector followed by its 6x6 state transition matrix.
+inline constexpr int STATE_WITH_STM_SIZE = STATE_SIZE + STATE_SIZE * STATE_SIZE;
+
 /// Gaia five-parameter astrometric solution (alpha*, delta, parallax,
 /// pmra*, pmdec).
 inline constexpr int ASTROMETRIC_PARAMETERS = 5;

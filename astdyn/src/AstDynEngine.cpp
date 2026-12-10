@@ -105,8 +105,8 @@ std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
             return aas;
         }
         case IntegratorType::GRKN64:
-            return std::make_unique<GRKNIntegrator>(config_.tolerance,
-                                                    config_.initial_step_size);
+            return std::make_unique<GRKNIntegrator>(GRKNSettings{
+                config_.tolerance, config_.initial_step_size});
         default:
             return std::make_unique<RK4Integrator>(config_.initial_step_size);
     }
