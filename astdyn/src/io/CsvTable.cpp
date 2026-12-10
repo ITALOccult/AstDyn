@@ -1,4 +1,5 @@
 #include "astdyn/io/CsvTable.hpp"
+#include "astdyn/io/PathUtils.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -90,7 +91,7 @@ CsvTable::CsvTable(std::istream& input, std::string source_name)
 }
 
 CsvTable CsvTable::from_file(const std::string& path) {
-    std::ifstream file(path);
+    std::ifstream file(expand_home(path));
     if (!file) throw std::runtime_error("cannot open " + path);
     return CsvTable(file, path);
 }

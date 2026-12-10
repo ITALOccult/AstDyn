@@ -13,6 +13,7 @@
 #include "astdyn/astrometry/OccultationMapper.hpp"
 #include "astdyn/io/HorizonsClient.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
+#include "astdyn/io/PathUtils.hpp"
 #include "astdyn/io/AsteroidInfoReader.hpp"
 #include "astdyn/catalog/StarCsvReader.hpp"
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
@@ -570,7 +571,8 @@ struct StarSelection {
 StarSelection parse_star_option(const po::variables_map& vm) {
     if (!vm.count("star")) return {};
     const std::string value = vm["star"].as<std::string>();
-    if (std::filesystem::is_regular_file(value)) return {value, std::nullopt};
+    const std::string star_path = io::expand_home(value);
+    if (std::filesystem::is_regular_file(star_path)) return {star_path, std::nullopt};
     const bool is_source_id = !value.empty() && value.find_first_not_of("0123456789") == std::string::npos;
     if (!is_source_id)
         throw std::runtime_error("--star: '" + value + "' is neither an existing file nor a Gaia source_id");
@@ -603,7 +605,7 @@ void apply_ephemeris_options(const po::variables_map& vm, AstDynEngine& engine) 
 
 /// In off-line mode every input file must be readable before any computation.
 void require_readable_file(const std::string& path, const std::string& what) {
-    if (!std::ifstream(path).good())
+    if (!std::ifstream(io::expand_home(path)).good())
         throw std::runtime_error(what + " not found or unreadable: " + path);
 }
 
@@ -659,8 +661,8 @@ struct OrbitFiles {
     bool is_offline = false;
 
     [[nodiscard]] std::string path_for(const std::string& id) const {
-        if (!single_eq1.empty()) return single_eq1;
-        return elements_dir.empty() ? std::string() : elements_dir + "/" + id + ".eq1";
+        if (!single_eq1.empty()) return io::expand_home(single_eq1);
+        return elements_dir.empty() ? std::string() : io::expand_home(elements_dir) + "/" + id + ".eq1";
     }
     /// A missing or unreadable .eq1 is an error, never a silent Horizons fallback.
     [[nodiscard]] bool is_eq1_mandatory() const { return is_offline || !single_eq1.empty(); }
@@ -954,7 +956,7 @@ int run(int argc, char** argv) {
     // Catalogo osservatori MPC: senza, le osservazioni vengono ridotte dal
     // geocentro e si perde la parallasse topocentrica (~4" a 2.2 AU).
     {
-        std::string obs_file = adv_cfg.get<std::string>("observatories.file", "");
+        std::string obs_file = io::expand_home(adv_cfg.get<std::string>("observatories.file", ""));
         if (obs_file.empty()) {
             const char* home = std::getenv("HOME");
             const std::vector<std::string> candidati = {
@@ -983,7 +985,7 @@ int run(int argc, char** argv) {
         }
     }
 
-    std::string observations_dir = adv_cfg.get<std::string>("objects.observations_dir", "");
+    std::string observations_dir = io::expand_home(adv_cfg.get<std::string>("objects.observations_dir", ""));
     const bool fit_attivo = adv_cfg.get<bool>("diffcorr.enabled", false);
     if (fit_attivo && observations_dir.empty()) {
         std::cout << "[fit] ATTENZIONE: diffcorr.enabled=true ma objects.observations_dir "

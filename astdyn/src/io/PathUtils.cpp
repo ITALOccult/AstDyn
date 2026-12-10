@@ -1,0 +1,30 @@
+#include "astdyn/io/PathUtils.hpp"
+
+#include <cstdlib>
+
+namespace astdyn::io {
+
+namespace {
+
+bool starts_with_home_tilde(const std::string& path) {
+    if (path == "~") return true;
+    const bool has_separator_after_tilde = path.size() >= 2 && (path[1] == '/' || path[1] == '\\');
+    return path.front() == '~' && has_separator_after_tilde;
+}
+
+/// HOME first: it is what a shell would use, also under MSYS or Cygwin on Windows.
+const char* home_directory() {
+    if (const char* home = std::getenv("HOME")) return home;
+    return std::getenv("USERPROFILE");
+}
+
+} // namespace
+
+std::string expand_home(const std::string& path) {
+    if (path.empty() || !starts_with_home_tilde(path)) return path;
+    const char* home = home_directory();
+    if (home == nullptr) return path;
+    return std::string(home) + path.substr(1);
+}
+
+} // namespace astdyn::io

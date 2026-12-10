@@ -6,6 +6,7 @@
 #define ASTDYN_IO_COVARIANCE_IO_HPP
 
 #include <Eigen/Dense>
+#include "astdyn/io/PathUtils.hpp"
 #include <string>
 #include <fstream>
 #include <sstream>
@@ -58,7 +59,7 @@ public:
      * of the diagonal must reproduce it, and check_covariance() enforces that.
      */
     static AstDysOrbit read_eq1(const std::string& path) {
-        std::ifstream file(path);
+        std::ifstream file(expand_home(path));
         if (!file.is_open()) {
             throw std::runtime_error("CovarianceIO: cannot open file " + path);
         }
@@ -155,7 +156,7 @@ public:
      * @brief Read a bare 6x6 covariance: CSV (36 values) or 21 upper-triangle values.
      */
     static Eigen::Matrix<double, 6, 6> read_file(const std::string& path) {
-        std::ifstream file(path);
+        std::ifstream file(expand_home(path));
         if (!file.is_open()) {
             throw std::runtime_error("CovarianceIO: cannot open file " + path);
         }

@@ -4,6 +4,7 @@
  */
 
 #include "astdyn/io/SPKReader.hpp"
+#include "astdyn/io/PathUtils.hpp"
 #include <vector>
 #include <fstream>
 #include <iostream>
@@ -20,10 +21,10 @@ namespace astdyn::io {
 constexpr int RECORD_SIZE = 1024;
 // constexpr int DBL_SIZE = 8; // Unused
 
-SPKReader::SPKReader(const std::string& filename) : filename_(filename) {
-    file_.open(filename, std::ios::binary);
+SPKReader::SPKReader(const std::string& filename) : filename_(expand_home(filename)) {
+    file_.open(filename_, std::ios::binary);
     if (!file_) {
-        throw std::runtime_error("Could not open SPK file: " + filename);
+        throw std::runtime_error("Could not open SPK file: " + filename_);
     }
     readHeader();
     loadIndex();

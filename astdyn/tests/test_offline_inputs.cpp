@@ -12,7 +12,9 @@
 #include <astdyn/io/CovarianceIO.hpp>
 #include <astdyn/io/HorizonsClient.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
+#include <astdyn/io/PathUtils.hpp>
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -161,4 +163,15 @@ TEST(CovarianceIO, MagRecordGivesHAndG) {
     EXPECT_DOUBLE_EQ(orbit.h_mag, 11.95);
     EXPECT_DOUBLE_EQ(orbit.g_slope, 0.24);
     std::filesystem::remove(path);
+}
+
+TEST(PathUtils, ExpandsOnlyALeadingTilde) {
+    const char* home = std::getenv("HOME");
+    if (home == nullptr) GTEST_SKIP() << "HOME is not set";
+    const std::string home_dir(home);
+    EXPECT_EQ(io::expand_home("~/.ioccultcalc/de440s.bsp"), home_dir + "/.ioccultcalc/de440s.bsp");
+    EXPECT_EQ(io::expand_home("~"), home_dir);
+    EXPECT_EQ(io::expand_home("/data/~/x.bsp"), "/data/~/x.bsp");
+    EXPECT_EQ(io::expand_home("~other/x.bsp"), "~other/x.bsp");
+    EXPECT_EQ(io::expand_home("de440s.bsp"), "de440s.bsp");
 }
