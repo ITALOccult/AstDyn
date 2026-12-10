@@ -1,0 +1,49 @@
+/**
+ * @file IntegratorDefaults.hpp
+ * @brief Default settings of the numerical integrators (constants only).
+ */
+#ifndef ASTDYN_PROPAGATION_INTEGRATOR_DEFAULTS_HPP
+#define ASTDYN_PROPAGATION_INTEGRATOR_DEFAULTS_HPP
+
+namespace astdyn::propagation {
+
+/// Largest step of the adaptive integrators [days].
+inline constexpr double DEFAULT_MAX_STEP_DAYS = 100.0;
+/// Smallest step of the implicit and Nystrom integrators [days].
+inline constexpr double DEFAULT_MIN_STEP_DAYS = 1e-8;
+
+/// RKF78: relative tolerance.
+inline constexpr double RKF78_DEFAULT_TOLERANCE = 1e-12;
+/// RKF78: smallest step [days] (about 0.1 s).
+inline constexpr double RKF78_DEFAULT_MIN_STEP_DAYS = 1e-6;
+/// RKF78: stages of the Fehlberg 7(8) tableau.
+inline constexpr int RKF78_STAGES = 13;
+
+/// Gauss-Legendre: relative tolerance.
+inline constexpr double GAUSS_DEFAULT_TOLERANCE = 1e-12;
+/// Gauss-Legendre: maximum Newton iterations per step.
+inline constexpr int GAUSS_DEFAULT_NEWTON_ITERATIONS = 10;
+/// Gauss-Legendre and Radau IIA: implicit stages.
+inline constexpr int IMPLICIT_RK_STAGES = 3;
+
+/// Radau IIA: relative tolerance.
+inline constexpr double RADAU_DEFAULT_TOLERANCE = 1e-13;
+/// Radau IIA: maximum Newton iterations per step.
+inline constexpr int RADAU_DEFAULT_NEWTON_ITERATIONS = 7;
+
+/// GRKN: mixed absolute and relative tolerance.
+inline constexpr double GRKN_DEFAULT_TOLERANCE = 1e-12;
+
+/// AAS: precision parameter.
+inline constexpr double AAS_DEFAULT_PRECISION = 1e-2;
+/// AAS: order of the scheme.
+inline constexpr int AAS_DEFAULT_ORDER = 6;
+
+/// GM of the Sun [AU^3/day^2], central body of GRKN and AAS.
+inline constexpr double SUN_GM_AU3_DAY2 = 0.0002959122082855911;
+/// Equatorial radius of the Sun [AU], used with J2.
+inline constexpr double SUN_EQUATORIAL_RADIUS_AU = 0.004650467261;
+
+}  // namespace astdyn::propagation
+
+#endif  // ASTDYN_PROPAGATION_INTEGRATOR_DEFAULTS_HPP

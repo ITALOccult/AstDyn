@@ -1,0 +1,29 @@
+/**
+ * @file Dimensions.hpp
+ * @brief Sizes of the vectors and matrices used across AstDyn (constants only).
+ */
+#ifndef ASTDYN_CORE_DIMENSIONS_HPP
+#define ASTDYN_CORE_DIMENSIONS_HPP
+
+namespace astdyn {
+
+/// Cartesian components of a position or of a velocity.
+inline constexpr int SPACE_DIMENSIONS = 3;
+
+/// Components of a state vector (position and velocity).
+inline constexpr int STATE_SIZE = 6;
+
+/// Gaia five-parameter astrometric solution (alpha*, delta, parallax,
+/// pmra*, pmdec).
+inline constexpr int ASTROMETRIC_PARAMETERS = 5;
+
+/// Observations used by an initial orbit determination (Gauss, Gooding).
+inline constexpr int IOD_OBSERVATIONS = 3;
+
+/// Index of the mean anomaly in the Keplerian element array
+/// (a, e, i, Omega, omega, M).
+inline constexpr int MEAN_ANOMALY_INDEX = 5;
+
+}  // namespace astdyn
+
+#endif  // ASTDYN_CORE_DIMENSIONS_HPP

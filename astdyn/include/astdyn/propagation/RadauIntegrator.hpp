@@ -17,6 +17,7 @@
 #ifndef ASTDYN_RADAU_INTEGRATOR_HPP
 #define ASTDYN_RADAU_INTEGRATOR_HPP
 
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include "Integrator.hpp"
 #include <Eigen/Dense>
 
@@ -53,9 +54,11 @@ public:
      * @param max_newton_iter Maximum Newton iterations per step (default 4,
      * optimized)
      */
-    explicit RadauIntegrator(double initial_step, double tolerance = 1e-13,
-                             double min_step = 1e-8, double max_step = 100.0,
-                             int max_newton_iter = 7);
+    explicit RadauIntegrator(
+        double initial_step, double tolerance = RADAU_DEFAULT_TOLERANCE,
+        double min_step = DEFAULT_MIN_STEP_DAYS,
+        double max_step = DEFAULT_MAX_STEP_DAYS,
+        int max_newton_iter = RADAU_DEFAULT_NEWTON_ITERATIONS);
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -101,7 +104,7 @@ private:
     int max_newton_iter_;  ///< Max Newton iterations
 
     // Radau IIA coefficients (3 stages, order 5)
-    static constexpr int num_stages_ = 3;
+    static constexpr int num_stages_ = IMPLICIT_RK_STAGES;
     static const double c_[num_stages_];  ///< Time nodes (Radau points)
     static const double a_[num_stages_][num_stages_];  ///< Runge-Kutta matrix
     static const double b_[num_stages_];               ///< Weights

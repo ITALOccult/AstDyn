@@ -6,6 +6,7 @@
 #ifndef ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP
 #define ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP
 
+#include "astdyn/astrometry/ChebyshevDefaults.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/time/epoch.hpp"
@@ -43,7 +44,8 @@ public:
     AsteroidChebyshevEphemeris(
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
         time::EpochTDB start_time, time::EpochTDB end_time,
-        const astdyn::AstDynConfig& config, int degree = 12);
+        const astdyn::AstDynConfig& config,
+        int degree = DEFAULT_CHEBYSHEV_DEGREE);
 
     /**
      * @brief Evaluate position at a specific epoch.

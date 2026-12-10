@@ -14,7 +14,7 @@ mode: migration
 
 # Migration only: minimum share (percent) of migrated source files.
 # Raise it over time; never lower it.
-migration_min_coverage: 0
+migration_min_coverage: 49
 
 # Paths excluded from certification (fnmatch syntax).
 # Scope (Michele, 2026-12-10): the library and the programs that are
@@ -29,6 +29,8 @@ exclude:
   - "astdyn/examples/*.py"
   - "astdyn/examples/[!b]*/*"
   - "astdyn/orbfit_cpp/*"
+  # Third-party header (fkYAML, MIT), vendored unchanged.
+  - "astdyn/include/astdyn/third_party/*"
   - "astdyn/validation/scripts/*"
   # astdyn/tools: only ioccultcalc*, bsp_info, satellite_band and
   # scarica_gaia_satelliti.py are built or installed (tools/CMakeLists.txt).

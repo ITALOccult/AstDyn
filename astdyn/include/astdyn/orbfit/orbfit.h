@@ -19,6 +19,8 @@
  *  - Dormand & Prince (1980) JCAM 6, 19–26
  */
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include "constants.h"
 #include "linalg.h"
 #include "orbital_elements.h"
@@ -41,7 +43,7 @@ struct PipelineResult {
 
 inline PipelineResult run_pipeline(const std::vector<Observation>& obs,
                                    const DCOptions& dco = {}) {
-    if (obs.size() < 3)
+    if (obs.size() < astdyn::IOD_OBSERVATIONS)
         throw std::runtime_error("Pipeline requires at least 3 observations");
 
     // Step 1: Initial orbit determination
@@ -54,7 +56,7 @@ inline PipelineResult run_pipeline(const std::vector<Observation>& obs,
     // Step 3: Confidence ellipsoid
     ConfidenceEllipsoid ell;
     ell.covariance = fit.covariance;
-    ell.sigma_level = 3.0;
+    ell.sigma_level = astdyn::orbit_determination::PIPELINE_ELLIPSOID_SIGMA;
 
     return {iod, fit, ell};
 }

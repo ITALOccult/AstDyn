@@ -14,6 +14,7 @@
 #ifndef ASTDYN_INTEGRATOR_HPP
 #define ASTDYN_INTEGRATOR_HPP
 
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include "astdyn/core/Types.hpp"
 #include <Eigen/Dense>
 #include <functional>
@@ -213,8 +214,10 @@ public:
      * seconds)
      * @param max_step Maximum allowed step size (default 100.0 days)
      */
-    explicit RKF78Integrator(double initial_step, double tolerance = 1e-12,
-                             double min_step = 1e-6, double max_step = 100.0);
+    explicit RKF78Integrator(double initial_step,
+                             double tolerance = RKF78_DEFAULT_TOLERANCE,
+                             double min_step = RKF78_DEFAULT_MIN_STEP_DAYS,
+                             double max_step = DEFAULT_MAX_STEP_DAYS);
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -262,10 +265,10 @@ private:
     double h_min_;
     double h_max_;
 
-    static const double a_[13][12];
-    static const double b7_[13];
-    static const double b8_[13];
-    static const double c_[13];
+    static const double a_[RKF78_STAGES][RKF78_STAGES - 1];
+    static const double b7_[RKF78_STAGES];
+    static const double b8_[RKF78_STAGES];
+    static const double c_[RKF78_STAGES];
 };
 
 }  // namespace astdyn::propagation

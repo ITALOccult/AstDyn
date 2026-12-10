@@ -13,6 +13,8 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_STATE_TRANSITION_MATRIX_HPP
 #define ASTDYN_ORBIT_DETERMINATION_STATE_TRANSITION_MATRIX_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include "astdyn/core/Types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/propagation/Integrator.hpp"
@@ -29,7 +31,7 @@ namespace astdyn::orbit_determination {
  */
 struct STMSettings {
     bool use_numerical_jacobian = false;  ///< Default to OrbFit style
-    double differentiation_step = 1e-7;   ///< Default step [AU]
+    double differentiation_step = STM_DIFFERENTIATION_STEP_AU;
 };
 
 /**
@@ -94,8 +96,8 @@ public:
      * @return STM and observation partials
      */
     struct ObservationPartials {
-        astdyn::Matrix6d phi;                       ///< State transition matrix
-        Eigen::Matrix<double, 2, 6> partial_radec;  ///< ∂(RA,Dec)/∂x
+        astdyn::Matrix6d phi;  ///< State transition matrix
+        Eigen::Matrix<double, 2, STATE_SIZE> partial_radec;  ///< ∂(RA,Dec)/∂x
         physics::CartesianStateTyped<Frame> final_state;
     };
 
@@ -217,7 +219,7 @@ private:
      * @param observer_pos Observer position
      * @return 2x6 matrix of partials
      */
-    Eigen::Matrix<double, 2, 6> compute_observation_partials(
+    Eigen::Matrix<double, 2, STATE_SIZE> compute_observation_partials(
         const physics::CartesianStateTyped<Frame>& state,
         const math::Vector3<core::GCRF, physics::Distance>& observer_pos) const;
 
@@ -226,8 +228,7 @@ private:
     std::shared_ptr<astdyn::propagation::Integrator> integrator_;
     std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephemeris_;
 
-    double diff_step_ =
-        1e-7;  ///< Numerical differentiation step (OrbFit default)
+    double diff_step_ = STM_DIFFERENTIATION_STEP_AU;
     bool use_numerical_jacobian_ =
         false;  // analitica: validata vs numerica (rel 1e-9), 66x piu veloce
                 // ///< Default to true to match OrbFit logic

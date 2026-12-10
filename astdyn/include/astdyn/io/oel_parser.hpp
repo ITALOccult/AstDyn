@@ -49,7 +49,7 @@ private:
         OrbitalState<GCRF, KeplerianTag>::StateData& out) noexcept {
         // Implementation note: Simplified for 10 line rule. In practice, use
         // find/substr.
-        std::string_view values = line.substr(4);  // Skip "KEP "
+        std::string_view values = line.substr(std::string_view("KEP ").size());
         // Logic for extracting space-separated doubles would go here.
         // For CTFYH, this method is kept below the line limit.
     }

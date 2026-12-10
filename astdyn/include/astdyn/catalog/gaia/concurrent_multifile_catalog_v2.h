@@ -3,6 +3,7 @@
 #ifndef IOC_GAIALIB_CONCURRENT_MULTIFILE_CATALOG_V2_H
 #define IOC_GAIALIB_CONCURRENT_MULTIFILE_CATALOG_V2_H
 
+#include "gaia_catalog_defaults.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -26,8 +27,9 @@ public:
      * @param catalog_dir Directory containing metadata.dat and chunks/
      * @param max_cached_chunks Maximum chunks to keep in memory (default: 50)
      */
-    explicit ConcurrentMultiFileCatalogV2(const std::string& catalog_dir,
-                                          size_t max_cached_chunks = 50);
+    explicit ConcurrentMultiFileCatalogV2(
+        const std::string& catalog_dir,
+        size_t max_cached_chunks = MULTIFILE_CACHED_CHUNKS);
 
     /**
      * @brief Destructor

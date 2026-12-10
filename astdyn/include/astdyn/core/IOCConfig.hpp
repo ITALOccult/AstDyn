@@ -1,6 +1,7 @@
 #ifndef ASTDYN_CORE_IOCCONFIG_HPP
 #define ASTDYN_CORE_IOCCONFIG_HPP
 
+#include "astdyn/core/ConfigDefaults.hpp"
 #include <string>
 #include <vector>
 #include <map>
@@ -100,7 +101,7 @@ public:
     /**
      * @brief Export current config as JSON string
      */
-    std::string to_json_string(int indent = 4) const;
+    std::string to_json_string(int indent = CONFIG_JSON_INDENT) const;
 
     /**
      * @brief Access internal JSON data

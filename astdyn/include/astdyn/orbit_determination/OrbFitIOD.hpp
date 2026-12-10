@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_ORBFIT_IOD_HPP
 #define ASTDYN_ORBIT_DETERMINATION_ORBFIT_IOD_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/orbit_determination/GaussIOD.hpp"
 #include <vector>
 
@@ -44,7 +45,7 @@ private:
     GaussIODSettings settings_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
 
-    std::optional<std::array<int, 3>> select_observations(
+    std::optional<std::array<int, IOD_OBSERVATIONS>> select_observations(
         const std::vector<observations::OpticalObservation>& observations)
         const;
 };

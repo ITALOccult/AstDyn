@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_ORBITING_CHEBYSHEV_EPHEMERIS_HPP
 #define ASTDYN_ASTROMETRY_ORBITING_CHEBYSHEV_EPHEMERIS_HPP
 
+#include "astdyn/astrometry/ChebyshevDefaults.hpp"
 #include "astdyn/astrometry/IChebyshevEphemeris.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
 #include "astdyn/core/physics_state.hpp"
@@ -67,7 +68,7 @@ public:
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
         const OrbitaMutua& orbita, time::EpochTDB start_time,
         time::EpochTDB end_time, const astdyn::AstDynConfig& config,
-        int degree = 12);
+        int degree = DEFAULT_CHEBYSHEV_DEGREE);
 
     std::tuple<double, double, double> evaluate(
         time::EpochTDB epoch) const override;

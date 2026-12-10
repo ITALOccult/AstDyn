@@ -1,6 +1,7 @@
 #ifndef ASTDYN_IO_MPCCLIENT_HPP
 #define ASTDYN_IO_MPCCLIENT_HPP
 
+#include "astdyn/io/NetworkDefaults.hpp"
 #include "astdyn/observations/ObservationManager.hpp"
 #include <string>
 #include <vector>
@@ -23,7 +24,7 @@ public:
         Config()
             : base_url(
                   "https://www.minorplanetcenter.net/db_search/show_object"),
-              timeout_seconds(30) {}
+              timeout_seconds(DEFAULT_REQUEST_TIMEOUT_SECONDS) {}
     };
 
     explicit MPCClient(const Config& config = Config());

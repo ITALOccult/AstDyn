@@ -33,23 +33,9 @@
 #include <vector>
 #include <memory>
 #include <optional>
+#include "astdyn/close_approach/CloseApproachConstants.hpp"
 
 namespace astdyn::close_approach {
-
-/**
- * @brief Type of celestial body for close approach
- */
-enum class BodyType {
-    MERCURY = 1,
-    VENUS = 2,
-    EARTH = 3,
-    MARS = 4,
-    JUPITER = 5,
-    SATURN = 6,
-    URANUS = 7,
-    NEPTUNE = 8,
-    MOON = 10
-};
 
 /**
  * @brief B-plane coordinates
@@ -117,13 +103,18 @@ struct CloseApproach {
  */
 struct CloseApproachSettings {
     double detection_distance =
-        0.05 * constants::AU;  ///< Detection threshold [m] (default ~0.05 AU)
+        DEFAULT_DETECTION_DISTANCE_AU *
+        constants::AU;  ///< Detection threshold [m] (default ~0.05 AU)
     double min_distance =
-        1e-6 * constants::AU;  ///< Minimum distance for numerical stability [m]
-    bool compute_b_plane = true;   ///< Compute b-plane coordinates
-    bool refine_time = true;       ///< Refine time of closest approach
-    double time_tolerance = 1e-6;  ///< Time refinement tolerance [days]
-    int max_refinement_iter = 10;  ///< Maximum iterations for time refinement
+        DEFAULT_MIN_DISTANCE_AU *
+        constants::AU;  ///< Minimum distance for numerical stability [m]
+    bool compute_b_plane = true;  ///< Compute b-plane coordinates
+    bool refine_time = true;      ///< Refine time of closest approach
+    double time_tolerance =
+        DEFAULT_TIME_TOLERANCE_DAYS;  ///< Time refinement tolerance [days]
+    int max_refinement_iter =
+        DEFAULT_MAX_REFINEMENT_ITERATIONS;  ///< Maximum iterations for time
+                                            ///< refinement
 
     // Bodies to check (empty = check all)
     std::vector<BodyType> bodies_to_check;

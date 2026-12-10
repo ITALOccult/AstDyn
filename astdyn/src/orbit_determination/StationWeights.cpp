@@ -5,13 +5,13 @@
 #include "astdyn/orbit_determination/StationWeights.hpp"
 #include <algorithm>
 #include <cmath>
+#include "StationWeightsConstants.hpp"
 
 namespace astdyn::orbit_determination {
 
 namespace {
 
-/// Median of a chi-square distribution with one degree of freedom.
-constexpr double CHI2_ONE_DOF_MEDIAN = 0.4549;
+using namespace station_weights;
 
 double median(std::vector<double> values) {
     const auto mid = values.begin() + values.size() / 2;

@@ -36,14 +36,6 @@ std::unique_ptr<IOrbitParser> ParserFactory::create_orbit_parser(
     if (lower_format == "eq1") {
         return std::make_unique<parsers::OrbFitEQ1Parser>();
     }
-    // Future: add more parsers here
-    // else if (lower_format == "mpc") {
-    //     return std::make_unique<parsers::MPCOrbitParser>();
-    // }
-    // else if (lower_format == "oel") {
-    //     return std::make_unique<parsers::OELParser>();
-    // }
-
     throw std::runtime_error("Unsupported orbit format: " + format +
                              " for file: " + filepath);
 }

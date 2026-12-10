@@ -7,6 +7,7 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_GOODING_IOD_HPP
 #define ASTDYN_ORBIT_DETERMINATION_GOODING_IOD_HPP
 
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include "astdyn/core/Types.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/core/physics_state.hpp"
@@ -56,8 +57,8 @@ public:
         bool verbose;
 
         Settings()
-            : max_iterations(80),
-              tolerance_rad(1e-7),
+            : max_iterations(GOODING_MAX_ITERATIONS),
+              tolerance_rad(GOODING_TOLERANCE_RAD),
               mu(physics::GravitationalParameter::sun()),
               verbose(false) {}
     };

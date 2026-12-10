@@ -84,17 +84,19 @@ std::string default_planetary_ephemeris_path() {
     return directory + "de440s.bsp";
 }
 
+void warn_missing_observatory_catalog() {
+    std::cout << "[osservatori] ATTENZIONE: catalogo MPC non trovato. Le "
+                 "osservazioni saranno ridotte dal GEOCENTRO, perdendo la "
+                 "parallasse topocentrica. Impostare 'observatories.file' "
+                 "oppure collocare ObsCodes.txt in "
+                 "~/.ioccultcalc/observatories/\n";
+}
+
 std::size_t load_observatory_codes(const std::string& file) {
     const std::string path =
         file.empty() ? find_observatory_catalog() : io::expand_home(file);
     if (path.empty()) {
-        std::cout << "[osservatori] ATTENZIONE: catalogo MPC non trovato. Le "
-                     "osservazioni "
-                     "saranno ridotte dal GEOCENTRO, perdendo la parallasse "
-                     "topocentrica. "
-                     "Impostare 'observatories.file' oppure collocare "
-                     "ObsCodes.txt in "
-                     "~/.ioccultcalc/observatories/\n";
+        warn_missing_observatory_catalog();
         return 0;
     }
     try {

@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_CHEBYSHEV_EPHEMERIS_MANAGER_HPP
 #define ASTDYN_ASTROMETRY_CHEBYSHEV_EPHEMERIS_MANAGER_HPP
 
+#include "astdyn/astrometry/ChebyshevDefaults.hpp"
 #include "astdyn/astrometry/IChebyshevEphemeris.hpp"
 #include "astdyn/astrometry/AsteroidChebyshevEphemeris.hpp"
 #include "astdyn/astrometry/SPKChebyshevEphemeris.hpp"
@@ -30,7 +31,8 @@ public:
     void add_asteroid(
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start, time::EpochTDB end, int degree = 12);
+        time::EpochTDB start, time::EpochTDB end,
+        int degree = DEFAULT_CHEBYSHEV_DEGREE);
 
     /**
      * @brief Add a body from an SPK file.
@@ -44,7 +46,8 @@ public:
      */
     void add_system_body(const std::string& id, int naif_id,
                          io::SPKReader& reader, time::EpochTDB start,
-                         time::EpochTDB end, int degree = 12);
+                         time::EpochTDB end,
+                         int degree = DEFAULT_CHEBYSHEV_DEGREE);
 
     /**
      * @brief Aggiunge un satellite descritto dalla sua orbita attorno al
@@ -62,7 +65,8 @@ public:
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
         const OrbitingChebyshevEphemeris::OrbitaMutua& orbita,
-        time::EpochTDB start, time::EpochTDB end, int degree = 12);
+        time::EpochTDB start, time::EpochTDB end,
+        int degree = DEFAULT_CHEBYSHEV_DEGREE);
 
     /**
      * @brief Evaluate position and velocity for a specific body.
@@ -98,7 +102,8 @@ public:
      */
     double get_diameter(const std::string& id) const {
         auto it = diameters_km_.find(id);
-        return (it != diameters_km_.end()) ? it->second : 100.0;
+        return (it != diameters_km_.end()) ? it->second
+                                           : DEFAULT_BODY_DIAMETER_KM;
     }
 
 private:

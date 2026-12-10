@@ -16,13 +16,16 @@
 #define ASTDYN_GRKN_INTEGRATOR_HPP
 
 #include "astdyn/propagation/Integrator.hpp"
+#include "astdyn/propagation/GRKNCoefficients.hpp"
+#include "astdyn/propagation/IntegratorDefaults.hpp"
+#include "astdyn/core/Dimensions.hpp"
 #include <Eigen/Dense>
 #include <array>
 #include <vector>
 
 namespace astdyn::propagation {
 
-static constexpr int GRKN_S = 6;  // number of stages, RKN6(4)6FM
+static constexpr int GRKN_S = grkn::STAGES;
 
 class GRKNIntegrator : public Integrator {
 public:
@@ -35,10 +38,12 @@ public:
      * @param j2           J2 coefficient  (0 = off)
      * @param r_eq         Equatorial radius for J2 [AU]
      */
-    explicit GRKNIntegrator(double tolerance = 1e-12, double initial_step = 1.0,
-                            double min_step = 1e-8, double max_step = 100.0,
-                            double mu = 0.0002959122082855911, double j2 = 0.0,
-                            double r_eq = 0.004650467261);
+    explicit GRKNIntegrator(double tolerance = GRKN_DEFAULT_TOLERANCE,
+                            double initial_step = 1.0,
+                            double min_step = DEFAULT_MIN_STEP_DAYS,
+                            double max_step = DEFAULT_MAX_STEP_DAYS,
+                            double mu = SUN_GM_AU3_DAY2, double j2 = 0.0,
+                            double r_eq = SUN_EQUATORIAL_RADIUS_AU);
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -67,31 +72,19 @@ private:
     double mu_, j2_, r_eq_;
     double err_prev_ = 1.0;
 
-    // ── Butcher–Nyström tableau: RKN6(4)6FM  (DEP 1987, Table 5) ────────
-    static constexpr std::array<double, GRKN_S> c_ = {
-        {0.0, 1.0 / 10.0, 3.0 / 10.0, 7.0 / 10.0, 17.0 / 25.0, 1.0}};
+    // Butcher-Nystrom tableau RKN6(4)6FM, in GRKNCoefficients.hpp.
+    static constexpr std::array<double, GRKN_S> c_ = grkn::C;
 
     static const double a_[GRKN_S][GRKN_S];
 
-    static constexpr std::array<double, GRKN_S> bhat_ = {
-        {151.0 / 2142.0, 5.0 / 116.0, 385.0 / 1368.0, 55.0 / 168.0,
-         -6250.0 / 28101.0, 0.0}};
-
-    static constexpr std::array<double, GRKN_S> bhatd_ = {
-        {151.0 / 2142.0, 25.0 / 522.0, 275.0 / 684.0, 275.0 / 252.0,
-         -78125.0 / 112404.0, 1.0 / 12.0}};
-
-    static constexpr std::array<double, GRKN_S> b_ = {
-        {1349.0 / 157500.0, 7873.0 / 50000.0, 192199.0 / 900000.0,
-         521683.0 / 2100000.0, -16.0 / 125.0, 0.0}};
-
-    static constexpr std::array<double, GRKN_S> bd_ = {
-        {1349.0 / 157500.0, 7873.0 / 45000.0, 27457.0 / 90000.0,
-         521683.0 / 630000.0, -2.0 / 5.0, 1.0 / 12.0}};
+    static constexpr std::array<double, GRKN_S> bhat_ = grkn::BHAT;
+    static constexpr std::array<double, GRKN_S> bhatd_ = grkn::BHATD;
+    static constexpr std::array<double, GRKN_S> b_ = grkn::B;
+    static constexpr std::array<double, GRKN_S> bd_ = grkn::BD;
 
     using Vec3 = Eigen::Vector3d;
     using Mat3 = Eigen::Matrix3d;
-    using Mat66 = Eigen::Matrix<double, 6, 6>;
+    using Mat66 = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
     using Stages = std::array<Vec3, GRKN_S>;
 
     void rkn_step(const DerivativeFunction& f, double t, const Vec3& r,

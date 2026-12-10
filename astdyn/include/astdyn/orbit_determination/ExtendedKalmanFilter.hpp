@@ -6,6 +6,7 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_EKF_HPP
 #define ASTDYN_ORBIT_DETERMINATION_EKF_HPP
 
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include "astdyn/core/Types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/observations/Observation.hpp"
@@ -37,9 +38,11 @@ public:
         double default_dec_sigma;
 
         Settings()
-            : process_noise(astdyn::Matrix6d::Identity() * 1e-18),
-              default_ra_sigma(0.5 * astdyn::constants::ARCSEC_TO_RAD),
-              default_dec_sigma(0.5 * astdyn::constants::ARCSEC_TO_RAD) {}
+            : process_noise(astdyn::Matrix6d::Identity() * EKF_PROCESS_NOISE),
+              default_ra_sigma(EKF_DEFAULT_SIGMA_ARCSEC *
+                               astdyn::constants::ARCSEC_TO_RAD),
+              default_dec_sigma(EKF_DEFAULT_SIGMA_ARCSEC *
+                                astdyn::constants::ARCSEC_TO_RAD) {}
     };
 
     explicit ExtendedKalmanFilter(

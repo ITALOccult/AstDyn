@@ -16,6 +16,8 @@
 #ifndef ASTDYN_LEAST_SQUARES_FITTER_HPP
 #define ASTDYN_LEAST_SQUARES_FITTER_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <vector>
@@ -98,9 +100,9 @@ public:
     void set_outlier_rejection(bool enable) { outlier_rejection_ = enable; }
 
 private:
-    double tolerance_ = 1e-6;
-    int max_iterations_ = 10;
-    double outlier_threshold_ = 3.0;  // 3-sigma
+    double tolerance_ = LSQ_TOLERANCE;
+    int max_iterations_ = LSQ_MAX_ITERATIONS;
+    double outlier_threshold_ = LSQ_OUTLIER_SIGMA;
     bool outlier_rejection_ = true;
 
     /**
@@ -116,7 +118,7 @@ private:
         const physics::CartesianStateTyped<core::GCRF>& state,
         time::EpochTDB epoch, STMFunction stm_func);
 
-    Eigen::Vector<double, 6> solve_normal_equations(
+    Eigen::Vector<double, STATE_SIZE> solve_normal_equations(
         const Eigen::MatrixXd& A, const Eigen::VectorXd& residuals,
         const Eigen::VectorXd& weights, astdyn::Matrix6d& covariance);
 

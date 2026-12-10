@@ -4,6 +4,7 @@
 #include "astdyn/core/Constants.hpp"
 #include <algorithm>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <iostream>
 
@@ -36,21 +37,38 @@ void ObservationManager::sort_by_time() {
               });
 }
 
+namespace {
+
+/// One line "code,ra_bias,dec_bias" (arcsec) of a bias file.
+struct BiasLine {
+    std::string code;
+    double ra_bias_arcsec = 0.0;
+    double dec_bias_arcsec = 0.0;
+};
+
+std::optional<BiasLine> parse_bias_line(const std::string& line) {
+    if (line.empty() || line[0] == '#') return std::nullopt;
+    std::stringstream ss(line);
+    BiasLine bias;
+    if (std::getline(ss, bias.code, ',') && (ss >> bias.ra_bias_arcsec) &&
+        ss.ignore() && (ss >> bias.dec_bias_arcsec))
+        return bias;
+    return std::nullopt;
+}
+
+}  // namespace
+
 void ObservationManager::load_biases(const std::string& filename) {
     std::ifstream f(filename);
     if (!f.is_open()) return;
 
     std::string line;
     while (std::getline(f, line)) {
-        if (line.empty() || line[0] == '#') continue;
-        std::stringstream ss(line);
-        std::string code;
-        double ra_bias, dec_bias;
-        if (std::getline(ss, code, ',') && (ss >> ra_bias) && ss.ignore() &&
-            (ss >> dec_bias)) {
-            catalog_biases_[code] = {astrometry::Angle::from_arcsec(ra_bias),
-                                     astrometry::Angle::from_arcsec(dec_bias)};
-        }
+        const auto bias = parse_bias_line(line);
+        if (!bias) continue;
+        catalog_biases_[bias->code] = {
+            astrometry::Angle::from_arcsec(bias->ra_bias_arcsec),
+            astrometry::Angle::from_arcsec(bias->dec_bias_arcsec)};
     }
 }
 

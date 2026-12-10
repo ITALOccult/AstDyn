@@ -6,6 +6,7 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_COVARIANCE_PROPAGATOR_HPP
 #define ASTDYN_ORBIT_DETERMINATION_COVARIANCE_PROPAGATOR_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
 #include <Eigen/Dense>
 
@@ -18,7 +19,7 @@ namespace astdyn::orbit_determination {
 template <typename Frame = core::GCRF>
 class CovariancePropagator {
 public:
-    using Matrix6d = Eigen::Matrix<double, 6, 6>;
+    using Matrix6d = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
 
     /**
      * @brief Constructor

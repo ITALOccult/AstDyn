@@ -1,6 +1,7 @@
 #ifndef ASTDYN_PROPAGATION_KEPLER_PROPAGATOR_HPP
 #define ASTDYN_PROPAGATION_KEPLER_PROPAGATOR_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "propagator_base.hpp"
 #include "astdyn/core/Constants.hpp"
 #include <cmath>
@@ -63,9 +64,9 @@ private:
 
     /** @brief Helper for updating only the mean anomaly index in raw data
      * array. */
-    [[nodiscard]] static constexpr std::array<double, 6> rebuild_data(
-        std::array<double, 6> raw, const double m_new) noexcept {
-        raw[5] = m_new;  // Mean anomaly is index 5
+    [[nodiscard]] static constexpr std::array<double, STATE_SIZE> rebuild_data(
+        std::array<double, STATE_SIZE> raw, const double m_new) noexcept {
+        raw[MEAN_ANOMALY_INDEX] = m_new;
         return raw;
     }
 };

@@ -8,6 +8,7 @@
 #ifndef ASTDYN_GAUSS_INTEGRATOR_HPP
 #define ASTDYN_GAUSS_INTEGRATOR_HPP
 
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include "Integrator.hpp"
 #include <Eigen/Dense>
 
@@ -43,9 +44,11 @@ public:
      * @param max_step Maximum step size (default 100.0)
      * @param max_newton_iter Maximum Newton iterations (default 10)
      */
-    explicit GaussIntegrator(double initial_step, double tolerance = 1e-12,
-                             double min_step = 1e-8, double max_step = 100.0,
-                             int max_newton_iter = 10);
+    explicit GaussIntegrator(
+        double initial_step, double tolerance = GAUSS_DEFAULT_TOLERANCE,
+        double min_step = DEFAULT_MIN_STEP_DAYS,
+        double max_step = DEFAULT_MAX_STEP_DAYS,
+        int max_newton_iter = GAUSS_DEFAULT_NEWTON_ITERATIONS);
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -73,7 +76,7 @@ private:
     int max_newton_iter_;
 
     // Gauss-Legendre coefficients (3 stages, order 6)
-    static constexpr int num_stages_ = 3;
+    static constexpr int num_stages_ = IMPLICIT_RK_STAGES;
     static const double c_[num_stages_];               ///< Gauss points
     static const double a_[num_stages_][num_stages_];  ///< RK matrix
     static const double b_[num_stages_];               ///< Weights

@@ -122,7 +122,7 @@ private:
      * @return Julian centuries (T)
      */
     static double julianCenturies(double jd_tdb) {
-        return (jd_tdb - constants::JD2000) / 36525.0;
+        return (jd_tdb - constants::JD2000) / constants::DAYS_PER_CENTURY;
     }
 };
 

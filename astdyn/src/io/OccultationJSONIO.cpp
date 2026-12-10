@@ -11,17 +11,17 @@ namespace astdyn::io {
 
 using json = nlohmann::json;
 
-static json event_to_json(const OccultationEvent& ev) {
-    json j;
-
-    // ---- <ID> : identificativo dell'evento -------------------------------
-    j["id"] = {
+// ---- <ID> : identificativo dell'evento -------------------------------
+static json id_json(const OccultationEvent& ev) {
+    return json{
         {"event_id", ev.event_id},
         {"prediction_mjd", ev.prediction_mjd},
     };
+}
 
-    // ---- <Object> : l'asteroide (number esplicito per i positivi) ---------
-    j["object"] = {
+// ---- <Object> : l'asteroide (number esplicito per i positivi) ---------
+static json object_json(const OccultationEvent& ev) {
+    return json{
         {"number", ev.object_number},
         {"name", ev.object_name},
         {"mag", ev.object_mag},
@@ -37,9 +37,11 @@ static json event_to_json(const OccultationEvent& ev) {
         {"mag_v", ev.mag_v_asteroid},
         {"mag_r", ev.mag_r_asteroid},
     };
+}
 
-    // ---- <Star> -----------------------------------------------------------
-    j["star"] = {
+// ---- <Star> -----------------------------------------------------------
+static json star_json(const OccultationEvent& ev) {
+    return json{
         {"id", ev.star_id},
         {"gaia_source_id", ev.gaia_source_id},
         {"ra_h", ev.star_ra_h},
@@ -58,16 +60,21 @@ static json event_to_json(const OccultationEvent& ev) {
         {"bright_nearby_count", ev.bright_nearby_count},
         {"total_nearby_count", ev.total_nearby_count},
     };
+}
 
-    // ---- <Event> timing + <Elements> besseliani --------------------------
-    j["event"] = {
+// ---- <Event> timing + <Elements> besseliani --------------------------
+static json event_json(const OccultationEvent& ev) {
+    return json{
         {"year", ev.year},
         {"month", ev.month},
         {"day", ev.day},
         {"ut_closest_h", ev.ut_closest_h},
         {"duration_s", ev.duration_s},
     };
-    j["elements"] = {
+}
+
+static json elements_json(const OccultationEvent& ev) {
+    return json{
         {"source", ev.elements_source},
         {"x", ev.x},
         {"y", ev.y},
@@ -79,18 +86,22 @@ static json event_to_json(const OccultationEvent& ev) {
         {"d3y", ev.d3y},
         {"nonlinearity_index", ev.nonlinearity_index},
     };
+}
 
-    // ---- <Earth> : punti substellare/subsolare ---------------------------
-    j["earth"] = {
+// ---- <Earth> : punti substellare/subsolare ---------------------------
+static json earth_json(const OccultationEvent& ev) {
+    return json{
         {"substellar_lon_deg", ev.substellar_lon_deg},
         {"substellar_lat_deg", ev.substellar_lat_deg},
         {"subsolar_lon_deg", ev.subsolar_lon_deg},
         {"subsolar_lat_deg", ev.subsolar_lat_deg},
         {"jwst", ev.jwst},
     };
+}
 
-    // ---- <Orbit> ----------------------------------------------------------
-    j["orbit"] = {
+// ---- <Orbit> ----------------------------------------------------------
+static json orbit_json(const OccultationEvent& ev) {
+    return json{
         {"equinox", ev.equinox},
         {"mean_anomaly_deg", ev.mean_anomaly_deg},
         {"epoch_year", ev.epoch_year},
@@ -106,9 +117,11 @@ static json event_to_json(const OccultationEvent& ev) {
         {"coeff_log_r", ev.coeff_log_r},
         {"g_param", ev.g_param},
     };
+}
 
-    // ---- <Errors> : ellisse di incertezza (covariante) -------------------
-    j["errors"] = {
+// ---- <Errors> : ellisse di incertezza (covariante) -------------------
+static json errors_json(const OccultationEvent& ev) {
+    return json{
         {"path_widths", ev.err_path_widths},
         {"major_as", ev.err_major_as},
         {"minor_as", ev.err_minor_as},
@@ -120,7 +133,18 @@ static json event_to_json(const OccultationEvent& ev) {
         {"non_gaia_pm", ev.non_gaia_pm},
         {"pm_added_from_ucac4", ev.pm_added_from_ucac4},
     };
+}
 
+static json event_to_json(const OccultationEvent& ev) {
+    json j;
+    j["id"] = id_json(ev);
+    j["object"] = object_json(ev);
+    j["star"] = star_json(ev);
+    j["event"] = event_json(ev);
+    j["elements"] = elements_json(ev);
+    j["earth"] = earth_json(ev);
+    j["orbit"] = orbit_json(ev);
+    j["errors"] = errors_json(ev);
     return j;
 }
 

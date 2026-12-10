@@ -28,15 +28,12 @@
 #ifndef ASTDYN_ASTROMETRY_STELLAR_COVARIANCE_HPP
 #define ASTDYN_ASTROMETRY_STELLAR_COVARIANCE_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/astrometry/StellarCovarianceConstants.hpp"
 #include <Eigen/Dense>
 #include <optional>
 
 namespace astdyn::astrometry {
-
-/// Milliarcsecond in radians.
-inline constexpr double kMasToRad = 4.84813681109536e-9;
-/// Gaia DR3 reference epoch, Julian year.
-inline constexpr double kGaiaDR3RefEpoch = 2016.0;
 
 /**
  * @brief The ten Gaia correlation coefficients, in the parameter order
@@ -87,9 +84,10 @@ struct ParallaxFactors {
  * @throws std::invalid_argument on a negative sigma or a correlation outside
  * [-1, 1].
  */
-[[nodiscard]] Eigen::Matrix<double, 5, 5> build_c5(
-    const Eigen::Matrix<double, 5, 1>& errors,
-    const GaiaCorrelations& corr = {});
+[[nodiscard]] Eigen::Matrix<double, ASTROMETRIC_PARAMETERS,
+                            ASTROMETRIC_PARAMETERS>
+build_c5(const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, 1>& errors,
+         const GaiaCorrelations& corr = {});
 
 /// Years between the event epoch and the catalogue reference epoch.
 [[nodiscard]] inline double dt_from_epoch(double event_epoch_jyear,
@@ -98,7 +96,7 @@ struct ParallaxFactors {
 }
 
 /// Star map Jacobian J_star (2x5) at the event epoch (App. C12).
-[[nodiscard]] Eigen::Matrix<double, 2, 5> jacobian_star(
+[[nodiscard]] Eigen::Matrix<double, 2, ASTROMETRIC_PARAMETERS> jacobian_star(
     double dt_years, const ParallaxFactors& pf = {});
 
 /**
@@ -112,8 +110,9 @@ struct ParallaxFactors {
  * @return C_star (2x2), order (alpha*, delta).
  */
 [[nodiscard]] Eigen::Matrix2d stellar_covariance(
-    const Eigen::Matrix<double, 5, 5>& c5, double dt_years,
-    const ParallaxFactors& pf = {}, bool to_rad = true);
+    const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, ASTROMETRIC_PARAMETERS>&
+        c5,
+    double dt_years, const ParallaxFactors& pf = {}, bool to_rad = true);
 
 }  // namespace astdyn::astrometry
 

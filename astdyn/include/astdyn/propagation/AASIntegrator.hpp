@@ -9,6 +9,7 @@
 #ifndef ASTDYN_AAS_INTEGRATOR_HPP
 #define ASTDYN_AAS_INTEGRATOR_HPP
 
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include <cstdlib>
 #include "astdyn/propagation/Integrator.hpp"
 #include "astdyn/core/Constants.hpp"
@@ -41,9 +42,10 @@ public:
      * km in 4.05 s; order 4 at precision 1e-4 gave the same errors in 30 s and
      * 155 s.
      */
-    AASIntegrator(double precision = 1e-2,
-                  std::vector<double> gms = {0.0002959122082855911},
-                  double J2 = 0.0, double R_eq = 0.004650467261, int order = 6);
+    AASIntegrator(double precision = AAS_DEFAULT_PRECISION,
+                  std::vector<double> gms = {SUN_GM_AU3_DAY2}, double J2 = 0.0,
+                  double R_eq = SUN_EQUATORIAL_RADIUS_AU,
+                  int order = AAS_DEFAULT_ORDER);
 
     /// Constant step in days (> 0) instead of the adaptive one: with a constant
     /// step the composition is symplectic; the adaptive step is not.
@@ -108,7 +110,7 @@ private:
     double kahan_t_ = 0.0;
 
     double precision_;
-    int order_ = 6;
+    int order_ = AAS_DEFAULT_ORDER;
     double fixed_step_days_ =
         0.0;  ///< > 0: constant step (symplectic); 0: adaptive Sundman step
     bool time_symmetric_step_ = false;

@@ -8,6 +8,7 @@
 #ifndef ASTDYN_CORE_TYPES_HPP
 #define ASTDYN_CORE_TYPES_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include <Eigen/Dense>
 #include <string>
 #include <cstdint>
@@ -24,7 +25,7 @@ namespace astdyn {
 using Vector3d = Eigen::Vector3d;
 
 /// 6D state vector (position + velocity)
-using Vector6d = Eigen::Matrix<double, 6, 1>;
+using Vector6d = Eigen::Matrix<double, STATE_SIZE, 1>;
 
 /// Generic dynamic vector
 using VectorXd = Eigen::VectorXd;
@@ -33,7 +34,7 @@ using VectorXd = Eigen::VectorXd;
 using Matrix3d = Eigen::Matrix3d;
 
 /// 6x6 matrix (state transition matrix, covariance)
-using Matrix6d = Eigen::Matrix<double, 6, 6>;
+using Matrix6d = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
 
 /// Generic dynamic matrix
 using MatrixXd = Eigen::MatrixXd;

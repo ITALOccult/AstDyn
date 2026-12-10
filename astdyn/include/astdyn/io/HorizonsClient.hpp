@@ -1,6 +1,7 @@
 #ifndef ASTDYN_IO_HORIZONS_CLIENT_HPP
 #define ASTDYN_IO_HORIZONS_CLIENT_HPP
 
+#include "astdyn/io/NetworkDefaults.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/astrometry/AstrometricTypes.hpp"
@@ -43,7 +44,7 @@ public:
 
         Config()
             : base_url("https://ssd.jpl.nasa.gov/api/horizons.api"),
-              timeout_seconds(30) {}
+              timeout_seconds(DEFAULT_REQUEST_TIMEOUT_SECONDS) {}
     };
 
     explicit HorizonsClient(const Config& config = Config());

@@ -69,60 +69,74 @@ struct PropagatorSettings {
 
     static PropagatorSettings from_config(const core::IOCConfig& cfg) {
         PropagatorSettings s;
-        s.include_planets = cfg.get<bool>("physics.planets", s.include_planets);
-        s.include_moon = cfg.get<bool>("physics.moon", s.include_moon);
-        s.include_asteroids =
-            cfg.get<bool>("physics.asteroids.enabled", s.include_asteroids);
-        s.use_default_30_set =
-            cfg.get<bool>("physics.asteroids.use_30_set", s.use_default_30_set);
+        s.read_asteroids(cfg);
+        s.read_planets(cfg);
+        s.read_relativity_and_oblateness(cfg);
+        s.read_non_gravitational(cfg);
+        s.read_integration_frame(cfg);
+        return s;
+    }
+
+private:
+    void read_asteroids(const core::IOCConfig& cfg) {
+        include_planets = cfg.get<bool>("physics.planets", include_planets);
+        include_moon = cfg.get<bool>("physics.moon", include_moon);
+        include_asteroids =
+            cfg.get<bool>("physics.asteroids.enabled", include_asteroids);
+        use_default_30_set =
+            cfg.get<bool>("physics.asteroids.use_30_set", use_default_30_set);
         // Lista esplicita di asteroidi perturbatori (NAIF/numero): se presente,
         // sovrascrive il set di default. Es. physics.asteroids.list: [1, 4,
         // 10]. Attiva anche include_asteroids e disattiva il set di default,
         // cosi' "la lista che dai e' la lista che usi".
-        if (cfg.has("physics.asteroids.list")) {
-            s.include_asteroids_list =
-                cfg.get<std::vector<int>>("physics.asteroids.list", {});
-            if (!s.include_asteroids_list.empty()) {
-                s.include_asteroids = true;
-                s.use_default_asteroid_set = false;
-                s.use_default_30_set = false;
-            }
-        }
-        s.perturb_mercury = cfg.get<bool>("physics.mercury", s.perturb_mercury);
-        s.perturb_venus = cfg.get<bool>("physics.venus", s.perturb_venus);
-        s.perturb_earth = cfg.get<bool>("physics.earth", s.perturb_earth);
-        s.perturb_mars = cfg.get<bool>("physics.mars", s.perturb_mars);
-        s.perturb_jupiter = cfg.get<bool>("physics.jupiter", s.perturb_jupiter);
-        s.perturb_saturn = cfg.get<bool>("physics.saturn", s.perturb_saturn);
-        s.perturb_uranus = cfg.get<bool>("physics.uranus", s.perturb_uranus);
-        s.perturb_neptune = cfg.get<bool>("physics.neptune", s.perturb_neptune);
-        s.include_relativity =
-            cfg.get<bool>("physics.relativity", s.include_relativity);
-        s.ppn_beta = cfg.get<double>("physics.ppn_beta", s.ppn_beta);
-        s.ppn_gamma = cfg.get<double>("physics.ppn_gamma", s.ppn_gamma);
-        s.include_earth_j2 =
-            cfg.get<bool>("physics.earth_j2", s.include_earth_j2);
-        s.include_sun_j2 = cfg.get<bool>("physics.sun_j2", s.include_sun_j2);
-        s.include_yarkovsky =
-            cfg.get<bool>("physics.yarkovsky.enabled", s.include_yarkovsky);
-        s.yarkovsky_a1 =
-            cfg.get<double>("physics.yarkovsky.a1", s.yarkovsky_a1);
-        s.yarkovsky_a2 =
-            cfg.get<double>("physics.yarkovsky.a2", s.yarkovsky_a2);
-        s.yarkovsky_a3 =
-            cfg.get<double>("physics.yarkovsky.a3", s.yarkovsky_a3);
-        s.include_radiation_pressure = cfg.get<bool>(
-            "physics.radiation_pressure.enabled", s.include_radiation_pressure);
-        s.srp_area_to_mass_m2_kg =
-            cfg.get<double>("physics.radiation_pressure.area_to_mass",
-                            s.srp_area_to_mass_m2_kg);
-        s.srp_reflectivity_coefficient = cfg.get<double>(
-            "physics.radiation_pressure.cr", s.srp_reflectivity_coefficient);
-        s.baricentric_integration =
-            cfg.get<bool>("integrator.barycentric", s.baricentric_integration);
-        s.integrate_in_ecliptic =
-            cfg.get<bool>("integrator.ecliptic_frame", s.integrate_in_ecliptic);
-        return s;
+        if (!cfg.has("physics.asteroids.list")) return;
+        include_asteroids_list =
+            cfg.get<std::vector<int>>("physics.asteroids.list", {});
+        if (include_asteroids_list.empty()) return;
+        include_asteroids = true;
+        use_default_asteroid_set = false;
+        use_default_30_set = false;
+    }
+
+    void read_planets(const core::IOCConfig& cfg) {
+        perturb_mercury = cfg.get<bool>("physics.mercury", perturb_mercury);
+        perturb_venus = cfg.get<bool>("physics.venus", perturb_venus);
+        perturb_earth = cfg.get<bool>("physics.earth", perturb_earth);
+        perturb_mars = cfg.get<bool>("physics.mars", perturb_mars);
+        perturb_jupiter = cfg.get<bool>("physics.jupiter", perturb_jupiter);
+        perturb_saturn = cfg.get<bool>("physics.saturn", perturb_saturn);
+        perturb_uranus = cfg.get<bool>("physics.uranus", perturb_uranus);
+        perturb_neptune = cfg.get<bool>("physics.neptune", perturb_neptune);
+    }
+
+    void read_relativity_and_oblateness(const core::IOCConfig& cfg) {
+        include_relativity =
+            cfg.get<bool>("physics.relativity", include_relativity);
+        ppn_beta = cfg.get<double>("physics.ppn_beta", ppn_beta);
+        ppn_gamma = cfg.get<double>("physics.ppn_gamma", ppn_gamma);
+        include_earth_j2 = cfg.get<bool>("physics.earth_j2", include_earth_j2);
+        include_sun_j2 = cfg.get<bool>("physics.sun_j2", include_sun_j2);
+    }
+
+    void read_non_gravitational(const core::IOCConfig& cfg) {
+        include_yarkovsky =
+            cfg.get<bool>("physics.yarkovsky.enabled", include_yarkovsky);
+        yarkovsky_a1 = cfg.get<double>("physics.yarkovsky.a1", yarkovsky_a1);
+        yarkovsky_a2 = cfg.get<double>("physics.yarkovsky.a2", yarkovsky_a2);
+        yarkovsky_a3 = cfg.get<double>("physics.yarkovsky.a3", yarkovsky_a3);
+        include_radiation_pressure = cfg.get<bool>(
+            "physics.radiation_pressure.enabled", include_radiation_pressure);
+        srp_area_to_mass_m2_kg = cfg.get<double>(
+            "physics.radiation_pressure.area_to_mass", srp_area_to_mass_m2_kg);
+        srp_reflectivity_coefficient = cfg.get<double>(
+            "physics.radiation_pressure.cr", srp_reflectivity_coefficient);
+    }
+
+    void read_integration_frame(const core::IOCConfig& cfg) {
+        baricentric_integration =
+            cfg.get<bool>("integrator.barycentric", baricentric_integration);
+        integrate_in_ecliptic =
+            cfg.get<bool>("integrator.ecliptic_frame", integrate_in_ecliptic);
     }
 };
 

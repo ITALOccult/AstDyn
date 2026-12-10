@@ -1,6 +1,7 @@
 #ifndef ASTDYN_CORE_ENUMS_HPP
 #define ASTDYN_CORE_ENUMS_HPP
 
+#include <map>
 #include <string>
 
 namespace astdyn {
@@ -32,14 +33,13 @@ enum class EphemerisType {
  * @brief Helper to convert string to IntegratorType (for IO/Config)
  */
 inline IntegratorType string_to_integrator(const std::string& s) {
-    if (s == "AAS") return IntegratorType::AAS;
-    if (s == "RKF78") return IntegratorType::RKF78;
-    if (s == "SABA4") return IntegratorType::SABA4;
-    if (s == "RK4") return IntegratorType::RK4;
-    if (s == "GAUSS") return IntegratorType::GAUSS;
-    if (s == "RADAU") return IntegratorType::RADAU;
-    if (s == "GRKN64" || s == "GRKN") return IntegratorType::GRKN64;
-    return IntegratorType::RK4;
+    static const std::map<std::string, IntegratorType> by_name = {
+        {"AAS", IntegratorType::AAS},       {"RKF78", IntegratorType::RKF78},
+        {"SABA4", IntegratorType::SABA4},   {"RK4", IntegratorType::RK4},
+        {"GAUSS", IntegratorType::GAUSS},   {"RADAU", IntegratorType::RADAU},
+        {"GRKN64", IntegratorType::GRKN64}, {"GRKN", IntegratorType::GRKN64}};
+    const auto found = by_name.find(s);
+    return found == by_name.end() ? IntegratorType::RK4 : found->second;
 }
 
 /**

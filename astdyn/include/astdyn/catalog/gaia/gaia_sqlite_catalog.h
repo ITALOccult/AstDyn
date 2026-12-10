@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gaia_catalog_defaults.h"
 #include "types.h"
 #include <string>
 #include <vector>
@@ -34,7 +35,7 @@ public:
      * @brief Query stars in a cone
      */
     std::vector<GaiaStar> queryCone(double ra, double dec, double radius,
-                                    double max_mag = 21.0);
+                                    double max_mag = SQLITE_CONE_MAX_MAG);
 
     /**
      * @brief Query a star by its Gaia Source ID

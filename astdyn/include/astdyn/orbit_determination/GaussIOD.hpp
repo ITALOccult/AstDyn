@@ -19,6 +19,8 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_GAUSS_IOD_HPP
 #define ASTDYN_ORBIT_DETERMINATION_GAUSS_IOD_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include "astdyn/core/Types.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/core/physics_state.hpp"
@@ -36,10 +38,12 @@ namespace astdyn::orbit_determination {
  * @brief Settings for Gauss IOD
  */
 struct GaussIODSettings {
-    int max_iterations = 50;
-    physics::Distance tolerance = physics::Distance::from_au(1e-8);
+    int max_iterations = GAUSS_MAX_ITERATIONS;
+    physics::Distance tolerance =
+        physics::Distance::from_au(GAUSS_TOLERANCE_AU);
     time::TimeDuration min_separation = time::TimeDuration::from_days(1.0);
-    time::TimeDuration max_separation = time::TimeDuration::from_days(60.0);
+    time::TimeDuration max_separation =
+        time::TimeDuration::from_days(GAUSS_MAX_SEPARATION_DAYS);
     physics::GravitationalParameter mu = physics::GravitationalParameter::sun();
     bool use_light_time = true;
     bool verbose = false;
@@ -132,7 +136,7 @@ private:
      * @param observations All available observations
      * @return Indices of selected observations (or empty if selection fails)
      */
-    std::optional<std::array<int, 3>> select_observations(
+    std::optional<std::array<int, IOD_OBSERVATIONS>> select_observations(
         const std::vector<observations::OpticalObservation>& observations);
 
     /**
