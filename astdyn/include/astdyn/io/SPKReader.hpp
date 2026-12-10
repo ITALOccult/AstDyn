@@ -55,8 +55,6 @@ public:
                                                double et);
 
 private:
-    // MOVED Publicly
-
     struct Type2Cache {
         const SPKSegment* seg = nullptr;
         int rec_idx = -1;
@@ -66,25 +64,13 @@ private:
     std::string filename_;
     std::ifstream file_;
     mutable std::mutex file_mutex_;  // Mutex for thread-safety
-    bool big_endian_ = false;
+    bool is_swapped_ = false;        ///< file numbers in the other byte order
     std::multimap<int, SPKSegment> segments_;
     std::map<int, Type2Cache> type2_cache_;
 
-    void readHeader();
-    void loadIndex();
-    void seekToRecord(int record_idx);
-    int get_first_summary_record(const std::vector<char>& file_record);
-    int process_summary_record(const std::vector<char>& record);
-    void process_segment(const std::vector<char>& record, int i);
-    void init_type2_segment(SPKSegment& seg);
-
+    Eigen::Matrix<double, 6, 1> state_in(const SPKSegment& seg, double et);
+    const std::vector<double>& record_at(const SPKSegment& seg, double et);
     Eigen::Matrix<double, 6, 1> evaluateType2(const SPKSegment& seg, double et);
-    void refresh_type2_cache(const SPKSegment& seg, int idx, Type2Cache& cache);
-    void compute_chebyshev(double x, int n, std::vector<double>& T,
-                           std::vector<double>& U);
-    Eigen::Matrix<double, 6, 1> finalize_type2_state(
-        const std::vector<double>& c, const std::vector<double>& T,
-        const std::vector<double>& U, int n, double rad);
     Eigen::Matrix<double, 6, 1> evaluateType13(const SPKSegment& seg,
                                                double et);
 };
