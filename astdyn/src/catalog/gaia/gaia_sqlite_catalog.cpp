@@ -123,12 +123,10 @@ GaiaStar rowToStar(sqlite3_stmt* stmt) {
     return star;
 }
 
-/// Stars of the box closer than the radius to the centre; nullopt when the
-/// query cannot be prepared.
+/// Every star of the box; nullopt when the query cannot be prepared.
 std::optional<std::vector<GaiaStar>> stars_in_box(sqlite3* db,
                                                   const ConeBox& box,
-                                                  double max_mag,
-                                                  const Cone& cone) {
+                                                  double max_mag) {
     sqlite3_stmt* stmt = nullptr;
     if (sqlite3_prepare_v2(db, box_sql(box.coverage), -1, &stmt, nullptr) !=
         SQLITE_OK)
@@ -137,12 +135,7 @@ std::optional<std::vector<GaiaStar>> stars_in_box(sqlite3* db,
     for (const double value : box_bindings(box, max_mag))
         sqlite3_bind_double(stmt, index++, value);
     std::vector<GaiaStar> stars;
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        GaiaStar star = rowToStar(stmt);
-        if (angularDistance({cone.ra, cone.dec}, {star.ra, star.dec}) <=
-            cone.radius)
-            stars.push_back(star);
-    }
+    while (sqlite3_step(stmt) == SQLITE_ROW) stars.push_back(rowToStar(stmt));
     sqlite3_finalize(stmt);
     return stars;
 }
@@ -232,11 +225,13 @@ std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec,
                 cachedPolarBand(box.min_dec, box.max_dec, max_mag))
             return stars_within(*band, cone);
     }
-    auto stars = stars_in_box(db_, box, max_mag, cone);
-    if (!stars) return {};
+    // The cache keeps the whole band, not just this cone: the next cones
+    // of the corridor reach stars of the band that this one does not.
+    auto box_stars = stars_in_box(db_, box, max_mag);
+    if (!box_stars) return {};
     if (is_polar)
-        band_cache_ = {true, box.min_dec, box.max_dec, max_mag, *stars};
-    return *stars;
+        band_cache_ = {true, box.min_dec, box.max_dec, max_mag, *box_stars};
+    return stars_within(*box_stars, cone);
 }
 
 const std::vector<GaiaStar>* GaiaSqliteCatalog::cachedPolarBand(

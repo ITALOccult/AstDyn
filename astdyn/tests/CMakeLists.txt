@@ -42,6 +42,7 @@ add_executable(astdyn_unit_tests
     test_occultation_naming.cpp
     test_configurator_integrator.cpp
     test_orbfit_api.cpp
+    test_gaia_sqlite_catalog.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
@@ -49,6 +50,7 @@ target_link_libraries(astdyn_unit_tests
         astdyn
         GTest::gtest
         GTest::gtest_main
+        SQLite::SQLite3
 )
 target_compile_definitions(astdyn_unit_tests PRIVATE ASTDYN_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 if(ASTDYN_BUILD_CATALOG)
