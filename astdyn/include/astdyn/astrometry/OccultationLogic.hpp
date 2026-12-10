@@ -77,10 +77,10 @@ struct OccultationParameters {
     /// so that the day/night terminator can be drawn.
     Angle subsolar_lat;                
     Angle subsolar_lon;                
-    double star_mag;                      
-    double mag_drop;                      
-    bool is_daylight;                     
-    double total_apparent_rate; // arcsec/hr
+    double star_mag = 0.0;
+    double mag_drop = 0.0;
+    bool is_daylight = false;
+    double total_apparent_rate = 0.0; // arcsec/hr
     /// Geocentric distance of the occulting object at t_ca.
     physics::Distance geocentric_distance;
     /// Heliocentric distance and Sun-object-Earth phase angle at t_ca. Both are
@@ -95,7 +95,7 @@ struct OccultationParameters {
     double d_dec_arcsec_hr = 0.0;
     time::TimeDuration max_duration;
     std::string star_id;
-    double moon_phase;                   // 0.0 (new) to 1.0 (full)
+    double moon_phase = 0.0;                   // 0.0 (new) to 1.0 (full)
     
     physics::Distance cross_track_uncertainty;
 
