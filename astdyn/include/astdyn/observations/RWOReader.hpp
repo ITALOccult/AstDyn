@@ -64,37 +64,6 @@ public:
      */
     static std::map<std::string, ObservationSet> readFileGrouped(
         const std::string& filepath);
-
-private:
-    /**
-     * @brief Parse object designation
-     */
-    static std::string parseDesignation(const std::string& line);
-
-    /**
-     * @brief Parse observation date (returns Epoch UTC)
-     */
-    static time::EpochUTC parseDate(const std::string& date_str);
-
-    /**
-     * @brief Parse RA from "HH MM SS.ddd" format
-     */
-    static astrometry::RightAscension parseRA(const std::string& ra_str);
-
-    /**
-     * @brief Parse Dec from "sDD MM SS.dd" format
-     */
-    static astrometry::Declination parseDec(const std::string& dec_str);
-
-    /**
-     * @brief Parse observatory code (usually 3 chars near end)
-     */
-    static std::string parseObservatory(const std::string& line);
-
-    /**
-     * @brief Parse magnitude if present
-     */
-    static std::optional<double> parseMagnitude(const std::string& line);
 };
 
 }  // namespace observations

@@ -80,68 +80,6 @@ public:
      */
     static std::map<std::string, ObservationSet> readFileGrouped(
         const std::string& filepath);
-
-private:
-    /**
-     * @brief Parse packed designation (columns 1-12)
-     *
-     * MPC uses packed format for both numbers and provisional designations.
-     * Examples:
-     * - "00433       " → "(433)" Eros
-     * - "K14A00A     " → "2014 AA"
-     * - "    PLS1193 " → "P/1993 A1"
-     */
-    static std::string parseDesignation(const std::string& packed);
-
-    /**
-     * @brief Parse date (columns 16-32)
-     * Format: "YYYY MM DD.ddddd"
-     * @return Epoch (UTC)
-     */
-    static time::EpochUTC parseDate(const std::string& date_str);
-
-    /**
-     * @brief Parse RA (columns 33-44)
-     * Format: "HH MM SS.ddd"
-     * @return RightAscension
-     */
-    static astrometry::RightAscension parseRA(const std::string& ra_str);
-
-    /**
-     * @brief Parse Dec (columns 45-56)
-     * Format: "sDD MM SS.dd"
-     * @return Declination
-     */
-    static astrometry::Declination parseDec(const std::string& dec_str);
-
-    /**
-     * @brief Parse magnitude (columns 65-69)
-     */
-    static std::optional<double> parseMagnitude(const std::string& mag_str);
-
-    /**
-     * @brief Parse note1 field (column 14)
-     * Discovery asterisk, etc.
-     */
-    static std::string parseNote1(char c);
-
-    /**
-     * @brief Parse note2 field (column 15)
-     * Program code
-     */
-    static std::string parseNote2(char c);
-
-    /**
-     * @brief Unpack minor planet number
-     * Examples: "00433" → 433, "A0001" → 100001
-     */
-    static int unpackNumber(const std::string& packed);
-
-    /**
-     * @brief Unpack provisional designation
-     * Examples: "K14A00A" → "2014 AA"
-     */
-    static std::string unpackProvisional(const std::string& packed);
 };
 
 /**
