@@ -23,6 +23,13 @@
 
 namespace astdyn::propagation {
 
+namespace explicit_rk {
+struct Walk;
+struct Start;
+struct Segment;
+struct EmbeddedStep;
+}  // namespace explicit_rk
+
 /**
  * @brief State derivative function signature
  *
@@ -195,6 +202,10 @@ public:
     double step_size() const { return h_; }
 
 private:
+    /// Fixed steps from walk.t to tf, recorded in history if not null.
+    void advance(const DerivativeFunction& f, explicit_rk::Walk& walk,
+                 double tf, StepHistory* history);
+
     double h_;  ///< Fixed step size
 };
 
@@ -244,12 +255,13 @@ public:
      * @param f Derivative function
      * @param t Current time [in/out]
      * @param y Current state [in/out]
-     * @param h Current step size [in/out]
-     * @param t_target Target time (don't overshoot)
+     * @param h Current step size [in/out]; on return the next step
      * @return true if step accepted, false if rejected
+     *
+     * A step at the minimum size is accepted whatever its error.
      */
     bool adaptive_step(const DerivativeFunction& f, double& t,
-                       Eigen::VectorXd& y, double& h, double t_target);
+                       Eigen::VectorXd& y, double& h);
 
     bool supports_tolerance() const override { return true; }
     void set_tolerance(double tol) override { tolerance_ = tol; }
@@ -259,23 +271,27 @@ public:
     void set_max_step(double h_max) { h_max_ = h_max; }
 
 private:
-    void compute_stages(const DerivativeFunction& f, double t,
-                        const Eigen::VectorXd& y, double h,
-                        std::vector<Eigen::VectorXd>& k);
-    double estimate_error(const Eigen::VectorXd& y, const Eigen::VectorXd& y7,
-                          const Eigen::VectorXd& y8, double h) const;
-    void verify_iteration_limits(int count, int rejections, double t,
-                                 double h) const;
+    std::vector<Eigen::VectorXd> stages(const DerivativeFunction& f,
+                                        double t, const Eigen::VectorXd& y,
+                                        double h);
+    explicit_rk::EmbeddedStep embedded_pair(const DerivativeFunction& f,
+                                            double t,
+                                            const Eigen::VectorXd& y,
+                                            double h);
+    double rejected_step(double h, double rel_err);
+    double accepted_step(double h, double rel_err);
+    void advance(const DerivativeFunction& f, explicit_rk::Walk& walk,
+                 double tf, StepHistory* history);
+    void collect_segments(const DerivativeFunction& f,
+                          const explicit_rk::Start& start, double t_end,
+                          std::vector<explicit_rk::Segment>& segments);
+    void try_dense_step(const DerivativeFunction& f, explicit_rk::Walk& walk,
+                        double h, std::vector<explicit_rk::Segment>& segments);
 
     double h_initial_;
     double tolerance_;
     double h_min_;
     double h_max_;
-
-    static const double a_[RKF78_STAGES][RKF78_STAGES - 1];
-    static const double b7_[RKF78_STAGES];
-    static const double b8_[RKF78_STAGES];
-    static const double c_[RKF78_STAGES];
 };
 
 }  // namespace astdyn::propagation
