@@ -51,3 +51,5 @@ La prova è in frame_rotation.hpp:
 cpp#include <concepts>                          // header C++20
 concept IsRotatable = ...;                   // syntax C++20
 requires IsRotatable<Frame, TargetFrame>     // requires-clause C++20
+
+@AGENTS.md

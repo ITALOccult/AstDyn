@@ -1,0 +1,58 @@
+# uses-certifier configuration. See
+# https://github.com/manvalan/uses-certifier#project-configuration
+
+# Level required by the build and by agents.
+min_level: gold
+
+# strict: every source must be certified and match the certificate.
+# migration: existing program certified file by file. The build checks
+# strictly the files already at min_level ("migrated"); the others
+# ("legacy") build only when authorized (see authorizations below).
+# certify refuses to let a migrated file fall back. Switch to strict
+# when every file is migrated.
+mode: migration
+
+# Migration only: minimum share (percent) of migrated source files.
+# Raise it over time; never lower it.
+migration_min_coverage: 0
+
+# Paths excluded from certification (fnmatch syntax).
+# Scope (Michele, 2026-12-10): the library and the programs that are
+# distributed. Excluded: tests, research and development tools, benchmarks,
+# old examples, QA scratch code, the old integration layer, and the vendored
+# copy of OrbFit (orbfit_cpp), which are not built for users.
+exclude:
+  - "astdyn/tests/*"
+  - "astdyn/benchmarks/*"
+  - "astdyn/docs/*"
+  - "astdyn/examples/*.cpp"
+  - "astdyn/examples/*.py"
+  - "astdyn/examples/[!b]*/*"
+  - "astdyn/orbfit_cpp/*"
+  - "astdyn/validation/scripts/*"
+  # astdyn/tools: only ioccultcalc*, bsp_info, satellite_band and
+  # scarica_gaia_satelliti.py are built or installed (tools/CMakeLists.txt).
+  - "astdyn/tools/[!ibs]*"
+  - "astdyn/tools/i[!o]*"
+  - "astdyn/tools/b[!s]*"
+  - "astdyn/tools/s[!ac]*"
+  - "astdyn/tools/sa[!t]*"
+  - "astdyn/tools/sc[!a]*"
+  - "astdyn/tools/scarica_gaia_sso.py"
+  - "examples/*"
+  - "integration/*"
+  - "tools/*"
+  - "distribution/*"
+  - "docs/*"
+  - "paper/*"
+
+# Where the JSON certificate is written and read, relative to the project.
+certificate: certification/uses-certificate.json
+
+# Code a person allowed to build without a valid certificate, with the
+# reason (see `uses-certifier authorize`). Uncertified code that is not
+# listed there fails the build.
+authorizations: certification/authorizations.yaml
+
+# Rules folder, when USES_RULES_PATH is not set.
+# rules_path: ../uses-rules
