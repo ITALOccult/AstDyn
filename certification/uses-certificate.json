@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 412,
-      "none": 52
+      "gold": 421,
+      "none": 51
     },
     "class": {
-      "gold": 386,
+      "gold": 394,
       "none": 85,
       "silver": 3
     },
     "function": {
-      "gold": 2312,
-      "none": 407,
-      "silver": 25,
+      "gold": 2349,
+      "none": 397,
+      "silver": 23,
       "bronze": 1
     }
   },
@@ -103741,1230 +103741,583 @@
       "language": "cpp",
       "lines": [
         1,
-        802
+        177
       ],
-      "sha256": "f27a686ed64fb829f1e24e5cf7e8957cd957b6e8f4fc3677f5a7087aea438529",
+      "sha256": "ab299d13aa76d50b5a7908d836e8c9544fadaafb4c48fa55bb00e9611eb197a6",
       "metrics": {
-        "length_lines": 802,
+        "length_lines": 177,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 3
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-009",
-          "severity": "warning",
-          "title": "Source file of at most 500 lines",
-          "metric": "length_lines",
-          "value": 802,
-          "threshold": 500,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        },
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 3,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 73,
-      "level": "none",
-      "certified": false,
-      "stamp": "2E43-8FB7-4309-3171",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0733-05E8-4CEE-60D4",
       "children": [
-        {
-          "kind": "function",
-          "name": "cli_options",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            27,
-            113
-          ],
-          "sha256": "aee83fa58f4588e3cc26df639577ba925ddc531838b3052836f6e1c49b375b98",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 0,
-            "length_lines": 87,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 27,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 87,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 27,
-              "suppressed": false
-            }
-          ],
-          "score": 60,
-          "level": "none",
-          "certified": false,
-          "stamp": "E6B1-CE2D-0E4C-39E4",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "option_or_config",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            118,
-            123
-          ],
-          "sha256": "d9fa281d8c1264284093a2dadd2272dec0fe07c4fd79a1f4ab2d7c2494bc23c5",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 5,
-            "length_lines": 6,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 118,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-006",
-              "severity": "warning",
-              "title": "At most 4 parameters",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 4,
-              "operator": "<=",
-              "line": 118,
-              "suppressed": false
-            }
-          ],
-          "score": 91,
-          "level": "silver",
-          "certified": true,
-          "stamp": "FDD7-2094-5DF2-B887",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "expand_all_asteroids",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            127,
-            131
-          ],
-          "sha256": "4abe726942ee55fa757639f33afb54b3ae3e4c1078f4eb211ee41d91d592754b",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 2,
-            "length_lines": 5,
-            "max_line_width": 75,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 127,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "6672-04CB-54CB-557D",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_asteroids",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            135,
-            145
-          ],
-          "sha256": "412b8b951d4eeca6bfd4cf6b16a082bbcb8089ed00fca40946841c74e48020b2",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 2,
-            "length_lines": 11,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "C1FE-B617-D408-7E09",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_start_jd",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            149,
-            155
-          ],
-          "sha256": "bd286aad9f93db041bd44e67a713d7b50fee75cd66e193e2ca38104ccc2d3ee2",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 2,
-            "length_lines": 7,
-            "max_line_width": 76,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "9F08-FCA5-F1BD-58FE",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_duration_days",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            159,
-            167
-          ],
-          "sha256": "a19e66f7e1a32d16c96e7fbbfe75d3b30be2daad84f777f24d2c7bb9c564a3e0",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 3,
-            "length_lines": 9,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "743A-758D-5375-18B7",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "session_options",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            169,
-            180
-          ],
-          "sha256": "58b718496a2bbfc6ce2699a130d0a4983f39e529e22a46ececb35ad99d49d550",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 1,
-            "length_lines": 12,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "A5B4-434F-E269-F5AE",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_orbit_files",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            182,
-            196
-          ],
-          "sha256": "9d7390c3d3aa121b1191c729cbdc1954c04bafc79b643ba6d86629a1d781fb33",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 4,
-            "length_lines": 15,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 182,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "gold",
-          "certified": true,
-          "stamp": "E13F-0FAB-6AEB-DA11",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_asteroid_sources",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            207,
-            230
-          ],
-          "sha256": "17c4e0388f8868a96e0d7ad27c92f4016bcc74eb0f582e7b0ae146ebb00c86d5",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 4,
-            "length_lines": 24,
-            "max_line_width": 76,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 207,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "gold",
-          "certified": true,
-          "stamp": "E644-66F4-1A00-923D",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "add_one_asteroid",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            234,
-            258
-          ],
-          "sha256": "d45055a9d35bb9e414210cc37769fa69d74bf2a17a6ccce15f120ceed5fff169",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 4,
-            "length_lines": 25,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 234,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 25,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 234,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "B6A6-7BA8-3316-9FB1",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "add_asteroids",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            262,
-            282
-          ],
-          "sha256": "ab469970a70c94ad1a8c25ec36f240f25831ef625c7716259f109882c03fb5c0",
-          "metrics": {
-            "cyclomatic_complexity": 6,
-            "parameter_count": 4,
-            "length_lines": 21,
-            "max_line_width": 74,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 262,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "gold",
-          "certified": true,
-          "stamp": "410A-870D-8A24-ADE3",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "configured_body_physics",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            290,
-            312
-          ],
-          "sha256": "241023ccb496898b30a8323d105ebdbaa39cc1505f36303755e0ab1a4e74bda1",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 2,
-            "length_lines": 23,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 290,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "8096-A525-B346-73DC",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "add_spk_bodies",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            315,
-            334
-          ],
-          "sha256": "b8948b7ceec166939fe5b014ab97fc0e5b95c703f9b0fca5f963441bf276c7d3",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 4,
-            "length_lines": 20,
-            "max_line_width": 73,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 315,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "gold",
-          "certified": true,
-          "stamp": "3E00-935B-EE11-EA71",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "configured_mutual_orbit",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            336,
-            357
-          ],
-          "sha256": "fa04e7d315f504b0cd115a58cc5ec1f19ac4b71bdb33c3eb92dbdbba242617f5",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 3,
-            "length_lines": 22,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "BA42-47A2-E31B-B81E",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "add_configured_satellites",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            361,
-            387
-          ],
-          "sha256": "e5a55bd7df93af4c671d2ed0ba7c63147bb8ab7d8182dde59287d5e0d4d2c27d",
-          "metrics": {
-            "cyclomatic_complexity": 6,
-            "parameter_count": 2,
-            "length_lines": 27,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 27,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 361,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "8C57-42EC-4FF3-0987",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_search_settings",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            391,
-            421
-          ],
-          "sha256": "fef62813aeece50ee4149a44a27f5eae71101d73db805ba7f58eea4dcaf7aef1",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 4,
-            "length_lines": 31,
-            "max_line_width": 78,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 391,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 31,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 391,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "4BDB-5F9F-BBBE-B94E",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_fallback_covariance",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            424,
-            430
-          ],
-          "sha256": "648c9d678c7f9723c537d3bee4aa5e6b4f445951a196af743e1e9b89af07e915",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 1,
-            "length_lines": 7,
-            "max_line_width": 75,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "9EFB-F61A-E8C3-9522",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "report_uncertainty",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            432,
-            443
-          ],
-          "sha256": "8a71fe44cefcf4790cad731e9ad16b46b56c16b2d6d48433b19a7fbe3bb1b62a",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 1,
-            "length_lines": 12,
-            "max_line_width": 74,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "C637-FA8D-1FF9-F5F9",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "apply_requested_uncertainty",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            445,
-            461
-          ],
-          "sha256": "e8c9ebfc06b7ce45fbd33ee04fe0e3a871d13f419313d5e294ef79cc298de36b",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 5,
-            "length_lines": 17,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 445,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-006",
-              "severity": "warning",
-              "title": "At most 4 parameters",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 4,
-              "operator": "<=",
-              "line": 445,
-              "suppressed": false
-            }
-          ],
-          "score": 91,
-          "level": "silver",
-          "certified": true,
-          "stamp": "FF06-C816-F40D-8E8A",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "keep_observable",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            465,
-            472
-          ],
-          "sha256": "2de504603ca7f0572beccb65bf4577dcccbf57277d4d3462fe5a9bf0abc44ab7",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 2,
-            "length_lines": 8,
-            "max_line_width": 78,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "FF4C-CFE2-99DA-E47F",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "shift_stars_in_ra",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            476,
-            485
-          ],
-          "sha256": "8c6e7e513e903bb5e435fe424bf16908f51e6ee17cfde293908c00b5fe5862d2",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 2,
-            "length_lines": 10,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 476,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "F407-7FD2-69DA-36E1",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "predicted_events",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            495,
-            514
-          ],
-          "sha256": "e286b4d597619e0af867471c6e9870f7c3a3c4ee67af2308fd7ef2c7ddace742",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 3,
-            "length_lines": 20,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "4C10-1B40-51CE-C90B",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "requested_outputs",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            531,
-            553
-          ],
-          "sha256": "199d441478292d6b4a4fa88d87ae3f2c9d23c6d7ab30df39a1455c2e0315b172",
-          "metrics": {
-            "cyclomatic_complexity": 7,
-            "parameter_count": 2,
-            "length_lines": 23,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "E02B-CDEF-075D-62AA",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "occult_records",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            555,
-            565
-          ],
-          "sha256": "7342f890fe1694b8be2ed38e7d30e98c42c01b63368a87ac67a6ca1abde4df23",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 1,
-            "length_lines": 11,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "412C-DB6F-5E8B-8590",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "report_written",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            569,
-            574
-          ],
-          "sha256": "32d25669f1955179a46b847015f246ae16b313eeff9095ad90b6ded8c1549ec2",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 4,
-            "length_lines": 6,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 569,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "gold",
-          "certified": true,
-          "stamp": "F348-04F0-EEFC-505D",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "write_event_files",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            577,
-            591
-          ],
-          "sha256": "922825b391d18637f9b661ed649db21322d01938503ac6141c31205fba2436cc",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 2,
-            "length_lines": 15,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "C317-1CFF-67F9-8E28",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "map_entry",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            596,
-            601
-          ],
-          "sha256": "3f3968847625bb88dc81053252aa07aca64a775cd296a52e93634e287b7170fd",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 2,
-            "length_lines": 6,
-            "max_line_width": 68,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "3A34-8F5A-99C9-94A1",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "write_maps",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            605,
-            638
-          ],
-          "sha256": "c531be2f904b9b439935f4020f3eab302627ae4f06afef67f3c5fada15074ae6",
-          "metrics": {
-            "cyclomatic_complexity": 6,
-            "parameter_count": 4,
-            "length_lines": 34,
-            "max_line_width": 74,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 605,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 605,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 34,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 605,
-              "suppressed": false
-            }
-          ],
-          "score": 58,
-          "level": "none",
-          "certified": false,
-          "stamp": "C4CE-F037-944E-F7A7",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "write_empty_event_files",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            640,
-            652
-          ],
-          "sha256": "d98a0effb87fbe65dd6cc520344882d3e43ae1076e61a17699899860a44312ff",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 1,
-            "length_lines": 13,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "8C0F-2F4A-F7B4-55CC",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "run",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            656,
-            789
-          ],
-          "sha256": "f61487c20977bb8a9d10fcbda7e0b4dc606793fd48f5b31a57e4fd3d04a8e2aa",
-          "metrics": {
-            "cyclomatic_complexity": 31,
-            "parameter_count": 2,
-            "length_lines": 134,
-            "max_line_width": 80,
-            "generic_name": true,
-            "swallowed_errors": 0,
-            "magic_numbers": 2,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "AD-004",
-              "severity": "info",
-              "title": "No generic operation names (process, execute, handle...)",
-              "metric": "generic_name",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 656,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 2,
-              "threshold": 0,
-              "operator": "==",
-              "line": 656,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-001",
-              "severity": "error",
-              "title": "Cyclomatic complexity of at most 7",
-              "metric": "cyclomatic_complexity",
-              "value": 31,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 656,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 134,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 656,
-              "suppressed": false
-            }
-          ],
-          "score": 38,
-          "level": "none",
-          "certified": false,
-          "stamp": "8DB5-347D-246C-EEC3",
-          "children": []
-        },
         {
           "kind": "function",
           "name": "main",
           "path": "astdyn/tools/ioccultcalc.cpp",
           "language": "cpp",
           "lines": [
-            791,
-            802
+            167,
+            177
           ],
-          "sha256": "4e08c40ad95ff35a8bd401f634b53855a0afac0f4e4a77dd01d2c1c39d955fb7",
+          "sha256": "813f1688fee29ea36e3fc456fc937ce7ee41dec2f6b6e2353ed580c1e833c882",
           "metrics": {
             "cyclomatic_complexity": 3,
             "parameter_count": 2,
-            "length_lines": 12,
-            "max_line_width": 78,
+            "length_lines": 11,
+            "max_line_width": 66,
             "generic_name": false,
             "swallowed_errors": 0,
-            "magic_numbers": 1,
+            "magic_numbers": 0,
             "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 791,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "E879-EEF5-C10E-EFA8",
-          "children": []
-        },
-        {
-          "kind": "class",
-          "name": "OutputFiles",
-          "path": "astdyn/tools/ioccultcalc.cpp",
-          "language": "cpp",
-          "lines": [
-            526,
-            528
-          ],
-          "sha256": "a2bebd0e4c7bfa175329428e461ad9ff12335f1876318f69d06c789ed60ec6c2",
-          "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 1,
-            "length_lines": 3
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "06C5-D33E-2D85-77A4",
+          "stamp": "CC32-730D-54C7-A510",
+          "children": []
+        },
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc.cpp",
+          "language": "cpp",
+          "lines": [
+            22,
+            162
+          ],
+          "sha256": "75844eacde792a5dddb1325ee46b47cf970ccbf1667e8b6739ff5fa39848b810",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 29,
+            "length_lines": 141
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "E8F6-5C68-1C93-F7EF",
           "children": [
             {
               "kind": "function",
-              "name": "OutputFiles::in_directory",
+              "name": "ioccultcalc::keep_observable",
               "path": "astdyn/tools/ioccultcalc.cpp",
               "language": "cpp",
               "lines": [
-                526,
-                528
+                22,
+                29
               ],
-              "sha256": "dbb682c92a8ea64d5f37a57a55ef352502b1c9b21f84d269e50ba347c659c3f6",
+              "sha256": "2de504603ca7f0572beccb65bf4577dcccbf57277d4d3462fe5a9bf0abc44ab7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "84E0-A9DE-8F21-6BEE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::shift_stars_in_ra",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                41
+              ],
+              "sha256": "437affb838ddfc4655490271fe93a183e738eb41fe89e1ac05223912766e4b2f",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F657-462A-6BF7-CF6C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::searched_candidates",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                66
+              ],
+              "sha256": "2a248f6d2a1a4b2be3f051bb26430e73b8372eb5eab69c4171f0bb289c176c9a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 23,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE76-F7E9-A08F-CF42",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::filter_candidates",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                83
+              ],
+              "sha256": "14a91f8d6417a79bdb8390dc2aeb12a665b3f00db6d574bd40f4d24e1fe9d8e3",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "ED29-F9CB-4395-41BA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::predict",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                102
+              ],
+              "sha256": "21ebb037a8ead929427c55590e932f0f2f893d85e9e8234c0610a47bb01b9786",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "106F-0552-FB62-B55B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::offline_aware_session_options",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                106,
+                113
+              ],
+              "sha256": "34f8f5dbf996302054bc8e80dd2b5ef7c4f19ec41af743ce9d9036f969407e40",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "09CE-96EA-7D67-6472",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::has_targets",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                115,
+                118
+              ],
+              "sha256": "ba3bbaa7bcea1c7bc703a1fd49960aa061693e8863bfcf57a689600094f6e637",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "47B5-D78E-1B4E-9805",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::predicted_exit_code",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                122,
+                144
+              ],
+              "sha256": "3728cd2939b7703e8a9ee0d77e4f505d801841fe2f476eed5b008dc3fdf5f612",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 23,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4219-BFBB-E11A-B52E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::command_line_exit_code",
+              "path": "astdyn/tools/ioccultcalc.cpp",
+              "language": "cpp",
+              "lines": [
+                146,
+                162
+              ],
+              "sha256": "3329d1de0051cd379f9dc7840ee4ef22cbfd0dea0d83f5c5a99bc04e405a6506",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 17,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8EE6-9510-B6C0-DF5F",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_bodies.cpp",
+      "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        130
+      ],
+      "sha256": "e40009f8a73b1f0ad1441b25e3e923ebff90156aa4f910740e9a1dc2ca8b060d",
+      "metrics": {
+        "length_lines": 130,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "488E-6E94-C702-A532",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            128
+          ],
+          "sha256": "2372e17ffa5dc296fc1391b1cd637f8bfe159e2dfb49d4664306f57153a10010",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 22,
+            "length_lines": 109
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6D6C-3678-C268-7F0B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_orbit_files",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                31
+              ],
+              "sha256": "c3841d2f0a8a30205b75fe3bb52dc31b5021a8f6f760bbb163c3b10848eb8c1b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "27E0-84C8-51EE-6AC3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::fit_observations_dir",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                43
+              ],
+              "sha256": "5da8cc3d9af290eb002eb789ae42e9c323593aec4bdc5f60e7065d07be6a4c30",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "884D-1E15-967F-F25F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_asteroid_sources",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                58
+              ],
+              "sha256": "3f5941989b3f5d78667ff86e1c494c0e8471f2b25b71cc836085459b7475f89c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 4,
+                "length_lines": 14,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 45,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EC0A-A875-6114-CF54",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::refine_when_configured",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                70
+              ],
+              "sha256": "a698b38afe36c805d0127628af5b0a3ede9cf9104c6fc4a2e85f202e6c5c685b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 61,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "57A6-A935-C079-25F9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_one_asteroid",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                74,
+                92
+              ],
+              "sha256": "e0a6dbf3269c9cb151187b1a29cae7bbdbe059ee7872861ba238ef7ba20bcb39",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 19,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 74,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E481-73E5-8CCF-607D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_asteroids",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                96,
+                116
+              ],
+              "sha256": "ab469970a70c94ad1a8c25ec36f240f25831ef625c7716259f109882c03fb5c0",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 4,
+                "length_lines": 21,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 96,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D87E-1B08-C349-8CB2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::load_bodies",
+              "path": "astdyn/tools/ioccultcalc_bodies.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                128
+              ],
+              "sha256": "73cc8e8a404b662ca7215aac098e317acda14691cdf7fd31c567bcc63c0281d8",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
+                "length_lines": 9,
                 "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -104975,7 +104328,1087 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D16B-3C8B-919F-280C",
+              "stamp": "1B0E-3DCA-4340-BE56",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_constants.hpp",
+      "path": "astdyn/tools/ioccultcalc_constants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        28
+      ],
+      "sha256": "aa326eb0833aec54dc19140af76d89c3b101e87571707e45df295b6f154e7034",
+      "metrics": {
+        "length_lines": 28,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "57DD-E0CE-DD25-06CB",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_options.cpp",
+      "path": "astdyn/tools/ioccultcalc_options.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        122
+      ],
+      "sha256": "c28e0d03868a9d8c813910095b908408de04a8ca8a37f8deb6ff3658fd042895",
+      "metrics": {
+        "length_lines": 122,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "51F6-4A34-ECFD-0D61",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_options.cpp",
+          "language": "cpp",
+          "lines": [
+            7,
+            120
+          ],
+          "sha256": "34c55407e98c6c89ff0a231b61dc2e0d13476e807e990e088b078a2370cffca5",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 114
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "5396-0C52-1C02-0846",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_search_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                7,
+                19
+              ],
+              "sha256": "4336fb88ccd5aa4835fd58accd2ba7049dae4c67a998da51af8cc30a5caa94b2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "286A-7943-5343-3B96",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_output_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                37
+              ],
+              "sha256": "3801f6b314c16ddf9d8b74147b433b4a030ffb584a15d5c12d735eb2d7cdf680",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "58B8-4D38-F3FF-B432",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_site_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                55
+              ],
+              "sha256": "05ae9710bc448584edbb5280df93345cb3160a1bd037877f780bb3fb07f40cd2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7FE1-CA95-A88C-1754",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_uncertainty_and_map_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                73
+              ],
+              "sha256": "4ea405bd26cfa4c4275c117a304dbd892cd4dab1623e7fc9ca946a36634cd82d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5386-E9A5-311E-F1FF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_catalog_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                89
+              ],
+              "sha256": "63c0bb3a64f0fd3bb621c4baf69cbd29e1970264f2e10ebd5cb569950a6c711a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "04F8-19A2-EE21-C7D6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_offline_data_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                91,
+                104
+              ],
+              "sha256": "07c23c3831035dc723c40360a360fc4ed6740646f96398fb7e5fabb8b3fecc81",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "26FB-EFA7-756C-5B8F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::cli_options",
+              "path": "astdyn/tools/ioccultcalc_options.cpp",
+              "language": "cpp",
+              "lines": [
+                108,
+                120
+              ],
+              "sha256": "2f2e73f715f6ea49b194351213d1ca9fe9ace6ccf8cd60e3d215ae26829b9506",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 13,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F0C9-9D5D-5919-B77C",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_outputs.cpp",
+      "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        164
+      ],
+      "sha256": "53c825f7ba64702105116931134847553936e5e5cb16896d1b2d9261e304a044",
+      "metrics": {
+        "length_lines": 164,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CC71-8BEB-5941-4D33",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+          "language": "cpp",
+          "lines": [
+            18,
+            162
+          ],
+          "sha256": "1e9939ed966188226ccabb87a18b3796c1eda38222c08d0bd8d333b7b76c08cf",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 35,
+            "length_lines": 145
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "A3F2-E69A-E380-B267",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::predicted_event",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                18,
+                32
+              ],
+              "sha256": "15d7b9dba90029ef4e84cda354b9b39ad748f89a3a54e77870e62b5d442531b5",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0225-C3AD-30F7-2339",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::occult_records",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                44
+              ],
+              "sha256": "7342f890fe1694b8be2ed38e7d30e98c42c01b63368a87ac67a6ca1abde4df23",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1C47-1444-D55D-031F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::report_written",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                60
+              ],
+              "sha256": "306f5d7785e197caa37d8b3677210e14712921a20d2ad599a661229efc7a5a0a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3A06-4620-1BAF-2599",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::write_event_files",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                76
+              ],
+              "sha256": "74193ffedf25307678d378a221605efb6a4d51e98726bbbfa5a7d713619183f0",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "968E-CB28-FCB4-6603",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::map_entry",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                78,
+                85
+              ],
+              "sha256": "882c0c9abacb90c7434887bd620f601a02b0c6434e08a5fb4ff139502cc35f59",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D65F-C279-4C4D-347E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::write_overview_maps",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                103
+              ],
+              "sha256": "7c580ed5099c6f9e57f03305822fbf0d67ee05fb826347a5ad49272a06a11bc7",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 89,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F980-2D03-CBAF-EE43",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::write_event_map",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                106,
+                118
+              ],
+              "sha256": "86f1f1efaa6b83ac5a5a0a5c0125a3d99127387e6651e9b82f89dcb2fa1c104b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 106,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C564-C913-D9B9-6059",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::overview_view",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                121,
+                129
+              ],
+              "sha256": "72bd545c63cae5cd65b92db9b169cc1fb9a38bc84dc31c8f2d471fd0088413bf",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7D53-2F9D-EC3F-63F9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::write_maps",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                131,
+                142
+              ],
+              "sha256": "e36c441edb9175f68728b807316afb592e66a277b60ce8d905d1eb95a163641c",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 4,
+                "length_lines": 12,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 131,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A033-1267-CF29-DB23",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::export_events",
+              "path": "astdyn/tools/ioccultcalc_outputs.cpp",
+              "language": "cpp",
+              "lines": [
+                146,
+                162
+              ],
+              "sha256": "a42187be2bb17d2763cc1f3ba3750f99417633f257e863a62a698c7b5667faea",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 3,
+                "length_lines": 17,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8A41-F558-06C5-5334",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_parts.hpp",
+      "path": "astdyn/tools/ioccultcalc_parts.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        105
+      ],
+      "sha256": "3500a675fd8b3750fae644a662ce9f76df639b79296a7a7110b37b9937691ae7",
+      "metrics": {
+        "length_lines": 105,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D7EC-C857-B791-1E06",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_parts.hpp",
+          "language": "cpp",
+          "lines": [
+            33,
+            39
+          ],
+          "sha256": "137cee470b4fe41d488ecc38195bc95da1ce21c1889da40244af4e6998ee08ab",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 3,
+            "length_lines": 7
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9169-1E8F-57F2-B8BB",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::option_or_config",
+              "path": "astdyn/tools/ioccultcalc_parts.hpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                39
+              ],
+              "sha256": "47b04ba342ad321d0a0b818d9f1118b0bd034f975d3e0b88f85e27a11b015c13",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FEBD-4DFB-5062-B5D7",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_requests.cpp",
+      "path": "astdyn/tools/ioccultcalc_requests.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        146
+      ],
+      "sha256": "3eb405ce7bb7662258f1a880352ea458026ae5bec744ffccdb48ca06a7ea28f6",
+      "metrics": {
+        "length_lines": 146,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0E98-CC2C-A995-361D",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_requests.cpp",
+          "language": "cpp",
+          "lines": [
+            11,
+            144
+          ],
+          "sha256": "f4b2471932401c1d368da9b6e738678a8bae6caf8efcee6cf20daee1ac279cd2",
+          "metrics": {
+            "method_count": 11,
+            "weighted_complexity": 28,
+            "length_lines": 134
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7FCA-B7BE-21BA-F1FB",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::expand_all_asteroids",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                11,
+                16
+              ],
+              "sha256": "ff3ef6707404ce877bc69f54af068ccc6a671d53b189d70884c024d27083f90f",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "592E-01B6-2581-62B3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_asteroids",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                30
+              ],
+              "sha256": "a373f26b7c49f860a7d79762658f45b4639ca3f5562761a568b1138bcd70f9ca",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C75A-772C-BB86-CBFE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_start_jd",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                39
+              ],
+              "sha256": "920b421c2086af6371f554579d1da44a8741796907b3e77f3de48b1791327d09",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C282-187D-7DB5-9D54",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::read_filter_keys",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                51
+              ],
+              "sha256": "88a89aee096bc09ea4de1f587a5fbc81d08d9cac99f8be3978d8308a9cbc0992",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9D8E-F6E9-E2F3-3449",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::read_filter_options",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                53,
+                69
+              ],
+              "sha256": "26348afbb893a4edbe080b9f1f8e156d0cf8a569a244003499901638f7260799",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 17,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2D4F-49FB-16B2-6F02",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::option_or_key",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                77
+              ],
+              "sha256": "93cbef0237a5f322980f20452c90930d915e1d162753555c01b6e046918a8eee",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CD16-8012-EBDA-BB8B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_targets",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                83,
+                90
+              ],
+              "sha256": "b58aaaa675e7b2c99cbbebc8ba8a95a3a50c91e66400b2a32ff63250d9b8875f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7B83-1AC1-94C7-0DA9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_duration_days",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                94,
+                103
+              ],
+              "sha256": "482b99017f370fe78330b076cddb1499c8441a994ab7cd87c5e3419876fa4cc2",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DFBC-2141-5B41-6110",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::session_options",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                105,
+                116
+              ],
+              "sha256": "58b718496a2bbfc6ce2699a130d0a4983f39e529e22a46ececb35ad99d49d550",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AE8-39C9-62C6-73DA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_search_settings",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                128
+              ],
+              "sha256": "7f0005ddc3b09691f076817e1052127ae93cba97a5a1d667606b1aaf5e44b31c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "266A-5461-1724-332C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_outputs",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                130,
+                144
+              ],
+              "sha256": "dcc067c318315fd7b8dc591db3c387a9ab3b1d69242bc4697277e9c36fa1cbb0",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE90-A87F-F779-9FCF",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "ioccultcalc::OutputFiles",
+          "path": "astdyn/tools/ioccultcalc_requests.cpp",
+          "language": "cpp",
+          "lines": [
+            79,
+            81
+          ],
+          "sha256": "008b36d64fcd6f568e0bfc7864b691c4307e6f444ae841dc369c887d29642585",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 1,
+            "length_lines": 3
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B22E-C3AD-F17A-6E98",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::OutputFiles::in_directory",
+              "path": "astdyn/tools/ioccultcalc_requests.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                81
+              ],
+              "sha256": "54db8ef09bb14951d91c450047ff8433318e5b13c7310866a9274ecff1031c85",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "85A1-4054-6D9D-7F75",
               "children": []
             }
           ]
@@ -106373,6 +106806,382 @@
           "certified": false,
           "stamp": "E6EC-F702-A7A2-D725",
           "children": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_system.cpp",
+      "path": "astdyn/tools/ioccultcalc_system.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        123
+      ],
+      "sha256": "886afd88606fae3922cdc6f35740833b07a9fd7c72c00e79500ab2fc5eb55fe2",
+      "metrics": {
+        "length_lines": 123,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C1EB-DB27-93FD-5358",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_system.cpp",
+          "language": "cpp",
+          "lines": [
+            11,
+            121
+          ],
+          "sha256": "5cf6e455a8954cd6b75384fa77344cb1b3ea4c3e5e7ec3acf22a03e2b85de5de",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 18,
+            "length_lines": 111
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "08C0-9F64-C311-E130",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::configured_body_physics",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                11,
+                34
+              ],
+              "sha256": "8e2485a4e0932b841bc40346b3013b3ebc2f1d9fc0c26c5dbf7bbca1633be52f",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 24,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0080-4F8F-11B3-3C80",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_spk_bodies",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                56
+              ],
+              "sha256": "b8948b7ceec166939fe5b014ab97fc0e5b95c703f9b0fca5f963441bf276c7d3",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 4,
+                "length_lines": 20,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 37,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0EEF-4BB8-B904-386B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::orbit_plane",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                65
+              ],
+              "sha256": "d18480b20e8dd071114c047d2264991cbbe2a6cd41f35a71d1c8b6632822725d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3204-4E30-04F9-F9E4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::configured_mutual_orbit",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                67,
+                82
+              ],
+              "sha256": "e97f05c6770b57e81083c8f5d4f8a27518d10bb79a7a1044a90f7efdab297a92",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 16,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0C4E-73B1-D7CD-7FB3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_configured_satellite",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                85,
+                108
+              ],
+              "sha256": "16b769febfd3baeb628b95dd2f64ce8a00cf8860ab47c7f2c153f1422af4c326",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 24,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9524-D843-C22B-BC5D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::add_system_bodies",
+              "path": "astdyn/tools/ioccultcalc_system.cpp",
+              "language": "cpp",
+              "lines": [
+                112,
+                121
+              ],
+              "sha256": "2f9f46fc977e9150e65c25294b0be5111e037a6a93aa330d7e5b1e73e23967a7",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5FC0-6BC6-A38A-05D4",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+      "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        81
+      ],
+      "sha256": "5f261b2e077631a0fba0b52e8f4218509741eff8c8956cf76cc05acce13982e1",
+      "metrics": {
+        "length_lines": 81,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "6968-5F62-8C51-1915",
+      "children": [
+        {
+          "kind": "class",
+          "name": "ioccultcalc",
+          "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            79
+          ],
+          "sha256": "a9a1c276e68322416ce136f68dc8cf56501c50bb023fbcf2fd9bcf08899d4288",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 17,
+            "length_lines": 63
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "11AA-551B-05E3-F06B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_fallback_covariance",
+              "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                23
+              ],
+              "sha256": "648c9d678c7f9723c537d3bee4aa5e6b4f445951a196af743e1e9b89af07e915",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B50-E819-A10F-207A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::report_uncertainty",
+              "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                36
+              ],
+              "sha256": "8a71fe44cefcf4790cad731e9ad16b46b56c16b2d6d48433b19a7fbe3bb1b62a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "24EC-5E93-3184-9AB4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::requested_uncertainty",
+              "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                54
+              ],
+              "sha256": "868aa49eea4626feeefeab8f10f1c58db3ba811339a28cf63e09cd46db459fe1",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0360-B35C-617D-C743",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioccultcalc::apply_requested_uncertainty",
+              "path": "astdyn/tools/ioccultcalc_uncertainty.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                79
+              ],
+              "sha256": "bc03173033eb4d0abc67705ce4fae860fb784268b5d98fad9d3396d4fd961d94",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 22,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7111-B400-B7D0-4280",
+              "children": []
+            }
+          ]
         }
       ]
     },
@@ -109108,5 +109917,5 @@
       ]
     }
   ],
-  "certificate_id": "C075-7A3E-4A93-A625"
+  "certificate_id": "56F2-2CF1-7FAB-5497"
 }

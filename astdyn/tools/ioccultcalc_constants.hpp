@@ -1,0 +1,28 @@
+#pragma once
+/// Defaults and fixed choices of the ioccultcalc command line.
+
+namespace ioccultcalc {
+
+/// Search window and star limits when neither option nor key gives one.
+inline constexpr double DEFAULT_DURATION_DAYS = 1.0;
+inline constexpr double DEFAULT_MAG_LIMIT = 15.0;
+/// Stars of a --star file were chosen by the caller: no magnitude cut.
+inline constexpr double STAR_FILE_MAG_LIMIT = 99.0;
+/// "*" expands to 1..objects.all_max.
+inline constexpr int DEFAULT_ALL_ASTEROIDS_MAX = 1000;
+
+/// system_bodies.<id> without physical data: placeholders, with a warning.
+inline constexpr double PLACEHOLDER_SATELLITE_DIAMETER_KM = 10.0;
+inline constexpr double PLACEHOLDER_SATELLITE_H_MAG = 15.0;
+inline constexpr double UNSET_H_MAG = 999.0;
+inline constexpr double DEFAULT_G_SLOPE = 0.15;
+
+inline constexpr double MAS_PER_DEGREE = 3600000.0;
+/// Zoom of the map drawn for each single event.
+inline constexpr double SINGLE_EVENT_ZOOM = 4.0;
+
+/// Exit codes: 0 done, 1 error, 3 refused network access in off-line mode.
+inline constexpr int EXIT_ERROR = 1;
+inline constexpr int EXIT_OFFLINE_REFUSED = 3;
+
+}  // namespace ioccultcalc

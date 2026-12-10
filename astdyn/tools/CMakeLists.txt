@@ -29,6 +29,10 @@ foreach(tool_name IN ITEMS ioccultcalc bsp_info satellite_band)
     astdyn_add_tool(${tool_name})
 endforeach()
 
+target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
+    ioccultcalc_requests.cpp ioccultcalc_bodies.cpp ioccultcalc_system.cpp
+    ioccultcalc_outputs.cpp ioccultcalc_uncertainty.cpp)
+
 install(TARGETS ioccultcalc bsp_info satellite_band RUNTIME DESTINATION bin)
 install(PROGRAMS ioccultcalc_setup.py scarica_gaia_satelliti.py DESTINATION bin)
 

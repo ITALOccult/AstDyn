@@ -1,0 +1,105 @@
+#pragma once
+/// The pieces of ioccultcalc: options, bodies to load, outputs to write.
+
+#include <boost/program_options.hpp>
+#include <string>
+#include <vector>
+
+#include "astdyn/AstDyn.hpp"
+#include "astdyn/core/IOCConfig.hpp"
+#include "astdyn/pipeline/Pipeline.hpp"
+
+namespace ioccultcalc {
+
+namespace po = boost::program_options;
+using namespace astdyn;
+using namespace astdyn::pipeline;
+
+/// The parsed command line and the configuration file it names.
+struct CommandLine {
+    po::variables_map vm;
+    core::IOCConfig config;
+};
+
+/// A setting given both as an option and as a configuration key.
+struct OptionKey {
+    std::string option;
+    std::string key;
+};
+
+/// The command-line option when given, else the configuration key, else
+/// @p fallback.
+template <typename T>
+T option_or_config(const CommandLine& cli, const OptionKey& names,
+                   const T& fallback) {
+    const auto& vm = cli.vm;
+    if (vm.count(names.option) && !vm[names.option].defaulted())
+        return vm[names.option].as<T>();
+    return cli.config.get<T>(names.key, fallback);
+}
+
+/// The option when given, else the configuration key, else "".
+std::string option_or_key(const CommandLine& cli, const OptionKey& names);
+
+/// What to search: asteroids, SPK bodies and the start of the window.
+struct Targets {
+    std::vector<std::string> asteroid_ids;
+    double start_jd = 0.0;
+    std::string system_kernel;
+    std::string system_ids;
+};
+
+/// Everything a phase of the prediction reads or fills.
+struct Prediction {
+    const CommandLine& cli;
+    const Targets& targets;
+    const StarSelection& stars;
+    Session& session;
+    BodySet& bodies;
+};
+
+/// Where the outputs go and what they are called.
+struct OutputFiles {
+    std::string directory;
+    std::string prefix;
+    std::string xml;
+    std::string json;
+    std::string svg;
+    std::string kml;
+    bool should_write_empty = false;
+
+    [[nodiscard]] std::string in_directory(const std::string& name) const;
+};
+
+// --- ioccultcalc_options.cpp ---
+po::options_description cli_options();
+
+// --- ioccultcalc_requests.cpp ---
+Targets requested_targets(const CommandLine& cli);
+double requested_duration_days(const CommandLine& cli, double start_jd);
+SessionOptions session_options(const po::variables_map& vm);
+SearchSettings requested_search_settings(const CommandLine& cli,
+                                         const SearchSettings& defaults,
+                                         double mag_limit);
+OutputFiles requested_outputs(const CommandLine& cli);
+
+// --- ioccultcalc_bodies.cpp ---
+/// Phases 3-5: asteroids, SPK bodies and configured satellites.
+void load_bodies(const Prediction& prediction);
+
+// --- ioccultcalc_system.cpp ---
+/// Bodies of --bsp / --system-ids and satellites of system_bodies.<id>.
+void add_system_bodies(const Prediction& prediction);
+
+// --- ioccultcalc_uncertainty.cpp ---
+/// Phase 7: track uncertainty from --covariance or from the .eq1.
+void apply_requested_uncertainty(const Prediction& prediction,
+                                 std::vector<Candidate>& candidates);
+
+// --- ioccultcalc_outputs.cpp ---
+/// Phases 9-10: shadow paths, event files and maps.
+void export_events(const Prediction& prediction,
+                   const std::vector<Candidate>& candidates,
+                   const OutputFiles& outputs);
+
+}  // namespace ioccultcalc
