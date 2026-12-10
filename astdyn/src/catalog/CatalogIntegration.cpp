@@ -235,9 +235,11 @@ ChebyshevSegment fit_chebyshev(
 }
 
 ChebyshevSegment fit_chebyshev_da_posizione(
-    const FornitorePosizione& posizione, time::EpochTDB center_epoch,
-    double duration_days, int degree,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem) {
+    const FornitorePosizione& posizione, const ChebyshevFitSpan& span,
+    const std::string& ephemeris_file) {
+    const time::EpochTDB center_epoch = span.center_epoch;
+    const double duration_days = span.duration_days;
+    const int degree = span.degree;
     const double t_start = center_epoch.jd() - duration_days / 2.0;
     const double t_end = center_epoch.jd() + duration_days / 2.0;
 
@@ -257,7 +259,7 @@ ChebyshevSegment fit_chebyshev_da_posizione(
     a_settings.frame_conversion_to_equatorial = true;
 
     astdyn::AstDynConfig cfg_locale;
-    if (ephem) cfg_locale.ephemeris_type = EphemerisType::DE441;
+    cfg_locale.ephemeris_file = ephemeris_file;
 
     for (int i = 0; i < N; ++i) {
         const double tau = -1.0 + 2.0 * i / (N - 1);
@@ -310,20 +312,17 @@ ChebyshevSegment fit_chebyshev_da_posizione(
     return seg;
 }
 
-ChebyshevSegment fit_chebyshev_spk(
-    astdyn::io::SPKReader& reader, int target_id, time::EpochTDB center_epoch,
-    double duration_days, int degree,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem) {
+ChebyshevSegment fit_chebyshev_spk(astdyn::io::SPKReader& reader,
+                                   int target_id, const ChebyshevFitSpan& span,
+                                   const std::string& ephemeris_file) {
     // La logica astrometrica sta in fit_chebyshev_da_posizione: qui si fornisce
     // soltanto la sorgente delle posizioni.
     // Il kernel da' stati EQUATORIALI J2000 relativi al centro del segmento;
     // il fornitore deve dare posizioni eliocentriche ECLITTICHE.
-    auto da_kernel = [&reader, target_id, &ephem](double et) {
-        return spk_heliocentric_ecliptic_km(reader, {target_id, et},
-                                            ephem.get());
+    auto da_kernel = [&reader, target_id](double et) {
+        return spk_heliocentric_ecliptic_km(reader, {target_id, et}, nullptr);
     };
-    return fit_chebyshev_da_posizione(da_kernel, center_epoch, duration_days,
-                                      degree, ephem);
+    return fit_chebyshev_da_posizione(da_kernel, span, ephemeris_file);
 }
 
 std::vector<Star> find_stars_near_segment(const GaiaDR3Catalog& catalog,

@@ -150,8 +150,10 @@ OrbitingChebyshevEphemeris::OrbitingChebyshevEphemeris(
     // di qualche giorno percorre in un giorno una frazione modesta di orbita.
     for (const SegmentSpan& span : daily_segment_spans(jd_start_, jd_end_))
         segments_.push_back(catalog::fit_chebyshev_da_posizione(
-            posizione, time::EpochTDB::from_jd(span.center_jd),
-            span.duration_days, window.degree));
+            posizione,
+            {time::EpochTDB::from_jd(span.center_jd), span.duration_days,
+             window.degree},
+            config.ephemeris_file));
 }
 
 std::tuple<double, double, double> OrbitingChebyshevEphemeris::evaluate(

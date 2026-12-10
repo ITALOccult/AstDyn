@@ -8,13 +8,19 @@
 #include <vector>
 #include <memory>
 
+namespace astdyn {
+struct AstDynConfig;
+}
+
 namespace astdyn::astrometry {
 
 class SPKChebyshevEphemeris : public IChebyshevEphemeris {
 public:
-    /// Daily segments fitted to body @p naif_id of @p reader over @p window.
+    /// Daily segments fitted to body @p naif_id of @p reader over @p window,
+    /// seen from the Earth of the planetary ephemeris configured in @p config.
     SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
-                          const ChebyshevWindow& window);
+                          const ChebyshevWindow& window,
+                          const AstDynConfig& config);
 
     std::tuple<double, double, double> evaluate(
         time::EpochTDB epoch) const override;

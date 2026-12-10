@@ -21,11 +21,13 @@ constexpr int CERES_NAIF_ID = 2000001;
 
 const char* asteroid_kernel() { return std::getenv("ASTDYN_ASTEROID_SPK"); }
 
-astrometry::SPKChebyshevEphemeris ceres_ephemeris(io::SPKReader& reader) {
+astrometry::SPKChebyshevEphemeris ceres_ephemeris(
+    io::SPKReader& reader, const AstDynConfig& config = {}) {
     return {
         CERES_NAIF_ID,
         reader,
-        {time::EpochTDB::from_mjd(61396.0), time::EpochTDB::from_mjd(61402.0)}};
+        {time::EpochTDB::from_mjd(61396.0), time::EpochTDB::from_mjd(61402.0)},
+        config};
 }
 
 }  // namespace
@@ -110,7 +112,8 @@ TEST(SPKChebyshevEphemeris, AgreesWithPropagatedOrbit) {
         GTEST_SKIP() << "ASTDYN_ASTEROID_SPK o ASTDYN_EPHEMERIS_PATH non "
                         "impostate";
     io::SPKReader reader(asteroid_kernel());
-    const auto ephemeris = ceres_ephemeris(reader);
+    const auto ephemeris =
+        ceres_ephemeris(reader, propagation_config(planets));
     const auto orbit = ceres_astdys_orbit();
     for (double mjd = 61396.0; mjd <= 61402.0; mjd += 1.5) {
         const auto t = time::EpochTDB::from_mjd(mjd);
@@ -122,5 +125,24 @@ TEST(SPKChebyshevEphemeris, AgreesWithPropagatedOrbit) {
         EXPECT_NEAR((ra_spk - ra) * cos_dec * 3600.0, 0.0, 1.0) << mjd;
         EXPECT_NEAR((dec_spk - dec) * 3600.0, 0.0, 1.0) << mjd;
         EXPECT_NEAR(dist_spk, dist, 1e-5) << mjd;
+    }
+}
+
+// The Earth must come from the configured planetary ephemeris: the segments
+// used to read a default path (~/.ioccultcalc/ephemerides/de441.bsp or
+// ASTDYN_EPHEMERIS_PATH) whatever --ephemeris said, and a search with SPK
+// bodies found nothing, without an error, where that file was missing.
+TEST(SPKChebyshevEphemeris, UsesConfiguredPlanetaryEphemeris) {
+    if (!asteroid_kernel()) GTEST_SKIP() << "ASTDYN_ASTEROID_SPK non impostata";
+    io::SPKReader reader(asteroid_kernel());
+    AstDynConfig config;
+    config.ephemeris_file = "/nonexistent/planets.bsp";
+    try {
+        (void)ceres_ephemeris(reader, config);
+        FAIL() << "the configured ephemeris file was not used";
+    } catch (const std::exception& error) {
+        EXPECT_NE(std::string(error.what()).find("planets.bsp"),
+                  std::string::npos)
+            << error.what();
     }
 }

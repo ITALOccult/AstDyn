@@ -138,20 +138,25 @@ namespace astdyn::catalog {
     time::EpochTDB center_epoch, double duration_days,
     const astdyn::AstDynConfig& cfg, int degree = 12);
 
+/// Time span of one Chebyshev segment and the degree of its polynomials.
+struct ChebyshevFitSpan {
+    time::EpochTDB center_epoch;  ///< centre of the segment (TDB)
+    double duration_days;         ///< total length of the segment
+    int degree = 12;              ///< polynomial degree
+};
+
 /**
  * @brief Generate a Chebyshev polynomial approximation for an SPK-based body.
  *
- * @param reader         Initialized SPKReader.
- * @param target_id      NAIF ID of the body.
- * @param center_epoch   Target epoch for the center of the segment (TDB).
- * @param duration_days  Total time window duration [days].
- * @param degree         Chebyshev polynomial degree (default: 12).
+ * @param reader          Initialized SPKReader.
+ * @param target_id       NAIF ID of the body.
+ * @param span            Segment centre, length and degree.
+ * @param ephemeris_file  Planetary ephemeris for the observer (Earth).
  * @return Chebyshev coefficients for geocentric RA, Dec and Distance.
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_spk(
-    astdyn::io::SPKReader& reader, int target_id, time::EpochTDB center_epoch,
-    double duration_days, int degree = 12,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr);
+    astdyn::io::SPKReader& reader, int target_id, const ChebyshevFitSpan& span,
+    const std::string& ephemeris_file);
 
 /**
  * @brief Fornisce la posizione eliocentrica di un corpo a un dato istante.
@@ -171,11 +176,12 @@ using FornitorePosizione = std::function<Eigen::Vector3d(double et_tdb)>;
  *
  * Il fornitore viene interrogato all'istante di EMISSIONE della luce, quindi
  * gia' corretto per il tempo di percorrenza: l'iterazione e' interna.
+ * La posizione della Terra viene dalle effemeridi planetarie @p ephemeris_file
+ * (quelle configurate, non un percorso predefinito).
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_da_posizione(
-    const FornitorePosizione& posizione, time::EpochTDB center_epoch,
-    double duration_days, int degree = 12,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr);
+    const FornitorePosizione& posizione, const ChebyshevFitSpan& span,
+    const std::string& ephemeris_file);
 
 /**
  * @brief Find stars along a specific Chebyshev segment corridor.

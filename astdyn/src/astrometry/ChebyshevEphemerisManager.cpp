@@ -20,7 +20,8 @@ void ChebyshevEphemerisManager::add_system_body(
     const std::string& id, int naif_id, io::SPKReader& reader,
     const ChebyshevWindow& window) {
     ephemerides_[id] =
-        std::make_unique<SPKChebyshevEphemeris>(naif_id, reader, window);
+        std::make_unique<SPKChebyshevEphemeris>(naif_id, reader, window,
+                                                config_);
 }
 
 void ChebyshevEphemerisManager::add_orbiting_body(

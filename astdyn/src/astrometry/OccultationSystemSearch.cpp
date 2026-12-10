@@ -75,7 +75,8 @@ void scan_bodies(StarSystems& systems, const SpkSystemSearch& search,
                  const CandidateSearch& candidates, io::SPKReader& kernel) {
     for (const auto& id : search.naif_ids) {
         const SPKChebyshevEphemeris ephemeris(std::stoi(id), kernel,
-                                              {search.start, search.end});
+                                              {search.start, search.end},
+                                              candidates.engine.config());
         const SystemBodyScan scan{id, ephemeris, candidates, systems};
         double jd = search.start.jd();
         while (jd < search.end.jd()) jd = scan_segment_or_skip(scan, jd);

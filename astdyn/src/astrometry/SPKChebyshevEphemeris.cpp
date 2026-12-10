@@ -1,4 +1,5 @@
 #include "astdyn/astrometry/SPKChebyshevEphemeris.hpp"
+#include "astdyn/AstDynEngine.hpp"
 #include "astdyn/astrometry/ChebyshevDefaults.hpp"
 #include "astdyn/catalog/CatalogIntegration.hpp"
 #include "astdyn/core/Constants.hpp"
@@ -8,7 +9,8 @@
 namespace astdyn::astrometry {
 
 SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
-                                             const ChebyshevWindow& window)
+                                             const ChebyshevWindow& window,
+                                             const AstDynConfig& config)
     : start_epoch_(window.start), end_epoch_(window.end) {
     jd_start_ = window.start.jd();
     jd_end_ = window.end.jd();
@@ -20,8 +22,9 @@ SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
              first_segment_start() + DAILY_SEGMENT_HALF_SPAN_DAYS;
          center_jd - DAILY_SEGMENT_HALF_SPAN_DAYS < jd_end_; center_jd += 1.0) {
         segments_.push_back(catalog::fit_chebyshev_spk(
-            reader, naif_id, time::EpochTDB::from_jd(center_jd), 1.0,
-            window.degree));
+            reader, naif_id,
+            {time::EpochTDB::from_jd(center_jd), 1.0, window.degree},
+            config.ephemeris_file));
     }
 }
 
