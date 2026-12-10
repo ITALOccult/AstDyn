@@ -161,7 +161,7 @@ std::shared_ptr<propagation::Integrator> Configurator::createIntegrator(
         } else if (type == "Gauss") {
             double req_accuracy = j["integrator"].value("req_accuracy", 1e-12);
             return std::make_shared<propagation::GaussIntegrator>(
-                propagation::GaussSettings{req_accuracy, initial_step});
+                propagation::GaussSettings{initial_step, req_accuracy});
         } else {
             // Default to RKF78
             double min_step = j["integrator"].value("min_step", 1e-6);

@@ -40,6 +40,7 @@ add_executable(astdyn_unit_tests
     test_multibody_propagator.cpp
     test_spk_chebyshev.cpp
     test_occultation_naming.cpp
+    test_configurator_integrator.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
