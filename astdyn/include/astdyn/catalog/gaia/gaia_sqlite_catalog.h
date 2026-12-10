@@ -78,6 +78,11 @@ private:
     };
     BandCache band_cache_;
 
+    /// The cached polar band, when it is this band at this magnitude.
+    const std::vector<GaiaStar>* cachedPolarBand(double dec_min,
+                                                 double dec_max,
+                                                 double max_mag) const;
+
     void openDatabase();
     void closeDatabase();
 };
