@@ -31,8 +31,14 @@ constexpr double EARTH_RADIUS_M = 6378137.0;
 double centuries_since_j2000(double jd_tt) { return (jd_tt - 2451545.0) / 36525.0; }
 
 double rotation_angle_between_rad(const Eigen::Matrix3d& a, const Eigen::Matrix3d& b) {
+    // acos((trace - 1) / 2) cannot resolve small angles: near 1 its argument
+    // moves by one ulp (1.1e-16) per ~1.5e-8 rad, so a two-ulp rounding
+    // difference in the trace (FMA under -march=native, for one) reads as
+    // ~4000 microarcsec. atan2 of the antisymmetric part over the trace is
+    // accurate at every angle.
     const Eigen::Matrix3d m = a * b.transpose();
-    return std::acos(std::clamp((m.trace() - 1.0) / 2.0, -1.0, 1.0));
+    const Eigen::Vector3d axis(m(2, 1) - m(1, 2), m(0, 2) - m(2, 0), m(1, 0) - m(0, 1));
+    return std::atan2(axis.norm(), m.trace() - 1.0);
 }
 }  // namespace
 

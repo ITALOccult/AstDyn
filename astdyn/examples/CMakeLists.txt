@@ -78,13 +78,13 @@ target_link_libraries(test_kahan_energy PRIVATE astdyn)
 # target_link_libraries(critical_validation PRIVATE astdyn Eigen3::Eigen)
 
 add_executable(debug_hzn debug_hzn.cpp)
-target_link_libraries(debug_hzn PRIVATE astdyn curl)
+target_link_libraries(debug_hzn PRIVATE astdyn CURL::libcurl)
 
 # add_executable(debug_engine debug_engine.cpp)
 # target_link_libraries(debug_engine PRIVATE astdyn curl Eigen3::Eigen)
 
 add_executable(scientific_validation scientific_validation.cpp)
-target_link_libraries(scientific_validation PRIVATE astdyn Eigen3::Eigen curl)
+target_link_libraries(scientific_validation PRIVATE astdyn Eigen3::Eigen CURL::libcurl)
 
 # AAS Propagation Demo
 # add_executable(aas_propagation_demo aas_propagation_demo.cpp)
@@ -92,18 +92,18 @@ target_link_libraries(scientific_validation PRIVATE astdyn Eigen3::Eigen curl)
 
 # AAS vs SABA4 vs RKF78 integrator benchmark suite
 add_executable(benchmark_integrators benchmark_integrators.cpp)
-target_link_libraries(benchmark_integrators PRIVATE astdyn Eigen3::Eigen curl)
+target_link_libraries(benchmark_integrators PRIVATE astdyn Eigen3::Eigen CURL::libcurl)
 
 # Long-term benchmark: 12 asteroids × 3 integrators × 6 tests
 add_executable(benchmark_long_term benchmark_long_term.cpp)
-target_link_libraries(benchmark_long_term PRIVATE astdyn Eigen3::Eigen curl)
+target_link_libraries(benchmark_long_term PRIVATE astdyn Eigen3::Eigen CURL::libcurl)
 
 # IAS15/REBOUND Comparison Benchmarks
 add_executable(benchmark_short_term benchmark_short_term.cpp)
-target_link_libraries(benchmark_short_term PRIVATE astdyn Eigen3::Eigen curl)
+target_link_libraries(benchmark_short_term PRIVATE astdyn Eigen3::Eigen CURL::libcurl)
 
 add_executable(benchmark_long_term_v2 benchmark_long_term_v2.cpp)
-target_link_libraries(benchmark_long_term_v2 PRIVATE astdyn Eigen3::Eigen curl)
+target_link_libraries(benchmark_long_term_v2 PRIVATE astdyn Eigen3::Eigen CURL::libcurl)
 
 # SABA4 Reversibility Test
 add_executable(test_reversibility_saba4 test_reversibility_saba4.cpp)

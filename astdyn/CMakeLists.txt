@@ -87,9 +87,22 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # Find or fetch Eigen3
-find_package(Eigen3 3.4 QUIET)
+# An Eigen fetched by an earlier configure (one that failed later, e.g. on a
+# missing dependency) leaves Eigen3_DIR pointing at its build tree, whose
+# Eigen3Targets.cmake is only written by a successful generate: finding it
+# again aborts the configure. Forget it and fetch again.
+if(Eigen3_DIR MATCHES "^${CMAKE_BINARY_DIR}/")
+    unset(Eigen3_DIR CACHE)
+endif()
+# Eigen 3.4 calls export(PACKAGE), which writes the build tree into the user
+# package registry (~/.cmake/packages) and leaks it into other projects.
+find_package(Eigen3 3.4 QUIET NO_CMAKE_PACKAGE_REGISTRY)
 if(NOT Eigen3_FOUND)
     message(STATUS "Eigen3 not found, fetching from GitLab...")
+    set(CMAKE_EXPORT_NO_PACKAGE_REGISTRY ON)
+    # Eigen's own test suite (~840 tests, not built by default) would otherwise
+    # be registered with ctest and show up as "Not Run" failures.
+    set(BUILD_TESTING OFF CACHE BOOL "Build the tests of fetched dependencies")
     include(FetchContent)
     FetchContent_Declare(
         Eigen3

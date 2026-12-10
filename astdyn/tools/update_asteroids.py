@@ -136,6 +136,45 @@ def upsert(cur, rec):
     )
 
 
+# Schema di allnum.db per un'installazione nuova. Le colonne sono quelle lette
+# da ioccultcalc.cpp, orchestrator.py e importa_diametri.py; i cataloghi OEF di
+# AstDyS/NEODyS sono kepleriani in eclittica J2000, da cui i default di
+# frame_type/element_type che l'orchestratore verifica.
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS allnum_asteroids (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    number            INTEGER UNIQUE,
+    designation       TEXT,
+    name              TEXT,
+    epoch_mjd         REAL,
+    a                 REAL,
+    e                 REAL,
+    i                 REAL,
+    node_long         REAL,
+    peri_arg          REAL,
+    M                 REAL,
+    H                 REAL,
+    G                 REAL,
+    frame_type        TEXT DEFAULT 'ECLIPTIC_J2000',
+    element_type      TEXT DEFAULT 'KEPLERIAN',
+    diameter_km       REAL,
+    diameter_sigma_km REAL,
+    diameter_source   TEXT,
+    albedo            REAL,
+    taxonomy          TEXT,
+    orbit_class       TEXT,
+    updated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS allnum_metadata (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    download_date TEXT,
+    total_records INTEGER,
+    file_url      TEXT,
+    file_format   TEXT
+);
+"""
+
+
 def main():
     ap = argparse.ArgumentParser(description="Aggiorna allnum.db (NEODyS + AstDyS, preserva il resto)")
     ap.add_argument("--db", default=DEFAULT_DB)
@@ -147,18 +186,22 @@ def main():
     ap.add_argument("--keep-cat", action="store_true")
     args = ap.parse_args()
 
-    if not os.path.exists(args.db):
-        log(f"ERRORE: DB non trovato: {args.db}")
-        log("Questo tool aggiorna un DB esistente preservandone il contenuto.")
-        return 1
+    nuovo = not os.path.exists(args.db)
+    if nuovo:
+        log(f"DB non trovato: {args.db} — installazione nuova, lo creo da zero.")
 
     tmpdir = tempfile.mkdtemp(prefix="update_ast_")
     tmp_db = os.path.join(tmpdir, "allnum.db")
     try:
-        # 1. copia del DB esistente: cio' che non tocchiamo resta com'e'
-        shutil.copy2(args.db, tmp_db)
+        # 1. copia del DB esistente: cio' che non tocchiamo resta com'e'.
+        #    Su un'installazione nuova si parte da un DB vuoto con lo schema.
+        if not nuovo:
+            shutil.copy2(args.db, tmp_db)
         con = sqlite3.connect(tmp_db)
         cur = con.cursor()
+        if nuovo:
+            cur.executescript(SCHEMA)
+            con.commit()
         before = cur.execute("SELECT COUNT(*) FROM allnum_asteroids").fetchone()[0]
         log(f"DB di partenza: {before} record (copia di lavoro)")
 
@@ -225,7 +268,12 @@ def main():
             log(f"DRY-RUN: DB di lavoro pronto in {tmp_db}, originale NON toccato.")
             return 0
 
-        # 5. swap atomico con backup
+        # 5. swap atomico con backup (se c'era un DB da salvare)
+        if nuovo:
+            os.makedirs(os.path.dirname(os.path.abspath(args.db)), exist_ok=True)
+            shutil.move(tmp_db, args.db)
+            log(f"OK: {args.db} creato ({after} record).")
+            return 0
         backup = args.db + ".bak"
         shutil.copy2(args.db, backup)
         shutil.move(tmp_db, args.db)

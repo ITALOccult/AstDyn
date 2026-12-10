@@ -29,17 +29,26 @@
 #include <string>
 #include <iostream>
 #include <cstdlib>
+#include <filesystem>
+#include <system_error>
 
 namespace astdyn {
 
-/// Returns the default path for the DE441 ephemeris file.
-/// Priority: ASTDYN_EPHEMERIS_PATH env var → ~/.ioccultcalc/ephemerides/de441.bsp → "de441.bsp"
+/// Returns the default path for the planetary ephemeris file.
+/// Priority: ASTDYN_EPHEMERIS_PATH env var → ~/.ioccultcalc/ephemerides/de441.bsp
+/// if present → ~/.ioccultcalc/ephemerides/de440s.bsp (what ioccultcalc_setup.py
+/// installs) → "de441.bsp"
 inline std::string resolve_default_ephemeris_path() {
     if (const char* env = std::getenv("ASTDYN_EPHEMERIS_PATH")) {
         return std::string(env);
     }
     if (const char* home = std::getenv("HOME")) {
-        return std::string(home) + "/.ioccultcalc/ephemerides/de441.bsp";
+        const std::string dir = std::string(home) + "/.ioccultcalc/ephemerides/";
+        for (const char* name : {"de441.bsp", "de440s.bsp"}) {
+            std::error_code ec;
+            if (std::filesystem::exists(dir + name, ec)) return dir + name;
+        }
+        return dir + "de441.bsp";
     }
     return "de441.bsp";
 }

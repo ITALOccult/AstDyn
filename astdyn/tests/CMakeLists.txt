@@ -47,7 +47,9 @@ if(ASTDYN_BUILD_CATALOG)
     target_link_libraries(astdyn_unit_tests PRIVATE astdyn_catalog)
 endif()
 
-gtest_discover_tests(astdyn_unit_tests)
+# Il listing dei test supera i 5 s predefiniti su macchine cariche o lente:
+# senza margine CMake cancella l'eseguibile appena compilato.
+gtest_discover_tests(astdyn_unit_tests DISCOVERY_TIMEOUT 120)
 
 # Development tool, built only with the development tools and where its source is present.
 if(ASTDYN_BUILD_DEVELOPMENT_TOOLS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tools/fetch_horizons_vectors.cpp")
