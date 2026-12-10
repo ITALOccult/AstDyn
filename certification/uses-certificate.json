@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 461,
-      "none": 36
+      "gold": 463,
+      "none": 35
     },
     "class": {
-      "gold": 453,
-      "none": 60,
+      "gold": 458,
+      "none": 59,
       "silver": 1
     },
     "function": {
-      "gold": 2572,
-      "none": 305,
+      "gold": 2580,
+      "none": 297,
       "silver": 9
     }
   },
@@ -7619,64 +7619,52 @@
       "language": "cpp",
       "lines": [
         1,
-        365
+        303
       ],
-      "sha256": "19bfe8f183c67c8eca3a42511667f274240a44b4c175aecad7f3f61c589892f8",
+      "sha256": "3a32e9efbb69618704b6e6a57d1d5df4c4c057a7d01d79b6505952ef79d20a7e",
       "metrics": {
-        "length_lines": 365,
+        "length_lines": 303,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "1487-40DA-4180-670E",
+      "level": "gold",
+      "certified": true,
+      "stamp": "521C-8079-E9CD-6145",
       "children": [
         {
           "kind": "class",
-          "name": "astdyn::coordinates::CartesianState",
+          "name": "astdyn::coordinates::CartesianValues",
           "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
           "language": "cpp",
           "lines": [
-            40,
-            316
+            38,
+            93
           ],
-          "sha256": "be305c43c628658919f818862dd2a186e482008cb78267238153b306b6ba8abb",
+          "sha256": "9be98ad7ff5945ab14cd360dd6b8bf047e7577783f20109df967030f9f2e2ac9",
           "metrics": {
-            "method_count": 35,
-            "weighted_complexity": 43,
-            "length_lines": 277
+            "method_count": 10,
+            "weighted_complexity": 10,
+            "length_lines": 56
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 35,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 40,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "9FF3-3356-256D-D89A",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7737-8FF2-8D3F-F126",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::CartesianState",
+              "name": "astdyn::coordinates::CartesianValues::CartesianValues",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                40,
-                43
+                38,
+                41
               ],
-              "sha256": "be78e632f1991b9e33f000e01897ceb15bea6dbbdd888c53626c8e8c758e5184",
+              "sha256": "55783ed81b16dc45f1b7d17a71a4e01c583ff98f4670aa65e4c738762b0ca551",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -7691,24 +7679,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "37F6-FCBA-F1E1-2FF4",
+              "stamp": "6521-9A02-15F4-AF0D",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::CartesianState#2",
+              "name": "astdyn::coordinates::CartesianValues::CartesianValues#2",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                51,
-                53
+                47,
+                49
               ],
-              "sha256": "2c07f8ca10f08b8493a88b371e723dd7486c24391b84b1835d0fff64103d9d75",
+              "sha256": "8104c577bcfde991a1a31c7dcc16e8b6bedb7069603546a148d15e15f275ce33",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 3,
                 "length_lines": 3,
-                "max_line_width": 70,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -7718,19 +7706,19 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "A5C5-4705-2D17-DBEF",
+              "stamp": "D8BD-9608-D840-B71C",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::CartesianState#3",
+              "name": "astdyn::coordinates::CartesianValues::CartesianValues#3",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                57,
-                60
+                53,
+                56
               ],
-              "sha256": "3d0976df4a90efae3b638874faf054ed48998268e8b9f3502fdbbfdcf7f0b9d9",
+              "sha256": "caa27cbb70a08317dd40b2dc04632ce4d812d0704483c4cbcf143dc64bbe1031",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 3,
@@ -7745,56 +7733,44 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D160-C444-F364-745B",
+              "stamp": "3486-1928-CF38-C766",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::CartesianState#4",
+              "name": "astdyn::coordinates::CartesianValues::CartesianValues#4",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                67,
-                69
+                59,
+                63
               ],
-              "sha256": "0ce53379905217177d8742978747b7be26ddfe82c087a6857a0c5b3f45954b9b",
+              "sha256": "ed3d8c798b0a5b728640232cd6a206ee497a91d2c4b68e72138db14288757efb",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 3,
-                "max_line_width": 76,
+                "length_lines": 5,
+                "max_line_width": 59,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 67,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "E2AB-66DE-B9AB-A10A",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "53DE-8265-6E8C-5E99",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::position",
+              "name": "astdyn::coordinates::CartesianValues::position",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                75,
-                75
+                66,
+                66
               ],
               "sha256": "c95de49035c72f8643a1e63eb143565b8d231ad2b8b77d4585a5cd9ab104da6e",
               "metrics": {
@@ -7811,17 +7787,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F517-D4E7-28CF-E92C",
+              "stamp": "6B20-37D9-2CC4-367F",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::velocity",
+              "name": "astdyn::coordinates::CartesianValues::velocity",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                76,
-                76
+                69,
+                69
               ],
               "sha256": "c264c4e1687ee9d9f069483f6f735e3457449fa93b5bc618fce985868da7f05c",
               "metrics": {
@@ -7838,17 +7814,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AF9A-BC02-520A-B563",
+              "stamp": "9830-ADA6-0F70-B347",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::position_strong",
+              "name": "astdyn::coordinates::CartesianValues::position_strong",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                79,
-                82
+                73,
+                76
               ],
               "sha256": "137646d4c32eec97309288c79bcfe8b466e220c3e2cfc90fdfc85bae108732ab",
               "metrics": {
@@ -7865,17 +7841,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4B9E-BE4E-CA59-875F",
+              "stamp": "23A0-D963-75C4-CE6C",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::velocity_strong",
+              "name": "astdyn::coordinates::CartesianValues::velocity_strong",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                85,
-                88
+                80,
+                83
               ],
               "sha256": "5c038404e73d876a4b78b825e4b12f0f812b816891f9d9b893339abaed1a455c",
               "metrics": {
@@ -7892,17 +7868,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "69CF-B61C-0DCA-3815",
+              "stamp": "6991-F4BB-C85F-C1A4",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::mu",
+              "name": "astdyn::coordinates::CartesianValues::mu",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                89,
-                89
+                86,
+                86
               ],
               "sha256": "6b565c94f1fa18c32afa3bcaedad6e01aa81b87b95b3ac08df1bd12b627ce041",
               "metrics": {
@@ -7919,98 +7895,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D975-BFDD-E194-3140",
+              "stamp": "77FA-53C7-9536-E1ED",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::set_position",
+              "name": "astdyn::coordinates::CartesianValues::state_vector",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                91,
-                91
-              ],
-              "sha256": "1af38e06972bfe8c56673e2e980c5e8ca64e5e595512b07f26aed72650038f95",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "860E-0B96-C753-F144",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::set_velocity",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                92,
-                92
-              ],
-              "sha256": "c1070f3c875743f8b746c5fb419b6617f5c23aae6f8f32cb2d0c736174e51807",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0EFA-5933-B8F5-0233",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::set_mu",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                93,
+                89,
                 93
-              ],
-              "sha256": "097bf1f7258c3e4fed016491ece3c65554c805328d2b262ec1cb25ee386278e9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 40,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "849E-F20A-F38C-37DB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::state_vector",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                99,
-                103
               ],
               "sha256": "81bccd79a26885d5baddcef88764956974174810e6c3f43f709d41a744e61508",
               "metrics": {
@@ -8027,494 +7922,121 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "12D1-1D09-FDE6-B406",
+              "stamp": "C70D-8237-6D53-8377",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CartesianSetters",
+          "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+          "language": "cpp",
+          "lines": [
+            109,
+            117
+          ],
+          "sha256": "bcff3e6ede7cead5d3794e871f194539cbcde417263ad73d8a2b125234744de8",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 5,
+            "length_lines": 9
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C720-6367-0011-AA86",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianSetters::set_position",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                109,
+                109
+              ],
+              "sha256": "1af38e06972bfe8c56673e2e980c5e8ca64e5e595512b07f26aed72650038f95",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6378-08A9-058A-1145",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::radius",
+              "name": "astdyn::coordinates::CartesianSetters::set_velocity",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                111,
+                111
+              ],
+              "sha256": "c1070f3c875743f8b746c5fb419b6617f5c23aae6f8f32cb2d0c736174e51807",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D657-5FEC-60B8-3F6E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianSetters::set_mu",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
                 113,
                 113
               ],
-              "sha256": "e2498cc04126d0fa1873606479eb2066765d4328fbccc44456d86f73a19991bd",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 54,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "34E4-5941-9F85-DA7A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::speed",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                119,
-                119
-              ],
-              "sha256": "0bd7f7ef613a79875164951cd2b5374f4917c3c3743dc63c59720c9924f593d4",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2ED5-4B6D-B054-3CF4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::angular_momentum",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                125,
-                125
-              ],
-              "sha256": "e899a3ff0bf5cf781261c0527b6e7bc9ca29faefe32ffe9c03da349fc7c02df5",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "5948-5D64-B77B-EB08",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::angular_momentum_magnitude",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                131,
-                133
-              ],
-              "sha256": "ae913f31b0250a6862b6e3b550e3419770e8941518a9945c59857d8eab07b3e8",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A5FC-3816-E2D9-ABFC",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::specific_energy",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                139,
-                143
-              ],
-              "sha256": "1c8eb32a874daf2e68c0f47e9e874ccccf488c1aa8c1e8d857429426640abe25",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 44,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 139,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DDAB-29C0-DC26-027A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                149,
-                155
-              ],
-              "sha256": "8b0a41308aad440625e51a43c0d6f0bcdcd94ee0b861201dd9c2b25934427da6",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 7,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 149,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "D61C-D31E-7603-FD10",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::eccentricity_vector",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                161,
-                165
-              ],
-              "sha256": "a5868b9831f33934a1a4e2510ee568252e8933b4a50ead7966f129cd7802835c",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 48,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "CD37-C606-F264-0C83",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::eccentricity",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                171,
-                171
-              ],
-              "sha256": "8b54aaa1a12bacfce80793f2a39b58e60b86669266b390a3f863b95c4f671177",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4D74-33CC-07B2-AF3C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::inclination",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                177,
-                184
-              ],
-              "sha256": "d8103b0f2b1f95a17c688c659307bbdc36af2e991b07e9b8ccacf592adb06dd0",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 8,
-                "max_line_width": 45,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 177,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4A94-CB64-F377-8D6A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::node_vector",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                190,
-                193
-              ],
-              "sha256": "ff77646379bc657054e85b130cb134ac210a9216636e16ae44168e4ef96c92a1",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 48,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D790-830C-5AAE-BDC6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::is_elliptic",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                198,
-                200
-              ],
-              "sha256": "20b0a467df22cc19dccd43eb438a018d1f5674ecb948d58e70a67e2e3921fda4",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C781-40C2-CAA2-8490",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::is_parabolic",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                205,
-                209
-              ],
-              "sha256": "4b3e0b452bfc18d3450e0b37298b9154e5ae7a14503caa773c8b7c3e242c197b",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 67,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 205,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "CEB5-4700-47A4-09EB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::is_hyperbolic",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                214,
-                216
-              ],
-              "sha256": "74a085938f11795b1d1c59d09de0d34e21776c4178fcf90d3e5527cfb4fba890",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6806-A7EA-9BF1-015D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::is_circular",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                221,
-                223
-              ],
-              "sha256": "c8d9391214f49290f52ab6ab8e9c8ed3ffa644fed2cbdc97e177f6548ca182f7",
+              "sha256": "097bf1f7258c3e4fed016491ece3c65554c805328d2b262ec1cb25ee386278e9",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 53,
+                "length_lines": 1,
+                "max_line_width": 40,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 221,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "510F-C067-5392-E256",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6BF7-6DFB-B1BF-8449",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::is_equatorial",
+              "name": "astdyn::coordinates::CartesianSetters::convert_position_units",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                228,
-                231
-              ],
-              "sha256": "75e0707211cd2240604b17273a1f679533c16c90f74eb9cbc624777cef1dd217",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 228,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "D6B7-CFDB-7391-D201",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::convert_position_units",
-              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
-              "language": "cpp",
-              "lines": [
-                241,
-                241
+                115,
+                115
               ],
               "sha256": "22780a69e570d370367c3d7cd63ae2b1daf797a58c0e4bc4b59ec3dee147ad69",
               "metrics": {
@@ -8531,17 +8053,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "98E2-8EAD-3033-F1FB",
+              "stamp": "AB2D-E69B-1068-58BB",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CartesianState::convert_velocity_units",
+              "name": "astdyn::coordinates::CartesianSetters::convert_velocity_units",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                247,
-                247
+                117,
+                117
               ],
               "sha256": "5fa4795087847dad8af786ad773eee44e7abef88fb51680c7b14ce244e5c3206",
               "metrics": {
@@ -8558,17 +8080,491 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F3A6-8545-0EF4-C077",
+              "stamp": "8D7D-4718-F9FC-AFE9",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CartesianOrbit",
+          "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+          "language": "cpp",
+          "lines": [
+            128,
+            178
+          ],
+          "sha256": "d4d696add5a73435ed66bee7e63c261db94e3776dbad1606c6a02f821e15c584",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 12,
+            "length_lines": 51
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D8F8-9BDA-09A0-B147",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::radius",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                128,
+                128
+              ],
+              "sha256": "e2498cc04126d0fa1873606479eb2066765d4328fbccc44456d86f73a19991bd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F6C-6627-0B60-DC4F",
               "children": []
             },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::speed",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                131,
+                131
+              ],
+              "sha256": "0bd7f7ef613a79875164951cd2b5374f4917c3c3743dc63c59720c9924f593d4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "85C8-505F-5643-C094",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::angular_momentum",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                134,
+                134
+              ],
+              "sha256": "e899a3ff0bf5cf781261c0527b6e7bc9ca29faefe32ffe9c03da349fc7c02df5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "72B5-0C5E-16D6-472B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::angular_momentum_magnitude",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                137,
+                139
+              ],
+              "sha256": "ae913f31b0250a6862b6e3b550e3419770e8941518a9945c59857d8eab07b3e8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5881-C10E-D05F-CB15",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::specific_energy",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                142,
+                146
+              ],
+              "sha256": "51af66125ef3a271722db01140622e3367a7fe8b09a3c7a735c57d3aeab6b596",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CE00-D415-6296-51B1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::semi_major_axis",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                149,
+                154
+              ],
+              "sha256": "ad28e35fde0a3f32ba30c46b889a5b0dc90c1b13a402468274a83df38b25fe80",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 6,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D855-B446-B3BB-4C3C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::eccentricity_vector",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                157,
+                161
+              ],
+              "sha256": "a5868b9831f33934a1a4e2510ee568252e8933b4a50ead7966f129cd7802835c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "288B-B4E6-92AF-F623",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::eccentricity",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                164,
+                164
+              ],
+              "sha256": "8b54aaa1a12bacfce80793f2a39b58e60b86669266b390a3f863b95c4f671177",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0E97-EE0F-728E-CC45",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::inclination",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                167,
+                172
+              ],
+              "sha256": "e750db3d2b6628cdebd4aa29a3c38cb5220c04c5b071334ad3f10287c5e2a362",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 6,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "07F2-C30C-C8BA-AC13",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianOrbit::node_vector",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                175,
+                178
+              ],
+              "sha256": "ff77646379bc657054e85b130cb134ac210a9216636e16ae44168e4ef96c92a1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "46D4-A5DE-C965-CF67",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CartesianRegime",
+          "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+          "language": "cpp",
+          "lines": [
+            190,
+            217
+          ],
+          "sha256": "d4173ee3e2c53074f78f67271a48d6898efd8e3a7378bf90c204e5b81aa9221f",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 28
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C768-DB3F-1F20-1B4B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianRegime::is_elliptic",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                190,
+                192
+              ],
+              "sha256": "20b0a467df22cc19dccd43eb438a018d1f5674ecb948d58e70a67e2e3921fda4",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AEC0-0EC6-243C-639B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianRegime::is_parabolic",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                195,
+                200
+              ],
+              "sha256": "1dc7628b528a1249d830f3cf3e057f0d838151552b652b62d23605560235de4f",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 6,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1E8D-CB57-B006-4F4A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianRegime::is_hyperbolic",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                203,
+                205
+              ],
+              "sha256": "74a085938f11795b1d1c59d09de0d34e21776c4178fcf90d3e5527cfb4fba890",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8840-AE7B-C84B-6E44",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianRegime::is_circular",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                208,
+                210
+              ],
+              "sha256": "412b64188398fcbebadf9d9977ce2a0ec949a4f8cff94ee43c061876248e1938",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "75ED-5F42-CDCA-8526",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CartesianRegime::is_equatorial",
+              "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+              "language": "cpp",
+              "lines": [
+                213,
+                217
+              ],
+              "sha256": "9e81a30786ece6cddfc657a5c1b1992d45169603d579b9dfb7546f922a0beaa2",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CA00-F878-ABFF-3D40",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CartesianState",
+          "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
+          "language": "cpp",
+          "lines": [
+            231,
+            278
+          ],
+          "sha256": "a97ed2184ceec7586d46804be3a2d0d2db4e0fa922e1e439bf553027513450a0",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 7,
+            "length_lines": 48
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "20D9-3C0A-E9F7-F618",
+          "children": [
             {
               "kind": "function",
               "name": "astdyn::coordinates::CartesianState::to_AU_per_day",
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                253,
-                261
+                231,
+                239
               ],
               "sha256": "d890e4a4ec53811660965d3850e693f7224bbe7c46d7b136673efa4d5422a828",
               "metrics": {
@@ -8594,8 +8590,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                267,
-                275
+                242,
+                250
               ],
               "sha256": "7d8e8d15ed66169d9b4d172ae56f282a23a6c2fe87d750c62a0d031cff1a197b",
               "metrics": {
@@ -8621,37 +8617,25 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                284,
-                288
+                253,
+                258
               ],
-              "sha256": "47f72ee2988bbd7e1e6af9f15bad9e4bd6e9729f4a94d04a0cea6c7e3923e095",
+              "sha256": "db6b8f720f9d676a295b69ada55c6ce8430c22fdfd646809d1e11750f231e8ae",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 60,
+                "length_lines": 6,
+                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 284,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6FD1-112E-3957-18FD",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B850-437C-7D87-01AC",
               "children": []
             },
             {
@@ -8660,8 +8644,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                293,
-                295
+                261,
+                263
               ],
               "sha256": "95c7c76173248ddc50b1a799c1ecf1f94228271682d0f35e8cd913dee4fddd5e",
               "metrics": {
@@ -8687,8 +8671,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                304,
-                316
+                266,
+                278
               ],
               "sha256": "cfe9cfde5f0c298d540425722a1eba8f5abf68e2c2e972acaeaf727b4e79fbbb",
               "metrics": {
@@ -8716,14 +8700,14 @@
           "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
           "language": "cpp",
           "lines": [
-            334,
-            360
+            282,
+            298
           ],
           "sha256": "01cf375639480adb5524be101417fe2b5cb3b052ed69618e6c89fd3ccee719ac",
           "metrics": {
             "method_count": 3,
             "weighted_complexity": 3,
-            "length_lines": 27
+            "length_lines": 17
           },
           "violations": [],
           "score": 100,
@@ -8737,8 +8721,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                334,
-                338
+                282,
+                286
               ],
               "sha256": "304e3604e317fc7682564729ac14525cdd499da3df893c711e8d12d26d537a9f",
               "metrics": {
@@ -8764,8 +8748,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                346,
-                349
+                289,
+                292
               ],
               "sha256": "cb456dfb9a3e5824a7bc05a0ca3fbf5bd2284e95bb32071c4dfa387f6296affd",
               "metrics": {
@@ -8791,8 +8775,8 @@
               "path": "astdyn/include/astdyn/coordinates/CartesianState.hpp",
               "language": "cpp",
               "lines": [
-                357,
-                360
+                295,
+                298
               ],
               "sha256": "49fbab3eb2f5a4789b5b16dfa6c6f2fc8435d6dede41e1f1d0d0c80492f975eb",
               "metrics": {
@@ -8815,6 +8799,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/CartesianStateConstants.hpp",
+      "path": "astdyn/include/astdyn/coordinates/CartesianStateConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        28
+      ],
+      "sha256": "c00384f7d2fa865675141c7c1f5cbd4dccd0846de0c46aa16eb825a384a0904c",
+      "metrics": {
+        "length_lines": 28,
+        "max_line_width": 72,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "5086-23CA-4E6D-45E5",
+      "children": []
     },
     {
       "kind": "module",
@@ -112239,5 +112246,5 @@
       "children": []
     }
   ],
-  "certificate_id": "962E-E0BE-CA25-9B76"
+  "certificate_id": "D910-846E-E8EC-A144"
 }

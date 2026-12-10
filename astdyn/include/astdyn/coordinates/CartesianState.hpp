@@ -11,16 +11,211 @@
 #ifndef ASTDYN_COORDINATES_CARTESIANSTATE_HPP
 #define ASTDYN_COORDINATES_CARTESIANSTATE_HPP
 
-#include "astdyn/core/Types.hpp"
+#include <cmath>
+#include <limits>
+#include <optional>
+#include <sstream>
+#include <string>
+
 #include "astdyn/core/Constants.hpp"
-#include "astdyn/math/frame_algebra.hpp"
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/core/Types.hpp"
 #include "astdyn/core/frame_tags.hpp"
 #include "astdyn/core/units.hpp"
-#include <cmath>
-#include <optional>
+#include "astdyn/coordinates/CartesianStateConstants.hpp"
+#include "astdyn/math/frame_algebra.hpp"
 
 namespace astdyn {
 namespace coordinates {
+
+/**
+ * @brief Stored position, velocity and gravitational parameter, with read
+ *        access.
+ */
+class CartesianValues {
+public:
+    /** @brief Zero state around the Sun. */
+    CartesianValues()
+        : position_(Vector3d::Zero()),
+          velocity_(Vector3d::Zero()),
+          mu_(constants::GM_SUN) {}
+
+    /**
+     * @brief Construct from position [km] and velocity [km/s]; mu in
+     *        km^3/s^2 (default: Sun).
+     */
+    CartesianValues(const Vector3d& position, const Vector3d& velocity,
+                    double mu = constants::GM_SUN)
+        : position_(position), velocity_(velocity), mu_(mu) {}
+
+    /** @brief Construct from strong-typed vectors. */
+    template <typename Frame, typename Unit1, typename Unit2>
+    CartesianValues(const math::Vector3<Frame, Unit1>& pos,
+                    const math::Vector3<Frame, Unit2>& vel,
+                    double mu = constants::GM_SUN)
+        : position_(pos.to_eigen_si()), velocity_(vel.to_eigen_si()), mu_(mu) {}
+
+    /** @brief Construct from the 6D vector [rx, ry, rz, vx, vy, vz]. */
+    explicit CartesianValues(const Vector6d& state,
+                             double mu = constants::GM_SUN)
+        : position_(state.head<SPACE_DIMENSIONS>()),
+          velocity_(state.tail<SPACE_DIMENSIONS>()),
+          mu_(mu) {}
+
+    /** @brief Position vector [km]. */
+    const Vector3d& position() const { return position_; }
+
+    /** @brief Velocity vector [km/s]. */
+    const Vector3d& velocity() const { return velocity_; }
+
+    /** @brief Position as a strong-typed vector. */
+    template <typename Frame = core::GCRF, typename Unit = core::Meter>
+    math::Vector3<Frame, Unit> position_strong() const {
+        return math::Vector3<Frame, Unit>::from_si(position_.x(), position_.y(),
+                                                   position_.z());
+    }
+
+    /** @brief Velocity as a strong-typed vector. */
+    template <typename Frame = core::GCRF, typename Unit = core::Meter>
+    math::Vector3<Frame, Unit> velocity_strong() const {
+        return math::Vector3<Frame, Unit>::from_si(velocity_.x(), velocity_.y(),
+                                                   velocity_.z());
+    }
+
+    /** @brief Gravitational parameter [km^3/s^2]. */
+    double mu() const { return mu_; }
+
+    /** @brief 6D vector [rx, ry, rz, vx, vy, vz]. */
+    Vector6d state_vector() const {
+        Vector6d state;
+        state << position_, velocity_;
+        return state;
+    }
+
+protected:
+    Vector3d position_;  ///< Position vector [km]
+    Vector3d velocity_;  ///< Velocity vector [km/s]
+    double mu_;          ///< Gravitational parameter [km³/s²]
+};
+
+/**
+ * @brief Write access and unit scaling.
+ */
+class CartesianSetters : public CartesianValues {
+public:
+    using CartesianValues::CartesianValues;
+
+    /** @brief Set the position [km]. */
+    void set_position(const Vector3d& pos) { position_ = pos; }
+    /** @brief Set the velocity [km/s]. */
+    void set_velocity(const Vector3d& vel) { velocity_ = vel; }
+    /** @brief Set the gravitational parameter [km^3/s^2]. */
+    void set_mu(double mu) { mu_ = mu; }
+    /** @brief Multiply the position by a unit conversion factor. */
+    void convert_position_units(double factor) { position_ *= factor; }
+    /** @brief Multiply the velocity by a unit conversion factor. */
+    void convert_velocity_units(double factor) { velocity_ *= factor; }
+};
+
+/**
+ * @brief Osculating orbit quantities of the state.
+ */
+class CartesianOrbit : public CartesianSetters {
+public:
+    using CartesianSetters::CartesianSetters;
+
+    /** @brief Distance from the origin [km]. */
+    double radius() const { return position_.norm(); }
+
+    /** @brief Speed [km/s]. */
+    double speed() const { return velocity_.norm(); }
+
+    /** @brief Specific angular momentum h = r × v [km^2/s]. */
+    Vector3d angular_momentum() const { return position_.cross(velocity_); }
+
+    /** @brief |h| [km^2/s]. */
+    double angular_momentum_magnitude() const {
+        return angular_momentum().norm();
+    }
+
+    /** @brief Specific energy v²/2 - mu/r [km^2/s^2]. */
+    double specific_energy() const {
+        double v2 = velocity_.squaredNorm();
+        double r = radius();
+        return v2 / 2.0 - mu_ / r;
+    }
+
+    /** @brief Semi-major axis [km]; infinite for a parabola. */
+    double semi_major_axis() const {
+        double energy = specific_energy();
+        if (std::abs(energy) < cartesian::PARABOLIC_ENERGY)
+            return std::numeric_limits<double>::infinity();
+        return -mu_ / (2.0 * energy);
+    }
+
+    /** @brief Eccentricity vector (v × h)/mu - r̂. */
+    Vector3d eccentricity_vector() const {
+        Vector3d h = angular_momentum();
+        Vector3d r_hat = position_.normalized();
+        return velocity_.cross(h) / mu_ - r_hat;
+    }
+
+    /** @brief Eccentricity. */
+    double eccentricity() const { return eccentricity_vector().norm(); }
+
+    /** @brief Inclination [rad]; zero for a rectilinear orbit. */
+    double inclination() const {
+        Vector3d h = angular_momentum();
+        double h_mag = h.norm();
+        if (h_mag < cartesian::RECTILINEAR_MOMENTUM) return 0.0;
+        return std::acos(h.z() / h_mag);
+    }
+
+    /** @brief Node vector ẑ × h. */
+    Vector3d node_vector() const {
+        Vector3d z_axis(0, 0, 1);
+        return z_axis.cross(angular_momentum());
+    }
+};
+
+/**
+ * @brief Orbit regime: elliptic, parabolic, hyperbolic, circular,
+ *        equatorial.
+ */
+class CartesianRegime : public CartesianOrbit {
+public:
+    using CartesianOrbit::CartesianOrbit;
+
+    /** @brief e < 1 and negative energy. */
+    bool is_elliptic() const {
+        return eccentricity() < 1.0 && specific_energy() < 0.0;
+    }
+
+    /** @brief e ≈ 1 and energy ≈ 0. */
+    bool is_parabolic() const {
+        double e = eccentricity();
+        double energy = specific_energy();
+        return std::abs(e - 1.0) < cartesian::PARABOLIC_TOLERANCE &&
+               std::abs(energy) < cartesian::PARABOLIC_TOLERANCE;
+    }
+
+    /** @brief e > 1 and positive energy. */
+    bool is_hyperbolic() const {
+        return eccentricity() > 1.0 && specific_energy() > 0.0;
+    }
+
+    /** @brief e below the tolerance. */
+    bool is_circular(double tolerance = cartesian::CIRCULAR_TOLERANCE) const {
+        return eccentricity() < tolerance;
+    }
+
+    /** @brief Inclination within the tolerance of 0 or pi. */
+    bool is_equatorial(
+        double tolerance = cartesian::EQUATORIAL_TOLERANCE) const {
+        double i = inclination();
+        return i < tolerance || std::abs(i - constants::PI) < tolerance;
+    }
+};
 
 /**
  * @brief Cartesian state vector (position and velocity)
@@ -28,228 +223,11 @@ namespace coordinates {
  * Represents the state of an object in 3D Cartesian coordinates.
  * Position in km, velocity in km/s (default units).
  */
-class CartesianState {
+class CartesianState : public CartesianRegime {
 public:
-    // ========================================================================
-    // Constructors
-    // ========================================================================
+    using CartesianRegime::CartesianRegime;
 
-    /**
-     * @brief Default constructor (zero state)
-     */
-    CartesianState()
-        : position_(Vector3d::Zero()),
-          velocity_(Vector3d::Zero()),
-          mu_(constants::GM_SUN) {}
-
-    /**
-     * @brief Construct from position and velocity
-     * @param position Position vector [km]
-     * @param velocity Velocity vector [km/s]
-     * @param mu Gravitational parameter [km^3/s^2] (default: Sun)
-     */
-    CartesianState(const Vector3d& position, const Vector3d& velocity,
-                   double mu = constants::GM_SUN)
-        : position_(position), velocity_(velocity), mu_(mu) {}
-
-    /** @brief Construct from strong-typed vectors. */
-    template <typename Frame, typename Unit1, typename Unit2>
-    CartesianState(const math::Vector3<Frame, Unit1>& pos,
-                   const math::Vector3<Frame, Unit2>& vel,
-                   double mu = constants::GM_SUN)
-        : position_(pos.to_eigen_si()), velocity_(vel.to_eigen_si()), mu_(mu) {}
-
-    /**
-     * @brief Construct from 6D state vector [rx, ry, rz, vx, vy, vz]
-     * @param state 6D state vector
-     * @param mu Gravitational parameter [km^3/s^2]
-     */
-    explicit CartesianState(const Vector6d& state,
-                            double mu = constants::GM_SUN)
-        : position_(state.head<3>()), velocity_(state.tail<3>()), mu_(mu) {}
-
-    // ========================================================================
-    // Accessors
-    // ========================================================================
-
-    const Vector3d& position() const { return position_; }
-    const Vector3d& velocity() const { return velocity_; }
-
-    template <typename Frame = core::GCRF, typename Unit = core::Meter>
-    math::Vector3<Frame, Unit> position_strong() const {
-        return math::Vector3<Frame, Unit>::from_si(position_.x(), position_.y(),
-                                                   position_.z());
-    }
-
-    template <typename Frame = core::GCRF, typename Unit = core::Meter>
-    math::Vector3<Frame, Unit> velocity_strong() const {
-        return math::Vector3<Frame, Unit>::from_si(velocity_.x(), velocity_.y(),
-                                                   velocity_.z());
-    }
-    double mu() const { return mu_; }
-
-    void set_position(const Vector3d& pos) { position_ = pos; }
-    void set_velocity(const Vector3d& vel) { velocity_ = vel; }
-    void set_mu(double mu) { mu_ = mu; }
-
-    /**
-     * @brief Get full 6D state vector
-     * @return [rx, ry, rz, vx, vy, vz]
-     */
-    Vector6d state_vector() const {
-        Vector6d state;
-        state << position_, velocity_;
-        return state;
-    }
-
-    // ========================================================================
-    // Orbital Properties
-    // ========================================================================
-
-    /**
-     * @brief Position magnitude (distance from origin)
-     * @return |r| [km]
-     */
-    double radius() const { return position_.norm(); }
-
-    /**
-     * @brief Velocity magnitude (speed)
-     * @return |v| [km/s]
-     */
-    double speed() const { return velocity_.norm(); }
-
-    /**
-     * @brief Specific angular momentum vector h = r × v
-     * @return Angular momentum [km^2/s]
-     */
-    Vector3d angular_momentum() const { return position_.cross(velocity_); }
-
-    /**
-     * @brief Specific angular momentum magnitude
-     * @return |h| [km^2/s]
-     */
-    double angular_momentum_magnitude() const {
-        return angular_momentum().norm();
-    }
-
-    /**
-     * @brief Specific orbital energy ε = v²/2 - μ/r
-     * @return Energy per unit mass [km^2/s^2]
-     */
-    double specific_energy() const {
-        double v2 = velocity_.squaredNorm();
-        double r = radius();
-        return 0.5 * v2 - mu_ / r;
-    }
-
-    /**
-     * @brief Semi-major axis a = -μ/(2ε)
-     * @return Semi-major axis [km], or infinity for parabolic/hyperbolic
-     */
-    double semi_major_axis() const {
-        double energy = specific_energy();
-        if (std::abs(energy) < 1e-10) {
-            return std::numeric_limits<double>::infinity();  // Parabolic
-        }
-        return -mu_ / (2.0 * energy);
-    }
-
-    /**
-     * @brief Eccentricity vector e = (v×h)/μ - r/|r|
-     * @return Eccentricity vector (dimensionless)
-     */
-    Vector3d eccentricity_vector() const {
-        Vector3d h = angular_momentum();
-        Vector3d r_hat = position_.normalized();
-        return velocity_.cross(h) / mu_ - r_hat;
-    }
-
-    /**
-     * @brief Orbital eccentricity magnitude
-     * @return e (dimensionless)
-     */
-    double eccentricity() const { return eccentricity_vector().norm(); }
-
-    /**
-     * @brief Inclination angle (angle between h and z-axis)
-     * @return Inclination [rad]
-     */
-    double inclination() const {
-        Vector3d h = angular_momentum();
-        double h_mag = h.norm();
-        if (h_mag < 1e-10) {
-            return 0.0;  // Rectilinear orbit
-        }
-        return std::acos(h.z() / h_mag);
-    }
-
-    /**
-     * @brief Node vector N = z × h
-     * @return Node vector
-     */
-    Vector3d node_vector() const {
-        Vector3d z_axis(0, 0, 1);
-        return z_axis.cross(angular_momentum());
-    }
-
-    /**
-     * @brief Check if orbit is elliptic (e < 1, energy < 0)
-     */
-    bool is_elliptic() const {
-        return eccentricity() < 1.0 && specific_energy() < 0.0;
-    }
-
-    /**
-     * @brief Check if orbit is parabolic (e ≈ 1, energy ≈ 0)
-     */
-    bool is_parabolic() const {
-        double e = eccentricity();
-        double energy = specific_energy();
-        return std::abs(e - 1.0) < 1e-6 && std::abs(energy) < 1e-6;
-    }
-
-    /**
-     * @brief Check if orbit is hyperbolic (e > 1, energy > 0)
-     */
-    bool is_hyperbolic() const {
-        return eccentricity() > 1.0 && specific_energy() > 0.0;
-    }
-
-    /**
-     * @brief Check if orbit is circular (e ≈ 0)
-     */
-    bool is_circular(double tolerance = 1e-6) const {
-        return eccentricity() < tolerance;
-    }
-
-    /**
-     * @brief Check if orbit is equatorial (i ≈ 0 or i ≈ π)
-     */
-    bool is_equatorial(double tolerance = 1e-6) const {
-        double i = inclination();
-        return i < tolerance || std::abs(i - constants::PI) < tolerance;
-    }
-
-    // ========================================================================
-    // Unit Conversions
-    // ========================================================================
-
-    /**
-     * @brief Convert position units (in-place)
-     * @param factor Conversion factor (e.g., constants::AU for km → AU)
-     */
-    void convert_position_units(double factor) { position_ *= factor; }
-
-    /**
-     * @brief Convert velocity units (in-place)
-     * @param factor Conversion factor
-     */
-    void convert_velocity_units(double factor) { velocity_ *= factor; }
-
-    /**
-     * @brief Convert to AU and AU/day units
-     * @return New state in AU, AU/day
-     */
+    /** @brief Same state in AU and AU/day (mu rescaled accordingly). */
     CartesianState to_AU_per_day() const {
         CartesianState result = *this;
         result.convert_position_units(1.0 / constants::AU);  // km → AU
@@ -260,10 +238,7 @@ public:
         return result;
     }
 
-    /**
-     * @brief Convert from AU and AU/day to km and km/s
-     * @return New state in km, km/s
-     */
+    /** @brief Same state in km and km/s (inverse of to_AU_per_day). */
     CartesianState to_km_per_s() const {
         CartesianState result = *this;
         result.convert_position_units(constants::AU);  // AU → km
@@ -274,33 +249,20 @@ public:
         return result;
     }
 
-    // ========================================================================
-    // Operators
-    // ========================================================================
-
-    /**
-     * @brief Equality operator
-     */
+    /** @brief Approximate equality (see cartesian::EQUALITY_TOLERANCE). */
     bool operator==(const CartesianState& other) const {
-        return position_.isApprox(other.position_, 1e-10) &&
-               velocity_.isApprox(other.velocity_, 1e-10) &&
-               std::abs(mu_ - other.mu_) < 1e-10;
+        using cartesian::EQUALITY_TOLERANCE;
+        return position_.isApprox(other.position_, EQUALITY_TOLERANCE) &&
+               velocity_.isApprox(other.velocity_, EQUALITY_TOLERANCE) &&
+               std::abs(mu_ - other.mu_) < EQUALITY_TOLERANCE;
     }
 
-    /**
-     * @brief Inequality operator
-     */
+    /** @brief Negation of operator==. */
     bool operator!=(const CartesianState& other) const {
         return !(*this == other);
     }
 
-    // ========================================================================
-    // String Representation
-    // ========================================================================
-
-    /**
-     * @brief String representation for debugging
-     */
+    /** @brief Human-readable listing of the state. */
     std::string to_string() const {
         std::ostringstream oss;
         oss << "CartesianState:\n"
@@ -314,46 +276,22 @@ public:
             << "  i [deg]: " << inclination() * constants::RAD_TO_DEG;
         return oss.str();
     }
-
-private:
-    Vector3d position_;  ///< Position vector [km]
-    Vector3d velocity_;  ///< Velocity vector [km/s]
-    double mu_;          ///< Gravitational parameter [km³/s²]
 };
 
-// ============================================================================
-// Utility Functions
-// ============================================================================
-
-/**
- * @brief Compute relative state between two objects
- * @param state1 First state
- * @param state2 Second state
- * @return Relative state (state1 - state2)
- */
+/** @brief State of state1 relative to state2 (mu of state1). */
 inline CartesianState relative_state(const CartesianState& state1,
                                      const CartesianState& state2) {
     return CartesianState(state1.position() - state2.position(),
                           state1.velocity() - state2.velocity(), state1.mu());
 }
 
-/**
- * @brief Compute distance between two states
- * @param state1 First state
- * @param state2 Second state
- * @return Distance [km]
- */
+/** @brief Distance between the two positions [km]. */
 inline double distance(const CartesianState& state1,
                        const CartesianState& state2) {
     return (state1.position() - state2.position()).norm();
 }
 
-/**
- * @brief Compute relative velocity between two states
- * @param state1 First state
- * @param state2 Second state
- * @return Relative velocity magnitude [km/s]
- */
+/** @brief Magnitude of the relative velocity [km/s]. */
 inline double relative_velocity(const CartesianState& state1,
                                 const CartesianState& state2) {
     return (state1.velocity() - state2.velocity()).norm();
