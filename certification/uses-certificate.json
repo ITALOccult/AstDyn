@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 463,
-      "none": 35
+      "gold": 466,
+      "none": 34
     },
     "class": {
-      "gold": 458,
-      "none": 59,
+      "gold": 466,
+      "none": 56,
       "silver": 1
     },
     "function": {
-      "gold": 2580,
-      "none": 297,
+      "gold": 2588,
+      "none": 290,
       "silver": 9
     }
   },
@@ -12886,43 +12886,20 @@
       "language": "cpp",
       "lines": [
         1,
-        572
+        396
       ],
-      "sha256": "f6c1015c88eaad9e176f6d17e310e937544271371607c981660ce20e367b9e8f",
+      "sha256": "5503e287a1c386f6ff95eafc1e6a9de57553c5612449a1eb7ba0e89bb7e504f3",
       "metrics": {
-        "length_lines": 572,
+        "length_lines": 396,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-009",
-          "severity": "warning",
-          "title": "Source file of at most 500 lines",
-          "metric": "length_lines",
-          "value": 572,
-          "threshold": 500,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        },
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 73,
-      "level": "none",
-      "certified": false,
-      "stamp": "BE59-274D-F0C2-D63C",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "F5A3-7A08-EA84-86FB",
       "children": [
         {
           "kind": "class",
@@ -12930,8 +12907,8 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            51,
-            68
+            52,
+            69
           ],
           "sha256": "a11963850314b05cede449ef6893f9f4ef8934ccc9d7ab1e6d0cf6d59efda51e",
           "metrics": {
@@ -12951,8 +12928,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                51,
-                68
+                52,
+                69
               ],
               "sha256": "20a7fad431150e95dbd8bbf5cd2625e45192e4400a590f6cb691ff1c6229f910",
               "metrics": {
@@ -12976,56 +12953,33 @@
         },
         {
           "kind": "class",
-          "name": "astdyn::coordinates::ReferenceFrame",
+          "name": "astdyn::coordinates::ElementaryFrameRotations",
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            87,
-            446
+            77,
+            104
           ],
-          "sha256": "d39044cc6dea1712d45add49968f96a548b5a07dbca825b440f63276843b2deb",
+          "sha256": "b8d8a9c2064d639839e00c83785471d0a160fad7832aedc43f7b380445729021",
           "metrics": {
-            "method_count": 18,
-            "weighted_complexity": 44,
-            "length_lines": 360
+            "method_count": 3,
+            "weighted_complexity": 3,
+            "length_lines": 28
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 360,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 87,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 18,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 87,
-              "suppressed": false
-            }
-          ],
-          "score": 86,
-          "level": "none",
-          "certified": false,
-          "stamp": "D0B1-0BD4-40AC-14A1",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "AD4B-BB1E-8097-B42F",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::rotation_x",
+              "name": "astdyn::coordinates::ElementaryFrameRotations::rotation_x",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                87,
-                94
+                77,
+                84
               ],
               "sha256": "3b87b2c7115a48e822bd15744bda4b79a0a37a9610df1461f00577aadc21da15",
               "metrics": {
@@ -13042,17 +12996,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8110-B6B8-5FB3-B065",
+              "stamp": "2BBB-1B8C-B26E-7FC8",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::rotation_y",
+              "name": "astdyn::coordinates::ElementaryFrameRotations::rotation_y",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                101,
-                108
+                87,
+                94
               ],
               "sha256": "44433c4362c854dea959777d8961c880c06ac93c5c6712a098cb769ab889fe0b",
               "metrics": {
@@ -13069,17 +13023,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "7519-B8F7-9756-A3B2",
+              "stamp": "21FB-45F0-3810-C3DE",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::rotation_z",
+              "name": "astdyn::coordinates::ElementaryFrameRotations::rotation_z",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                115,
-                122
+                97,
+                104
               ],
               "sha256": "d04e0637791c621856c948217a27f3448b873145363a88ce2c7dd5331b3bb432",
               "metrics": {
@@ -13096,56 +13050,67 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F6E3-F002-52B8-C844",
+              "stamp": "8D5B-C665-40C3-08FC",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CelestialFrameRotations",
+          "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
+          "language": "cpp",
+          "lines": [
+            118,
+            164
+          ],
+          "sha256": "d34bc3d697e50215e2d4b483130a6c60837d19340448f515174a150516182866",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 6,
+            "length_lines": 47
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0519-88D7-5B74-8E9F",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::icrs_to_j2000_frame_bias",
+              "name": "astdyn::coordinates::CelestialFrameRotations::icrs_to_j2000_frame_bias",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                137,
-                143
+                118,
+                128
               ],
-              "sha256": "8117dd37f96354aefd8ba095ece5ea32928adffcd2636051cbbe7bcb9626be71",
+              "sha256": "06c56e155922f0ef0d84410fba0a29dc97bf7aa6a9150ccf6b7f93eba7186b50",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 7,
-                "max_line_width": 75,
+                "length_lines": 11,
+                "max_line_width": 65,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 137,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "BBCC-7E98-32A8-26FC",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "781F-049A-1D04-AB6A",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::j2000_to_icrs",
+              "name": "astdyn::coordinates::CelestialFrameRotations::j2000_to_icrs",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                151,
-                153
+                131,
+                133
               ],
               "sha256": "9e3c49329a596cdd07fb6634b6ed8f58d2e6cd4aee9c2303535ea3cb842ca908",
               "metrics": {
@@ -13162,17 +13127,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4576-95CD-98D7-FBEF",
+              "stamp": "FB64-FB30-014F-5B5F",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::icrs_to_j2000",
+              "name": "astdyn::coordinates::CelestialFrameRotations::icrs_to_j2000",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                159,
-                159
+                136,
+                136
               ],
               "sha256": "100c2d2fd687025c3e72463ea7c3cce6dc5d7e1edbdafa351408d8df832e0b83",
               "metrics": {
@@ -13189,62 +13154,50 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6A45-C308-308F-1D5E",
+              "stamp": "E5BF-D079-923B-8A42",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::mean_obliquity",
+              "name": "astdyn::coordinates::CelestialFrameRotations::mean_obliquity",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                178,
-                189
+                139,
+                149
               ],
-              "sha256": "97dab4ee07d7cacab680556bbb2d982a9ccd2b492c4459a1906d0f95e5fd474a",
+              "sha256": "8a5a8cbc97e0f945edf67cd396052610198a02d540582055ced76e0824dd766a",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 12,
+                "length_lines": 11,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 178,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FB04-EC21-EA23-47AA",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C6A8-CB8F-F013-9654",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::j2000_to_ecliptic",
+              "name": "astdyn::coordinates::CelestialFrameRotations::j2000_to_ecliptic",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                199,
-                203
+                155,
+                158
               ],
-              "sha256": "a7ee73791fe973237f5662d3896cf183a1cf1c8de9eeea73416370ac39a57ebc",
+              "sha256": "1d2529cc82c8bf275a6e1c6b925f594d512dacb5df18d752efd62a49a9531ae1",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 5,
+                "length_lines": 4,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -13255,23 +13208,23 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "CCE8-02D9-7FCA-A584",
+              "stamp": "822F-B5FF-3BBA-5869",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::ecliptic_to_j2000",
+              "name": "astdyn::coordinates::CelestialFrameRotations::ecliptic_to_j2000",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                210,
-                214
+                161,
+                164
               ],
-              "sha256": "affa35240d70e47a36b890ce3875d00110e30ddc9448c22a506cdb9b692852c7",
+              "sha256": "881b6749c04b4c62ff74664225a4db63bdacaa41f74aa648061a1a9ac993a2fe",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 5,
+                "length_lines": 4,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -13282,56 +13235,67 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "71F0-C7F2-EA33-337E",
+              "stamp": "740F-9336-5BDC-11B8",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EarthFrameRotation",
+          "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
+          "language": "cpp",
+          "lines": [
+            174,
+            222
+          ],
+          "sha256": "7c6400ddd4277e51119c5217ecbfac8be97c08d63c9fe607969840f901a767c4",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 7,
+            "length_lines": 49
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "DCB6-3C54-9CFB-74DC",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::computeERA",
+              "name": "astdyn::coordinates::EarthFrameRotation::computeERA",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                226,
-                240
+                174,
+                182
               ],
-              "sha256": "ae0674081a25eea151f8cc439585fc97f94c33f111ed823553b2b33e9c918a3e",
+              "sha256": "555b923f376e06cdd115bc00edd79c1afc196d66173bd15dcf7b02c7f3c6da1d",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 15,
-                "max_line_width": 72,
+                "length_lines": 9,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 226,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FB85-F2CA-6FA3-4FEF",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F475-6DB7-3BAE-9F53",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::j2000_to_itrf_simple",
+              "name": "astdyn::coordinates::EarthFrameRotation::j2000_to_itrf_simple",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                255,
-                264
+                185,
+                194
               ],
               "sha256": "44b6bd621d6fb8c5b412a9cd08485fea1abfa57daa4388a81265b81c9db99460",
               "metrics": {
@@ -13348,17 +13312,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "E3B5-5EC8-86F6-18D7",
+              "stamp": "476B-80BB-F03E-3842",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::itrf_to_j2000_simple",
+              "name": "astdyn::coordinates::EarthFrameRotation::itrf_to_j2000_simple",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                271,
-                273
+                197,
+                199
               ],
               "sha256": "0ab2716636735d8aec87078656bf9154d4d07984f86fbcb2fa163d7160d98450",
               "metrics": {
@@ -13375,67 +13339,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "57CB-614B-951A-6786",
+              "stamp": "E913-2CAC-4A02-926D",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::get_transformation",
+              "name": "astdyn::coordinates::EarthFrameRotation::is_inertial",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                286,
-                343
-              ],
-              "sha256": "212f4db73edceac675f090f22066166b9b1cdeade2137a126eaedeb9f7fe2467",
-              "metrics": {
-                "cyclomatic_complexity": 26,
-                "parameter_count": 3,
-                "length_lines": 58,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 26,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 286,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 58,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 286,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "DE63-9910-A4F9-E127",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::is_inertial",
-              "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
-              "language": "cpp",
-              "lines": [
-                356,
-                358
+                202,
+                204
               ],
               "sha256": "f1ae9eccee0f7378215528b2cc42ae3b6920caf87568f1e87aa7c8470354a1f9",
               "metrics": {
@@ -13452,17 +13366,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "57F3-30F9-B307-DED1",
+              "stamp": "C4C7-1DA6-A15F-9C23",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::is_rotating",
+              "name": "astdyn::coordinates::EarthFrameRotation::is_rotating",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                363,
-                365
+                207,
+                209
               ],
               "sha256": "55c600d142b049d48b8f350512308c2f4ac2e076dd2450cc7187c8f6f6639f88",
               "metrics": {
@@ -13479,56 +13393,67 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6D13-1B0E-E275-7A83",
+              "stamp": "9E6B-5F9E-4541-2066",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::ReferenceFrame::gmst",
+              "name": "astdyn::coordinates::EarthFrameRotation::gmst",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                372,
-                392
+                212,
+                222
               ],
-              "sha256": "e968ca2e8f230cec85a9d36022ba9658a6eeb7e7076406d80eb6b615f05e9119",
+              "sha256": "0e4d7be48e32a56fc8b05cf03703e0aaa1f6a3490fb7ff0d7be3407ae2339a73",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 21,
-                "max_line_width": 76,
+                "length_lines": 11,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 372,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8B15-3EE5-A4F9-9BDD",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D5A5-7008-CAFB-E042",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::ReferenceFrame",
+          "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
+          "language": "cpp",
+          "lines": [
+            252,
+            270
+          ],
+          "sha256": "39a15227fdb311eff7554fbfe5b6d9d9d4f53d35372f5f974a47a9c003fcf320",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 2,
+            "length_lines": 19
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0A98-D669-8A9A-8B9F",
+          "children": [
             {
               "kind": "function",
               "name": "astdyn::coordinates::ReferenceFrame::transform_pos",
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                426,
-                431
+                252,
+                257
               ],
               "sha256": "41a26c4fe71b98c3f1877147c01e51198b6d320af2339cecb2a4e6951cf33d37",
               "metrics": {
@@ -13554,8 +13479,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                440,
-                446
+                264,
+                270
               ],
               "sha256": "bbb4567e14dfbc0071f082deeba02b8b775bc00ccdf75ca30be358d15c9886a0",
               "metrics": {
@@ -13583,8 +13508,8 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            456,
-            503
+            280,
+            327
           ],
           "sha256": "09d4bba094db7070180407e5275fb0d360c3f3b520afbac696f780a6e7e01ec9",
           "metrics": {
@@ -13604,8 +13529,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                456,
-                459
+                280,
+                283
               ],
               "sha256": "6c45331c582aa23eb8bbfc20238cb7df03cd3be8908fb3cf0f1d19b3634c2126",
               "metrics": {
@@ -13631,8 +13556,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                490,
-                494
+                314,
+                318
               ],
               "sha256": "cb717d4159d3c20558ff80d3d37d1b8cd674d245e75877fd9deb9cdab798f82d",
               "metrics": {
@@ -13658,8 +13583,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                499,
-                503
+                323,
+                327
               ],
               "sha256": "d4ccc517fe87ef6fa66e10d985068cdebd5b3f71671e3570282e3cf04864bb78",
               "metrics": {
@@ -13687,8 +13612,8 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            462,
-            519
+            286,
+            343
           ],
           "sha256": "3f36bc64d3c0a49f28ac61a614fa4801efa79305bb1c068a3073d14585dd7b8f",
           "metrics": {
@@ -13708,8 +13633,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                462,
-                466
+                286,
+                290
               ],
               "sha256": "2c2e4f45737500a0372738e1423ee31669d04e62104abec0418cf6a46f67e55d",
               "metrics": {
@@ -13735,8 +13660,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                477,
-                487
+                301,
+                311
               ],
               "sha256": "d099a5dc80aae6764162d563c4a195639512164074ef93a779e1575756937396",
               "metrics": {
@@ -13762,8 +13687,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                515,
-                519
+                339,
+                343
               ],
               "sha256": "bc209da05af20af446c437927d05170f2c312e638cda371c7fe27adf04f21505",
               "metrics": {
@@ -13791,8 +13716,8 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            469,
-            526
+            293,
+            350
           ],
           "sha256": "f0e26273a1dffbeeb53c8b0084b32d2b59cdbdd759dcdd20dd7eeb2770fc5053",
           "metrics": {
@@ -13812,8 +13737,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                469,
-                472
+                293,
+                296
               ],
               "sha256": "bd79afa4316940b1a4e938b308e16e3f3c050d2aa727cf51ce8e12801f6fa484",
               "metrics": {
@@ -13839,8 +13764,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                506,
-                510
+                330,
+                334
               ],
               "sha256": "f78be7ed56533f1dc1ccc78ad38b49851358a22134a3a9b82f8b1620b09a8b46",
               "metrics": {
@@ -13866,8 +13791,8 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                522,
-                526
+                346,
+                350
               ],
               "sha256": "e8e2c51fcd6a546df086d0500010cb861eb8b9e2af5c43909db9fbb65fde3557",
               "metrics": {
@@ -13895,10 +13820,10 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            534,
-            549
+            358,
+            373
           ],
-          "sha256": "ed397ac7b414eed17260d7c9af85747985ae2bf68aa04f74639da8097e78d253",
+          "sha256": "bd77fb823c74d9732813b3317b96cb5f596c39e727d27f4f1e39b24f3f7fdb12",
           "metrics": {
             "method_count": 1,
             "weighted_complexity": 1,
@@ -13906,9 +13831,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "846A-7C5F-9921-5186",
+          "level": "gold",
+          "certified": true,
+          "stamp": "0655-F6E3-2C6F-D6B6",
           "children": [
             {
               "kind": "function",
@@ -13916,10 +13841,10 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                534,
-                549
+                358,
+                373
               ],
-              "sha256": "9fe980cee5c23c124e34554ecfc6cf7d30bb4d6f2f8719a8b52aae6707bfc3ef",
+              "sha256": "ab0db5b4e98644355d10b628076ed0234e6fe61d528df940f8e1a297191f9434",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 3,
@@ -13927,26 +13852,14 @@
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 534,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "72B8-3C27-7D40-5DCC",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "58C7-0614-160D-3E53",
               "children": []
             }
           ]
@@ -13957,10 +13870,10 @@
           "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
           "language": "cpp",
           "lines": [
-            553,
-            567
+            377,
+            391
           ],
-          "sha256": "97df330ddd9002d54567b0f76e453955bf53fe9afb3c3c424cb6491566e128f6",
+          "sha256": "2c89e5f6cd00c5247d9a7975e0c8551b4fcf702e5b0a85703abb5a61fb46e248",
           "metrics": {
             "method_count": 1,
             "weighted_complexity": 1,
@@ -13968,9 +13881,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "A0B8-F4C7-54B6-0816",
+          "level": "gold",
+          "certified": true,
+          "stamp": "6B7F-830F-6B4F-6028",
           "children": [
             {
               "kind": "function",
@@ -13978,10 +13891,10 @@
               "path": "astdyn/include/astdyn/coordinates/ReferenceFrame.hpp",
               "language": "cpp",
               "lines": [
-                553,
-                567
+                377,
+                391
               ],
-              "sha256": "328194271ec4c5ecd20418b77afdb990b405cfe5d93798d446ae719abd2151e0",
+              "sha256": "0319e7ee8d0b04d3b9ef909bb4edd2d99094ea221de57d580672a11ac79b7a75",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 3,
@@ -13989,31 +13902,42 @@
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 553,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4FAD-D006-5175-EF48",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5690-B5CF-59B0-5D29",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/ReferenceFrameConstants.hpp",
+      "path": "astdyn/include/astdyn/coordinates/ReferenceFrameConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        52
+      ],
+      "sha256": "f1376b9bab9054df652bac5bc21e746e9ae62f23eb84fade4fef461f0dfba4c0",
+      "metrics": {
+        "length_lines": 52,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "AC1C-3E01-6803-0383",
+      "children": []
     },
     {
       "kind": "module",
@@ -68119,6 +68043,130 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/coordinates/ReferenceFrame.cpp",
+      "path": "astdyn/src/coordinates/ReferenceFrame.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        81
+      ],
+      "sha256": "204d6ce02b32e43ea24d5049e2c3beb934ac795064511876a6b7e7de836291cf",
+      "metrics": {
+        "length_lines": 81,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0EE0-7044-62F5-5B24",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates",
+          "path": "astdyn/src/coordinates/ReferenceFrame.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            19
+          ],
+          "sha256": "91a3fa163937527b501944255c0798aee2eb80d31f151bccf21f8a79dfcdeb05",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 1,
+            "length_lines": 3
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B453-5DF4-6667-9085",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::utc_of",
+              "path": "astdyn/src/coordinates/ReferenceFrame.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                19
+              ],
+              "sha256": "e9c870fd5430e87c5e98cb907e3e7a48950b9cb21fe77ea5752bae6a9de76872",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 45,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E110-871E-AF91-7C03",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::ReferenceFrame",
+          "path": "astdyn/src/coordinates/ReferenceFrame.cpp",
+          "language": "cpp",
+          "lines": [
+            71,
+            78
+          ],
+          "sha256": "48241d4513d06cd65782ff5d91d31f730797db5a979721f72a6d212504ec6aaa",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 5,
+            "length_lines": 8
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "EC12-33A9-380C-3234",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::ReferenceFrame::get_transformation",
+              "path": "astdyn/src/coordinates/ReferenceFrame.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                78
+              ],
+              "sha256": "33adcb2df5ce45bd1da94d4927b41a8cf3840b5508dfac621e9c1b1c9df3ca64",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0541-FDEF-B960-F278",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/coordinates/ShadowPoint.cpp",
       "path": "astdyn/src/coordinates/ShadowPoint.cpp",
       "language": "cpp",
@@ -112246,5 +112294,5 @@
       "children": []
     }
   ],
-  "certificate_id": "D910-846E-E8EC-A144"
+  "certificate_id": "F13B-32F3-8AE6-C6D4"
 }
