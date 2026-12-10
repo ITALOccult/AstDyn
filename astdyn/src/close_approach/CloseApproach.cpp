@@ -325,6 +325,18 @@ double MOIDCalculator::distance_squared(double f1, double f2,
     return (p1.to_eigen_si() - p2.to_eigen_si()).squaredNorm();
 }
 
+namespace {
+
+/// Node and longitude of perihelion [deg] into Omega and omega [rad].
+void set_node_and_perihelion(KeplerianElements& els, double node_deg,
+                             double perihelion_longitude_deg) {
+    els.longitude_ascending_node = node_deg * DEG_TO_RAD;
+    els.argument_perihelion =
+        (perihelion_longitude_deg - node_deg) * DEG_TO_RAD;
+}
+
+}  // namespace
+
 KeplerianElements MOIDCalculator::get_planet_mean_elements(BodyType planet) {
     KeplerianElements els;
     els.epoch = time::EpochTDB::from_mjd(MJD2000);
@@ -334,39 +346,53 @@ KeplerianElements MOIDCalculator::get_planet_mean_elements(BodyType planet) {
     auto data = PlanetaryData::getBodyData(static_cast<CelestialBody>(planet));
     els.semi_major_axis = data.semi_major_axis;
 
+    // Node and perihelion: JPL "Approximate Positions of the Planets",
+    // Table 1 (J2000). Until v3.1.1 they were left uninitialised.
+    els.longitude_ascending_node = 0.0;
+    els.argument_perihelion = 0.0;
+    els.mean_anomaly = 0.0;
+
     // The following are J2000 approximations
     switch (planet) {
         case BodyType::MERCURY:
             els.eccentricity = 0.2056;
             els.inclination = 7.005 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 48.33076593, 77.45779628);
             break;
         case BodyType::VENUS:
             els.eccentricity = 0.0068;
             els.inclination = 3.394 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 76.67984255, 131.60246718);
             break;
         case BodyType::EARTH:
             els.eccentricity = 0.0167;
             els.inclination = 0.000 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 0.0, 102.93768193);
             break;
         case BodyType::MARS:
             els.eccentricity = 0.0934;
             els.inclination = 1.850 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 49.55953891, -23.94362959);
             break;
         case BodyType::JUPITER:
             els.eccentricity = 0.0485;
             els.inclination = 1.303 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 100.47390909, 14.72847983);
             break;
         case BodyType::SATURN:
             els.eccentricity = 0.0555;
             els.inclination = 2.489 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 113.66242448, 92.59887831);
             break;
         case BodyType::URANUS:
             els.eccentricity = 0.0469;
             els.inclination = 0.773 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 74.01692503, 170.9542763);
             break;
         case BodyType::NEPTUNE:
             els.eccentricity = 0.0090;
             els.inclination = 1.770 * DEG_TO_RAD;
+            set_node_and_perihelion(els, 131.78422574, 44.96476227);
             break;
         default:
             break;

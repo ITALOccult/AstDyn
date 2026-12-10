@@ -44,6 +44,7 @@ add_executable(astdyn_unit_tests
     test_orbfit_api.cpp
     test_gaia_sqlite_catalog.cpp
     test_residual_deflection.cpp
+    test_moid.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
