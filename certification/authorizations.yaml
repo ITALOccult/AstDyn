@@ -15,18 +15,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/include/astdyn/catalog/HipparcosCatalog.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/catalog/Tycho2Catalog.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/catalog/UCAC4Catalog.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/include/astdyn/catalog/gaia/types.h
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -72,10 +60,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/include/astdyn/io/EQ1Parser.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/math/DualNumber.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
@@ -172,10 +156,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/src/astrometry/SPKChebyshevEphemeris.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/astrometry/SatelliteSearchRegion.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele

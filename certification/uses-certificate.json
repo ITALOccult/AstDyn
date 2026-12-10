@@ -22,19 +22,19 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 222,
-      "none": 98,
-      "silver": 5
+      "gold": 232,
+      "none": 96,
+      "silver": 2
     },
     "class": {
-      "gold": 228,
-      "none": 144,
-      "silver": 9
+      "gold": 238,
+      "none": 142,
+      "silver": 6
     },
     "function": {
-      "gold": 1607,
-      "none": 670,
-      "silver": 48,
+      "gold": 1604,
+      "none": 662,
+      "silver": 43,
       "bronze": 1
     }
   },
@@ -2109,6 +2109,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/SatelliteSearchConstants.hpp",
+      "path": "astdyn/include/astdyn/astrometry/SatelliteSearchConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        31
+      ],
+      "sha256": "39c0025a90177b3db0ab05593c062579361ea6a8a70d6cab8f26e8e6a4a8dda9",
+      "metrics": {
+        "length_lines": 31,
+        "max_line_width": 72,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B15F-424D-C029-B9BA",
+      "children": []
     },
     {
       "kind": "module",
@@ -4614,20 +4637,20 @@
       "language": "cpp",
       "lines": [
         1,
-        116
+        53
       ],
-      "sha256": "8a87fb07258a490a171f9bf5240c0969433dda9806679ac8fb716c1f1827bf59",
+      "sha256": "7d4647d9ec30a6649ea993e92982652b06045bf0086ab9af953ba50701278f0a",
       "metrics": {
-        "length_lines": 116,
+        "length_lines": 53,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "silver",
+      "level": "gold",
       "certified": true,
-      "stamp": "24B8-82C5-FB28-8573",
+      "stamp": "483A-44B7-5D0D-E8C7",
       "children": [
         {
           "kind": "class",
@@ -4635,8 +4658,8 @@
           "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
           "language": "cpp",
           "lines": [
-            26,
-            28
+            25,
+            27
           ],
           "sha256": "cff02289ed4e5ebe3085efa87c7a2ecbf5a6bdf0a56855beafc81b26a32f1811",
           "metrics": {
@@ -4656,8 +4679,8 @@
               "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
               "language": "cpp",
               "lines": [
-                26,
-                28
+                25,
+                27
               ],
               "sha256": "2d4c29ac0356f8162131fe56da5ace9e0cf9eca71b81eb517ef745865cb82ad7",
               "metrics": {
@@ -4675,377 +4698,6 @@
               "level": "gold",
               "certified": true,
               "stamp": "C05B-7C2D-3FC3-A9FA",
-              "children": []
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "name": "astdyn::catalog::HipparcosCatalog",
-          "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-          "language": "cpp",
-          "lines": [
-            43,
-            108
-          ],
-          "sha256": "9af2386b550ec1b82bddfedeb03d232189989ff0313397adf1907cd27feda2a4",
-          "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 14,
-            "length_lines": 66
-          },
-          "violations": [],
-          "score": 100,
-          "level": "silver",
-          "certified": true,
-          "stamp": "0314-38FC-DEAC-5901",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::initialize",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                43,
-                47
-              ],
-              "sha256": "6bf4e57530b8c0a2cbfe3eb873fc1c1ba26aec174fc9367fa07f90c405c94bbe",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E3EB-B103-EE02-02EB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::instance",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                49,
-                53
-              ],
-              "sha256": "47b5b65048b9ce0cbff6177bd856e0913f92aa4dc7a2770e9d73ba1e5fbfd2f0",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0CB4-A8AD-3759-EA76",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::shutdown",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                55,
-                59
-              ],
-              "sha256": "42110871ce57237c23f37581d7d40a6c521887bea17547470c9b9592c4d9a1e0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4061-5A2B-EA39-2C5F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::query_cone",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                61,
-                65
-              ],
-              "sha256": "d9525d7fd044576482b6ec53dfacc65897d467731dc0df74d048a224d35bf5ea",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "5439-AF95-017A-30B3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::query_corridor",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                67,
-                72
-              ],
-              "sha256": "f8b402737c3534f45dbd84cea37db2e20843428fe4de9c3c0cae36054f4fdbec",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 1
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-011",
-                  "severity": "warning",
-                  "title": "No duplicated function bodies (DRY)",
-                  "metric": "duplicate_count",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 67,
-                  "suppressed": false
-                }
-              ],
-              "score": 93,
-              "level": "silver",
-              "certified": true,
-              "stamp": "585E-8C33-7F7B-B1F0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::query_orbit",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                74,
-                80
-              ],
-              "sha256": "36c7f924b313db335f7f53bd40f377b048cb07763ee5cc3619af095a95a16aba",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 7,
-                "max_line_width": 67,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 2
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-011",
-                  "severity": "warning",
-                  "title": "No duplicated function bodies (DRY)",
-                  "metric": "duplicate_count",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 74,
-                  "suppressed": false
-                }
-              ],
-              "score": 93,
-              "level": "silver",
-              "certified": true,
-              "stamp": "7513-1000-59BC-3A46",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::by_source_id",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                87
-              ],
-              "sha256": "52b2e002ca3cb8a3ace2043cf60dd5bf7f858946192e64400b4a085747e7ca2f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1205-52D3-6219-2A50",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::by_name",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                89,
-                93
-              ],
-              "sha256": "38d8af60af707d197b2721e6789a9172adf31d16b13dfcbd9d9332e00e92e034",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "CAF4-C67F-A123-7407",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::data_dir",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                95,
-                95
-              ],
-              "sha256": "5b9eb6241fafb92029d248eedf5ea35c10aaac4c9fd81252a840b972618a7605",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0840-CA61-B3FA-0CC1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::is_initialized",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                96,
-                96
-              ],
-              "sha256": "4495ba50dd395d7d4127407b830e41698cb6c1b1801f99db9be7a7b5acd12df2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E17E-3537-924B-9683",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::get_instance",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                101,
-                104
-              ],
-              "sha256": "20060e4647680788deda072f3f8a38c288ba8b729dfe7cfc9dbbd72fd70c5871",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 45,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D082-C1C9-1D16-99BA",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::HipparcosCatalog::check_initialized",
-              "path": "astdyn/include/astdyn/catalog/HipparcosCatalog.hpp",
-              "language": "cpp",
-              "lines": [
-                106,
-                108
-              ],
-              "sha256": "4d0891840b44f76d6b2672199572fe4d52473416e1ffb284bd511d1d8fa23ed2",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "5C37-DC6F-F7C7-2B6C",
               "children": []
             }
           ]
@@ -5100,25 +4752,446 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+      "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        99
+      ],
+      "sha256": "614141ff70384ce51a26375a9972ad05cd601f0f4b58e1b1fa552b68676123b0",
+      "metrics": {
+        "length_lines": 99,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "696A-AC56-3E20-ED6B",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::catalog",
+          "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            23
+          ],
+          "sha256": "e0d2f41e8d7434afe6125b0a24bf61854b9bd03cee4453d3091650fd69232228",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 2,
+            "length_lines": 3
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CB22-9B16-2B5B-BC66",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::require_initialized",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                23
+              ],
+              "sha256": "4737ee62c20044ff612facc6675e7327a51d572714efea705ab9b9c059327336",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D9E3-4AC1-CC8A-9B7C",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::catalog::StubCatalog",
+          "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+          "language": "cpp",
+          "lines": [
+            34,
+            91
+          ],
+          "sha256": "0351ef0cd55ac7c8cb762f1ea216de3f0bcb42b45fc47d998086ef6a807041fc",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 12,
+            "length_lines": 58
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9CE5-15B6-D427-580B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::initialize",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                38
+              ],
+              "sha256": "6bf4e57530b8c0a2cbfe3eb873fc1c1ba26aec174fc9367fa07f90c405c94bbe",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "44D5-A5F9-7E1C-CE8C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::instance",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                45
+              ],
+              "sha256": "0299273f1e11671cdcacd362beba3e6c61ed337bb3284524c13759a07fb05c59",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6E08-1E7B-74A3-8FAF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::shutdown",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                52
+              ],
+              "sha256": "42110871ce57237c23f37581d7d40a6c521887bea17547470c9b9592c4d9a1e0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 37,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2566-F410-BEEF-87AF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::query_cone",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                56
+              ],
+              "sha256": "06b0b217f7f7b0528f4c1d043732fc7b598a28395d5a7255080ac6f4052c6769",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AD1-1CBE-5249-C76B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::query_corridor",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                60
+              ],
+              "sha256": "a3fb60b1bc4c39480e6326fe1b9c141bfdb7cc10b7faa7afb67f2ae2864995e7",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DA1D-03CB-57B0-C620",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::query_orbit",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                62,
+                65
+              ],
+              "sha256": "2afe617e7973ce552c9f3fdc395c9df49834f9e679f07caf50aff4ca9a0fec6b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CB8F-6C76-7B30-F11E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::by_source_id",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                67,
+                70
+              ],
+              "sha256": "793ed9ca4a5411069c122e585d83f6bf9ea1a91511f462ff8fec7e3a68040ef5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6FF1-3B0A-EC03-B0DB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::by_name",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                72,
+                75
+              ],
+              "sha256": "88f3f7074ab1bdbdcd00fa4ce85f5122b536d65f66c8db2eaa863e922b435539",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1035-1630-DCA6-BA88",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::data_dir",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                78,
+                78
+              ],
+              "sha256": "5b9eb6241fafb92029d248eedf5ea35c10aaac4c9fd81252a840b972618a7605",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8D9B-4C18-24F9-BF78",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::is_initialized",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                80,
+                80
+              ],
+              "sha256": "4495ba50dd395d7d4127407b830e41698cb6c1b1801f99db9be7a7b5acd12df2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1F0A-D3F3-63F5-0DEA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::get_instance",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                83,
+                86
+              ],
+              "sha256": "0f41c46187dc701c4d5536d3842dc66862da84143cc1f3584e9bfd24f3ace79f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 36,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8E32-19E5-016B-AEBF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::StubCatalog::no_stars",
+              "path": "astdyn/include/astdyn/catalog/StubCatalog.hpp",
+              "language": "cpp",
+              "lines": [
+                88,
+                91
+              ],
+              "sha256": "8bbf586d2cafdfa0814eadb6bca13888a9d0b213e469a0812d8b574b49ad2d1c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 4,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3639-C5D6-94CB-2199",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
       "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
       "language": "cpp",
       "lines": [
         1,
-        115
+        53
       ],
-      "sha256": "6e8619c222ecc7cdebf4279c98d78b05e3c75f59f8803f9c2c7c16fcc989791b",
+      "sha256": "1071d3815befb9501cb265cc56f15213a81e6b56c23b298bc2e7572243614468",
       "metrics": {
-        "length_lines": 115,
+        "length_lines": 53,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "silver",
+      "level": "gold",
       "certified": true,
-      "stamp": "59AA-B6D2-8497-98C0",
+      "stamp": "B5AD-51A1-BFF4-833A",
       "children": [
         {
           "kind": "class",
@@ -5126,8 +5199,8 @@
           "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
           "language": "cpp",
           "lines": [
-            26,
-            28
+            25,
+            27
           ],
           "sha256": "13b8c7e2ce9c5aa05f9ba566d1bb2d6da236a3a810183cc8a6040d17437581c9",
           "metrics": {
@@ -5147,8 +5220,8 @@
               "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
               "language": "cpp",
               "lines": [
-                26,
-                28
+                25,
+                27
               ],
               "sha256": "016509b55c9a98211982362e9d9d08179761a778aa2b7f49716b64a31f8fa389",
               "metrics": {
@@ -5169,377 +5242,6 @@
               "children": []
             }
           ]
-        },
-        {
-          "kind": "class",
-          "name": "astdyn::catalog::Tycho2Catalog",
-          "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-          "language": "cpp",
-          "lines": [
-            43,
-            107
-          ],
-          "sha256": "8a7241cd83503e665f54c76e044e944f6c2eb94393fa22e2445f5a1b55c4cbcb",
-          "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 14,
-            "length_lines": 65
-          },
-          "violations": [],
-          "score": 100,
-          "level": "silver",
-          "certified": true,
-          "stamp": "F4B2-E213-D4CD-DD55",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::initialize",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                43,
-                47
-              ],
-              "sha256": "6bf4e57530b8c0a2cbfe3eb873fc1c1ba26aec174fc9367fa07f90c405c94bbe",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F8DF-3B27-DA50-EE03",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::instance",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                49,
-                53
-              ],
-              "sha256": "f279f47fc8e99f2ca9025f31da76abf1b5ed5e78b417d4510dc8755840b5fc51",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 61,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3C0E-AE6F-D67D-1AFF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::shutdown",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                55,
-                59
-              ],
-              "sha256": "42110871ce57237c23f37581d7d40a6c521887bea17547470c9b9592c4d9a1e0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "AEC6-D2B9-5029-B0DD",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::query_cone",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                61,
-                65
-              ],
-              "sha256": "670945a7b7297e6f24fb42bebcca4aa80107f343c732795daf54e4472bbdcb30",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "25C3-EECC-B7E0-BAD6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::query_corridor",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                67,
-                72
-              ],
-              "sha256": "f8b402737c3534f45dbd84cea37db2e20843428fe4de9c3c0cae36054f4fdbec",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 1
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-011",
-                  "severity": "warning",
-                  "title": "No duplicated function bodies (DRY)",
-                  "metric": "duplicate_count",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 67,
-                  "suppressed": false
-                }
-              ],
-              "score": 93,
-              "level": "silver",
-              "certified": true,
-              "stamp": "F7F6-4FAB-91F3-16A3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::query_orbit",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                74,
-                80
-              ],
-              "sha256": "36c7f924b313db335f7f53bd40f377b048cb07763ee5cc3619af095a95a16aba",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 7,
-                "max_line_width": 67,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 2
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-011",
-                  "severity": "warning",
-                  "title": "No duplicated function bodies (DRY)",
-                  "metric": "duplicate_count",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 74,
-                  "suppressed": false
-                }
-              ],
-              "score": 93,
-              "level": "silver",
-              "certified": true,
-              "stamp": "933F-BF82-1E6A-01C3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::by_source_id",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                86
-              ],
-              "sha256": "be26258b4991e4349db9a271d476d3bf597e1d39c7faf4d243e54db72ef92f56",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "259E-5C44-C693-0BC5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::by_name",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                88,
-                92
-              ],
-              "sha256": "a7e376dbcbeb6cebc96e39b192acf721b0b54179eae15343b7b5c62f82b01344",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9000-8F20-3C2C-E9D1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::data_dir",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                94,
-                94
-              ],
-              "sha256": "5b9eb6241fafb92029d248eedf5ea35c10aaac4c9fd81252a840b972618a7605",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2F50-D88D-1B7E-4EFC",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::is_initialized",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                95,
-                95
-              ],
-              "sha256": "4495ba50dd395d7d4127407b830e41698cb6c1b1801f99db9be7a7b5acd12df2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DA01-C3AF-948C-9931",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::get_instance",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                100,
-                103
-              ],
-              "sha256": "528a11db14b53fb0508f83283a22261d3b9364f2bfb701c6c86989d82643c52c",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 42,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "423B-3FC3-1E80-80A2",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::Tycho2Catalog::check_initialized",
-              "path": "astdyn/include/astdyn/catalog/Tycho2Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                105,
-                107
-              ],
-              "sha256": "7cb33987dd063693b3129bd82193ac9681616cb1612c035dc0bc9d36bee4c34d",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 56,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "EE2D-7617-C4A0-C7A0",
-              "children": []
-            }
-          ]
         }
       ]
     },
@@ -5550,20 +5252,20 @@
       "language": "cpp",
       "lines": [
         1,
-        140
+        57
       ],
-      "sha256": "bd5c29e1c281aba55f38aa2976afcc48fbac8197e92fcab5ea8da64e848ef634",
+      "sha256": "fe0b7972af4d6fe06388d04d351e6eee3aee59dc068cce94ac1f5225d470416f",
       "metrics": {
-        "length_lines": 140,
-        "max_line_width": 80,
+        "length_lines": 57,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "silver",
+      "level": "gold",
       "certified": true,
-      "stamp": "FDFD-D3B1-1C6D-069A",
+      "stamp": "A76C-9112-0A92-4C6E",
       "children": [
         {
           "kind": "class",
@@ -5571,8 +5273,8 @@
           "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
           "language": "cpp",
           "lines": [
-            30,
-            32
+            29,
+            31
           ],
           "sha256": "4f296467b3783ab993130176275e08cf2511250d8761523f3f414c7a8d928ce4",
           "metrics": {
@@ -5592,8 +5294,8 @@
               "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
               "language": "cpp",
               "lines": [
-                30,
-                32
+                29,
+                31
               ],
               "sha256": "c6a3dec60b0413650945ed469dae7e0068e067d4bb10a08f1ee89bff5518a09a",
               "metrics": {
@@ -5611,365 +5313,6 @@
               "level": "gold",
               "certified": true,
               "stamp": "E9F0-96D6-9933-AC57",
-              "children": []
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "name": "astdyn::catalog::UCAC4Catalog",
-          "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-          "language": "cpp",
-          "lines": [
-            53,
-            132
-          ],
-          "sha256": "1fc1aba15d8784fbebeeb8df3e7db24fe635521171ce0e61129ba7e81c95c30c",
-          "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 14,
-            "length_lines": 80
-          },
-          "violations": [],
-          "score": 100,
-          "level": "silver",
-          "certified": true,
-          "stamp": "4BC9-F3D5-6F93-828E",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::initialize",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                53,
-                57
-              ],
-              "sha256": "6bf4e57530b8c0a2cbfe3eb873fc1c1ba26aec174fc9367fa07f90c405c94bbe",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6C58-E2CC-B010-262B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::instance",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                63,
-                67
-              ],
-              "sha256": "2aa5b0a0cb26a61b8228ce1440ed0511dbecb220615688ff7eb6c4a58ad6be7c",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 60,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0502-CEF5-BB39-46BC",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::shutdown",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                72,
-                76
-              ],
-              "sha256": "42110871ce57237c23f37581d7d40a6c521887bea17547470c9b9592c4d9a1e0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2F20-0C81-E178-4DC0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::query_cone",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                86
-              ],
-              "sha256": "dfa56312e33b26733b380021137f119dd8642b777d42501a477b3789b4462df2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DA25-CAB2-649E-9021",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::query_corridor",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                88,
-                93
-              ],
-              "sha256": "fe67398e5c32411f4968f7853397edf127c483413ed486d1424afeb078bf665e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8999-BC06-FAF9-7A84",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::query_orbit",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                95,
-                101
-              ],
-              "sha256": "36c7f924b313db335f7f53bd40f377b048cb07763ee5cc3619af095a95a16aba",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 7,
-                "max_line_width": 67,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 2
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-011",
-                  "severity": "warning",
-                  "title": "No duplicated function bodies (DRY)",
-                  "metric": "duplicate_count",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 95,
-                  "suppressed": false
-                }
-              ],
-              "score": 93,
-              "level": "silver",
-              "certified": true,
-              "stamp": "3CA8-8F88-B6B4-7089",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::by_source_id",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                103,
-                107
-              ],
-              "sha256": "d49bd454de5082a40e489dba421d3bb4748f78afc780c7c1d61d258dd466a28e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "743E-96C3-A38E-DB6A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::by_name",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                109,
-                113
-              ],
-              "sha256": "cf106403bf136804bf801b3e41f6bbd9e1ce026cab66436cb3996215962e98f9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A7A7-DD03-9EFA-77AE",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::data_dir",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                118,
-                118
-              ],
-              "sha256": "5b9eb6241fafb92029d248eedf5ea35c10aaac4c9fd81252a840b972618a7605",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "ADCC-9BE5-DB4F-71AF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::is_initialized",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                120,
-                120
-              ],
-              "sha256": "4495ba50dd395d7d4127407b830e41698cb6c1b1801f99db9be7a7b5acd12df2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FE59-841A-0A22-C506",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::get_instance",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                125,
-                128
-              ],
-              "sha256": "e30ba942f7dda616144c37bd3f7997befce545a538f3a4d2a425f5340ae3d509",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 41,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4A56-90C5-BD7D-F558",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::catalog::UCAC4Catalog::check_initialized",
-              "path": "astdyn/include/astdyn/catalog/UCAC4Catalog.hpp",
-              "language": "cpp",
-              "lines": [
-                130,
-                132
-              ],
-              "sha256": "ecaca896125682fb3f9f85cebdf48343cb5862ebba923f301b9b16cae42ab086",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "ACE9-6D62-768E-3E99",
               "children": []
             }
           ]
@@ -23507,32 +22850,20 @@
       "language": "cpp",
       "lines": [
         1,
-        174
+        196
       ],
-      "sha256": "9978120f02ba79038ca5dd16f2c669bfc9c4d708a5dfb847c72d2396e5da201c",
+      "sha256": "75bc454a93d09251d56138393daa00c122c417875fa28e15e5ae4caf6671b47f",
       "metrics": {
-        "length_lines": 174,
-        "max_line_width": 80,
+        "length_lines": 196,
+        "max_line_width": 79,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "0821-D361-5AF5-E709",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "366C-99BA-0A84-E2D1",
       "children": [
         {
           "kind": "class",
@@ -23540,32 +22871,20 @@
           "path": "astdyn/include/astdyn/math/DualNumber.hpp",
           "language": "cpp",
           "lines": [
-            28,
-            167
+            30,
+            92
           ],
-          "sha256": "90ec0c8b44e13831b8aa794fdceedd603bdeb7f8af4a40af4538ea8c65e85822",
+          "sha256": "d907f7bbc80076b4d00d8e71b94b2c89116b3d4597a8c0255caef4118182457a",
           "metrics": {
-            "method_count": 22,
-            "weighted_complexity": 39,
-            "length_lines": 140
+            "method_count": 10,
+            "weighted_complexity": 16,
+            "length_lines": 63
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 22,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 28,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "9510-FF7A-7D48-B6A5",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "23A8-AF93-D03E-1331",
           "children": [
             {
               "kind": "function",
@@ -23573,8 +22892,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                28,
-                28
+                30,
+                30
               ],
               "sha256": "9b3e8376b060f86be666876221656e54135085616617e5337a0bf9e000f8b388",
               "metrics": {
@@ -23600,8 +22919,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                30,
-                34
+                32,
+                36
               ],
               "sha256": "16e8f60397ca0259a387569a3cffa141820951b9777f0b92479852c66ddfea24",
               "metrics": {
@@ -23627,8 +22946,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                37,
-                42
+                39,
+                44
               ],
               "sha256": "fffd427ae969e049cbe076fdae62d4965af74309662cee5664ed961e8049b930",
               "metrics": {
@@ -23654,8 +22973,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                44,
-                49
+                46,
+                51
               ],
               "sha256": "3d5106cfbe383a305ce5518abf8882355837dbff21f52827c80d79bb1db5807d",
               "metrics": {
@@ -23681,8 +23000,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                51,
-                57
+                53,
+                59
               ],
               "sha256": "07008af39536e3aa7684a2aa05fbb2dcfa5009a10e2ce6b46757d1410088f304",
               "metrics": {
@@ -23708,8 +23027,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                59,
-                66
+                61,
+                68
               ],
               "sha256": "7c630ce0b6cc99b7e089de00584e4482b0a4309e0867db57b4c15c8919bc5856",
               "metrics": {
@@ -23735,8 +23054,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                69,
-                73
+                71,
+                75
               ],
               "sha256": "fea214411973fed65e54fcd11762241299cb61d18e4d5a8fda475fe1ed1ddbd2",
               "metrics": {
@@ -23762,8 +23081,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                74,
-                78
+                76,
+                80
               ],
               "sha256": "90c06a7ef6b556e43b77684b98addf01ba410d932fca268052949598f8e0e515",
               "metrics": {
@@ -23789,8 +23108,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                79,
-                84
+                81,
+                86
               ],
               "sha256": "5bb223648123c60fc0aa038c24fd2d69b9cb0d34ddd1731dfea27645f7f58ff6",
               "metrics": {
@@ -23816,8 +23135,8 @@
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                85,
-                90
+                87,
+                92
               ],
               "sha256": "a8f92aa985c02521c8247904933e4b67400ea9004889b2821a4c5c2b0277ca4e",
               "metrics": {
@@ -23836,22 +23155,45 @@
               "certified": true,
               "stamp": "FCD0-1863-745D-12E4",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::math",
+          "path": "astdyn/include/astdyn/math/DualNumber.hpp",
+          "language": "cpp",
+          "lines": [
+            98,
+            189
+          ],
+          "sha256": "13e0c9470f2aeafcefa52a6799d7f5ef5214d7430d1f03db57a2c2fced823724",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 23,
+            "length_lines": 92
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9154-7E17-EAF1-2D8C",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::operator +#3",
+              "name": "astdyn::math::operator +",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                92,
-                92
+                98,
+                98
               ],
-              "sha256": "f15432b6713830892466b0babf1d027dd27d017f4625ee4b961725b18c134ffd",
+              "sha256": "f50d045997fe65fe6f12d36bda9d57bdbb434992fd563659b824827544e7db84",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
                 "length_lines": 1,
-                "max_line_width": 80,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -23861,24 +23203,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "197C-7962-3FEE-3592",
+              "stamp": "8A37-2917-6470-5B36",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::operator -#3",
+              "name": "astdyn::math::operator -",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                93,
-                98
+                101,
+                106
               ],
-              "sha256": "249dde49642a3650a8cc59325033c7b1ae35b54589f7313de7bb4e5fdb5330b0",
+              "sha256": "d8e4da5158bb766f2eec009fcd4499fb313620f37e4212a17470b2f0560f0a54",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
                 "length_lines": 6,
-                "max_line_width": 64,
+                "max_line_width": 59,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -23888,78 +23230,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "280C-AA56-08AC-051F",
+              "stamp": "193B-F3B8-7ED0-FC21",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::operator *#3",
-              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
-              "language": "cpp",
-              "lines": [
-                99,
-                99
-              ],
-              "sha256": "cdc4f2f5effbccf1fed1b38f0bf3b9b49de49b9aae44a0b8acf41f2a2f0c7409",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 1,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "193B-942B-DC1D-A554",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::DualV::operator /#3",
-              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
-              "language": "cpp",
-              "lines": [
-                100,
-                106
-              ],
-              "sha256": "0a99a6e8c956109bd059e6dfc5a7bffb07d1937ae8477b6427cbc99f70207e27",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 7,
-                "max_line_width": 66,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FC75-145B-82B8-494D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::DualV::sin",
+              "name": "astdyn::math::operator *",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
                 109,
-                115
+                109
               ],
-              "sha256": "ce8c5737d431d2b6ecd4caf4c33a44b83eed2fdf3823334d376496c48d77370b",
+              "sha256": "bd9c720d1f802158d58264ed900ba84a2a2c3295630441d341accf1cf30dac6b",
               "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 7,
-                "max_line_width": 60,
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 1,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -23969,24 +23257,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9F3E-992B-7B7C-32CC",
+              "stamp": "D03B-D18E-511D-F8EF",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::cos",
+              "name": "astdyn::math::operator /",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                116,
-                122
+                112,
+                118
               ],
-              "sha256": "c8517df55eb00b9e074d30b91538fbf0ad71b382180e728d6b7bf38d6f78238b",
+              "sha256": "a4d97961a2dc5247e0d4fd7e518771bd9c62d6fe884264b3d4072ce864d67f48",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 1,
+                "parameter_count": 2,
                 "length_lines": 7,
-                "max_line_width": 60,
+                "max_line_width": 62,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -23996,63 +23284,51 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "DE6C-1160-6E62-1D1E",
+              "stamp": "7FA8-FD80-E3E4-1A1B",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::sqrt",
+              "name": "astdyn::math::sin",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                123,
-                129
+                121,
+                127
               ],
-              "sha256": "c7f157ad425b4179bd54fb900d3a33c0d0ae4ebab8b03c7b79ba924b59c1389b",
+              "sha256": "1eff01afc4647c4b8be774e358b910fc1b9e73f7534655a2717340a8602104d9",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 7,
-                "max_line_width": 60,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 123,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "67F0-BBF0-5ADD-15C0",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2B57-8A19-0371-3EDD",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::pow",
+              "name": "astdyn::math::cos",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
                 130,
                 136
               ],
-              "sha256": "030411d4f91af57456a91f385a1877d28f506e9bb783677ec4c9a954b747a16c",
+              "sha256": "ac213e0dc77fad304ebffcaeae00d453503a7d3fd1e36c75ca532ec21352b045",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 2,
+                "parameter_count": 1,
                 "length_lines": 7,
-                "max_line_width": 60,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -24062,23 +23338,104 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "62B7-B922-46DA-25DF",
+              "stamp": "E28F-85BC-ECFA-1EA4",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::abs",
+              "name": "astdyn::math::sqrt",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                138,
-                144
+                139,
+                145
               ],
-              "sha256": "45a10954518ea3cbce38e7a9f271bfbe4666d23b8fb300d3f1c8fb006ed0645f",
+              "sha256": "03ff9251f135452c2ac486fdbd50edfe990529c79efc3c9fb6d7020837eaa6d7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AF05-E03A-4B65-AF1E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::pow",
+              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
+              "language": "cpp",
+              "lines": [
+                148,
+                154
+              ],
+              "sha256": "193b15c3a4f8f9de39a233bee93395ea89da255ce1d56bff72fe63d04466c44c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "879E-6E37-EACB-0B98",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::abs",
+              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
+              "language": "cpp",
+              "lines": [
+                157,
+                163
+              ],
+              "sha256": "74c0cb53316c578dfee15c451a5a99f1c44d20fa520a6f44a3dc3345088689f1",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
                 "length_lines": 7,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AEA-0030-4FBF-9DB6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::math::exp",
+              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
+              "language": "cpp",
+              "lines": [
+                166,
+                171
+              ],
+              "sha256": "90f0b41da0856c6cac4679b8f4434258dd57c578cf59870810a3a50d64fbcf92",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
                 "max_line_width": 60,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -24089,24 +23446,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9B3A-31C4-4F1E-3DF9",
+              "stamp": "5A71-A546-5A91-C565",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::exp",
+              "name": "astdyn::math::log",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                146,
-                151
+                174,
+                179
               ],
-              "sha256": "04b9bd3e98abebc0e4784bd4f882d678c80a59fe2aa01e077d9e276323f9b5d7",
+              "sha256": "736c523a784548c4b35d93b059dd3b1a79a9546d617079d25aaeea1b28c5bb4a",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
                 "length_lines": 6,
-                "max_line_width": 64,
+                "max_line_width": 60,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -24116,51 +23473,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F532-7C53-604A-0ACB",
+              "stamp": "3946-8295-7AB5-2693",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::math::DualV::log",
+              "name": "astdyn::math::atan2",
               "path": "astdyn/include/astdyn/math/DualNumber.hpp",
               "language": "cpp",
               "lines": [
-                153,
-                158
+                182,
+                189
               ],
-              "sha256": "cba0dda6012c87e204ab65bdf5c29890b9e5f49fcf35a88ad7a82e6b3efe795a",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0DF5-8C4D-BF3A-49C6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::math::DualV::atan2",
-              "path": "astdyn/include/astdyn/math/DualNumber.hpp",
-              "language": "cpp",
-              "lines": [
-                160,
-                167
-              ],
-              "sha256": "69eef7c6da1a1d5c3a689fe2eed61ede74cb076c26465ffad363b370386ffaca",
+              "sha256": "d08c17df749134deb2b3ab3a5bb347c0816041fc401a14998325befc2aecaac9",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
                 "length_lines": 8,
-                "max_line_width": 66,
+                "max_line_width": 62,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -24170,7 +23500,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F82C-2DC0-36BD-0227",
+              "stamp": "81B9-A7B8-690A-EB43",
               "children": []
             }
           ]
@@ -48241,101 +47571,55 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-      "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+      "name": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
+      "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
       "language": "cpp",
       "lines": [
         1,
-        362
+        100
       ],
-      "sha256": "09e77840f2a1a0f22696c255739835759845b565554268de004dbdfba1a8e112",
+      "sha256": "bd4855da922c40a65cb205e76da9fa82159b2953f92044acc8191cd0657dd194",
       "metrics": {
-        "length_lines": 362,
+        "length_lines": 100,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 3
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 3,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "7FB1-19B6-CB05-C9CE",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D307-07CE-92E8-B8F7",
       "children": [
         {
           "kind": "class",
           "name": "astdyn::astrometry::satellite",
-          "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+          "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
           "language": "cpp",
           "lines": [
-            28,
-            360
+            19,
+            98
           ],
-          "sha256": "ab86cff85fbab069e42a59459a370e88fdb0ca397cf77df5304fa3dfc70e37e6",
+          "sha256": "90f9850b19d2754679fc4e02dbb7c7baa9d20ac2eca36bf5b6f435a09c6cbc8c",
           "metrics": {
-            "method_count": 24,
-            "weighted_complexity": 79,
-            "length_lines": 333
+            "method_count": 7,
+            "weighted_complexity": 23,
+            "length_lines": 80
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 333,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 28,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 24,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 28,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-009",
-              "severity": "warning",
-              "title": "Total class complexity of at most 49 (7x7)",
-              "metric": "weighted_complexity",
-              "value": 79,
-              "threshold": 49,
-              "operator": "<=",
-              "line": 28,
-              "suppressed": false
-            }
-          ],
-          "score": 79,
-          "level": "none",
-          "certified": false,
-          "stamp": "2E5A-895F-ECAE-BCDD",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "43DF-9DB6-44FE-9D03",
           "children": [
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::split_csv",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                28,
-                35
+                19,
+                26
               ],
               "sha256": "ef540f3310b4422c14f457748de6b19a5e00c04351493ec809e604bead6ba37a",
               "metrics": {
@@ -48352,17 +47636,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "B4D2-D6E1-45DC-369D",
+              "stamp": "AA5A-C046-BDBD-3A02",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::optional_number",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                45
+                28,
+                36
               ],
               "sha256": "7ade996880e32cb16717a30661674dcf561d6f350e4676a121335b9276965dcf",
               "metrics": {
@@ -48379,17 +47663,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2632-7909-97BA-7F7D",
+              "stamp": "909E-34A7-756C-CFFB",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::required_number",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                47,
-                52
+                38,
+                43
               ],
               "sha256": "4ee6e0e70433fedde42a70f69a5598fc8715a115b01110dac872597953ef3b6b",
               "metrics": {
@@ -48406,17 +47690,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "71FA-AFFF-173F-8FDB",
+              "stamp": "8A3A-54CB-AA39-3163",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::interval",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                54,
-                61
+                45,
+                52
               ],
               "sha256": "ca5c8b7b0e1e6c48678f7b0e2d4891bc6334388649b199d3219a4f7b5f074327",
               "metrics": {
@@ -48433,17 +47717,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9EBB-6878-855F-BE07",
+              "stamp": "2FC6-C5DE-7BB5-E47D",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::to_model",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                63,
-                82
+                54,
+                73
               ],
               "sha256": "32718dc96d0348028bdbad2959588b9e13f2e927b1d025549e2fe7916893f962",
               "metrics": {
@@ -48460,17 +47744,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4FCA-28D9-4CC5-D50C",
+              "stamp": "1AFC-2A13-BD8D-F7E7",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::to_record",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                84,
-                90
+                75,
+                81
               ],
               "sha256": "9edc4991ee32b9e507ee0b80e052b667b2e885076931cc1b3e09dda087a3198c",
               "metrics": {
@@ -48487,57 +47771,367 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "14BB-7189-1D12-4ED9",
+              "stamp": "4581-8D0D-9159-06FF",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::satellite::truncated_normal",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "name": "astdyn::astrometry::satellite::read_satellite_models_csv",
+              "path": "astdyn/src/astrometry/SatelliteModelCsv.cpp",
               "language": "cpp",
               "lines": [
-                100,
-                110
+                85,
+                98
               ],
-              "sha256": "595a886430ccbce952a87726660cf49988fdc95efdcbfed553a5b4189d0ad507",
+              "sha256": "e4a3c909f67bb32d56a1c45e89c30018642fbc241a9ea8fa119d190d86efa249",
               "metrics": {
-                "cyclomatic_complexity": 8,
-                "parameter_count": 4,
-                "length_lines": 11,
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "875A-4C0B-5444-0925",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+      "path": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        52
+      ],
+      "sha256": "58d524ca0c9dc8b7cb996bf9b6a7319761532d502250112e858b879d459dc92d",
+      "metrics": {
+        "length_lines": 52,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "97FF-06BA-A0D0-DD1C",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::satellite",
+          "path": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+          "language": "cpp",
+          "lines": [
+            15,
+            50
+          ],
+          "sha256": "340fb492185eda3d9f28a30e58d1677a725dd00c8ab134a1d7b247d10b6069fa",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 7,
+            "length_lines": 36
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CFDE-095B-ABD9-DED6",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::quantile",
+              "path": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+              "language": "cpp",
+              "lines": [
+                15,
+                22
+              ],
+              "sha256": "5db7272fe87b21c058633e3ecd6cfe520da073fe47e8f1b2dbfa1bc095fc98d0",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 100,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 100,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "95C4-0650-09D4-EDD4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::summarize_region",
+              "path": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                41
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "7481-9692-E8B6-736D",
+              "sha256": "d57afc045bd08f52719e6d0d870d55779e4e202e66ead7ff2527f3e16aeeb7ef",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7597-ECDC-4F06-1280",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::samples_of_interval",
+              "path": "astdyn/src/astrometry/SatelliteRegionSummary.cpp",
+              "language": "cpp",
+              "lines": [
+                43,
+                50
+              ],
+              "sha256": "467feaf4213504d0702f7db71636e1fbe1a4b19975bd2ba1c82beee40e52f7ac",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98AB-0DB9-CBAE-33AF",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+      "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        202
+      ],
+      "sha256": "c5dcde667c52885e934b032f39b97b00841f99dce88bb3d694d52d8e383450a4",
+      "metrics": {
+        "length_lines": 202,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A186-9F15-1F3F-1F01",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::satellite::SeparationBounds",
+          "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+          "language": "cpp",
+          "lines": [
+            31,
+            35
+          ],
+          "sha256": "8ef4b865f49dc008facdb59fc35b23dbaa437b95d3ec49fc90eb76158518bbeb",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 6,
+            "length_lines": 5
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "FDA1-8DDD-1EC9-A18C",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::SeparationBounds::is_set",
+              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                31
+              ],
+              "sha256": "d0aa035b13a410183d4ce84464f58822fb84fb15b6a995ad9b614a0ff51c7b8b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1240-015F-8695-1769",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::SeparationBounds::admits",
+              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                35
+              ],
+              "sha256": "97c110e978bbade38f92642dec69d824e55f22668243f0d99844a9ddfa417546",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4C61-CC33-6234-0D59",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::satellite",
+          "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+          "language": "cpp",
+          "lines": [
+            38,
+            200
+          ],
+          "sha256": "59637c9f1a62e670724b22ed60b258104e2c984d7d5320acb0d1863c550ebc39",
+          "metrics": {
+            "method_count": 11,
+            "weighted_complexity": 29,
+            "length_lines": 163
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "179F-83C5-2B26-6802",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::truncated_normal",
+              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                47
+              ],
+              "sha256": "86e54b4806d6220e7feecef231fe61f93e8ec79499dca8c57ba68bd5da9fb69f",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BEB3-C82B-F325-852D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::draws_second_interval",
+              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                54
+              ],
+              "sha256": "75fab666a0c296f6c0202c1440ca48caf3b75d72524f1c5d00eb12982cd68b6b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F864-A6C0-4F55-B94F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::size_ratio_of",
+              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                63
+              ],
+              "sha256": "d13f8910b3b19fe15cb9760b33421724954753c5fd33ea7d2e543cb60a38aafc",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7862-102B-B899-7693",
               "children": []
             },
             {
@@ -48546,48 +48140,25 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                112,
-                129
+                65,
+                79
               ],
-              "sha256": "d03d323d96a549f93d4abdaffb29d8cdebb92211800f3f9c96bb5818a395d264",
+              "sha256": "030958152996676b408746e0d36709e9748a8e230a772ebde2603e9fb74824b8",
               "metrics": {
-                "cyclomatic_complexity": 8,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 3,
-                "length_lines": 18,
-                "max_line_width": 79,
+                "length_lines": 15,
+                "max_line_width": 69,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 112,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 112,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "ADA2-5EE2-BD1F-ECA0",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BA6E-C2EC-CD3F-8DA4",
               "children": []
             },
             {
@@ -48596,8 +48167,8 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                131,
-                135
+                81,
+                85
               ],
               "sha256": "4cf948d12d13a575f8649fab778b61c337781f561f021c54ae3a3c123bfbeb77",
               "metrics": {
@@ -48623,10 +48194,10 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                139,
-                149
+                89,
+                99
               ],
-              "sha256": "cf3f4c72018f3c1ed9971c35921ba42ae65a29a100167c921fce9f6c77d58551",
+              "sha256": "bdfe126efdbfec84c2a0450c9cb7078dfdd29fb75435c4b29c8774587b0325ae",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
@@ -48634,26 +48205,14 @@
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 139,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "2540-AE4F-8A0D-2BF2",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "ADA7-670E-2BDC-A89D",
               "children": []
             },
             {
@@ -48662,8 +48221,8 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                159,
-                170
+                109,
+                120
               ],
               "sha256": "ee595639655e4896787abefc0c4bd10f6349e0de6ebccd08374df4e581260889",
               "metrics": {
@@ -48689,8 +48248,8 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                173,
-                180
+                123,
+                130
               ],
               "sha256": "560040d16b1a9117b7454ed9e4a207732f4c2b2ef9ba83943c1e7d9dda32b820",
               "metrics": {
@@ -48716,8 +48275,8 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                182,
-                187
+                132,
+                137
               ],
               "sha256": "16f857a9405b30fa67bad8b690ecd56dec2bbc4cb3d7980f43cf3490fe0ce1f7",
               "metrics": {
@@ -48739,147 +48298,12 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::satellite::quantile",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-              "language": "cpp",
-              "lines": [
-                189,
-                196
-              ],
-              "sha256": "5db7272fe87b21c058633e3ecd6cfe520da073fe47e8f1b2dbfa1bc095fc98d0",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 8,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3B0B-5934-3109-1D98",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::satellite::overlaps_any",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-              "language": "cpp",
-              "lines": [
-                200,
-                205
-              ],
-              "sha256": "da4898dc0d2ce7f6ea47f4669ab70f79d2cd74516c1ed53e9eb92112b0748a08",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 6,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "BD7A-F23E-43DF-63CB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::satellite::count_inside",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-              "language": "cpp",
-              "lines": [
-                207,
-                214
-              ],
-              "sha256": "489235e1e90b971328c84b46d540770b35a4019beaadec2e95a6c1e919f8e3d2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 8,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C0F6-A088-3E4E-CDA5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::satellite::best_window",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-              "language": "cpp",
-              "lines": [
-                220,
-                234
-              ],
-              "sha256": "33588678ef3d7a00df5eab4e242528831510393b378051d162911983ad1a5746",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 3,
-                "length_lines": 15,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6F7F-C7FD-B154-970E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::satellite::read_satellite_models_csv",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
-              "language": "cpp",
-              "lines": [
-                238,
-                251
-              ],
-              "sha256": "e4a3c909f67bb32d56a1c45e89c30018642fbc241a9ea8fa119d190d86efa249",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 1,
-                "length_lines": 14,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9364-31A5-A6C7-98E5",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::astrometry::satellite::ecliptic_direction_to_icrf",
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                253,
-                264
+                172,
+                183
               ],
               "sha256": "2a85e310bfd95272ba39f0df72f437c3707b3a14fe326f830c9b92cc78ad0246",
               "metrics": {
@@ -48905,92 +48329,192 @@
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                266,
-                298
+                185,
+                200
               ],
-              "sha256": "30b738e80dd35ab8095f0839050b0531cc70c112a7a7e760617be9ff16878ade",
+              "sha256": "a5ec7999d486279b4730a4b1c6e004a6bfb0d49cae5c3dd84d7126dde862c622",
               "metrics": {
-                "cyclomatic_complexity": 4,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 3,
-                "length_lines": 33,
+                "length_lines": 16,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 33,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 266,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "C15D-2626-48AC-962E",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E49A-072F-63D1-9A92",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::satellite::OffsetSampler",
+          "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+          "language": "cpp",
+          "lines": [
+            147,
+            167
+          ],
+          "sha256": "3122e34e10bc8687cca9b8f67e4c505fd549100eb5798d5612a95e4614c326cc",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 2,
+            "length_lines": 21
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BB40-EC98-F424-C93E",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::astrometry::satellite::summarize_region",
+              "name": "astdyn::astrometry::satellite::OffsetSampler::draw",
               "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
               "language": "cpp",
               "lines": [
-                300,
-                315
+                147,
+                167
               ],
-              "sha256": "d9abb48e50bdde13bc588ebba87a0b755c734be3f7834269b5c4621f93f2c08a",
+              "sha256": "20850e9c8812648c3a94e2da1cb63b2fae0123a776b804ce47f166776e93390f",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 16,
-                "max_line_width": 74,
+                "parameter_count": 2,
+                "length_lines": 21,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 300,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D87B-F79A-EB9F-21C3",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/SatelliteStations.cpp",
+      "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        102
+      ],
+      "sha256": "0bef110e98e42a5375c117e0120ea6f4c68b9b3e07061213766fafcc9cfaec9a",
+      "metrics": {
+        "length_lines": 102,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CBC5-2F21-7FC2-01D9",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::satellite",
+          "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            100
+          ],
+          "sha256": "2fc1bc472f0348236f5a00d655047bb32c9fa5b7eb6b27587e5efbb53bf8e966",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 19,
+            "length_lines": 84
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "17AA-CF87-BB37-4F7C",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::overlaps_any",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                22
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6F9E-35D1-257F-DD11",
+              "sha256": "da4898dc0d2ce7f6ea47f4669ab70f79d2cd74516c1ed53e9eb92112b0748a08",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5779-7EA2-C834-537E",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::satellite::samples_of_interval",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "name": "astdyn::astrometry::satellite::count_inside",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
               "language": "cpp",
               "lines": [
-                317,
-                324
+                24,
+                31
               ],
-              "sha256": "467feaf4213504d0702f7db71636e1fbe1a4b19975bd2ba1c82beee40e52f7ac",
+              "sha256": "489235e1e90b971328c84b46d540770b35a4019beaadec2e95a6c1e919f8e3d2",
               "metrics": {
-                "cyclomatic_complexity": 3,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 2,
                 "length_lines": 8,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EBBC-31DE-E576-9190",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::best_window",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                51
+              ],
+              "sha256": "33588678ef3d7a00df5eab4e242528831510393b378051d162911983ad1a5746",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 15,
                 "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -49001,19 +48525,73 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "DEF8-A642-4BF1-97C6",
+              "stamp": "A3A5-4136-5BA2-3979",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::remove_covered",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+              "language": "cpp",
+              "lines": [
+                53,
+                58
+              ],
+              "sha256": "9d06d0de5e241c5b2193e9b09aa08e19d1fce253229f8335323df3b6268193db",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7D55-0499-7F08-29DF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::satellite::sorted_cross_track_km",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                66
+              ],
+              "sha256": "b534d4fcbf14b9b855cb36cb08d01df19a108827cbc892abdc21e49d8b2cfe34",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D8D3-57E8-832D-AE80",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::effective_chord_width_km",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
               "language": "cpp",
               "lines": [
-                326,
-                332
+                70,
+                76
               ],
-              "sha256": "d6ca5c8b19a7ce344104eb875310404a90019afc5f995f6192ba3be22e3923ac",
+              "sha256": "d2d1064b8dbc63b6315c5a9880e3436e434300ac5dddf8c374f21514d71bae21",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
@@ -49021,76 +48599,41 @@
                 "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 326,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FAB5-E5DA-8B7D-4047",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3C73-A51D-0289-FC6A",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::astrometry::satellite::recommend_stations",
-              "path": "astdyn/src/astrometry/SatelliteSearchRegion.cpp",
+              "path": "astdyn/src/astrometry/SatelliteStations.cpp",
               "language": "cpp",
               "lines": [
-                334,
-                360
+                78,
+                100
               ],
-              "sha256": "82b0fc973ee74a9048df61f8f228e1bcb4a2ce46044f2c585a2c6254cde19bab",
+              "sha256": "2ad88a2a5a19f997dbeeb6e999d916bc7110e68244f33c51b700d7fc9efa5cfb",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 3,
-                "length_lines": 27,
+                "length_lines": 23,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 334,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 27,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 334,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "AE21-8555-B53F-3908",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "50F9-148B-8295-3559",
               "children": []
             }
           ]
@@ -99080,5 +98623,5 @@
       ]
     }
   ],
-  "certificate_id": "A521-652B-79D4-E5FC"
+  "certificate_id": "525F-5757-B96F-6911"
 }
