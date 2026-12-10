@@ -1,0 +1,777 @@
+# Code allowed to build without a valid uses-certifier certificate.
+# Only a person may add or extend an entry, and every entry is printed
+# on each build. Remove an entry as soon as its files are certified.
+# See https://github.com/manvalan/uses-certifier#authorizations
+authorizations:
+- path: astdyn/examples/basic/example_setup.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/AstDynEngine.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/OrbitingChebyshevEphemeris.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/SPKChebyshevEphemeris.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/StellarCovariance.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/WorldMapData.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/astrometry/sky_types.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/CatalogManager.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/CatalogTypes.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/HipparcosCatalog.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/Tycho2Catalog.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/UCAC4Catalog.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/gaia/concurrent_multifile_catalog_v2.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/gaia/gaia_mag18_catalog.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/gaia/gaia_mag18_catalog_v2.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/gaia/gaia_sqlite_catalog.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/catalog/gaia/types.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/close_approach/CloseApproach.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/CartesianState.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/CometaryElements.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/EquinoctialElements.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/GeodeticTypes.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/KeplerianElements.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/ReferenceFrame.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/frame_transforms.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/coordinates/state_conversions.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/Enums.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/IOCConfig.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/Types.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/messages.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/physics_state.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/physics_state_au.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/core/physics_types.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/AsteroidFitConfig.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/AsteroidFitter.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/AsteroidPerturbations.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/DE441Provider.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/PlanetaryData.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/PlanetaryEphemeris.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/ephemeris/PositionCalculator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/CovarianceIO.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/EQ1Parser.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/HorizonsClient.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/MPCClient.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/oel_parser.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/io/parsers/OrbFitEQ1Parser.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/math/DualNumber.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/math/Tensor3.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/math/Vec3.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/math/frame_algebra.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/math/kepler_solver.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/observations/Observation.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/differential_corrections.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/integrator.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/iod.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/linalg.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/observations.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/orbfit.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/orbital_elements.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/planet_cache.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbfit/uncertainty.h
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/CovariancePropagator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/ExtendedKalmanFilter.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/GaussIOD.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/GoodingIOD.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/LeastSquaresFitter.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/OrbFitIOD.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/Residuals.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/orbit_determination/StateTransitionMatrix.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/pipeline/Inputs.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/pipeline/Pipeline.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/AASIntegrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/GRKNIntegrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/GaussIntegrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/Integrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/OrbFitIntegrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/OrbitalElements.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/Propagator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/PropagatorSettings.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/RadauIntegrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/j2_propagator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/kepler_propagator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/propagation/orbfit/Integrator.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/third_party/fkYAML.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/time/TimeScale.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/time/epoch.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/types/matrices.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/types/orbital_state.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/types/vectors.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/include/astdyn/utils/Logger.hpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/AstDynEngine.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astdyn_convert.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astdyn_main.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/AstrometricCorrections.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/Astrometry.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/ChebyshevEphemerisManager.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/OccultationCovariance.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/OccultationLogic.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/OccultationMapper.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/SPKChebyshevEphemeris.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/SatelliteSearchRegion.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/astrometry/StellarCovariance.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/CatalogIntegration.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/GaiaDR3Catalog.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/GaiaToJohnson.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/StarCsvReader.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/common_star_names.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/gaia_cache.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/gaia_client.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/gaia_mag18_catalog.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/gaia_mag18_catalog_v2.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/gaia_sqlite_catalog.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/iau_star_catalog_parser.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/types.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/catalog/gaia/unified_gaia_catalog.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/close_approach/CloseApproach.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/close_approach/ClosestApproachFinder.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/coordinates/CelestialToTerrestrial.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/coordinates/KeplerianElements.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/coordinates/Nutation.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/core/Configurator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/core/IOCConfig.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/ephemeris/AsteroidPerturbations.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/ephemeris/DE441Provider.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/ephemeris/PlanetaryData.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/AstDynConfig.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/AstDysOrbitFitter.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/CsvTable.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/HorizonsClient.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/MPCClient.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/MPCParser.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/OccultationJSONIO.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/OccultationXMLIO.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/ParserFactory.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/io/SPKReader.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/math/LambertSolver.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/math/LinearAlgebra.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/math/MathUtils.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/GaiaSSOReader.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/MPCReader.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/Observation.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/ObservationManager.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/ObservatoryDatabase.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/observations/RWOReader.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/ExtendedKalmanFilter.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/GaussIOD.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/GoodingIOD.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/LeastSquaresFitter.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/OrbFitAPI.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/OrbFitIOD.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/ResidualAnalysis.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/Residuals.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/StateTransitionMatrix.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/orbit_determination/StationWeights.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/AsteroidPhysics.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/Export.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/Inputs.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/Orbit.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/Search.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/pipeline/Session.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/AASIntegrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/CovariancePropagator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/ForceField.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/GRKNIntegrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/GaussIntegrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/Integrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/MonteCarloUncertainty.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/MultiBodyPropagator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/OrbFitIntegrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/OrbitalElements.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/PotentialDerivatives.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/Propagator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/RadauIntegrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/RelativeMultiBodyPropagator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/StateTransitionTensor.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/propagation/saba4_integrator.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/python/bindings.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/src/time/TimeScale.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/tools/bsp_info.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/tools/ioccultcalc.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/tools/ioccultcalc_setup.py
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/tools/satellite_band.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/tools/scarica_gaia_satelliti.py
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/validation/astdyn_validation.cpp
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
+- path: astdyn/validation/run_validation.py
+  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
+    da Michele nel thread di progetto, 2026-12-10 08:36)'
+  authorized_by: Michele
