@@ -15,6 +15,10 @@
 
 namespace astdyn::propagation {
 
+namespace force_field {
+struct PlanetPosition;
+}  // namespace force_field
+
 /**
  * @brief Base interface for force model components (CTFYH Standard)
  */
@@ -156,17 +160,36 @@ private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
 
-    // Individual force calculations (internal refactoring for reuse)
+    void load_asteroid_perturbers();
+    void select_asteroid_set();
+    void report_asteroid_perturbers() const;
+
+    Eigen::Vector3d central_acceleration(time::EpochTDB t,
+                                         const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d asteroid_acceleration(time::EpochTDB t,
+                                          const Eigen::Vector3d& pos_au) const;
     Eigen::Vector3d n_body_perturbation(time::EpochTDB t,
                                         const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d planet_term(const force_field::PlanetPosition& planet,
+                                const Eigen::Vector3d& pos_au,
+                                const Eigen::Vector3d& sun_ssb) const;
     Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r,
                                             const Eigen::Vector3d& v) const;
     Eigen::Vector3d j2_correction(time::EpochTDB t,
                                   const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d sun_j2_acceleration(const Eigen::Vector3d& pos_au) const;
+    void add_earth_j2(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                      Eigen::Vector3d& acc_j2) const;
+    Eigen::Vector3d earth_position_au(time::EpochTDB t) const;
+
     struct HeliocentricState {
         Eigen::Vector3d pos_au;
         Eigen::Vector3d vel_au_d;
     };
+    /// Adds Yarkovsky and radiation pressure, when enabled, to acc.
+    void add_nongravitational(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                              const Eigen::Vector3d& vel_au_d,
+                              Eigen::Vector3d& acc) const;
     HeliocentricState heliocentric_state(time::EpochTDB t,
                                          const Eigen::Vector3d& pos_au,
                                          const Eigen::Vector3d& vel_au_d) const;

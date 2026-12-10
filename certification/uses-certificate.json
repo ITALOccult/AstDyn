@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 341,
-      "none": 72
+      "gold": 348,
+      "none": 71
     },
     "class": {
-      "gold": 318,
-      "none": 110,
+      "gold": 325,
+      "none": 108,
       "silver": 3
     },
     "function": {
-      "gold": 2051,
-      "none": 524,
+      "gold": 2073,
+      "none": 516,
       "silver": 30,
       "bronze": 1
     }
@@ -36863,11 +36863,11 @@
       "language": "cpp",
       "lines": [
         1,
-        182
+        205
       ],
-      "sha256": "d1ea036a43c49414cb99977300afca242dd3544b0ea04621966dd7ff5b274450",
+      "sha256": "53109c815f80fbeeba2d6408560d7afa66452b4152f32474ac361724385ba680",
       "metrics": {
-        "length_lines": 182,
+        "length_lines": 205,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -36876,7 +36876,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "DBFA-E883-374B-BB91",
+      "stamp": "0CBE-F2E3-3BBC-8A97",
       "children": [
         {
           "kind": "class",
@@ -36884,8 +36884,8 @@
           "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
           "language": "cpp",
           "lines": [
-            53,
-            103
+            57,
+            107
           ],
           "sha256": "a0252383075e85ee3ce08cda018717dd26a128481b918af947734307e2ff7fc9",
           "metrics": {
@@ -36905,8 +36905,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                53,
-                58
+                57,
+                62
               ],
               "sha256": "e4b5f320b027741f25174de3e1200a9ae9155b82a6950e5aaf9ad97aedae3da0",
               "metrics": {
@@ -36932,8 +36932,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                67,
-                69
+                71,
+                73
               ],
               "sha256": "8a3f34019ac869a090b7579d0dcbdf64f4ac02ec0661a1559f4719ae306fa0bd",
               "metrics": {
@@ -36959,8 +36959,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                81,
-                86
+                85,
+                90
               ],
               "sha256": "69965ed995d8b8e79e3a67c30bd407eafd6ad685001fa9a2792021841568ce3b",
               "metrics": {
@@ -36986,8 +36986,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                88,
-                90
+                92,
+                94
               ],
               "sha256": "f213dc51aa62c6041264117f4d6418bc0bb26ccf3b86bcb748c36fa17e7ba86b",
               "metrics": {
@@ -37013,8 +37013,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                99,
-                103
+                103,
+                107
               ],
               "sha256": "26fc81f8ee0bc153c6f3d9baa80fba4046b3c78974f20efd13952fa460abc6e9",
               "metrics": {
@@ -37042,8 +37042,8 @@
           "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
           "language": "cpp",
           "lines": [
-            124,
-            152
+            128,
+            156
           ],
           "sha256": "708d11be04223a6d76d74246f1e78bfffb723596d72710f914cc7afe88728c66",
           "metrics": {
@@ -37063,8 +37063,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                124,
-                128
+                128,
+                132
               ],
               "sha256": "333c53a03d8e48ea6e8cc17e4b093a1f598fc93c10ddfc609d4c7d6f27d27986",
               "metrics": {
@@ -37090,8 +37090,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                133,
-                135
+                137,
+                139
               ],
               "sha256": "0ac38cc559911e9cd5a89e56c09a84d7eecedd723a52d7bc826c8e9129f78817",
               "metrics": {
@@ -37117,8 +37117,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                140,
-                142
+                144,
+                146
               ],
               "sha256": "a4b97e442b082ded1ed874bb2d0779810982131c9ea37af255f123e7b5fe41a2",
               "metrics": {
@@ -37144,8 +37144,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                147,
-                147
+                151,
+                151
               ],
               "sha256": "1b5741cfb6b0411e93f971c329c8e35188af1e87c28ec8b46633096e8d1b482f",
               "metrics": {
@@ -37171,8 +37171,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                149,
-                151
+                153,
+                155
               ],
               "sha256": "ffe613e95552ba6c4c0384561d2621a33e21b958de2d6acb41aa6829acf19fab",
               "metrics": {
@@ -37198,8 +37198,8 @@
               "path": "astdyn/include/astdyn/propagation/ForceField.hpp",
               "language": "cpp",
               "lines": [
-                152,
-                152
+                156,
+                156
               ],
               "sha256": "9349ca4eb92ed52db3f4631399aa848bf34f1f4b47c239650271fb2360904feb",
               "metrics": {
@@ -37222,6 +37222,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/propagation/ForceFieldConstants.hpp",
+      "path": "astdyn/include/astdyn/propagation/ForceFieldConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        42
+      ],
+      "sha256": "9bb844a41b117d1fb53e756721991094afa6a4723e3b66d8396b32de9dbb7e74",
+      "metrics": {
+        "length_lines": 42,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E856-6FF9-0FBE-54E5",
+      "children": []
     },
     {
       "kind": "module",
@@ -89574,20 +89597,20 @@
       "language": "cpp",
       "lines": [
         1,
-        389
+        119
       ],
-      "sha256": "205b0c158cb6ae2cf0be869098ec8f06a0a536eb55a8d7480817c4718c398aa9",
+      "sha256": "448e698e51bc1ba2dc596a70ae39da4d83449ff2660ae7e0b948d96553c1c783",
       "metrics": {
-        "length_lines": 389,
-        "max_line_width": 80,
+        "length_lines": 119,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "4FDE-070F-02D6-48FF",
+      "level": "gold",
+      "certified": true,
+      "stamp": "35D7-630D-94F4-6FCF",
       "children": [
         {
           "kind": "class",
@@ -89595,43 +89618,20 @@
           "path": "astdyn/src/propagation/ForceField.cpp",
           "language": "cpp",
           "lines": [
-            13,
-            387
+            16,
+            117
           ],
-          "sha256": "eaf4073e9cd721324f66434f127540dd749910000019ee0c2acc686ecca1f32a",
+          "sha256": "4a31093f5f849eee1e7a0732b6c86a219b8cfb038eacc3055f1bd59909224a14",
           "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 56,
-            "length_lines": 375
+            "method_count": 8,
+            "weighted_complexity": 30,
+            "length_lines": 102
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 375,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 13,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-009",
-              "severity": "warning",
-              "title": "Total class complexity of at most 49 (7x7)",
-              "metric": "weighted_complexity",
-              "value": 56,
-              "threshold": 49,
-              "operator": "<=",
-              "line": 13,
-              "suppressed": false
-            }
-          ],
-          "score": 86,
-          "level": "none",
-          "certified": false,
-          "stamp": "7AC7-C12D-9B86-ECB0",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1AC1-9D03-D888-3641",
           "children": [
             {
               "kind": "function",
@@ -89639,48 +89639,160 @@
               "path": "astdyn/src/propagation/ForceField.cpp",
               "language": "cpp",
               "lines": [
-                13,
-                56
+                16,
+                20
               ],
-              "sha256": "a102e3e9c99b1c5ce7ef9e3cc71a164461fc18fc60dd1545401733ee91ff94aa",
+              "sha256": "0aa1bcae13e630de90b5cc3448efc15e1f6a8d4653af85f0e1f74bc3ef6b7129",
               "metrics": {
-                "cyclomatic_complexity": 11,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 44,
-                "max_line_width": 79,
+                "length_lines": 5,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 13,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 44,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 13,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C898-5317-BD37-CB08",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::load_asteroid_perturbers",
+              "path": "astdyn/src/propagation/ForceField.cpp",
+              "language": "cpp",
+              "lines": [
+                22,
+                35
               ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "3B1D-5755-F29F-FAC3",
+              "sha256": "c6a7580fecd36c92c9d5c91fedadcdb449b13f08759a425919ab65d628b8ce98",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 14,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3B12-98F2-84E4-A074",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::select_asteroid_set",
+              "path": "astdyn/src/propagation/ForceField.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                48
+              ],
+              "sha256": "4015a53da6d7e22853b76dd44e36dde9174d4dbc396fdd36adc1ca9bd649bd23",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 0,
+                "length_lines": 12,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8246-BE42-BFD2-B5D4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::report_asteroid_perturbers",
+              "path": "astdyn/src/propagation/ForceField.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                69
+              ],
+              "sha256": "004f844d4fa2f44f05dd35f3891bf0214d8a8eff1e4cc99052ae023591eed619",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 0,
+                "length_lines": 16,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CE6E-6078-4CCE-A05C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::central_acceleration",
+              "path": "astdyn/src/propagation/ForceField.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                80
+              ],
+              "sha256": "16c1b20bbac51f76d8dda3afd16702fb463b1982c09a18cf41dbcf0e10d5ad9d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B627-5ACF-D8C7-A5F1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::asteroid_acceleration",
+              "path": "astdyn/src/propagation/ForceField.cpp",
+              "language": "cpp",
+              "lines": [
+                82,
+                87
+              ],
+              "sha256": "bd1ab19e1f4d3bae8810fddb7c8b6e2caddd19e345a93bce79cb0908dff06c37",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AA75-A109-1DF1-76BB",
               "children": []
             },
             {
@@ -89689,108 +89801,489 @@
               "path": "astdyn/src/propagation/ForceField.cpp",
               "language": "cpp",
               "lines": [
-                58,
-                109
+                89,
+                105
               ],
-              "sha256": "d88a7ebc298a0aadcfb53d09c056336dde544d71a90117a8e039bd64ebad4f8b",
+              "sha256": "8901c08302d055b9ad284e95e3be0b81741d67fe97b60da5b5a4759e06c63013",
               "metrics": {
-                "cyclomatic_complexity": 13,
+                "cyclomatic_complexity": 7,
                 "parameter_count": 3,
-                "length_lines": 52,
-                "max_line_width": 80,
+                "length_lines": 17,
+                "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 58,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 13,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 58,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 52,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 58,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "BE39-8603-C7FD-803B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "352E-130B-F426-A913",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::ForceField::heliocentric_state",
+              "name": "astdyn::propagation::ForceField::add_nongravitational",
               "path": "astdyn/src/propagation/ForceField.cpp",
               "language": "cpp",
               "lines": [
-                111,
-                133
+                107,
+                117
               ],
-              "sha256": "965c57fad59719807ba5d16206665adf69d08b8b28d395b5214b15ee60e35c1e",
+              "sha256": "b6750909b68dbfbed916849b3f817aad5437a94e763cb0b15a10b82e4de0a9da",
               "metrics": {
                 "cyclomatic_complexity": 5,
-                "parameter_count": 3,
-                "length_lines": 23,
-                "max_line_width": 70,
+                "parameter_count": 4,
+                "length_lines": 11,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
                 {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 111,
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 107,
                   "suppressed": false
                 }
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6286-B233-A686-A729",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4EC8-23A7-D8C2-9357",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/ForceFieldFrames.cpp",
+      "path": "astdyn/src/propagation/ForceFieldFrames.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        54
+      ],
+      "sha256": "5cec10b8c0cc38c7ab3aa6d3e8cd9066308366b0cc6f76baab48bbc16574139f",
+      "metrics": {
+        "length_lines": 54,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "763F-2A00-5868-A88F",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::force_field",
+          "path": "astdyn/src/propagation/ForceFieldFrames.cpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            52
+          ],
+          "sha256": "bcb4a92dbc46f99860ff5c34f382b8c63bf6a15461028c1c3326892e1f9ac064",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 6,
+            "length_lines": 32
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "04FB-FA21-FD63-8AEF",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::force_field::work_rotation",
+              "path": "astdyn/src/propagation/ForceFieldFrames.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                26
+              ],
+              "sha256": "03d2e079379e661e17ae60a015c9c8bbb796919f799df96716931b1e1e256717",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3DCA-820E-DFDA-7D50",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::force_field::sun_barycentric_au",
+              "path": "astdyn/src/propagation/ForceFieldFrames.cpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                32
+              ],
+              "sha256": "69ea66d792fcef67352f4a8daeade0603851b6ebf424bded5409e821655f44e1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D50B-1187-DC2F-597B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::force_field::planet_positions",
+              "path": "astdyn/src/propagation/ForceFieldFrames.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                52
+              ],
+              "sha256": "4c889207934c96b5e4161de6fa915e19a5ab31c6efeda107a0a821e8e94c7dce",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 19,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 34,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6993-DE41-CB94-1B6B",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/ForceFieldFrames.hpp",
+      "path": "astdyn/src/propagation/ForceFieldFrames.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        40
+      ],
+      "sha256": "e11fea7e2469564619e5eee76fe9c8d7bdcc79cbd645fbc85f89eaf293adacf2",
+      "metrics": {
+        "length_lines": 40,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "5117-3222-EFC4-32D7",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/ForceFieldGradient.cpp",
+      "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        91
+      ],
+      "sha256": "cab2ba92cd4a3bc40ca0909a9c132e61873782fc31cc4e6bfd317cf42375276f",
+      "metrics": {
+        "length_lines": 91,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C150-55BE-F633-130D",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation",
+          "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+          "language": "cpp",
+          "lines": [
+            27,
+            42
+          ],
+          "sha256": "01a29c1b34a3573a92bde42ae1a56c9793d1acb5946c58fa5cb804b8368c0994",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 5,
+            "length_lines": 16
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7038-2FB5-58F5-2EFF",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::nbody_perturbers",
+              "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                42
+              ],
+              "sha256": "15eeea2fb45bf6414de5e8ae12008bf89f4054810fce7740cf587d00fa937322",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 16,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AD18-C7AE-1464-44C4",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::ForceField",
+          "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+          "language": "cpp",
+          "lines": [
+            46,
+            89
+          ],
+          "sha256": "64e677a1a14843506b7302a41c5b8ec292423a180cccda8b51bceaf682f1aa81",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 9,
+            "length_lines": 44
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "94E7-BDE8-BA24-F976",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::acceleration_gradient",
+              "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                56
+              ],
+              "sha256": "56eccc139e46c4909d54d3635d6490f869c1ab99e55ea0a0076a2e942aec92de",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "97DA-B9DE-3DE2-9504",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::acceleration_second_gradient",
+              "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                69
+              ],
+              "sha256": "5971e3cc0fe61fc17c2b70c946547e00bd21cf65185e0cbcb283ed931c6e44ce",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8E65-64FF-6725-E3D8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::gradient_spectral_radius",
+              "path": "astdyn/src/propagation/ForceFieldGradient.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                89
+              ],
+              "sha256": "6996f0a9ea54dd8875044a58995f4de4545653fa352db4957fe70b7cad0cfebb",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 17,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B64E-8661-12CD-0D3B",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
+      "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        70
+      ],
+      "sha256": "c552e073e7acc7a91584704ca34373f774afe9623e35943d24768eead6837a3e",
+      "metrics": {
+        "length_lines": 70,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "993A-FD99-8B98-D0A9",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::ForceField",
+          "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
+          "language": "cpp",
+          "lines": [
+            14,
+            68
+          ],
+          "sha256": "c651796bb39f8c308ebec549fe6b6dbc4a590f2fad457067b3819ef6084b2b01",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 7,
+            "length_lines": 55
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8E2A-207F-8B6D-374D",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::heliocentric_state",
+              "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
+              "language": "cpp",
+              "lines": [
+                14,
+                32
+              ],
+              "sha256": "d3c6b8c0496297dd8d3c03a04201215faa6c3e090f90e6385922653a879065cb",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 19,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A00A-B0A8-776D-78FF",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::propagation::ForceField::nongrav_g",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
               "language": "cpp",
               "lines": [
-                137,
-                142
+                36,
+                41
               ],
               "sha256": "734c18fb066f398e47f9b0145a117f476fef1f2b080c4a8a724fa2cce4108b69",
               "metrics": {
@@ -89807,17 +90300,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2381-F79F-7918-D725",
+              "stamp": "7545-4D0B-8BC4-03BB",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::propagation::ForceField::yarkovsky_acceleration",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
               "language": "cpp",
               "lines": [
-                146,
-                156
+                45,
+                55
               ],
               "sha256": "aa7b1a36fb63c7477a6307f7d1a722c34f6e515ed95efafdb898fd3468981d7f",
               "metrics": {
@@ -89834,106 +90327,195 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "7118-D363-1824-BD59",
+              "stamp": "9C8F-F0F3-BBEF-A06D",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::propagation::ForceField::radiation_pressure_acceleration",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "path": "astdyn/src/propagation/ForceFieldNonGravitational.cpp",
               "language": "cpp",
               "lines": [
-                160,
-                171
+                59,
+                68
               ],
-              "sha256": "c9c6874bde6619c41dc00339681f3d6fbcfd34bdeafd22ec769a0ace240dfc8a",
+              "sha256": "afe263f48d56f34d910be7bed0edbb8509112f00150360e62149047df1de9ce8",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 12,
+                "length_lines": 10,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 160,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1609-A0BB-DF04-7D2A",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+      "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        130
+      ],
+      "sha256": "d69642e7a90c67ebd599065c7cf063a024aac922a582a9c6681ea098d9d6bfce",
+      "metrics": {
+        "length_lines": 130,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FC23-AB87-6BBA-8146",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation",
+          "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+          "language": "cpp",
+          "lines": [
+            18,
+            30
+          ],
+          "sha256": "dec5cbdcd450b6828d5f8f41ddc1087f619a9248260111e5ffc11fa67cf4a45d",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 1,
+            "length_lines": 13
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9A8E-9938-D91C-6891",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::earth_j2_equatorial",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                18,
+                30
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "3CA8-FEFE-14E3-72FD",
+              "sha256": "b8634aa1fc8172fb871797c1baab3994780d1214348df63ab06ab49de655fe0f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "92DA-448B-3A0E-BFF8",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::ForceField",
+          "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+          "language": "cpp",
+          "lines": [
+            34,
+            128
+          ],
+          "sha256": "29cbcbb1e46586a7662e54c35ef576c838844b55d549a8338790e5b463efafba",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 16,
+            "length_lines": 95
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "297F-4A43-C714-3098",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::ForceField::n_body_perturbation",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                49
+              ],
+              "sha256": "9699260155bf68e8da1c391d0d2b4dd925b601ee20c153b0a46db51a3017504f",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4345-F848-A40F-00F6",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::ForceField::n_body_perturbation",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "name": "astdyn::propagation::ForceField::planet_term",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                173,
-                217
+                53,
+                64
               ],
-              "sha256": "31f85ae81782cce5b236a4bde8050b8c2e127197bfcaecbad1a6098fecc5edb0",
+              "sha256": "c1712dab5dec21680f6d60a77ffa11dc34b7670f8b83a40f4798fb145cd9627a",
               "metrics": {
-                "cyclomatic_complexity": 6,
-                "parameter_count": 2,
-                "length_lines": 45,
-                "max_line_width": 79,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 7,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 173,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 45,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 173,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "47AE-1CDB-64F8-D980",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3F87-ED33-D154-5685",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::propagation::ForceField::relativistic_correction",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                219,
-                234
+                66,
+                81
               ],
               "sha256": "680444a255ec73f0b7022b7730eab3d33e8c76a4fd8b9800fa3308b4e3b9bcc9",
               "metrics": {
@@ -89950,85 +90532,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "72E1-FF0C-A0EE-992B",
+              "stamp": "1E4D-57EE-4C10-7729",
               "children": []
             },
             {
               "kind": "function",
               "name": "astdyn::propagation::ForceField::j2_correction",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                236,
-                291
+                83,
+                90
               ],
-              "sha256": "e3bf8df586000d74f6ca13129cdb5c4aef7d17b93bbff5191fde4ec50a77e888",
+              "sha256": "d72c01f0fe16af475d4aa40f8fe17d48ec36229087b09d5e7a29c83cb6a08c17",
               "metrics": {
-                "cyclomatic_complexity": 8,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 2,
-                "length_lines": 56,
+                "length_lines": 8,
                 "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 13,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 13,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 236,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 236,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 56,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 236,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "2159-457C-E8FB-BD56",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::ForceField::acceleration_gradient",
-              "path": "astdyn/src/propagation/ForceField.cpp",
-              "language": "cpp",
-              "lines": [
-                344,
-                355
-              ],
-              "sha256": "34be43f44d16c7728137597ce25b5eb2fd97c73f3a08e2d0997b42235d08e634",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 3,
-                "length_lines": 12,
-                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -90038,23 +90559,23 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0B41-3F1C-349D-919A",
+              "stamp": "590C-1806-96F9-1904",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::ForceField::acceleration_second_gradient",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "name": "astdyn::propagation::ForceField::sun_j2_acceleration",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                357,
-                368
+                93,
+                106
               ],
-              "sha256": "9cbbf1cddca47a1c92d3076741e88b6cd15f4616524b0c3113e76be218d877e2",
+              "sha256": "3215f313abe90f42e833b90177e0fb02dd4c434f0a49473c9a8cf6f54e572afc",
               "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 3,
-                "length_lines": 12,
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
                 "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -90065,119 +90586,61 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "84BA-FA17-3305-5C6E",
+              "stamp": "4942-8278-CC05-56C4",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::ForceField::gradient_spectral_radius",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "name": "astdyn::propagation::ForceField::add_earth_j2",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                370,
-                387
+                110,
+                117
               ],
-              "sha256": "6a6a41f812ea5b5007f8df82c9bdb39c58ae21d2b0f9e0cdb3e2dbb8ee0f34bc",
+              "sha256": "1f9d1ae868324ccc9ecf7b28f9d445334b9bb91ea35460abb2f999577e711d21",
               "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 18,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 8,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 370,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DC32-00AF-EFA1-D91A",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F41-A316-E0E3-9E8E",
               "children": []
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "name": "astdyn::propagation",
-          "path": "astdyn/src/propagation/ForceField.cpp",
-          "language": "cpp",
-          "lines": [
-            311,
-            341
-          ],
-          "sha256": "18c881b16c4327220fa868a5fd94619cf5cff830dd63c66d9683708c8bf79bef",
-          "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 7,
-            "length_lines": 31
-          },
-          "violations": [],
-          "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "57C0-CC05-A790-2275",
-          "children": [
+            },
             {
               "kind": "function",
-              "name": "astdyn::propagation::nbody_perturbers",
-              "path": "astdyn/src/propagation/ForceField.cpp",
+              "name": "astdyn::propagation::ForceField::earth_position_au",
+              "path": "astdyn/src/propagation/ForceFieldPerturbations.cpp",
               "language": "cpp",
               "lines": [
-                311,
-                341
+                119,
+                128
               ],
-              "sha256": "f1a7f0085f549f66d79592f2f55e735c94a857a8e45f8edc5693c93e9b016288",
+              "sha256": "0d35546970bb91f18178d1fc35513bb7388346a9e691751b985617f229430ef2",
               "metrics": {
-                "cyclomatic_complexity": 7,
-                "parameter_count": 3,
-                "length_lines": 31,
-                "max_line_width": 79,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 311,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 31,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 311,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "1355-C9B4-99E0-691B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D458-048A-A08A-D8BE",
               "children": []
             }
           ]
@@ -105820,5 +106283,5 @@
       ]
     }
   ],
-  "certificate_id": "57AC-680B-D9F7-A607"
+  "certificate_id": "29FA-D749-5D10-7E64"
 }
