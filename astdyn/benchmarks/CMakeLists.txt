@@ -18,8 +18,6 @@ target_link_libraries(benchmark_integrators PRIVATE astdyn)
 add_executable(od_benchmark src/orbit_determination/od_benchmark.cpp)
 target_link_libraries(od_benchmark PRIVATE astdyn)
 
-add_executable(benchmark_json_api src/orbit_determination/benchmark_json_api.cpp)
-target_link_libraries(benchmark_json_api PRIVATE astdyn)
 
 add_executable(stm_orbfit_validation src/orbit_determination/stm_orbfit_validation.cpp)
 target_link_libraries(stm_orbfit_validation PRIVATE astdyn)
@@ -111,7 +109,6 @@ set_target_properties(
     benchmark_multi_integrator 
     benchmark_integrators
     od_benchmark
-    benchmark_json_api
     benchmark_extended
     propagation_benchmark
     stm_orbfit_validation

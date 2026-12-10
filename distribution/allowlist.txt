@@ -47,7 +47,6 @@ astdyn/include/astdyn/catalog/GaiaToJohnson.hpp
 astdyn/include/astdyn/catalog/StellarCatalog.hpp
 astdyn/include/astdyn/catalog/gaia/common_star_names.h
 astdyn/include/astdyn/catalog/gaia/concurrent_multifile_catalog_v2.h
-astdyn/include/astdyn/catalog/gaia/gaia_cache.h
 astdyn/include/astdyn/catalog/gaia/gaia_client.h
 astdyn/include/astdyn/catalog/gaia/gaia_mag18_catalog.h
 astdyn/include/astdyn/catalog/gaia/gaia_mag18_catalog_v2.h
@@ -180,7 +179,6 @@ astdyn/src/catalog/GaiaDR3Catalog.cpp
 astdyn/src/catalog/GaiaToJohnson.cpp
 astdyn/src/catalog/gaia/common_star_names.cpp
 astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp
-astdyn/src/catalog/gaia/gaia_cache.cpp
 astdyn/src/catalog/gaia/gaia_client.cpp
 astdyn/src/catalog/gaia/gaia_mag18_catalog.cpp
 astdyn/src/catalog/gaia/gaia_mag18_catalog_v2.cpp
