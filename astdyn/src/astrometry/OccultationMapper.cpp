@@ -453,11 +453,11 @@ void OccultationMapper::export_global_svg(
         if (!p.shadow_north.empty() && p.shadow_north.size() == p.shadow_south.size())
             ofs << "  <path fill=\"url(#grad" << i << ")\" fill-opacity=\"0.7\" d=\"" << band_path(p.shadow_north, p.shadow_south) << "\" />\n";
 
-        auto draw_line = [&](const std::vector<GeoPoint>& pts, const std::string& color, double width, double op = 1.0, bool dashed = false) {
+        auto draw_line = [&](const std::vector<GeoPoint>& pts, const std::string& line_color, double width, double op = 1.0, bool dashed = false) {
             for (const auto& seg : continuous_segments(pts)) {
                 ofs << "  <polyline points=\"";
                 for (const auto& pt : seg) ofs << svg_xy(pt) << " ";
-                ofs << "\" fill=\"none\" stroke=\"" << color << "\" stroke-width=\"" << width / zoom << "\" stroke-linecap=\"round\" ";
+                ofs << "\" fill=\"none\" stroke=\"" << line_color << "\" stroke-width=\"" << width / zoom << "\" stroke-linecap=\"round\" ";
                 if (dashed) ofs << "stroke-dasharray=\"" << 20.0/zoom << "," << 20.0/zoom << "\" ";
                 ofs << "opacity=\"" << op << "\" />\n";
             }
