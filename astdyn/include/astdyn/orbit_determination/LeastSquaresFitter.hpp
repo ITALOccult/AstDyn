@@ -20,6 +20,7 @@
 #include "astdyn/orbit_determination/ODDefaults.hpp"
 #include <Eigen/Core>
 #include <Eigen/Dense>
+#include <optional>
 #include <vector>
 #include <functional>
 #include "astdyn/orbit_determination/Residuals.hpp"
@@ -46,6 +47,23 @@ struct FitResult {
 
     double chi_squared;
     bool converged;
+};
+
+/**
+ * @brief State of a fit iteration: state, its residuals and their RMS.
+ */
+struct FitIterate {
+    physics::CartesianStateTyped<core::GCRF> state;
+    std::vector<ObservationResidual> residuals;
+    double rms_arcsec = 0.0;
+};
+
+/**
+ * @brief Accepted line-search step: new iterate and the step scale.
+ */
+struct LineSearchStep {
+    FitIterate iterate;
+    double scale = 1.0;
 };
 
 /**
@@ -108,30 +126,56 @@ private:
     /**
      * @brief Build design matrix A = ∂ρ/∂x₀
      *
-     * For each observation:
-     *   A_row = (∂ρ/∂x) × Φ(t, t₀)
-     *
-     * where ∂ρ/∂x is computed numerically from residual function
+     * For each observation: A_row = (∂ρ/∂x) × Φ(t, t₀), with ∂ρ/∂x the
+     * topocentric RA·cos(dec) and Dec partials.
      */
     Eigen::MatrixXd build_design_matrix(
         const std::vector<ObservationResidual>& residuals,
         const physics::CartesianStateTyped<core::GCRF>& state,
         time::EpochTDB epoch, STMFunction stm_func);
 
+    /** @brief Weighted normal equations: correction and covariance. */
     Eigen::Vector<double, STATE_SIZE> solve_normal_equations(
         const Eigen::MatrixXd& A, const Eigen::VectorXd& residuals,
         const Eigen::VectorXd& weights, astdyn::Matrix6d& covariance);
 
-    /**
-     * @brief Reject outliers (3-sigma)
-     */
+    /** @brief Reject outliers beyond outlier_threshold_ × RMS. */
     int reject_outliers(std::vector<ObservationResidual>& residuals);
 
-    /**
-     * @brief Compute RMS
-     */
+    /** @brief RMS, chi² and counts of the final residuals. */
     void compute_statistics(const std::vector<ObservationResidual>& residuals,
                             FitResult& result);
+
+    /** @brief Differential correction of the current iterate [SI]. */
+    Eigen::Vector<double, STATE_SIZE> correction(const FitIterate& current,
+                                                 time::EpochTDB epoch,
+                                                 const STMFunction& stm_func,
+                                                 astdyn::Matrix6d& covariance);
+
+    /**
+     * @brief Halve the correction until the RMS decreases; nullopt when no
+     *        step of the line search does.
+     */
+    std::optional<LineSearchStep> line_search(
+        const FitIterate& current, const Eigen::Vector<double, STATE_SIZE>& dx,
+        time::EpochTDB epoch, const ResidualFunction& residual_func);
+
+    /** @brief Epoch and model functions of one fit. */
+    struct FitProblem {
+        time::EpochTDB epoch;
+        const ResidualFunction& residual_func;
+        const STMFunction& stm_func;
+    };
+
+    /** @brief Re-apply outlier rejection and refresh the iterate's RMS. */
+    void refresh_rejections(FitIterate& current);
+
+    /**
+     * @brief Advance the iterate by one corrected step; true when the fit
+     *        stops (converged, or no step lowers the RMS).
+     */
+    bool should_stop_after_step(FitIterate& current, const FitProblem& problem,
+                                FitResult& result);
 };
 
 }  // namespace astdyn::orbit_determination
