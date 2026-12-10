@@ -185,6 +185,17 @@ TEST(PathUtils, ExpandsOnlyALeadingTilde) {
     EXPECT_EQ(io::expand_home("de440s.bsp"), "de440s.bsp");
 }
 
+namespace {
+// POSIX setenv is not in the Windows C runtime.
+void set_env(const char* name, const char* value) {
+#ifdef _WIN32
+    _putenv_s(name, value);
+#else
+    setenv(name, value, 1);
+#endif
+}
+}  // namespace
+
 TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
     // The local SQLite extract has G only: off line, a star without BP/RP must
     // not send the export to the Gaia archive (which would end the run with 3).
@@ -192,7 +203,7 @@ TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
     std::filesystem::create_directories(home / ".ioccultcalc");
     const char* old_home = std::getenv("HOME");
     const std::string saved_home = old_home ? old_home : "";
-    setenv("HOME", home.c_str(), 1);
+    set_env("HOME", home.string().c_str());
     const auto db = home / "gaia_dr3_empty.db";
     { std::ofstream touch(db); }
     const std::string config = std::string(R"({"catalog_type":"sqlite_dr3","sqlite_file_path":")") +
@@ -204,6 +215,6 @@ TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
     EXPECT_FALSE(photometry.has_value());
     io::set_offline_mode(false);
     catalog::GaiaDR3Catalog::shutdown();
-    if (old_home) setenv("HOME", saved_home.c_str(), 1);
+    if (old_home) set_env("HOME", saved_home.c_str());
     std::filesystem::remove_all(home);
 }

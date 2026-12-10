@@ -4,7 +4,7 @@
 
 | Component | Version | Notes |
 |---|---|---|
-| C++ compiler | C++23: Clang 16+, GCC 13+ | Checked with Apple Clang 21 on macOS (arm64) |
+| C++ compiler | C++23: Clang 16+, GCC 13+ | Checked with Apple Clang 21 on macOS (arm64), GCC 13.3 on Ubuntu 24.04, GCC 16.2 (MSYS2 UCRT64) on Windows 11. MSVC is not supported yet. |
 | CMake | 3.15+ | Checked with 4.4 |
 | Boost | 1.70+ (`program_options`) | Command-line tools |
 | CURL, LibXml2, ZLIB, SQLite3 | system packages | Horizons queries, XML, catalogues |
@@ -26,6 +26,19 @@ On Debian or Ubuntu:
 sudo apt install build-essential cmake libboost-program-options-dev libcurl4-openssl-dev libxml2-dev zlib1g-dev libsqlite3-dev libeigen3-dev nlohmann-json3-dev
 ```
 
+On Windows, install [MSYS2](https://www.msys2.org/) (for example `winget install MSYS2.MSYS2`),
+open the **UCRT64** shell and install the toolchain and libraries:
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+    mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-libxml2 \
+    mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-eigen3 \
+    mingw-w64-ucrt-x86_64-nlohmann-json mingw-w64-ucrt-x86_64-gtest git python
+```
+
+Then follow the same steps as on Linux from that shell. Visual Studio (MSVC) does not build
+AstDyn yet: it needs VS 2022 17.3 or later for `<expected>`, and some `constexpr` math is rejected.
+
 ## 2. Build
 
 ```bash
@@ -46,7 +59,7 @@ Options, all `OFF` unless stated:
 | `ASTDYN_BUILD_SHARED` (`ON`) | The shared library as well as the static one |
 
 The tools are always built: `ioccultcalc` (occultation search) and `bsp_info` (contents of an SPK
-file). They are in `build/astdyn/tools/bin/`. `cmake --install build` installs them together
+file). They are in `build/astdyn/tools/bin/` (`ioccultcalc.exe` on Windows). `cmake --install build` installs them together
 with the headers and `ioccultcalc_setup.py`.
 
 ## 3. External data
@@ -68,7 +81,11 @@ python3 astdyn/tools/ioccultcalc_setup.py --perturbers  # sb441-n16.bsp, 646 MB
 | Asteroid catalogue `allnum.db` | 345 MB | Orbits, names and diameters for `ioccultcalc` (AstDyS and NEODyS) |
 | Gaia DR3 star catalogue | 1.2 GB | Occultation search with `ioccultcalc` (`--packages`) |
 
-The library itself does not need the star catalogue. Only the occultation search does.
+The library itself does not need the star catalogue. Only the occultation search does, and
+not even that one in off-line mode, where the stars come from a local CSV file (`--star`); in
+that mode every input can be given on the command line (`--eq1`, `--asteroid-info`,
+`--ephemeris`, `--asteroid-ephemeris`) and `~/.ioccultcalc/` is not needed. Paths in
+configuration files may start with `~`, which is expanded to `HOME` (or `USERPROFILE` on Windows).
 
 ## 4. Tests
 

@@ -46,14 +46,15 @@ if(ASTDYN_BUILD_DEVELOPMENT_TOOLS)
 endif()
 
 # CLI test with real data: needs the ephemerides installed by ioccultcalc_setup.py,
-# skipped (return code 77) where they are missing.
+# skipped (return code 77) where they are missing. Run through sh: Windows cannot
+# start a .sh file itself (MSYS2 provides sh).
 if(ASTDYN_BUILD_TESTS)
     add_test(NAME ioccultcalc_json_output_alone
-             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/json_output_alone.sh
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/json_output_alone.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/json_output_alone)
     add_test(NAME ioccultcalc_offline_star_without_colour
-             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_star_without_colour.sh
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_star_without_colour.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/offline_star_without_colour)
     set_tests_properties(ioccultcalc_json_output_alone ioccultcalc_offline_star_without_colour

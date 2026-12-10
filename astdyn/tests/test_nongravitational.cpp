@@ -11,6 +11,7 @@
 #include <astdyn/core/Constants.hpp>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <string>
 
@@ -162,8 +163,9 @@ TEST(Nongravitational, LibraryReadsTheAppConfigurationFile) {
 // (years) still read; window_days wins when both are present.
 namespace {
 double fit_years_from(const std::string& yaml_text) {
-    const char* dir = std::getenv("TMPDIR");
-    const std::string path = std::string(dir ? dir : "/tmp") + "/astdyn_fit_window_test.yaml";
+    // Not $TMPDIR or /tmp: under MSYS2 they are POSIX paths a Windows program cannot open.
+    const std::string path =
+        (std::filesystem::temp_directory_path() / "astdyn_fit_window_test.yaml").string();
     { std::ofstream(path) << yaml_text; }
     AstDynEngine engine;
     engine.load_config(path);

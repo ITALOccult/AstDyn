@@ -75205,11 +75205,11 @@
       "language": "cpp",
       "lines": [
         1,
-        170
+        171
       ],
-      "sha256": "c0a4dc0cd0296b1b4aa89abb498565ed8f11f84e93dac7b134041e64aa6a97f2",
+      "sha256": "f6eeaa6d72f9b0259a6bf9a58223888b0141b32c0fc276f6b98d9a97e3fe3897",
       "metrics": {
-        "length_lines": 170,
+        "length_lines": 171,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -75218,7 +75218,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5353-42E5-9DD8-5A05",
+      "stamp": "F830-39BD-282F-2571",
       "children": [
         {
           "kind": "class",
@@ -75493,19 +75493,19 @@
           "language": "cpp",
           "lines": [
             151,
-            168
+            169
           ],
-          "sha256": "cd53cbccf33494507585e2ae9f7b974108f07f6af663452201a13f65e08b5034",
+          "sha256": "a883f1578c7b2c977563dacd94bbe58f976430f4ef6e331cf2a4c37d33b8726c",
           "metrics": {
             "method_count": 2,
             "weighted_complexity": 4,
-            "length_lines": 18
+            "length_lines": 19
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "BB49-6B53-C173-5686",
+          "stamp": "4A40-B116-9EB2-523A",
           "children": [
             {
               "kind": "function",
@@ -75541,13 +75541,13 @@
               "language": "cpp",
               "lines": [
                 162,
-                168
+                169
               ],
-              "sha256": "7a61ac10302ff8ff996529838a99200dd4e0bda1c35092407080fa800e8f47df",
+              "sha256": "70eb0a9e9ddad2df9eef2fff230beac922f5c40fcac5ddd64e0edecdbef5f2a6",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 7,
+                "length_lines": 8,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -75558,7 +75558,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F9A5-829C-3A42-24A3",
+              "stamp": "75B2-B049-9B9D-4549",
               "children": []
             }
           ]
@@ -75572,11 +75572,11 @@
       "language": "cpp",
       "lines": [
         1,
-        365
+        367
       ],
-      "sha256": "e54f8f47fa6853d9516fcdb538337cdfbc38d59a07ff769a52105f4b2273618f",
+      "sha256": "ed194685ac0270b7d6b99522dc0fcabdd7685da068d001779675ece24b2f12f6",
       "metrics": {
-        "length_lines": 365,
+        "length_lines": 367,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -75585,7 +75585,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "4D01-DD3C-8F46-4C21",
+      "stamp": "B165-0169-F7C3-C989",
       "children": [
         {
           "kind": "class",
@@ -76027,13 +76027,13 @@
           "language": "cpp",
           "lines": [
             89,
-            363
+            365
           ],
-          "sha256": "8ed598112507e8ef77bd7f14c7e27dd3fde111f373973edd7981fefb8d58aae8",
+          "sha256": "272957515c689e045ac29e9b64f10737795d778fae510627b4edc86d3578eca7",
           "metrics": {
             "method_count": 14,
             "weighted_complexity": 21,
-            "length_lines": 275
+            "length_lines": 277
           },
           "violations": [
             {
@@ -76051,7 +76051,7 @@
           "score": 93,
           "level": "none",
           "certified": false,
-          "stamp": "1D69-9ACC-B71B-4B28",
+          "stamp": "106A-F414-C187-015D",
           "children": [
             {
               "kind": "function",
@@ -76518,13 +76518,13 @@
               "language": "cpp",
               "lines": [
                 357,
-                363
+                365
               ],
-              "sha256": "bfbd7c21159979538a33a56fcbf946c16a8a9687e9a3a9e428dd1b2bf875a917",
+              "sha256": "dff100da90481ba34c03c962816834dbf50001a3299049bddeeb35fc6cdf8c35",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 7,
+                "length_lines": 9,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -76535,7 +76535,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1DC5-3103-6F06-989A",
+              "stamp": "AE01-CC73-54EA-EA23",
               "children": []
             }
           ]
@@ -107400,5 +107400,5 @@
       ]
     }
   ],
-  "certificate_id": "153C-B2C7-A956-A44E"
+  "certificate_id": "B2BF-3EAE-B917-079A"
 }

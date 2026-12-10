@@ -356,7 +356,9 @@ std::string OccultationXMLIO::write_string(
 
 bool OccultationXMLIO::write_file(const std::vector<OccultationEvent>& events,
                                   const std::string& filename) {
-    std::ofstream out(filename);
+    // Binary: the CRLF of OccultWatcher is written explicitly, text mode on
+    // Windows would turn it into CR CR LF.
+    std::ofstream out(filename, std::ios::binary);
     if (!out) return false;
     out << write_string(events);
     return out.good();
