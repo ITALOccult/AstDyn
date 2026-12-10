@@ -34,9 +34,6 @@ double iteration_scaled_step(double h, int iterations);
 double free_next_step(const Walk& walk, int iterations,
                       const GaussSettings& settings);
 
-/// Records a step size in the smallest and largest step statistics.
-void record_step_size(IntegrationStatistics& stats, double h_abs);
-
 }  // namespace astdyn::propagation::gauss
 
 #endif  // ASTDYN_SRC_PROPAGATION_GAUSS_WALK_HPP

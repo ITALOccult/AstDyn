@@ -152,7 +152,8 @@ std::shared_ptr<propagation::Integrator> Configurator::createIntegrator(
             double max_step = j["integrator"].value("max_step", 100.0);
             int max_newton_iter = j["integrator"].value("max_newton_iter", 7);
             return std::make_shared<propagation::RadauIntegrator>(
-                initial_step, tolerance, min_step, max_step, max_newton_iter);
+                propagation::RadauSettings{initial_step, tolerance, min_step,
+                                           max_step, max_newton_iter});
         } else if (type == "SABA4") {
             double min_step = j["integrator"].value("min_step", 1e-6);
             double max_step = j["integrator"].value("max_step", 100.0);

@@ -127,7 +127,7 @@ int main() {
     
     // Test Radau15
     {
-        RadauIntegrator radau(0.1, 1e-13);
+        RadauIntegrator radau(RadauSettings{0.1, 1e-13});
         test_integrator("Radau15 (Implicit, Order 15)", radau, y0, t0, tf);
     }
     

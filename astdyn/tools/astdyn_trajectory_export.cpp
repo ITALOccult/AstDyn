@@ -193,7 +193,7 @@ int main(int argc, char** argv) {
             else if (integrator_name == "GRKN") integrator = std::make_shared<GRKNIntegrator>(tol, 0.001); // Even smaller for GRKN
             else if (integrator_name == "SABA4") integrator = std::make_shared<SABA4Integrator>(0.01, tol);
             else if (integrator_name == "SABA2") integrator = std::make_shared<SABA4Integrator>(0.01, tol); 
-            else if (integrator_name == "IAS15") integrator = std::make_shared<RadauIntegrator>(0.01, tol);
+            else if (integrator_name == "IAS15") integrator = std::make_shared<RadauIntegrator>(RadauSettings{0.01, tol});
             else continue;
 
             PropagatorSettings local_settings = settings;

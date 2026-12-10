@@ -13,6 +13,7 @@
 
 #include "GaussPicard.hpp"
 #include "GaussWalk.hpp"
+#include "StepSizeStatistics.hpp"
 #include "astdyn/propagation/GaussCoefficients.hpp"
 
 #include <algorithm>
@@ -58,7 +59,7 @@ void GaussIntegrator::take_free_step(const DerivativeFunction& f,
     }
     gauss::accept(walk, trial, stats_);
     walk.h = gauss::free_next_step(walk, trial.iterations, settings_);
-    gauss::record_step_size(stats_, std::abs(walk.h));
+    record_step_size(stats_, std::abs(walk.h));
     if (stats_.num_steps > gauss::MAX_STEPS)
         throw_not_reached(walk.t, tf, "more than 1e6 steps");
 }
