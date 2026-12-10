@@ -71,8 +71,10 @@ OrbFitAPI::prepare_initial_state(
     auto kep_ecl = propagation::equinoctial_to_keplerian(mean_equ);
     auto cart_ecl = propagation::keplerian_to_cartesian(kep_ecl);
     auto mat = coordinates::ReferenceFrame::ecliptic_to_j2000();
-    auto final_pos = mat * cart_ecl.position.to_eigen_si();
-    auto final_vel = mat * cart_ecl.velocity.to_eigen_si();
+    // Evaluated here: to_eigen_si() returns a temporary, and an `auto`
+    // product would keep a dangling reference to it.
+    const Eigen::Vector3d final_pos = mat * cart_ecl.position.to_eigen_si();
+    const Eigen::Vector3d final_vel = mat * cart_ecl.velocity.to_eigen_si();
 
     propagation::CartesianElements cart_eq;
     cart_eq.epoch = mean_equ.epoch;
@@ -80,7 +82,8 @@ OrbFitAPI::prepare_initial_state(
         final_pos.x(), final_pos.y(), final_pos.z());
     cart_eq.velocity = math::Vector3<core::GCRF, physics::Velocity>::from_si(
         final_vel.x(), final_vel.y(), final_vel.z());
-    cart_eq.gravitational_parameter = kep_ecl.gravitational_parameter;
+    // CartesianElements wants GM in m^3/s^2, KeplerianElements has AU^3/d^2.
+    cart_eq.gravitational_parameter = cart_ecl.gravitational_parameter;
 
     auto kep_eq = propagation::cartesian_to_keplerian(cart_eq);
     return types::OrbitalState<core::GCRF, types::KeplerianTag>(

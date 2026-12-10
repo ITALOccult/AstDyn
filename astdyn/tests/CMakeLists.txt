@@ -41,6 +41,7 @@ add_executable(astdyn_unit_tests
     test_spk_chebyshev.cpp
     test_occultation_naming.cpp
     test_configurator_integrator.cpp
+    test_orbfit_api.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

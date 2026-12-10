@@ -84265,11 +84265,11 @@
       "language": "cpp",
       "lines": [
         1,
-        165
+        168
       ],
-      "sha256": "33799e57791a7a069ba79a80d0d0037b359590e6c5cdba94e7a120c68780c5f4",
+      "sha256": "f203ee4f561d14627f4fc0842bdeadbd8f606f3bfed38b39a2b4308a434a5f03",
       "metrics": {
-        "length_lines": 165,
+        "length_lines": 168,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -84278,7 +84278,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "1400-C9E5-2852-322E",
+      "stamp": "B420-D04E-C5EE-D694",
       "children": [
         {
           "kind": "class",
@@ -84287,19 +84287,19 @@
           "language": "cpp",
           "lines": [
             28,
-            162
+            165
           ],
-          "sha256": "a5a72c7f1973a41f5d10b6697e09c6ad79a0a203f9684f33c981d862e82ec3b6",
+          "sha256": "5819e30b41f40aece009dfd527188c9813f85b1d421a0bd3aaa3a155c5b6df45",
           "metrics": {
             "method_count": 4,
             "weighted_complexity": 21,
-            "length_lines": 135
+            "length_lines": 138
           },
           "violations": [],
           "score": 100,
           "level": "none",
           "certified": false,
-          "stamp": "5308-FF03-BB11-3DC5",
+          "stamp": "5FD1-BD44-6F26-E5B4",
           "children": [
             {
               "kind": "function",
@@ -84396,13 +84396,13 @@
               "language": "cpp",
               "lines": [
                 69,
-                91
+                94
               ],
-              "sha256": "a9577428a94b6523ccc0ccf8e920a0bbe34101a135aeb7867c567c3b89029a10",
+              "sha256": "620a5e788c8c04e22c72d2d3b25f60cef080ded384438a77c0b02de5546e12bc",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 23,
+                "length_lines": 26,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -84420,12 +84420,23 @@
                   "operator": "==",
                   "line": 69,
                   "suppressed": false
+                },
+                {
+                  "rule_id": "CTF-003",
+                  "severity": "error",
+                  "title": "Method of at most 24 lines (80/24 rule)",
+                  "metric": "length_lines",
+                  "value": 26,
+                  "threshold": 24,
+                  "operator": "<=",
+                  "line": 69,
+                  "suppressed": false
                 }
               ],
-              "score": 80,
+              "score": 60,
               "level": "none",
               "certified": false,
-              "stamp": "FADE-BA23-402B-0FCE",
+              "stamp": "CCDA-C295-9118-2922",
               "children": []
             },
             {
@@ -84434,8 +84445,8 @@
               "path": "astdyn/src/orbit_determination/OrbFitAPI.cpp",
               "language": "cpp",
               "lines": [
-                93,
-                162
+                96,
+                165
               ],
               "sha256": "6a0c37b289cedb298fbce02f17b8077b9c95114dd91aab62ca45e68e65070443",
               "metrics": {
@@ -84457,7 +84468,7 @@
                   "value": 5,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 93,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -84468,7 +84479,7 @@
                   "value": 3,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 93,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -84479,7 +84490,7 @@
                   "value": 70,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 93,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -84490,7 +84501,7 @@
                   "value": 5,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 93,
+                  "line": 96,
                   "suppressed": false
                 }
               ],
@@ -107589,5 +107600,5 @@
       ]
     }
   ],
-  "certificate_id": "FE64-FFEB-F902-EF86"
+  "certificate_id": "8148-A4F5-0B36-6679"
 }
