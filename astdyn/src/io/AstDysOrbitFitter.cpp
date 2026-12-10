@@ -71,12 +71,13 @@ AstDysFitResult run_differential_correction(const FitInputs& inputs) {
 void compare_with_reference(AstDysFitResult& result,
                             const Elements& reference) {
     result.reference_orbit = reference;
-    const double da_m =
+    // constants::AU is in km.
+    const double da_km =
         (result.fitted_orbit.a.to_au() - reference.a.to_au()) * constants::AU;
     const double di_deg =
         (result.fitted_orbit.i.to_rad() - reference.i.to_rad()) *
         constants::HALF_TURN_DEG / constants::PI;
-    result.delta_a_km = da_m / constants::METERS_PER_KM;
+    result.delta_a_km = da_km;
     result.delta_e = result.fitted_orbit.e - reference.e;
     result.delta_i_arcsec = di_deg * astdys::ARCSEC_PER_DEG;
 }
