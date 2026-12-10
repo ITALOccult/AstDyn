@@ -355,10 +355,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/src/propagation/MultiBodyPropagator.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/src/propagation/OrbFitIntegrator.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -376,10 +372,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/src/propagation/RadauIntegrator.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/propagation/RelativeMultiBodyPropagator.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele

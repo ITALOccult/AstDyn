@@ -2,23 +2,15 @@
 #define ASTDYN_PROPAGATION_MULTI_BODY_PROPAGATOR_HPP
 
 #include "astdyn/propagation/Integrator.hpp"
+#include "astdyn/math/kahan_sum.hpp"
 #include "astdyn/core/physics_state.hpp"
+#include "astdyn/propagation/MultiBodyTypes.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
 #include <vector>
 #include <string>
 #include <memory>
 
 namespace astdyn::propagation {
-
-/**
- * @brief State of a single body in a multi-body system
- */
-struct MultiBodyState {
-    std::string name;
-    physics::GravitationalParameter gm;
-    math::Vector3<core::ECLIPJ2000, physics::Distance> position;
-    math::Vector3<core::ECLIPJ2000, physics::Velocity> velocity;
-};
 
 /**
  * @brief Propagator for systems of mutually interacting bodies
@@ -59,6 +51,21 @@ private:
 
         Eigen::VectorXd operator()(double t_sec,
                                    const Eigen::VectorXd& y) const;
+
+        /// Planets (and Moon) relative to the Sun [AU], empty without an
+        /// ephemeris.
+        std::vector<Eigen::Vector3d> perturber_positions_au(
+            const time::EpochTDB& epoch) const;
+        /// Acceleration of body @p i [AU/day^2].
+        Eigen::Vector3d acceleration(
+            size_t i, const Eigen::VectorXd& y,
+            const std::vector<Eigen::Vector3d>& planet_pos) const;
+        void add_mutual(size_t i, const Eigen::Vector3d& r1,
+                        const Eigen::VectorXd& y,
+                        math::CompensatedSum& acc) const;
+        void add_planetary(const Eigen::Vector3d& r1,
+                           const std::vector<Eigen::Vector3d>& planet_pos,
+                           math::CompensatedSum& acc) const;
     };
 
     std::shared_ptr<Integrator> integrator_;

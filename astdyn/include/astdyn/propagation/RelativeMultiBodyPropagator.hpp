@@ -21,6 +21,14 @@ struct RelativeDynamics {
     time::EpochTDB t0;
 
     Eigen::VectorXd operator()(double t_sec, const Eigen::VectorXd& y) const;
+
+    /// External forces plus the pull of all the satellites on the primary
+    /// [AU/day^2].
+    Eigen::Vector3d primary_acceleration(const time::EpochTDB& t,
+                                         const Eigen::VectorXd& y) const;
+    /// External, primary and mutual acceleration of satellite @p i.
+    Eigen::Vector3d satellite_acceleration(size_t i, const time::EpochTDB& t,
+                                           const Eigen::VectorXd& y) const;
 };
 
 /**

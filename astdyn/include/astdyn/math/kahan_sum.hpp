@@ -31,6 +31,16 @@ inline void kahan_add(Eigen::Vector3d& acc, Eigen::Vector3d& compensation,
     acc = t;
 }
 
+/// Accumulator and its Kahan compensation, kept together.
+struct CompensatedSum {
+    Eigen::Vector3d sum;
+    Eigen::Vector3d compensation = Eigen::Vector3d::Zero();
+
+    void add(const Eigen::Vector3d& term) noexcept {
+        kahan_add(sum, compensation, term);
+    }
+};
+
 }  // namespace astdyn::math
 
 #endif  // ASTDYN_MATH_KAHAN_SUM_HPP
