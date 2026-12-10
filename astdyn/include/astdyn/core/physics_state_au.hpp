@@ -1,6 +1,7 @@
 #ifndef ASTDYN_CORE_PHYSICS_STATE_AU_HPP
 #define ASTDYN_CORE_PHYSICS_STATE_AU_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/core/physics_types.hpp"
 #include "astdyn/math/frame_algebra.hpp"
 #include "astdyn/time/epoch.hpp"
@@ -104,8 +105,8 @@ struct CartesianStateAU {
         res.epoch = si_state.epoch;
         res.gm = si_state.gm;
 
-        const double au_m = constants::AU * 1000.0;
-        const double aud_ms = au_m / 86400.0;
+        const double au_m = constants::AU * constants::METERS_PER_KM;
+        const double aud_ms = au_m / constants::SECONDS_PER_DAY;
 
         res.x = si_state.position.x_si() / au_m;
         res.y = si_state.position.y_si() / au_m;
@@ -120,8 +121,8 @@ struct CartesianStateAU {
 
     /// Convert back to SI state
     CartesianStateTyped<Frame> to_si() const {
-        const double au_m = constants::AU * 1000.0;
-        const double aud_ms = au_m / 86400.0;
+        const double au_m = constants::AU * constants::METERS_PER_KM;
+        const double aud_ms = au_m / constants::SECONDS_PER_DAY;
         return CartesianStateTyped<Frame>::from_si(
             epoch, x * au_m, y * au_m, z * au_m, vx * aud_ms, vy * aud_ms,
             vz * aud_ms, gm.to_m3_s2());
@@ -129,7 +130,7 @@ struct CartesianStateAU {
 
     /// Export to raw Eigen vector [x, y, z, vx, vy, vz] for integrators
     Eigen::VectorXd to_eigen() const {
-        Eigen::VectorXd res(6);
+        Eigen::VectorXd res(STATE_SIZE);
         res << x, y, z, vx, vy, vz;
         return res;
     }
@@ -144,9 +145,9 @@ struct CartesianStateAU {
         res.x = v[0];
         res.y = v[1];
         res.z = v[2];
-        res.vx = v[3];
-        res.vy = v[4];
-        res.vz = v[5];
+        res.vx = v[SPACE_DIMENSIONS];
+        res.vy = v[SPACE_DIMENSIONS + 1];
+        res.vz = v[SPACE_DIMENSIONS + 2];
         return res;
     }
 };
@@ -166,13 +167,20 @@ public:
 
     /// Combined Position uncertainty (RSS) in Kilometers
     double sigma_pos_km() const {
-        return std::sqrt(matrix_.block<3, 3>(0, 0).trace()) * constants::AU;
+        return std::sqrt(matrix_.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(0, 0)
+                             .trace()) *
+               constants::AU;
     }
 
     /// Combined Velocity uncertainty (RSS) in Meters per Second
     double sigma_vel_ms() const {
-        const double aud_ms = (constants::AU * 1000.0) / 86400.0;
-        return std::sqrt(matrix_.block<3, 3>(3, 3).trace()) * aud_ms;
+        const double aud_ms = (constants::AU * constants::METERS_PER_KM) /
+                              constants::SECONDS_PER_DAY;
+        return std::sqrt(matrix_
+                             .block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(
+                                 SPACE_DIMENSIONS, SPACE_DIMENSIONS)
+                             .trace()) *
+               aud_ms;
     }
 
 private:

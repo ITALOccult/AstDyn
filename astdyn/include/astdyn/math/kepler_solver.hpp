@@ -3,6 +3,9 @@
 
 #include "astdyn/core/units.hpp"
 #include "trigonometry.hpp"
+#include "astdyn/core/Constants.hpp"
+#include "astdyn/math/KeplerSolverConstants.hpp"
+#include "astdyn/math/MathTolerances.hpp"
 #include <cmath>
 #include <optional>
 
@@ -15,13 +18,13 @@ using core::Radian;
  */
 struct KeplerSolverOptions {
     const double eccentricity;
-    const double tolerance = 1e-12;
-    const int max_iterations = 100;
+    const double tolerance = KEPLER_DEFAULT_TOLERANCE;
+    const int max_iterations = KEPLER_DEFAULT_MAX_ITERATIONS;
 };
 
 /**
- * @brief Computes a Newton-Raphson step for Kepler's equation: E - e*sin(E) - M
- * = 0.
+ * @brief Computes a Newton-Raphson step for Kepler's equation:
+ * E - e*sin(E) - M = 0.
  * @return delta The adjustment to be applied to E.
  */
 [[nodiscard]] constexpr double kepler_newton_step(const double E_val,
@@ -30,6 +33,50 @@ struct KeplerSolverOptions {
     const double f_val = E_val - e_val * std::sin(E_val) - M_val;
     const double f_prime = 1.0 - e_val * std::cos(E_val);
     return -f_val / f_prime;
+}
+
+/// Interval [lo, hi] that holds the root of Kepler's equation.
+struct KeplerBracket {
+    double lo;
+    double hi;
+
+    [[nodiscard]] constexpr double midpoint() const noexcept {
+        return (lo + hi) / 2.0;
+    }
+    [[nodiscard]] constexpr bool contains(double x) const noexcept {
+        return x > lo && x < hi;
+    }
+};
+
+/// Danby's starter E0 = M + 0.85 e sign(sin M), kept inside the bracket.
+[[nodiscard]] constexpr double danby_start(
+    double M_val, double e_val, const KeplerBracket& bracket) noexcept {
+    const double sign = std::sin(M_val) >= 0.0 ? 1.0 : -1.0;
+    const double E_val = M_val + DANBY_STARTER_FACTOR * e_val * sign;
+    return bracket.contains(E_val) ? E_val : bracket.midpoint();
+}
+
+/// Newton step from E that also shrinks the bracket: f(E) > 0 means E is
+/// past the root. A step leaving the bracket is replaced by bisection.
+[[nodiscard]] constexpr double bracketed_newton(
+    double E_val, double M_val, double e_val, KeplerBracket& bracket) noexcept {
+    const double f_val = E_val - e_val * std::sin(E_val) - M_val;
+    if (f_val > 0.0)
+        bracket.hi = E_val;
+    else
+        bracket.lo = E_val;
+    const double f_prime = 1.0 - e_val * std::cos(E_val);
+    const double next = E_val - f_val / f_prime;
+    return bracket.contains(next) ? next : bracket.midpoint();
+}
+
+/// One last Newton step: quadratic convergence takes the residual from
+/// ~tolerance down to rounding level. @p E is within tolerance of the root
+/// and f' >= 1 - e > 0, so the step cannot leave its neighbourhood.
+[[nodiscard]] constexpr double polished_root(double E_val, double M_val,
+                                             double e_val) noexcept {
+    const double f_val = E_val - e_val * std::sin(E_val) - M_val;
+    return E_val - f_val / (1.0 - e_val * std::cos(E_val));
 }
 
 /**
@@ -52,47 +99,37 @@ struct KeplerSolverOptions {
     const double e_val = options.eccentricity;
     if (!(e_val >= 0.0 && e_val < 1.0)) return std::nullopt;
 
-    constexpr double TWO_PI = 2.0 * 3.14159265358979323846;
-    double lo = 0.0, hi = TWO_PI;
-    // Danby's starter: E0 = M + 0.85 e sign(sin M), inside the bracket.
-    double E_val = M_val + 0.85 * e_val * (std::sin(M_val) >= 0.0 ? 1.0 : -1.0);
-    if (!(E_val > lo && E_val < hi)) E_val = 0.5 * (lo + hi);
-
+    KeplerBracket bracket{0.0, constants::TWO_PI};
+    double E_val = danby_start(M_val, e_val, bracket);
     // Bisection halves the bracket at least every other step: 200 steps cover
     // 2pi down to far below double precision whatever max_iterations says.
-    const int max_steps =
-        options.max_iterations > 200 ? options.max_iterations : 200;
+    const int max_steps = options.max_iterations > KEPLER_MIN_BRACKET_STEPS
+                              ? options.max_iterations
+                              : KEPLER_MIN_BRACKET_STEPS;
     for (int iter = 0; iter < max_steps; ++iter) {
-        const double f_val = E_val - e_val * std::sin(E_val) - M_val;
-        if (f_val > 0.0)
-            hi = E_val;
-        else
-            lo = E_val;
-        const double f_prime = 1.0 - e_val * std::cos(E_val);
-        double next = E_val - f_val / f_prime;
-        if (!(next > lo && next < hi)) next = 0.5 * (lo + hi);
+        const double next = bracketed_newton(E_val, M_val, e_val, bracket);
         if (std::abs(next - E_val) < options.tolerance ||
-            hi - lo < options.tolerance) {
-            // One last Newton step: quadratic convergence takes the residual
-            // from ~tolerance down to rounding level.
-            const double f_next = next - e_val * std::sin(next) - M_val;
-            const double polished =
-                next - f_next / (1.0 - e_val * std::cos(next));
-            // next is within tolerance of the root and f' >= 1 - e > 0, so the
-            // step cannot leave the neighbourhood of the root.
-            return Radian(polished);
-        }
+            bracket.hi - bracket.lo < options.tolerance)
+            return Radian(polished_root(next, M_val, e_val));
         E_val = next;
     }
     return Radian(E_val);
+}
+
+/// Initial guess: for small |Mh|, H = Mh/(e-1); for large |Mh|,
+/// H = sign(Mh) log(2|Mh|/e + 1.8).
+[[nodiscard]] inline double hyperbolic_start(double Mh, double e) noexcept {
+    if (std::abs(Mh) < 1.0) return Mh / (e - 1.0);
+    return std::copysign(
+        std::log(2.0 * std::abs(Mh) / e + HYPERBOLIC_STARTER_OFFSET), Mh);
 }
 
 /**
  * @brief Solves the hyperbolic Kepler equation for hyperbolic orbits (e > 1).
  *
  * Solves: e * sinh(H) - H = Mh,  where Mh is the hyperbolic mean anomaly.
- * Uses Newton-Raphson iteration: H_new = H - (e*sinh(H) - H - Mh) / (e*cosh(H)
- * - 1)
+ * Uses Newton-Raphson iteration:
+ * H_new = H - (e*sinh(H) - H - Mh) / (e*cosh(H) - 1)
  *
  * @param Mh Hyperbolic mean anomaly (dimensionless).
  * @param options Solver options (eccentricity must be > 1, tolerance,
@@ -105,19 +142,12 @@ struct KeplerSolverOptions {
     const double e = options.eccentricity;
     if (e <= 1.0) return std::nullopt;  // Guard: only for hyperbolic orbits
 
-    // Initial guess: for small |Mh|, H ≈ Mh/(e-1); for large |Mh|, H ≈
-    // sign(Mh)*log(2|Mh|/e).
-    double H;
-    if (std::abs(Mh) < 1.0) {
-        H = Mh / (e - 1.0);
-    } else {
-        H = std::copysign(std::log(2.0 * std::abs(Mh) / e + 1.8), Mh);
-    }
-
+    double H = hyperbolic_start(Mh, e);
     for (int iter = 0; iter < options.max_iterations; ++iter) {
         const double f = e * std::sinh(H) - H - Mh;
         const double f_prime = e * std::cosh(H) - 1.0;
-        if (std::abs(f_prime) < 1e-15) return std::nullopt;  // Degenerate
+        if (std::abs(f_prime) < SINGULARITY_THRESHOLD)
+            return std::nullopt;  // Degenerate
         const double delta = -f / f_prime;
         H += delta;
         if (std::abs(delta) < options.tolerance) {

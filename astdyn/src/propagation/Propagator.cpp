@@ -8,6 +8,24 @@
 
 namespace astdyn::propagation {
 
+namespace {
+
+/// AAS needs the central body (GM, J2, radius) it splits the motion around.
+void configure_aas(const std::shared_ptr<Integrator>& integrator,
+                   const PropagatorSettings& settings) {
+    auto aas = std::dynamic_pointer_cast<AASIntegrator>(integrator);
+    if (!aas) return;
+    bool sun = std::abs(settings.central_body_gm - constants::GMS) <
+               SUN_GM_MATCH_TOLERANCE;
+    double j2 = sun ? (settings.include_sun_j2 ? constants::SUN_J2 : 0.0)
+                    : (settings.include_earth_j2 ? constants::EARTH_J2 : 0.0);
+    double r_eq =
+        sun ? constants::R_SUN_AU : (constants::R_EARTH / constants::AU);
+    aas->set_central_body(settings.central_body_gm, j2, r_eq);
+}
+
+}  // namespace
+
 Propagator::Propagator(std::shared_ptr<Integrator> integrator,
                        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
                        const PropagatorSettings& settings)
@@ -15,20 +33,8 @@ Propagator::Propagator(std::shared_ptr<Integrator> integrator,
       ephemeris_(std::move(ephemeris)),
       settings_(settings) {
     mat_ecl_ = coordinates::ReferenceFrame::j2000_to_ecliptic();
-    setup_aas_parameters();
+    configure_aas(integrator_, settings_);
     force_field_ = std::make_shared<ForceField>(settings_, ephemeris_);
-}
-
-void Propagator::setup_aas_parameters() {
-    auto aas = std::dynamic_pointer_cast<AASIntegrator>(integrator_);
-    if (!aas) return;
-    bool sun = std::abs(settings_.central_body_gm - constants::GMS) <
-               SUN_GM_MATCH_TOLERANCE;
-    double j2 = sun ? (settings_.include_sun_j2 ? constants::SUN_J2 : 0.0)
-                    : (settings_.include_earth_j2 ? constants::EARTH_J2 : 0.0);
-    double r_eq =
-        sun ? constants::R_SUN_AU : (constants::R_EARTH / constants::AU);
-    aas->set_central_body(settings_.central_body_gm, j2, r_eq);
 }
 
 Eigen::VectorXd Propagator::compute_derivatives(time::EpochTDB t,

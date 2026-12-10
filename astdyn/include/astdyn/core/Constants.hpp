@@ -41,6 +41,9 @@ constexpr double RAD_TO_DEG = 180.0 / PI;
 /// Arcseconds to radians
 constexpr double ARCSEC_TO_RAD = PI / (180.0 * 3600.0);
 
+/// Degrees in half a turn (pi radians)
+constexpr double HALF_TURN_DEG = 180.0;
+
 /// Degrees in a full circle
 constexpr double FULL_CIRCLE_DEG = 360.0;
 

@@ -158,7 +158,6 @@ private:
     void update_force_cache(time::EpochTDB t);
 
     void setup_asteroid_perturbations();
-    void setup_aas_parameters();
 
     Eigen::Vector3d compute_n_body_acceleration(
         const Eigen::Vector3d& position);

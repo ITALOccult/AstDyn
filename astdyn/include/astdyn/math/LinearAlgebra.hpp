@@ -11,6 +11,7 @@
 #ifndef ASTDYN_MATH_LINEARALGEBRA_HPP
 #define ASTDYN_MATH_LINEARALGEBRA_HPP
 
+#include "astdyn/math/MathTolerances.hpp"
 #include <astdyn/core/Types.hpp>
 #include <Eigen/Dense>
 #include <Eigen/QR>
@@ -268,18 +269,22 @@ std::optional<MatrixXd> matrix_log(const MatrixXd& matrix);
 // Special Matrix Operations
 // ============================================================================
 
+/// Rectangular region of a matrix.
+struct BlockRegion {
+    int start_row;
+    int start_col;
+    int num_rows;
+    int num_cols;
+};
+
 /**
  * @brief Extract block from matrix
  *
  * @param matrix Input matrix
- * @param start_row Starting row index
- * @param start_col Starting column index
- * @param num_rows Number of rows in block
- * @param num_cols Number of columns in block
+ * @param region First row and column, number of rows and columns
  * @return Block matrix
  */
-MatrixXd extract_block(const MatrixXd& matrix, int start_row, int start_col,
-                       int num_rows, int num_cols);
+MatrixXd extract_block(const MatrixXd& matrix, const BlockRegion& region);
 
 /**
  * @brief Build block diagonal matrix from list of matrices
