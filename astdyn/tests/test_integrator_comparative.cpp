@@ -32,6 +32,17 @@
 using namespace astdyn;
 
 namespace {
+/// AAS around the Sun (GMS, no J2) with the given composition order.
+std::shared_ptr<propagation::AASIntegrator> aas_of_order(double precision,
+                                                         int order) {
+    auto aas = std::make_shared<propagation::AASIntegrator>(
+        precision, std::vector<double>{constants::GMS});
+    aas->set_order(order);
+    return aas;
+}
+}  // namespace
+
+namespace {
 
 constexpr double AU_KM = constants::AU;
 constexpr double AU_M = constants::AU * 1000.0;
@@ -218,7 +229,7 @@ TEST(IntegratorComparative, AASRefusesToStopEarlySilently) {
     propagation::PropagatorSettings s;
     s.include_planets = s.include_moon = s.include_relativity = false;
     s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
-    propagation::Propagator prop(std::make_shared<propagation::AASIntegrator>(1e-6, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4),
+    propagation::Propagator prop(aas_of_order(1e-6, 4),
                                  std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const KeplerOrbit orbit{2.5, 0.1, 5.0, 0.0, 0.0, 0.0, 2461200.5};
     const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));
@@ -269,8 +280,8 @@ TEST(IntegratorComparative, OrderOfConvergenceAtFixedStep) {
         {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(GaussSettings{h, 1e-14, 1e-8, h}); }},
         {"RADAU", 20.0, 5.0, [](double h) { return std::make_shared<RadauIntegrator>(RadauSettings{h, BIG, h * 0.999999, h}); }},
         {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(GRKNSettings{BIG, h, h, h}); }},
-        {"AAS4", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4); }},
-        {"AAS6", 0.2, 6.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 6); }},
+        {"AAS4", 0.05, 4.0, [](double h) { return aas_of_order(h, 4); }},
+        {"AAS6", 0.2, 6.0, [](double h) { return aas_of_order(h, 6); }},
     };
     for (const auto& c : cases) {
         const double order = observed_order(c.make, c.h);
