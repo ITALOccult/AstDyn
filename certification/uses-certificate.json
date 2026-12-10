@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 421,
-      "none": 51
+      "gold": 423,
+      "none": 50
     },
     "class": {
-      "gold": 394,
-      "none": 85,
+      "gold": 402,
+      "none": 79,
       "silver": 3
     },
     "function": {
-      "gold": 2349,
-      "none": 397,
+      "gold": 2361,
+      "none": 386,
       "silver": 23,
       "bronze": 1
     }
@@ -2183,6 +2183,29 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/SkyTypesConstants.hpp",
+      "path": "astdyn/include/astdyn/astrometry/SkyTypesConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        21
+      ],
+      "sha256": "ebce0f4400928ba5040616ce8204d286fa461ea7bd7d0550adb3adff7d952fde",
+      "metrics": {
+        "length_lines": 21,
+        "max_line_width": 68,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3C82-B7E1-1178-7F5E",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/astrometry/StellarCovariance.hpp",
       "path": "astdyn/include/astdyn/astrometry/StellarCovariance.hpp",
       "language": "cpp",
@@ -2484,53 +2507,172 @@
       "language": "cpp",
       "lines": [
         1,
-        290
+        314
       ],
-      "sha256": "a8885bb31f19986762f93db23fd940cd4ffa56b80bd3f1b4a3c7369be904bc6d",
+      "sha256": "de36056d869e4a903271c2977de916991a94e744992ed0a53ea35daad12689e1",
       "metrics": {
-        "length_lines": 290,
+        "length_lines": 314,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "E8DE-F845-B4E4-AA78",
+      "level": "gold",
+      "certified": true,
+      "stamp": "7679-635D-5F90-90AD",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::AngleReadings",
+          "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+          "language": "cpp",
+          "lines": [
+            26,
+            39
+          ],
+          "sha256": "3061720a7c98924243a13bd020bd01ff72ef8ae5e26b42f4a64d2181efb3d955",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 4,
+            "length_lines": 14
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "50AF-6C2C-E99E-2148",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::AngleReadings::to_deg",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                28
+              ],
+              "sha256": "a05c19b984145735e172ac8d16e6d90483e2dd8a75783f43b88cc5435f8820ae",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8A8F-F0DF-4623-E147",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::AngleReadings::to_arcsec",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                29,
+                31
+              ],
+              "sha256": "c6eb3e05575a8138c8f505918e2b61ec22d385e4f2e2e68545c70038ddff7b5f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9BD4-4B63-8440-3C50",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::AngleReadings::to_mas",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                32,
+                34
+              ],
+              "sha256": "7732ad50638aed539b0d8a3f6db13c2f57c001b0f24885a7ee2090c70558a0c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0A8D-B4E5-321B-27BF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::AngleReadings::self",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                39
+              ],
+              "sha256": "604fe8f7a8ed4278daf589e6d3ff3b17c96dbfc72c8f0635f940c4d92d77f5b1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "644B-B8AF-0FD5-E10B",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::astrometry::Angle",
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            22,
-            75
+            45,
+            81
           ],
-          "sha256": "3d4fe6f3bca17e2b462bc8e4eef42269e57bc2929382081f5911cb691ca2d928",
+          "sha256": "bbf062b5bcd3d3ac392f9029f22210770fc8bd0d77b65c949a8bc0f595aca9da",
           "metrics": {
-            "method_count": 16,
-            "weighted_complexity": 18,
-            "length_lines": 54
+            "method_count": 10,
+            "weighted_complexity": 12,
+            "length_lines": 37
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 16,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 22,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "113E-0884-7335-F3AD",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2648-5C2F-465F-6CDF",
           "children": [
             {
               "kind": "function",
@@ -2538,8 +2680,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                22,
-                22
+                45,
+                45
               ],
               "sha256": "388668feab77f711bcc17a06b166b0edc0a62ffb8815cb2417ea66ef95833e6d",
               "metrics": {
@@ -2565,8 +2707,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                25,
-                27
+                48,
+                50
               ],
               "sha256": "fe1e9f2b11dae5ba88dd7cd4125ee83973cfba9c3b1a2d42f3e118cd0efc9d22",
               "metrics": {
@@ -2592,8 +2734,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                28,
-                30
+                51,
+                53
               ],
               "sha256": "96eed578634eb913ec166ed9ffd3a0c02aabdd35aed533dd11d6eec485fe273c",
               "metrics": {
@@ -2619,37 +2761,25 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                31,
-                33
+                54,
+                57
               ],
-              "sha256": "4e5558ece48d175295b6d1aacb63096b6062c586bd21c5d9503c749a24ad6906",
+              "sha256": "e816c6d089973ebb05cd28b1cd1a7d50e7168e44d3cc28afc39f2371f14aa8cf",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
+                "length_lines": 4,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 31,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "D917-A246-0A60-F3B7",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98D0-C771-6EF8-4406",
               "children": []
             },
             {
@@ -2658,37 +2788,25 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                34,
-                36
+                58,
+                62
               ],
-              "sha256": "bf91974d25e9f2154a63a0c19f9a6787ec10826dc69ac322bfb06b315fff9b30",
+              "sha256": "cba7cd1d533214796ea17f4b11edee35b96ab8ef9fb4a89de89ebe2a421e2ad7",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 72,
+                "length_lines": 5,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 34,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B2A9-A3AB-7B60-0E18",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8032-A2CB-F09B-71FC",
               "children": []
             },
             {
@@ -2697,8 +2815,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                37,
-                37
+                63,
+                63
               ],
               "sha256": "21229a96cd0e068482d191e56ae8f1bab6ccccfc7895fc2463512eba434311b7",
               "metrics": {
@@ -2724,8 +2842,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                40,
-                40
+                66,
+                66
               ],
               "sha256": "efeff365ff30e1610efb159a4a13d14c73ab32692c2565cf89c19d0c766bda07",
               "metrics": {
@@ -2747,117 +2865,12 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::Angle::to_deg",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                41,
-                43
-              ],
-              "sha256": "484db9bb96c41754c7ffa28139706d03e3c25688fd7b0cea41313f456a5cfb65",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 60,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1ECA-710E-BDA1-5622",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::Angle::to_arcsec",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                44,
-                46
-              ],
-              "sha256": "4034e19768eb34b1030b9d87d2110967bc16ee57bb94d1adf57d6ad779539075",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 44,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DB12-494B-7820-3230",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::Angle::to_mas",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                47,
-                49
-              ],
-              "sha256": "2226a7b9409f7e717cc1acefdfd2dc202be9cb81b03df0b14669aa01963c5e45",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 60,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 47,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FB74-5759-C980-C598",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::astrometry::Angle::wrap_0_2pi",
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                52,
-                56
+                69,
+                73
               ],
               "sha256": "a78cf3bbfc98f2b4015cfc1873dbfb4ee4babc519a82267a03736ab0c8d73933",
               "metrics": {
@@ -2883,8 +2896,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                57,
-                61
+                74,
+                78
               ],
               "sha256": "7678971cf9f40e41fb8225e509be0d7180fe58a0e2050fd42c48c158626ab4b2",
               "metrics": {
@@ -2906,93 +2919,12 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::Angle::operator +",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                64,
-                66
-              ],
-              "sha256": "6e0fc75bc675a94f8acd67021881b98889dd87ef83e6661b11f012c10513cfd3",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2F15-8B98-C8B5-9541",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::Angle::operator -",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                67,
-                69
-              ],
-              "sha256": "37c454716aa873e2fc1eac213daaa5fa3a193c6ce7ff66948e85efa3f1126571",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E20D-C065-AB7F-7DE2",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::Angle::operator *",
-              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
-              "language": "cpp",
-              "lines": [
-                70,
-                72
-              ],
-              "sha256": "eed1989eccb930f1ee277fc70776559317fc7bb81396b3f205719a53be47afc2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 75,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "11C0-8092-B917-96F3",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::astrometry::Angle::Angle#2",
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                75,
-                75
+                81,
+                81
               ],
               "sha256": "7ded1b10f0f7a7bb325bb879414865f29ec48e336bdd4a78ba328f5bd453282c",
               "metrics": {
@@ -3016,24 +2948,128 @@
         },
         {
           "kind": "class",
+          "name": "astdyn::astrometry",
+          "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+          "language": "cpp",
+          "lines": [
+            86,
+            97
+          ],
+          "sha256": "3a8a5dbddd5f2a0cef2588b34981ace69924295593b60ca434f351026f044a58",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 3,
+            "length_lines": 12
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2AF4-CBF4-7026-E1DF",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::operator +",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                89
+              ],
+              "sha256": "741f0214fe6845fb77360550ca2b1b48e086a1349fd215576cc45454fa90183e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "39A7-3B4A-DBF2-58F9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::operator -",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                90,
+                93
+              ],
+              "sha256": "f320a3652680d30cd126eff29a19d7ae6cd0dc7d812a36b1cfff1cf4b9519d79",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B3F3-D2A6-734B-A344",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::operator *",
+              "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
+              "language": "cpp",
+              "lines": [
+                94,
+                97
+              ],
+              "sha256": "d4995ae39ef141135ce4ed56fc9fe64a1b27f39a7d5cb622407b31724580faca",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "505E-2542-64DB-321C",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
           "name": "astdyn::astrometry::RightAscension",
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            84,
-            110
+            104,
+            132
           ],
-          "sha256": "c4412bddfb7ceae9b427c0e46fcd4512c65a6abb5b92d0231e609147d67a7a2e",
+          "sha256": "3a9fb94ee2e0edf1d5961b14ebe0c5345adfb6fec98d56596a13a4c3d21ed569",
           "metrics": {
             "method_count": 5,
             "weighted_complexity": 5,
-            "length_lines": 27
+            "length_lines": 29
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "10DA-7F9C-0C97-8E06",
+          "level": "gold",
+          "certified": true,
+          "stamp": "6C5D-992B-ECCE-BBCA",
           "children": [
             {
               "kind": "function",
@@ -3041,8 +3077,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                84,
-                84
+                104,
+                104
               ],
               "sha256": "8aa945cdb719e399c08d30219f8b95c1ee4f16caf7b039bbcf81f9b78e0a067f",
               "metrics": {
@@ -3068,8 +3104,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                85,
-                86
+                105,
+                106
               ],
               "sha256": "9fe0d0e3d36bf149c01b3cc2fa53b6dd6ee53b021a7e0cd339595a645a6bd24f",
               "metrics": {
@@ -3095,8 +3131,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                88,
-                91
+                108,
+                111
               ],
               "sha256": "23f903ba8b9f1f0e4dd83e5e667c71b6bbcee0b5850053619ec45593fe3fdbc0",
               "metrics": {
@@ -3122,8 +3158,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                92,
-                95
+                112,
+                115
               ],
               "sha256": "2abf73e2d66660b0b63266fd55aad7342ea9c9b4b633e471c91e99930d4f0f94",
               "metrics": {
@@ -3149,37 +3185,25 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                98,
-                110
+                118,
+                132
               ],
-              "sha256": "a447d3b24a7319a20b4288a9ccb429d35456916704c98ace7b5dbfb6f9e2d893",
+              "sha256": "d130430fd7c60b6b0186050f85da12dfdccb0f85e2271cb3afe5eaaaf4f592eb",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 13,
-                "max_line_width": 78,
+                "length_lines": 15,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 98,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "CC9D-DA94-26E2-64CE",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2220-23D8-AB83-3959",
               "children": []
             }
           ]
@@ -3190,20 +3214,20 @@
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            118,
-            149
+            140,
+            173
           ],
-          "sha256": "83a482da5a405f8950a2a0e9d3865b8b283a67c1ba4c115e0d866cdbe2bcde18",
+          "sha256": "6ae403e36f4c0db3e683f859e5524a211af3aa404005b97daa6b7c91cede9bee",
           "metrics": {
             "method_count": 5,
             "weighted_complexity": 8,
-            "length_lines": 32
+            "length_lines": 34
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "C4EC-E827-0A55-C93C",
+          "level": "gold",
+          "certified": true,
+          "stamp": "2F61-029F-CC13-45F8",
           "children": [
             {
               "kind": "function",
@@ -3211,8 +3235,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                118,
-                118
+                140,
+                140
               ],
               "sha256": "5141e464e41b466cd4297bce169702fcb26553493a23f182a94f08240b03dbe9",
               "metrics": {
@@ -3238,8 +3262,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                119,
-                124
+                141,
+                146
               ],
               "sha256": "9e78c5ce54734fecb0c184b71c2885bad4607ab2a181fdab6e72c8e7823f402c",
               "metrics": {
@@ -3265,8 +3289,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                126,
-                128
+                148,
+                150
               ],
               "sha256": "b80be37c4e26fb2c2f6e7089d91b7e0e458c8806261f4eaa5a74ce451f60e03b",
               "metrics": {
@@ -3292,8 +3316,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                129,
-                131
+                151,
+                153
               ],
               "sha256": "9deafc7c5511f79be80ff3caf2d379be1ee1bfe1517d339298c36a96654df415",
               "metrics": {
@@ -3319,37 +3343,25 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                134,
-                149
+                156,
+                173
               ],
-              "sha256": "85ed525d8c12f4ddd1a8b874d49fe55a7f375c5995a48c4c69bd9b0c0c2eeef0",
+              "sha256": "d49cb2c8c8d06d03aa040f8c744959750f4f3f164d3fbe786180572a147255f6",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 0,
-                "length_lines": 16,
-                "max_line_width": 78,
+                "length_lines": 18,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 134,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "E968-C222-81E2-0EF4",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9D87-A4B0-CF28-4506",
               "children": []
             }
           ]
@@ -3360,10 +3372,10 @@
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            157,
-            182
+            181,
+            206
           ],
-          "sha256": "a18a41f9e03e2af20ac19dee8bad64ef7e40b4869dff2c8e7d94e23ad776cab3",
+          "sha256": "2873fc611348efcaaa6eef7472ec0b51b09754a0d02330d4adce79ba2fa13039",
           "metrics": {
             "method_count": 7,
             "weighted_complexity": 8,
@@ -3371,9 +3383,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "A059-BF1B-80A2-209D",
+          "level": "gold",
+          "certified": true,
+          "stamp": "D1FE-4D6B-1F4A-0939",
           "children": [
             {
               "kind": "function",
@@ -3381,8 +3393,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                157,
-                157
+                181,
+                181
               ],
               "sha256": "3c0c0892be5b7a120119b3cff6c7fdfdec1b7348eeca92ed7e8b2d7ed0b274e9",
               "metrics": {
@@ -3408,8 +3420,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                159,
-                161
+                183,
+                185
               ],
               "sha256": "de192ba8aea8e4be0fda5277e69427d273a98ae199f98a32f9db053851c4aba1",
               "metrics": {
@@ -3435,10 +3447,10 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                162,
-                164
+                186,
+                188
               ],
-              "sha256": "ea94d51288e15370c6cbe853a78dcf8cdce2500ee93e338b540a410cab0b0767",
+              "sha256": "4dbbeb66b3d763b42d8e34c7f70992bf477f1ce30f79618ad1e815f92c70aaa9",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -3446,26 +3458,14 @@
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 162,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "F69A-E25C-3A38-DD98",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CAFC-7E8E-5ED4-E981",
               "children": []
             },
             {
@@ -3474,8 +3474,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                166,
-                166
+                190,
+                190
               ],
               "sha256": "265d2584f0c5859302f586ba4dfed5301024d816f555410a97c6a32d904640c2",
               "metrics": {
@@ -3501,10 +3501,10 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                167,
-                169
+                191,
+                193
               ],
-              "sha256": "4f9d1ea115f5c5226d9d9d56185653ebfbe0554c0c759170c03fd669750ac495",
+              "sha256": "cd503e30356cc8afed7d375e7a98c0a52bcdbbb11078e51100fab078222bd13b",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -3512,26 +3512,14 @@
                 "max_line_width": 63,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 167,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4BFC-C990-E02B-0893",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A777-5F42-6F1D-0292",
               "children": []
             },
             {
@@ -3540,8 +3528,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                172,
-                179
+                196,
+                203
               ],
               "sha256": "e28e589c4ab74d33be7313780e5349e48ec26281886ba4690abc6c158acc2eef",
               "metrics": {
@@ -3567,8 +3555,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                182,
-                182
+                206,
+                206
               ],
               "sha256": "d9e3b084f17c7cd97407833a2cba474d914c50111beb8cbaff8c5b50db9a131b",
               "metrics": {
@@ -3596,10 +3584,10 @@
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            191,
-            215
+            215,
+            239
           ],
-          "sha256": "c19d331a24fcdd4e43b62e5281fc2bf0af3b5d61c9dcd6281acea369f3c12bff",
+          "sha256": "ee5af44f64aeb29a71d34a3584449b11347f15e45f71ac342528df39100efe71",
           "metrics": {
             "method_count": 7,
             "weighted_complexity": 7,
@@ -3607,9 +3595,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "6929-B645-0EF5-3057",
+          "level": "gold",
+          "certified": true,
+          "stamp": "5D10-B145-9146-D897",
           "children": [
             {
               "kind": "function",
@@ -3617,8 +3605,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                191,
-                191
+                215,
+                215
               ],
               "sha256": "c58767d220c6dea31055b95204d4239360dbf26bcdd483708b912f70696e8698",
               "metrics": {
@@ -3644,8 +3632,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                193,
-                196
+                217,
+                220
               ],
               "sha256": "8ca3499516b2965e308ea61e5d85bf3c30b8f3c1680543f71aa16af0c5deff17",
               "metrics": {
@@ -3671,8 +3659,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                198,
-                200
+                222,
+                224
               ],
               "sha256": "8c9da6546294b0013ac64c11d7cf694b1a69cba187add2cabf5f31eae729423b",
               "metrics": {
@@ -3698,10 +3686,10 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                201,
-                203
+                225,
+                227
               ],
-              "sha256": "aa544b8c7ca89a6b845c8bbf9d48f9f16871f31783132c4d278c86046b944d48",
+              "sha256": "ccc4e038be0f073287123337ef05cf391c946aa76792b666939a2cb260abf0fc",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -3709,26 +3697,14 @@
                 "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 201,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "C338-B679-06CA-FB02",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A564-B8DD-50B0-0CF8",
               "children": []
             },
             {
@@ -3737,8 +3713,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                206,
-                208
+                230,
+                232
               ],
               "sha256": "fa6cc82338e555a4ef99fb660a46e03749d07a18fa25caf3e41865d395a005c6",
               "metrics": {
@@ -3764,37 +3740,25 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                210,
-                212
+                234,
+                236
               ],
-              "sha256": "d485403dd817c6230e06f481d6de6c44b3c45a74e189ea9f64020957f4ebc0b2",
+              "sha256": "f65af797aafcd0c1897c6a270d2e24588d21c304cc688ea534038d887fccf2f3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 3,
-                "max_line_width": 63,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 210,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9BE8-BF6F-5491-6582",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "88DE-9BFB-3357-DE54",
               "children": []
             },
             {
@@ -3803,8 +3767,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                215,
-                215
+                239,
+                239
               ],
               "sha256": "1247ae601de2ac498de4168a1b7ed9c036678f143b13dfb93720fc8613d29bc5",
               "metrics": {
@@ -3832,10 +3796,10 @@
           "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
           "language": "cpp",
           "lines": [
-            225,
-            278
+            249,
+            302
           ],
-          "sha256": "eaed4a167134ca2f5d619106ffe7f07110908ead10631b08ff4706251aa569c0",
+          "sha256": "aecbf51fb3dbd0fd09c4750d6c2b3e766535bdc3109ca0049c3b7844af25d633",
           "metrics": {
             "method_count": 8,
             "weighted_complexity": 9,
@@ -3843,9 +3807,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "763E-67FF-5E28-2A22",
+          "level": "gold",
+          "certified": true,
+          "stamp": "EE19-80F7-8186-4D5F",
           "children": [
             {
               "kind": "function",
@@ -3853,8 +3817,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                225,
-                228
+                249,
+                252
               ],
               "sha256": "a9f919443a2aa155d99de785a2c4d496c6f49fde089e112722ae5ea4e710208a",
               "metrics": {
@@ -3880,8 +3844,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                230,
-                233
+                254,
+                257
               ],
               "sha256": "c83dbe205f24b000560e9963ca6e279629040c8306c31ae6c0ab72d2e2e41ab4",
               "metrics": {
@@ -3907,10 +3871,10 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                239,
-                255
+                263,
+                279
               ],
-              "sha256": "ed2f14e1904c00531be8d1955886b0319ecf2a7ad78678fa2e807e4c51b683db",
+              "sha256": "31f165048f04caac3dc94563ddd20036b4775ec1ed289b236460b0c8f40cce7c",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
@@ -3918,26 +3882,14 @@
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 239,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4D57-8ACE-58AA-E5B6",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4625-DE7C-1233-1CFD",
               "children": []
             },
             {
@@ -3946,8 +3898,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                258,
-                258
+                282,
+                282
               ],
               "sha256": "c102da1d610fcf14e7f2fbda459089bf47890d209fec10e2101cea2acf45e027",
               "metrics": {
@@ -3973,8 +3925,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                259,
-                259
+                283,
+                283
               ],
               "sha256": "55de2a66fe1746f6ff6768a5bd8651e514b055c16f7f07c7c4fedb4ca82c1c6f",
               "metrics": {
@@ -4000,8 +3952,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                263,
-                271
+                287,
+                295
               ],
               "sha256": "db9b5e0a78b527fde50ec080070351f28e2d1f9351d1377a4b22076be82e4f2a",
               "metrics": {
@@ -4027,8 +3979,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                274,
-                274
+                298,
+                298
               ],
               "sha256": "489910ac23c54889a9d8572f90f40b93873673b11c09d2d3249fc9fd31cfeb38",
               "metrics": {
@@ -4054,8 +4006,8 @@
               "path": "astdyn/include/astdyn/astrometry/sky_types.hpp",
               "language": "cpp",
               "lines": [
-                277,
-                278
+                301,
+                302
               ],
               "sha256": "f0477ff5f5d210be4e4b9df3a12fb5f133bc28dad2908868a579716d072ca5ce",
               "metrics": {
@@ -109917,5 +109869,5 @@
       ]
     }
   ],
-  "certificate_id": "56F2-2CF1-7FAB-5497"
+  "certificate_id": "6190-1640-F3E2-1EEA"
 }

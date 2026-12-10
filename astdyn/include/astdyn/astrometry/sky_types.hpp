@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_SKY_TYPES_HPP
 #define ASTDYN_ASTROMETRY_SKY_TYPES_HPP
 
+#include "astdyn/astrometry/SkyTypesConstants.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/core/physics_types.hpp"
 #include "astdyn/math/frame_algebra.hpp"
@@ -16,7 +17,29 @@ using namespace astdyn::physics;
 // ============================================================================
 // Angle Type (Astrometric specific, decoupled from base physics)
 // ============================================================================
-class Angle {
+
+/// Readings of an angle in degrees and their submultiples, for every class
+/// that gives to_rad().
+template <typename Derived>
+class AngleReadings {
+public:
+    [[nodiscard]] constexpr double to_deg() const noexcept {
+        return self().to_rad() / constants::DEG_TO_RAD;
+    }
+    [[nodiscard]] constexpr double to_arcsec() const noexcept {
+        return to_deg() * sky_units::ARCSEC_PER_DEGREE;
+    }
+    [[nodiscard]] constexpr double to_mas() const noexcept {
+        return to_arcsec() * sky_units::MAS_PER_ARCSEC;
+    }
+
+private:
+    constexpr const Derived& self() const noexcept {
+        return static_cast<const Derived&>(*this);
+    }
+};
+
+class Angle : public AngleReadings<Angle> {
 public:
     // Constructors
     constexpr Angle() noexcept : rad_(0.0) {}
@@ -29,24 +52,18 @@ public:
         return Angle(deg * constants::DEG_TO_RAD);
     }
     [[nodiscard]] static constexpr Angle from_arcsec(double arcsec) noexcept {
-        return Angle(arcsec / 3600.0 * constants::DEG_TO_RAD);
+        return Angle(arcsec / sky_units::ARCSEC_PER_DEGREE *
+                     constants::DEG_TO_RAD);
     }
     [[nodiscard]] static constexpr Angle from_mas(double mas) noexcept {
-        return Angle(mas / (3600.0 * 1000.0) * constants::DEG_TO_RAD);
+        return Angle(
+            mas / (sky_units::ARCSEC_PER_DEGREE * sky_units::MAS_PER_ARCSEC) *
+            constants::DEG_TO_RAD);
     }
     [[nodiscard]] static constexpr Angle zero() noexcept { return Angle(0.0); }
 
     // Extraction
     [[nodiscard]] constexpr double to_rad() const noexcept { return rad_; }
-    [[nodiscard]] constexpr double to_deg() const noexcept {
-        return rad_ / constants::DEG_TO_RAD;
-    }
-    [[nodiscard]] constexpr double to_arcsec() const noexcept {
-        return to_deg() * 3600.0;
-    }
-    [[nodiscard]] constexpr double to_mas() const noexcept {
-        return to_arcsec() * 1000.0;
-    }
 
     // Domain normalization [0, 2pi) or [-pi, pi]
     [[nodiscard]] Angle wrap_0_2pi() const noexcept {
@@ -60,21 +77,24 @@ public:
         return Angle(r - constants::PI);
     }
 
-    // Arithmetic
-    [[nodiscard]] constexpr Angle operator+(const Angle& o) const noexcept {
-        return Angle(rad_ + o.rad_);
-    }
-    [[nodiscard]] constexpr Angle operator-(const Angle& o) const noexcept {
-        return Angle(rad_ - o.rad_);
-    }
-    [[nodiscard]] constexpr Angle operator*(double scalar) const noexcept {
-        return Angle(rad_ * scalar);
-    }
-
 protected:
     explicit constexpr Angle(double rad) noexcept : rad_(rad) {}
     double rad_;  // internal SI
 };
+
+// Arithmetic
+[[nodiscard]] constexpr Angle operator+(const Angle& a,
+                                        const Angle& b) noexcept {
+    return Angle::from_rad(a.to_rad() + b.to_rad());
+}
+[[nodiscard]] constexpr Angle operator-(const Angle& a,
+                                        const Angle& b) noexcept {
+    return Angle::from_rad(a.to_rad() - b.to_rad());
+}
+[[nodiscard]] constexpr Angle operator*(const Angle& a,
+                                        double scalar) noexcept {
+    return Angle::from_rad(a.to_rad() * scalar);
+}
 
 // ============================================================================
 // Right Ascension
@@ -96,16 +116,18 @@ public:
 
     // Format: "HH MM SS.ss"
     [[nodiscard]] std::string to_hms() const {
-        double total_hours = to_deg() / 15.0;
+        using namespace sky_units;
+        double total_hours = to_deg() / DEGREES_PER_HOUR;
         int h = static_cast<int>(total_hours);
-        double remainder = (total_hours - h) * 60.0;
+        double remainder = (total_hours - h) * SEXAGESIMAL_BASE;
         int m = static_cast<int>(remainder);
-        double s = (remainder - m) * 60.0;
+        double s = (remainder - m) * SEXAGESIMAL_BASE;
 
         std::ostringstream oss;
         oss << std::setfill('0') << std::setw(2) << h << " "
             << std::setfill('0') << std::setw(2) << m << " " << std::fixed
-            << std::setprecision(3) << std::setfill('0') << std::setw(6) << s;
+            << std::setprecision(RA_SECONDS_DECIMALS) << std::setfill('0')
+            << std::setw(RA_SECONDS_WIDTH) << s;
         return oss.str();
     }
 };
@@ -136,15 +158,17 @@ public:
         char sign = (d_deg < 0) ? '-' : '+';
         d_deg = std::abs(d_deg);
 
+        using namespace sky_units;
         int d = static_cast<int>(d_deg);
-        double remainder = (d_deg - d) * 60.0;
+        double remainder = (d_deg - d) * SEXAGESIMAL_BASE;
         int m = static_cast<int>(remainder);
-        double s = (remainder - m) * 60.0;
+        double s = (remainder - m) * SEXAGESIMAL_BASE;
 
         std::ostringstream oss;
         oss << sign << std::setfill('0') << std::setw(2) << d << " "
             << std::setfill('0') << std::setw(2) << m << " " << std::fixed
-            << std::setprecision(2) << std::setfill('0') << std::setw(5) << s;
+            << std::setprecision(2) << std::setfill('0')
+            << std::setw(DEC_SECONDS_WIDTH) << s;
         return oss.str();
     }
 };
@@ -160,12 +184,12 @@ public:
         return Parallax(mas);
     }
     [[nodiscard]] static constexpr Parallax from_arcsec(double sec) noexcept {
-        return Parallax(sec * 1000.0);
+        return Parallax(sec * sky_units::MAS_PER_ARCSEC);
     }
 
     [[nodiscard]] constexpr double to_mas() const noexcept { return mas_; }
     [[nodiscard]] constexpr double to_arcsec() const noexcept {
-        return mas_ / 1000.0;
+        return mas_ / sky_units::MAS_PER_ARCSEC;
     }
 
     /// Convert to physical Distance (returns 0 if parallax <= 0)
@@ -199,7 +223,7 @@ public:
         return mas_yr_;
     }
     [[nodiscard]] constexpr double to_arcsec_yr() const noexcept {
-        return mas_yr_ / 1000.0;
+        return mas_yr_ / sky_units::MAS_PER_ARCSEC;
     }
 
     /// Compute angular displacement over time
@@ -208,7 +232,7 @@ public:
     }
 
     [[nodiscard]] constexpr double to_rad_yr() const noexcept {
-        return (mas_yr_ / 3600000.0) * constants::DEG_TO_RAD;
+        return (mas_yr_ / sky_units::MAS_PER_DEGREE) * constants::DEG_TO_RAD;
     }
 
 private:
@@ -240,7 +264,7 @@ public:
         const math::Vector3<TargetFrame, PhysUnit>& rho_vec) {
         Eigen::Vector3d rho = rho_vec.to_eigen_si();
         double dist_si = rho.norm();
-        if (dist_si < 1e-12) {
+        if (dist_si < sky_units::NULL_VECTOR_SI) {
             return SkyCoord(RightAscension(Angle::zero()),
                             Declination(Angle::zero()), PhysUnit::from_si(0.0));
         }
