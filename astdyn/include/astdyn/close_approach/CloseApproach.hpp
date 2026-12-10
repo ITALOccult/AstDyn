@@ -104,10 +104,10 @@ struct CloseApproach {
 struct CloseApproachSettings {
     double detection_distance =
         DEFAULT_DETECTION_DISTANCE_AU *
-        constants::AU;  ///< Detection threshold [m] (default ~0.05 AU)
+        METERS_PER_AU;  ///< Detection threshold [m] (default 0.05 AU)
     double min_distance =
         DEFAULT_MIN_DISTANCE_AU *
-        constants::AU;  ///< Minimum distance for numerical stability [m]
+        METERS_PER_AU;  ///< Minimum distance for numerical stability [m]
     bool compute_b_plane = true;  ///< Compute b-plane coordinates
     bool refine_time = true;      ///< Refine time of closest approach
     double time_tolerance =

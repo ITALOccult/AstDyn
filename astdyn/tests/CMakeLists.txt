@@ -45,6 +45,7 @@ add_executable(astdyn_unit_tests
     test_gaia_sqlite_catalog.cpp
     test_residual_deflection.cpp
     test_moid.cpp
+    test_close_approach.cpp
     test_gauss_iod.cpp
     test_gooding_iod.cpp
 )

@@ -6,7 +6,12 @@
 #ifndef ASTDYN_CLOSE_APPROACH_CONSTANTS_HPP
 #define ASTDYN_CLOSE_APPROACH_CONSTANTS_HPP
 
+#include "astdyn/core/Constants.hpp"
+
 namespace astdyn::close_approach {
+
+/// constants::AU is in km; the settings are in metres.
+inline constexpr double METERS_PER_AU = constants::AU * 1000.0;
 
 /**
  * @brief Type of celestial body for close approach
