@@ -289,7 +289,7 @@ std::vector<StationSlot> recommend_stations(const std::vector<OffsetSample>& sam
         const auto [window, count] = best_window(uncovered_km, chord_width_km, taken);
         if (count == 0) break;
         covered += static_cast<double>(count);
-        slots.push_back({0.5 * (window.first + window.second), count / total, covered / total});
+        slots.push_back({0.5 * (window.first + window.second), static_cast<double>(count) / total, covered / total});
         taken.push_back(window);
         std::erase_if(uncovered_km, [&](double x) { return x >= window.first && x <= window.second; });
     }
