@@ -17,7 +17,7 @@ The repository contains:
   - propagation of the covariance to the event;
   - astrometric reduction (IAU 2006/2000A, IERS polar motion);
   - occultation geometry;
-- **`ioccultcalc`**, the command-line occultation search, and **`bsp_info`**, which lists the contents of an SPK file;
+- **`ioccultcalc`**, the command-line occultation search, **`bsp_info`**, which lists the contents of an SPK file, and **`satellite_band`**, the search band of the satellite of a Gaia DR4 binary candidate;
 - **`ioccultcalc_setup.py`**, which installs and checks the external data;
 - **three basic examples** (`astdyn/examples/basic/`);
 - **a repeatable validation** on frozen real data (`astdyn/validation/`);
@@ -107,6 +107,7 @@ ioccultcalc --asteroid 9091 --jd-start 2461399.0 --duration 1.0 --min-moon-dist 
 |---|---|
 | [`docs/INSTALL.md`](docs/INSTALL.md) | Requirements, build, external data, tests, validation |
 | [`docs/FORMATS.md`](docs/FORMATS.md) | AstDyS `.eq1` and `.rwo`, Occult4 and OWC XML elements |
+| [`docs/SATELLITE_BAND.md`](docs/SATELLITE_BAND.md) | Search band of the satellite of a Gaia DR4 binary candidate (`satellite_band`) |
 | [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
 | [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |
 | [`astdyn/validation/README.md`](astdyn/validation/README.md) | Repeatable validation: data, tolerances, results |

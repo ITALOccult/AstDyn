@@ -42,6 +42,22 @@ struct OccultationPath {
     std::optional<time::EpochTDB> tca;
 };
 
+/// Thresholds for an observable stretch of the path.
+struct VisibilityLimits {
+    double max_sun_altitude_deg  = -12.0;   ///< astronomical twilight or darker
+    double min_star_altitude_deg = 10.0;
+    double half_window_s         = 1800.0;  ///< searched either side of the TCA
+    double step_s                = 10.0;
+};
+
+/// Where the path is darkest with the star above the limit.
+struct PathVisibility {
+    bool is_observable = false;
+    double darkest_sun_altitude_deg = 90.0;  ///< among points with the star high enough
+    double star_altitude_deg = -90.0;        ///< at that point
+    std::optional<GeoPoint> darkest_point;
+};
+
 /**
  * @brief Generates geographical data and visual files for occultations.
  */
@@ -109,6 +125,19 @@ public:
         const std::vector<OccultationPath>& paths,
         const std::vector<std::string>& labels,
         const std::string& filename);
+
+    /**
+     * @brief Is any point of the central line in the dark with the star up?
+     *
+     * Earth rotation by the ERA only (no precession-nutation): altitudes are
+     * good to a few tenths of a degree, enough for a twilight cut. With a
+     * null @p ephem the Sun comes from a 0.01-degree analytic formula.
+     */
+    static PathVisibility assess_visibility(
+        const OccultationParameters& params,
+        const RightAscension& star_ra, const Declination& star_dec,
+        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
+        const VisibilityLimits& limits = {});
 
 private:
     // Internal coordinate transformation helpers

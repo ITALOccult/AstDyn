@@ -23,9 +23,9 @@ Doxygen reference (`docs/Doxyfile`); this page shows how the phases fit together
 | 5 | `BodySet.hpp` | `BodySet::add_asteroid()`, `add_spk_body()`, `add_satellite()` | Chebyshev ephemerides over the window |
 | 6 | `Search.hpp` | `find_occultations()`, `find_spk_system_occultations()` | Closest approaches and event geometry, with the search filters |
 | 7 | `Search.hpp` | `apply_uncertainty()`, `read_covariance_file()` | 1σ ellipse, cross-track uncertainty, nonlinearity index |
-| 8 | `Search.hpp` | `filter_near_observer()`, `keep_star()` | Filters on the events found |
+| 8 | `Search.hpp` | `filter_near_observer()`, `filter_observable()`, `keep_star()` | Filters on the events found |
 | 9 | `Search.hpp` | `compute_shadow_path()` | Centre line, shadow limits and 1σ limits on the Earth |
-| 10 | `Export.hpp` | `to_occult_event()`, `write_occelmnt_xml()`, `write_events_json()`, `write_map_svg()` | Occult4 occelmnt XML, native JSON, SVG maps |
+| 10 | `Export.hpp` | `prefetch_star_photometry()`, `to_occult_event()`, `write_occelmnt_xml()`, `write_events_json()`, `write_map_svg()`, `write_paths_kml()` | Occult4 occelmnt XML, native JSON, SVG maps, KML |
 
 ## A complete off-line prediction
 
@@ -169,8 +169,11 @@ neither, the fields stay at zero and the export writes `Star+Assumed`.
 ### 8. Filters on the events
 
 `filter_near_observer(candidates, lat, lon, radius_deg = 25)` keeps paths whose
-centre is within a great-circle distance of a site. `keep_star(candidates, source_id)`
-keeps one star.
+centre is within a great-circle distance of a site.
+`filter_observable(candidates, session.planetary_ephemeris(), limits = {})` keeps the
+events with a point of the central line, within half an hour of the TCA, where the Sun
+is below −12° and the star above 10° (`VisibilityLimits`); `ioccultcalc --only-observable`
+uses it. `keep_star(candidates, source_id)` keeps one star.
 
 ### 9. Path
 
@@ -179,12 +182,18 @@ centre line, the shadow limits, the 1σ limits and time markers, as geographic p
 
 ### 10. Export
 
+- `prefetch_star_photometry(candidates)`: optional, before `to_occult_event()`. One
+  Gaia archive query for the colours of all the stars, instead of one per event. It
+  does nothing with a local star list or off line.
 - `to_occult_event(candidate, elements, physics)`: the occelmnt record that Occult4
   and OccultWatcher read. The star is named by its positional designation
   (`J175336.90-214720.9`), because Occult4 does not know Gaia source_ids. The
   source_id stays in the JSON.
-- `write_occelmnt_xml()`, `write_events_json()`: create the directory, then write.
+- `write_occelmnt_xml()`, `write_events_json()`: create the directory, then write;
+  `false` when the file cannot be written. Each is independent of the other.
 - `write_map_svg(entries, path, view, ephemeris)`: world map with one or more paths.
+- `write_paths_kml(entries, path)`: the same paths as KML for Google Earth
+  (`ioccultcalc --kml`).
 
 ## Threads and global state
 

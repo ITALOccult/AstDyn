@@ -337,9 +337,15 @@ bool write_occelmnt_xml(const std::vector<OccultationEvent>& events, const std::
     return io::OccultationXMLIO::write_file(events, path);
 }
 
-void write_events_json(const std::vector<OccultationEvent>& events, const std::string& path) {
+std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates) {
+    std::vector<int64_t> source_ids;
+    for (const auto& candidate : candidates) source_ids.push_back(candidate.star.source_id);
+    return catalog::GaiaDR3Catalog::instance().prefetch_photometry(source_ids);
+}
+
+bool write_events_json(const std::vector<OccultationEvent>& events, const std::string& path) {
     create_parent_directory(path);
-    io::OccultationJSONIO::write_file(events, path);
+    return io::OccultationJSONIO::write_file(events, path);
 }
 
 void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
@@ -356,6 +362,17 @@ void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path
     OccultationMapper::export_global_svg(paths, labels, colors, path, std::move(planetary_ephemeris),
                                          Angle::from_deg(view.center_latitude_deg),
                                          Angle::from_deg(view.center_longitude_deg), view.zoom);
+}
+
+void write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path) {
+    std::vector<ShadowPath> paths;
+    std::vector<std::string> labels;
+    for (const auto& entry : entries) {
+        paths.push_back(entry.path);
+        labels.push_back(entry.label);
+    }
+    create_parent_directory(path);
+    OccultationMapper::export_kml(paths, labels, path);
 }
 
 } // namespace astdyn::pipeline

@@ -98,6 +98,18 @@ std::vector<Candidate> filter_near_observer(const std::vector<Candidate>& candid
     return near;
 }
 
+std::vector<Candidate> filter_observable(const std::vector<Candidate>& candidates,
+                                         std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris,
+                                         const VisibilityLimits& limits) {
+    std::vector<Candidate> observable;
+    for (const auto& candidate : candidates) {
+        const auto visibility = astrometry::OccultationMapper::assess_visibility(
+            candidate.params, candidate.star.ra, candidate.star.dec, planetary_ephemeris, limits);
+        if (visibility.is_observable) observable.push_back(candidate);
+    }
+    return observable;
+}
+
 std::vector<Candidate> keep_star(const std::vector<Candidate>& candidates, const std::string& source_id) {
     std::vector<Candidate> kept;
     for (const auto& candidate : candidates) {

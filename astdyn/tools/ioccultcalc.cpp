@@ -35,7 +35,9 @@ po::options_description cli_options() {
         ("xml-output", po::value<std::string>(), "save found occultations to XML")
         ("json-output", po::value<std::string>(), "save found occultations to native JSON")
         ("svg-output", po::value<std::string>(), "save world map with paths to SVG")
-        ("kml", po::value<std::string>(), "save first match to KML")
+        ("only-observable", po::bool_switch()->default_value(false),
+         "keep only events with a point of the central line where the Sun is below -12 deg and the star above 10 deg")
+        ("kml", po::value<std::string>(), "save the shadow paths of all matches to KML (Google Earth)")
         ("out-dir", po::value<std::string>(), "base directory for all output files")
         ("prefix", po::value<std::string>()->default_value("occ"), "prefix for individual output files")
         ("lat", po::value<double>(), "observer latitude (degrees) for regional search")
@@ -345,6 +347,15 @@ void apply_requested_uncertainty(std::vector<Candidate>& candidates, const BodyS
     }
 }
 
+/// --only-observable: without it a search on (4337) returned six daytime paths first.
+void keep_observable(std::vector<Candidate>& candidates, Session& session) {
+    if (candidates.empty()) return;
+    const std::size_t found_count = candidates.size();
+    candidates = filter_observable(candidates, session.planetary_ephemeris());
+    std::cout << "[ioccultcalc] Osservabili " << candidates.size() << " eventi su " << found_count
+              << " (Sole sotto -12 gradi, stella sopra 10 gradi)\n";
+}
+
 /// --star-offset-mas: shifts the star in RA (tests of the sensitivity to the star position).
 void shift_stars_in_ra(std::vector<Candidate>& candidates, double offset_mas) {
     if (offset_mas == 0.0) return;
@@ -388,6 +399,7 @@ struct OutputFiles {
     std::string xml;
     std::string json;
     std::string svg;
+    std::string kml;
     bool should_write_empty = false;
 
     [[nodiscard]] std::string in_directory(const std::string& name) const {
@@ -402,23 +414,40 @@ OutputFiles requested_outputs(const po::variables_map& vm, const core::IOCConfig
     files.xml = vm.count("xml-output") ? vm["xml-output"].as<std::string>() : config.get<std::string>("xml-output", "");
     files.json = vm.count("json-output") ? vm["json-output"].as<std::string>() : config.get<std::string>("json-output", "");
     files.svg = vm.count("svg-output") ? vm["svg-output"].as<std::string>() : config.get<std::string>("svg-output", "");
+    files.kml = vm.count("kml") ? vm["kml"].as<std::string>() : "";
     files.should_write_empty = config.get<bool>("output.write_empty", false);
     if (!files.directory.empty()) std::filesystem::create_directories(files.directory);
     return files;
 }
 
-void write_event_files(const std::vector<PredictedEvent>& events, const OutputFiles& files) {
-    if (files.xml.empty()) return;
+std::vector<OccultationEvent> occult_records(const std::vector<PredictedEvent>& events) {
+    std::vector<Candidate> candidates;
+    for (const auto& event : events) candidates.push_back(event.candidate);
+    prefetch_star_photometry(candidates);
     std::vector<OccultationEvent> records;
     for (const auto& event : events) records.push_back(to_occult_event(event.candidate, event.elements, event.physics));
-    const std::string xml_path = files.in_directory(files.xml);
-    if (write_occelmnt_xml(records, xml_path))
-        std::cout << "[ioccultcalc] Saved " << records.size() << " events to " << xml_path << "\n";
+    return records;
+}
+
+void report_written(bool is_written, std::size_t event_count, const std::string& format, const std::string& path) {
+    if (is_written)
+        std::cout << "[ioccultcalc] Saved " << event_count << " events" << format << " to " << path << "\n";
     else
-        std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << xml_path << "\n";
-    if (files.json.empty()) return;
-    write_events_json(records, files.in_directory(files.json));
-    std::cout << "[ioccultcalc] Saved " << records.size() << " events (JSON) to " << files.in_directory(files.json) << "\n";
+        std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << path << "\n";
+}
+
+/// XML and JSON are independent: either one alone is written.
+void write_event_files(const std::vector<PredictedEvent>& events, const OutputFiles& files) {
+    if (files.xml.empty() && files.json.empty()) return;
+    const std::vector<OccultationEvent> records = occult_records(events);
+    if (!files.xml.empty()) {
+        const std::string xml_path = files.in_directory(files.xml);
+        report_written(write_occelmnt_xml(records, xml_path), records.size(), "", xml_path);
+    }
+    if (!files.json.empty()) {
+        const std::string json_path = files.in_directory(files.json);
+        report_written(write_events_json(records, json_path), records.size(), " (JSON)", json_path);
+    }
 }
 
 const std::vector<std::string> kMapColors = {"#ef4444", "#3b82f6", "#22c55e", "#eab308", "#8b5cf6"};
@@ -428,11 +457,17 @@ MapEntry map_entry(const PredictedEvent& event, std::size_t index) {
             kMapColors[index % kMapColors.size()]};
 }
 
-/// One map with every event (--svg-output) and one map per event in the output directory.
+/// Every path in one KML (--kml), one map with every event (--svg-output) and one map per
+/// event in the output directory.
 void write_maps(const std::vector<PredictedEvent>& events, const OutputFiles& files, const MapView& overview,
                 Session& session) {
     std::vector<MapEntry> entries;
     for (std::size_t index = 0; index < events.size(); ++index) entries.push_back(map_entry(events[index], index));
+    if (!files.kml.empty()) {
+        write_paths_kml(entries, files.in_directory(files.kml));
+        std::cout << "[ioccultcalc] Saved " << entries.size() << " paths (KML) to " << files.in_directory(files.kml)
+                  << "\n";
+    }
     if (!files.svg.empty()) {
         write_map_svg(entries, files.in_directory(files.svg), overview, session.planetary_ephemeris());
     }
@@ -448,10 +483,16 @@ void write_maps(const std::vector<PredictedEvent>& events, const OutputFiles& fi
     }
 }
 
-void write_empty_event_file(const OutputFiles& files) {
-    if (!files.should_write_empty || files.xml.empty()) return;
-    write_occelmnt_xml({}, files.in_directory(files.xml));
-    std::cout << "[ioccultcalc] Saved 0 events (write_empty) to " << files.in_directory(files.xml) << "\n";
+void write_empty_event_files(const OutputFiles& files) {
+    if (!files.should_write_empty) return;
+    if (!files.xml.empty()) {
+        write_occelmnt_xml({}, files.in_directory(files.xml));
+        std::cout << "[ioccultcalc] Saved 0 events (write_empty) to " << files.in_directory(files.xml) << "\n";
+    }
+    if (!files.json.empty()) {
+        write_events_json({}, files.in_directory(files.json));
+        std::cout << "[ioccultcalc] Saved 0 events (write_empty, JSON) to " << files.in_directory(files.json) << "\n";
+    }
 }
 
 } // namespace
@@ -518,15 +559,22 @@ int run(int argc, char** argv) {
     std::cout << "[ioccultcalc] Trovate " << candidates.size() << " potenziali occultazioni." << std::endl;
 
     // Phase 7: uncertainty, from --covariance or from the covariances of the .eq1.
+    // On by default, as in the app: an .eq1 with a covariance gives no reason to write null
+    // uncertainties. physics.covariance:false turns it off, except for an orbit given on the
+    // command line (--eq1, --elements-dir), whose covariance is always used.
     const std::string covariance_file = option_or_config<std::string>(vm, config, "covariance", "covariance", "");
     const bool is_cli_orbit = vm.count("eq1") || vm.count("elements-dir");
     const bool is_uncertainty_wanted = !covariance_file.empty()
-        || ((config.get<bool>("physics.covariance", false) || is_cli_orbit) && bodies.has_any_covariance());
+        || ((config.get<bool>("physics.covariance", true) || is_cli_orbit) && bodies.has_any_covariance());
+    if (!is_uncertainty_wanted && !candidates.empty())
+        std::cerr << "[ioccultcalc] Attenzione: nessuna covarianza dell'orbita (ne' --covariance ne' .eq1 "
+                     "con covarianza): le incertezze della traccia saranno scritte a zero.\n";
     apply_requested_uncertainty(candidates, bodies, covariance_file, is_uncertainty_wanted, session.engine());
 
     // Phase 8: filters on the found events.
     const bool has_site = vm.count("lat") && vm.count("lon");
     if (has_site) candidates = filter_near_observer(candidates, vm["lat"].as<double>(), vm["lon"].as<double>());
+    if (vm["only-observable"].as<bool>()) keep_observable(candidates, session);
     if (star_selection.source_id) candidates = keep_star(candidates, *star_selection.source_id);
     shift_stars_in_ra(candidates, vm["star-offset-mas"].as<double>());
     if (vm["multibody"].as<bool>() && !candidates.empty())
@@ -534,7 +582,7 @@ int run(int argc, char** argv) {
 
     // Phases 9-10: paths and export.
     if (candidates.empty()) {
-        write_empty_event_file(outputs);
+        write_empty_event_files(outputs);
     } else {
         const auto events = predicted_events(candidates, bodies, session);
         write_event_files(events, outputs);

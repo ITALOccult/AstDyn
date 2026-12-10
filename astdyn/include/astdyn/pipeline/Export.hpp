@@ -50,8 +50,19 @@ using astrometry::OccultationEvent;
 /// Writes @p events as occelmnt XML, creating the directory; false on failure.
 bool write_occelmnt_xml(const std::vector<OccultationEvent>& events, const std::string& path);
 
-/// Writes @p events as the native JSON (with the SCOPE fields), creating the directory.
-void write_events_json(const std::vector<OccultationEvent>& events, const std::string& path);
+/**
+ * @brief Asks the Gaia archive, in one query, for the colours (BP, RP) of the
+ *        stars of @p candidates that the local cache lacks.
+ *
+ * Optional: to_occult_event() asks star by star otherwise, which is the slow
+ * part of a search with many events. Does nothing with a local star list
+ * (use_star_list()) or off line: the archive is never asked then.
+ * @return the number of stars newly cached.
+ */
+std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates);
+
+/// Writes @p events as the native JSON (with the SCOPE fields), creating the directory; false on failure.
+bool write_events_json(const std::vector<OccultationEvent>& events, const std::string& path);
 
 /// One map line: the path and its legend.
 struct MapEntry {
@@ -70,5 +81,9 @@ struct MapView {
 /// Writes an SVG world map with every entry, creating the directory.
 void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
                    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris);
+
+/// Writes the shadow paths of @p entries as KML (Google Earth), one placemark per
+/// entry named by its label, creating the directory. Colours are not used.
+void write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path);
 
 } // namespace astdyn::pipeline

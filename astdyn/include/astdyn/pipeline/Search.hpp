@@ -15,7 +15,7 @@
  * uncertainty, nonlinearity index).
  *
  * Phase 8, filter_near_observer(): keeps the events whose path centre is near
- * a site.
+ * a site; filter_observable(): keeps the events visible somewhere at night.
  *
  * Phase 9, compute_shadow_path(): centre line, shadow limits and 1-sigma
  * limits on the Earth.
@@ -101,6 +101,24 @@ inline constexpr double kDefaultObserverRadiusDeg = 25.0;
 [[nodiscard]] std::vector<Candidate> filter_near_observer(const std::vector<Candidate>& candidates,
                                                           double latitude_deg, double longitude_deg,
                                                           double radius_deg = kDefaultObserverRadiusDeg);
+
+/// Darkness and star-height limits of filter_observable() (Sun below -12 deg, star above 10 deg).
+using VisibilityLimits = astrometry::VisibilityLimits;
+
+/**
+ * @brief Keeps the events with a point of the central line, within half an hour
+ *        of the TCA, where the Sun is below @p limits.max_sun_altitude_deg and the
+ *        star above @p limits.min_star_altitude_deg.
+ *
+ * Altitudes use the Earth rotation angle only (a few tenths of a degree), enough
+ * for a twilight cut. Without it a search on (4337) returned six daytime paths
+ * as its first events.
+ * @param planetary_ephemeris from Session::planetary_ephemeris(); null: analytic Sun.
+ */
+[[nodiscard]] std::vector<Candidate> filter_observable(
+    const std::vector<Candidate>& candidates,
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris,
+    const VisibilityLimits& limits = {});
 
 /// Keeps only the events on the Gaia star @p source_id.
 [[nodiscard]] std::vector<Candidate> keep_star(const std::vector<Candidate>& candidates,

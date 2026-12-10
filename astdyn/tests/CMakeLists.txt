@@ -29,12 +29,14 @@ add_executable(astdyn_unit_tests
     test_eq1_parser.cpp
     test_perturber_selection.cpp
     test_occultation_filters.cpp
+    test_path_visibility.cpp
     test_dut1.cpp
     test_rwo_parser.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
     test_offline_inputs.cpp
     test_pipeline.cpp
+    test_satellite_search_region.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

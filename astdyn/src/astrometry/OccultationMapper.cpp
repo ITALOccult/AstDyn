@@ -89,6 +89,60 @@ OccultationPath OccultationMapper::compute_path(
     return path;
 }
 
+namespace {
+
+Eigen::Vector3d unit_vector(double lon_rad, double lat_rad) {
+    return {std::cos(lat_rad) * std::cos(lon_rad), std::cos(lat_rad) * std::sin(lon_rad),
+            std::sin(lat_rad)};
+}
+
+double altitude_deg(const Eigen::Vector3d& zenith, const Eigen::Vector3d& direction) {
+    return std::asin(std::clamp(zenith.dot(direction), -1.0, 1.0)) * constants::RAD_TO_DEG;
+}
+
+/// Low-precision Sun (Astronomical Almanac, about 0.01 deg): plenty for a
+/// twilight cut, and it needs no ephemeris file.
+Eigen::Vector3d analytic_sun_direction(const time::EpochTDB& t) {
+    const double days = time::mjd_to_jd(t.mjd()) - 2451545.0;
+    const double mean_longitude_deg = 280.460 + 0.9856474 * days;
+    const double mean_anomaly_rad = (357.528 + 0.9856003 * days) * constants::DEG_TO_RAD;
+    const double longitude_rad = (mean_longitude_deg + 1.915 * std::sin(mean_anomaly_rad)
+                                  + 0.020 * std::sin(2.0 * mean_anomaly_rad)) * constants::DEG_TO_RAD;
+    const double obliquity_rad = (23.439 - 0.0000004 * days) * constants::DEG_TO_RAD;
+    return {std::cos(longitude_rad), std::cos(obliquity_rad) * std::sin(longitude_rad),
+            std::sin(obliquity_rad) * std::sin(longitude_rad)};
+}
+
+Eigen::Vector3d sun_direction(const std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris>& ephem,
+                              const time::EpochTDB& t) {
+    if (!ephem) return analytic_sun_direction(t);
+    const auto sun = ephem->getState(ephemeris::CelestialBody::SUN, t);
+    const auto earth = ephem->getState(ephemeris::CelestialBody::EARTH, t);
+    return (sun.position.to_eigen_si() - earth.position.to_eigen_si()).normalized();
+}
+
+} // namespace
+
+PathVisibility OccultationMapper::assess_visibility(
+    const OccultationParameters& params, const RightAscension& star_ra, const Declination& star_dec,
+    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem, const VisibilityLimits& limits)
+{
+    const Eigen::Vector3d star = unit_vector(star_ra.to_rad(), star_dec.to_rad());
+    PathVisibility result;
+    for (double dt_s = -limits.half_window_s; dt_s <= limits.half_window_s; dt_s += limits.step_s) {
+        const auto dt = time::TimeDuration::from_seconds(dt_s);
+        const auto pt = calculate_geopoint_at_epoch(params, star_ra, star_dec, dt, physics::Distance::zero());
+        if (!pt) continue;
+        const double era_rad = compute_era(time::to_utc(params.t_ca) + dt);
+        const Eigen::Vector3d zenith = unit_vector(pt->lon.to_rad() + era_rad, pt->lat.to_rad());
+        const double star_alt_deg = altitude_deg(zenith, star);
+        const double sun_alt_deg = altitude_deg(zenith, sun_direction(ephem, params.t_ca + dt));
+        if (star_alt_deg < limits.min_star_altitude_deg || sun_alt_deg >= result.darkest_sun_altitude_deg) continue;
+        result = {sun_alt_deg <= limits.max_sun_altitude_deg, sun_alt_deg, star_alt_deg, *pt};
+    }
+    return result;
+}
+
 std::optional<GeoPoint> OccultationMapper::calculate_geopoint_at_epoch(
     const OccultationParameters& params,
     const RightAscension& star_ra,

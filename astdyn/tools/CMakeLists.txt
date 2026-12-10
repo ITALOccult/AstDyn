@@ -25,12 +25,12 @@ function(astdyn_add_tool tool_name)
     set_target_properties(${tool_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 endfunction()
 
-foreach(tool_name IN ITEMS ioccultcalc bsp_info)
+foreach(tool_name IN ITEMS ioccultcalc bsp_info satellite_band)
     astdyn_add_tool(${tool_name})
 endforeach()
 
-install(TARGETS ioccultcalc bsp_info RUNTIME DESTINATION bin)
-install(PROGRAMS ioccultcalc_setup.py DESTINATION bin)
+install(TARGETS ioccultcalc bsp_info satellite_band RUNTIME DESTINATION bin)
+install(PROGRAMS ioccultcalc_setup.py scarica_gaia_satelliti.py DESTINATION bin)
 
 if(ASTDYN_BUILD_DEVELOPMENT_TOOLS)
     set(DEVELOPMENT_TOOLS
