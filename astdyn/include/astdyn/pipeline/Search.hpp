@@ -61,6 +61,14 @@ using ShadowPath = astrometry::OccultationPath;
 [[nodiscard]] std::vector<Candidate> find_occultations(
     BodySet& bodies, const SearchSettings& settings, AstDynEngine& engine);
 
+/// The bodies of a system in an SPK kernel, and how to search them.
+struct SpkSystemQuery {
+    std::vector<std::string> naif_ids;  ///< NAIF ids of the bodies
+    std::string kernel_file;            ///< SPK kernel holding them
+    TimeWindow window;                  ///< Search window
+    SearchSettings settings;            ///< Star and event filters
+};
+
 /**
  * @brief Occultations by a system of bodies read directly from an SPK kernel.
  *
@@ -68,9 +76,7 @@ using ShadowPath = astrometry::OccultationPath;
  * system that passes in front of the same star gives one Candidate.
  */
 [[nodiscard]] std::vector<Candidate> find_spk_system_occultations(
-    const std::vector<std::string>& naif_ids, const std::string& kernel_file,
-    const TimeWindow& window, const SearchSettings& settings,
-    AstDynEngine& engine);
+    const SpkSystemQuery& query, AstDynEngine& engine);
 
 /// A covariance to use for bodies that brought none of their own.
 struct FallbackCovariance {

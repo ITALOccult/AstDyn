@@ -727,8 +727,9 @@ int run(int argc, char** argv) {
               << settings.max_mag_star << "..." << std::endl;
     std::vector<Candidate> candidates =
         is_system_search
-            ? find_spk_system_occultations(naif_ids, system_kernel, window,
-                                           settings, session.engine())
+            ? find_spk_system_occultations(
+                  {naif_ids, system_kernel, window, settings},
+                  session.engine())
             : find_occultations(bodies, settings, session.engine());
     std::cout << "[ioccultcalc] Trovate " << candidates.size()
               << " potenziali occultazioni." << std::endl;

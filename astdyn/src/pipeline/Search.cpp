@@ -2,6 +2,7 @@
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/io/CovarianceIO.hpp"
 #include "astdyn/io/PathUtils.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -11,8 +12,6 @@
 namespace astdyn::pipeline {
 
 namespace {
-
-constexpr double kMetresPerKm = 1000.0;
 
 bool has_suffix(const std::string& text, const std::string& suffix) {
     return text.size() > suffix.size() &&
@@ -24,14 +23,17 @@ FallbackCovariance covariance_from_eq1(const std::string& path) {
     const auto raw_orbit = io::CovarianceIO::read_eq1(path);
     auto orbit = raw_orbit;
     io::CovarianceIO::to_si(orbit);  // a -> km, lambda -> rad
+    const auto& elements = orbit.elements;
     coordinates::EquinoctialElements equinoctial(
-        orbit.elements(0), orbit.elements(1), orbit.elements(2),
-        orbit.elements(3), orbit.elements(4), orbit.elements(5));
+        elements(0), elements(1), elements(2), elements(EQUINOCTIAL_P_INDEX),
+        elements(EQUINOCTIAL_Q_INDEX), elements(MEAN_LONGITUDE_INDEX));
     const auto state_km = equinoctial.to_cartesian();
     const auto epoch =
         time::to_tdb(time::EpochTT::from_mjd(orbit.epoch_mjd_tt));
-    const Eigen::Vector3d position_m = state_km.position() * kMetresPerKm;
-    const Eigen::Vector3d velocity_m_s = state_km.velocity() * kMetresPerKm;
+    const Eigen::Vector3d position_m =
+        state_km.position() * constants::METERS_PER_KM;
+    const Eigen::Vector3d velocity_m_s =
+        state_km.velocity() * constants::METERS_PER_KM;
     return {
         eq1_cartesian_covariance(raw_orbit),
         CartesianState::from_si(epoch, position_m(0), position_m(1),
@@ -39,19 +41,23 @@ FallbackCovariance covariance_from_eq1(const std::string& path) {
                                 velocity_m_s(2), constants::GMS_SI)};
 }
 
-double great_circle_deg(double latitude1_deg, double longitude1_deg,
-                        double latitude2_deg, double longitude2_deg) {
-    constexpr double kRadiansPerDegree = M_PI / 180.0;
-    const double half_dlat =
-        0.5 * (latitude2_deg - latitude1_deg) * kRadiansPerDegree;
-    const double half_dlon =
-        0.5 * (longitude2_deg - longitude1_deg) * kRadiansPerDegree;
-    const double haversine = std::sin(half_dlat) * std::sin(half_dlat) +
-                             std::cos(latitude1_deg * kRadiansPerDegree) *
-                                 std::cos(latitude2_deg * kRadiansPerDegree) *
-                                 std::sin(half_dlon) * std::sin(half_dlon);
+struct GeoPoint {
+    double latitude_deg;
+    double longitude_deg;
+};
+
+double great_circle_deg(GeoPoint from, GeoPoint to) {
+    const double half_dlat_rad =
+        (to.latitude_deg - from.latitude_deg) * constants::DEG_TO_RAD / 2.0;
+    const double half_dlon_rad =
+        (to.longitude_deg - from.longitude_deg) * constants::DEG_TO_RAD / 2.0;
+    const double haversine =
+        std::sin(half_dlat_rad) * std::sin(half_dlat_rad) +
+        std::cos(from.latitude_deg * constants::DEG_TO_RAD) *
+            std::cos(to.latitude_deg * constants::DEG_TO_RAD) *
+            std::sin(half_dlon_rad) * std::sin(half_dlon_rad);
     return 2.0 * std::atan2(std::sqrt(haversine), std::sqrt(1.0 - haversine)) /
-           kRadiansPerDegree;
+           constants::DEG_TO_RAD;
 }
 
 }  // namespace
@@ -65,13 +71,13 @@ std::vector<Candidate> find_occultations(BodySet& bodies,
         engine);
 }
 
-std::vector<Candidate> find_spk_system_occultations(
-    const std::vector<std::string>& naif_ids, const std::string& kernel_file,
-    const TimeWindow& window, const SearchSettings& settings,
-    AstDynEngine& engine) {
+std::vector<Candidate> find_spk_system_occultations(const SpkSystemQuery& query,
+                                                    AstDynEngine& engine) {
     std::vector<Candidate> candidates;
     const auto systems = astrometry::OccultationLogic::find_system_occultations(
-        {naif_ids, kernel_file, window.start, window.end, settings}, engine);
+        {query.naif_ids, query.kernel_file, query.window.start,
+         query.window.end, query.settings},
+        engine);
     for (const auto& system : systems) {
         for (const auto& body : system.bodies)
             candidates.push_back({body.name, system.star, body.params});
@@ -85,43 +91,15 @@ FallbackCovariance read_covariance_file(const std::string& path_in) {
     return {io::CovarianceIO::read_file(path), std::nullopt};
 }
 
-void apply_uncertainty(std::vector<Candidate>& candidates,
-                       const BodySet& bodies,
-                       const std::optional<FallbackCovariance>& fallback,
-                       AstDynEngine& engine) {
-    for (auto& candidate : candidates) {
-        const PreparedBody* body = bodies.find(candidate.asteroid_id);
-        const bool has_state =
-            body != nullptr && body->initial_state.has_value();
-        if (has_state && body->covariance_au_day) {
-            astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params,
-                {candidate.star, *body->covariance_au_day,
-                 *body->initial_state},
-                engine);
-        } else if (fallback && fallback->state) {
-            astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params,
-                {candidate.star, fallback->covariance_au_day, *fallback->state},
-                engine);
-        } else if (fallback && has_state) {
-            astrometry::OccultationLogic::apply_uncertainty(
-                candidate.params,
-                {candidate.star, fallback->covariance_au_day,
-                 *body->initial_state},
-                engine);
-        }
-    }
-}
-
 std::vector<Candidate> filter_near_observer(
     const std::vector<Candidate>& candidates, double latitude_deg,
     double longitude_deg, double radius_deg) {
     std::vector<Candidate> near;
     for (const auto& candidate : candidates) {
-        const double distance_deg = great_circle_deg(
-            latitude_deg, longitude_deg, candidate.params.center_lat.to_deg(),
-            candidate.params.center_lon.to_deg());
+        const double distance_deg =
+            great_circle_deg({latitude_deg, longitude_deg},
+                             {candidate.params.center_lat.to_deg(),
+                              candidate.params.center_lon.to_deg()});
         if (distance_deg < radius_deg) near.push_back(candidate);
     }
     return near;

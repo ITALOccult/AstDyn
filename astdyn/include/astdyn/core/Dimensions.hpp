@@ -37,6 +37,12 @@ inline constexpr int PERIAPSIS_ARGUMENT_INDEX = 4;
 /// (a, e, i, Omega, omega, M).
 inline constexpr int MEAN_ANOMALY_INDEX = 5;
 
+/// Indices of p = tan(i/2) sin(Omega), q = tan(i/2) cos(Omega) and the mean
+/// longitude in the equinoctial element array (a, h, k, p, q, lambda).
+inline constexpr int EQUINOCTIAL_P_INDEX = 3;
+inline constexpr int EQUINOCTIAL_Q_INDEX = 4;
+inline constexpr int MEAN_LONGITUDE_INDEX = 5;
+
 }  // namespace astdyn
 
 #endif  // ASTDYN_CORE_DIMENSIONS_HPP
