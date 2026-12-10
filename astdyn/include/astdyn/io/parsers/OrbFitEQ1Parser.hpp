@@ -8,6 +8,8 @@
 #include <cmath>
 #include <algorithm>
 #include <cctype>
+#include <optional>
+#include <stdexcept>
 
 namespace astdyn::io::parsers {
 
@@ -71,13 +73,7 @@ public:
                     elem.mean_anomaly = norm(M);
                 }
             } else if (trimmed.starts_with("MJD")) {
-                std::istringstream iss(trimmed.substr(3));
-                double mjd_val;
-                if (iss >> mjd_val) {
-                    // The .eq1 epoch is TT ("MJD ... TDT"); taken as TDB it shifted the
-                    // orbit by TDB-TT (0.7 ms at MJD 61200), 1 ms and 7 m on (420248).
-                    elem.epoch = time::EpochTDB::from_mjd(time::tt_to_tdb(mjd_val));
-                }
+                if (auto epoch = epoch_from_mjd_line(trimmed.substr(3))) elem.epoch = *epoch;
             } else if (trimmed.starts_with("MAG")) {
                 std::istringstream iss(trimmed.substr(3));
                 iss >> elem.magnitude >> elem.mag_slope;
@@ -89,6 +85,24 @@ public:
     }
 
     std::string name() const override { return "OrbFit EQ1 Parser (OEF2.0)"; }
+
+    /**
+     * Epoch of an "MJD <value> <scale>" line, in TDB. AstDyS writes TDT (= TT):
+     * taken as TDB it shifted the orbit by TDB-TT (0.7 ms at MJD 61200, 7 m on
+     * (420248)). The scale is read, not assumed; a line without one is TT, as
+     * OrbFit writes, and an unknown scale is an error rather than a guess.
+     */
+    static std::optional<time::EpochTDB> epoch_from_mjd_line(const std::string& rest_of_line) {
+        std::istringstream iss(rest_of_line);
+        double mjd = 0.0;
+        if (!(iss >> mjd)) return std::nullopt;
+        std::string scale;
+        iss >> scale;
+        if (scale.empty() || scale == "TDT" || scale == "TT") return time::EpochTDB::from_mjd(time::tt_to_tdb(mjd));
+        if (scale == "TDB") return time::EpochTDB::from_mjd(mjd);
+        if (scale == "UTC") return time::EpochTDB::from_mjd(time::utc_to_tdb(mjd));
+        throw std::runtime_error("EQ1: unknown time scale '" + scale + "' on the MJD line");
+    }
     
     /** Designation line of an OEF2.0 record: not a comment, not a keyword. */
     static bool is_designation_line(const std::string& trimmed) {

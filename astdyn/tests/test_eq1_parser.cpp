@@ -67,3 +67,19 @@ TEST(Eq1ParserTest, EpochIsConvertedFromTtToTdb) {
     const double tdb_minus_tt_ms = (elements.epoch.mjd() - 61200.0) * 86400.0e3;
     EXPECT_NEAR(tdb_minus_tt_ms, 0.72, 0.05);
 }
+
+TEST(Eq1ParserTest, EpochFollowsTheTimeScaleOfTheMjdLine) {
+    const double mjd = 61200.0;
+    const auto tdb_mjd = [](const std::string& line) { return OrbFitEQ1Parser::epoch_from_mjd_line(line)->mjd(); };
+    EXPECT_DOUBLE_EQ(tdb_mjd(" 61200.0 TDT"), astdyn::time::tt_to_tdb(mjd));
+    EXPECT_DOUBLE_EQ(tdb_mjd(" 61200.0 TT"), astdyn::time::tt_to_tdb(mjd));
+    EXPECT_DOUBLE_EQ(tdb_mjd(" 61200.0"), astdyn::time::tt_to_tdb(mjd));
+    EXPECT_DOUBLE_EQ(tdb_mjd(" 61200.0 TDB"), mjd);
+    EXPECT_DOUBLE_EQ(tdb_mjd(" 61200.0 UTC"), astdyn::time::utc_to_tdb(mjd));
+    // UTC is 69.18 s behind TDB in 2026: a scale ignored would be off by that much.
+    EXPECT_NEAR((tdb_mjd(" 61200.0 UTC") - mjd) * 86400.0, 69.18, 0.01);
+}
+
+TEST(Eq1ParserTest, UnknownTimeScaleIsAnError) {
+    EXPECT_THROW(OrbFitEQ1Parser::epoch_from_mjd_line(" 61200.0 GPS"), std::runtime_error);
+}
