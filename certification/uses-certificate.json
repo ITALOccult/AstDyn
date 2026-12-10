@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 381,
-      "none": 59
+      "gold": 383,
+      "none": 58
     },
     "class": {
-      "gold": 365,
-      "none": 92,
+      "gold": 366,
+      "none": 91,
       "silver": 3
     },
     "function": {
-      "gold": 2208,
-      "none": 446,
-      "silver": 26,
+      "gold": 2218,
+      "none": 432,
+      "silver": 25,
       "bronze": 1
     }
   },
@@ -66009,32 +66009,20 @@
       "language": "cpp",
       "lines": [
         1,
-        192
+        151
       ],
-      "sha256": "dae930a1b031744630ab638aa61d3d1cc72d9abbd95cd0b72cf1bb1ed21dd2f8",
+      "sha256": "df5bd0b771d9ea16e3ffd96b890014c8fa9a0954a106a5379ca477fdace25c86",
       "metrics": {
-        "length_lines": 192,
+        "length_lines": 151,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 7
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 7,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "DFE0-A590-14FB-C02A",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "4B29-A603-77E2-CD85",
       "children": [
         {
           "kind": "class",
@@ -66042,32 +66030,20 @@
           "path": "astdyn/src/coordinates/Nutation.cpp",
           "language": "cpp",
           "lines": [
-            33,
-            190
+            20,
+            149
           ],
-          "sha256": "b5f0b5a3af6aecd65f547638d1994f83a07667d09cf4db443045d2a940690404",
+          "sha256": "31d082c2d093dfd1a18fffae8fdad7831f493e48116b8e2450f47d90050b1959",
           "metrics": {
-            "method_count": 17,
-            "weighted_complexity": 21,
-            "length_lines": 158
+            "method_count": 12,
+            "weighted_complexity": 18,
+            "length_lines": 130
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 17,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 33,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "8B40-241F-2840-53DC",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CCBF-F916-0C01-3164",
           "children": [
             {
               "kind": "function",
@@ -66075,65 +66051,15 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                33,
-                38
+                20,
+                24
               ],
-              "sha256": "359cf3a652621b632ffd6fa67ebd5d0eee4dfb4fc3b1511ffc0f58aa784ecb0a",
+              "sha256": "da0963b136bb8da84c05c6778887dc3a432f4b8878d8821788853df3f277b620",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 6,
-                "length_lines": 6,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 33,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 33,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
-              "certified": true,
-              "stamp": "B83B-D727-7D15-721C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::linear_rad",
-              "path": "astdyn/src/coordinates/Nutation.cpp",
-              "language": "cpp",
-              "lines": [
-                40,
-                42
-              ],
-              "sha256": "9de09ba3df8bc31565c90f028ea06503ce1050be2d9403434c39382f15846989",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 3,
-                "length_lines": 3,
-                "max_line_width": 51,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -66143,202 +66069,34 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "FCE7-77D6-0F8F-6CC5",
+              "stamp": "180F-CE15-44B8-E70D",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::moon_mean_anomaly",
+              "name": "astdyn::coordinates::linear_rad",
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                45,
-                48
+                26,
+                28
               ],
-              "sha256": "7a3a2d36b47b99ccc581b7f9bd4e44ab803636a9c1977169a9ad1e82b1be1695",
+              "sha256": "7b8176e5658f7d731d4f3a8286bd048e1aea52746d676527791c028e235cac67",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 79,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 64,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 45,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6D5D-9479-ED69-E151",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::sun_mean_anomaly",
-              "path": "astdyn/src/coordinates/Nutation.cpp",
-              "language": "cpp",
-              "lines": [
-                49,
-                52
-              ],
-              "sha256": "e29ea2feace65870274db498e3180cfe0d7818e126485b01039a32b10a842cc7",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 49,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0833-C104-D311-F449",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::moon_argument_of_latitude",
-              "path": "astdyn/src/coordinates/Nutation.cpp",
-              "language": "cpp",
-              "lines": [
-                53,
-                56
-              ],
-              "sha256": "a76f8b05e04158ea5d5e94ba592a7f82710ec139a92806364950bc4517eb651a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 53,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "2D5C-EAF3-9C96-35CB",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::moon_elongation",
-              "path": "astdyn/src/coordinates/Nutation.cpp",
-              "language": "cpp",
-              "lines": [
-                57,
-                60
-              ],
-              "sha256": "29ada35fe87d95281fa51d298fa81edd8f3142de8a76392946a1ce6b4f209664",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 57,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FB58-F933-A022-22C1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::moon_node",
-              "path": "astdyn/src/coordinates/Nutation.cpp",
-              "language": "cpp",
-              "lines": [
-                61,
-                64
-              ],
-              "sha256": "0fa591d4ea84b9fcc688e499a009d7ba061f48dce7ea19083a8206bddf392370",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 61,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "3457-438F-C63B-A55A",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C608-7E86-6D6F-2B42",
               "children": []
             },
             {
@@ -66347,37 +66105,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                65,
-                67
+                30,
+                32
               ],
-              "sha256": "f322bf3f6e8c14674ba366594b0e536b133e978b3bde3c3bf6a703b9e7204be2",
+              "sha256": "0f51ea6d8fd6960518c2e31be9873d214c300218aa1a879ad6656bdac5402dfd",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 3,
-                "max_line_width": 49,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 65,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "A45E-462B-95CF-24A6",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4721-C331-8748-4007",
               "children": []
             },
             {
@@ -66386,37 +66132,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                73,
-                82
+                38,
+                43
               ],
-              "sha256": "b2b4a1de82677ad75169f0b9b860cd4925913d300ffef8b7f369960356d23a21",
+              "sha256": "6c24cd2f77e3d8527c18a10b482986a0231c4f67aba9b478e3ffa3a890177531",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 10,
-                "max_line_width": 56,
+                "length_lines": 6,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 16,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 16,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 73,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "2138-E6E2-6D79-4416",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98F1-2EC9-E57B-F9BD",
               "children": []
             },
             {
@@ -66425,37 +66159,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                84,
-                102
+                45,
+                61
               ],
-              "sha256": "3fe2651513fb7ac49234e1f3d9cacad72d2cf3acf50d56ec23084faec0a68506",
+              "sha256": "51753e285947194d74da003795c5349f8b8ef1ea692638e1a0a90aa4c7d16781",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 19,
+                "length_lines": 17,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 10,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 10,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 84,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8212-54A2-A1BB-DB7B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "70C4-CEB5-642F-B607",
               "children": []
             },
             {
@@ -66464,48 +66186,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                104,
-                114
+                69,
+                80
               ],
-              "sha256": "3b91e529163cda68da83e898127de979d0a82eaaef85120cd25884c4b66918d3",
+              "sha256": "138e8c06e111c830decc6ae7562262a3c2411b7e0dc70538676f3e281e907948",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 4,
-                "length_lines": 11,
+                "parameter_count": 3,
+                "length_lines": 12,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 104,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 104,
-                  "suppressed": false
-                }
-              ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "2477-2855-C899-37DC",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DF35-A6D3-9739-626F",
               "children": []
             },
             {
@@ -66514,37 +66213,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                116,
-                133
+                82,
+                96
               ],
-              "sha256": "3d0f731aa34a82b4b1652ca8cd885b9c481180483c72b5f1588026503138a882",
+              "sha256": "c51b4fde42773eff18f0a8548298dae438c71fceff23b6ee48bb5398b99e2806",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 18,
+                "length_lines": 15,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 9,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 116,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "56E6-010B-794C-4FF1",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A167-CEB5-BA8E-F4E3",
               "children": []
             },
             {
@@ -66553,37 +66240,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                136,
-                145
+                98,
+                108
               ],
-              "sha256": "14034b9cdc9dfe194cd3a2365a4a39081cedb743c8793c3714f0919d94e87b00",
+              "sha256": "4e2b7a3e5ce509ef27d67d11797d80e3f0628a02e9ef5a6cd3ae9369719752d6",
               "metrics": {
                 "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 10,
-                "max_line_width": 80,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 136,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6EDE-13D5-9B22-2481",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DF07-0CE5-65C2-4064",
               "children": []
             },
             {
@@ -66592,8 +66267,8 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                149,
-                154
+                112,
+                117
               ],
               "sha256": "e119ddb315d3703c1d820cd9d63874890d8a14f11de29aa7886d5f7d2ba3b931",
               "metrics": {
@@ -66619,37 +66294,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                156,
-                163
+                119,
+                124
               ],
-              "sha256": "542f2be98f361bc4fa5f2cef53b0e8f288365e6641cbf2d6c77ba1d92c5fe9dd",
+              "sha256": "5b383c8467c63a608eebd4ccff506388a905f7dfe5aca7edbbeda9aecdb77746",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 78,
+                "length_lines": 6,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 156,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "7FA1-100C-F0B5-2B34",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2AC1-EDB4-918C-D4F9",
               "children": []
             },
             {
@@ -66658,37 +66321,25 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                165,
-                185
+                126,
+                145
               ],
-              "sha256": "fc1fbf25f69455ded91ef21a81ba3863985e71d735bdfbdce41e9002c5d5be34",
+              "sha256": "09a309c86f5ba1f0c89447f284fbc0a0c8cf1762b2332f867041f2f905bc10fa",
               "metrics": {
-                "cyclomatic_complexity": 1,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 21,
-                "max_line_width": 74,
+                "length_lines": 20,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 165,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "D746-27B3-9674-8786",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5825-A789-754E-8366",
               "children": []
             },
             {
@@ -66697,42 +66348,53 @@
               "path": "astdyn/src/coordinates/Nutation.cpp",
               "language": "cpp",
               "lines": [
-                187,
-                190
+                147,
+                149
               ],
-              "sha256": "ba3aa54d78e33a33d610b2c755c7da4d9e3180f82f3e05cb111d898636af496f",
+              "sha256": "44225e0e5540b50f48abaa0ce53d632d4f3e000d07b23f6b4110883e42bb7803",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 4,
+                "length_lines": 3,
                 "max_line_width": 69,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 187,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4587-4768-23EA-C286",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D8C8-0829-D1CF-79FD",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/coordinates/NutationCoefficients.hpp",
+      "path": "astdyn/src/coordinates/NutationCoefficients.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        104
+      ],
+      "sha256": "10e1c0abd74abaf561d7a9d0d4304b76017ac367cee71e02ed718b08e03a7ea3",
+      "metrics": {
+        "length_lines": 104,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B82D-0B27-ABF0-CCE7",
+      "children": []
     },
     {
       "kind": "module",
@@ -107451,5 +107113,5 @@
       ]
     }
   ],
-  "certificate_id": "2642-1142-9095-1D0B"
+  "certificate_id": "8895-A283-F051-096A"
 }
