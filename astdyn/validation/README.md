@@ -4,6 +4,9 @@ This folder checks AstDyn against independent references using real data that wa
 downloaded once and frozen in `data/`. The comparisons run on the library alone and need
 no network: the program `astdyn_validation` calls only the public API, and
 `run_validation.py` compares its output with the frozen references.
+The comparisons live in `horizons_checks.py` (tests A-C), `owc_checks.py`
+(test D) and `horizons_tables.py`; references and tolerances are in
+`validation_constants.py`.
 
 ## Running it
 

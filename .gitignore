@@ -48,3 +48,6 @@ build/
 
 # Frozen validation data: real records, including the OWC XML files.
 !astdyn/validation/data/**
+
+# Python bytecode of the validation and tool modules
+__pycache__/

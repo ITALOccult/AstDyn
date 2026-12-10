@@ -22,19 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 425,
-      "none": 48
+      "gold": 430,
+      "none": 47
     },
     "class": {
-      "gold": 404,
+      "gold": 408,
       "none": 78,
-      "silver": 2
+      "silver": 1
     },
     "function": {
-      "gold": 2372,
-      "none": 380,
-      "silver": 19,
-      "bronze": 1
+      "gold": 2411,
+      "none": 369,
+      "silver": 12
     }
   },
   "failures": {},
@@ -108294,61 +108293,38 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/validation/run_validation.py",
-      "path": "astdyn/validation/run_validation.py",
+      "name": "astdyn/validation/horizons_checks.py",
+      "path": "astdyn/validation/horizons_checks.py",
       "language": "python",
       "lines": [
         1,
-        209
+        102
       ],
-      "sha256": "cf9143f049f1b0f341310f049df802ec13db5a2b903f82e353c77083a0efd8c5",
+      "sha256": "3f1238eba32fe8635b6822561f438eeff26381ead2812d7081a3446db1d97d38",
       "metrics": {
-        "length_lines": 209,
-        "max_line_width": 133,
+        "length_lines": 102,
+        "max_line_width": 76,
         "todo_count": 0,
         "has_docstring": true,
         "commented_code_lines": 0,
-        "magic_numbers": 16
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 16,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        },
-        {
-          "rule_id": "CTF-005",
-          "severity": "warning",
-          "title": "Source lines at most 80 characters wide (80/24 rule)",
-          "metric": "max_line_width",
-          "value": 133,
-          "threshold": 80,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 73,
-      "level": "none",
-      "certified": false,
-      "stamp": "A8B4-8C1B-A8AC-AB27",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D6A7-3797-855C-6427",
       "children": [
         {
           "kind": "function",
-          "name": "ephemeris_block",
-          "path": "astdyn/validation/run_validation.py",
+          "name": "propagation_tolerance_mas",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            43,
-            44
+            18,
+            21
           ],
-          "sha256": "d6431fb151a1caa02e0eb1cd666f7beda930e088fc7bac53962a3c6e689bb09f",
+          "sha256": "a5de6950509f4cde5671e8a24ddce044abe2edbdc0de7ad78f3c4a0d4bfbebec",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
@@ -108357,62 +108333,39 @@
             "activated_objects": 1,
             "return_count": 1,
             "bare_except_count": 0,
-            "has_docstring": false,
+            "has_docstring": true,
             "generic_name": false,
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 2,
-            "max_line_width": 60,
-            "magic_numbers": 1,
+            "length_lines": 4,
+            "max_line_width": 71,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 43,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 43,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "1EA9-6BD8-B988-17C5",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BEFB-59C7-B2E9-338D",
           "children": []
         },
         {
           "kind": "function",
-          "name": "read_vectors",
-          "path": "astdyn/validation/run_validation.py",
+          "name": "propagation_references",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            47,
-            54
+            24,
+            29
           ],
-          "sha256": "19bec4b1f6865a884fa52795f7246b102c35ecfdb1833a2d3b6b63f888fe6308",
+          "sha256": "aad7d67024ee9e65ca5d79dfa0ee9c91b096fc46139d49a9ed2597b9fe1e0373",
           "metrics": {
-            "cyclomatic_complexity": 3,
+            "cyclomatic_complexity": 4,
             "parameter_count": 1,
             "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 6,
+            "max_nesting": 0,
+            "activated_objects": 4,
             "return_count": 1,
             "bare_except_count": 0,
             "has_docstring": true,
@@ -108420,125 +108373,33 @@
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 8,
-            "max_line_width": 101,
-            "magic_numbers": 3,
+            "length_lines": 6,
+            "max_line_width": 69,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 3,
-              "threshold": 0,
-              "operator": "==",
-              "line": 47,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 101,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 47,
-              "suppressed": false
-            }
-          ],
-          "score": 73,
-          "level": "none",
-          "certified": false,
-          "stamp": "6A38-51A4-3FD3-1130",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "F051-8714-DCC2-37B1",
           "children": []
         },
         {
           "kind": "function",
-          "name": "sexagesimal",
-          "path": "astdyn/validation/run_validation.py",
+          "name": "propagation_check",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            57,
-            59
+            32,
+            39
           ],
-          "sha256": "29d4f22bffdfea02a0036ca3ec507fd5510d803bc2a621ca9f31a5571e811150",
+          "sha256": "3ce299522ab0de9c28bea2ee8829d69c9fbcc848caa2a4ef07784733ed16d9b8",
           "metrics": {
             "cyclomatic_complexity": 2,
             "parameter_count": 3,
             "boolean_parameters": 0,
             "max_nesting": 0,
-            "activated_objects": 4,
-            "return_count": 1,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 3,
-            "max_line_width": 94,
-            "magic_numbers": 2,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 57,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 2,
-              "threshold": 0,
-              "operator": "==",
-              "line": 57,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 94,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 57,
-              "suppressed": false
-            }
-          ],
-          "score": 71,
-          "level": "none",
-          "certified": false,
-          "stamp": "A423-F16B-4BE4-1ABE",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "read_observer",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            62,
-            71
-          ],
-          "sha256": "92915e6b33bf120013f9e032098d5697dab082cbec24a133e181c56d93c342c9",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 1,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
             "activated_objects": 7,
             "return_count": 1,
             "bare_except_count": 0,
@@ -108547,178 +108408,98 @@
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 10,
-            "max_line_width": 113,
-            "magic_numbers": 12,
+            "length_lines": 8,
+            "max_line_width": 74,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 12,
-              "threshold": 0,
-              "operator": "==",
-              "line": 62,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 113,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 62,
-              "suppressed": false
-            }
-          ],
-          "score": 73,
-          "level": "none",
-          "certified": false,
-          "stamp": "89F1-C16C-A724-59D4",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CF86-B4A6-113E-C9F0",
           "children": []
         },
         {
           "kind": "function",
-          "name": "run_program",
-          "path": "astdyn/validation/run_validation.py",
+          "name": "check_propagation",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            74,
-            78
+            42,
+            50
           ],
-          "sha256": "7c2947a13d5435c48bdb5fd6a47eceb019f58e588dc1ac0b75f6b32135b45b9a",
+          "sha256": "8c45037ba30e09c43f65f8ccfb581ed2c12eddac1bb7775f121414d5b47f51c1",
           "metrics": {
             "cyclomatic_complexity": 3,
-            "parameter_count": 3,
+            "parameter_count": 2,
             "boolean_parameters": 0,
             "max_nesting": 1,
-            "activated_objects": 4,
-            "return_count": 1,
+            "activated_objects": 7,
+            "return_count": 0,
             "bare_except_count": 0,
-            "has_docstring": false,
+            "has_docstring": true,
             "generic_name": false,
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 5,
-            "max_line_width": 104,
-            "magic_numbers": 1,
+            "length_lines": 9,
+            "max_line_width": 72,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 74,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 74,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 104,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 74,
-              "suppressed": false
-            }
-          ],
-          "score": 71,
-          "level": "none",
-          "certified": false,
-          "stamp": "1FD5-599A-BB07-EB00",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6CDD-A28B-D982-66CE",
           "children": []
         },
         {
           "kind": "function",
-          "name": "state_argument",
-          "path": "astdyn/validation/run_validation.py",
+          "name": "test_a_propagation",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            81,
-            83
+            53,
+            58
           ],
-          "sha256": "50ed818e3602db58791306775ee37a9f7ff6573c49227786e0163de5bb17349b",
+          "sha256": "5bd1a0a8fcf0a3b18a1c22b1fe00746e0deeb0ca9c4181972c55eceeeabf87ee",
           "metrics": {
             "cyclomatic_complexity": 2,
             "parameter_count": 1,
             "boolean_parameters": 0,
-            "max_nesting": 0,
+            "max_nesting": 1,
             "activated_objects": 2,
-            "return_count": 1,
+            "return_count": 0,
             "bare_except_count": 0,
-            "has_docstring": false,
+            "has_docstring": true,
             "generic_name": false,
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 3,
-            "max_line_width": 84,
+            "length_lines": 6,
+            "max_line_width": 71,
             "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 81,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 84,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 81,
-              "suppressed": false
-            }
-          ],
-          "score": 91,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "4505-6EE1-2497-E8D4",
+          "stamp": "BFAD-9E2D-B2BB-D87C",
           "children": []
         },
         {
           "kind": "function",
           "name": "angular_difference_mas",
-          "path": "astdyn/validation/run_validation.py",
+          "path": "astdyn/validation/horizons_checks.py",
           "language": "python",
           "lines": [
-            86,
-            88
+            61,
+            64
           ],
-          "sha256": "54907b93a2c25924363ecad4fd0ece138ec73f602b490e4f45edc63ac643f6f9",
+          "sha256": "02106356e4ab5e8301ffe2d9a568f4a992b43225ad868e35d1b34837270a9808",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 4,
@@ -108727,14 +108508,14 @@
             "activated_objects": 5,
             "return_count": 1,
             "bare_except_count": 0,
-            "has_docstring": false,
+            "has_docstring": true,
             "generic_name": false,
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 3,
-            "max_line_width": 52,
-            "magic_numbers": 1,
+            "length_lines": 4,
+            "max_line_width": 70,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
           "violations": [
@@ -108746,72 +108527,1146 @@
               "value": 4,
               "threshold": 3,
               "operator": "<=",
-              "line": 86,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 86,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 86,
+              "line": 61,
               "suppressed": false
             }
           ],
-          "score": 76,
-          "level": "none",
-          "certified": false,
-          "stamp": "0D8B-6552-C533-C3EE",
+          "score": 98,
+          "level": "gold",
+          "certified": true,
+          "stamp": "4564-C35F-6E2F-AF10",
           "children": []
         },
+        {
+          "kind": "function",
+          "name": "place_difference_mas",
+          "path": "astdyn/validation/horizons_checks.py",
+          "language": "python",
+          "lines": [
+            67,
+            70
+          ],
+          "sha256": "ed694bdb284c41e68515a495abd3dca9cbd38d5fb2aa06bd14ba8172a1bc366b",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 5,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 4,
+            "max_line_width": 72,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "ADF5-ADA5-5B38-13F3",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "compare_astrometric_places",
+          "path": "astdyn/validation/horizons_checks.py",
+          "language": "python",
+          "lines": [
+            73,
+            82
+          ],
+          "sha256": "3c90b40003b3fc402e5f52f160a558fafba1a431bfa4a1801a41fa56bf2708d9",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 2,
+            "boolean_parameters": 0,
+            "max_nesting": 1,
+            "activated_objects": 7,
+            "return_count": 0,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 10,
+            "max_line_width": 70,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6A14-9CF8-B494-B194",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "test_b_astrometric_place",
+          "path": "astdyn/validation/horizons_checks.py",
+          "language": "python",
+          "lines": [
+            85,
+            92
+          ],
+          "sha256": "761fb14a1b2add1bfbe52f2d59eb6e5652eb8686ba56c3f2071e050768d01a5d",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 1,
+            "activated_objects": 2,
+            "return_count": 0,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 8,
+            "max_line_width": 67,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8A65-0AFE-D6F9-9766",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "test_c_astdys_orbit",
+          "path": "astdyn/validation/horizons_checks.py",
+          "language": "python",
+          "lines": [
+            95,
+            102
+          ],
+          "sha256": "2be919a9119ba3e9e72631108975998211d9e35f2c22b39ba878cfd35f80c59d",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 1,
+            "activated_objects": 3,
+            "return_count": 0,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 8,
+            "max_line_width": 76,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8884-B7DC-F46D-A611",
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/validation/horizons_tables.py",
+      "path": "astdyn/validation/horizons_tables.py",
+      "language": "python",
+      "lines": [
+        1,
+        77
+      ],
+      "sha256": "59f3fc306d7160602b2ee117406bacbce568c2791c93244ce4b174a11b52a701",
+      "metrics": {
+        "length_lines": 77,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "has_docstring": true,
+        "commented_code_lines": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "BAA0-13DC-0433-7C1C",
+      "children": [
+        {
+          "kind": "function",
+          "name": "ephemeris_block",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            16,
+            19
+          ],
+          "sha256": "6cefcabeb6549367aaf0f58fb2c09d9b2cb5ac811c3a054f072fa132d823dd62",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 2,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 4,
+            "max_line_width": 71,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "29F8-2D8E-1286-9D85",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "vector_record",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            22,
+            26
+          ],
+          "sha256": "adc0f3ec4520304363606b8582fec36cb01037bf9c1fc02b2471cbc711decd5b",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 2,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 3,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 63,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1BC4-70E7-3571-6CB1",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "read_vectors",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            29,
+            34
+          ],
+          "sha256": "d67775217f03fd5d02465e3ec041573c0c2f3511e314b9f0fe7c4bc0b3891896",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 3,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 6,
+            "max_line_width": 72,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6EE6-CF9C-7BC3-5993",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "sexagesimal",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            37,
+            42
+          ],
+          "sha256": "32d28faa2ac0b16878d702a158a4a941ad4bc30a9ebe48a4308ca70128d894ad",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 3,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 4,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 6,
+            "max_line_width": 60,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CB82-6F51-9A27-BAF0",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "observer_mjd",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            45,
+            49
+          ],
+          "sha256": "6677d787f053902ad0c9481248f305ad83032e9d79fca18d5e06886c64607af7",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 3,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 62,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "E115-CB91-214E-E567",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "sky_place",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            52,
+            56
+          ],
+          "sha256": "a53393bc5e3627bbdb15b856e79c9cc5a8a542cb5cd7744dfbd5d4bc1eaa7184",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 2,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 71,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8535-E6BD-58AE-FB02",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "observer_place",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            59,
+            63
+          ],
+          "sha256": "d1959661efa66e502c1252396d41ece709b97ab506d68a219c66219d11760931",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 5,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 72,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "4739-D00C-F082-73EC",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "read_observer",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            66,
+            70
+          ],
+          "sha256": "ce1b105e95be17281d1d802ce54fe24cf6e2f15c6435f3a9f69f662daa5d5680",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 3,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 76,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "04A9-A38B-162E-1E98",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "state_argument",
+          "path": "astdyn/validation/horizons_tables.py",
+          "language": "python",
+          "lines": [
+            73,
+            77
+          ],
+          "sha256": "96b3c1615314fd027147623809651c8a11969cba17ac80218d5391f73bd190fa",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 3,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 73,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B3E7-150A-1E4B-6540",
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/validation/owc_checks.py",
+      "path": "astdyn/validation/owc_checks.py",
+      "language": "python",
+      "lines": [
+        1,
+        143
+      ],
+      "sha256": "c60ea48e4b4ace5e3da1d3d3d3406462e0992aa1bebd84ce16dc0d271ab2e3ac",
+      "metrics": {
+        "length_lines": 143,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "has_docstring": true,
+        "commented_code_lines": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "790E-3F77-79D9-D2B9",
+      "children": [
+        {
+          "kind": "class",
+          "name": "AxisPolynomial",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            22,
+            39
+          ],
+          "sha256": "a9870c688194dd21ba70ea6b69f38ef250ec1041ee9df1922a56821711a1d9cd",
+          "metrics": {
+            "length_lines": 18,
+            "method_count": 4,
+            "weighted_complexity": 4,
+            "field_count": 4,
+            "has_docstring": true
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CF58-AB46-873F-F981",
+          "children": [
+            {
+              "kind": "function",
+              "name": "AxisPolynomial.__init__",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                25,
+                26
+              ],
+              "sha256": "c4f60c91323c065a92785b70c4304b3226fc515a2f2f9879d401e2a752dde0b9",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 5,
+                "return_count": 0,
+                "bare_except_count": 0,
+                "has_docstring": false,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 2,
+                "max_line_width": 57,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DF28-ED58-040B-A392",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "AxisPolynomial.value",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                28,
+                31
+              ],
+              "sha256": "58f5aa3a14e69dc5b8a4ddebb5d9e78ade280523a0b1d9a92f47a08aa4c08e38",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 5,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 4,
+                "max_line_width": 55,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "434B-9748-37BA-739F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "AxisPolynomial.rate",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                33,
+                35
+              ],
+              "sha256": "5a0c2bb9cd6e020863bae7fa930304318acb3aa0f1f09470dd18de09fcce1938",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 4,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 3,
+                "max_line_width": 71,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F84D-5AB2-6E9A-DAA5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "AxisPolynomial.curvature",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                37,
+                39
+              ],
+              "sha256": "d789be1f4c14f027c0433c99b0681d26d0c005cde8f571e4d4a0122ae296bf3e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 3,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 3,
+                "max_line_width": 65,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2AA8-763D-F0F2-FD9D",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "BesselianPath",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            42,
+            70
+          ],
+          "sha256": "2e0d65293bcf387255f4861f87157825aab23c1d73d485ae9fc94d7d17f31d7b",
+          "metrics": {
+            "length_lines": 29,
+            "method_count": 5,
+            "weighted_complexity": 6,
+            "field_count": 2,
+            "has_docstring": true
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "AEF0-DC7E-186B-606C",
+          "children": [
+            {
+              "kind": "function",
+              "name": "BesselianPath.__init__",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                45,
+                47
+              ],
+              "sha256": "7ebf7dae58e8d57fda09ba0aaf2a271435a978c51895d1770f571f3bf56808d0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 3,
+                "return_count": 0,
+                "bare_except_count": 0,
+                "has_docstring": false,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 3,
+                "max_line_width": 65,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CD06-D0DD-6BB3-7AC3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "BesselianPath.position",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                49,
+                51
+              ],
+              "sha256": "ae95e02be946af47c82d75b93ebe17c15ad74e6727c7e6bce17217ca7a7e7578",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 3,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 3,
+                "max_line_width": 47,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C601-AC6D-0D6B-0048",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "BesselianPath.velocity",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                53,
+                55
+              ],
+              "sha256": "19166bb2eec0dfd3274982707d4fac831df7a92aadaea7c491bbad0d73f7df22",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 3,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 3,
+                "max_line_width": 45,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "229E-7A7F-65DF-C6BD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "BesselianPath.newton_step",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                57,
+                62
+              ],
+              "sha256": "4e5253d3f5f85ba69556071fba37fcd8de66f1b000ed1046dac1e78cff9561b8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 7,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 6,
+                "max_line_width": 71,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E8B2-50B3-05F3-2C10",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "BesselianPath.closest_time",
+              "path": "astdyn/validation/owc_checks.py",
+              "language": "python",
+              "lines": [
+                64,
+                70
+              ],
+              "sha256": "dbfbf693c862b5157d208c971eda8c9460bd61fae14940751d88d3052b6a5a7d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "boolean_parameters": 0,
+                "max_nesting": 1,
+                "activated_objects": 6,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 7,
+                "max_line_width": 70,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EFB9-277B-15BE-7F2F",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "owc_event",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            73,
+            86
+          ],
+          "sha256": "9988fd3caf1e0d265805b74179c6048cba7936978ebcf02597d5d78e19b23b5a",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 7,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 14,
+            "max_line_width": 75,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "711A-7253-7848-3134",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "tdb_minus_tt_s",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            89,
+            94
+          ],
+          "sha256": "b7d28985dd64b0ca9e232207afff18a846903d4b3a4b0757ee81a9b3c494449a",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 2,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 6,
+            "max_line_width": 68,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BD8B-54D7-1AB4-029A",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "ut_hours_of_day",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            97,
+            101
+          ],
+          "sha256": "def378c64cd43171c82a0a275cdfe8ad437e2e8557fed99ad0ebf2d280cfe8b8",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 2,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 5,
+            "max_line_width": 68,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "93DE-72A7-F9FB-C8F3",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "run_event",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            104,
+            113
+          ],
+          "sha256": "24f21185d07acefe958e87cafc5674bee99eb0af403598b0cbadaba771442a44",
+          "metrics": {
+            "cyclomatic_complexity": 5,
+            "parameter_count": 3,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 7,
+            "return_count": 1,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 10,
+            "max_line_width": 77,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C839-228F-7FB1-04DE",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "check_event",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            116,
+            135
+          ],
+          "sha256": "f9135e3039a58c3498349673f7f1bea75fdfc060720441a54a2feee119f3c4b8",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "boolean_parameters": 0,
+            "max_nesting": 0,
+            "activated_objects": 7,
+            "return_count": 0,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 20,
+            "max_line_width": 77,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1D62-2BD4-2106-AF5C",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "test_d_events",
+          "path": "astdyn/validation/owc_checks.py",
+          "language": "python",
+          "lines": [
+            138,
+            143
+          ],
+          "sha256": "7aee0b5c1d00ae1560a3857871c49f336fcfc3d6a8eab32b404a7b964318b20b",
+          "metrics": {
+            "cyclomatic_complexity": 2,
+            "parameter_count": 1,
+            "boolean_parameters": 0,
+            "max_nesting": 1,
+            "activated_objects": 2,
+            "return_count": 0,
+            "bare_except_count": 0,
+            "has_docstring": true,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "length_lines": 6,
+            "max_line_width": 76,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7FBC-A742-D543-8C42",
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/validation/run_validation.py",
+      "path": "astdyn/validation/run_validation.py",
+      "language": "python",
+      "lines": [
+        1,
+        97
+      ],
+      "sha256": "8c47f12562679eb6b4d8213957dc9261d69e709dfc2284ca038c4d33f81b156c",
+      "metrics": {
+        "length_lines": 97,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "has_docstring": true,
+        "commented_code_lines": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1FA0-C525-921D-CE14",
+      "children": [
         {
           "kind": "class",
           "name": "Report",
           "path": "astdyn/validation/run_validation.py",
           "language": "python",
           "lines": [
-            91,
-            98
+            31,
+            42
           ],
-          "sha256": "dfc6bb590aa73e634d3136352cc492381a37ce3a81af68080e1a00205c2395e6",
+          "sha256": "db86cb547b6a5cdfee638c8037b398222d45d7d008662c21e454c2f37c5b187c",
           "metrics": {
-            "length_lines": 8,
+            "length_lines": 12,
             "method_count": 2,
             "weighted_complexity": 4,
             "field_count": 1,
-            "has_docstring": false
+            "has_docstring": true
           },
-          "violations": [
-            {
-              "rule_id": "CC-004",
-              "severity": "info",
-              "title": "Public classes have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 91,
-              "suppressed": false
-            }
-          ],
-          "score": 98,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "05E3-795D-EF04-3868",
+          "stamp": "5234-ED01-0091-DF3B",
           "children": [
             {
               "kind": "function",
@@ -108819,8 +109674,8 @@
               "path": "astdyn/validation/run_validation.py",
               "language": "python",
               "lines": [
-                92,
-                93
+                34,
+                35
               ],
               "sha256": "396c7ad4d845c443f3a52f86d21832547524bbbb420c33111aa5318efbe0b7ef",
               "metrics": {
@@ -108854,10 +109709,10 @@
               "path": "astdyn/validation/run_validation.py",
               "language": "python",
               "lines": [
-                95,
-                98
+                37,
+                42
               ],
-              "sha256": "41f2d07af192df8e1a4537ac3a1848e000197943d2418de7f3b5687593b2d18d",
+              "sha256": "711901b3e869381b2009f477420c0e4d428117e63e6a3764aa3940cdb5d4c45b",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
@@ -108866,13 +109721,13 @@
                 "activated_objects": 6,
                 "return_count": 0,
                 "bare_except_count": 0,
-                "has_docstring": false,
+                "has_docstring": true,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "global_statements": 0,
                 "mixes_command_and_query": false,
-                "length_lines": 4,
-                "max_line_width": 121,
+                "length_lines": 6,
+                "max_line_width": 68,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
@@ -108885,671 +109740,112 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 95,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-003",
-                  "severity": "info",
-                  "title": "Public functions have a docstring",
-                  "metric": "has_docstring",
-                  "value": false,
-                  "threshold": true,
-                  "operator": "==",
-                  "line": 95,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-004",
-                  "severity": "warning",
-                  "title": "Method lines at most 80 characters wide (80/24 rule)",
-                  "metric": "max_line_width",
-                  "value": 121,
-                  "threshold": 80,
-                  "operator": "<=",
-                  "line": 95,
+                  "line": 37,
                   "suppressed": false
                 }
               ],
-              "score": 89,
-              "level": "silver",
+              "score": 98,
+              "level": "gold",
               "certified": true,
-              "stamp": "E486-2C5C-9B9C-9B59",
+              "stamp": "9BAD-B02B-005C-335F",
               "children": []
             }
           ]
         },
         {
-          "kind": "function",
-          "name": "test_a_propagation",
+          "kind": "class",
+          "name": "Session",
           "path": "astdyn/validation/run_validation.py",
           "language": "python",
           "lines": [
-            101,
-            111
+            45,
+            61
           ],
-          "sha256": "7596e05dcff674827e1c48f5c1b3277c574fe1da700b51fb3fd477903697779b",
+          "sha256": "f0cbbbeb2c6bf8732b6faeb4ee5adf1186bdafebd9cacf29b3f12102fe7e07d6",
           "metrics": {
-            "cyclomatic_complexity": 6,
-            "parameter_count": 3,
-            "boolean_parameters": 0,
-            "max_nesting": 2,
-            "activated_objects": 13,
-            "return_count": 0,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 11,
-            "max_line_width": 114,
-            "magic_numbers": 2,
-            "duplicate_count": 0
+            "length_lines": 17,
+            "method_count": 2,
+            "weighted_complexity": 4,
+            "field_count": 3,
+            "has_docstring": true
           },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 101,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 2,
-              "threshold": 0,
-              "operator": "==",
-              "line": 101,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-002",
-              "severity": "warning",
-              "title": "At most 7 activated objects per method",
-              "metric": "activated_objects",
-              "value": 13,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 101,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 114,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 101,
-              "suppressed": false
-            }
-          ],
-          "score": 64,
-          "level": "none",
-          "certified": false,
-          "stamp": "AE67-D9CF-30EF-A3CB",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "compare_astrometric_places",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            114,
-            120
-          ],
-          "sha256": "7c8d7dfe2eba456b4ecf3783e213b823d16533c05fc4de6ab85ed2340f6e8612",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 6,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 14,
-            "return_count": 0,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 7,
-            "max_line_width": 133,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 6,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 114,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 114,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-002",
-              "severity": "warning",
-              "title": "At most 7 activated objects per method",
-              "metric": "activated_objects",
-              "value": 14,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 114,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 133,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 114,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-006",
-              "severity": "warning",
-              "title": "At most 4 parameters",
-              "metric": "parameter_count",
-              "value": 6,
-              "threshold": 4,
-              "operator": "<=",
-              "line": 114,
-              "suppressed": false
-            }
-          ],
-          "score": 75,
-          "level": "bronze",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "9BE8-C21B-4787-D959",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "test_b_astrometric_place",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            123,
-            127
-          ],
-          "sha256": "f09fde0fa27c710e9fb0808ca1af697ca5d29645d6b68303fc44a4099c4887a0",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 3,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 5,
-            "return_count": 0,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 5,
-            "max_line_width": 107,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
+          "stamp": "0A1A-8F7E-8DE1-89C0",
+          "children": [
             {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 123,
-              "suppressed": false
+              "kind": "function",
+              "name": "Session.__init__",
+              "path": "astdyn/validation/run_validation.py",
+              "language": "python",
+              "lines": [
+                48,
+                51
+              ],
+              "sha256": "f124134b921c1bad36de833a8f9b53b5aa209a88820ba0c3cb578f9c5b6108f1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "boolean_parameters": 0,
+                "max_nesting": 0,
+                "activated_objects": 6,
+                "return_count": 0,
+                "bare_except_count": 0,
+                "has_docstring": false,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 4,
+                "max_line_width": 53,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "99AB-2BB8-0EB2-26E6",
+              "children": []
             },
             {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 107,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 123,
-              "suppressed": false
+              "kind": "function",
+              "name": "Session.rows",
+              "path": "astdyn/validation/run_validation.py",
+              "language": "python",
+              "lines": [
+                53,
+                61
+              ],
+              "sha256": "b5b9466f3a4c4f73d996a8bd695bd3735e10bf0c732c85f4362fc770eb6a5434",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "boolean_parameters": 0,
+                "max_nesting": 1,
+                "activated_objects": 5,
+                "return_count": 1,
+                "bare_except_count": 0,
+                "has_docstring": true,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "global_statements": 0,
+                "mixes_command_and_query": false,
+                "length_lines": 9,
+                "max_line_width": 76,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7FFC-5F25-B3F2-BCDA",
+              "children": []
             }
-          ],
-          "score": 91,
-          "level": "silver",
-          "certified": true,
-          "stamp": "F40C-055F-5274-61A8",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "test_c_astdys_orbit",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            130,
-            134
-          ],
-          "sha256": "3c3b70ca7b1d3b70756016b053846089869fd0dcfd04b47c78d2b5190ba035c5",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 3,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 5,
-            "return_count": 0,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 5,
-            "max_line_width": 113,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 130,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 113,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 130,
-              "suppressed": false
-            }
-          ],
-          "score": 91,
-          "level": "silver",
-          "certified": true,
-          "stamp": "3E2C-E598-1942-7540",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "owc_event",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            137,
-            149
-          ],
-          "sha256": "8836db78696cc337e432fa564c02eebe72e300fd30856481bde16a377b270d12",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 1,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 20,
-            "return_count": 1,
-            "bare_except_count": 0,
-            "has_docstring": true,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 13,
-            "max_line_width": 125,
-            "magic_numbers": 11,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 11,
-              "threshold": 0,
-              "operator": "==",
-              "line": 137,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-002",
-              "severity": "warning",
-              "title": "At most 7 activated objects per method",
-              "metric": "activated_objects",
-              "value": 20,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 137,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 125,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 137,
-              "suppressed": false
-            }
-          ],
-          "score": 66,
-          "level": "none",
-          "certified": false,
-          "stamp": "4C7E-F6F5-D4BB-A312",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "tdb_minus_tt_s",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            152,
-            154
-          ],
-          "sha256": "1f3453691e49c043af29e5f34df60732f6488fa7073c6fe76f9dc3224da1f54b",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 1,
-            "boolean_parameters": 0,
-            "max_nesting": 0,
-            "activated_objects": 2,
-            "return_count": 1,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 3,
-            "max_line_width": 62,
-            "magic_numbers": 5,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 152,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 5,
-              "threshold": 0,
-              "operator": "==",
-              "line": 152,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "62A2-38A6-BA29-79B4",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "ut_hours_of_day",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            157,
-            159
-          ],
-          "sha256": "39de5affe5dc15327c69e3e1761ce0411893bd71c298c52266eb964b0a29b28f",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 1,
-            "boolean_parameters": 0,
-            "max_nesting": 0,
-            "activated_objects": 2,
-            "return_count": 1,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 3,
-            "max_line_width": 74,
-            "magic_numbers": 2,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 157,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 2,
-              "threshold": 0,
-              "operator": "==",
-              "line": 157,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "5519-F2B6-D7D9-D48C",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "run_event",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            162,
-            167
-          ],
-          "sha256": "fcf9d8274569bfbe14a4eead62a6173123bc6201951ce296f8f51472c7602048",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 4,
-            "boolean_parameters": 0,
-            "max_nesting": 0,
-            "activated_objects": 8,
-            "return_count": 1,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 6,
-            "max_line_width": 124,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 4,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 162,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 162,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-002",
-              "severity": "warning",
-              "title": "At most 7 activated objects per method",
-              "metric": "activated_objects",
-              "value": 8,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 162,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 124,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 162,
-              "suppressed": false
-            }
-          ],
-          "score": 82,
-          "level": "silver",
-          "certified": true,
-          "stamp": "7679-3F98-656E-D944",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "test_d_events",
-          "path": "astdyn/validation/run_validation.py",
-          "language": "python",
-          "lines": [
-            170,
-            181
-          ],
-          "sha256": "2b0c2395a8293c8ee9581ca60c0ef6baf7577d046c962d5a41771e3a8d9fba29",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 3,
-            "boolean_parameters": 0,
-            "max_nesting": 1,
-            "activated_objects": 10,
-            "return_count": 0,
-            "bare_except_count": 0,
-            "has_docstring": false,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "global_statements": 0,
-            "mixes_command_and_query": false,
-            "length_lines": 12,
-            "max_line_width": 125,
-            "magic_numbers": 3,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 170,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 3,
-              "threshold": 0,
-              "operator": "==",
-              "line": 170,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-002",
-              "severity": "warning",
-              "title": "At most 7 activated objects per method",
-              "metric": "activated_objects",
-              "value": 10,
-              "threshold": 7,
-              "operator": "<=",
-              "line": 170,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 125,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 170,
-              "suppressed": false
-            }
-          ],
-          "score": 64,
-          "level": "none",
-          "certified": false,
-          "stamp": "0C6E-02B1-187A-6903",
-          "children": []
+          ]
         },
         {
           "kind": "function",
@@ -109557,10 +109853,10 @@
           "path": "astdyn/validation/run_validation.py",
           "language": "python",
           "lines": [
-            184,
-            193
+            64,
+            76
           ],
-          "sha256": "f84d5f4948013612506e9772a2658215e4f6c5a1859eea8e3fbf63609a540123",
+          "sha256": "404e3fb6069d89cc7777cb080870f38646a16770ad6deb393e849e9df29314dc",
           "metrics": {
             "cyclomatic_complexity": 3,
             "parameter_count": 1,
@@ -109574,28 +109870,16 @@
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 10,
-            "max_line_width": 100,
+            "length_lines": 13,
+            "max_line_width": 74,
             "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 100,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 184,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "C949-2EF9-6B0B-DDB9",
+          "stamp": "50B4-48A4-6F98-2781",
           "children": []
         },
         {
@@ -109604,10 +109888,10 @@
           "path": "astdyn/validation/run_validation.py",
           "language": "python",
           "lines": [
-            196,
-            205
+            79,
+            93
           ],
-          "sha256": "75d4256f3d7b376aefbb58ca22fa5efb31a64d67272f75119911305c6889a59c",
+          "sha256": "316afef4eb8e5aa2ae40ececcfc3a55f1d8f1285071bab95f84178ec6f97f131",
           "metrics": {
             "cyclomatic_complexity": 5,
             "parameter_count": 0,
@@ -109616,48 +109900,50 @@
             "activated_objects": 5,
             "return_count": 1,
             "bare_except_count": 0,
-            "has_docstring": false,
+            "has_docstring": true,
             "generic_name": false,
             "swallowed_errors": 0,
             "global_statements": 0,
             "mixes_command_and_query": false,
-            "length_lines": 10,
-            "max_line_width": 125,
+            "length_lines": 15,
+            "max_line_width": 76,
             "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-003",
-              "severity": "info",
-              "title": "Public functions have a docstring",
-              "metric": "has_docstring",
-              "value": false,
-              "threshold": true,
-              "operator": "==",
-              "line": 196,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-004",
-              "severity": "warning",
-              "title": "Method lines at most 80 characters wide (80/24 rule)",
-              "metric": "max_line_width",
-              "value": 125,
-              "threshold": 80,
-              "operator": "<=",
-              "line": 196,
-              "suppressed": false
-            }
-          ],
-          "score": 91,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "20B1-1372-CDD2-DDA9",
+          "stamp": "B352-9307-0D08-26DC",
           "children": []
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/validation/validation_constants.py",
+      "path": "astdyn/validation/validation_constants.py",
+      "language": "python",
+      "lines": [
+        1,
+        69
+      ],
+      "sha256": "e189d950f7e9b1409e9218c3c4bae0a58741ef38b44607fcad49133db9906a40",
+      "metrics": {
+        "length_lines": 69,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "has_docstring": true,
+        "commented_code_lines": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E0D7-9765-0222-CCC5",
+      "children": []
     }
   ],
-  "certificate_id": "FECD-9377-76F0-EE87"
+  "certificate_id": "D690-0BD4-A4C6-CDD9"
 }
