@@ -30,8 +30,7 @@ constexpr double AU_TO_KM = 1.495978707e8;  // 1 AU in km
 //   star
 //
 // Separation:
-//   theta = atan2( |p x s|, p . s )          (numerically stable for all
-//   angles)
+//   theta = atan2( |p x s|, p . s )   (numerically stable for all angles)
 //
 // Derivative:
 //   d(theta)/dt = d/dt [ atan2(|p x s|, p.s) ]
@@ -39,11 +38,9 @@ constexpr double AU_TO_KM = 1.495978707e8;  // 1 AU in km
 // Let  c = p.s,  q = |p x s|  (= sin(theta)),  so theta = atan2(q, c).
 //
 //   d(theta)/dt = ( c * dq/dt - q * dc/dt ) / (q^2 + c^2)
-//              = ( c * dq/dt - q * dc/dt )      [since q^2+c^2 = 1 when
-//              |p|=|s|=1]
+//              = ( c * dq/dt - q * dc/dt )   [q^2+c^2 = 1 if |p|=|s|=1]
 //
-// With  p' = dp/dt  (asteroid angular velocity vector, from Chebyshev vRA,
-// vDec):
+// With p' = dp/dt (asteroid angular velocity, from Chebyshev vRA, vDec):
 //
 //   dc/dt = p'.s
 //   cross = p x s

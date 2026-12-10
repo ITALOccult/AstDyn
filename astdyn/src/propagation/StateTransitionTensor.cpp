@@ -35,8 +35,7 @@ StateTransitionTensor::StateTransitionTensor(
     c2_ = (w1_ + w0_) / 2.0;
 }
 
-// --- AAS force-gradient metric: max local |2 mu / r^3| (+ J2), all attractors
-// -
+// --- AAS force-gradient metric: max local |2 mu / r^3| (+ J2), all bodies -
 double StateTransitionTensor::estimate_step(const Vector3d& q,
                                             const Vector3d& p, double target_dt,
                                             time::EpochTDB t) const {

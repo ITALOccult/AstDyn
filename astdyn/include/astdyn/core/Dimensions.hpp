@@ -20,6 +20,13 @@ inline constexpr int ASTROMETRIC_PARAMETERS = 5;
 /// Observations used by an initial orbit determination (Gauss, Gooding).
 inline constexpr int IOD_OBSERVATIONS = 3;
 
+/// Index of the longitude of the ascending node in the Keplerian element
+/// array (a, e, i, Omega, omega, M).
+inline constexpr int ASCENDING_NODE_INDEX = 3;
+
+/// Index of the argument of periapsis in the Keplerian element array.
+inline constexpr int PERIAPSIS_ARGUMENT_INDEX = 4;
+
 /// Index of the mean anomaly in the Keplerian element array
 /// (a, e, i, Omega, omega, M).
 inline constexpr int MEAN_ANOMALY_INDEX = 5;

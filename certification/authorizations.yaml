@@ -47,10 +47,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/include/astdyn/coordinates/GeodeticTypes.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/include/astdyn/coordinates/KeplerianElements.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -104,10 +100,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/include/astdyn/math/DualNumber.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/math/Tensor3.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
@@ -167,30 +159,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/include/astdyn/pipeline/Inputs.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/pipeline/Pipeline.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/propagation/GRKNIntegrator.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/propagation/OrbFitIntegrator.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/propagation/OrbitalElements.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/propagation/j2_propagator.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/include/astdyn/propagation/orbfit/Integrator.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -212,10 +180,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/include/astdyn/types/vectors.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/include/astdyn/utils/Logger.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
@@ -431,10 +395,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/src/orbit_determination/OrbFitIOD.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/src/orbit_determination/Residuals.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -463,10 +423,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/src/propagation/CovariancePropagator.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/src/propagation/ForceField.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -480,10 +436,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/src/propagation/Integrator.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/propagation/MonteCarloUncertainty.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele

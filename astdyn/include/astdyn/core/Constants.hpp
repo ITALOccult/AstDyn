@@ -116,6 +116,9 @@ constexpr double R_SUN_AU = R_SUN / AU;
 /// Earth equatorial radius [km] (WGS84)
 constexpr double R_EARTH_EQUATORIAL = 6378.137;
 
+/// Earth equatorial radius [m] (WGS84 semi-major axis)
+constexpr double WGS84_SEMI_MAJOR_AXIS_M = 6378137.0;
+
 /// Earth flattening (WGS84)
 constexpr double EARTH_FLATTENING = 1.0 / 298.257223563;
 

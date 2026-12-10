@@ -14,7 +14,9 @@
 #ifndef ASTDYN_ORBITAL_ELEMENTS_HPP
 #define ASTDYN_ORBITAL_ELEMENTS_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/core/Types.hpp"
+#include "astdyn/propagation/OrbitalElementsDefaults.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/types/vectors.hpp"
 #include "astdyn/core/frame_tags.hpp"
@@ -49,7 +51,7 @@ struct KeplerianElements {
         constants::GMS;  ///< GM of central body [AU³/day²]
 
     // Optional uncertainties (covariance matrix diagonal)
-    std::optional<Eigen::Matrix<double, 6, 6>> covariance;
+    std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;
 
     KeplerianElements() = default;
 
@@ -85,7 +87,9 @@ struct KeplerianElements {
     /**
      * @brief Check if orbit is parabolic
      */
-    bool is_parabolic() const { return std::abs(eccentricity - 1.0) < 1e-8; }
+    bool is_parabolic() const {
+        return std::abs(eccentricity - 1.0) < PARABOLIC_ECCENTRICITY_TOLERANCE;
+    }
 
     /**
      * @brief Check if orbit is elliptic
@@ -111,10 +115,10 @@ struct CartesianElements {
         velocity;  ///< Velocity vector [m/s]
 
     double gravitational_parameter =
-        constants::GM_SUN * 1e9;  ///< GM [m³/s²] (default: solar)
+        constants::GM_SUN * KM3_TO_M3;  ///< GM [m³/s²] (default: solar)
 
     // Optional covariance (6x6: position, velocity)
-    std::optional<Eigen::Matrix<double, 6, 6>> covariance;
+    std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;
 
     CartesianElements() = default;
 
@@ -160,7 +164,7 @@ struct EquinoctialElements {
 
     double gravitational_parameter = constants::GMS;
 
-    std::optional<Eigen::Matrix<double, 6, 6>> covariance;
+    std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;
 
     EquinoctialElements() = default;
 };
@@ -182,7 +186,7 @@ struct CometaryElements {
 
     double gravitational_parameter = constants::GMS;  ///< GM [AU³/day²]
 
-    std::optional<Eigen::Matrix<double, 6, 6>> covariance;
+    std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;
 
     CometaryElements() = default;
 
@@ -196,7 +200,9 @@ struct CometaryElements {
      * @brief Check orbit type
      */
     bool is_hyperbolic() const { return eccentricity > 1.0; }
-    bool is_parabolic() const { return std::abs(eccentricity - 1.0) < 1e-8; }
+    bool is_parabolic() const {
+        return std::abs(eccentricity - 1.0) < PARABOLIC_ECCENTRICITY_TOLERANCE;
+    }
     bool is_elliptic() const { return eccentricity < 1.0; }
 };
 
@@ -311,8 +317,9 @@ CometaryElements keplerian_to_cometary(const KeplerianElements& kep);
  */
 KeplerianElements cometary_to_keplerian(const CometaryElements& com);
 
-double solve_kepler_equation(double M, double e, double tolerance = 1e-12,
-                             int max_iter = 50);
+double solve_kepler_equation(double M, double e,
+                             double tolerance = KEPLER_EQUATION_TOLERANCE,
+                             int max_iter = KEPLER_EQUATION_MAX_ITERATIONS);
 
 /**
  * @brief Compute true anomaly from eccentric anomaly
@@ -387,7 +394,7 @@ double true_to_eccentric_anomaly(double nu, double e);
  */
 KeplerianElements mean_to_osculating(
     const KeplerianElements& mean_elements, double j2 = 0.0,
-    double central_body_radius = 0.00465047);  // Sun radius in AU
+    double central_body_radius = MEAN_ELEMENTS_SUN_RADIUS_AU);
 
 /**
  * @brief Convert osculating Keplerian elements to mean elements
@@ -408,9 +415,9 @@ KeplerianElements mean_to_osculating(
  * @param central_body_radius Equatorial radius of central body [AU]
  * @return Mean Keplerian elements
  */
-KeplerianElements osculating_to_mean(const KeplerianElements& osc_elements,
-                                     double j2 = 0.0,
-                                     double central_body_radius = 0.00465047);
+KeplerianElements osculating_to_mean(
+    const KeplerianElements& osc_elements, double j2 = 0.0,
+    double central_body_radius = MEAN_ELEMENTS_SUN_RADIUS_AU);
 
 }  // namespace astdyn::propagation
 

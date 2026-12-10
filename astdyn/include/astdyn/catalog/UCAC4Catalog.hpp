@@ -81,14 +81,14 @@ public:
 
     std::vector<Star> query_cone(const ConeQuery& params) const override {
         check_initialized();
-        // TODO: implement binary zone-file lookup
+        // Not implemented yet: binary zone-file lookup
         return {};
     }
 
     std::vector<Star> query_corridor(
         const CorridorQuery& params) const override {
         check_initialized();
-        // TODO: implement corridor search over zone files
+        // Not implemented yet: corridor search over zone files
         return {};
     }
 
@@ -96,19 +96,19 @@ public:
         const OrbitQuery& params,
         ProgressCallback progress = nullptr) const override {
         check_initialized();
-        // TODO: implement time-windowed orbit corridor search
+        // Not implemented yet: time-windowed orbit corridor search
         return {};
     }
 
     std::optional<Star> by_source_id(int64_t source_id) const override {
         check_initialized();
-        // TODO: direct lookup by UCAC4 zone+record number encoded in source_id
+        // Not implemented yet: lookup by the zone+record encoded in source_id
         return std::nullopt;
     }
 
     std::optional<Star> by_name(const std::string& name) const override {
         check_initialized();
-        // TODO: lookup cross-identifications (HD, HIP, Tycho-2)
+        // Not implemented yet: lookup cross-identifications (HD, HIP, Tycho-2)
         return std::nullopt;
     }
 

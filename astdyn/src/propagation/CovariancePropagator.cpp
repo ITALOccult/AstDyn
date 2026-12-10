@@ -1,4 +1,5 @@
 #include "astdyn/propagation/CovariancePropagator.hpp"
+#include "astdyn/core/Dimensions.hpp"
 
 namespace astdyn::propagation {
 
@@ -33,11 +34,11 @@ Matrix6d CovariancePropagator::compute_stm(
     time::EpochTDB target_epoch) {
     Matrix6d stm;
 
-    for (int j = 0; j < 3; ++j)
+    for (int j = 0; j < SPACE_DIMENSIONS; ++j)
         stm.col(j) = perturbed_finite_difference(initial_au, j, DELTA_POS_AU,
                                                  target_epoch);
 
-    for (int j = 3; j < 6; ++j)
+    for (int j = SPACE_DIMENSIONS; j < STATE_SIZE; ++j)
         stm.col(j) = perturbed_finite_difference(initial_au, j, DELTA_VEL_AUD,
                                                  target_epoch);
 

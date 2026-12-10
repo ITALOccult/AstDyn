@@ -2,6 +2,7 @@
 #define ASTDYN_ORBFIT_INTEGRATOR_HPP
 
 #include "astdyn/propagation/Integrator.hpp"
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include "astdyn/orbfit/integrator.h"
 #include "astdyn/core/Types.hpp"
 #include <Eigen/Dense>
@@ -16,9 +17,10 @@ namespace astdyn::propagation {
  */
 class OrbFitDPIntegrator : public Integrator {
 public:
-    explicit OrbFitDPIntegrator(double initial_step = 0.1,
-                                double tolerance = 1e-10,
-                                double min_step = 1e-6, double max_step = 5.0)
+    explicit OrbFitDPIntegrator(double initial_step = ORBFIT_INITIAL_STEP_DAYS,
+                                double tolerance = ORBFIT_TOLERANCE,
+                                double min_step = ORBFIT_MIN_STEP_DAYS,
+                                double max_step = ORBFIT_MAX_STEP_DAYS)
         : h_init_(initial_step),
           tol_(tolerance),
           h_min_(min_step),
@@ -48,7 +50,8 @@ private:
  */
 class OrbFitRK4Integrator : public Integrator {
 public:
-    explicit OrbFitRK4Integrator(double step_size = 0.1) : h_(step_size) {}
+    explicit OrbFitRK4Integrator(double step_size = ORBFIT_INITIAL_STEP_DAYS)
+        : h_(step_size) {}
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,

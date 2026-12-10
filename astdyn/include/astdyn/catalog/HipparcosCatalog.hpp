@@ -60,14 +60,14 @@ public:
 
     std::vector<Star> query_cone(const ConeQuery& params) const override {
         check_initialized();
-        // TODO: implement hip_main.dat sequential or indexed lookup
+        // Not implemented yet: hip_main.dat sequential or indexed lookup
         return {};
     }
 
     std::vector<Star> query_corridor(
         const CorridorQuery& params) const override {
         check_initialized();
-        // TODO: implement corridor search
+        // Not implemented yet: corridor search
         return {};
     }
 
@@ -75,20 +75,20 @@ public:
         const OrbitQuery& params,
         ProgressCallback progress = nullptr) const override {
         check_initialized();
-        // TODO: implement time-windowed orbit corridor search
+        // Not implemented yet: time-windowed orbit corridor search
         return {};
     }
 
     std::optional<Star> by_source_id(int64_t source_id) const override {
         check_initialized();
         // source_id encodes the HIP number directly
-        // TODO: binary search in sorted hip_main.dat
+        // Not implemented yet: binary search in sorted hip_main.dat
         return std::nullopt;
     }
 
     std::optional<Star> by_name(const std::string& name) const override {
         check_initialized();
-        // TODO: lookup by HD/Bayer/Flamsteed designation via cross-index
+        // Not implemented yet: lookup by HD/Bayer/Flamsteed designation
         return std::nullopt;
     }
 

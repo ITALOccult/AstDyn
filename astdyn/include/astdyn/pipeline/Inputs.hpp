@@ -84,7 +84,9 @@ void use_star_list(std::vector<catalog::Star> stars);
 
 /// Default catalogue: the local SQLite extract of Gaia DR3.
 inline constexpr const char* kDefaultStarCatalogJson =
-    R"({"catalog_type":"sqlite_dr3","sqlite_file_path":"~/.catalog/crossreference/gaia_dr3_occult_pro.db"})";
+    R"({"catalog_type":"sqlite_dr3",)"
+    R"("sqlite_file_path":)"
+    R"("~/.catalog/crossreference/gaia_dr3_occult_pro.db"})";
 
 /// Opens the Gaia DR3 catalogue described by @p catalog_json.
 void use_star_catalog(

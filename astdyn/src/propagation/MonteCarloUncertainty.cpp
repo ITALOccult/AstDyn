@@ -1,4 +1,5 @@
 #include "astdyn/propagation/MonteCarloUncertainty.hpp"
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/propagation/OrbitalElements.hpp"
 #include <Eigen/Dense>
 #include <stdexcept>
@@ -32,8 +33,8 @@ Matrix6d MonteCarloUncertainty::compute_cholesky_factor(
 
 Eigen::VectorXd MonteCarloUncertainty::draw_normal_vector(
     std::mt19937_64& rng, std::normal_distribution<double>& standard_normal) {
-    Eigen::VectorXd z(6);
-    for (int k = 0; k < 6; ++k) z[k] = standard_normal(rng);
+    Eigen::VectorXd z(STATE_SIZE);
+    for (int k = 0; k < STATE_SIZE; ++k) z[k] = standard_normal(rng);
     return z;
 }
 
@@ -95,7 +96,7 @@ physics::CartesianStateTyped<core::ECLIPJ2000>
 MonteCarloUncertainty::compute_ensemble_mean(
     const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
         ensemble) {
-    Eigen::VectorXd sum_au = Eigen::VectorXd::Zero(6);
+    Eigen::VectorXd sum_au = Eigen::VectorXd::Zero(STATE_SIZE);
     const double n_samples = static_cast<double>(ensemble.size());
 
     for (const auto& state : ensemble)

@@ -1,4 +1,5 @@
 #include "astdyn/propagation/Propagator.hpp"
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/propagation/ForceField.hpp"
 #include "astdyn/propagation/AASIntegrator.hpp"
@@ -21,7 +22,8 @@ Propagator::Propagator(std::shared_ptr<Integrator> integrator,
 void Propagator::setup_aas_parameters() {
     auto aas = std::dynamic_pointer_cast<AASIntegrator>(integrator_);
     if (!aas) return;
-    bool sun = std::abs(settings_.central_body_gm - constants::GMS) < 1e-5;
+    bool sun = std::abs(settings_.central_body_gm - constants::GMS) <
+               SUN_GM_MATCH_TOLERANCE;
     double j2 = sun ? (settings_.include_sun_j2 ? constants::SUN_J2 : 0.0)
                     : (settings_.include_earth_j2 ? constants::EARTH_J2 : 0.0);
     double r_eq =
@@ -36,8 +38,8 @@ Eigen::VectorXd Propagator::compute_derivatives(time::EpochTDB t,
     if (!state.allFinite())
         throw std::runtime_error("Propagator: state contains NaN/Inf");
 
-    Eigen::Vector3d position = state.head<3>();
-    Eigen::Vector3d velocity = state.tail<3>();
+    Eigen::Vector3d position = state.head<SPACE_DIMENSIONS>();
+    Eigen::Vector3d velocity = state.tail<SPACE_DIMENSIONS>();
 
     // Use persistent ForceField (avoids re-loading asteroid files every step)
     if (!force_field_)
@@ -48,7 +50,7 @@ Eigen::VectorXd Propagator::compute_derivatives(time::EpochTDB t,
     if (!acc.allFinite())
         throw std::runtime_error("Propagator: acceleration contains NaN/Inf");
 
-    Eigen::VectorXd xdot(6);
+    Eigen::VectorXd xdot(STATE_SIZE);
     xdot << velocity, acc;
     return xdot;
 }

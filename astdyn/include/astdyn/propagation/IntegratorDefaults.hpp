@@ -46,6 +46,18 @@ inline constexpr double SUN_EQUATORIAL_RADIUS_AU = 0.004650467261;
 /// Radius used by GRKNIntegrator::set_central_body when none is given [AU].
 inline constexpr double GRKN_CENTRAL_BODY_RADIUS_AU = 4.6505e-3;
 
+/// OrbFit Dormand-Prince: first step [days].
+inline constexpr double ORBFIT_INITIAL_STEP_DAYS = 0.1;
+/// OrbFit Dormand-Prince: tolerance.
+inline constexpr double ORBFIT_TOLERANCE = 1e-10;
+/// OrbFit Dormand-Prince: smallest step [days].
+inline constexpr double ORBFIT_MIN_STEP_DAYS = 1e-6;
+/// OrbFit Dormand-Prince: largest step [days].
+inline constexpr double ORBFIT_MAX_STEP_DAYS = 5.0;
+
+/// |GM - GM_Sun| below which AAS treats the central body as the Sun.
+inline constexpr double SUN_GM_MATCH_TOLERANCE = 1e-5;
+
 /// Slots of the per-step cache of planetary positions in Propagator.
 inline constexpr int PLANET_CACHE_SLOTS = 10;
 

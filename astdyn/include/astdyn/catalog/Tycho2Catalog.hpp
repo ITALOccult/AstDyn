@@ -60,14 +60,14 @@ public:
 
     std::vector<Star> query_cone(const ConeQuery& params) const override {
         check_initialized();
-        // TODO: implement main table (tyc2.dat) lookup by HEALPix zone
+        // Not implemented yet: main table (tyc2.dat) lookup by HEALPix zone
         return {};
     }
 
     std::vector<Star> query_corridor(
         const CorridorQuery& params) const override {
         check_initialized();
-        // TODO: implement corridor search
+        // Not implemented yet: corridor search
         return {};
     }
 
@@ -75,19 +75,19 @@ public:
         const OrbitQuery& params,
         ProgressCallback progress = nullptr) const override {
         check_initialized();
-        // TODO: implement time-windowed orbit corridor search
+        // Not implemented yet: time-windowed orbit corridor search
         return {};
     }
 
     std::optional<Star> by_source_id(int64_t source_id) const override {
         check_initialized();
-        // TODO: decode Tycho-2 designation from source_id (TYC1-TYC2-TYC3)
+        // Not implemented yet: decode TYC1-TYC2-TYC3 from source_id
         return std::nullopt;
     }
 
     std::optional<Star> by_name(const std::string& name) const override {
         check_initialized();
-        // TODO: cross-match via Hipparcos number or HD designation
+        // Not implemented yet: cross-match via Hipparcos or HD number
         return std::nullopt;
     }
 

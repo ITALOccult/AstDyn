@@ -11,6 +11,7 @@
 #ifndef ASTDYN_MATH_TENSOR3_HPP
 #define ASTDYN_MATH_TENSOR3_HPP
 
+#include "astdyn/core/Dimensions.hpp"
 #include "astdyn/core/Types.hpp"
 #include <Eigen/Dense>
 #include <array>
@@ -39,7 +40,7 @@ public:
     astdyn::Matrix3d& slice(int i) { return slices_[i]; }
 
     Tensor3& operator+=(const Tensor3& o) {
-        for (int i = 0; i < 3; ++i) slices_[i] += o.slices_[i];
+        for (int i = 0; i < SPACE_DIMENSIONS; ++i) slices_[i] += o.slices_[i];
         return *this;
     }
 
@@ -55,12 +56,13 @@ public:
      */
     template <int N>
     Eigen::Matrix<double, N, N> contract_bilinear(
-        int i, const Eigen::Matrix<double, 3, N>& B) const {
+        int i, const Eigen::Matrix<double, SPACE_DIMENSIONS, N>& B) const {
         return B.transpose() * slices_[i] * B;
     }
 
 private:
-    std::array<astdyn::Matrix3d, 3> slices_;  ///< slice(i)(j,k) = T_ijk
+    std::array<astdyn::Matrix3d, SPACE_DIMENSIONS>
+        slices_;  ///< slice(i)(j,k) = T_ijk
 };
 
 /**
@@ -82,7 +84,8 @@ public:
     astdyn::Matrix6d& slice(int i) { return slices_[i]; }
 
 private:
-    std::array<astdyn::Matrix6d, 6> slices_;  ///< slice(i)(a,b) = Psi_iab
+    std::array<astdyn::Matrix6d, STATE_SIZE>
+        slices_;  ///< slice(i)(a,b) = Psi_iab
 };
 
 }  // namespace astdyn::math

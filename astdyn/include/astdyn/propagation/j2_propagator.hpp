@@ -3,6 +3,8 @@
 
 #include "propagator_base.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/propagation/OrbitalElementsDefaults.hpp"
 #include <cmath>
 
 namespace astdyn::propagation {
@@ -27,15 +29,16 @@ struct J2Rates {
 
         const double p = a * (1.0 - e * e);
         const double n = std::sqrt(mu / (a * a * a));
-        const double factor = 0.75 * J2 * std::pow(RE / p, 2.0) * n;
+        const double factor = J2_RATE_FACTOR * J2 * std::pow(RE / p, 2.0) * n;
 
         const double cos_i = std::cos(i);
         const double rdot = -2.0 * factor * cos_i;  // RAAN dot
-        const double wdot =
-            factor * (5.0 * cos_i * cos_i - 1.0);  // Argument of Periapsis dot
+        const double wdot = factor * (J2_PERIAPSIS_COEFFICIENT * cos_i * cos_i -
+                                      1.0);  // Argument of Periapsis dot
         const double mdot =
             n + factor * std::sqrt(1.0 - e * e) *
-                    (3.0 * cos_i * cos_i - 1.0);  // Mean Anomaly dot
+                    (J2_MEAN_ANOMALY_COEFFICIENT * cos_i * cos_i -
+                     1.0);  // Mean Anomaly dot
 
         return J2Rates{rdot, wdot, mdot};
     }
@@ -61,9 +64,9 @@ public:
             initial.state.a(), initial.state.e(), initial.state.i(), mu_);
 
         auto data = initial.state.raw_values();
-        data[3] += rates.raan_dot * dt_sec;
-        data[4] += rates.omega_dot * dt_sec;
-        data[5] += rates.m_dot * dt_sec;
+        data[ASCENDING_NODE_INDEX] += rates.raan_dot * dt_sec;
+        data[PERIAPSIS_ARGUMENT_INDEX] += rates.omega_dot * dt_sec;
+        data[MEAN_ANOMALY_INDEX] += rates.m_dot * dt_sec;
 
         return TimedState<Frame, KeplerianTag>(
             types::OrbitalState<Frame, KeplerianTag>(data), target_time);
