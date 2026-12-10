@@ -6,13 +6,7 @@
 #define ASTDYN_IO_COVARIANCE_IO_HPP
 
 #include <Eigen/Dense>
-#include "astdyn/io/PathUtils.hpp"
 #include <string>
-#include <fstream>
-#include <sstream>
-#include <vector>
-#include <stdexcept>
-#include <cmath>
 
 namespace astdyn::io {
 
@@ -59,72 +53,12 @@ public:
      * the six variances and yields a matrix that is not even positive definite.
      * The (commented) RMS record in the file is the oracle -- the square roots
      * of the diagonal must reproduce it, and check_covariance() enforces that.
+     *
+     * The COV records are optional: .eq1 files generated from the allnum.db
+     * database carry the elements only. The covariance then stays Zero and
+     * the caller makes a purely geometric prediction (no ellipse).
      */
-    static AstDysOrbit read_eq1(const std::string& path) {
-        std::ifstream file(expand_home(path));
-        if (!file.is_open()) {
-            throw std::runtime_error("CovarianceIO: cannot open file " + path);
-        }
-
-        AstDysOrbit orb;
-        std::vector<double> cov_values;
-        std::string line;
-        bool have_elements = false;
-
-        while (std::getline(file, line)) {
-            std::stringstream ss(line);
-            std::string tag;
-            if (!(ss >> tag)) continue;
-
-            if (tag == "EQU") {
-                for (int i = 0; i < 6; ++i) ss >> orb.elements(i);
-                have_elements = true;
-            } else if (tag == "MJD") {
-                ss >> orb.epoch_mjd_tt;  // the trailing "TDT" is left in the
-                                         // stream
-            } else if (tag == "MAG") {
-                orb.has_magnitude =
-                    static_cast<bool>(ss >> orb.h_mag >> orb.g_slope);
-            } else if (tag == "COV") {
-                double v;
-                while (ss >> v) cov_values.push_back(v);
-            }
-            // RMS/EIG/WEA are commented out by AstDyS and start with '!', so
-            // the tag test above skips them; NOR is the normal matrix, not
-            // needed.
-        }
-
-        if (!have_elements) {
-            throw std::runtime_error("CovarianceIO: no EQU record in " + path);
-        }
-        // Covarianza OPZIONALE: gli .eq1 generati dal DB allnum.db
-        // (orchestratore) contengono solo gli elementi, senza record COV. In
-        // quel caso la covarianza resta Zero (gia' inizializzata) e il
-        // chiamante usa i soli elementi (predizione geometrica, niente
-        // ellisse). Se i COV ci sono, devono essere 21 (triangolo superiore
-        // della 6x6) e superare check_covariance. check_covariance NON va
-        // chiamato sulla matrice Zero (non definita positiva -> fallirebbe):
-        // per questo il return anticipato.
-        if (cov_values.empty()) {
-            return orb;  // solo elementi, covarianza Zero
-        }
-        if (cov_values.size() != 21) {
-            throw std::runtime_error(
-                "CovarianceIO: expected 21 COV values in " + path + ", found " +
-                std::to_string(cov_values.size()));
-        }
-
-        int k = 0;
-        for (int i = 0; i < 6; ++i) {
-            for (int j = i; j < 6; ++j) {  // UPPER triangle, row by row
-                orb.covariance(i, j) = cov_values[k];
-                orb.covariance(j, i) = cov_values[k];
-                ++k;
-            }
-        }
-        check_covariance(orb.covariance);
-        return orb;
-    }
+    static AstDysOrbit read_eq1(const std::string& path);
 
     /**
      * @brief Rescale an AstDyS orbit to AstDyn's units: a in km, lambda in rad.
@@ -132,12 +66,7 @@ public:
      * The covariance transforms as C' = D C D with D = diag(AU_km, 1,1,1,1,
      * deg2rad).
      */
-    static void to_si(AstDysOrbit& orb) {
-        Eigen::Matrix<double, 6, 1> d;
-        d << kAuKm, 1.0, 1.0, 1.0, 1.0, kDegToRad;
-        orb.elements = orb.elements.cwiseProduct(d);
-        orb.covariance = d.asDiagonal() * orb.covariance * d.asDiagonal();
-    }
+    static void to_si(AstDysOrbit& orb);
 
     /**
      * @brief Reject a matrix that cannot be a covariance.
@@ -147,73 +76,13 @@ public:
      * triangle ordering produces, which is otherwise completely silent: both
      * matrices are 6x6 and every subsequent multiplication succeeds.
      */
-    static void check_covariance(const Eigen::Matrix<double, 6, 6>& C) {
-        if (!C.isApprox(C.transpose(), 1e-12)) {
-            throw std::runtime_error("CovarianceIO: matrix is not symmetric");
-        }
-        Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 6, 6>> es(C);
-        if (es.eigenvalues().minCoeff() <= 0.0) {
-            throw std::runtime_error(
-                "CovarianceIO: matrix is not positive definite (smallest "
-                "eigenvalue " +
-                std::to_string(es.eigenvalues().minCoeff()) +
-                "); the triangle ordering of the input is the usual cause");
-        }
-    }
+    static void check_covariance(const Eigen::Matrix<double, 6, 6>& C);
 
     /**
      * @brief Read a bare 6x6 covariance: CSV (36 values) or 21 upper-triangle
-     * values.
+     * values, optionally behind a COV or COR tag.
      */
-    static Eigen::Matrix<double, 6, 6> read_file(const std::string& path) {
-        std::ifstream file(expand_home(path));
-        if (!file.is_open()) {
-            throw std::runtime_error("CovarianceIO: cannot open file " + path);
-        }
-
-        Eigen::Matrix<double, 6, 6> cov = Eigen::Matrix<double, 6, 6>::Zero();
-        std::string line;
-        std::vector<double> values;
-
-        while (std::getline(file, line)) {
-            if (line.empty() || line[0] == '!' || line[0] == '#') continue;
-            std::stringstream ss(line);
-            std::string first;
-            std::streampos save = ss.tellg();
-            if (ss >> first && (first == "COV" || first == "COR")) {
-                // consume the tag
-            } else {
-                ss.clear();
-                ss.seekg(save);
-            }
-            double val;
-            while (ss >> val) {
-                values.push_back(val);
-                if (ss.peek() == ',' || ss.peek() == ';') ss.ignore();
-            }
-        }
-
-        if (values.size() == 36) {
-            for (int i = 0; i < 6; ++i)
-                for (int j = 0; j < 6; ++j) cov(i, j) = values[i * 6 + j];
-        } else if (values.size() == 21) {
-            int k = 0;
-            for (int i = 0; i < 6; ++i) {
-                for (int j = i; j < 6;
-                     ++j) {  // UPPER triangle, as AstDyS writes it
-                    cov(i, j) = values[k];
-                    cov(j, i) = values[k];
-                    ++k;
-                }
-            }
-        } else {
-            throw std::runtime_error(
-                "CovarianceIO: expected 21 or 36 values in " + path +
-                ", found " + std::to_string(values.size()));
-        }
-        check_covariance(cov);
-        return cov;
-    }
+    static Eigen::Matrix<double, 6, 6> read_file(const std::string& path);
 };
 
 }  // namespace astdyn::io

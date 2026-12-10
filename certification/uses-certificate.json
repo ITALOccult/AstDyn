@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 402,
-      "none": 54
+      "gold": 405,
+      "none": 53
     },
     "class": {
-      "gold": 379,
-      "none": 87,
+      "gold": 381,
+      "none": 86,
       "silver": 3
     },
     "function": {
-      "gold": 2278,
-      "none": 414,
+      "gold": 2289,
+      "none": 410,
       "silver": 25,
       "bronze": 1
     }
@@ -21198,257 +21198,21 @@
       "language": "cpp",
       "lines": [
         1,
-        221
+        90
       ],
-      "sha256": "b9d1f7047ad4819594c63214eb9df4979d298a7ce043b783dd83ae54c6e38a86",
+      "sha256": "8031aa84f506552221352942ee7b1db76ba1e8a7f2f767881b13091ecf43114b",
       "metrics": {
-        "length_lines": 221,
+        "length_lines": 90,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 9
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 9,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "0550-C7B8-BF91-610C",
-      "children": [
-        {
-          "kind": "class",
-          "name": "astdyn::io::CovarianceIO",
-          "path": "astdyn/include/astdyn/io/CovarianceIO.hpp",
-          "language": "cpp",
-          "lines": [
-            63,
-            216
-          ],
-          "sha256": "7a726cbcc753d2f207d0dcda7293378295515d94f3f25dcb6f2f5842e04fa473",
-          "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 37,
-            "length_lines": 154
-          },
-          "violations": [],
-          "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "DE09-0CF7-DB71-5C35",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::io::CovarianceIO::read_eq1",
-              "path": "astdyn/include/astdyn/io/CovarianceIO.hpp",
-              "language": "cpp",
-              "lines": [
-                63,
-                127
-              ],
-              "sha256": "fe603f329ac4656bbb26fd380c2f0fce2b6d7e1187558d09be799f368bf5d8bd",
-              "metrics": {
-                "cyclomatic_complexity": 15,
-                "parameter_count": 1,
-                "length_lines": 65,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 63,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 15,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 63,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 65,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 63,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "ED36-D098-9BD3-0423",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::CovarianceIO::to_si",
-              "path": "astdyn/include/astdyn/io/CovarianceIO.hpp",
-              "language": "cpp",
-              "lines": [
-                135,
-                140
-              ],
-              "sha256": "5f16494096620eec24a32aae448df71f336f17f8a1fdbff89fb80269a0d9280c",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 135,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4DEC-2933-93A0-9492",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::CovarianceIO::check_covariance",
-              "path": "astdyn/include/astdyn/io/CovarianceIO.hpp",
-              "language": "cpp",
-              "lines": [
-                150,
-                162
-              ],
-              "sha256": "4d04cf6cb52758547768f03335d3bb6cc9725e8ea5d060272f7bf3b0025a610f",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 13,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 150,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8165-1F94-D12A-A432",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::CovarianceIO::read_file",
-              "path": "astdyn/include/astdyn/io/CovarianceIO.hpp",
-              "language": "cpp",
-              "lines": [
-                168,
-                216
-              ],
-              "sha256": "a594c8be26e61011714a1f22ae670dd40bc676e613df07f01fee7c1a1426005c",
-              "metrics": {
-                "cyclomatic_complexity": 18,
-                "parameter_count": 1,
-                "length_lines": 49,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 13,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 13,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 168,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 18,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 168,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 49,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 168,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "DA2D-90E3-7B93-544C",
-              "children": []
-            }
-          ]
-        }
-      ]
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B18A-DF66-AC48-7952",
+      "children": []
     },
     {
       "kind": "module",
@@ -72649,6 +72413,396 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/io/CovarianceIO.cpp",
+      "path": "astdyn/src/io/CovarianceIO.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        165
+      ],
+      "sha256": "99f3026202a30448a5aa3ea63d672f337fc6f6f971d582b0741da3f4ad45850f",
+      "metrics": {
+        "length_lines": 165,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "31E6-7E5D-F83F-59A3",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::io",
+          "path": "astdyn/src/io/CovarianceIO.cpp",
+          "language": "cpp",
+          "lines": [
+            18,
+            98
+          ],
+          "sha256": "663f0a491f0c043c4abed9de4efb3a29ca1e53007892e9671fdf49a3452a190f",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 27,
+            "length_lines": 81
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "00CC-BEE0-05F9-18CD",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::io::open_or_throw",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                18,
+                24
+              ],
+              "sha256": "92fddcf0b5f74e55ab102d49af71cc925f1c722e3e6c08430ac38fd746a16bb1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "38E6-908D-F023-C230",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::read_values",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                36
+              ],
+              "sha256": "ffbfac2937ff1dcbde8f81eeb7ae1fa9007cf398e5d00d9f8033ce5be037b6f8",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E723-B8D7-EFA8-B8FB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::read_record",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                55
+              ],
+              "sha256": "bcffffab910a887c5ef9ffdcc3ec9f3d09695025c36ae1829e7374ea922544e0",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3C50-B47D-0E17-87E6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::from_upper_triangle",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                68
+              ],
+              "sha256": "7b3cc0decf4ae55c381699e345cf4aa7c1a684564b997fd0a6ef8a07db2d7017",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9E85-62A3-F706-B597",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::from_full_matrix",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                76
+              ],
+              "sha256": "e6a4e8a9c70cdd2929023ec6d078f1ddbe16a9f081e97aba7c7c9b9691dedb0a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "18CF-2E62-84DE-90FB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::append_line_values",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                80,
+                94
+              ],
+              "sha256": "2dbc53c96bdd626567c4b9832260e7acacbd02ab4de0818ed68c6be52bded3ce",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AD9-5716-2474-24CC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::is_comment_or_blank",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                96,
+                98
+              ],
+              "sha256": "4eca0c91d3da4bad013ce560b36c2d88f79c7009c691964f1d31380d1f19b9fd",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B2DD-59DC-AC8B-5428",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::io::CovarianceIO",
+          "path": "astdyn/src/io/CovarianceIO.cpp",
+          "language": "cpp",
+          "lines": [
+            102,
+            163
+          ],
+          "sha256": "bd35580c170cffee96ecc4fcbdd1e0d049aa0b8a5c10cfa0eeca9e964834189d",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 14,
+            "length_lines": 62
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C9B0-2CD5-3724-4B90",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::io::CovarianceIO::read_eq1",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                102,
+                122
+              ],
+              "sha256": "155f866f097e244aa13c3963fb6908c10cfbb6e5a4adbd935ef0241e5bb7bb83",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 21,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7C1D-5DD9-C750-E375",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::CovarianceIO::to_si",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                124,
+                129
+              ],
+              "sha256": "13bb65014a9c43f67d5620dabaf84b21e671e2bf873aad6b22e05abe9318b906",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "669D-4394-A664-534E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::CovarianceIO::check_covariance",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                131,
+                143
+              ],
+              "sha256": "6d2676ac19333e1a738e33ce6bee61f6e7380a509e6c555686942e132d921a7d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "08A2-AE6C-7A47-35F8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::CovarianceIO::read_file",
+              "path": "astdyn/src/io/CovarianceIO.cpp",
+              "language": "cpp",
+              "lines": [
+                145,
+                163
+              ],
+              "sha256": "7b3ee958f322770feb26fb5385d70d56a40c5df8223097c12efa77d595f6c97d",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 1,
+                "length_lines": 19,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AF4-CEC8-6A1F-C72C",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/CovarianceIOConstants.hpp",
+      "path": "astdyn/src/io/CovarianceIOConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        15
+      ],
+      "sha256": "8f35ec0e3e7a60f7aad4c81105a6b3207cf2726dd2a79cf814071c772f100793",
+      "metrics": {
+        "length_lines": 15,
+        "max_line_width": 63,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3D04-0611-E881-AB39",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/io/CsvTable.cpp",
       "path": "astdyn/src/io/CsvTable.cpp",
       "language": "cpp",
@@ -108283,5 +108437,5 @@
       ]
     }
   ],
-  "certificate_id": "4A52-D700-66A3-8AFC"
+  "certificate_id": "6757-FBCC-0D83-1D63"
 }
