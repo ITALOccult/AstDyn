@@ -22,16 +22,16 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 296,
+      "gold": 298,
       "none": 78
     },
     "class": {
-      "gold": 293,
+      "gold": 294,
       "none": 118,
       "silver": 3
     },
     "function": {
-      "gold": 1901,
+      "gold": 1906,
       "none": 586,
       "silver": 36,
       "bronze": 1
@@ -4868,6 +4868,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/catalog/SpkHeliocentricPosition.hpp",
+      "path": "astdyn/include/astdyn/catalog/SpkHeliocentricPosition.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        40
+      ],
+      "sha256": "fd60c47d6139a7106694f761ef561b1410f147befefb51d90bdf4a055133f962",
+      "metrics": {
+        "length_lines": 40,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "AFE2-980C-EC41-F8AC",
+      "children": []
     },
     {
       "kind": "module",
@@ -53808,11 +53831,11 @@
       "language": "cpp",
       "lines": [
         1,
-        340
+        343
       ],
-      "sha256": "ec2fc9a358206bfa4c90468edc8a9a76cfdeb8f9bc8025b6f3669899423bbdc3",
+      "sha256": "3de594bfb678833170e7531e027f7f4fce3ae1fbd07cbe9378f67a39b5a99c31",
       "metrics": {
-        "length_lines": 340,
+        "length_lines": 343,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -53821,7 +53844,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "4139-B8FF-D78D-71BE",
+      "stamp": "6824-243F-5450-0271",
       "children": [
         {
           "kind": "class",
@@ -53829,14 +53852,14 @@
           "path": "astdyn/src/catalog/CatalogIntegration.cpp",
           "language": "cpp",
           "lines": [
-            27,
-            338
+            28,
+            341
           ],
-          "sha256": "63f0a18680b34b0625e56c1641ecfc6e1427980b24b10be77f2fe3a9138b7011",
+          "sha256": "16dc7fae3f0f40b4ec88e8019e5d6faf1b86a286b86b12a2109c3d95172ca230",
           "metrics": {
             "method_count": 9,
             "weighted_complexity": 28,
-            "length_lines": 312
+            "length_lines": 314
           },
           "violations": [
             {
@@ -53844,17 +53867,17 @@
               "severity": "warning",
               "title": "Class of at most 300 lines",
               "metric": "length_lines",
-              "value": 312,
+              "value": 314,
               "threshold": 300,
               "operator": "<=",
-              "line": 27,
+              "line": 28,
               "suppressed": false
             }
           ],
           "score": 93,
           "level": "none",
           "certified": false,
-          "stamp": "8F1D-B29C-7D85-880E",
+          "stamp": "D3E5-FFF4-387E-213F",
           "children": [
             {
               "kind": "function",
@@ -53862,8 +53885,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                30
+                28,
+                31
               ],
               "sha256": "60098478c00ba77d2560261d9268eafcd77c5ba3df02f6c87007abf5998e9c4c",
               "metrics": {
@@ -53889,8 +53912,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                32,
-                48
+                33,
+                49
               ],
               "sha256": "76ef499b708ff315e1f16e5b2c5e6a171d99f90628914016652d1c94c8552e44",
               "metrics": {
@@ -53916,8 +53939,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                57,
-                82
+                58,
+                83
               ],
               "sha256": "6c1d2bc2a20fbc31f2dcb9e9bc2f5b98313e3d3c39f923b098670929320c84c4",
               "metrics": {
@@ -53939,7 +53962,7 @@
                   "value": 26,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 57,
+                  "line": 58,
                   "suppressed": false
                 }
               ],
@@ -53955,8 +53978,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                90,
-                154
+                91,
+                155
               ],
               "sha256": "8f0e0b5bc7841ebd5de967e4f83b36fb73651a81ae82c40faf491e9d648c8aa4",
               "metrics": {
@@ -53978,7 +54001,7 @@
                   "value": 8,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 90,
+                  "line": 91,
                   "suppressed": false
                 },
                 {
@@ -53989,7 +54012,7 @@
                   "value": 9,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 90,
+                  "line": 91,
                   "suppressed": false
                 },
                 {
@@ -54000,7 +54023,7 @@
                   "value": 65,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 90,
+                  "line": 91,
                   "suppressed": false
                 },
                 {
@@ -54011,7 +54034,7 @@
                   "value": 8,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 90,
+                  "line": 91,
                   "suppressed": false
                 }
               ],
@@ -54027,8 +54050,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                160,
-                182
+                161,
+                183
               ],
               "sha256": "653991672ff5cd4fb20ec6264fee0f189084318e7ff5076b4a4e810ccd0216f7",
               "metrics": {
@@ -54050,7 +54073,7 @@
                   "value": 7,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 160,
+                  "line": 161,
                   "suppressed": false
                 },
                 {
@@ -54061,7 +54084,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 160,
+                  "line": 161,
                   "suppressed": false
                 },
                 {
@@ -54072,7 +54095,7 @@
                   "value": 7,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 160,
+                  "line": 161,
                   "suppressed": false
                 }
               ],
@@ -54088,8 +54111,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                184,
-                234
+                185,
+                235
               ],
               "sha256": "1761f9ea1e32a52a7ddcac7b57700124997b5e249bae68481c79a376c67b6e42",
               "metrics": {
@@ -54111,7 +54134,7 @@
                   "value": 5,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 184,
+                  "line": 185,
                   "suppressed": false
                 },
                 {
@@ -54122,7 +54145,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 184,
+                  "line": 185,
                   "suppressed": false
                 },
                 {
@@ -54133,7 +54156,7 @@
                   "value": 51,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 184,
+                  "line": 185,
                   "suppressed": false
                 },
                 {
@@ -54144,7 +54167,7 @@
                   "value": 5,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 184,
+                  "line": 185,
                   "suppressed": false
                 }
               ],
@@ -54160,8 +54183,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                236,
-                310
+                237,
+                311
               ],
               "sha256": "2384294d11c950f33cbf1da82e99cbac246c7bd87bda7cda61712ab031849034",
               "metrics": {
@@ -54183,7 +54206,7 @@
                   "value": 5,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 236,
+                  "line": 237,
                   "suppressed": false
                 },
                 {
@@ -54194,7 +54217,7 @@
                   "value": 8,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 236,
+                  "line": 237,
                   "suppressed": false
                 },
                 {
@@ -54205,7 +54228,7 @@
                   "value": 75,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 236,
+                  "line": 237,
                   "suppressed": false
                 },
                 {
@@ -54216,7 +54239,7 @@
                   "value": 5,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 236,
+                  "line": 237,
                   "suppressed": false
                 }
               ],
@@ -54232,14 +54255,14 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                312,
-                324
+                313,
+                327
               ],
-              "sha256": "a07f9e41cc93d4917797c0c5b9b3b22aeeab6f74a64fe5880b388a784f8ca3d0",
+              "sha256": "7747c4094b5290a015add5ed958c773492354d4476d8cdadf68fa0688881f0b1",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 6,
-                "length_lines": 13,
+                "length_lines": 15,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -54255,7 +54278,7 @@
                   "value": 6,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 312,
+                  "line": 313,
                   "suppressed": false
                 },
                 {
@@ -54266,14 +54289,14 @@
                   "value": 6,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 312,
+                  "line": 313,
                   "suppressed": false
                 }
               ],
               "score": 91,
               "level": "silver",
               "certified": true,
-              "stamp": "CE79-8AAA-31B6-C9E8",
+              "stamp": "3E70-15F3-F4AF-0CAA",
               "children": []
             },
             {
@@ -54282,8 +54305,8 @@
               "path": "astdyn/src/catalog/CatalogIntegration.cpp",
               "language": "cpp",
               "lines": [
-                326,
-                338
+                329,
+                341
               ],
               "sha256": "0e6dcc4f9e5c122087b4773a46b36769e7e697a96b90800759ddfd4ad33c4b23",
               "metrics": {
@@ -54305,7 +54328,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 326,
+                  "line": 329,
                   "suppressed": false
                 },
                 {
@@ -54316,7 +54339,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 326,
+                  "line": 329,
                   "suppressed": false
                 }
               ],
@@ -55881,6 +55904,188 @@
       "certified": true,
       "stamp": "ADA9-F469-163F-D183",
       "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+      "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        70
+      ],
+      "sha256": "8e8c033419b867c09ab21cc5e042fa111ac42810ca0dc5016f4c9c077957799f",
+      "metrics": {
+        "length_lines": 70,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D499-8ACE-48D4-1CE5",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::catalog",
+          "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+          "language": "cpp",
+          "lines": [
+            15,
+            68
+          ],
+          "sha256": "165058a197b27475821f3e9b94b801647298ce7305a63dfc212bd58b8c5ef346",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 10,
+            "length_lines": 54
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "8F97-D50C-3540-7E31",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::is_root",
+              "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+              "language": "cpp",
+              "lines": [
+                15,
+                17
+              ],
+              "sha256": "05ee3dfcd81ce1a8851c23dbc05339ea499459288c1af832c9ce12b87c3fe323",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "575E-3212-BFCD-7FE0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::position_from_root",
+              "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                35
+              ],
+              "sha256": "9f09fe76546bf8b1f764a07d6b69224edef8e67dfa0f00c0c17ed7bf785ee57b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C91A-60D4-3F6E-5F85",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::has_body",
+              "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                40
+              ],
+              "sha256": "3db91038683f6363ffd734d885b9760b4d0fb06cd9bdb9c748a229de624610d4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3F1A-C46D-8A22-D6A6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::sun_from_barycentre_km",
+              "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                55
+              ],
+              "sha256": "ec02ad41abbaee0e8fa91ceb4437f4c9701f42f2db4da55145694d8e099ac6e4",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE80-404F-2CB1-D63D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::catalog::spk_heliocentric_ecliptic_km",
+              "path": "astdyn/src/catalog/SpkHeliocentricPosition.cpp",
+              "language": "cpp",
+              "lines": [
+                59,
+                68
+              ],
+              "sha256": "4b175552c386188b9045db24daf4cac66f32dd1d83de930e2f7fcd9085b61e88",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4CE2-E265-AAF3-40C2",
+              "children": []
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "module",
@@ -103819,5 +104024,5 @@
       ]
     }
   ],
-  "certificate_id": "399E-E7E8-5AE8-87FD"
+  "certificate_id": "662E-F4FA-5C94-8F08"
 }

@@ -1,4 +1,5 @@
 #include "astdyn/catalog/CatalogIntegration.hpp"
+#include "astdyn/catalog/SpkHeliocentricPosition.hpp"
 #include <functional>
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/astrometry/Astrometry.hpp"
@@ -315,9 +316,11 @@ ChebyshevSegment fit_chebyshev_spk(
     std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem) {
     // La logica astrometrica sta in fit_chebyshev_da_posizione: qui si fornisce
     // soltanto la sorgente delle posizioni.
-    auto da_kernel = [&reader, target_id](double et) -> Eigen::Vector3d {
-        auto st = reader.getState(target_id, et);
-        return Eigen::Vector3d(st[0], st[1], st[2]);
+    // Il kernel da' stati EQUATORIALI J2000 relativi al centro del segmento;
+    // il fornitore deve dare posizioni eliocentriche ECLITTICHE.
+    auto da_kernel = [&reader, target_id, &ephem](double et) {
+        return spk_heliocentric_ecliptic_km(reader, {target_id, et},
+                                            ephem.get());
     };
     return fit_chebyshev_da_posizione(da_kernel, center_epoch, duration_days,
                                       degree, ephem);

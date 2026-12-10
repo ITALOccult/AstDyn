@@ -2,10 +2,16 @@
 // Needs ASTDYN_ASTEROID_SPK (sb441-n16, which contains (1) Ceres).
 #include <gtest/gtest.h>
 
+#include "astdyn/AstDynEngine.hpp"
 #include "astdyn/astrometry/SPKChebyshevEphemeris.hpp"
+#include "astdyn/catalog/CatalogIntegration.hpp"
+#include "astdyn/core/Constants.hpp"
+#include "astdyn/io/parsers/OrbFitEQ1Parser.hpp"
 #include "astdyn/io/SPKReader.hpp"
 
+#include <cmath>
 #include <cstdlib>
+#include <string>
 
 using namespace astdyn;
 
@@ -56,4 +62,65 @@ TEST(SPKChebyshevEphemeris, SegmentWalkReachesWindowEnd) {
     }
     EXPECT_GE(jd, end_jd);
     EXPECT_LE(steps, 7);
+}
+
+namespace {
+
+physics::KeplerianStateTyped<core::ECLIPJ2000> ceres_astdys_orbit() {
+    const auto e = io::parsers::OrbFitEQ1Parser().parse(
+        std::string(ASTDYN_TEST_DATA_DIR) +
+        "/../../validation/data/astdys/1.eq1");
+    return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+        e.epoch, e.semi_major_axis, e.eccentricity,
+        e.inclination * constants::RAD_TO_DEG,
+        e.longitude_asc_node * constants::RAD_TO_DEG,
+        e.argument_perihelion * constants::RAD_TO_DEG,
+        e.mean_anomaly * constants::RAD_TO_DEG);
+}
+
+/// The default force model of the IOccultCalc application.
+AstDynConfig propagation_config(const char* planets) {
+    AstDynConfig config;
+    config.verbose = false;
+    config.ephemeris_type = EphemerisType::DE441;
+    config.ephemeris_file = planets;
+    config.integrator_type = IntegratorType::RKF78;
+    config.initial_step_size = 0.1;
+    config.tolerance = 1e-14;
+    auto& forces = config.propagator_settings;
+    forces.include_planets = forces.include_moon = forces.include_relativity =
+        true;
+    forces.include_asteroids = forces.use_default_asteroid_set = true;
+    forces.include_earth_j2 = forces.include_sun_j2 = true;
+    forces.asteroid_ephemeris_file = asteroid_kernel();
+    forces.exclude_asteroids_list = {1};
+    return config;
+}
+
+}  // namespace
+
+// The kernel gives J2000 EQUATORIAL states, the segment fit expects
+// heliocentric ECLIPTIC ones: read as ecliptic, Ceres came out at RA 129.7,
+// Dec 60.2 instead of 113.0, 28.4 deg. Against the AstDyS orbit propagated
+// to the same epochs the two paths now agree to ~0.13 arcsec (two different
+// orbit solutions).
+TEST(SPKChebyshevEphemeris, AgreesWithPropagatedOrbit) {
+    const char* planets = std::getenv("ASTDYN_EPHEMERIS_PATH");
+    if (!asteroid_kernel() || !planets)
+        GTEST_SKIP() << "ASTDYN_ASTEROID_SPK o ASTDYN_EPHEMERIS_PATH non "
+                        "impostate";
+    io::SPKReader reader(asteroid_kernel());
+    const auto ephemeris = ceres_ephemeris(reader);
+    const auto orbit = ceres_astdys_orbit();
+    for (double mjd = 61396.0; mjd <= 61402.0; mjd += 1.5) {
+        const auto t = time::EpochTDB::from_mjd(mjd);
+        const auto [ra_spk, dec_spk, dist_spk] = ephemeris.evaluate(t);
+        const auto segment =
+            catalog::fit_chebyshev(orbit, t, 1.0, propagation_config(planets));
+        const auto [ra, dec, dist] = segment.evaluate_all(t.jd());
+        const double cos_dec = std::cos(dec * constants::DEG_TO_RAD);
+        EXPECT_NEAR((ra_spk - ra) * cos_dec * 3600.0, 0.0, 1.0) << mjd;
+        EXPECT_NEAR((dec_spk - dec) * 3600.0, 0.0, 1.0) << mjd;
+        EXPECT_NEAR(dist_spk, dist, 1e-5) << mjd;
+    }
 }
