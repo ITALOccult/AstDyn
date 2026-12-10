@@ -25,7 +25,9 @@
 #include "astdyn/core/frame_tags.hpp"
 #include <vector>
 
-namespace astdyn { struct AstDynConfig; }
+namespace astdyn {
+struct AstDynConfig;
+}
 
 namespace astdyn::catalog {
 
@@ -44,9 +46,7 @@ namespace astdyn::catalog {
  * @return Typed sky coordinate
  */
 [[nodiscard]] astrometry::SkyCoord<core::GCRF> to_sky_coord(
-    const Star& star,
-    time::EpochTDB epoch
-);
+    const Star& star, time::EpochTDB epoch);
 
 // ============================================================================
 // Orbit → OrbitQuery bridge
@@ -77,21 +77,17 @@ namespace astdyn::catalog {
 [[nodiscard]] OrbitQuery make_orbit_query(
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& states,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& earth_states,
-    time::EpochTDB t_start,
-    time::EpochTDB t_end,
-    Angle          width           = Angle::from_arcsec(120.0),
-    double         max_magnitude   = 18.0,
-    double         segment_days    = 10.0,
-    int            chebyshev_degree = 12
-);
+    time::EpochTDB t_start, time::EpochTDB t_end,
+    Angle width = Angle::from_arcsec(120.0), double max_magnitude = 18.0,
+    double segment_days = 10.0, int chebyshev_degree = 12);
 
 /**
- * @brief Compute geocentric SkyCoord from heliocentric body and Earth positions.
+ * @brief Compute geocentric SkyCoord from heliocentric body and Earth
+ * positions.
  */
 [[nodiscard]] SkyCoord<core::GCRF> heliocentric_to_skycoord(
     const physics::CartesianStateTyped<core::GCRF>& body,
-    const physics::CartesianStateTyped<core::GCRF>& earth
-) noexcept;
+    const physics::CartesianStateTyped<core::GCRF>& earth) noexcept;
 
 // ============================================================================
 // Convenience: full pipeline in one call
@@ -119,17 +115,16 @@ namespace astdyn::catalog {
     const GaiaDR3Catalog& catalog,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& body_states,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& earth_states,
-    time::EpochTDB t_start,
-    time::EpochTDB t_end,
-    Angle          width         = Angle::from_arcsec(120.0),
-    double         max_magnitude = 18.0
-);
+    time::EpochTDB t_start, time::EpochTDB t_end,
+    Angle width = Angle::from_arcsec(120.0), double max_magnitude = 18.0);
 
 /**
- * @brief Generate a Chebyshev polynomial approximation for an orbit centered at a target epoch.
+ * @brief Generate a Chebyshev polynomial approximation for an orbit centered at
+ * a target epoch.
  *
- * Useful for high-performance interpolation of asteroid positions (geocentric RA/Dec).
- * Centered on a target epoch (e.g. midnight) with a specified duration and degree.
+ * Useful for high-performance interpolation of asteroid positions (geocentric
+ * RA/Dec). Centered on a target epoch (e.g. midnight) with a specified duration
+ * and degree.
  *
  * @param initial_elements Orbit at some epoch (will be propagated to window)
  * @param center_epoch     Target epoch for the center of the segment (TDB)
@@ -140,15 +135,12 @@ namespace astdyn::catalog {
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-    time::EpochTDB center_epoch,
-    double         duration_days,
-    const astdyn::AstDynConfig& cfg,
-    int            degree = 12
-);
+    time::EpochTDB center_epoch, double duration_days,
+    const astdyn::AstDynConfig& cfg, int degree = 12);
 
 /**
  * @brief Generate a Chebyshev polynomial approximation for an SPK-based body.
- * 
+ *
  * @param reader         Initialized SPKReader.
  * @param target_id      NAIF ID of the body.
  * @param center_epoch   Target epoch for the center of the segment (TDB).
@@ -157,13 +149,9 @@ namespace astdyn::catalog {
  * @return Chebyshev coefficients for geocentric RA, Dec and Distance.
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_spk(
-    astdyn::io::SPKReader& reader,
-    int            target_id,
-    time::EpochTDB center_epoch,
-    double         duration_days,
-    int            degree = 12,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr
-);
+    astdyn::io::SPKReader& reader, int target_id, time::EpochTDB center_epoch,
+    double duration_days, int degree = 12,
+    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr);
 
 /**
  * @brief Fornisce la posizione eliocentrica di un corpo a un dato istante.
@@ -185,16 +173,13 @@ using FornitorePosizione = std::function<Eigen::Vector3d(double et_tdb)>;
  * gia' corretto per il tempo di percorrenza: l'iterazione e' interna.
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_da_posizione(
-    const FornitorePosizione& posizione,
-    time::EpochTDB center_epoch,
-    double         duration_days,
-    int            degree = 12,
-    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr
-);
+    const FornitorePosizione& posizione, time::EpochTDB center_epoch,
+    double duration_days, int degree = 12,
+    std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem = nullptr);
 
 /**
  * @brief Find stars along a specific Chebyshev segment corridor.
- * 
+ *
  * @param catalog       Initialized Gaia catalog.
  * @param segment       The segment representing the asteroid path (RA/Dec).
  * @param width         Half-width of the corridor search.
@@ -202,12 +187,9 @@ using FornitorePosizione = std::function<Eigen::Vector3d(double et_tdb)>;
  * @return List of candidate stars.
  */
 [[nodiscard]] std::vector<Star> find_stars_near_segment(
-    const GaiaDR3Catalog& catalog,
-    const ChebyshevSegment& segment,
-    Angle          width,
-    double         max_magnitude = 18.0
-);
+    const GaiaDR3Catalog& catalog, const ChebyshevSegment& segment, Angle width,
+    double max_magnitude = 18.0);
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_INTEGRATION_HPP
+#endif  // ASTDYN_CATALOG_INTEGRATION_HPP

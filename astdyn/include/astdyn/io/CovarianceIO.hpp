@@ -17,7 +17,8 @@
 namespace astdyn::io {
 
 /**
- * @brief An AstDyS orbit: equinoctial elements, their covariance, and the epoch.
+ * @brief An AstDyS orbit: equinoctial elements, their covariance, and the
+ * epoch.
  *
  * Units are as published by AstDyS, NOT as AstDyn's EquinoctialElements wants
  * them: a is in AU and lambda in degrees, so both the elements and the
@@ -27,7 +28,8 @@ struct AstDysOrbit {
     /// a [AU], h, k, p, q [-], lambda [deg] -- ECLM J2000.
     Eigen::Matrix<double, 6, 1> elements = Eigen::Matrix<double, 6, 1>::Zero();
     /// Covariance in the same units as @c elements.
-    Eigen::Matrix<double, 6, 6> covariance = Eigen::Matrix<double, 6, 6>::Zero();
+    Eigen::Matrix<double, 6, 6> covariance =
+        Eigen::Matrix<double, 6, 6>::Zero();
     /// MJD, TDT (i.e. TT).
     double epoch_mjd_tt = 0.0;
     /// Absolute magnitude and slope, when the MAG record is present.
@@ -78,38 +80,43 @@ public:
                 for (int i = 0; i < 6; ++i) ss >> orb.elements(i);
                 have_elements = true;
             } else if (tag == "MJD") {
-                ss >> orb.epoch_mjd_tt;      // the trailing "TDT" is left in the stream
+                ss >> orb.epoch_mjd_tt;  // the trailing "TDT" is left in the
+                                         // stream
             } else if (tag == "MAG") {
-                orb.has_magnitude = static_cast<bool>(ss >> orb.h_mag >> orb.g_slope);
+                orb.has_magnitude =
+                    static_cast<bool>(ss >> orb.h_mag >> orb.g_slope);
             } else if (tag == "COV") {
                 double v;
                 while (ss >> v) cov_values.push_back(v);
             }
-            // RMS/EIG/WEA are commented out by AstDyS and start with '!', so the
-            // tag test above skips them; NOR is the normal matrix, not needed.
+            // RMS/EIG/WEA are commented out by AstDyS and start with '!', so
+            // the tag test above skips them; NOR is the normal matrix, not
+            // needed.
         }
 
         if (!have_elements) {
             throw std::runtime_error("CovarianceIO: no EQU record in " + path);
         }
-        // Covarianza OPZIONALE: gli .eq1 generati dal DB allnum.db (orchestratore)
-        // contengono solo gli elementi, senza record COV. In quel caso la
-        // covarianza resta Zero (gia' inizializzata) e il chiamante usa i soli
-        // elementi (predizione geometrica, niente ellisse). Se i COV ci sono,
-        // devono essere 21 (triangolo superiore della 6x6) e superare
-        // check_covariance. check_covariance NON va chiamato sulla matrice Zero
-        // (non definita positiva -> fallirebbe): per questo il return anticipato.
+        // Covarianza OPZIONALE: gli .eq1 generati dal DB allnum.db
+        // (orchestratore) contengono solo gli elementi, senza record COV. In
+        // quel caso la covarianza resta Zero (gia' inizializzata) e il
+        // chiamante usa i soli elementi (predizione geometrica, niente
+        // ellisse). Se i COV ci sono, devono essere 21 (triangolo superiore
+        // della 6x6) e superare check_covariance. check_covariance NON va
+        // chiamato sulla matrice Zero (non definita positiva -> fallirebbe):
+        // per questo il return anticipato.
         if (cov_values.empty()) {
-            return orb;   // solo elementi, covarianza Zero
+            return orb;  // solo elementi, covarianza Zero
         }
         if (cov_values.size() != 21) {
-            throw std::runtime_error("CovarianceIO: expected 21 COV values in " + path +
-                                     ", found " + std::to_string(cov_values.size()));
+            throw std::runtime_error(
+                "CovarianceIO: expected 21 COV values in " + path + ", found " +
+                std::to_string(cov_values.size()));
         }
 
         int k = 0;
         for (int i = 0; i < 6; ++i) {
-            for (int j = i; j < 6; ++j) {          // UPPER triangle, row by row
+            for (int j = i; j < 6; ++j) {  // UPPER triangle, row by row
                 orb.covariance(i, j) = cov_values[k];
                 orb.covariance(j, i) = cov_values[k];
                 ++k;
@@ -122,7 +129,8 @@ public:
     /**
      * @brief Rescale an AstDyS orbit to AstDyn's units: a in km, lambda in rad.
      *
-     * The covariance transforms as C' = D C D with D = diag(AU_km, 1,1,1,1, deg2rad).
+     * The covariance transforms as C' = D C D with D = diag(AU_km, 1,1,1,1,
+     * deg2rad).
      */
     static void to_si(AstDysOrbit& orb) {
         Eigen::Matrix<double, 6, 1> d;
@@ -146,14 +154,16 @@ public:
         Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 6, 6>> es(C);
         if (es.eigenvalues().minCoeff() <= 0.0) {
             throw std::runtime_error(
-                "CovarianceIO: matrix is not positive definite (smallest eigenvalue "
-                + std::to_string(es.eigenvalues().minCoeff()) +
+                "CovarianceIO: matrix is not positive definite (smallest "
+                "eigenvalue " +
+                std::to_string(es.eigenvalues().minCoeff()) +
                 "); the triangle ordering of the input is the usual cause");
         }
     }
 
     /**
-     * @brief Read a bare 6x6 covariance: CSV (36 values) or 21 upper-triangle values.
+     * @brief Read a bare 6x6 covariance: CSV (36 values) or 21 upper-triangle
+     * values.
      */
     static Eigen::Matrix<double, 6, 6> read_file(const std::string& path) {
         std::ifstream file(expand_home(path));
@@ -189,21 +199,23 @@ public:
         } else if (values.size() == 21) {
             int k = 0;
             for (int i = 0; i < 6; ++i) {
-                for (int j = i; j < 6; ++j) {      // UPPER triangle, as AstDyS writes it
+                for (int j = i; j < 6;
+                     ++j) {  // UPPER triangle, as AstDyS writes it
                     cov(i, j) = values[k];
                     cov(j, i) = values[k];
                     ++k;
                 }
             }
         } else {
-            throw std::runtime_error("CovarianceIO: expected 21 or 36 values in " + path +
-                                     ", found " + std::to_string(values.size()));
+            throw std::runtime_error(
+                "CovarianceIO: expected 21 or 36 values in " + path +
+                ", found " + std::to_string(values.size()));
         }
         check_covariance(cov);
         return cov;
     }
 };
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_COVARIANCE_IO_HPP
+#endif  // ASTDYN_IO_COVARIANCE_IO_HPP

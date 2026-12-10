@@ -27,33 +27,35 @@ using namespace astdyn::observations;
 OrbitalElementFile OEFFileHandler::read(const std::string& filename) {
     OrbitalElementFile oef;
     std::ifstream file(filename);
-    
+
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open OEF file: " + filename);
     }
-    
+
     std::string line;
-    
+
     // Line 1: Object name
     std::getline(file, line);
     oef.object_name = line;
-    
+
     // Line 2: Format, Epoch, Type
     // Example: KEP 60310.0 TDB ECLM J2000 MEAN
     std::getline(file, line);
     std::istringstream iss(line);
-    std::string ref2, type_str;  // J2000 is split into "ECLM" and "J2000" or "EQUA" and "J2000"
-    iss >> oef.element_format >> oef.epoch_mjd >> oef.time_scale 
-        >> oef.reference_frame >> ref2 >> type_str;
-    
-    oef.reference_frame = oef.reference_frame + " " + ref2;  // Reconstruct "ECLM J2000"
+    std::string ref2, type_str;  // J2000 is split into "ECLM" and "J2000" or
+                                 // "EQUA" and "J2000"
+    iss >> oef.element_format >> oef.epoch_mjd >> oef.time_scale >>
+        oef.reference_frame >> ref2 >> type_str;
+
+    oef.reference_frame =
+        oef.reference_frame + " " + ref2;  // Reconstruct "ECLM J2000"
     oef.element_type = parseElementType(type_str);
-    
+
     // Lines 3-8: Elements (KEP format: a, e, i, Omega, omega, M)
     if (oef.element_format == "KEP") {
         double a, e, i, Omega, omega, M;
         file >> a >> e >> i >> Omega >> omega >> M;
-        
+
         oef.keplerian.epoch = time::EpochTDB::from_mjd(oef.epoch_mjd);
         oef.keplerian.semi_major_axis = a;
         oef.keplerian.eccentricity = e;
@@ -63,54 +65,61 @@ OrbitalElementFile OEFFileHandler::read(const std::string& filename) {
         oef.keplerian.mean_anomaly = M * DEG_TO_RAD;
         oef.keplerian.gravitational_parameter = GMS;
     }
-    
+
     oef.has_covariance = false;
-    
+
     return oef;
 }
 
-void OEFFileHandler::write(const std::string& filename, const OrbitalElementFile& oef) {
+void OEFFileHandler::write(const std::string& filename,
+                           const OrbitalElementFile& oef) {
     std::ofstream file(filename);
     if (!file.is_open()) {
         throw std::runtime_error("Cannot write OEF file: " + filename);
     }
-    
+
     // Line 1: Object name
     file << oef.object_name << "\n";
-    
+
     // Line 2: Format info
-    file << oef.element_format << " "
-         << std::fixed << std::setprecision(6) << oef.epoch_mjd << " "
-         << oef.time_scale << " "
-         << oef.reference_frame << " "
-         << elementTypeToString(oef.element_type) << "\n";
-    
+    file << oef.element_format << " " << std::fixed << std::setprecision(6)
+         << oef.epoch_mjd << " " << oef.time_scale << " " << oef.reference_frame
+         << " " << elementTypeToString(oef.element_type) << "\n";
+
     // Elements
     if (oef.element_format == "KEP") {
         file << std::setprecision(9) << oef.keplerian.semi_major_axis << "\n"
              << std::setprecision(9) << oef.keplerian.eccentricity << "\n"
-             << std::setprecision(6) << (oef.keplerian.inclination * RAD_TO_DEG) << "\n"
-             << std::setprecision(6) << (oef.keplerian.longitude_ascending_node * RAD_TO_DEG) << "\n"
-             << std::setprecision(6) << (oef.keplerian.argument_perihelion * RAD_TO_DEG) << "\n"
-             << std::setprecision(6) << (oef.keplerian.mean_anomaly * RAD_TO_DEG) << "\n";
+             << std::setprecision(6) << (oef.keplerian.inclination * RAD_TO_DEG)
+             << "\n"
+             << std::setprecision(6)
+             << (oef.keplerian.longitude_ascending_node * RAD_TO_DEG) << "\n"
+             << std::setprecision(6)
+             << (oef.keplerian.argument_perihelion * RAD_TO_DEG) << "\n"
+             << std::setprecision(6)
+             << (oef.keplerian.mean_anomaly * RAD_TO_DEG) << "\n";
     }
 }
 
-KeplerianElements OEFFileHandler::meanToOsculating(const KeplerianElements& mean_elements) {
+KeplerianElements OEFFileHandler::meanToOsculating(
+    const KeplerianElements& mean_elements) {
     // Use the mean-to-osculating converter with Sun's J2
-    // For heliocentric orbits, J2_sun ≈ 2e-7 is negligible but we apply it for consistency
-    
+    // For heliocentric orbits, J2_sun ≈ 2e-7 is negligible but we apply it for
+    // consistency
+
     // Convert mean → osculating
     constexpr double j2_sun = 2e-7;
     return mean_to_osculating(mean_elements, j2_sun);
 }
 
-KeplerianElements OEFFileHandler::osculatingToMean(const KeplerianElements& osc_elements) {
+KeplerianElements OEFFileHandler::osculatingToMean(
+    const KeplerianElements& osc_elements) {
     constexpr double j2_sun = 2e-7;
     return osculating_to_mean(osc_elements, j2_sun);
 }
 
-OrbitalElementSubType OEFFileHandler::parseElementType(const std::string& type_str) {
+OrbitalElementSubType OEFFileHandler::parseElementType(
+    const std::string& type_str) {
     if (type_str == "MEAN" || type_str == "MEA") {
         return OrbitalElementSubType::MEAN;
     } else if (type_str == "PROPER" || type_str == "PROP") {
@@ -121,9 +130,12 @@ OrbitalElementSubType OEFFileHandler::parseElementType(const std::string& type_s
 
 std::string OEFFileHandler::elementTypeToString(OrbitalElementSubType type) {
     switch (type) {
-        case OrbitalElementSubType::MEAN: return "MEAN";
-        case OrbitalElementSubType::PROPER: return "PROPER";
-        default: return "OSC";
+        case OrbitalElementSubType::MEAN:
+            return "MEAN";
+        case OrbitalElementSubType::PROPER:
+            return "PROPER";
+        default:
+            return "OSC";
     }
 }
 
@@ -134,22 +146,22 @@ std::string OEFFileHandler::elementTypeToString(OrbitalElementSubType type) {
 std::vector<RWOObservation> RWOFileHandler::read(const std::string& filename) {
     std::vector<RWOObservation> observations;
     std::ifstream file(filename);
-    
+
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open RWO file: " + filename);
     }
-    
+
     std::string line;
     while (std::getline(file, line)) {
         // Skip short lines
         if (line.length() < 80) continue;
-        
+
         // Skip comment lines (starting with !)
         if (!line.empty() && line[0] == '!') continue;
-        
+
         // Skip header lines (starting with % or #)
         if (!line.empty() && (line[0] == '%' || line[0] == '#')) continue;
-        
+
         try {
             RWOObservation rwo = parseLine(line);
             observations.push_back(rwo);
@@ -158,17 +170,17 @@ std::vector<RWOObservation> RWOFileHandler::read(const std::string& filename) {
             continue;
         }
     }
-    
+
     return observations;
 }
 
-void RWOFileHandler::write(const std::string& filename, 
+void RWOFileHandler::write(const std::string& filename,
                            const std::vector<RWOObservation>& observations) {
     std::ofstream file(filename);
     if (!file.is_open()) {
         throw std::runtime_error("Cannot write RWO file: " + filename);
     }
-    
+
     for (const auto& obs : observations) {
         file << formatLine(obs) << "\n";
     }
@@ -176,47 +188,49 @@ void RWOFileHandler::write(const std::string& filename,
 
 RWOObservation RWOFileHandler::parseLine(const std::string& line) {
     RWOObservation rwo;
-    
-    // RWO format (AstDyS format - similar to MPC but with different column positions)
-    // Columns 1-12: Object designation
-    // Column 14: Observation type (O=optical, S=satellite, etc.)
-    // Column 16: Note/discovery asterisk
-    // Columns 18-37: Date (YYYY MM DD.dddddddddd)
-    // Columns 55-66: RA (HH MM SS.sss)
+
+    // RWO format (AstDyS format - similar to MPC but with different column
+    // positions) Columns 1-12: Object designation Column 14: Observation type
+    // (O=optical, S=satellite, etc.) Column 16: Note/discovery asterisk Columns
+    // 18-37: Date (YYYY MM DD.dddddddddd) Columns 55-66: RA (HH MM SS.sss)
     // Columns 68-79: Dec (sDD MM SS.ss)
-    
+
     try {
         if (line.length() < 114) {
-            throw std::runtime_error("RWO line too short (need at least 114 chars for Dec)");
+            throw std::runtime_error(
+                "RWO line too short (need at least 114 chars for Dec)");
         }
-        
+
         // Parse object designation (columns 1-12)
         rwo.observation.object_designation = line.substr(0, 12);
         // Trim trailing spaces
         size_t end = rwo.observation.object_designation.find_last_not_of(" ");
         if (end != std::string::npos) {
-            rwo.observation.object_designation = rwo.observation.object_designation.substr(0, end + 1);
+            rwo.observation.object_designation =
+                rwo.observation.object_designation.substr(0, end + 1);
         }
-        
+
         // Parse discovery asterisk (column 16)
         if (line.length() > 15 && line[15] != ' ') {
             rwo.observation.is_discovery = (line[15] == '*' || line[15] == 'A');
         }
-        
-        // Parse date (columns 18-34, starting at index 17): "YYYY MM DD.dddddddddd"  
+
+        // Parse date (columns 18-34, starting at index 17): "YYYY MM
+        // DD.dddddddddd"
         std::string date_str = line.substr(17, 17);
-        
+
         std::istringstream date_iss(date_str);
         int year, month;
         double day;
         date_iss >> year >> month >> day;
-        
+
         // Convert to MJD
         int day_int = static_cast<int>(day);
         double fraction = day - day_int;
-        double mjd_val = astdyn::time::calendar_to_mjd(year, month, day_int, fraction);
+        double mjd_val =
+            astdyn::time::calendar_to_mjd(year, month, day_int, fraction);
         rwo.observation.time = time::EpochUTC::from_mjd(mjd_val);
-        
+
         // Parse RA (columns 51-62, starting at index 50): "HH MM SS.sss"
         std::string ra_str = line.substr(50, 12);
         std::istringstream ra_iss(ra_str);
@@ -224,8 +238,9 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
         double ra_s;
         ra_iss >> ra_h >> ra_m >> ra_s;
         double ra_deg = ra_h * 15.0 + ra_m * 0.25 + ra_s * (15.0 / 3600.0);
-        rwo.observation.ra = astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
-        
+        rwo.observation.ra =
+            astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
+
         // Parse Dec (columns 104-115, starting at index 103): "sDD MM SS.ss"
         std::string dec_str = line.substr(103, 12);
         char sign = dec_str[0];
@@ -235,24 +250,24 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
         dec_iss >> dec_d >> dec_m >> dec_s;
         double dec_deg = dec_d + dec_m / 60.0 + dec_s / 3600.0;
         if (sign == '-') dec_deg = -dec_deg;
-        rwo.observation.dec = astrometry::Declination(astrometry::Angle::from_deg(dec_deg));
-        
+        rwo.observation.dec =
+            astrometry::Declination(astrometry::Angle::from_deg(dec_deg));
+
         // Set default uncertainties
         rwo.observation.sigma_ra = astrometry::Angle::from_arcsec(0.5);
         rwo.observation.sigma_dec = astrometry::Angle::from_arcsec(0.5);
-        
+
     } catch (...) {
         throw std::runtime_error("Failed to parse RWO line");
     }
-    
+
     // Extended columns (if present): weights, residuals
     if (line.length() > 80) {
         try {
             std::istringstream iss(line.substr(80));
-            iss >> rwo.weight_ra >> rwo.weight_dec 
-                >> rwo.residual_ra >> rwo.residual_dec
-                >> rwo.selection_flag;
-            
+            iss >> rwo.weight_ra >> rwo.weight_dec >> rwo.residual_ra >>
+                rwo.residual_dec >> rwo.selection_flag;
+
             rwo.outlier = (rwo.weight_ra == 0.0 || rwo.weight_dec == 0.0);
         } catch (...) {
             // If extended columns fail to parse, use defaults
@@ -264,26 +279,24 @@ RWOObservation RWOFileHandler::parseLine(const std::string& line) {
             rwo.outlier = false;
         }
     }
-    
+
     return rwo;
 }
 
 std::string RWOFileHandler::formatLine(const RWOObservation& obs) {
     // Format standard MPC 80-column line + extensions
     std::ostringstream oss;
-    
+
     // MPC format (simplified)
     oss << std::left << std::setw(12) << obs.observation.object_designation;
     // ... (full MPC formatting would go here)
-    
+
     // Extended fields
-    oss << std::fixed << std::setprecision(2)
-        << " " << std::setw(6) << obs.weight_ra
-        << " " << std::setw(6) << obs.weight_dec
-        << " " << std::setw(8) << obs.residual_ra
-        << " " << std::setw(8) << obs.residual_dec
-        << " " << obs.selection_flag;
-    
+    oss << std::fixed << std::setprecision(2) << " " << std::setw(6)
+        << obs.weight_ra << " " << std::setw(6) << obs.weight_dec << " "
+        << std::setw(8) << obs.residual_ra << " " << std::setw(8)
+        << obs.residual_dec << " " << obs.selection_flag;
+
     return oss.str();
 }
 
@@ -291,19 +304,19 @@ std::string RWOFileHandler::formatLine(const RWOObservation& obs) {
 // AstDynConfigManager Implementation
 // ============================================================================
 
-bool AstDynConfigManager::loadConfiguration(const std::string& base_path, 
+bool AstDynConfigManager::loadConfiguration(const std::string& base_path,
                                             const std::string& object_name) {
     object_name_ = object_name;
-    
+
     // Option parsing (.opt) removed in favor of JSON
     // Only loading elements and observations here
-    
+
     // Load .oef file (required)
     std::string oef_file = base_path + "/" + object_name + ".oef";
     if (!loadOEF(oef_file)) {
         return false;
     }
-    
+
     // Try .rwo first, then .obs
     std::string rwo_file = base_path + "/" + object_name + ".rwo";
     if (!loadRWO(rwo_file)) {
@@ -312,7 +325,7 @@ bool AstDynConfigManager::loadConfiguration(const std::string& base_path,
             std::cerr << "Warning: No observation file found\n";
         }
     }
-    
+
     return true;
 }
 
@@ -327,7 +340,8 @@ KeplerianElements AstDynConfigManager::getOriginalElements() const {
     return oef_data_.keplerian;
 }
 
-std::vector<OpticalObservation> AstDynConfigManager::getValidObservations() const {
+std::vector<OpticalObservation> AstDynConfigManager::getValidObservations()
+    const {
     std::vector<OpticalObservation> valid_obs;
     for (const auto& rwo : observations_) {
         if (rwo.weight_ra > 0.0 && rwo.weight_dec > 0.0) {
@@ -337,25 +351,27 @@ std::vector<OpticalObservation> AstDynConfigManager::getValidObservations() cons
     return valid_obs;
 }
 
-bool AstDynConfigManager::saveConfiguration(const std::string& base_path, 
-                                            const std::string& object_name) const {
+bool AstDynConfigManager::saveConfiguration(
+    const std::string& base_path, const std::string& object_name) const {
     try {
         // Option saving removed
-        
+
         // Save .oef
-        OEFFileHandler::write(base_path + "/" + object_name + ".oef", oef_data_);
-        
+        OEFFileHandler::write(base_path + "/" + object_name + ".oef",
+                              oef_data_);
+
         // Save .rwo
-        RWOFileHandler::write(base_path + "/" + object_name + ".rwo", observations_);
-        
+        RWOFileHandler::write(base_path + "/" + object_name + ".rwo",
+                              observations_);
+
         return true;
     } catch (...) {
         return false;
     }
 }
 
-bool AstDynConfigManager::exportForLegacyFortran(const std::string& output_dir, 
-                                                 const std::string& object_name) const {
+bool AstDynConfigManager::exportForLegacyFortran(
+    const std::string& output_dir, const std::string& object_name) const {
     return saveConfiguration(output_dir, object_name);
 }
 
@@ -382,7 +398,7 @@ bool AstDynConfigManager::loadOBS(const std::string& filename) {
     try {
         // Load standard MPC observations
         auto mpc_obs = MPCReader::readFile(filename);
-        
+
         // Convert to RWO format
         observations_.clear();
         for (const auto& obs : mpc_obs) {
@@ -398,4 +414,4 @@ bool AstDynConfigManager::loadOBS(const std::string& filename) {
     }
 }
 
-} // namespace astdyn::config
+}  // namespace astdyn::config

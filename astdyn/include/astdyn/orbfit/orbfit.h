@@ -8,7 +8,8 @@
  * Pipeline:
  *  1. Initial Orbit Determination (Gauss method)            → iod.h
  *  2. N-body propagation (Dormand-Prince RK45 + STM)        → integrator.h
- *  3. Differential Corrections (Gauss-Newton / LM)          → differential_corrections.h
+ *  3. Differential Corrections (Gauss-Newton / LM)          →
+ * differential_corrections.h
  *  4. Uncertainty propagation & risk assessment             → uncertainty.h
  *
  * References:
@@ -33,19 +34,18 @@ namespace orbfit {
 //  Full pipeline: IOD + DC
 // ─────────────────────────────────────────────────────────────
 struct PipelineResult {
-    GaussSolution   iod;
-    FitResult       fit;
+    GaussSolution iod;
+    FitResult fit;
     ConfidenceEllipsoid ellipsoid;
 };
 
 inline PipelineResult run_pipeline(const std::vector<Observation>& obs,
-                                    const DCOptions& dco = {})
-{
-    if(obs.size() < 3)
+                                   const DCOptions& dco = {}) {
+    if (obs.size() < 3)
         throw std::runtime_error("Pipeline requires at least 3 observations");
 
     // Step 1: Initial orbit determination
-    auto [i1,i2,i3] = select_iod_obs(obs);
+    auto [i1, i2, i3] = select_iod_obs(obs);
     GaussSolution iod = gauss_iod(obs[i1], obs[i2], obs[i3]);
 
     // Step 2: Differential corrections
@@ -53,10 +53,10 @@ inline PipelineResult run_pipeline(const std::vector<Observation>& obs,
 
     // Step 3: Confidence ellipsoid
     ConfidenceEllipsoid ell;
-    ell.covariance  = fit.covariance;
+    ell.covariance = fit.covariance;
     ell.sigma_level = 3.0;
 
     return {iod, fit, ell};
 }
 
-} // namespace orbfit
+}  // namespace orbfit

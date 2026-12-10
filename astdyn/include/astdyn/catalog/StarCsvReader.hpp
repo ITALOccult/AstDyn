@@ -33,9 +33,9 @@ namespace astdyn::catalog {
 
 /// Same as read_gaia_star_csv(), from a stream; @p source_name is used in the
 /// error messages.
-[[nodiscard]] std::vector<Star> read_gaia_star_csv(std::istream& input,
-                                                   const std::string& source_name);
+[[nodiscard]] std::vector<Star> read_gaia_star_csv(
+    std::istream& input, const std::string& source_name);
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_STARCSVREADER_HPP
+#endif  // ASTDYN_CATALOG_STARCSVREADER_HPP

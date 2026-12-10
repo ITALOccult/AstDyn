@@ -27,7 +27,9 @@ namespace astdyn::catalog {
  * @brief Exception thrown when the UCAC4 catalog has not been initialized.
  */
 struct UCAC4NotInitialized : std::runtime_error {
-    UCAC4NotInitialized() : std::runtime_error("UCAC4Catalog: not initialized — call initialize() first") {}
+    UCAC4NotInitialized()
+        : std::runtime_error(
+              "UCAC4Catalog: not initialized — call initialize() first") {}
 };
 
 /**
@@ -44,7 +46,8 @@ class UCAC4Catalog : public StellarCatalog {
 public:
     /**
      * @brief Initialize the catalog from the UCAC4 data directory.
-     * @param data_dir Path to the directory containing the UCAC4 zone files (u4b/).
+     * @param data_dir Path to the directory containing the UCAC4 zone files
+     * (u4b/).
      * @throws std::runtime_error if the directory cannot be opened.
      */
     static void initialize(const std::string& data_dir) {
@@ -82,13 +85,16 @@ public:
         return {};
     }
 
-    std::vector<Star> query_corridor(const CorridorQuery& params) const override {
+    std::vector<Star> query_corridor(
+        const CorridorQuery& params) const override {
         check_initialized();
         // TODO: implement corridor search over zone files
         return {};
     }
 
-    std::vector<Star> query_orbit(const OrbitQuery& params, ProgressCallback progress = nullptr) const override {
+    std::vector<Star> query_orbit(
+        const OrbitQuery& params,
+        ProgressCallback progress = nullptr) const override {
         check_initialized();
         // TODO: implement time-windowed orbit corridor search
         return {};
@@ -129,6 +135,6 @@ private:
     bool initialized_ = false;
 };
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_UCAC4_CATALOG_HPP
+#endif  // ASTDYN_CATALOG_UCAC4_CATALOG_HPP

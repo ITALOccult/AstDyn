@@ -32,7 +32,8 @@ struct SessionOptions {
     /// AstDyn YAML/JSON configuration; when set it is loaded first and the
     /// other fields only override what they name.
     std::string config_file;
-    /// Planetary SPK (DE440s/DE440/DE441). Default: default_planetary_ephemeris_path().
+    /// Planetary SPK (DE440s/DE440/DE441). Default:
+    /// default_planetary_ephemeris_path().
     std::string planetary_ephemeris_file;
     /// Asteroid perturber SPK (e.g. sb441-n16.bsp). Default: the engine's.
     std::string asteroid_ephemeris_file;
@@ -58,8 +59,11 @@ public:
     explicit Session(const SessionOptions& options);
 
     [[nodiscard]] AstDynEngine& engine() { return engine_; }
-    [[nodiscard]] const AstDynConfig& config() const { return engine_.config(); }
-    [[nodiscard]] std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris() const {
+    [[nodiscard]] const AstDynConfig& config() const {
+        return engine_.config();
+    }
+    [[nodiscard]] std::shared_ptr<ephemeris::PlanetaryEphemeris>
+    planetary_ephemeris() const {
         return planetary_ephemeris_;
     }
     [[nodiscard]] bool is_offline() const { return is_offline_; }
@@ -95,4 +99,4 @@ std::size_t load_observatory_codes(const std::string& file = {});
 /// Throws std::runtime_error naming @p what when @p path cannot be read.
 void require_readable_file(const std::string& path, const std::string& what);
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

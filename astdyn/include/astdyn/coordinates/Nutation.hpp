@@ -11,8 +11,8 @@
 namespace astdyn::coordinates {
 
 struct NutationAngles {
-    double longitude_rad;   ///< nutation in longitude, delta psi
-    double obliquity_rad;   ///< nutation in obliquity, delta epsilon
+    double longitude_rad;  ///< nutation in longitude, delta psi
+    double obliquity_rad;  ///< nutation in obliquity, delta epsilon
 };
 
 /// Nutation IAU 2000A; t_centuries is TT in Julian centuries since J2000.0.
@@ -23,11 +23,13 @@ struct NutationAngles {
 [[nodiscard]] NutationAngles nutation_iau2006a(double t_centuries);
 
 /// CIO locator s (IAU 2006/2000A) from the CIP coordinates x_rad, y_rad.
-[[nodiscard]] double cio_locator_rad(double t_centuries, double x_rad, double y_rad);
+[[nodiscard]] double cio_locator_rad(double t_centuries, double x_rad,
+                                     double y_rad);
 
-/// TIO locator s' (IAU 2000), from the mean secular rate of -47 microarcsec per century.
+/// TIO locator s' (IAU 2000), from the mean secular rate of -47 microarcsec per
+/// century.
 [[nodiscard]] double tio_locator_rad(double t_centuries);
 
-} // namespace astdyn::coordinates
+}  // namespace astdyn::coordinates
 
 #endif

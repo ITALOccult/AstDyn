@@ -3,10 +3,10 @@
  * @brief JPL DE441 ephemeris provider (Native SPK Reader)
  * @author AstDyn Team
  * @date 2025-12-09
- * 
+ *
  * Requires:
  * - de441.bsp file (~3.3 GB) or equivalent SPK kernels
- * 
+ *
  * Accuracy: ~cm level
  * Epoch: 1550-2650
  */
@@ -18,20 +18,20 @@
 #include "astdyn/time/epoch.hpp"
 #include <string>
 #include <stdexcept>
-#include <memory> 
+#include <memory>
 
 namespace astdyn::io {
-    class SPKReader;
+class SPKReader;
 }
 
 namespace astdyn::ephemeris {
 
 /**
  * @brief JPL DE441 ephemeris provider (Native Implementation)
- * 
+ *
  * Ultra-precise planetary ephemerides from JPL.
  * Uses native specific SPK reader (Dependency-Free).
- * 
+ *
  * Accuracy: ~cm level
  * Speed: Fast (direct access)
  */
@@ -39,22 +39,25 @@ class DE441Provider : public EphemerisProvider {
 public:
     /**
      * @brief Construct DE441 provider
-     * 
+     *
      * @param bsp_file Path to de441.bsp file
      * @throws std::runtime_error if file cannot be loaded
      */
     explicit DE441Provider(const std::string& bsp_file);
-    
+
     ~DE441Provider() override;
-    
-    math::Vector3<core::GCRF, physics::Distance> getPosition(CelestialBody body, time::EpochTDB t) override;
-    math::Vector3<core::GCRF, physics::Velocity> getVelocity(CelestialBody body, time::EpochTDB t) override;
-    physics::CartesianStateTyped<core::GCRF> getState(CelestialBody body, time::EpochTDB t) override;
-    
+
+    math::Vector3<core::GCRF, physics::Distance> getPosition(
+        CelestialBody body, time::EpochTDB t) override;
+    math::Vector3<core::GCRF, physics::Velocity> getVelocity(
+        CelestialBody body, time::EpochTDB t) override;
+    physics::CartesianStateTyped<core::GCRF> getState(
+        CelestialBody body, time::EpochTDB t) override;
+
     std::string getName() const override { return "JPL DE441 (Native)"; }
-    double getAccuracy() const override { return 0.001; } // ~1 mas
+    double getAccuracy() const override { return 0.001; }  // ~1 mas
     bool isAvailable() const override { return loaded_; }
-    
+
 private:
     bool loaded_ = false;
     std::string bsp_file_;
@@ -64,13 +67,14 @@ private:
      * @brief Convert CelestialBody to NAIF ID
      */
     int bodyToNAIFId(CelestialBody body) const;
-    
+
     /**
      * @brief Read full state from SPK (Single access)
      */
-    Eigen::Matrix<double, 6, 1> readState(CelestialBody body, time::EpochTDB t) const;
+    Eigen::Matrix<double, 6, 1> readState(CelestialBody body,
+                                          time::EpochTDB t) const;
 };
 
-} // namespace astdyn::ephemeris
+}  // namespace astdyn::ephemeris
 
-#endif // ASTDYN_DE441_PROVIDER_HPP
+#endif  // ASTDYN_DE441_PROVIDER_HPP

@@ -61,16 +61,22 @@ static json event_to_json(const OccultationEvent& ev) {
 
     // ---- <Event> timing + <Elements> besseliani --------------------------
     j["event"] = {
-        {"year", ev.year}, {"month", ev.month}, {"day", ev.day},
+        {"year", ev.year},
+        {"month", ev.month},
+        {"day", ev.day},
         {"ut_closest_h", ev.ut_closest_h},
         {"duration_s", ev.duration_s},
     };
     j["elements"] = {
         {"source", ev.elements_source},
-        {"x", ev.x}, {"y", ev.y},
-        {"dx", ev.dx}, {"dy", ev.dy},
-        {"d2x", ev.d2x}, {"d2y", ev.d2y},
-        {"d3x", ev.d3x}, {"d3y", ev.d3y},
+        {"x", ev.x},
+        {"y", ev.y},
+        {"dx", ev.dx},
+        {"dy", ev.dy},
+        {"d2x", ev.d2x},
+        {"d2y", ev.d2y},
+        {"d3x", ev.d3x},
+        {"d3y", ev.d3y},
         {"nonlinearity_index", ev.nonlinearity_index},
     };
 
@@ -118,7 +124,8 @@ static json event_to_json(const OccultationEvent& ev) {
     return j;
 }
 
-std::string OccultationJSONIO::write_string(const std::vector<OccultationEvent>& events) {
+std::string OccultationJSONIO::write_string(
+    const std::vector<OccultationEvent>& events) {
     json root;
     root["events"] = json::array();
     for (const auto& ev : events) {
@@ -136,4 +143,4 @@ bool OccultationJSONIO::write_file(const std::vector<OccultationEvent>& events,
     return out.good();
 }
 
-} // namespace astdyn::io
+}  // namespace astdyn::io

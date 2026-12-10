@@ -16,6 +16,6 @@ struct MultiBodyState {
     math::Vector3<core::ECLIPJ2000, physics::Velocity> velocity;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_MULTIBODY_TYPES_HPP
+#endif  // ASTDYN_PROPAGATION_MULTIBODY_TYPES_HPP

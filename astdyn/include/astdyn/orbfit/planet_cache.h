@@ -1,6 +1,7 @@
 #pragma once
-// planet_cache.h — must be included BEFORE integrator.h or after overriding planet_state
-// Patches orbfit::planet_state with a simple time-indexed cache (LRU-1 per planet)
+// planet_cache.h — must be included BEFORE integrator.h or after overriding
+// planet_state Patches orbfit::planet_state with a simple time-indexed cache
+// (LRU-1 per planet)
 
 #include "constants.h"
 #include "linalg.h"
@@ -24,26 +25,24 @@ inline PlanetState planet_state_cached(int pid, double t) {
     static std::array<CachedPlanetState, 9> cache{};
     auto& c = cache[pid];
     if (std::abs(c.t_cached - t) < 1e-9) return c.state;
-    c.state    = planet_state(pid, t);
+    c.state = planet_state(pid, t);
     c.t_cached = t;
     return c.state;
 }
 
 // Faster EOM using cache
-inline State6 eom_fast(const State6& s, double t,
-                        bool perturbers = true,
-                        bool relativistic = false)
-{
-    Vec3 r{s[0],s[1],s[2]};
-    Vec3 v{s[3],s[4],s[5]};
-    double rv  = r.norm();
-    double rv3 = rv*rv*rv;
-    Vec3 acc   = r * (-GM_SUN / rv3);
+inline State6 eom_fast(const State6& s, double t, bool perturbers = true,
+                       bool relativistic = false) {
+    Vec3 r{s[0], s[1], s[2]};
+    Vec3 v{s[3], s[4], s[5]};
+    double rv = r.norm();
+    double rv3 = rv * rv * rv;
+    Vec3 acc = r * (-GM_SUN / rv3);
 
     if (perturbers) {
         for (int pid = 0; pid < 8; pid++) {
             auto ps = planet_state_cached(pid, t);
-            Vec3   dp  = r - ps.pos;
+            Vec3 dp = r - ps.pos;
             double dp3 = std::pow(dp.norm(), 3.0);
             double rp3 = std::pow(ps.pos.norm(), 3.0);
             acc -= dp * (ps.gm / dp3);
@@ -53,4 +52,4 @@ inline State6 eom_fast(const State6& s, double t,
     return {v.x, v.y, v.z, acc.x, acc.y, acc.z};
 }
 
-} // namespace orbfit
+}  // namespace orbfit

@@ -37,8 +37,10 @@ namespace astdyn::propagation {
 // --- individual analytic pieces (exposed for testing/reuse) --------------
 astdyn::Matrix3d kepler_hessian(const astdyn::Vector3d& u, double mu);
 astdyn::math::Tensor3 kepler_third(const astdyn::Vector3d& u, double mu);
-astdyn::Matrix3d j2_hessian(const astdyn::Vector3d& r, double mu, double j2, double r_eq);
-astdyn::math::Tensor3 j2_third(const astdyn::Vector3d& r, double mu, double j2, double r_eq);
+astdyn::Matrix3d j2_hessian(const astdyn::Vector3d& r, double mu, double j2,
+                            double r_eq);
+astdyn::math::Tensor3 j2_third(const astdyn::Vector3d& r, double mu, double j2,
+                               double r_eq);
 
 }  // namespace astdyn::propagation
 

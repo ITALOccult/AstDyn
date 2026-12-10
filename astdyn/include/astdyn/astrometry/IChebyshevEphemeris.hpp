@@ -9,7 +9,8 @@
 namespace astdyn::astrometry {
 
 /**
- * @brief Interface for high-performance asteroid ephemeris using Chebyshev segments.
+ * @brief Interface for high-performance asteroid ephemeris using Chebyshev
+ * segments.
  */
 class IChebyshevEphemeris {
 public:
@@ -19,21 +20,24 @@ public:
      * @brief Evaluate position at a specific epoch.
      * @return {RA [deg], Dec [deg], Distance [AU]}
      */
-    virtual std::tuple<double, double, double> evaluate(time::EpochTDB epoch) const = 0;
+    virtual std::tuple<double, double, double> evaluate(
+        time::EpochTDB epoch) const = 0;
 
     /**
      * @brief Evaluate position and analytical velocity at a specific epoch.
      * @return {{RA, Dec, Dist}, {vRA, vDec, vDist}}
      */
-    virtual std::pair<std::tuple<double, double, double>, std::tuple<double, double, double>> 
+    virtual std::pair<std::tuple<double, double, double>,
+                      std::tuple<double, double, double>>
     evaluate_full(time::EpochTDB epoch) const = 0;
 
     virtual time::EpochTDB start_epoch() const = 0;
     virtual time::EpochTDB end_epoch() const = 0;
     virtual size_t num_segments() const = 0;
-    virtual const catalog::ChebyshevSegment& get_segment(time::EpochTDB epoch) const = 0;
+    virtual const catalog::ChebyshevSegment& get_segment(
+        time::EpochTDB epoch) const = 0;
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_I_CHEBYSHEV_EPHEMERIS_HPP
+#endif  // ASTDYN_ASTROMETRY_I_CHEBYSHEV_EPHEMERIS_HPP

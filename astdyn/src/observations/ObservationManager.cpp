@@ -31,9 +31,9 @@ void ObservationManager::add(const OpticalObservation& obs) {
 
 void ObservationManager::sort_by_time() {
     std::sort(observations_.begin(), observations_.end(),
-        [](const OpticalObservation& a, const OpticalObservation& b) {
-            return a.time.mjd() < b.time.mjd();
-        });
+              [](const OpticalObservation& a, const OpticalObservation& b) {
+                  return a.time.mjd() < b.time.mjd();
+              });
 }
 
 void ObservationManager::load_biases(const std::string& filename) {
@@ -46,8 +46,9 @@ void ObservationManager::load_biases(const std::string& filename) {
         std::stringstream ss(line);
         std::string code;
         double ra_bias, dec_bias;
-        if (std::getline(ss, code, ',') && (ss >> ra_bias) && ss.ignore() && (ss >> dec_bias)) {
-            catalog_biases_[code] = {astrometry::Angle::from_arcsec(ra_bias), 
+        if (std::getline(ss, code, ',') && (ss >> ra_bias) && ss.ignore() &&
+            (ss >> dec_bias)) {
+            catalog_biases_[code] = {astrometry::Angle::from_arcsec(ra_bias),
                                      astrometry::Angle::from_arcsec(dec_bias)};
         }
     }
@@ -63,4 +64,4 @@ void ObservationManager::apply_biases() {
     }
 }
 
-} // namespace astdyn::observations
+}  // namespace astdyn::observations

@@ -403,8 +403,9 @@ inline constexpr PerturberRecord PERTURBERS[] = {
     {90377, 2090377, 66.98077008, "Sedna"},
 };
 
-inline constexpr int PERTURBER_COUNT = static_cast<int>(sizeof(PERTURBERS) / sizeof(PERTURBERS[0]));
+inline constexpr int PERTURBER_COUNT =
+    static_cast<int>(sizeof(PERTURBERS) / sizeof(PERTURBERS[0]));
 
-} // namespace astdyn::ephemeris::de441
+}  // namespace astdyn::ephemeris::de441
 
-#endif // ASTDYN_EPHEMERIS_DE441_PERTURBERS_HPP
+#endif  // ASTDYN_EPHEMERIS_DE441_PERTURBERS_HPP

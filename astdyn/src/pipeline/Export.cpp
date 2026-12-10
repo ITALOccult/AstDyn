@@ -31,7 +31,6 @@ bool magnitudine_disponibile(double m) {
     return m > -2.0 && m < 30.0;
 }
 
-
 /// A directory that cannot be created is not an exception here: the writer that
 /// follows fails to open the file and returns false, the outcome callers check.
 void create_parent_directory(const std::string& path) {
@@ -40,7 +39,7 @@ void create_parent_directory(const std::string& path) {
     if (!parent.empty()) std::filesystem::create_directories(parent, ignored);
 }
 
-} // namespace
+}  // namespace
 
 /// Denominazione posizionale Jhhmmss.ss+ddmmss.s a partire dalle coordinate.
 ///
@@ -58,7 +57,13 @@ std::string positional_star_designation(double ra_ore, double dec_gradi) {
     int rm = static_cast<int>(rm_f);
     double rs = (rm_f - rm) * 60.0;
     // il centesimo di secondo puo' arrotondare a 60: si riporta
-    if (rs >= 59.995) { rs = 0.0; if (++rm == 60) { rm = 0; if (++rh == 24) rh = 0; } }
+    if (rs >= 59.995) {
+        rs = 0.0;
+        if (++rm == 60) {
+            rm = 0;
+            if (++rh == 24) rh = 0;
+        }
+    }
 
     // Dec in gradi, primi, secondi con un decimale
     const char segno = (dec_gradi < 0.0) ? '-' : '+';
@@ -67,7 +72,13 @@ std::string positional_star_designation(double ra_ore, double dec_gradi) {
     double dm_f = (d - dd) * 60.0;
     int dm = static_cast<int>(dm_f);
     double ds = (dm_f - dm) * 60.0;
-    if (ds >= 59.95) { ds = 0.0; if (++dm == 60) { dm = 0; ++dd; } }
+    if (ds >= 59.95) {
+        ds = 0.0;
+        if (++dm == 60) {
+            dm = 0;
+            ++dd;
+        }
+    }
 
     // Convenzione verificata sul riferimento J175336.90-214720.9, ottenuto da
     // RA 17.89358196 h (36.895056 s) e Dec -21.78915475 deg (20.957100 arcsec):
@@ -77,8 +88,8 @@ std::string positional_star_designation(double ra_ore, double dec_gradi) {
     ds = std::floor(ds * 10.0) / 10.0;
 
     char buf[32];
-    std::snprintf(buf, sizeof(buf), "J%02d%02d%05.2f%c%02d%02d%04.1f",
-                  rh, rm, rs, segno, dd, dm, ds);
+    std::snprintf(buf, sizeof(buf), "J%02d%02d%05.2f%c%02d%02d%04.1f", rh, rm,
+                  rs, segno, dd, dm, ds);
     return buf;
 }
 
@@ -88,13 +99,16 @@ constexpr double kMagAssente = 99.0;
 /// G, BP e RP della stella: dal catalogo se le ha, altrimenti dall'archivio
 /// Gaia (il nostro estratto SQLite porta solo la G).
 static bool ha_colore(const catalog::StarPhotometry& fotometria) {
-    return magnitudine_disponibile(fotometria.bp_mag) && magnitudine_disponibile(fotometria.rp_mag);
+    return magnitudine_disponibile(fotometria.bp_mag) &&
+           magnitudine_disponibile(fotometria.rp_mag);
 }
 
 static catalog::StarPhotometry fotometria_gaia(const catalog::Star& stella) {
-    catalog::StarPhotometry fotometria{stella.g_mag, stella.bp_mag, stella.rp_mag};
+    catalog::StarPhotometry fotometria{stella.g_mag, stella.bp_mag,
+                                       stella.rp_mag};
     if (ha_colore(fotometria)) return fotometria;
-    if (auto da_archivio = catalog::GaiaDR3Catalog::instance().fetch_photometry(stella.source_id))
+    if (auto da_archivio = catalog::GaiaDR3Catalog::instance().fetch_photometry(
+            stella.source_id))
         fotometria = *da_archivio;
     // Anche una lista --star senza BP/RP restituisce una fotometria (solo G):
     // l'avviso va dato su quello che manca, non su come lo si e' cercato.
@@ -107,19 +121,26 @@ static catalog::StarPhotometry fotometria_gaia(const catalog::Star& stella) {
 /// Occult4 vuole V e R di Johnson-Cousins, non G/BP/RP: senza colore la G resta
 /// il surrogato di V. La B si lascia assente: lo scrittore la ricava da V e R
 /// con la relazione di Occult4, come fa Occult4 stesso per le stelle Gaia.
-static void assegna_magnitudini_johnson(const catalog::Star& stella, OccultationEvent& ev) {
+static void assegna_magnitudini_johnson(const catalog::Star& stella,
+                                        OccultationEvent& ev) {
     const auto fotometria = fotometria_gaia(stella);
     ev.mag_b = kMagAssente;
-    ev.mag_v = magnitudine_disponibile(fotometria.g_mag) ? fotometria.g_mag : kMagAssente;
+    ev.mag_v = magnitudine_disponibile(fotometria.g_mag) ? fotometria.g_mag
+                                                         : kMagAssente;
     ev.mag_r = kMagAssente;
-    if (!magnitudine_disponibile(fotometria.g_mag) || !magnitudine_disponibile(fotometria.bp_mag)
-        || !magnitudine_disponibile(fotometria.rp_mag)) return;
+    if (!magnitudine_disponibile(fotometria.g_mag) ||
+        !magnitudine_disponibile(fotometria.bp_mag) ||
+        !magnitudine_disponibile(fotometria.rp_mag))
+        return;
     const double bp_rp_mag = fotometria.bp_mag - fotometria.rp_mag;
-    if (auto v = catalog::johnson_v_from_gaia(fotometria.g_mag, bp_rp_mag)) ev.mag_v = *v;
-    if (auto r = catalog::cousins_r_from_gaia(fotometria.g_mag, bp_rp_mag)) ev.mag_r = *r;
+    if (auto v = catalog::johnson_v_from_gaia(fotometria.g_mag, bp_rp_mag))
+        ev.mag_v = *v;
+    if (auto r = catalog::cousins_r_from_gaia(fotometria.g_mag, bp_rp_mag))
+        ev.mag_r = *r;
 }
 
-OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements& el,
+OccultationEvent to_occult_event(const Candidate& cand,
+                                 const KeplerianElements& el,
                                  const AsteroidPhysics& physics) {
     AsteroidPhysics body = physics;
     if (body.name.empty()) body.name = catalog_asteroid_name(cand.asteroid_id);
@@ -133,45 +154,58 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     OccultationEvent ev;
 
     const time::EpochUTC t_utc = time::to_utc(pr.t_ca);
-    const time::EpochTT  t_tt  = time::to_tt(t_utc);
+    const time::EpochTT t_tt = time::to_tt(t_utc);
     auto [ey, em, ed, efrac] = time::mjd_to_calendar(t_utc.mjd());
 
     // ---- <Elements> : the payload Occult4 uses to draw the path -----------
     ev.elements_source = "AstDyn";
-    ev.duration_s   = pr.max_duration.to_seconds();
-    ev.year = ey; ev.month = em; ev.day = ed;
+    ev.duration_s = pr.max_duration.to_seconds();
+    ev.year = ey;
+    ev.month = em;
+    ev.day = ed;
     ev.ut_closest_h = efrac * 24.0;
-    ev.x  = pr.xi_ca.to_m()  / kEarthRadiusM;
-    ev.y  = pr.eta_ca.to_m() / kEarthRadiusM;
-    ev.dx = pr.dxi_dt.to_ms()  * 3600.0 / kEarthRadiusM;
+    ev.x = pr.xi_ca.to_m() / kEarthRadiusM;
+    ev.y = pr.eta_ca.to_m() / kEarthRadiusM;
+    ev.dx = pr.dxi_dt.to_ms() * 3600.0 / kEarthRadiusM;
     ev.dy = pr.deta_dt.to_ms() * 3600.0 / kEarthRadiusM;
-    // Termini di ordine superiore, nelle unita' del formato: raggi terrestri per
-    // ora elevata alla potenza corrispondente. Il polinomio di Occult4 e'
+    // Termini di ordine superiore, nelle unita' del formato: raggi terrestri
+    // per ora elevata alla potenza corrispondente. Il polinomio di Occult4 e'
     //     x(t) = x + dx t + d2x t^2 + d3x t^3
     // quindi i coefficienti includono gia' il fattoriale.
     constexpr double ORA = 3600.0;
-    ev.d2x = 0.5 * pr.d2xi_dt2  * ORA * ORA / kEarthRadiusM;
+    ev.d2x = 0.5 * pr.d2xi_dt2 * ORA * ORA / kEarthRadiusM;
     ev.d2y = 0.5 * pr.d2eta_dt2 * ORA * ORA / kEarthRadiusM;
-    ev.d3x = pr.d3xi_dt3  * ORA * ORA * ORA / (6.0 * kEarthRadiusM);
+    ev.d3x = pr.d3xi_dt3 * ORA * ORA * ORA / (6.0 * kEarthRadiusM);
     ev.d3y = pr.d3eta_dt3 * ORA * ORA * ORA / (6.0 * kEarthRadiusM);
 
-    // Gli elementi del formato sono sull'equatore della data (vedi fundamental_plane_j2000_to_date).
+    // Gli elementi del formato sono sull'equatore della data (vedi
+    // fundamental_plane_j2000_to_date).
     {
-        const double ra = (pr.has_apparent_star ? pr.star_ra_apparent : cand.star.ra).to_rad();
-        const double dec = (pr.has_apparent_star ? pr.star_dec_apparent : cand.star.dec).to_rad();
-        const Eigen::Matrix2d alla_data = coordinates::fundamental_plane_j2000_to_date(t_tt, ra, dec);
+        const double ra =
+            (pr.has_apparent_star ? pr.star_ra_apparent : cand.star.ra)
+                .to_rad();
+        const double dec =
+            (pr.has_apparent_star ? pr.star_dec_apparent : cand.star.dec)
+                .to_rad();
+        const Eigen::Matrix2d alla_data =
+            coordinates::fundamental_plane_j2000_to_date(t_tt, ra, dec);
         auto ruota = [&alla_data](double& u, double& v) {
             const Eigen::Vector2d r = alla_data * Eigen::Vector2d(u, v);
-            u = r.x(); v = r.y();
+            u = r.x();
+            v = r.y();
         };
-        ruota(ev.x, ev.y); ruota(ev.dx, ev.dy); ruota(ev.d2x, ev.d2y); ruota(ev.d3x, ev.d3y);
+        ruota(ev.x, ev.y);
+        ruota(ev.dx, ev.dy);
+        ruota(ev.d2x, ev.d2y);
+        ruota(ev.d3x, ev.d3y);
     }
 
     // ---- <Earth> ----------------------------------------------------------
     ev.substellar_lon_deg = pr.substar_lon.to_deg();
-    ev.substellar_lat_deg = pr.substar_lat.to_deg();   // geocentric == apparent Dec
-    ev.subsolar_lon_deg   = pr.subsolar_lon.to_deg();
-    ev.subsolar_lat_deg   = pr.subsolar_lat.to_deg();
+    ev.substellar_lat_deg =
+        pr.substar_lat.to_deg();  // geocentric == apparent Dec
+    ev.subsolar_lon_deg = pr.subsolar_lon.to_deg();
+    ev.subsolar_lat_deg = pr.subsolar_lat.to_deg();
     ev.jwst = false;
 
     // ---- <Star> -----------------------------------------------------------
@@ -179,43 +213,44 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     // parallax applied, which is exactly what predict_at() returns when it is
     // called without an observer position.
     const auto s_ep = cand.star.predict_at(pr.t_ca);
-    ev.star_ra_h    = s_ep.ra().to_deg() / 15.0;
+    ev.star_ra_h = s_ep.ra().to_deg() / 15.0;
     ev.star_dec_deg = s_ep.dec().to_deg();
     // Identificativo posizionale: Occult4 non conosce i source_id di Gaia.
     // Il source_id resta nel JSON nativo, dove non crea problemi.
     ev.star_id = positional_star_designation(ev.star_ra_h, ev.star_dec_deg);
     ev.gaia_source_id = std::to_string(cand.star.source_id);
     assegna_magnitudini_johnson(cand.star, ev);
-    ev.star_diameter_mas = 0.0;   // not modelled
-    ev.double_star_code  = 0;
-    ev.k2_flag           = "";
+    ev.star_diameter_mas = 0.0;  // not modelled
+    ev.double_star_code = 0;
+    ev.k2_flag = "";
     {
         Angle ra_app, dec_app;
         // Occult4's "apparent of date" includes the annual aberration.
         if (pr.has_apparent_star)
-            coordinates::apparent_place(t_tt, pr.star_ra_apparent, pr.star_dec_apparent, ra_app, dec_app);
+            coordinates::apparent_place(t_tt, pr.star_ra_apparent,
+                                        pr.star_dec_apparent, ra_app, dec_app);
         else
-            coordinates::apparent_place(t_tt, s_ep.ra(), s_ep.dec(), ra_app, dec_app);
-        ev.star_app_ra_h    = ra_app.to_deg() / 15.0;
+            coordinates::apparent_place(t_tt, s_ep.ra(), s_ep.dec(), ra_app,
+                                        dec_app);
+        ev.star_app_ra_h = ra_app.to_deg() / 15.0;
         ev.star_app_dec_deg = dec_app.to_deg();
     }
-    ev.mag_drops_adjusted  = 0;
+    ev.mag_drops_adjusted = 0;
     // Nessun controllo sulle stelle vicine viene eseguito. La specifica
     // occelmnt: "Set to -1 if a check for nearby stars has not occurred".
     // Zero direbbe che abbiamo cercato entro 15 arcsec senza trovare nulla.
     ev.bright_nearby_count = -1;
-    ev.total_nearby_count  = -1;
+    ev.total_nearby_count = -1;
 
     // ---- <Object> ---------------------------------------------------------
     ev.object_number = ast_id;
-    ev.object_name   = ast_name.empty() ? ast_id : ast_name;
+    ev.object_name = ast_name.empty() ? ast_id : ast_name;
     // HG apparent magnitude. Occult4 writes -5.00 when it cannot compute one;
     // zero would claim an object brighter than Vega and poison the magnitude
     // drop below, so the sentinel is honoured rather than reinvented.
-    ev.object_mag = hg_magnitude(h_mag, g_slope,
-                                 pr.heliocentric_distance.to_au(),
-                                 pr.geocentric_distance.to_au(),
-                                 pr.phase_angle);
+    ev.object_mag =
+        hg_magnitude(h_mag, g_slope, pr.heliocentric_distance.to_au(),
+                     pr.geocentric_distance.to_au(), pr.phase_angle);
 
     // Magnitudini dell'asteroide in V e R come le scrive Occult4 quando non ha
     // dati di colore: V e' la magnitudine dell'asteroide, R = V - 0.45
@@ -230,45 +265,51 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     // corrispondente c'e' (anche ricavata, con la relazione di Occult4
     // R = 1.54 V - 0.54 B): con mag_r assente il calcolo dava 21.11.
     const auto calo = [](double stella, double asteroide) {
-        const double combinata = -2.5 * std::log10(std::pow(10.0, -0.4 * stella) +
-                                                   std::pow(10.0, -0.4 * asteroide));
+        const double combinata =
+            -2.5 * std::log10(std::pow(10.0, -0.4 * stella) +
+                              std::pow(10.0, -0.4 * asteroide));
         return asteroide - combinata;
     };
     double mag_r_stella = ev.mag_r;
-    if (!magnitudine_disponibile(mag_r_stella) && magnitudine_disponibile(ev.mag_b)
-        && magnitudine_disponibile(ev.mag_v)) {
+    if (!magnitudine_disponibile(mag_r_stella) &&
+        magnitudine_disponibile(ev.mag_b) &&
+        magnitudine_disponibile(ev.mag_v)) {
         mag_r_stella = 1.54 * ev.mag_v - 0.54 * ev.mag_b;
     }
     if (ev.object_mag > -5.0) {
-        if (magnitudine_disponibile(ev.mag_v)) ev.mag_drop_v = calo(ev.mag_v, ev.mag_v_asteroid);
-        if (magnitudine_disponibile(mag_r_stella)) ev.mag_drop_r = calo(mag_r_stella, ev.mag_r_asteroid);
+        if (magnitudine_disponibile(ev.mag_v))
+            ev.mag_drop_v = calo(ev.mag_v, ev.mag_v_asteroid);
+        if (magnitudine_disponibile(mag_r_stella))
+            ev.mag_drop_r = calo(mag_r_stella, ev.mag_r_asteroid);
     }
-    ev.diameter_km   = diameter_km;
-    ev.distance_au   = pr.geocentric_distance.to_au();
+    ev.diameter_km = diameter_km;
+    ev.distance_au = pr.geocentric_distance.to_au();
     ev.n_rings = 0;
     ev.n_moons = 0;
     // The format wants dRA in SECONDS OF TIME per hour; our rate is dRA (not
     // dRA*cos(dec)) in arcsec per hour, so only the 15 is needed.
-    ev.d_ra_s_hr   = pr.d_ra_arcsec_hr / 15.0;
+    ev.d_ra_s_hr = pr.d_ra_arcsec_hr / 15.0;
     ev.d_dec_as_hr = pr.d_dec_arcsec_hr;
     ev.taxonomy = "";
     ev.diameter_uncertainty_km = body.diameter_sigma_km;
-    ev.moon_in_planet_shadow   = 0;
+    ev.moon_in_planet_shadow = 0;
 
     // ---- <Orbit> : low-precision, for plotting only -----------------------
     auto [oy, om, od, ofrac] = time::mjd_to_calendar(el.epoch.mjd());
-    ev.equinox          = 0.0;      // J2000
+    ev.equinox = 0.0;  // J2000
     ev.mean_anomaly_deg = el.M.to_deg();
-    ev.epoch_year = oy; ev.epoch_month = om; ev.epoch_day = od;
-    ev.peri_deg           = el.omega.to_deg();
-    ev.node_deg           = el.node.to_deg();
-    ev.inclination_deg    = el.i.to_deg();
-    ev.eccentricity       = el.e;
+    ev.epoch_year = oy;
+    ev.epoch_month = om;
+    ev.epoch_day = od;
+    ev.peri_deg = el.omega.to_deg();
+    ev.node_deg = el.node.to_deg();
+    ev.inclination_deg = el.i.to_deg();
+    ev.eccentricity = el.e;
     ev.semi_major_axis_au = el.a.to_au();
-    ev.perihelion_au      = el.a.to_au() * (1.0 - el.e);
-    ev.h0          = h_mag;
-    ev.coeff_log_r = 5.0;           // standard for asteroids
-    ev.g_param     = g_slope;
+    ev.perihelion_au = el.a.to_au() * (1.0 - el.e);
+    ev.h0 = h_mag;
+    ev.coeff_log_r = 5.0;  // standard for asteroids
+    ev.g_param = g_slope;
 
     // ---- <Errors> : this is where SCOPE surfaces --------------------------
     // These fields are only meaningful when a covariance was supplied and
@@ -278,7 +319,7 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
 
     ev.err_major_as = pr.err_major.to_arcsec();
     ev.err_minor_as = pr.err_minor.to_arcsec();
-    ev.err_pa_deg   = pr.err_pa.to_deg();
+    ev.err_pa_deg = pr.err_pa.to_deg();
     // Occult4's field 5 is the quadrature sum of the two semi-axes: its
     // 0.0790 is sqrt(0.0690^2 + 0.0387^2) = 0.0791.
     ev.err_1sigma_as = std::hypot(ev.err_major_as, ev.err_minor_as);
@@ -293,8 +334,8 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     // physical quantity is written here and the discrepancy left visible rather
     // than papered over with a fudge.
     ev.err_path_widths = (have_cov && diameter_km > 0.0)
-                       ? pr.cross_track_uncertainty.to_km() / diameter_km
-                       : 0.0;
+                             ? pr.cross_track_uncertainty.to_km() / diameter_km
+                             : 0.0;
 
     // Stringhe canoniche della specifica occelmnt: Star+Assumed, Star+PEU,
     // Known errors, Assumed. "Known errors" richiede covarianze misurate per
@@ -308,15 +349,16 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     // vuol dire un valore nullo, impossibile (una stella singola ben misurata
     // ha RUWE ~1).
     ev.reliability = (cand.star.ruwe > 0.0) ? cand.star.ruwe : -1.0;
-    ev.duplicate_source    = -1;
+    ev.duplicate_source = -1;
     // Il moto proprio viene sempre da Gaia DR3 e mai da UCAC4: lo sappiamo.
-    ev.non_gaia_pm         = 0;
+    ev.non_gaia_pm = 0;
     ev.pm_added_from_ucac4 = 0;
 
-    // L'indice di nonlinearita' e' una quantita' SCOPE, non del formato occelmnt:
-    // viene riportato nel JSON nativo, in un campo proprio. Metterlo nella stringa
-    // della sorgente la rendeva diversa a ogni evento, impedendo a chi legge il
-    // file di riconoscere le predizioni come provenienti dalla stessa origine.
+    // L'indice di nonlinearita' e' una quantita' SCOPE, non del formato
+    // occelmnt: viene riportato nel JSON nativo, in un campo proprio. Metterlo
+    // nella stringa della sorgente la rendeva diversa a ogni evento, impedendo
+    // a chi legge il file di riconoscere le predizioni come provenienti dalla
+    // stessa origine.
     if (have_cov && pr.nonlinearity_index > 0.0) {
         ev.nonlinearity_index = pr.nonlinearity_index;
     }
@@ -339,30 +381,35 @@ OccultationEvent to_occult_event(const Candidate& cand, const KeplerianElements&
     {
         const auto now = std::chrono::system_clock::now().time_since_epoch();
         const double unix_s = std::chrono::duration<double>(now).count();
-        ev.prediction_mjd = 40587.0 + unix_s / 86400.0;   // MJD at 1970-01-01
+        ev.prediction_mjd = 40587.0 + unix_s / 86400.0;  // MJD at 1970-01-01
     }
 
     return ev;
 }
 
-bool write_occelmnt_xml(const std::vector<OccultationEvent>& events, const std::string& path) {
+bool write_occelmnt_xml(const std::vector<OccultationEvent>& events,
+                        const std::string& path) {
     create_parent_directory(path);
     return io::OccultationXMLIO::write_file(events, path);
 }
 
 std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates) {
     std::vector<int64_t> source_ids;
-    for (const auto& candidate : candidates) source_ids.push_back(candidate.star.source_id);
+    for (const auto& candidate : candidates)
+        source_ids.push_back(candidate.star.source_id);
     return catalog::GaiaDR3Catalog::instance().prefetch_photometry(source_ids);
 }
 
-bool write_events_json(const std::vector<OccultationEvent>& events, const std::string& path) {
+bool write_events_json(const std::vector<OccultationEvent>& events,
+                       const std::string& path) {
     create_parent_directory(path);
     return io::OccultationJSONIO::write_file(events, path);
 }
 
-bool write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
-                   std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris) {
+bool write_map_svg(
+    const std::vector<MapEntry>& entries, const std::string& path,
+    const MapView& view,
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris) {
     std::vector<ShadowPath> paths;
     std::vector<std::string> labels;
     std::vector<std::string> colors;
@@ -372,12 +419,14 @@ bool write_map_svg(const std::vector<MapEntry>& entries, const std::string& path
         colors.push_back(entry.color);
     }
     create_parent_directory(path);
-    return OccultationMapper::export_global_svg(paths, labels, colors, path, std::move(planetary_ephemeris),
-                                         Angle::from_deg(view.center_latitude_deg),
-                                         Angle::from_deg(view.center_longitude_deg), view.zoom);
+    return OccultationMapper::export_global_svg(
+        paths, labels, colors, path, std::move(planetary_ephemeris),
+        Angle::from_deg(view.center_latitude_deg),
+        Angle::from_deg(view.center_longitude_deg), view.zoom);
 }
 
-bool write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path) {
+bool write_paths_kml(const std::vector<MapEntry>& entries,
+                     const std::string& path) {
     std::vector<ShadowPath> paths;
     std::vector<std::string> labels;
     for (const auto& entry : entries) {
@@ -388,4 +437,4 @@ bool write_paths_kml(const std::vector<MapEntry>& entries, const std::string& pa
     return OccultationMapper::export_kml(paths, labels, path);
 }
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

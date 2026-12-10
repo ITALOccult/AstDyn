@@ -20,7 +20,8 @@
 
 namespace astdyn::math {
 
-template <class Frame> class Vec3;
+template <class Frame>
+class Vec3;
 
 /// Dimensionless unit vector expressed in @c Frame.
 template <class Frame>
@@ -42,15 +43,20 @@ public:
     [[nodiscard]] double z() const noexcept { return v_.z(); }
 
     /// Dot product is only defined between directions in the SAME frame.
-    [[nodiscard]] double dot(const Direction& o) const noexcept { return v_.dot(o.v_); }
-    [[nodiscard]] Direction cross(const Direction& o) const { return Direction(v_.cross(o.v_).normalized()); }
+    [[nodiscard]] double dot(const Direction& o) const noexcept {
+        return v_.dot(o.v_);
+    }
+    [[nodiscard]] Direction cross(const Direction& o) const {
+        return Direction(v_.cross(o.v_).normalized());
+    }
 
     /// Scaling a direction by a length yields a displacement.
     [[nodiscard]] Vec3<Frame> operator*(double metres) const;
 
 private:
     explicit Direction(const Eigen::Vector3d& v) : v_(v) {}
-    template <class, class> friend class Rotation;
+    template <class, class>
+    friend class Rotation;
     Eigen::Vector3d v_{0, 0, 0};
 };
 
@@ -60,11 +66,15 @@ class Vec3 {
 public:
     Vec3() = default;
 
-    [[nodiscard]] static Vec3 from_m(const Eigen::Vector3d& v) noexcept { return Vec3(v); }
+    [[nodiscard]] static Vec3 from_m(const Eigen::Vector3d& v) noexcept {
+        return Vec3(v);
+    }
     [[nodiscard]] static Vec3 from_m(double x, double y, double z) noexcept {
         return Vec3(Eigen::Vector3d(x, y, z));
     }
-    [[nodiscard]] static Vec3 zero() noexcept { return Vec3(Eigen::Vector3d::Zero()); }
+    [[nodiscard]] static Vec3 zero() noexcept {
+        return Vec3(Eigen::Vector3d::Zero());
+    }
 
     [[nodiscard]] const Eigen::Vector3d& to_m() const noexcept { return v_; }
     [[nodiscard]] double x_m() const noexcept { return v_.x(); }
@@ -73,17 +83,30 @@ public:
     [[nodiscard]] double norm_m() const noexcept { return v_.norm(); }
 
     /// Same-frame arithmetic only: Vec3<GCRF> + Vec3<ITRF> does not compile.
-    [[nodiscard]] Vec3 operator+(const Vec3& o) const noexcept { return Vec3(v_ + o.v_); }
-    [[nodiscard]] Vec3 operator-(const Vec3& o) const noexcept { return Vec3(v_ - o.v_); }
-    [[nodiscard]] Vec3 operator*(double s) const noexcept { return Vec3(v_ * s); }
-    [[nodiscard]] double dot(const Vec3& o) const noexcept { return v_.dot(o.v_); }
-    [[nodiscard]] double dot(const Direction<Frame>& d) const noexcept { return v_.dot(d.eigen()); }
+    [[nodiscard]] Vec3 operator+(const Vec3& o) const noexcept {
+        return Vec3(v_ + o.v_);
+    }
+    [[nodiscard]] Vec3 operator-(const Vec3& o) const noexcept {
+        return Vec3(v_ - o.v_);
+    }
+    [[nodiscard]] Vec3 operator*(double s) const noexcept {
+        return Vec3(v_ * s);
+    }
+    [[nodiscard]] double dot(const Vec3& o) const noexcept {
+        return v_.dot(o.v_);
+    }
+    [[nodiscard]] double dot(const Direction<Frame>& d) const noexcept {
+        return v_.dot(d.eigen());
+    }
 
-    [[nodiscard]] Direction<Frame> direction() const { return Direction<Frame>::from_eigen(v_); }
+    [[nodiscard]] Direction<Frame> direction() const {
+        return Direction<Frame>::from_eigen(v_);
+    }
 
 private:
     explicit Vec3(const Eigen::Vector3d& v) noexcept : v_(v) {}
-    template <class, class> friend class Rotation;
+    template <class, class>
+    friend class Rotation;
     Eigen::Vector3d v_{0, 0, 0};
 };
 
@@ -92,6 +115,6 @@ Vec3<Frame> Direction<Frame>::operator*(double metres) const {
     return Vec3<Frame>::from_m(v_ * metres);
 }
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
 #endif

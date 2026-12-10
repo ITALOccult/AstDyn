@@ -34,24 +34,25 @@ public:
         double velocity_rms_ms;  // from CovarianceMatrixAU::sigma_vel_ms()
     };
 
-    [[nodiscard]] static MonteCarloUncertainty make(std::shared_ptr<Propagator> propagator);
+    [[nodiscard]] static MonteCarloUncertainty make(
+        std::shared_ptr<Propagator> propagator);
 
-    // Samples from N(nominal, P) using Cholesky; each sample converted to Keplerian
+    // Samples from N(nominal, P) using Cholesky; each sample converted to
+    // Keplerian
     [[nodiscard]] std::vector<Sample> generate_samples(
         const physics::CartesianStateAU<core::ECLIPJ2000>& nominal,
         const physics::CovarianceMatrixAU<core::ECLIPJ2000>& covariance,
-        size_t n_samples = 10000,
-        uint64_t seed = 42);
+        size_t n_samples = 10000, uint64_t seed = 42);
 
     // Propagates ensemble in parallel if OpenMP is available.
     // NOTE: requires the Propagator to be thread-safe for OpenMP execution.
-    [[nodiscard]] std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>> propagate_ensemble(
-        const std::vector<Sample>& samples,
-        time::EpochTDB target_epoch,
-        Propagator& propagator);
+    [[nodiscard]] std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>
+    propagate_ensemble(const std::vector<Sample>& samples,
+                       time::EpochTDB target_epoch, Propagator& propagator);
 
     [[nodiscard]] Statistics compute_statistics(
-        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>& ensemble);
+        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
+            ensemble);
 
 private:
     explicit MonteCarloUncertainty(std::shared_ptr<Propagator> propagator);
@@ -65,19 +66,22 @@ private:
 
     [[nodiscard]] static Sample perturb_and_convert(
         const physics::CartesianStateAU<core::ECLIPJ2000>& nominal,
-        const Matrix6d& cholesky_factor,
-        const Eigen::VectorXd& z);
+        const Matrix6d& cholesky_factor, const Eigen::VectorXd& z);
 
-    [[nodiscard]] static physics::CartesianStateTyped<core::ECLIPJ2000> compute_ensemble_mean(
-        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>& ensemble);
+    [[nodiscard]] static physics::CartesianStateTyped<core::ECLIPJ2000>
+    compute_ensemble_mean(
+        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
+            ensemble);
 
-    [[nodiscard]] static physics::CovarianceMatrixAU<core::ECLIPJ2000> compute_ensemble_covariance(
-        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>& ensemble,
+    [[nodiscard]] static physics::CovarianceMatrixAU<core::ECLIPJ2000>
+    compute_ensemble_covariance(
+        const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
+            ensemble,
         const physics::CartesianStateAU<core::ECLIPJ2000>& mean_au);
 
     std::shared_ptr<Propagator> propagator_;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_MONTE_CARLO_UNCERTAINTY_HPP
+#endif  // ASTDYN_PROPAGATION_MONTE_CARLO_UNCERTAINTY_HPP

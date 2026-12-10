@@ -20,10 +20,13 @@ struct KeplerSolverOptions {
 };
 
 /**
- * @brief Computes a Newton-Raphson step for Kepler's equation: E - e*sin(E) - M = 0.
+ * @brief Computes a Newton-Raphson step for Kepler's equation: E - e*sin(E) - M
+ * = 0.
  * @return delta The adjustment to be applied to E.
  */
-[[nodiscard]] constexpr double kepler_newton_step(const double E_val, const double M_val, const double e_val) noexcept {
+[[nodiscard]] constexpr double kepler_newton_step(const double E_val,
+                                                  const double M_val,
+                                                  const double e_val) noexcept {
     const double f_val = E_val - e_val * std::sin(E_val) - M_val;
     const double f_prime = 1.0 - e_val * std::cos(E_val);
     return -f_val / f_prime;
@@ -40,9 +43,11 @@ struct KeplerSolverOptions {
  *
  * @param M Mean anomaly in Radians.
  * @param options Solver options (eccentricity, tolerance, max_iterations).
- * @return std::optional<Radian> Eccentric anomaly in [0, 2pi), or empty if e is not in [0, 1).
+ * @return std::optional<Radian> Eccentric anomaly in [0, 2pi), or empty if e is
+ * not in [0, 1).
  */
-[[nodiscard]] constexpr std::optional<Radian> solve_kepler_elliptic(const Radian M, const KeplerSolverOptions& options) noexcept {
+[[nodiscard]] constexpr std::optional<Radian> solve_kepler_elliptic(
+    const Radian M, const KeplerSolverOptions& options) noexcept {
     const double M_val = wrap_to_2pi(M).value;
     const double e_val = options.eccentricity;
     if (!(e_val >= 0.0 && e_val < 1.0)) return std::nullopt;
@@ -55,18 +60,24 @@ struct KeplerSolverOptions {
 
     // Bisection halves the bracket at least every other step: 200 steps cover
     // 2pi down to far below double precision whatever max_iterations says.
-    const int max_steps = options.max_iterations > 200 ? options.max_iterations : 200;
+    const int max_steps =
+        options.max_iterations > 200 ? options.max_iterations : 200;
     for (int iter = 0; iter < max_steps; ++iter) {
         const double f_val = E_val - e_val * std::sin(E_val) - M_val;
-        if (f_val > 0.0) hi = E_val; else lo = E_val;
+        if (f_val > 0.0)
+            hi = E_val;
+        else
+            lo = E_val;
         const double f_prime = 1.0 - e_val * std::cos(E_val);
         double next = E_val - f_val / f_prime;
         if (!(next > lo && next < hi)) next = 0.5 * (lo + hi);
-        if (std::abs(next - E_val) < options.tolerance || hi - lo < options.tolerance) {
+        if (std::abs(next - E_val) < options.tolerance ||
+            hi - lo < options.tolerance) {
             // One last Newton step: quadratic convergence takes the residual
             // from ~tolerance down to rounding level.
             const double f_next = next - e_val * std::sin(next) - M_val;
-            const double polished = next - f_next / (1.0 - e_val * std::cos(next));
+            const double polished =
+                next - f_next / (1.0 - e_val * std::cos(next));
             // next is within tolerance of the root and f' >= 1 - e > 0, so the
             // step cannot leave the neighbourhood of the root.
             return Radian(polished);
@@ -80,17 +91,22 @@ struct KeplerSolverOptions {
  * @brief Solves the hyperbolic Kepler equation for hyperbolic orbits (e > 1).
  *
  * Solves: e * sinh(H) - H = Mh,  where Mh is the hyperbolic mean anomaly.
- * Uses Newton-Raphson iteration: H_new = H - (e*sinh(H) - H - Mh) / (e*cosh(H) - 1)
+ * Uses Newton-Raphson iteration: H_new = H - (e*sinh(H) - H - Mh) / (e*cosh(H)
+ * - 1)
  *
  * @param Mh Hyperbolic mean anomaly (dimensionless).
- * @param options Solver options (eccentricity must be > 1, tolerance, max_iterations).
- * @return std::optional<double> Hyperbolic eccentric anomaly H, or empty if failed / e <= 1.
+ * @param options Solver options (eccentricity must be > 1, tolerance,
+ * max_iterations).
+ * @return std::optional<double> Hyperbolic eccentric anomaly H, or empty if
+ * failed / e <= 1.
  */
-[[nodiscard]] inline std::optional<double> solve_kepler_hyperbolic(const double Mh, const KeplerSolverOptions& options) noexcept {
+[[nodiscard]] inline std::optional<double> solve_kepler_hyperbolic(
+    const double Mh, const KeplerSolverOptions& options) noexcept {
     const double e = options.eccentricity;
-    if (e <= 1.0) return std::nullopt; // Guard: only for hyperbolic orbits
+    if (e <= 1.0) return std::nullopt;  // Guard: only for hyperbolic orbits
 
-    // Initial guess: for small |Mh|, H ≈ Mh/(e-1); for large |Mh|, H ≈ sign(Mh)*log(2|Mh|/e).
+    // Initial guess: for small |Mh|, H ≈ Mh/(e-1); for large |Mh|, H ≈
+    // sign(Mh)*log(2|Mh|/e).
     double H;
     if (std::abs(Mh) < 1.0) {
         H = Mh / (e - 1.0);
@@ -99,18 +115,18 @@ struct KeplerSolverOptions {
     }
 
     for (int iter = 0; iter < options.max_iterations; ++iter) {
-        const double f      = e * std::sinh(H) - H - Mh;
+        const double f = e * std::sinh(H) - H - Mh;
         const double f_prime = e * std::cosh(H) - 1.0;
-        if (std::abs(f_prime) < 1e-15) return std::nullopt; // Degenerate
-        const double delta  = -f / f_prime;
+        if (std::abs(f_prime) < 1e-15) return std::nullopt;  // Degenerate
+        const double delta = -f / f_prime;
         H += delta;
         if (std::abs(delta) < options.tolerance) {
             return H;
         }
     }
-    return std::nullopt; // Did not converge
+    return std::nullopt;  // Did not converge
 }
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
-#endif // ASTDYN_MATH_KEPLER_SOLVER_HPP
+#endif  // ASTDYN_MATH_KEPLER_SOLVER_HPP

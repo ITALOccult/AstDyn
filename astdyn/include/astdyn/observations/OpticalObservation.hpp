@@ -7,4 +7,4 @@
 
 #include "astdyn/observations/Observation.hpp"
 
-#endif // ASTDYN_OBSERVATIONS_OPTICAL_OBSERVATION_HPP
+#endif  // ASTDYN_OBSERVATIONS_OPTICAL_OBSERVATION_HPP

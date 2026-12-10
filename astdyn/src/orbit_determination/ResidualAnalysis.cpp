@@ -15,8 +15,7 @@ namespace astdyn::orbit_determination {
 OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     const physics::CartesianStateTyped<core::GCRF>& state,
     const std::vector<observations::OpticalObservation>& obs,
-    std::shared_ptr<propagation::Propagator> propagator)
-{
+    std::shared_ptr<propagation::Propagator> propagator) {
     OrbitValidationSummary summary;
     std::stringstream ss;
 
@@ -36,7 +35,8 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     double sum_sq_ra = 0.0;
     double sum_sq_dec = 0.0;
 
-    auto residual_calc = std::make_unique<ResidualCalculator<core::GCRF>>(propagator->get_ephemeris(), propagator);
+    auto residual_calc = std::make_unique<ResidualCalculator<core::GCRF>>(
+        propagator->get_ephemeris(), propagator);
 
     for (size_t i = 0; i < obs.size(); ++i) {
         const auto& o = obs[i];
@@ -48,13 +48,15 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
         // Get proper observer position (including station offset)
         auto obs_pos_opt = residual_calc->get_observer_position(o);
         if (!obs_pos_opt) continue;
-        
+
         // Calculate Line of Sight (relative to observer)
-        Eigen::Vector3d rho_vec = state_at_t.position.to_eigen_si() - obs_pos_opt->to_eigen_si();
+        Eigen::Vector3d rho_vec =
+            state_at_t.position.to_eigen_si() - obs_pos_opt->to_eigen_si();
 
         double rho = rho_vec.norm();
         double ra_calc = std::atan2(rho_vec.y(), rho_vec.x());
-        double dec_calc = std::asin(std::max(-1.0, std::min(1.0, rho_vec.z() / rho)));
+        double dec_calc =
+            std::asin(std::max(-1.0, std::min(1.0, rho_vec.z() / rho)));
 
         // Residuals
         double d_ra = o.ra.to_rad() - ra_calc;
@@ -63,11 +65,12 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
         double d_dec = o.dec.to_rad() - dec_calc;
 
         // Convert to arcseconds (Projected RA)
-        double dra_arcsec = d_ra * std::cos(dec_calc) * constants::RAD_TO_ARCSEC;
+        double dra_arcsec =
+            d_ra * std::cos(dec_calc) * constants::RAD_TO_ARCSEC;
         double ddec_arcsec = d_dec * constants::RAD_TO_ARCSEC;
 
-        ss << std::setw(3) << i << "  " << t_obs.mjd() << "  " 
-           << std::setw(8) << dra_arcsec << "  " << std::setw(8) << ddec_arcsec << "\n";
+        ss << std::setw(3) << i << "  " << t_obs.mjd() << "  " << std::setw(8)
+           << dra_arcsec << "  " << std::setw(8) << ddec_arcsec << "\n";
 
         sum_sq_ra += dra_arcsec * dra_arcsec;
         sum_sq_dec += ddec_arcsec * ddec_arcsec;
@@ -75,7 +78,8 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
 
     summary.rms_ra = std::sqrt(sum_sq_ra / obs.size());
     summary.rms_dec = std::sqrt(sum_sq_dec / obs.size());
-    summary.rms_total = std::sqrt((sum_sq_ra + sum_sq_dec) / (2.0 * obs.size()));
+    summary.rms_total =
+        std::sqrt((sum_sq_ra + sum_sq_dec) / (2.0 * obs.size()));
 
     ss << "---------------------------------------------------------\n";
     ss << "RMS RA (proj):  " << summary.rms_ra << " \"\n";
@@ -86,4 +90,4 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     return summary;
 }
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination

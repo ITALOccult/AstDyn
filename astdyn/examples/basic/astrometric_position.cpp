@@ -1,15 +1,17 @@
 /**
  * @file astrometric_position.cpp
- * @brief Geocentric astrometric right ascension and declination of an asteroid at a date,
- *        the quantity JPL Horizons gives with QUANTITIES=1.
+ * @brief Geocentric astrometric right ascension and declination of an asteroid
+ * at a date, the quantity JPL Horizons gives with QUANTITIES=1.
  *
  *   astrometric_position <orbit.eq1> <MJD TT>
  *
- * Needs ASTDYN_EPHEMERIS_PATH and ASTDYN_ASTEROID_SPK (see propagate_orbit.cpp). Example:
+ * Needs ASTDYN_EPHEMERIS_PATH and ASTDYN_ASTEROID_SPK (see
+ * propagate_orbit.cpp). Example:
  *
  *   astrometric_position astdyn/validation/data/astdys/9091.eq1 61200.0
  *
- * The validation (validation/README.md, test C) compares exactly this with Horizons.
+ * The validation (validation/README.md, test C) compares exactly this with
+ * Horizons.
  */
 #include "example_setup.hpp"
 
@@ -23,12 +25,14 @@ using namespace astdyn;
 
 namespace {
 
-void print_sexagesimal(const char* label, double value, double units_per_degree) {
+void print_sexagesimal(const char* label, double value,
+                       double units_per_degree) {
     const double total = std::abs(value) * units_per_degree;
     const int whole = static_cast<int>(total);
     const int minutes = static_cast<int>((total - whole) * 60.0);
     const double seconds = ((total - whole) * 60.0 - minutes) * 60.0;
-    std::printf("%s %c%02d %02d %09.6f\n", label, value < 0 ? '-' : '+', whole, minutes, seconds);
+    std::printf("%s %c%02d %02d %09.6f\n", label, value < 0 ? '-' : '+', whole,
+                minutes, seconds);
 }
 
 // Astrometric place: annual aberration and light deflection are not applied.
@@ -37,14 +41,16 @@ ApparentPlace astrometric_place(AstDynEngine& engine, double mjd_tt) {
     config.aberrazione_differenziale = false;
     config.deflessione_relativistica = false;
     engine.set_config(config);
-    return engine.compute_asteroid_apparent_place(time::EpochTDB::from_mjd(time::tt_to_tdb(mjd_tt)), "500");
+    return engine.compute_asteroid_apparent_place(
+        time::EpochTDB::from_mjd(time::tt_to_tdb(mjd_tt)), "500");
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: astrometric_position <orbit.eq1> <MJD TT>\n");
+        std::fprintf(stderr,
+                     "usage: astrometric_position <orbit.eq1> <MJD TT>\n");
         return 1;
     }
     try {

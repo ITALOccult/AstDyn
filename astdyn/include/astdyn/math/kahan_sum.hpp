@@ -23,17 +23,14 @@ namespace astdyn::math {
 
 /// Kahan compensated vector addition (Zeebe 2023 option 1).
 /// Call once per term added to acc. comp must persist across calls.
-inline void kahan_add(
-    Eigen::Vector3d&       acc,
-    Eigen::Vector3d&       compensation,
-    const Eigen::Vector3d& term) noexcept
-{
+inline void kahan_add(Eigen::Vector3d& acc, Eigen::Vector3d& compensation,
+                      const Eigen::Vector3d& term) noexcept {
     const Eigen::Vector3d y = term - compensation;
     const Eigen::Vector3d t = acc + y;
     compensation = (t - acc) - y;
     acc = t;
 }
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
-#endif // ASTDYN_MATH_KAHAN_SUM_HPP
+#endif  // ASTDYN_MATH_KAHAN_SUM_HPP

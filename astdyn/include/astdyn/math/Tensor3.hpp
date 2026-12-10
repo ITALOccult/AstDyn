@@ -28,13 +28,15 @@ class Tensor3 {
 public:
     Tensor3() { setZero(); }
 
-    void setZero() { for (auto& s : slices_) s.setZero(); }
+    void setZero() {
+        for (auto& s : slices_) s.setZero();
+    }
 
-    double  operator()(int i, int j, int k) const { return slices_[i](j, k); }
-    double& operator()(int i, int j, int k)       { return slices_[i](j, k); }
+    double operator()(int i, int j, int k) const { return slices_[i](j, k); }
+    double& operator()(int i, int j, int k) { return slices_[i](j, k); }
 
     const astdyn::Matrix3d& slice(int i) const { return slices_[i]; }
-    astdyn::Matrix3d&       slice(int i)       { return slices_[i]; }
+    astdyn::Matrix3d& slice(int i) { return slices_[i]; }
 
     Tensor3& operator+=(const Tensor3& o) {
         for (int i = 0; i < 3; ++i) slices_[i] += o.slices_[i];
@@ -52,13 +54,13 @@ public:
      * source matrix S_i(a,b) = T_ijk B_ja B_kb for momentum row i.
      */
     template <int N>
-    Eigen::Matrix<double, N, N>
-    contract_bilinear(int i, const Eigen::Matrix<double, 3, N>& B) const {
+    Eigen::Matrix<double, N, N> contract_bilinear(
+        int i, const Eigen::Matrix<double, 3, N>& B) const {
         return B.transpose() * slices_[i] * B;
     }
 
 private:
-    std::array<astdyn::Matrix3d, 3> slices_;   ///< slice(i)(j,k) = T_ijk
+    std::array<astdyn::Matrix3d, 3> slices_;  ///< slice(i)(j,k) = T_ijk
 };
 
 /**
@@ -69,16 +71,18 @@ class Tensor6 {
 public:
     Tensor6() { setZero(); }
 
-    void setZero() { for (auto& s : slices_) s.setZero(); }
+    void setZero() {
+        for (auto& s : slices_) s.setZero();
+    }
 
-    double  operator()(int i, int a, int b) const { return slices_[i](a, b); }
-    double& operator()(int i, int a, int b)       { return slices_[i](a, b); }
+    double operator()(int i, int a, int b) const { return slices_[i](a, b); }
+    double& operator()(int i, int a, int b) { return slices_[i](a, b); }
 
     const astdyn::Matrix6d& slice(int i) const { return slices_[i]; }
-    astdyn::Matrix6d&       slice(int i)       { return slices_[i]; }
+    astdyn::Matrix6d& slice(int i) { return slices_[i]; }
 
 private:
-    std::array<astdyn::Matrix6d, 6> slices_;   ///< slice(i)(a,b) = Psi_iab
+    std::array<astdyn::Matrix6d, 6> slices_;  ///< slice(i)(a,b) = Psi_iab
 };
 
 }  // namespace astdyn::math

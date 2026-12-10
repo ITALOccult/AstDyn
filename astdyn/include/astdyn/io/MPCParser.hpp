@@ -29,7 +29,8 @@ public:
      * @param content File content.
      * @return Vector of observations.
      */
-    static std::vector<observations::OpticalObservation> parse_file(const std::string& content);
+    static std::vector<observations::OpticalObservation> parse_file(
+        const std::string& content);
 
 private:
     /** @brief Helper to parse MPC date (YYYY MM DD.ddddd). */
@@ -40,6 +41,6 @@ private:
     static astrometry::Declination parse_dec(const std::string& dec_str);
 };
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_MPC_PARSER_HPP
+#endif  // ASTDYN_IO_MPC_PARSER_HPP

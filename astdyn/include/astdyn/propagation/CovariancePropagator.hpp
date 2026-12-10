@@ -17,7 +17,7 @@
 namespace astdyn::propagation {
 
 // Position and velocity deltas for numerical STM finite differences
-constexpr double DELTA_POS_AU  = 1e-6;  // [AU]
+constexpr double DELTA_POS_AU = 1e-6;   // [AU]
 constexpr double DELTA_VEL_AUD = 1e-9;  // [AU/day]
 
 class CovariancePropagator {
@@ -29,7 +29,8 @@ public:
         physics::CovarianceMatrixAU<core::ECLIPJ2000> covariance;
     };
 
-    [[nodiscard]] static CovariancePropagator make(std::shared_ptr<Propagator> propagator);
+    [[nodiscard]] static CovariancePropagator make(
+        std::shared_ptr<Propagator> propagator);
 
     [[nodiscard]] Result propagate_with_covariance(
         const physics::CartesianStateTyped<core::ECLIPJ2000>& initial_state,
@@ -48,13 +49,11 @@ private:
     // Central-difference column: (y_f(+delta) - y_f(-delta)) / (2*delta)
     [[nodiscard]] Eigen::VectorXd perturbed_finite_difference(
         const physics::CartesianStateAU<core::ECLIPJ2000>& base_au,
-        int component,
-        double delta,
-        time::EpochTDB target_epoch);
+        int component, double delta, time::EpochTDB target_epoch);
 
     std::shared_ptr<Propagator> propagator_;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_COVARIANCE_PROPAGATOR_HPP
+#endif  // ASTDYN_PROPAGATION_COVARIANCE_PROPAGATOR_HPP

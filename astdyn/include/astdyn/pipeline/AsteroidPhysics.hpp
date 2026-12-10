@@ -14,7 +14,8 @@
  * using namespace astdyn::pipeline;
  * const auto info = read_asteroid_info("asteroids.csv");
  * PhysicsSources sources{&info.at("9091"), orbit.h_and_g, true};
- * const AsteroidPhysics body = resolve_asteroid_physics("9091", sources, horizons);
+ * const AsteroidPhysics body = resolve_asteroid_physics("9091", sources,
+ * horizons);
  * @endcode
  */
 
@@ -28,9 +29,10 @@
 
 namespace astdyn::pipeline {
 
-/// Physical data of one body as written to the occelmnt <Object> and <Orbit> records.
+/// Physical data of one body as written to the occelmnt <Object> and <Orbit>
+/// records.
 struct AsteroidPhysics {
-    std::string name;                ///< empty: the number is used
+    std::string name;  ///< empty: the number is used
     double diameter_km = 0.0;
     double diameter_sigma_km = 0.0;  ///< 0 when not known
     double h_mag = 0.0;
@@ -42,16 +44,18 @@ inline constexpr double kDefaultAsteroidDiameterKm = 100.0;
 
 /// Inputs from which the physical data of one asteroid are taken.
 struct PhysicsSources {
-    const io::AsteroidInfo* info = nullptr;               ///< asteroid-info CSV row, if any
-    std::optional<std::pair<double, double>> h_and_g;    ///< .eq1 MAG record
+    const io::AsteroidInfo* info = nullptr;  ///< asteroid-info CSV row, if any
+    std::optional<std::pair<double, double>> h_and_g;  ///< .eq1 MAG record
     bool is_offline = false;
 };
 
 /**
- * @brief Reads the asteroid-info CSV (number,name,diameter,diameter_error in km).
+ * @brief Reads the asteroid-info CSV (number,name,diameter,diameter_error in
+ * km).
  * @see docs/FORMATS.md section 6.
  */
-[[nodiscard]] std::map<std::string, io::AsteroidInfo> read_asteroid_info(const std::string& path);
+[[nodiscard]] std::map<std::string, io::AsteroidInfo> read_asteroid_info(
+    const std::string& path);
 
 /**
  * @brief Physical data of @p id from @p sources, completed from Horizons.
@@ -61,13 +65,17 @@ struct PhysicsSources {
  * @throws std::runtime_error in off-line mode when the diameter or H and G
  *         are unknown: an incomplete data set is an error there.
  */
-[[nodiscard]] AsteroidPhysics resolve_asteroid_physics(const std::string& id, const PhysicsSources& sources,
-                                                       io::HorizonsClient& horizons);
+[[nodiscard]] AsteroidPhysics resolve_asteroid_physics(
+    const std::string& id, const PhysicsSources& sources,
+    io::HorizonsClient& horizons);
 
-/// Proper name of a numbered asteroid from allnum.db ("(1216) Askania" -> "Askania"); empty if none.
+/// Proper name of a numbered asteroid from allnum.db ("(1216) Askania" ->
+/// "Askania"); empty if none.
 [[nodiscard]] std::string catalog_asteroid_name(const std::string& number);
 
-/// {diameter_km, sigma_km} measured (SBDB: IRAS, WISE, Akari, radar, occultations); {0,0} if none.
-[[nodiscard]] std::pair<double, double> catalog_asteroid_diameter(const std::string& number);
+/// {diameter_km, sigma_km} measured (SBDB: IRAS, WISE, Akari, radar,
+/// occultations); {0,0} if none.
+[[nodiscard]] std::pair<double, double> catalog_asteroid_diameter(
+    const std::string& number);
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

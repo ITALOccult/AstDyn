@@ -12,7 +12,7 @@ namespace astdyn {
 
 struct Config {
     static constexpr const char* build_type = ASTDYN_BUILD_TYPE;
-    
+
 #ifdef ASTDYN_USE_SPICE
     static constexpr bool use_spice = true;
 #else
@@ -26,6 +26,6 @@ struct Config {
 #endif
 };
 
-} // namespace astdyn
+}  // namespace astdyn
 
-#endif // ASTDYN_CONFIG_HPP
+#endif  // ASTDYN_CONFIG_HPP

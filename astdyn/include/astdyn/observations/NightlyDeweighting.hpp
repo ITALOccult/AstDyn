@@ -1,6 +1,7 @@
 /**
  * @file NightlyDeweighting.hpp
- * @brief Weights of observations taken in batches by one observatory in one night.
+ * @brief Weights of observations taken in batches by one observatory in one
+ * night.
  */
 #ifndef ASTDYN_OBSERVATIONS_NIGHTLY_DEWEIGHTING_HPP
 #define ASTDYN_OBSERVATIONS_NIGHTLY_DEWEIGHTING_HPP
@@ -15,7 +16,8 @@ inline constexpr int OBSERVATIONS_PER_NIGHT_UNWEIGHTED = 4;
 
 /**
  * @brief Inflate sigma by sqrt(N/4) for the N > 4 observations an observatory
- *        made in the same night (Veres et al. 2017, as used by JPL and the MPC).
+ *        made in the same night (Veres et al. 2017, as used by JPL and the
+ * MPC).
  *
  * Observations of one night from one instrument share their systematic errors,
  * so they do not carry N independent pieces of information. Without this,
@@ -27,6 +29,6 @@ inline constexpr int OBSERVATIONS_PER_NIGHT_UNWEIGHTED = 4;
  */
 int deweight_nightly_batches(std::vector<OpticalObservation>& observations);
 
-} // namespace astdyn::observations
+}  // namespace astdyn::observations
 
-#endif // ASTDYN_OBSERVATIONS_NIGHTLY_DEWEIGHTING_HPP
+#endif  // ASTDYN_OBSERVATIONS_NIGHTLY_DEWEIGHTING_HPP

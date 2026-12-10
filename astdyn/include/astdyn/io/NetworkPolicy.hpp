@@ -35,6 +35,6 @@ void set_offline_mode(bool is_offline);
 /// Throws OfflineModeError naming @p service when offline mode is on.
 void require_network_access(const std::string& service);
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_NETWORKPOLICY_HPP
+#endif  // ASTDYN_IO_NETWORKPOLICY_HPP

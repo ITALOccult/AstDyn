@@ -2,28 +2,29 @@
  * @file OccultationCovariance.hpp
  * @brief The SCOPE composite event map: dynamics + projection, to second order.
  *
- * The shadow position on the fundamental plane is a composition of two maps: the
- * dynamical transport of the state from t0 to the event, and the projection of
- * that state onto the plane of the sky. Linearising the composition is what
+ * The shadow position on the fundamental plane is a composition of two maps:
+ * the dynamical transport of the state from t0 to the event, and the projection
+ * of that state onto the plane of the sky. Linearising the composition is what
  * every occultation prediction does; carrying it to second order is what lets
  * the bias, the skewness and -- above all -- the nonlinearity index be computed
  * WITHOUT a Monte Carlo.
  *
  * Notation follows the paper:
  *
- *   A_aj    = A_h Phi                                   composite Jacobian   (Eq. 5)
- *   B_ajk   = A_h Psi + H_h (Phi x Phi)                 composite Hessian    (Eq. 13)
- *   bias_a  = 1/2 B_ajk C0_jk                                                (Eq. 14)
- *   C_ab    = A_aj A_bk C0_jk + 1/2 B_ajk B_blm C0_jl C0_km                  (Eq. 15)
- *   kappa   = A_aj A_bk B_clm C0_jl C0_km + (cyclic)                         (Eq. 16)
- *   N       = 1/2 sqrt(2 B_n:C0:B_n) / sqrt(A_n C0 A_n)                      (Eq. 18)
+ *   A_aj    = A_h Phi                                   composite Jacobian (Eq.
+ * 5) B_ajk   = A_h Psi + H_h (Phi x Phi)                 composite Hessian (Eq.
+ * 13) bias_a  = 1/2 B_ajk C0_jk (Eq. 14) C_ab    = A_aj A_bk C0_jk + 1/2 B_ajk
+ * B_blm C0_jl C0_km                  (Eq. 15) kappa   = A_aj A_bk B_clm C0_jl
+ * C0_km + (cyclic)                         (Eq. 16) N       = 1/2 sqrt(2
+ * B_n:C0:B_n) / sqrt(A_n C0 A_n)                      (Eq. 18)
  *
  * The index N is the point of the whole exercise: it is the ratio of the RMS
- * second-order term to the RMS first-order term along the cross-track direction,
- * and it is available a priori. For a well-determined main-belt asteroid 48 days
- * out it comes out around 1e-7, i.e. the linear theory is exact for all practical
- * purposes and N says so. For a NEO with a short arc it does not, and N says that
- * too -- before anyone has to run a Monte Carlo to find out.
+ * second-order term to the RMS first-order term along the cross-track
+ * direction, and it is available a priori. For a well-determined main-belt
+ * asteroid 48 days out it comes out around 1e-7, i.e. the linear theory is
+ * exact for all practical purposes and N says so. For a NEO with a short arc it
+ * does not, and N says that too -- before anyone has to run a Monte Carlo to
+ * find out.
  *
  * Validated against the NumPy reference in projection.py, itself validated
  * against Monte Carlo.
@@ -44,21 +45,21 @@ using TangentBasis = std::array<Vector3d, 2>;
 
 /// Projection maps at the event (Eqs. 4 and 7).
 struct ProjectionMaps {
-    Eigen::Matrix<double, 2, 6> A_h;          ///< d xi_a / d x
-    std::array<Matrix6d, 2>     H_h;          ///< d2 xi_a / dx dx, one 6x6 per component
+    Eigen::Matrix<double, 2, 6> A_h;  ///< d xi_a / d x
+    std::array<Matrix6d, 2> H_h;  ///< d2 xi_a / dx dx, one 6x6 per component
 };
 
 /// Composite event map (Eqs. 5 and 13).
 struct CompositeMap {
-    Eigen::Matrix<double, 2, 6> A;            ///< A_h Phi
-    std::array<Matrix6d, 2>     B;            ///< A_h Psi + H_h (Phi x Phi)
+    Eigen::Matrix<double, 2, 6> A;  ///< A_h Phi
+    std::array<Matrix6d, 2> B;      ///< A_h Psi + H_h (Phi x Phi)
 };
 
 /// Leading moments of the projected observable (Eqs. 14-16).
 struct Moments {
-    Eigen::Vector2d bias;                     ///< 1/2 B_ajk C0_jk
-    Eigen::Matrix2d C_xi;                     ///< linear + second-order
-    Eigen::Matrix2d C_lin;                    ///< linear part alone
+    Eigen::Vector2d bias;   ///< 1/2 B_ajk C0_jk
+    Eigen::Matrix2d C_xi;   ///< linear + second-order
+    Eigen::Matrix2d C_lin;  ///< linear part alone
     /// kappa_abc, third cumulant; [a][b][c] with a,b,c in {0,1}.
     std::array<std::array<Eigen::Vector2d, 2>, 2> kappa;
 };
@@ -70,8 +71,8 @@ struct Moments {
  * @param pole   Reference direction used to fix the roll; must not be parallel
  *               to @p s_hat.
  */
-[[nodiscard]] TangentBasis tangent_basis(const Vector3d& s_hat,
-                                         const Vector3d& pole = Vector3d::UnitZ());
+[[nodiscard]] TangentBasis tangent_basis(
+    const Vector3d& s_hat, const Vector3d& pole = Vector3d::UnitZ());
 
 /**
  * @brief Projection Jacobian and Hessian at the event (Eqs. 4 and 7).
@@ -85,9 +86,9 @@ struct Moments {
  * @param basis  Plane-of-sky basis.
  * @param r_obs  Observer position, if not at the origin.
  */
-[[nodiscard]] ProjectionMaps projection_maps(const Vector3d& r,
-                                             const TangentBasis& basis,
-                                             const Vector3d& r_obs = Vector3d::Zero());
+[[nodiscard]] ProjectionMaps projection_maps(
+    const Vector3d& r, const TangentBasis& basis,
+    const Vector3d& r_obs = Vector3d::Zero());
 
 /**
  * @brief Compose the projection with the dynamics (Eqs. 5 and 13).
@@ -116,9 +117,10 @@ struct Moments {
  *
  * @param n_hat  Unit direction in the plane of sky, normally cross-track.
  */
-[[nodiscard]] double nonlinearity_index(const CompositeMap& cm, const Matrix6d& C0,
+[[nodiscard]] double nonlinearity_index(const CompositeMap& cm,
+                                        const Matrix6d& C0,
                                         const Eigen::Vector2d& n_hat);
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_OCCULTATION_COVARIANCE_HPP
+#endif  // ASTDYN_ASTROMETRY_OCCULTATION_COVARIANCE_HPP

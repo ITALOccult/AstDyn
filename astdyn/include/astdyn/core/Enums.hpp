@@ -22,9 +22,10 @@ enum class IntegratorType {
  * @brief Ephemeris Data Sources
  */
 enum class EphemerisType {
-    Analytical, ///< Two-body or simple analytical models (Deprecated for high precision)
-    DE441,      ///< JPL DE441 (Native binary provider)
-    CUSTOM      ///< User-defined provider
+    Analytical,  ///< Two-body or simple analytical models (Deprecated for high
+                 ///< precision)
+    DE441,       ///< JPL DE441 (Native binary provider)
+    CUSTOM       ///< User-defined provider
 };
 
 /**
@@ -50,6 +51,6 @@ inline EphemerisType string_to_ephemeris(const std::string& s) {
     return EphemerisType::DE441;
 }
 
-} // namespace astdyn
+}  // namespace astdyn
 
-#endif // ASTDYN_CORE_ENUMS_HPP
+#endif  // ASTDYN_CORE_ENUMS_HPP

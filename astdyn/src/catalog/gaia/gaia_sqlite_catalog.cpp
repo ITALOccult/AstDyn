@@ -9,20 +9,21 @@
 
 namespace ioc::gaia {
 
-GaiaSqliteCatalog::GaiaSqliteCatalog(const std::string& db_path) : db_path_(db_path) {
+GaiaSqliteCatalog::GaiaSqliteCatalog(const std::string& db_path)
+    : db_path_(db_path) {
     openDatabase();
 }
 
-GaiaSqliteCatalog::~GaiaSqliteCatalog() {
-    closeDatabase();
-}
+GaiaSqliteCatalog::~GaiaSqliteCatalog() { closeDatabase(); }
 
 void GaiaSqliteCatalog::openDatabase() {
-    int rc = sqlite3_open_v2(db_path_.c_str(), &db_, SQLITE_OPEN_READONLY, nullptr);
+    int rc =
+        sqlite3_open_v2(db_path_.c_str(), &db_, SQLITE_OPEN_READONLY, nullptr);
     if (rc != SQLITE_OK) {
         std::string error = sqlite3_errmsg(db_);
         closeDatabase();
-        throw std::runtime_error("Failed to open Gaia SQLite database: " + error);
+        throw std::runtime_error("Failed to open Gaia SQLite database: " +
+                                 error);
     }
 }
 
@@ -43,24 +44,26 @@ static GaiaStar rowToStar(sqlite3_stmt* stmt) {
     star.parallax = sqlite3_column_double(stmt, 5);
     star.phot_g_mean_mag = sqlite3_column_double(stmt, 6);
     star.ruwe = sqlite3_column_double(stmt, 7);
-    
+
     const char* name = (const char*)sqlite3_column_text(stmt, 8);
     if (name) star.common_name = name;
-    
+
     // Cross-references
     int hd = sqlite3_column_int(stmt, 12);
     if (hd > 0) star.hd_designation = "HD " + std::to_string(hd);
-    
+
     int hip = sqlite3_column_int(stmt, 13);
     if (hip > 0) star.hip_designation = std::to_string(hip);
-    
+
     int sao = sqlite3_column_int(stmt, 14);
     if (sao > 0) star.sao_designation = "SAO " + std::to_string(sao);
-    
+
     return star;
 }
 
-std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec, double radius, double max_mag) {
+std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec,
+                                                   double radius,
+                                                   double max_mag) {
     if (!db_ || radius <= 0.0) return {};
 
     std::vector<GaiaStar> results;
@@ -91,10 +94,8 @@ std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec, double
         min_dec = std::max(std::floor(min_dec / bucket) * bucket, -90.0);
         max_dec = std::min(std::ceil(max_dec / bucket) * bucket, 90.0);
 
-        if (band_cache_.valid &&
-            band_cache_.dec_min == min_dec &&
-            band_cache_.dec_max == max_dec &&
-            band_cache_.max_mag == max_mag) {
+        if (band_cache_.valid && band_cache_.dec_min == min_dec &&
+            band_cache_.dec_max == max_dec && band_cache_.max_mag == max_mag) {
             for (const auto& star : band_cache_.stars) {
                 if (angularDistance({ra, dec}, {star.ra, star.dec}) <= radius) {
                     results.push_back(star);
@@ -108,16 +109,26 @@ std::vector<GaiaStar> GaiaSqliteCatalog::queryCone(double ra, double dec, double
     // questo usa l'indice e non perde le celle a cavallo del bordo.
     std::string sql;
     if (full_ra) {
-        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
-              "WHERE sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+        sql =
+            "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = "
+            "sp.id "
+            "WHERE sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT "
+            "100000";
     } else if (wraps) {
-        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
-              "WHERE ((sp.min_ra >= ? AND sp.max_ra <= 360) OR (sp.min_ra >= 0 AND sp.max_ra <= ?)) "
-              "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+        sql =
+            "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = "
+            "sp.id "
+            "WHERE ((sp.min_ra >= ? AND sp.max_ra <= 360) OR (sp.min_ra >= 0 "
+            "AND sp.max_ra <= ?)) "
+            "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT "
+            "100000";
     } else {
-        sql = "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = sp.id "
-              "WHERE sp.min_ra >= ? AND sp.max_ra <= ? "
-              "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT 100000";
+        sql =
+            "SELECT s.* FROM stars_spatial sp CROSS JOIN stars s ON s.sid = "
+            "sp.id "
+            "WHERE sp.min_ra >= ? AND sp.max_ra <= ? "
+            "AND sp.min_dec >= ? AND sp.max_dec <= ? AND s.mag <= ? LIMIT "
+            "100000";
     }
 
     sqlite3_stmt* stmt = nullptr;
@@ -186,15 +197,21 @@ std::optional<GaiaStar> GaiaSqliteCatalog::queryBySourceId(uint64_t source_id) {
     return result;
 }
 
-std::optional<GaiaStar> GaiaSqliteCatalog::queryByDesignation(const std::string& catalog, const std::string& designation) {
+std::optional<GaiaStar> GaiaSqliteCatalog::queryByDesignation(
+    const std::string& catalog, const std::string& designation) {
     if (!db_) return std::nullopt;
 
     std::string column;
-    if (catalog == "SAO") column = "sao";
-    else if (catalog == "HD") column = "hd";
-    else if (catalog == "HIP") column = "hip";
-    else if (catalog == "NAME") column = "name";
-    else return std::nullopt;
+    if (catalog == "SAO")
+        column = "sao";
+    else if (catalog == "HD")
+        column = "hd";
+    else if (catalog == "HIP")
+        column = "hip";
+    else if (catalog == "NAME")
+        column = "name";
+    else
+        return std::nullopt;
 
     std::string sql = "SELECT * FROM stars WHERE " + column + " = ?";
     sqlite3_stmt* stmt;
@@ -208,7 +225,9 @@ std::optional<GaiaStar> GaiaSqliteCatalog::queryByDesignation(const std::string&
         try {
             // Remove prefix if present (e.g. "HD 1234" -> 1234)
             size_t last_space = designation.find_last_of(' ');
-            std::string numeric = (last_space == std::string::npos) ? designation : designation.substr(last_space + 1);
+            std::string numeric = (last_space == std::string::npos)
+                                      ? designation
+                                      : designation.substr(last_space + 1);
             int id = std::stoi(numeric);
             sqlite3_bind_int(stmt, 1, id);
         } catch (...) {
@@ -244,4 +263,4 @@ size_t GaiaSqliteCatalog::getTotalStars() const {
     return count;
 }
 
-} // namespace ioc::gaia
+}  // namespace ioc::gaia

@@ -39,9 +39,12 @@ using MutualOrbit = astrometry::OrbitingChebyshevEphemeris::OrbitaMutua;
 struct PreparedBody {
     std::string id;
     AsteroidPhysics physics;
-    std::optional<KeplerianElements> elements;          ///< absent for SPK bodies and satellites
-    std::optional<CartesianState> initial_state;        ///< state at the elements' epoch
-    std::optional<astdyn::Matrix6d> covariance_au_day;  ///< at initial_state's epoch
+    std::optional<KeplerianElements>
+        elements;  ///< absent for SPK bodies and satellites
+    std::optional<CartesianState>
+        initial_state;  ///< state at the elements' epoch
+    std::optional<astdyn::Matrix6d>
+        covariance_au_day;  ///< at initial_state's epoch
 };
 
 /**
@@ -54,11 +57,14 @@ class BodySet {
 public:
     BodySet(const AstDynConfig& engine_config, const TimeWindow& window);
 
-    /// Integrates @p orbit over the window. @throws std::exception if the propagation fails.
-    void add_asteroid(const std::string& id, const LoadedOrbit& orbit, const AsteroidPhysics& physics);
+    /// Integrates @p orbit over the window. @throws std::exception if the
+    /// propagation fails.
+    void add_asteroid(const std::string& id, const LoadedOrbit& orbit,
+                      const AsteroidPhysics& physics);
 
     /// Reads the body with NAIF code @p naif_id from @p kernel.
-    void add_spk_body(const std::string& id, int naif_id, std::shared_ptr<io::SPKReader> kernel,
+    void add_spk_body(const std::string& id, int naif_id,
+                      std::shared_ptr<io::SPKReader> kernel,
                       const AsteroidPhysics& physics);
 
     /**
@@ -66,7 +72,8 @@ public:
      * @throws std::runtime_error when the primary is not an asteroid of the set
      *         or the mutual orbit has no period.
      */
-    void add_satellite(const std::string& id, const std::string& primary_id, const MutualOrbit& orbit,
+    void add_satellite(const std::string& id, const std::string& primary_id,
+                       const MutualOrbit& orbit,
                        const AsteroidPhysics& physics);
 
     /// Identifiers in the order the bodies were added.
@@ -76,7 +83,9 @@ public:
     [[nodiscard]] bool has_any_covariance() const;
     [[nodiscard]] const TimeWindow& window() const { return window_; }
     /// The Chebyshev ephemerides, as OccultationLogic wants them.
-    [[nodiscard]] astrometry::ChebyshevEphemerisManager& ephemerides() { return ephemerides_; }
+    [[nodiscard]] astrometry::ChebyshevEphemerisManager& ephemerides() {
+        return ephemerides_;
+    }
 
 private:
     void remember(PreparedBody body);
@@ -88,4 +97,4 @@ private:
     std::vector<std::shared_ptr<io::SPKReader>> kernels_;
 };
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

@@ -39,13 +39,25 @@ public:
             }
         }
         if (type == "ucac4") {
-            try { return &UCAC4Catalog::instance(); } catch (...) { return nullptr; }
+            try {
+                return &UCAC4Catalog::instance();
+            } catch (...) {
+                return nullptr;
+            }
         }
         if (type == "tycho2") {
-            try { return &Tycho2Catalog::instance(); } catch (...) { return nullptr; }
+            try {
+                return &Tycho2Catalog::instance();
+            } catch (...) {
+                return nullptr;
+            }
         }
         if (type == "hipparcos") {
-            try { return &HipparcosCatalog::instance(); } catch (...) { return nullptr; }
+            try {
+                return &HipparcosCatalog::instance();
+            } catch (...) {
+                return nullptr;
+            }
         }
         return nullptr;
     }
@@ -54,6 +66,6 @@ private:
     CatalogManager() = default;
 };
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_MANAGER_HPP
+#endif  // ASTDYN_CATALOG_MANAGER_HPP

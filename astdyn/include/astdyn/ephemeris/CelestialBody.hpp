@@ -27,6 +27,6 @@ enum class CelestialBody {
     MOON = 301
 };
 
-} // namespace astdyn::ephemeris
+}  // namespace astdyn::ephemeris
 
-#endif // ASTDYN_CELESTIAL_BODY_HPP
+#endif  // ASTDYN_CELESTIAL_BODY_HPP

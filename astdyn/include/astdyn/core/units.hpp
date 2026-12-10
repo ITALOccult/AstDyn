@@ -57,6 +57,6 @@ struct MeterPerSecond {
     constexpr MeterPerSecond() : value(0.0) {}
 };
 
-} // namespace astdyn::core
+}  // namespace astdyn::core
 
-#endif // ASTDYN_CORE_UNITS_HPP
+#endif  // ASTDYN_CORE_UNITS_HPP

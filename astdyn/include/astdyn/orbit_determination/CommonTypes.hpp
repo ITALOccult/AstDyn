@@ -39,6 +39,6 @@ struct ObservationResidual : public Residual {
     double weight_dec;
 };
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination
 
-#endif // ASTDYN_OD_COMMON_TYPES_HPP
+#endif  // ASTDYN_OD_COMMON_TYPES_HPP

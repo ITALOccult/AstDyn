@@ -15,10 +15,12 @@ struct TimedState {
     const OrbitalState<FrameTag, RepresentationTag> state;
     const time::EpochTDB instant;
 
-    explicit constexpr TimedState(const OrbitalState<FrameTag, RepresentationTag>& s, const time::EpochTDB& i) noexcept
+    explicit constexpr TimedState(
+        const OrbitalState<FrameTag, RepresentationTag>& s,
+        const time::EpochTDB& i) noexcept
         : state(s), instant(i) {}
 };
 
-} // namespace astdyn::types
+}  // namespace astdyn::types
 
-#endif // ASTDYN_TYPES_TIMED_STATE_HPP
+#endif  // ASTDYN_TYPES_TIMED_STATE_HPP

@@ -18,13 +18,13 @@ namespace constants = astdyn::constants;
 [[nodiscard]] constexpr Radian wrap_to_2pi(const Radian angle) noexcept {
     const double raw = angle.value;
     const double tau = constants::TAU;
-    
+
     double wrapped = std::fmod(raw, tau);
-    
+
     if (wrapped < 0.0) {
         wrapped += tau;
     }
-    
+
     return Radian(wrapped);
 }
 
@@ -38,14 +38,14 @@ namespace constants = astdyn::constants;
     double raw = wrapped_2pi.value;
     const double pi = constants::PI;
     const double tau = constants::TAU;
-    
+
     if (raw >= pi) {
         raw -= tau;
     }
-    
+
     return Radian(raw);
 }
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
-#endif // ASTDYN_MATH_TRIGONOMETRY_HPP
+#endif  // ASTDYN_MATH_TRIGONOMETRY_HPP

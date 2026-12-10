@@ -27,16 +27,18 @@ inline constexpr double STATION_FACTOR_MAX = 10.0;
  * median(z^2) / 0.4549, the median of a chi-square with one degree of freedom,
  * so a few outliers do not inflate it. Clipped to [0.5, 10].
  */
-std::map<std::string, double> station_sigma_factors(const std::vector<ObservationResidual>& residuals);
+std::map<std::string, double> station_sigma_factors(
+    const std::vector<ObservationResidual>& residuals);
 
 /**
  * @brief Scale sigma_ra and sigma_dec by the observatory's factor. Observations
  *        carrying their own full covariance (Gaia) are left untouched.
  * @return number of observations rescaled
  */
-int apply_station_factors(std::vector<observations::OpticalObservation>& observations,
-                          const std::map<std::string, double>& factors);
+int apply_station_factors(
+    std::vector<observations::OpticalObservation>& observations,
+    const std::map<std::string, double>& factors);
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination
 
-#endif // ASTDYN_ORBIT_DETERMINATION_STATION_WEIGHTS_HPP
+#endif  // ASTDYN_ORBIT_DETERMINATION_STATION_WEIGHTS_HPP

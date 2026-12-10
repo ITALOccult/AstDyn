@@ -11,25 +11,27 @@ namespace astdyn::astrometry {
 // Constants
 // ============================================================================
 namespace {
-    constexpr double DEG_TO_RAD = constants::DEG_TO_RAD;
-    constexpr double RAD_TO_DEG = 1.0 / constants::DEG_TO_RAD;
-    constexpr double AU_TO_KM   = 1.495978707e8;   // 1 AU in km
-}
+constexpr double DEG_TO_RAD = constants::DEG_TO_RAD;
+constexpr double RAD_TO_DEG = 1.0 / constants::DEG_TO_RAD;
+constexpr double AU_TO_KM = 1.495978707e8;  // 1 AU in km
+}  // namespace
 
 // ============================================================================
 // separation_and_derivative
 // ============================================================================
-// 
+//
 // Let:
 //   alpha(t), delta(t)  = asteroid RA, Dec [rad] from Chebyshev
 //   alpha_s, delta_s    = star RA, Dec [rad] (fixed or with proper motion)
 //
 // Versors:
 //   p = (cos(delta)*cos(alpha), cos(delta)*sin(alpha), sin(delta))   asteroid
-//   s = (cos(delta_s)*cos(alpha_s), cos(delta_s)*sin(alpha_s), sin(delta_s))  star
+//   s = (cos(delta_s)*cos(alpha_s), cos(delta_s)*sin(alpha_s), sin(delta_s))
+//   star
 //
 // Separation:
-//   theta = atan2( |p x s|, p . s )          (numerically stable for all angles)
+//   theta = atan2( |p x s|, p . s )          (numerically stable for all
+//   angles)
 //
 // Derivative:
 //   d(theta)/dt = d/dt [ atan2(|p x s|, p.s) ]
@@ -37,9 +39,11 @@ namespace {
 // Let  c = p.s,  q = |p x s|  (= sin(theta)),  so theta = atan2(q, c).
 //
 //   d(theta)/dt = ( c * dq/dt - q * dc/dt ) / (q^2 + c^2)
-//              = ( c * dq/dt - q * dc/dt )      [since q^2+c^2 = 1 when |p|=|s|=1]
+//              = ( c * dq/dt - q * dc/dt )      [since q^2+c^2 = 1 when
+//              |p|=|s|=1]
 //
-// With  p' = dp/dt  (asteroid angular velocity vector, from Chebyshev vRA, vDec):
+// With  p' = dp/dt  (asteroid angular velocity vector, from Chebyshev vRA,
+// vDec):
 //
 //   dc/dt = p'.s
 //   cross = p x s
@@ -56,16 +60,15 @@ namespace {
 //   p'_z =  cos(delta)*vDec_rad
 //
 std::pair<double, double> ClosestApproachFinder::separation_and_derivative(
-    double jd, const EvalContext& ctx)
-{
+    double jd, const EvalContext& ctx) {
     // --- Asteroid position and velocity from Chebyshev ---
     auto [pos, vel] = ctx.segment->evaluate_full(jd);
     auto [ra_deg, dec_deg, dist_au] = pos;
-    auto [vra_degd, vdec_degd, vdist]   = vel;   // deg/day
+    auto [vra_degd, vdec_degd, vdist] = vel;  // deg/day
 
-    const double ra  = ra_deg  * DEG_TO_RAD;
+    const double ra = ra_deg * DEG_TO_RAD;
     const double dec = dec_deg * DEG_TO_RAD;
-    const double vra  = vra_degd  * DEG_TO_RAD;  // rad/day
+    const double vra = vra_degd * DEG_TO_RAD;  // rad/day
     const double vdec = vdec_degd * DEG_TO_RAD;
 
     // --- Star position (with proper motion if available) ---
@@ -74,11 +77,11 @@ std::pair<double, double> ClosestApproachFinder::separation_and_derivative(
     if (ctx.use_proper_motion && ctx.star->has_proper_motion()) {
         // Use Star::predict_at() — handles proper motion + parallax
         time::EpochTDB t = time::EpochTDB::from_jd(jd);
-        auto coord = ctx.star->predict_at(t);        // SkyCoord<GCRF>
-        star_ra_rad  = coord.ra().to_rad();
+        auto coord = ctx.star->predict_at(t);  // SkyCoord<GCRF>
+        star_ra_rad = coord.ra().to_rad();
         star_dec_rad = coord.dec().to_rad();
     } else {
-        star_ra_rad  = ctx.star->ra.to_rad();
+        star_ra_rad = ctx.star->ra.to_rad();
         star_dec_rad = ctx.star->dec.to_rad();
     }
 
@@ -86,8 +89,8 @@ std::pair<double, double> ClosestApproachFinder::separation_and_derivative(
     // Asteroid versor p
     const double cos_dec = std::cos(dec);
     const double sin_dec = std::sin(dec);
-    const double cos_ra  = std::cos(ra);
-    const double sin_ra  = std::sin(ra);
+    const double cos_ra = std::cos(ra);
+    const double sin_ra = std::sin(ra);
 
     const double px = cos_dec * cos_ra;
     const double py = cos_dec * sin_ra;
@@ -104,41 +107,43 @@ std::pair<double, double> ClosestApproachFinder::separation_and_derivative(
     const double sz = sin_ds;
 
     // --- Separation: theta = atan2(|p x s|, p.s) ---
-    const double dot = px*sx + py*sy + pz*sz;
+    const double dot = px * sx + py * sy + pz * sz;
 
     // cross = p x s
-    const double cx = py*sz - pz*sy;
-    const double cy = pz*sx - px*sz;
-    const double cz = px*sy - py*sx;
-    const double cross_norm = std::sqrt(cx*cx + cy*cy + cz*cz);
+    const double cx = py * sz - pz * sy;
+    const double cy = pz * sx - px * sz;
+    const double cz = px * sy - py * sx;
+    const double cross_norm = std::sqrt(cx * cx + cy * cy + cz * cz);
 
-    const double theta = std::atan2(cross_norm, dot);   // [rad], always >= 0
+    const double theta = std::atan2(cross_norm, dot);  // [rad], always >= 0
 
     // --- Derivative: d(theta)/dt ---
     // p' = dp/dt in Cartesian (vra, vdec in rad/day)
-    const double dpx = -sin_dec*cos_ra*vdec - cos_dec*sin_ra*vra;
-    const double dpy = -sin_dec*sin_ra*vdec + cos_dec*cos_ra*vra;
-    const double dpz =  cos_dec*vdec;
+    const double dpx = -sin_dec * cos_ra * vdec - cos_dec * sin_ra * vra;
+    const double dpy = -sin_dec * sin_ra * vdec + cos_dec * cos_ra * vra;
+    const double dpz = cos_dec * vdec;
 
     // dc/dt = p'.s
-    const double dc_dt = dpx*sx + dpy*sy + dpz*sz;
+    const double dc_dt = dpx * sx + dpy * sy + dpz * sz;
 
     // d|cross|/dt = (cross . (p' x s)) / |cross|      if |cross| > eps
-    //             = 0                                   otherwise (exact minimum)
+    //             = 0                                   otherwise (exact
+    //             minimum)
     double dtheta_dt;
     if (cross_norm > 1e-15) {
         // p' x s
-        const double pcx = dpy*sz - dpz*sy;
-        const double pcy = dpz*sx - dpx*sz;
-        const double pcz = dpx*sy - dpy*sx;
-        const double dcross_dt = (cx*pcx + cy*pcy + cz*pcz) / cross_norm;
+        const double pcx = dpy * sz - dpz * sy;
+        const double pcy = dpz * sx - dpx * sz;
+        const double pcz = dpx * sy - dpy * sx;
+        const double dcross_dt = (cx * pcx + cy * pcy + cz * pcz) / cross_norm;
         // d(theta)/dt = (dot * dcross_dt - cross_norm * dc_dt) / 1  [|p|=|s|=1]
         dtheta_dt = dot * dcross_dt - cross_norm * dc_dt;
     } else {
         // Very close to zero separation — derivative is dominated by p'.s term
         // Use L'Hopital limit: dtheta/dt -> p'_perp magnitude
         // (sufficient precision for Brent bracketing near zero)
-        dtheta_dt = -dc_dt;  // sign: when dot -> 1, atan2 -> 0, derivative sign flips
+        dtheta_dt =
+            -dc_dt;  // sign: when dot -> 1, atan2 -> 0, derivative sign flips
     }
 
     return {theta, dtheta_dt};
@@ -147,11 +152,9 @@ std::pair<double, double> ClosestApproachFinder::separation_and_derivative(
 // ============================================================================
 // brent_minimum
 // ============================================================================
-double ClosestApproachFinder::brent_minimum(
-    double ja, double jb,
-    const EvalContext& ctx,
-    double tol)
-{
+double ClosestApproachFinder::brent_minimum(double ja, double jb,
+                                            const EvalContext& ctx,
+                                            double tol) {
     // Brent's method for root of f(t) = d(theta)/dt in [ja, jb].
     // Assumes f(ja) and f(jb) have opposite signs.
     constexpr int MAX_ITER = 100;
@@ -174,15 +177,22 @@ double ClosestApproachFinder::brent_minimum(
     double d = jb - ja, e = d;
 
     for (int i = 0; i < MAX_ITER; ++i) {
-        if (fb * fc > 0.0) { c = ja; fc = fa; d = e = jb - ja; }
+        if (fb * fc > 0.0) {
+            c = ja;
+            fc = fa;
+            d = e = jb - ja;
+        }
         if (std::abs(fc) < std::abs(fb)) {
-            ja = jb; fa = fb;
-            jb = c;  fb = fc;
-            c  = ja; fc = fa;
+            ja = jb;
+            fa = fb;
+            jb = c;
+            fb = fc;
+            c = ja;
+            fc = fa;
         }
 
         double tol1 = 2.0 * 2.2e-16 * std::abs(jb) + 0.5 * tol;
-        double xm   = 0.5 * (c - jb);
+        double xm = 0.5 * (c - jb);
 
         if (std::abs(xm) <= tol1 || fb == 0.0) return jb;
 
@@ -199,17 +209,25 @@ double ClosestApproachFinder::brent_minimum(
                 p = s * (2.0 * xm * q * (q - r) - (jb - ja) * (r - 1.0));
                 q = (q - 1.0) * (r - 1.0) * (s - 1.0);
             }
-            if (p > 0.0) q = -q; else p = -p;
-            if (2.0 * p < std::min(3.0 * xm * q - std::abs(tol1 * q), std::abs(e * q))) {
-                e = d; d = p / q;
+            if (p > 0.0)
+                q = -q;
+            else
+                p = -p;
+            if (2.0 * p <
+                std::min(3.0 * xm * q - std::abs(tol1 * q), std::abs(e * q))) {
+                e = d;
+                d = p / q;
             } else {
-                d = xm; e = d;
+                d = xm;
+                e = d;
             }
         } else {
-            d = xm; e = d;
+            d = xm;
+            e = d;
         }
 
-        ja = jb; fa = fb;
+        ja = jb;
+        fa = fb;
         jb += (std::abs(d) > tol1) ? d : (xm > 0 ? tol1 : -tol1);
         fb = f(jb);
     }
@@ -220,10 +238,7 @@ double ClosestApproachFinder::brent_minimum(
 // make_result
 // ============================================================================
 ClosestApproachResult ClosestApproachFinder::make_result(
-    double jd,
-    const EvalContext& ctx,
-    std::optional<double> ast_diameter_km)
-{
+    double jd, const EvalContext& ctx, std::optional<double> ast_diameter_km) {
     auto [pos, vel] = ctx.segment->evaluate_full(jd);
     auto [ra_deg, dec_deg, dist_au] = pos;
     auto [vra_degd, vdec_degd, vdist] = vel;
@@ -233,10 +248,10 @@ ClosestApproachResult ClosestApproachFinder::make_result(
     if (ctx.use_proper_motion && ctx.star->has_proper_motion()) {
         time::EpochTDB t = time::EpochTDB::from_jd(jd);
         auto coord = ctx.star->predict_at(t);
-        star_ra_rad  = coord.ra().to_rad();
+        star_ra_rad = coord.ra().to_rad();
         star_dec_rad = coord.dec().to_rad();
     } else {
-        star_ra_rad  = ctx.star->ra.to_rad();
+        star_ra_rad = ctx.star->ra.to_rad();
         star_dec_rad = ctx.star->dec.to_rad();
     }
 
@@ -244,43 +259,43 @@ ClosestApproachResult ClosestApproachFinder::make_result(
     auto [theta, _] = separation_and_derivative(jd, ctx);
 
     // Position angle of star w.r.t. asteroid
-    // PA = atan2( sin(dRA)*cos(dec_s), cos(dec_a)*sin(dec_s) - sin(dec_a)*cos(dec_s)*cos(dRA) )
-    // measured N=0, E=90 (standard astrometric convention)
-    const double dra      = star_ra_rad - ra_deg * DEG_TO_RAD;
-    const double cos_ds   = std::cos(star_dec_rad);
-    const double sin_ds   = std::sin(star_dec_rad);
-    const double cos_da   = std::cos(dec_deg * DEG_TO_RAD);
-    const double sin_da   = std::sin(dec_deg * DEG_TO_RAD);
+    // PA = atan2( sin(dRA)*cos(dec_s), cos(dec_a)*sin(dec_s) -
+    // sin(dec_a)*cos(dec_s)*cos(dRA) ) measured N=0, E=90 (standard astrometric
+    // convention)
+    const double dra = star_ra_rad - ra_deg * DEG_TO_RAD;
+    const double cos_ds = std::cos(star_dec_rad);
+    const double sin_ds = std::sin(star_dec_rad);
+    const double cos_da = std::cos(dec_deg * DEG_TO_RAD);
+    const double sin_da = std::sin(dec_deg * DEG_TO_RAD);
 
-    const double pa_rad = std::atan2(
-        std::sin(dra) * cos_ds,
-        cos_da * sin_ds - sin_da * cos_ds * std::cos(dra)
-    );
+    const double pa_rad =
+        std::atan2(std::sin(dra) * cos_ds,
+                   cos_da * sin_ds - sin_da * cos_ds * std::cos(dra));
     const double pa_deg = std::fmod(pa_rad * RAD_TO_DEG + 360.0, 360.0);
 
     // Relative angular rate [arcsec/min]
     // omega = sqrt( (vRA * cos(dec))^2 + vDec^2 )  [arcsec/min from deg/day]
-    const double cos_dec    = std::cos(dec_deg * DEG_TO_RAD);
-    const double rate_arcsec_min = std::sqrt(
-        std::pow(vra_degd * cos_dec * 3600.0, 2) +
-        std::pow(vdec_degd        * 3600.0, 2)
-    ) / (24.0 * 60.0);
+    const double cos_dec = std::cos(dec_deg * DEG_TO_RAD);
+    const double rate_arcsec_min =
+        std::sqrt(std::pow(vra_degd * cos_dec * 3600.0, 2) +
+                  std::pow(vdec_degd * 3600.0, 2)) /
+        (24.0 * 60.0);
 
     // Apparent angular diameter of asteroid [arcsec]
     double app_diam_arcsec = 0.0;
     if (ast_diameter_km.has_value() && dist_au > 0.0) {
-        const double diam_au   = ast_diameter_km.value() / AU_TO_KM;
+        const double diam_au = ast_diameter_km.value() / AU_TO_KM;
         app_diam_arcsec = (diam_au / dist_au) * RAD_TO_DEG * 3600.0;
     }
 
     ClosestApproachResult r;
-    r.t_ca                        = time::EpochTDB::from_jd(jd);
-    r.separation                  = Angle::from_rad(theta);
-    r.position_angle_deg          = pa_deg;
-    r.relative_rate_arcsec_min    = rate_arcsec_min;
+    r.t_ca = time::EpochTDB::from_jd(jd);
+    r.separation = Angle::from_rad(theta);
+    r.position_angle_deg = pa_deg;
+    r.relative_rate_arcsec_min = rate_arcsec_min;
     r.ast_apparent_diameter_arcsec = app_diam_arcsec;
-    r.is_occultation              = (app_diam_arcsec > 0.0) &&
-                                    (theta * RAD_TO_DEG * 3600.0 < app_diam_arcsec / 2.0);
+    r.is_occultation = (app_diam_arcsec > 0.0) &&
+                       (theta * RAD_TO_DEG * 3600.0 < app_diam_arcsec / 2.0);
     return r;
 }
 
@@ -288,28 +303,25 @@ ClosestApproachResult ClosestApproachFinder::make_result(
 // find_in_segment  (core implementation)
 // ============================================================================
 std::vector<ClosestApproachResult> ClosestApproachFinder::find_in_segment(
-    const catalog::ChebyshevSegment& segment,
-    const catalog::Star&             star,
-    time::EpochTDB                   t1,
-    time::EpochTDB                   t2,
-    Angle                            max_sep,
-    int                              n_coarse,
-    std::optional<double>            ast_diameter_km)
-{
+    const catalog::ChebyshevSegment& segment, const catalog::Star& star,
+    time::EpochTDB t1, time::EpochTDB t2, Angle max_sep, int n_coarse,
+    std::optional<double> ast_diameter_km) {
     if (n_coarse < 3) n_coarse = 3;
 
     const double jd1 = t1.jd();
     const double jd2 = t2.jd();
-    const double dt  = (jd2 - jd1) / static_cast<double>(n_coarse - 1);
+    const double dt = (jd2 - jd1) / static_cast<double>(n_coarse - 1);
 
-    EvalContext ctx { &segment, &star,
-                      /*use_proper_motion=*/true,
-                      /*use_parallax=*/true };
+    EvalContext ctx{&segment, &star,
+                    /*use_proper_motion=*/true,
+                    /*use_parallax=*/true};
 
     // -------------------------------------------------------------------------
     // 1. Coarse sampling — collect (jd, theta, dtheta_dt)
     // -------------------------------------------------------------------------
-    struct Sample { double jd, theta, dtheta; };
+    struct Sample {
+        double jd, theta, dtheta;
+    };
     std::vector<Sample> samples;
     samples.reserve(n_coarse);
 
@@ -321,7 +333,8 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find_in_segment(
 
     // -------------------------------------------------------------------------
     // 2. Detect sign changes in dtheta (= local minima AND maxima of theta)
-    //    Keep only intervals where theta is decreasing then increasing (minimum)
+    //    Keep only intervals where theta is decreasing then increasing
+    //    (minimum)
     // -------------------------------------------------------------------------
     std::vector<ClosestApproachResult> results;
 
@@ -333,11 +346,12 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find_in_segment(
         if (s0.dtheta * s1.dtheta >= 0.0) continue;
 
         // Minimum: derivative goes from negative to positive
-        if (s0.dtheta >= 0.0) continue;   // maximum, skip
+        if (s0.dtheta >= 0.0) continue;  // maximum, skip
 
         // Quick pre-filter: if both endpoints are above max_sep * 2, skip
         if (s0.theta > max_sep.to_rad() * 3.0 &&
-            s1.theta > max_sep.to_rad() * 3.0) continue;
+            s1.theta > max_sep.to_rad() * 3.0)
+            continue;
 
         // -----------------------------------------------------------------------
         // 3. Brent refinement
@@ -352,7 +366,8 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find_in_segment(
     }
 
     // Sort by time (should already be sorted, but enforce)
-    std::sort(results.begin(), results.end(),
+    std::sort(
+        results.begin(), results.end(),
         [](const ClosestApproachResult& a, const ClosestApproachResult& b) {
             return a.t_ca.jd() < b.t_ca.jd();
         });
@@ -364,19 +379,17 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find_in_segment(
 // find  (multi-segment dispatch)
 // ============================================================================
 std::vector<ClosestApproachResult> ClosestApproachFinder::find(
-    const IChebyshevEphemeris& ephem,
-    const catalog::Star&       star,
-    time::EpochTDB             t1,
-    time::EpochTDB             t2,
-    Angle                      max_sep,
-    int                        n_coarse,
-    std::optional<double>      ast_diameter_km)
-{
+    const IChebyshevEphemeris& ephem, const catalog::Star& star,
+    time::EpochTDB t1, time::EpochTDB t2, Angle max_sep, int n_coarse,
+    std::optional<double> ast_diameter_km) {
     if (t1.jd() >= t2.jd())
-        throw std::invalid_argument("ClosestApproachFinder::find: t1 must be < t2");
+        throw std::invalid_argument(
+            "ClosestApproachFinder::find: t1 must be < t2");
 
     if (t1.jd() < ephem.start_epoch().jd() || t2.jd() > ephem.end_epoch().jd())
-        throw std::out_of_range("ClosestApproachFinder::find: time window outside ephemeris coverage");
+        throw std::out_of_range(
+            "ClosestApproachFinder::find: time window outside ephemeris "
+            "coverage");
 
     std::vector<ClosestApproachResult> all_results;
 
@@ -390,7 +403,7 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find(
 
         // Clamp to our window
         double seg_start = std::max(seg.t_start, t1.jd());
-        double seg_end   = std::min(seg.t_end,   t2.jd());
+        double seg_end = std::min(seg.t_end, t2.jd());
 
         if (seg_end <= seg_start) {
             jd = seg.t_end + 1e-9;
@@ -399,22 +412,21 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find(
 
         // Distribute n_coarse proportionally to segment fraction
         double frac = (seg_end - seg_start) / (t2.jd() - t1.jd());
-        int n_seg   = std::max(3, static_cast<int>(n_coarse * frac));
+        int n_seg = std::max(3, static_cast<int>(n_coarse * frac));
 
         auto seg_results = find_in_segment(
-            seg, star,
-            time::EpochTDB::from_jd(seg_start),
-            time::EpochTDB::from_jd(seg_end),
-            max_sep, n_seg, ast_diameter_km);
+            seg, star, time::EpochTDB::from_jd(seg_start),
+            time::EpochTDB::from_jd(seg_end), max_sep, n_seg, ast_diameter_km);
 
-        all_results.insert(all_results.end(),
-                           seg_results.begin(), seg_results.end());
+        all_results.insert(all_results.end(), seg_results.begin(),
+                           seg_results.end());
 
         jd = seg.t_end + 1e-9;
     }
 
     // Final sort and dedup (results near segment boundaries may appear twice)
-    std::sort(all_results.begin(), all_results.end(),
+    std::sort(
+        all_results.begin(), all_results.end(),
         [](const ClosestApproachResult& a, const ClosestApproachResult& b) {
             return a.t_ca.jd() < b.t_ca.jd();
         });
@@ -422,7 +434,8 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find(
     // Remove duplicates closer than 1 minute
     constexpr double ONE_MIN_JD = 1.0 / (24.0 * 60.0);
     all_results.erase(
-        std::unique(all_results.begin(), all_results.end(),
+        std::unique(
+            all_results.begin(), all_results.end(),
             [](const ClosestApproachResult& a, const ClosestApproachResult& b) {
                 return std::abs(a.t_ca.jd() - b.t_ca.jd()) < ONE_MIN_JD;
             }),
@@ -431,4 +444,4 @@ std::vector<ClosestApproachResult> ClosestApproachFinder::find(
     return all_results;
 }
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry

@@ -12,7 +12,7 @@ namespace astdyn::io {
 
 /**
  * @brief Native SPK (BSP) file reader
- * 
+ *
  * Supports Type 2 (Chebyshev) and Type 13 (Hermite) segments.
  * Independent of CSPICE library.
  */
@@ -27,7 +27,7 @@ public:
         int end_addr;
         double start_et;
         double end_et;
-        
+
         // Type specific params
         double init_sec = 0;
         double intlen = 0;
@@ -49,9 +49,10 @@ public:
     int getCenter(int target_id) const;
     std::vector<int> getAvailableIDs() const;
     std::vector<SPKSegment> getSegments() const;
-    
+
     // Type 21 handling
-    Eigen::Matrix<double, 6, 1> evaluateType21(const SPKSegment& seg, double et);
+    Eigen::Matrix<double, 6, 1> evaluateType21(const SPKSegment& seg,
+                                               double et);
 
 private:
     // MOVED Publicly
@@ -64,7 +65,7 @@ private:
 
     std::string filename_;
     std::ifstream file_;
-    mutable std::mutex file_mutex_; // Mutex for thread-safety
+    mutable std::mutex file_mutex_;  // Mutex for thread-safety
     bool big_endian_ = false;
     std::multimap<int, SPKSegment> segments_;
     std::map<int, Type2Cache> type2_cache_;
@@ -79,12 +80,15 @@ private:
 
     Eigen::Matrix<double, 6, 1> evaluateType2(const SPKSegment& seg, double et);
     void refresh_type2_cache(const SPKSegment& seg, int idx, Type2Cache& cache);
-    void compute_chebyshev(double x, int n, std::vector<double>& T, std::vector<double>& U);
-    Eigen::Matrix<double, 6, 1> finalize_type2_state(const std::vector<double>& c, const std::vector<double>& T, const std::vector<double>& U, int n, double rad);
-    Eigen::Matrix<double, 6, 1> evaluateType13(const SPKSegment& seg, double et);
-
+    void compute_chebyshev(double x, int n, std::vector<double>& T,
+                           std::vector<double>& U);
+    Eigen::Matrix<double, 6, 1> finalize_type2_state(
+        const std::vector<double>& c, const std::vector<double>& T,
+        const std::vector<double>& U, int n, double rad);
+    Eigen::Matrix<double, 6, 1> evaluateType13(const SPKSegment& seg,
+                                               double et);
 };
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_SPKREADER_HPP
+#endif  // ASTDYN_IO_SPKREADER_HPP

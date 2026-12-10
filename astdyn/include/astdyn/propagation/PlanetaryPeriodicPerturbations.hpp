@@ -3,8 +3,8 @@
  * @brief Analytical periodic perturbations for mean to osculating conversion
  * @author ITALOccult AstDyn Team
  * @date 2025-01-14
- * 
- * This module implements the Milani-Knezevic theory (MK90/MK94) for 
+ *
+ * This module implements the Milani-Knezevic theory (MK90/MK94) for
  * periodic perturbations from major planets (primarily Jupiter and Saturn).
  * Ported from OrbFit src/orb9/short9.f90 and src/orb9/lcder.f90.
  */
@@ -36,12 +36,13 @@ struct DirectHamTerm {
     int si2p_pow;  ///< Power of planetary sin(i/2)^2 (ih(m,11))
     int k_p;       ///< Coefficient for planetary mean motion in div (ih(m,12))
     int k_a;       ///< Coefficient for asteroid mean motion in div (ih(m,13))
-    int m1, m2, m3, m4; ///< Coefficients for longitudes in argument (ih(m,14-17))
+    int m1, m2, m3,
+        m4;  ///< Coefficients for longitudes in argument (ih(m,14-17))
 };
 
 /**
- * @brief Integer representation of a Hamiltonian term for indirect perturbations
- * Corresponds to the 15-integer record in OrbFit's hamil.ind
+ * @brief Integer representation of a Hamiltonian term for indirect
+ * perturbations Corresponds to the 15-integer record in OrbFit's hamil.ind
  */
 struct IndirectHamTerm {
     int mul;       ///< Multiplier (ihi(m,1))
@@ -55,7 +56,8 @@ struct IndirectHamTerm {
     int si2p_pow;  ///< Power of planetary sin(i/2)^2 (ihi(m,9))
     int k_p;       ///< Coefficient for planetary mean motion (ihi(m,10))
     int k_a;       ///< Coefficient for asteroid mean motion (ihi(m,11))
-    int m1, m2, m3, m4; ///< Coefficients for longitudes in argument (ihi(m,12-15))
+    int m1, m2, m3,
+        m4;  ///< Coefficients for longitudes in argument (ihi(m,12-15))
 };
 
 /**
@@ -72,34 +74,34 @@ public:
      * @return Array of 6 corrections to Delaunay-like variables
      */
     std::array<double, 6> calculateCorrections(
-        const KeplerianElements& elements,
-        double mjd,
+        const KeplerianElements& elements, double mjd,
         bool verbose = false) const;
 
 private:
     // Ported routines from OrbFit
-    void lapco(double a, int np, double excrit, 
-               std::vector<double>& b, std::vector<double>& b1, 
-               std::vector<double>& b2, std::vector<double>& b3, 
-               std::vector<double>& b4, std::vector<double>& b5, 
-               std::vector<double>& c, std::vector<double>& c1, 
-               std::vector<double>& c2, std::vector<double>& c3, 
-               std::vector<double>& e, std::vector<double>& e1) const;
+    void lapco(double a, int np, double excrit, std::vector<double>& b,
+               std::vector<double>& b1, std::vector<double>& b2,
+               std::vector<double>& b3, std::vector<double>& b4,
+               std::vector<double>& b5, std::vector<double>& c,
+               std::vector<double>& c1, std::vector<double>& c2,
+               std::vector<double>& c3, std::vector<double>& e,
+               std::vector<double>& e1) const;
 
-    void levco(int i, const std::vector<double>& b, 
-               const std::vector<double>& b1, const std::vector<double>& b2, 
-               const std::vector<double>& b3, const std::vector<double>& b4, 
-               const std::vector<double>& c, const std::vector<double>& c1, 
-               const std::vector<double>& c2, const std::vector<double>& e, 
+    void levco(int i, const std::vector<double>& b,
+               const std::vector<double>& b1, const std::vector<double>& b2,
+               const std::vector<double>& b3, const std::vector<double>& b4,
+               const std::vector<double>& c, const std::vector<double>& c1,
+               const std::vector<double>& c2, const std::vector<double>& e,
                double a, double pai, std::vector<double>& cl) const;
 
-    void deriv(double s, int j, double& dv, double a, double excrit, int ider) const;
+    void deriv(double s, int j, double& dv, double a, double excrit,
+               int ider) const;
 
     // Series data (static constants defined in CPP)
     static const std::vector<DirectHamTerm> directSeries;
     static const std::vector<IndirectHamTerm> indirectSeries;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_PLANETARY_PERIODIC_PERTURBATIONS_HPP
+#endif  // ASTDYN_PROPAGATION_PLANETARY_PERIODIC_PERTURBATIONS_HPP

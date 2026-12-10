@@ -22,6 +22,6 @@ namespace astdyn::io {
  */
 [[nodiscard]] std::string expand_home(const std::string& path);
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_PATHUTILS_HPP
+#endif  // ASTDYN_IO_PATHUTILS_HPP

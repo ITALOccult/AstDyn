@@ -8,22 +8,26 @@ namespace astdyn::orbit_determination {
 
 /**
  * @brief OrbFit's robust Gauss/Laplace Initial Orbit Determination methods.
- * 
- * Provides AstDyn-compatible wrappers around the C++ OrbFit analytical solutions.
+ *
+ * Provides AstDyn-compatible wrappers around the C++ OrbFit analytical
+ * solutions.
  */
 class OrbFitIOD {
 public:
-    explicit OrbFitIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr, const GaussIODSettings& settings = GaussIODSettings());
+    explicit OrbFitIOD(
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr,
+        const GaussIODSettings& settings = GaussIODSettings());
 
     /**
      * @brief Determine orbit from multiple observations (selects best 3).
      * Uses OrbFit Gauss method by default, falling back to Laplace if needed.
      */
-    GaussIODResult compute(const std::vector<observations::OpticalObservation>& observations);
+    GaussIODResult compute(
+        const std::vector<observations::OpticalObservation>& observations);
 
     /**
      * @brief Determine orbit exactly from three observations.
-     * 
+     *
      * @param obs1 First observation
      * @param obs2 Second observation (epoch of solution)
      * @param obs3 Third observation
@@ -41,9 +45,10 @@ private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
 
     std::optional<std::array<int, 3>> select_observations(
-        const std::vector<observations::OpticalObservation>& observations) const;
+        const std::vector<observations::OpticalObservation>& observations)
+        const;
 };
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination
 
-#endif // ASTDYN_ORBIT_DETERMINATION_ORBFIT_IOD_HPP
+#endif  // ASTDYN_ORBIT_DETERMINATION_ORBFIT_IOD_HPP

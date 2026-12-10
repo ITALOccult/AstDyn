@@ -24,7 +24,7 @@ class CsvTable {
 public:
     struct Row {
         std::vector<std::string> fields;
-        int line_number = 0;   ///< 1-based line in the source, for messages
+        int line_number = 0;  ///< 1-based line in the source, for messages
     };
 
     /// Reads the whole table. Throws std::runtime_error if the stream has no
@@ -34,31 +34,39 @@ public:
     /// Opens and reads @p path; throws std::runtime_error if it cannot.
     [[nodiscard]] static CsvTable from_file(const std::string& path);
 
-    [[nodiscard]] const std::vector<Row>& rows() const noexcept { return rows_; }
+    [[nodiscard]] const std::vector<Row>& rows() const noexcept {
+        return rows_;
+    }
     [[nodiscard]] bool has_column(const std::string& name) const;
 
     /// Throws std::runtime_error listing the missing ones.
     void require_columns(const std::vector<std::string>& names) const;
 
     /// Text of a field; nullopt when the column is absent or the value missing.
-    [[nodiscard]] std::optional<std::string> text(const Row& row, const std::string& column) const;
+    [[nodiscard]] std::optional<std::string> text(
+        const Row& row, const std::string& column) const;
 
     /// Numeric value of a field; nullopt when missing, std::runtime_error when
     /// present but not a number.
-    [[nodiscard]] std::optional<double> number(const Row& row, const std::string& column) const;
-    [[nodiscard]] std::optional<std::int64_t> integer(const Row& row, const std::string& column) const;
+    [[nodiscard]] std::optional<double> number(const Row& row,
+                                               const std::string& column) const;
+    [[nodiscard]] std::optional<std::int64_t> integer(
+        const Row& row, const std::string& column) const;
 
-    [[nodiscard]] const std::string& source_name() const noexcept { return source_name_; }
+    [[nodiscard]] const std::string& source_name() const noexcept {
+        return source_name_;
+    }
 
 private:
     [[nodiscard]] int column_index(const std::string& name) const;
-    [[nodiscard]] std::string location(const Row& row, const std::string& column) const;
+    [[nodiscard]] std::string location(const Row& row,
+                                       const std::string& column) const;
 
     std::string source_name_;
     std::vector<std::string> header_;
     std::vector<Row> rows_;
 };
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_CSVTABLE_HPP
+#endif  // ASTDYN_IO_CSVTABLE_HPP

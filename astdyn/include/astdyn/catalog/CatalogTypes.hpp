@@ -28,7 +28,7 @@ using namespace astdyn::astrometry;
 // Module-local constants
 // ============================================================================
 namespace constants {
-    inline constexpr double AU_PER_PARSEC = 206264.806; ///< 1 pc = 206264.806 AU
+inline constexpr double AU_PER_PARSEC = 206264.806;  ///< 1 pc = 206264.806 AU
 }
 
 // ============================================================================
@@ -43,26 +43,26 @@ namespace constants {
  */
 struct Star {
     // --- Identification ---
-    int64_t     source_id = 0;          ///< Gaia DR3 source identifier
-    std::string common_name;            ///< IAU common name (if assigned)
-    std::string hd_designation;         ///< Henry Draper catalog number
-    std::string hip_designation;        ///< Hipparcos catalog number
-    std::string tycho2_designation;     ///< Tycho-2 designation
-    std::string sao_designation;        ///< SAO catalog number
+    int64_t source_id = 0;           ///< Gaia DR3 source identifier
+    std::string common_name;         ///< IAU common name (if assigned)
+    std::string hd_designation;      ///< Henry Draper catalog number
+    std::string hip_designation;     ///< Hipparcos catalog number
+    std::string tycho2_designation;  ///< Tycho-2 designation
+    std::string sao_designation;     ///< SAO catalog number
 
     // --- Astrometry (ICRS, epoch J2016.0) ---
-    RightAscension ra;                  ///< Right Ascension
-    Declination    dec;                 ///< Declination
+    RightAscension ra;  ///< Right Ascension
+    Declination dec;    ///< Declination
     /// Position uncertainties [mas]. Gaia's ra_error is already in the alpha*
     /// sense. Zero means "not populated by the catalogue reader", not "exact".
-    double         ra_error_mas  = 0.0;
-    double         dec_error_mas = 0.0;
-    Parallax       parallax;            ///< Parallax (mas)
-    double         parallax_error_mas = 0.0;
-    ProperMotion   pm_ra_cosdec;        ///< Proper motion in RA * cos(dec)
-    ProperMotion   pm_dec;              ///< Proper motion in Dec
-    double         pmra_error_mas_yr  = 0.0;
-    double         pmdec_error_mas_yr = 0.0;
+    double ra_error_mas = 0.0;
+    double dec_error_mas = 0.0;
+    Parallax parallax;  ///< Parallax (mas)
+    double parallax_error_mas = 0.0;
+    ProperMotion pm_ra_cosdec;  ///< Proper motion in RA * cos(dec)
+    ProperMotion pm_dec;        ///< Proper motion in Dec
+    double pmra_error_mas_yr = 0.0;
+    double pmdec_error_mas_yr = 0.0;
 
     /// Number of astrometric parameters solved for by Gaia:
     ///   2 = position only -- NO parallax, NO proper motion, NO correlations
@@ -71,39 +71,43 @@ struct Star {
     /// This is the honest flag for whether the fields below mean anything: a
     /// correlation of 0.0 from a 2-parameter source is not "uncorrelated", it
     /// is "never measured", and the two must not be confused.
-    int            astrometric_params_solved = 0;
+    int astrometric_params_solved = 0;
 
     /// The ten Gaia correlation coefficients, dimensionless, in [-1, 1], in the
     /// parameter order (alpha*, delta, parallax, pmra*, pmdec). Gaia publishes
     /// all ten precisely because ignoring them misstates the error ellipse;
     /// they are only meaningful when astrometric_params_solved >= 5.
-    double         ra_dec_corr          = 0.0;
-    double         ra_parallax_corr     = 0.0;
-    double         ra_pmra_corr         = 0.0;
-    double         ra_pmdec_corr        = 0.0;
-    double         dec_parallax_corr    = 0.0;
-    double         dec_pmra_corr        = 0.0;
-    double         dec_pmdec_corr       = 0.0;
-    double         parallax_pmra_corr   = 0.0;
-    double         parallax_pmdec_corr  = 0.0;
-    double         pmra_pmdec_corr      = 0.0;
+    double ra_dec_corr = 0.0;
+    double ra_parallax_corr = 0.0;
+    double ra_pmra_corr = 0.0;
+    double ra_pmdec_corr = 0.0;
+    double dec_parallax_corr = 0.0;
+    double dec_pmra_corr = 0.0;
+    double dec_pmdec_corr = 0.0;
+    double parallax_pmra_corr = 0.0;
+    double parallax_pmdec_corr = 0.0;
+    double pmra_pmdec_corr = 0.0;
 
     // --- Photometry ---
-    double g_mag  = 99.0;               ///< Gaia G-band magnitude
-    double bp_mag = 99.0;               ///< Gaia BP-band magnitude
-    double rp_mag = 99.0;               ///< Gaia RP-band magnitude
-    double bp_rp  = 0.0;                ///< BP-RP color index
+    double g_mag = 99.0;   ///< Gaia G-band magnitude
+    double bp_mag = 99.0;  ///< Gaia BP-band magnitude
+    double rp_mag = 99.0;  ///< Gaia RP-band magnitude
+    double bp_rp = 0.0;    ///< BP-RP color index
 
     // --- Quality ---
-    double ruwe = 0.0;                  ///< Renormalised unit weight error
+    double ruwe = 0.0;  ///< Renormalised unit weight error
     double astrometric_excess_noise = 0.0;
 
-    /// Predict star position at a specific TDB epoch (proper motion + annual parallax)
+    /// Predict star position at a specific TDB epoch (proper motion + annual
+    /// parallax)
     [[nodiscard]] SkyCoord<core::GCRF> predict_at(
         time::EpochTDB target_time,
-        const std::optional<Eigen::Vector3d>& observer_pos_ssb_m = std::nullopt) const;
+        const std::optional<Eigen::Vector3d>& observer_pos_ssb_m =
+            std::nullopt) const;
 
-    [[nodiscard]] bool has_parallax() const noexcept { return parallax.to_mas() > 0.0; }
+    [[nodiscard]] bool has_parallax() const noexcept {
+        return parallax.to_mas() > 0.0;
+    }
     [[nodiscard]] bool has_proper_motion() const noexcept {
         return pm_ra_cosdec.to_mas_yr() != 0.0 || pm_dec.to_mas_yr() != 0.0;
     }
@@ -117,19 +121,19 @@ struct Star {
  * @brief Parameters for a circular cone search.
  */
 struct ConeQuery {
-    RightAscension ra;           ///< Center RA
-    Declination    dec;          ///< Center Dec
-    Angle          radius;       ///< Search radius
-    double         max_magnitude = 18.0; ///< Faint limit (Gaia G)
-    Parallax       min_parallax; ///< Optional parallax cut
+    RightAscension ra;            ///< Center RA
+    Declination dec;              ///< Center Dec
+    Angle radius;                 ///< Search radius
+    double max_magnitude = 18.0;  ///< Faint limit (Gaia G)
+    Parallax min_parallax;        ///< Optional parallax cut
 };
 
 /**
  * @brief A point on the sky, used to define a corridor path.
  */
 struct SkyPoint {
-    double ra_deg  = 0.0; ///< Right Ascension [deg]
-    double dec_deg = 0.0; ///< Declination [deg]
+    double ra_deg = 0.0;   ///< Right Ascension [deg]
+    double dec_deg = 0.0;  ///< Declination [deg]
 };
 
 /**
@@ -138,11 +142,11 @@ struct SkyPoint {
  * Useful for searching stars along the projected path of a solar system body.
  */
 struct CorridorQuery {
-    std::vector<SkyCoord<core::GCRF>> path; ///< Ordered sky positions
-    Angle          width;               ///< Half-width of corridor
-    double         max_magnitude = 18.0; ///< Faint magnitude limit (Gaia G)
-    Parallax       min_parallax;        ///< Optional parallax cut
-    size_t         max_results = 10000;  ///< Maximum number of returned stars
+    std::vector<SkyCoord<core::GCRF>> path;  ///< Ordered sky positions
+    Angle width;                             ///< Half-width of corridor
+    double max_magnitude = 18.0;             ///< Faint magnitude limit (Gaia G)
+    Parallax min_parallax;                   ///< Optional parallax cut
+    size_t max_results = 10000;  ///< Maximum number of returned stars
 };
 
 /**
@@ -150,42 +154,48 @@ struct CorridorQuery {
  *
  * Covers the interval [t_start, t_end] (Julian Date, TDB).
  * The polynomial is evaluated as:
- *   f(t) = sum_k coeffs[k] * T_k(tau),  tau = 2*(t - t_start)/(t_end - t_start) - 1
+ *   f(t) = sum_k coeffs[k] * T_k(tau),  tau = 2*(t - t_start)/(t_end - t_start)
+ * - 1
  */
 struct ChebyshevSegment {
-    double t_start = 0.0;               ///< Segment start [JD TDB]
-    double t_end   = 0.0;               ///< Segment end   [JD TDB]
-    std::vector<double> ra_coeffs;      ///< Chebyshev coefficients for RA [deg]
-    std::vector<double> dec_coeffs;     ///< Chebyshev coefficients for Dec [deg]
-    std::vector<double> dist_coeffs;    ///< Chebyshev coefficients for Distance [AU]
+    double t_start = 0.0;            ///< Segment start [JD TDB]
+    double t_end = 0.0;              ///< Segment end   [JD TDB]
+    std::vector<double> ra_coeffs;   ///< Chebyshev coefficients for RA [deg]
+    std::vector<double> dec_coeffs;  ///< Chebyshev coefficients for Dec [deg]
+    std::vector<double>
+        dist_coeffs;  ///< Chebyshev coefficients for Distance [AU]
 
     /**
      * @brief Evaluate polynomial at specific JD.
      * @param jd Julian Date [TDB]
      * @return tuple of RA (deg), Dec (deg), and Distance (AU).
      */
-    [[nodiscard]] std::tuple<double, double, double> evaluate_all(double jd) const {
+    [[nodiscard]] std::tuple<double, double, double> evaluate_all(
+        double jd) const {
         auto [pos, vel] = evaluate_full(jd);
         return pos;
     }
 
     /**
      * @brief Evaluate polynomial and its derivative (velocity) at specific JD.
-     * 
+     *
      * @param jd Julian Date [TDB]
-     * @return pair of tuples: (RA deg, Dec deg, Dist AU), (vRA deg/day, vDec deg/day, vDist AU/day)
+     * @return pair of tuples: (RA deg, Dec deg, Dist AU), (vRA deg/day, vDec
+     * deg/day, vDist AU/day)
      */
-    [[nodiscard]] std::pair<std::tuple<double, double, double>, std::tuple<double, double, double>> 
+    [[nodiscard]] std::pair<std::tuple<double, double, double>,
+                            std::tuple<double, double, double>>
     evaluate_full(double jd) const {
         if (ra_coeffs.empty() || dec_coeffs.empty()) {
-            return {{0,0,0}, {0,0,0}};
+            return {{0, 0, 0}, {0, 0, 0}};
         }
 
         double dt = t_end - t_start;
         double tau = (2.0 * jd - (t_end + t_start)) / dt;
         double dtau_dt = 2.0 / dt;
 
-        auto eval = [&](const std::vector<double>& cs) -> std::pair<double, double> {
+        auto eval =
+            [&](const std::vector<double>& cs) -> std::pair<double, double> {
             if (cs.empty()) return {0.0, 0.0};
             if (cs.size() == 1) return {cs[0], 0.0};
 
@@ -202,8 +212,8 @@ struct ChebyshevSegment {
                 U[1] = 1.0;
             }
             for (size_t k = 2; k < n; ++k) {
-                T[k] = 2.0 * tau * T[k-1] - T[k-2];
-                U[k] = 2.0 * tau * U[k-1] - U[k-2] + 2.0 * T[k-1];
+                T[k] = 2.0 * tau * T[k - 1] - T[k - 2];
+                U[k] = 2.0 * tau * U[k - 1] - U[k - 2] + 2.0 * T[k - 1];
             }
 
             double p = 0.0, v = 0.0;
@@ -216,7 +226,8 @@ struct ChebyshevSegment {
 
         auto [ra, vra] = eval(ra_coeffs);
         auto [dec, vdec] = eval(dec_coeffs);
-        auto [dist, vdist] = dist_coeffs.empty() ? std::make_pair(2.5, 0.0) : eval(dist_coeffs);
+        auto [dist, vdist] =
+            dist_coeffs.empty() ? std::make_pair(2.5, 0.0) : eval(dist_coeffs);
 
         return {{ra, dec, dist}, {vra, vdec, vdist}};
     }
@@ -235,20 +246,22 @@ struct ChebyshevSegment {
  * time interval. Build this with make_orbit_query() in CatalogIntegration.hpp.
  */
 struct OrbitQuery {
-    time::EpochTDB t_start;             ///< Search window start
-    time::EpochTDB t_end;               ///< Search window end
-    std::vector<ChebyshevSegment> segments; ///< Chebyshev approximation of the orbit
-    Angle          width;               ///< Corridor half-width
-    double         max_magnitude = 18.0; ///< Faint magnitude limit (Gaia G)
-    double         step_days     = 1.0;  ///< Discretisation step for orbit sampling [days]
+    time::EpochTDB t_start;  ///< Search window start
+    time::EpochTDB t_end;    ///< Search window end
+    std::vector<ChebyshevSegment>
+        segments;                 ///< Chebyshev approximation of the orbit
+    Angle width;                  ///< Corridor half-width
+    double max_magnitude = 18.0;  ///< Faint magnitude limit (Gaia G)
+    double step_days = 1.0;  ///< Discretisation step for orbit sampling [days]
 };
 
 // ============================================================================
 // Progress callback
 // ============================================================================
 
-using ProgressCallback = std::function<void(double fraction, const std::string& message)>;
+using ProgressCallback =
+    std::function<void(double fraction, const std::string& message)>;
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_TYPES_HPP
+#endif  // ASTDYN_CATALOG_TYPES_HPP

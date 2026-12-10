@@ -24,7 +24,8 @@ public:
      * @param xml_content The XML content as a string.
      * @return A vector of OccultationEvent structs.
      */
-    static std::vector<OccultationEvent> read_string(const std::string& xml_content);
+    static std::vector<OccultationEvent> read_string(
+        const std::string& xml_content);
 
     /**
      * @brief Reads a list of occultation events from an XML file.
@@ -38,7 +39,8 @@ public:
      * @param events The list of events to write.
      * @return A string containing the formatted XML.
      */
-    static std::string write_string(const std::vector<OccultationEvent>& events);
+    static std::string write_string(
+        const std::vector<OccultationEvent>& events);
 
     /**
      * @brief Writes a list of occultation events to an XML file.
@@ -46,7 +48,8 @@ public:
      * @param filename Path to the output XML file.
      * @return True if successful, false otherwise.
      */
-    static bool write_file(const std::vector<OccultationEvent>& events, const std::string& filename);
+    static bool write_file(const std::vector<OccultationEvent>& events,
+                           const std::string& filename);
 
 private:
     static OccultationEvent parse_event_node(const std::string& event_xml);
@@ -61,6 +64,6 @@ private:
     static std::vector<std::string> split_csv(const std::string& csv);
 };
 
-} // namespace astdyn::io
+}  // namespace astdyn::io
 
-#endif // ASTDYN_IO_OCCULTATIONXMLIO_HPP
+#endif  // ASTDYN_IO_OCCULTATIONXMLIO_HPP

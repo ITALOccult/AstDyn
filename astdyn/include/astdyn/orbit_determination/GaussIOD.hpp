@@ -3,16 +3,16 @@
  * @brief Gauss method for Initial Orbit Determination
  * @author ITALOccult AstDyn Team
  * @date 2025-11-25
- * 
+ *
  * Implements the classical Gauss method for determining a preliminary orbit
  * from three optical observations (RA/Dec).
- * 
+ *
  * Algorithm:
  * 1. Select three well-separated observations
  * 2. Compute slant ranges using 8th order polynomial (Gauss-Gibbs)
  * 3. Calculate geocentric state vectors
  * 4. Convert to heliocentric and derive orbital elements
- * 
+ *
  * Reference: Bate, Mueller & White - "Fundamentals of Astrodynamics" (1971)
  */
 
@@ -51,22 +51,23 @@ struct GaussIODSettings {
 struct GaussIODResult {
     bool success;
     std::string error_message;
-    
+
     // Resulting orbit
-    physics::CartesianStateTyped<core::GCRF> state;   ///< Heliocentric state at middle obs
-    time::EpochTDB epoch;                           ///< Epoch of solution
-    
+    physics::CartesianStateTyped<core::GCRF>
+        state;             ///< Heliocentric state at middle obs
+    time::EpochTDB epoch;  ///< Epoch of solution
+
     // Quality indicators
-    physics::Distance slant_range_1;     ///< Distance to object at obs 1
-    physics::Distance slant_range_2;     ///< Distance to object at obs 2
-    physics::Distance slant_range_3;     ///< Distance to object at obs 3
-    int iterations;                      ///< Iterations required
-    
+    physics::Distance slant_range_1;  ///< Distance to object at obs 1
+    physics::Distance slant_range_2;  ///< Distance to object at obs 2
+    physics::Distance slant_range_3;  ///< Distance to object at obs 3
+    int iterations;                   ///< Iterations required
+
     // Indices of observations used
     int obs_index_1;
     int obs_index_2;
     int obs_index_3;
-    
+
     /**
      * @brief Print summary
      */
@@ -75,7 +76,7 @@ struct GaussIODResult {
 
 /**
  * @brief Gauss method for Initial Orbit Determination
- * 
+ *
  * Determines a preliminary orbit from three optical observations using
  * the classical Gauss method with 8th order polynomial refinement.
  */
@@ -84,23 +85,25 @@ public:
     /**
      * @brief Constructor
      */
-    explicit GaussIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr, 
-                      const GaussIODSettings& settings = GaussIODSettings());
-    
+    explicit GaussIOD(
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr,
+        const GaussIODSettings& settings = GaussIODSettings());
+
     /**
      * @brief Determine orbit from observations
-     * 
+     *
      * Automatically selects three well-separated observations and computes
      * a preliminary orbit.
-     * 
+     *
      * @param observations Vector of optical observations (requires ≥3)
      * @return IOD result
      */
-    GaussIODResult compute(const std::vector<observations::OpticalObservation>& observations);
-    
+    GaussIODResult compute(
+        const std::vector<observations::OpticalObservation>& observations);
+
     /**
      * @brief Determine orbit from three specific observations
-     * 
+     *
      * @param obs1 First observation
      * @param obs2 Second observation (middle, epoch of solution)
      * @param obs3 Third observation
@@ -110,7 +113,7 @@ public:
         const observations::OpticalObservation& obs1,
         const observations::OpticalObservation& obs2,
         const observations::OpticalObservation& obs3);
-    
+
     /**
      * @brief Get/set settings
      */
@@ -120,32 +123,33 @@ public:
 private:
     GaussIODSettings settings_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    
+
     /**
      * @brief Select three optimal observations
-     * 
+     *
      * Chooses observations with good time separation and geometry.
-     * 
+     *
      * @param observations All available observations
      * @return Indices of selected observations (or empty if selection fails)
      */
     std::optional<std::array<int, 3>> select_observations(
         const std::vector<observations::OpticalObservation>& observations);
-    
+
     /**
      * @brief Compute line-of-sight unit vector
-     * 
+     *
      * @param ra Right ascension [rad]
      * @param dec Declination [rad]
      * @return Unit vector in equatorial frame
      */
-    Eigen::Vector3d compute_line_of_sight(astrometry::RightAscension ra, astrometry::Declination dec) const;
-    
+    Eigen::Vector3d compute_line_of_sight(astrometry::RightAscension ra,
+                                          astrometry::Declination dec) const;
+
     /**
      * @brief Solve Gauss polynomial for slant ranges
-     * 
+     *
      * Uses 8th order polynomial to iteratively refine slant ranges.
-     * 
+     *
      * @param tau1 Time interval t2-t1 [days]
      * @param tau3 Time interval t3-t2 [days]
      * @param l1 Line of sight vector at obs 1
@@ -162,20 +166,19 @@ private:
      */
     bool solve_slant_ranges(
         time::TimeDuration tau1, time::TimeDuration tau3,
-        const Eigen::Vector3d& l1, 
-        const Eigen::Vector3d& l2, 
+        const Eigen::Vector3d& l1, const Eigen::Vector3d& l2,
         const Eigen::Vector3d& l3,
-        const math::Vector3<core::GCRF, physics::Distance>& R1, 
-        const math::Vector3<core::GCRF, physics::Distance>& R2, 
+        const math::Vector3<core::GCRF, physics::Distance>& R1,
+        const math::Vector3<core::GCRF, physics::Distance>& R2,
         const math::Vector3<core::GCRF, physics::Distance>& R3,
-        physics::Distance& rho1, physics::Distance& rho2, physics::Distance& rho3,
-        int& iterations);
-    
+        physics::Distance& rho1, physics::Distance& rho2,
+        physics::Distance& rho3, int& iterations);
+
     /**
      * @brief Compute Lagrange coefficients
-     * 
+     *
      * f and g functions for two-body propagation.
-     * 
+     *
      * @param r Position vector [AU]
      * @param v Velocity vector [AU/day]
      * @param dt Time interval [days]
@@ -183,11 +186,11 @@ private:
      * @return (f, g) coefficients
      */
     std::pair<double, double> compute_f_g_coefficients(
-        const math::Vector3<core::GCRF, physics::Distance>& r, 
-        const math::Vector3<core::GCRF, physics::Velocity>& v, 
-        double dt, double mu) const;
+        const math::Vector3<core::GCRF, physics::Distance>& r,
+        const math::Vector3<core::GCRF, physics::Velocity>& v, double dt,
+        double mu) const;
 };
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination
 
-#endif // ASTDYN_ORBIT_DETERMINATION_GAUSS_IOD_HPP
+#endif  // ASTDYN_ORBIT_DETERMINATION_GAUSS_IOD_HPP

@@ -50,11 +50,13 @@ struct LoadedOrbit {
 
 /**
  * @brief .eq1 covariance as Cartesian ECLIPJ2000 in AU and days.
- * @param orbit raw .eq1 content (AstDyS units), as io::CovarianceIO::read_eq1 gives it.
+ * @param orbit raw .eq1 content (AstDyS units), as io::CovarianceIO::read_eq1
+ * gives it.
  */
 [[nodiscard]] astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit);
 
-/// Where local orbits are found: one .eq1 for a single asteroid, or <dir>/<id>.eq1.
+/// Where local orbits are found: one .eq1 for a single asteroid, or
+/// <dir>/<id>.eq1.
 struct OrbitFiles {
     std::string single_eq1;    ///< used for every id when set
     std::string elements_dir;  ///< directory of <id>.eq1 files
@@ -62,8 +64,11 @@ struct OrbitFiles {
 
     /// Path of the .eq1 of @p id, empty when no local source is configured.
     [[nodiscard]] std::string path_for(const std::string& id) const;
-    /// A missing or unreadable .eq1 is an error, never a silent Horizons fallback.
-    [[nodiscard]] bool is_eq1_mandatory() const { return is_offline || !single_eq1.empty(); }
+    /// A missing or unreadable .eq1 is an error, never a silent Horizons
+    /// fallback.
+    [[nodiscard]] bool is_eq1_mandatory() const {
+        return is_offline || !single_eq1.empty();
+    }
 };
 
 /**
@@ -71,24 +76,25 @@ struct OrbitFiles {
  * @throws std::runtime_error when is_eq1_mandatory() and the file is missing
  *         or unreadable.
  */
-[[nodiscard]] std::optional<LoadedOrbit> load_local_orbit(const std::string& id, const OrbitFiles& files);
+[[nodiscard]] std::optional<LoadedOrbit> load_local_orbit(
+    const std::string& id, const OrbitFiles& files);
 
 /**
  * @brief Osculating elements of @p id at @p epoch from JPL Horizons.
  * @return nullopt when Horizons gave no elements.
  * @throws io::OfflineModeError in off-line mode.
  */
-[[nodiscard]] std::optional<LoadedOrbit> load_orbit_horizons(const std::string& id,
-                                                             const time::EpochTDB& epoch,
-                                                             io::HorizonsClient& horizons);
+[[nodiscard]] std::optional<LoadedOrbit> load_orbit_horizons(
+    const std::string& id, const time::EpochTDB& epoch,
+    io::HorizonsClient& horizons);
 
 /**
  * @brief Local .eq1 first, then Horizons; nullopt when neither gave an orbit.
  * @throws as load_local_orbit() and load_orbit_horizons().
  */
-[[nodiscard]] std::optional<LoadedOrbit> load_orbit(const std::string& id, const OrbitFiles& files,
-                                                    const time::EpochTDB& epoch,
-                                                    io::HorizonsClient& horizons);
+[[nodiscard]] std::optional<LoadedOrbit> load_orbit(
+    const std::string& id, const OrbitFiles& files, const time::EpochTDB& epoch,
+    io::HorizonsClient& horizons);
 
 /**
  * @brief Refines @p orbit by least squares on its observations.
@@ -101,8 +107,8 @@ struct OrbitFiles {
  * @return the refined orbit (H, G kept from @p orbit), or nullopt when the
  *         observations are missing, unreadable, or the fit did not converge.
  */
-[[nodiscard]] std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
-                                                      const std::string& rwo_file,
-                                                      const AstDynConfig& engine_config);
+[[nodiscard]] std::optional<LoadedOrbit> refine_orbit(
+    const LoadedOrbit& orbit, const std::string& rwo_file,
+    const AstDynConfig& engine_config);
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

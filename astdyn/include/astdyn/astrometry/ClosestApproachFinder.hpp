@@ -21,18 +21,20 @@ namespace astdyn::astrometry {
  * Chebyshev ephemeris output (geocentric apparent RA/Dec).
  */
 struct ClosestApproachResult {
-    time::EpochTDB  t_ca;                  ///< Epoch of closest approach [TDB]
-    Angle           separation;            ///< Angular separation at t_ca
-    double          position_angle_deg;    ///< PA of star w.r.t. asteroid [deg, N=0, E=90]
+    time::EpochTDB t_ca;        ///< Epoch of closest approach [TDB]
+    Angle separation;           ///< Angular separation at t_ca
+    double position_angle_deg;  ///< PA of star w.r.t. asteroid [deg, N=0, E=90]
 
-    /// Apparent angular velocity of asteroid relative to star at t_ca [arcsec/min]
-    double          relative_rate_arcsec_min = 0.0;
+    /// Apparent angular velocity of asteroid relative to star at t_ca
+    /// [arcsec/min]
+    double relative_rate_arcsec_min = 0.0;
 
-    /// True if separation < apparent angular radius of asteroid (requires diameter)
-    bool            is_occultation = false;
+    /// True if separation < apparent angular radius of asteroid (requires
+    /// diameter)
+    bool is_occultation = false;
 
     /// Apparent diameter of asteroid at t_ca [arcsec]. Zero if not provided.
-    double          ast_apparent_diameter_arcsec = 0.0;
+    double ast_apparent_diameter_arcsec = 0.0;
 };
 
 // ============================================================================
@@ -62,22 +64,23 @@ public:
      * @brief Find all closest approaches using a full IChebyshevEphemeris.
      *
      * @param ephem        Chebyshev ephemeris covering [t1, t2]
-     * @param star         Gaia DR3 star record (proper motion applied if available)
+     * @param star         Gaia DR3 star record (proper motion applied if
+     * available)
      * @param t1           Search window start
      * @param t2           Search window end
-     * @param max_sep      Only return results with separation < max_sep (default: 120 arcsec)
-     * @param n_coarse     Number of coarse sampling points (default: 1440, ~1 min for 1-day window)
-     * @param ast_diameter_km  Optional: asteroid diameter in km for occultation flag
+     * @param max_sep      Only return results with separation < max_sep
+     * (default: 120 arcsec)
+     * @param n_coarse     Number of coarse sampling points (default: 1440, ~1
+     * min for 1-day window)
+     * @param ast_diameter_km  Optional: asteroid diameter in km for occultation
+     * flag
      * @return             All minima with separation < max_sep, sorted by time
      */
     static std::vector<ClosestApproachResult> find(
-        const IChebyshevEphemeris&  ephem,
-        const catalog::Star&        star,
-        time::EpochTDB              t1,
-        time::EpochTDB              t2,
-        Angle                       max_sep       = Angle::from_arcsec(120.0),
-        int                         n_coarse      = 1440,
-        std::optional<double>       ast_diameter_km = std::nullopt);
+        const IChebyshevEphemeris& ephem, const catalog::Star& star,
+        time::EpochTDB t1, time::EpochTDB t2,
+        Angle max_sep = Angle::from_arcsec(120.0), int n_coarse = 1440,
+        std::optional<double> ast_diameter_km = std::nullopt);
 
     /**
      * @brief Find closest approaches using a single ChebyshevSegment.
@@ -86,13 +89,10 @@ public:
      * The segment must cover [t1, t2] (in JD TDB).
      */
     static std::vector<ClosestApproachResult> find_in_segment(
-        const catalog::ChebyshevSegment& segment,
-        const catalog::Star&             star,
-        time::EpochTDB                   t1,
-        time::EpochTDB                   t2,
-        Angle                            max_sep       = Angle::from_arcsec(120.0),
-        int                              n_coarse      = 1440,
-        std::optional<double>            ast_diameter_km = std::nullopt);
+        const catalog::ChebyshevSegment& segment, const catalog::Star& star,
+        time::EpochTDB t1, time::EpochTDB t2,
+        Angle max_sep = Angle::from_arcsec(120.0), int n_coarse = 1440,
+        std::optional<double> ast_diameter_km = std::nullopt);
 
 private:
     // -------------------------------------------------------------------------
@@ -100,9 +100,9 @@ private:
     // -------------------------------------------------------------------------
     struct EvalContext {
         const catalog::ChebyshevSegment* segment;
-        const catalog::Star*             star;
-        bool                             use_proper_motion;
-        bool                             use_parallax;
+        const catalog::Star* star;
+        bool use_proper_motion;
+        bool use_parallax;
     };
 
     // -------------------------------------------------------------------------
@@ -133,20 +133,17 @@ private:
      * @param tol  Convergence tolerance [days] (default ~0.01 s)
      * @return     JD of closest approach
      */
-    static double brent_minimum(
-        double ja, double jb,
-        const EvalContext& ctx,
-        double tol = 1.2e-7);
+    static double brent_minimum(double ja, double jb, const EvalContext& ctx,
+                                double tol = 1.2e-7);
 
     /**
      * @brief Build a ClosestApproachResult at a given JD.
      */
     static ClosestApproachResult make_result(
-        double jd,
-        const EvalContext& ctx,
+        double jd, const EvalContext& ctx,
         std::optional<double> ast_diameter_km);
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_CLOSEST_APPROACH_FINDER_HPP
+#endif  // ASTDYN_ASTROMETRY_CLOSEST_APPROACH_FINDER_HPP

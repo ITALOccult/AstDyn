@@ -20,13 +20,14 @@ class OrbFitEQ1Parser : public IOrbitParser {
 public:
     OrbitalElements parse(const std::string& filepath) override {
         std::ifstream file(filepath);
-        if (!file.is_open()) throw std::runtime_error("Could not open EQ1 file: " + filepath);
+        if (!file.is_open())
+            throw std::runtime_error("Could not open EQ1 file: " + filepath);
 
         OrbitalElements elem;
         std::string line;
         std::string designation;
         bool is_after_header = false;
-        
+
         while (std::getline(file, line)) {
             // Trim leading/trailing whitespace for easier detection
             std::string trimmed = line;
@@ -35,20 +36,22 @@ public:
 
             if (trimmed == "END_OF_HEADER") {
                 is_after_header = true;
-            } else if (is_after_header && designation.empty() && is_designation_line(trimmed)) {
+            } else if (is_after_header && designation.empty() &&
+                       is_designation_line(trimmed)) {
                 // OEF2.0: the record starts with the designation line ("9091").
                 designation = unquote(trimmed);
             } else if (trimmed.starts_with("! Object")) {
                 elem.object_name = trimmed.substr(8);
-                elem.object_name.erase(0, elem.object_name.find_first_not_of(" "));
+                elem.object_name.erase(0,
+                                       elem.object_name.find_first_not_of(" "));
             } else if (trimmed.starts_with("EQU")) {
                 std::istringstream iss(trimmed.substr(3));
                 double a, h, k, p, q, lambda;
                 if (iss >> a >> h >> k >> p >> q >> lambda) {
                     elem.semi_major_axis = a;
                     // Equinoctial to Keplerian conversion
-                    double e = std::sqrt(h*h + k*k);
-                    double i = 2.0 * std::atan(std::sqrt(p*p + q*q));
+                    double e = std::sqrt(h * h + k * k);
+                    double i = 2.0 * std::atan(std::sqrt(p * p + q * q));
                     double Omega = std::atan2(p, q);
                     double w_bar = std::atan2(h, k);
                     double omega = w_bar - Omega;
@@ -73,14 +76,16 @@ public:
                     elem.mean_anomaly = norm(M);
                 }
             } else if (trimmed.starts_with("MJD")) {
-                if (auto epoch = epoch_from_mjd_line(trimmed.substr(3))) elem.epoch = *epoch;
+                if (auto epoch = epoch_from_mjd_line(trimmed.substr(3)))
+                    elem.epoch = *epoch;
             } else if (trimmed.starts_with("MAG")) {
                 std::istringstream iss(trimmed.substr(3));
                 iss >> elem.magnitude >> elem.mag_slope;
             }
         }
         if (elem.object_name.empty()) elem.object_name = designation;
-        if (elem.object_name.empty()) elem.object_name = numeric_file_stem(filepath);
+        if (elem.object_name.empty())
+            elem.object_name = numeric_file_stem(filepath);
         return elem;
     }
 
@@ -92,22 +97,27 @@ public:
      * (420248)). The scale is read, not assumed; a line without one is TT, as
      * OrbFit writes, and an unknown scale is an error rather than a guess.
      */
-    static std::optional<time::EpochTDB> epoch_from_mjd_line(const std::string& rest_of_line) {
+    static std::optional<time::EpochTDB> epoch_from_mjd_line(
+        const std::string& rest_of_line) {
         std::istringstream iss(rest_of_line);
         double mjd = 0.0;
         if (!(iss >> mjd)) return std::nullopt;
         std::string scale;
         iss >> scale;
-        if (scale.empty() || scale == "TDT" || scale == "TT") return time::EpochTDB::from_mjd(time::tt_to_tdb(mjd));
+        if (scale.empty() || scale == "TDT" || scale == "TT")
+            return time::EpochTDB::from_mjd(time::tt_to_tdb(mjd));
         if (scale == "TDB") return time::EpochTDB::from_mjd(mjd);
-        if (scale == "UTC") return time::EpochTDB::from_mjd(time::utc_to_tdb(mjd));
-        throw std::runtime_error("EQ1: unknown time scale '" + scale + "' on the MJD line");
+        if (scale == "UTC")
+            return time::EpochTDB::from_mjd(time::utc_to_tdb(mjd));
+        throw std::runtime_error("EQ1: unknown time scale '" + scale +
+                                 "' on the MJD line");
     }
-    
+
     /** Designation line of an OEF2.0 record: not a comment, not a keyword. */
     static bool is_designation_line(const std::string& trimmed) {
         if (trimmed.empty() || trimmed.starts_with("!")) return false;
-        for (const char* keyword : {"EQU", "KEP", "CAR", "COM", "MJD", "MAG", "LSP", "COV", "NOR", "RMS", "EIG", "WEA"}) {
+        for (const char* keyword : {"EQU", "KEP", "CAR", "COM", "MJD", "MAG",
+                                    "LSP", "COV", "NOR", "RMS", "EIG", "WEA"}) {
             if (trimmed.starts_with(keyword)) return false;
         }
         return trimmed.find('=') == std::string::npos;
@@ -121,9 +131,11 @@ public:
     /** "…/9091.eq1" -> "9091"; anything that is not a plain number -> "". */
     static std::string numeric_file_stem(const std::string& filepath) {
         const auto slash = filepath.find_last_of("/\\");
-        std::string stem = filepath.substr(slash == std::string::npos ? 0 : slash + 1);
+        std::string stem =
+            filepath.substr(slash == std::string::npos ? 0 : slash + 1);
         stem = stem.substr(0, stem.find('.'));
-        const bool is_number = !stem.empty() && std::all_of(stem.begin(), stem.end(), ::isdigit);
+        const bool is_number =
+            !stem.empty() && std::all_of(stem.begin(), stem.end(), ::isdigit);
         return is_number ? stem : std::string();
     }
 
@@ -132,6 +144,6 @@ public:
     }
 };
 
-} // namespace astdyn::io::parsers
+}  // namespace astdyn::io::parsers
 
-#endif // ASTDYN_IO_PARSERS_ORBFITEQ1PARSER_HPP
+#endif  // ASTDYN_IO_PARSERS_ORBFITEQ1PARSER_HPP

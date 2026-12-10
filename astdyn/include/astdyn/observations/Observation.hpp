@@ -3,12 +3,12 @@
  * @brief Astrometric observation data structures
  * @author ITALOccult AstDyn Team
  * @date 2025-11-23
- * 
+ *
  * Defines structures for various types of observations:
  * - Optical astrometry (RA/Dec, Alt/Az)
  * - Radar observations (range, Doppler)
  * - Photometry (magnitudes)
- * 
+ *
  * Supports MPC and ADES formats.
  */
 
@@ -67,186 +67,201 @@ enum class CatalogCode {
 
 /**
  * @brief Optical astrometric observation
- * 
+ *
  * Standard format for optical positional observations.
  * Coordinates can be equatorial (RA/Dec) or horizontal (Az/El).
  */
 struct OpticalObservation {
     // Identification
-    std::string object_designation;  ///< Object designation (provisional, number, etc.)
-    std::string observatory_code;    ///< MPC observatory code (e.g., "568" = Mauna Kea)
-    
+    std::string
+        object_designation;  ///< Object designation (provisional, number, etc.)
+    std::string
+        observatory_code;  ///< MPC observatory code (e.g., "568" = Mauna Kea)
+
     // Time
-    time::EpochUTC time;             ///< Time of observation (UTC)
-    
+    time::EpochUTC time;  ///< Time of observation (UTC)
+
     // Astrometry
-    astrometry::RightAscension ra;   ///< Right Ascension
+    astrometry::RightAscension ra;  ///< Right Ascension
     astrometry::Declination dec;    ///< Declination
-    astrometry::Angle sigma_ra;      ///< RA uncertainty, σ_α*cos(δ)
-    astrometry::Angle sigma_dec;     ///< Dec uncertainty
-    
+    astrometry::Angle sigma_ra;     ///< RA uncertainty, σ_α*cos(δ)
+    astrometry::Angle sigma_dec;    ///< Dec uncertainty
+
     // Photometry (optional)
-    std::optional<double> magnitude; ///< Apparent magnitude
-    std::optional<char> mag_band;    ///< Magnitude band (V, R, etc.)
-    
+    std::optional<double> magnitude;  ///< Apparent magnitude
+    std::optional<char> mag_band;     ///< Magnitude band (V, R, etc.)
+
     // Metadata
-    CatalogCode catalog;             ///< Star catalog used
-    std::string note1;               ///< MPC note1 field (discovery, etc.)
-    std::string note2;               ///< MPC note2 field (program code)
-    
+    CatalogCode catalog;  ///< Star catalog used
+    std::string note1;    ///< MPC note1 field (discovery, etc.)
+    std::string note2;    ///< MPC note2 field (program code)
+
     // Quality flags
-    bool is_discovery;               ///< Discovery observation flag
-    bool is_offset;                  ///< Offset observation (from nearby reference)
+    bool is_discovery;  ///< Discovery observation flag
+    bool is_offset;     ///< Offset observation (from nearby reference)
 
     /// Geocentric position of a space-based observer (TESS, WISE, ...), GCRF.
     /// Absent for ground sites, whose position comes from the MPC catalogue.
     /// TESS orbits out to ~375 000 km: reducing it from the geocentre would
     /// cost up to 0.5" on a main-belt asteroid.
-    std::optional<math::Vector3<core::GCRF, physics::Distance>> space_observer_gcrf;
+    std::optional<math::Vector3<core::GCRF, physics::Distance>>
+        space_observer_gcrf;
 
     /// Full covariance of (alpha*cos(delta), delta) [arcsec^2], when the two
     /// errors are correlated. Gaia's are: a transit measures along the scan to
-    /// ~2 mas and across it to ~500 mas, a correlation of -0.99999 in (RA, Dec).
-    /// Absent, the independent sigma_ra and sigma_dec apply.
+    /// ~2 mas and across it to ~500 mas, a correlation of -0.99999 in (RA,
+    /// Dec). Absent, the independent sigma_ra and sigma_dec apply.
     std::optional<Eigen::Matrix2d> radec_covariance_arcsec2;
 
     /// Astrometry selection flag of an OrbFit .rwo line (column "A": true =
     /// used by AstDyS's own fit, false = rejected). Absent for other formats.
     std::optional<bool> astdys_selected;
-    
+
     /**
      * @brief Default constructor
      */
     OpticalObservation()
         : time(time::EpochUTC::from_mjd(0.0)),
-          ra(), dec(), 
-          sigma_ra(astrometry::Angle::from_arcsec(0.5)), 
+          ra(),
+          dec(),
+          sigma_ra(astrometry::Angle::from_arcsec(0.5)),
           sigma_dec(astrometry::Angle::from_arcsec(0.5)),
           catalog(CatalogCode::UNKNOWN),
-          is_discovery(false), is_offset(false) {}
+          is_discovery(false),
+          is_offset(false) {}
 };
 
 /**
  * @brief Radar observation
- * 
+ *
  * Range and/or Doppler measurements from radar facilities.
  */
 struct RadarObservation {
     // Identification
     std::string object_designation;
-    std::string transmitter_code;    ///< Transmitting station (e.g., "251" = Arecibo)
-    std::string receiver_code;       ///< Receiving station (can differ from TX)
-    
+    std::string
+        transmitter_code;  ///< Transmitting station (e.g., "251" = Arecibo)
+    std::string receiver_code;  ///< Receiving station (can differ from TX)
+
     // Time
-    time::EpochUTC time;             ///< Time of observation
-    
+    time::EpochUTC time;  ///< Time of observation
+
     // Measurement type
-    ObservationType type;            ///< RADAR_RANGE, RADAR_DOPPLER, or RADAR_RANGE_RATE
-    
+    ObservationType type;  ///< RADAR_RANGE, RADAR_DOPPLER, or RADAR_RANGE_RATE
+
     // Range measurement
-    std::optional<physics::Distance> range;           ///< Range [m] (round-trip time / 2c)
-    std::optional<physics::Distance> sigma_range;    ///< Range uncertainty [m]
-    
-    // Doppler measurement  
-    std::optional<double> doppler;   ///< Doppler shift [Hz]
-    std::optional<double> sigma_doppler; ///< Doppler uncertainty [Hz]
-    
+    std::optional<physics::Distance>
+        range;  ///< Range [m] (round-trip time / 2c)
+    std::optional<physics::Distance> sigma_range;  ///< Range uncertainty [m]
+
+    // Doppler measurement
+    std::optional<double> doppler;        ///< Doppler shift [Hz]
+    std::optional<double> sigma_doppler;  ///< Doppler uncertainty [Hz]
+
     // Range-rate measurement
-    std::optional<physics::Velocity> range_rate;    ///< Range rate [m/s]
-    std::optional<physics::Velocity> sigma_range_rate; ///< Range rate uncertainty [m/s]
-    
+    std::optional<physics::Velocity> range_rate;  ///< Range rate [m/s]
+    std::optional<physics::Velocity>
+        sigma_range_rate;  ///< Range rate uncertainty [m/s]
+
     // Frequency
-    double frequency_mhz;            ///< Radar frequency [MHz]
-    
+    double frequency_mhz;  ///< Radar frequency [MHz]
+
     /**
      * @brief Default constructor
      */
     RadarObservation()
-        : time(time::EpochUTC::from_mjd(0.0)), type(ObservationType::RADAR_RANGE),
+        : time(time::EpochUTC::from_mjd(0.0)),
+          type(ObservationType::RADAR_RANGE),
           frequency_mhz(0.0) {}
 };
 
 /**
  * @brief Photometric observation
- * 
+ *
  * Brightness measurement without positional information.
  */
 struct PhotometricObservation {
     // Identification
     std::string object_designation;
     std::string observatory_code;
-    
+
     // Time
-    time::EpochUTC time;             ///< Time of observation
-    
+    time::EpochUTC time;  ///< Time of observation
+
     // Photometry
-    double magnitude;                ///< Apparent magnitude
-    double sigma_magnitude;          ///< Magnitude uncertainty
-    char band;                       ///< Photometric band (U, B, V, R, I, etc.)
-    
+    double magnitude;        ///< Apparent magnitude
+    double sigma_magnitude;  ///< Magnitude uncertainty
+    char band;               ///< Photometric band (U, B, V, R, I, etc.)
+
     // Phase information (for lightcurve analysis)
-    std::optional<double> phase_angle; ///< Phase angle [degrees]
-    std::optional<double> heliocentric_distance; ///< r [m]
-    std::optional<double> geocentric_distance;   ///< Δ [m]
-    
+    std::optional<double> phase_angle;            ///< Phase angle [degrees]
+    std::optional<double> heliocentric_distance;  ///< r [m]
+    std::optional<double> geocentric_distance;    ///< Δ [m]
+
     /**
      * @brief Default constructor
      */
     PhotometricObservation()
-        : time(time::EpochUTC::from_mjd(0.0)), magnitude(0.0), sigma_magnitude(0.1), band('V') {}
+        : time(time::EpochUTC::from_mjd(0.0)),
+          magnitude(0.0),
+          sigma_magnitude(0.1),
+          band('V') {}
 };
 
 /**
  * @brief Occultation observation
- * 
+ *
  * Timing of stellar occultation events.
  */
 struct OccultationObservation {
     // Identification
     std::string object_designation;
     std::string observer_name;
-    
+
     // Location (can be mobile)
-    double longitude;                ///< Observer longitude [radians]
-    double latitude;                 ///< Observer latitude [radians]
-    double altitude;                 ///< Observer altitude [m]
-    
+    double longitude;  ///< Observer longitude [radians]
+    double latitude;   ///< Observer latitude [radians]
+    double altitude;   ///< Observer altitude [m]
+
     // Timing
-    time::EpochUTC time_start;       ///< Immersion time
-    time::EpochUTC time_end;         ///< Emersion time
-    double sigma_time;               ///< Timing uncertainty [seconds]
-    
+    time::EpochUTC time_start;  ///< Immersion time
+    time::EpochUTC time_end;    ///< Emersion time
+    double sigma_time;          ///< Timing uncertainty [seconds]
+
     // Star information
     std::string star_designation;
     astrometry::RightAscension star_ra;  ///< Star RA
-    astrometry::Declination    star_dec; ///< Star Dec
-    
+    astrometry::Declination star_dec;    ///< Star Dec
+
     /**
      * @brief Default constructor
      */
     OccultationObservation()
-        : longitude(0.0), latitude(0.0), altitude(0.0),
-          time_start(time::EpochUTC::from_mjd(0.0)), 
-          time_end(time::EpochUTC::from_mjd(0.0)), 
+        : longitude(0.0),
+          latitude(0.0),
+          altitude(0.0),
+          time_start(time::EpochUTC::from_mjd(0.0)),
+          time_end(time::EpochUTC::from_mjd(0.0)),
           sigma_time(0.001),
-          star_ra(), star_dec() {}
+          star_ra(),
+          star_dec() {}
 };
 
 /**
  * @brief Generic observation container
- * 
+ *
  * Unified container that can hold any observation type.
  * Uses std::variant or discriminated union pattern.
  */
 struct Observation {
     ObservationType type;
-    
+
     // Storage for different observation types
     std::optional<OpticalObservation> optical;
     std::optional<RadarObservation> radar;
     std::optional<PhotometricObservation> photometric;
     std::optional<OccultationObservation> occultation;
-    
+
     /**
      * @brief Get optical observation
      * @throw std::runtime_error if not optical type
@@ -255,7 +270,7 @@ struct Observation {
         if (!optical) throw std::runtime_error("Not an optical observation");
         return *optical;
     }
-    
+
     /**
      * @brief Get radar observation
      * @throw std::runtime_error if not radar type
@@ -264,7 +279,7 @@ struct Observation {
         if (!radar) throw std::runtime_error("Not a radar observation");
         return *radar;
     }
-    
+
     /**
      * @brief Get time of observation (works for all types)
      */
@@ -275,7 +290,7 @@ struct Observation {
         if (occultation) return occultation->time_start;
         return time::EpochUTC::from_mjd(0.0);
     }
-    
+
     /**
      * @brief Get observatory/observer code
      */
@@ -293,36 +308,32 @@ struct Observation {
 struct ObservationSet {
     std::string object_designation;
     std::vector<Observation> observations;
-    
+
     /**
      * @brief Add an observation
      */
-    void addObservation(const Observation& obs) {
-        observations.push_back(obs);
-    }
-    
+    void addObservation(const Observation& obs) { observations.push_back(obs); }
+
     /**
      * @brief Get number of observations
      */
-    size_t size() const {
-        return observations.size();
-    }
-    
+    size_t size() const { return observations.size(); }
+
     /**
      * @brief Sort observations by time
      */
     void sortByTime();
-    
+
     /**
      * @brief Get time span
      */
     time::TimeDuration getTimeSpan() const;
-    
+
     /**
      * @brief Get optical observations only
      */
     std::vector<OpticalObservation> getOpticalObservations() const;
-    
+
     /**
      * @brief Get radar observations only
      */
@@ -344,7 +355,7 @@ std::string catalogCodeToString(CatalogCode code);
  */
 std::string observationTypeToString(ObservationType type);
 
-} // namespace observations
-} // namespace astdyn
+}  // namespace observations
+}  // namespace astdyn
 
-#endif // ASTDYN_OBSERVATIONS_OBSERVATION_HPP
+#endif  // ASTDYN_OBSERVATIONS_OBSERVATION_HPP

@@ -1,0 +1,8 @@
+# Code style of AstDyn: 80 columns (80/24 rule, uses-certifier CTF-004/005).
+BasedOnStyle: Google
+IndentWidth: 4
+ColumnLimit: 80
+AccessModifierOffset: -4
+SortIncludes: Never
+ReflowComments: true
+DerivePointerAlignment: true

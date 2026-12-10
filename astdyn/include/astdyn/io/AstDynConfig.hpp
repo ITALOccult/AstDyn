@@ -11,18 +11,14 @@ namespace astdyn::config {
 using namespace astdyn::propagation;
 using namespace astdyn::observations;
 
-enum class OrbitalElementSubType {
-    OSCULATING,
-    MEAN,
-    PROPER
-};
+enum class OrbitalElementSubType { OSCULATING, MEAN, PROPER };
 
 struct OrbitalElementFile {
     std::string object_name;
-    std::string element_format; // e.g. "KEP", "EQ1"
+    std::string element_format;  // e.g. "KEP", "EQ1"
     double epoch_mjd;
-    std::string time_scale;     // TDB, UTC
-    std::string reference_frame; // ECLM J2000, EQUA J2000
+    std::string time_scale;       // TDB, UTC
+    std::string reference_frame;  // ECLM J2000, EQUA J2000
     OrbitalElementSubType element_type;
     KeplerianElements keplerian;
     bool has_covariance = false;
@@ -41,11 +37,14 @@ struct RWOObservation {
 class OEFFileHandler {
 public:
     static OrbitalElementFile read(const std::string& filename);
-    static void write(const std::string& filename, const OrbitalElementFile& oef);
-    
-    static KeplerianElements meanToOsculating(const KeplerianElements& mean_elements);
-    static KeplerianElements osculatingToMean(const KeplerianElements& osc_elements);
-    
+    static void write(const std::string& filename,
+                      const OrbitalElementFile& oef);
+
+    static KeplerianElements meanToOsculating(
+        const KeplerianElements& mean_elements);
+    static KeplerianElements osculatingToMean(
+        const KeplerianElements& osc_elements);
+
 private:
     static OrbitalElementSubType parseElementType(const std::string& type_str);
     static std::string elementTypeToString(OrbitalElementSubType type);
@@ -54,8 +53,9 @@ private:
 class RWOFileHandler {
 public:
     static std::vector<RWOObservation> read(const std::string& filename);
-    static void write(const std::string& filename, const std::vector<RWOObservation>& observations);
-    
+    static void write(const std::string& filename,
+                      const std::vector<RWOObservation>& observations);
+
 private:
     static RWOObservation parseLine(const std::string& line);
     static std::string formatLine(const RWOObservation& obs);
@@ -64,26 +64,29 @@ private:
 class AstDynConfigManager {
 public:
     AstDynConfigManager() = default;
-    
-    bool loadConfiguration(const std::string& base_path, const std::string& object_name);
-    bool saveConfiguration(const std::string& base_path, const std::string& object_name) const;
-    
+
+    bool loadConfiguration(const std::string& base_path,
+                           const std::string& object_name);
+    bool saveConfiguration(const std::string& base_path,
+                           const std::string& object_name) const;
+
     KeplerianElements getOsculatingElements() const;
     KeplerianElements getOriginalElements() const;
     std::vector<OpticalObservation> getValidObservations() const;
-    
-    bool exportForLegacyFortran(const std::string& output_dir, const std::string& object_name) const;
+
+    bool exportForLegacyFortran(const std::string& output_dir,
+                                const std::string& object_name) const;
 
 private:
     std::string object_name_;
     OrbitalElementFile oef_data_;
     std::vector<RWOObservation> observations_;
-    
+
     bool loadOEF(const std::string& filename);
     bool loadRWO(const std::string& filename);
     bool loadOBS(const std::string& filename);
 };
 
-} // namespace astdyn::config
+}  // namespace astdyn::config
 
-#endif // ASTDYN_IO_ASTDYNCONFIG_HPP
+#endif  // ASTDYN_IO_ASTDYNCONFIG_HPP

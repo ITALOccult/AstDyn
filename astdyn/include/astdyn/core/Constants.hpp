@@ -3,7 +3,7 @@
  * @brief Physical and astronomical constants for orbital mechanics
  * @author ITALOccult AstDyn Team
  * @date 2025-11-23
- * 
+ *
  * Constants converted from Fortran fund_const module.
  * Values from IAU 2015 and JPL DE431 ephemeris.
  */
@@ -144,7 +144,8 @@ constexpr double OBLIQUITY_ECLIPJ2000 = 84381.448 * ARCSEC_TO_RAD;
 // Sky Geometry Constants
 // ============================================================================
 
-/// standard Sun altitude limit for daylight [deg] (refraction + disk radius ~ 50')
+/// standard Sun altitude limit for daylight [deg] (refraction + disk radius ~
+/// 50')
 constexpr double SUN_ALTITUDE_LIMIT_DEG = -0.833;
 
 /// twilight limits [deg]
@@ -154,17 +155,18 @@ constexpr double TWILIGHT_ASTRONOMICAL_DEG = -18.0;
 
 // ============================================================================
 // Gravitational Parameters [km^3/s^2], JPL DE440
-// Source: NAIF gm_de440.tpc (https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc,
+// Source: NAIF gm_de440.tpc
+// (https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc,
 // downloaded 2026-12-06). For Mercury..Pluto the SYSTEM values (NAIF 1-9),
 // because the SPK gives the positions of the system barycentres.
 // This is the only GM table: ephemeris::PlanetaryData refers to it.
 // ============================================================================
 
-/// GM Sun: the Gaussian k^2 in km^3/s^2 (k^2 AU^3/day^2 with AU = 149597870.7 km),
-/// NOT DE440's 132712440041.27942 (BODY10). The dynamics uses k^2 (constants::GMS),
-/// and AstDyS/OrbFit elements are Gaussian: element <-> Cartesian conversions must
-/// use the same value. DE440's is 5e-12 smaller, 0.02 km in 1000 days on a two-body
-/// orbit (measured 2026-12-06).
+/// GM Sun: the Gaussian k^2 in km^3/s^2 (k^2 AU^3/day^2 with AU = 149597870.7
+/// km), NOT DE440's 132712440041.27942 (BODY10). The dynamics uses k^2
+/// (constants::GMS), and AstDyS/OrbFit elements are Gaussian: element <->
+/// Cartesian conversions must use the same value. DE440's is 5e-12 smaller,
+/// 0.02 km in 1000 days on a two-body orbit (measured 2026-12-06).
 constexpr double GM_SUN = 132712440041.939400;
 
 /// GM Mercury (BODY1)
@@ -204,23 +206,24 @@ constexpr double GM_PLUTO = 975.5;
 // Planetary Radii [km] (IAU 2015 reference values)
 // ============================================================================
 
-constexpr double R_MERCURY = 2439.7;     // Mercury
-constexpr double R_VENUS   = 6051.8;     // Venus
-constexpr double R_EARTH   = 6371.0084;  // Earth (nominal mean volumetric)
-constexpr double R_MARS    = 3389.5;     // Mars
-constexpr double R_JUPITER = 69911.0;    // Jupiter
-constexpr double R_SATURN  = 58232.0;    // Saturn
-constexpr double R_URANUS  = 25362.0;    // Uranus
-constexpr double R_NEPTUNE = 24622.0;    // Neptune
-constexpr double R_PLUTO   = 1188.3;     // Pluto
-constexpr double R_MOON    = 1737.4;     // Moon
+constexpr double R_MERCURY = 2439.7;   // Mercury
+constexpr double R_VENUS = 6051.8;     // Venus
+constexpr double R_EARTH = 6371.0084;  // Earth (nominal mean volumetric)
+constexpr double R_MARS = 3389.5;      // Mars
+constexpr double R_JUPITER = 69911.0;  // Jupiter
+constexpr double R_SATURN = 58232.0;   // Saturn
+constexpr double R_URANUS = 25362.0;   // Uranus
+constexpr double R_NEPTUNE = 24622.0;  // Neptune
+constexpr double R_PLUTO = 1188.3;     // Pluto
+constexpr double R_MOON = 1737.4;      // Moon
 
 // ============================================================================
 // Gravitational Parameters in AU³/day² (for orbit propagation)
 // ============================================================================
 
 /// Conversion factor: km³/s² to AU³/day²
-constexpr double GM_KM3S2_TO_AU3DAY2 = (SECONDS_PER_DAY * SECONDS_PER_DAY) / (AU * AU * AU);
+constexpr double GM_KM3S2_TO_AU3DAY2 =
+    (SECONDS_PER_DAY * SECONDS_PER_DAY) / (AU * AU * AU);
 
 /// GM Mercury [AU³/day²]
 constexpr double GM_MERCURY_AU = GM_MERCURY * GM_KM3S2_TO_AU3DAY2;
@@ -269,10 +272,13 @@ constexpr double GMS_SI = GM_SUN;
 /// Speed of light in AU/day
 constexpr double SPEED_OF_LIGHT_AU_PER_DAY = C_LIGHT * SECONDS_PER_DAY / AU;
 
-/// Total solar irradiance at 1 AU [W/m^2], IAU 2015 Resolution B3 nominal value.
+/// Total solar irradiance at 1 AU [W/m^2], IAU 2015 Resolution B3 nominal
+/// value.
 constexpr double SOLAR_IRRADIANCE_1AU_W_M2 = 1361.0;
-/// Solar radiation pressure on a totally absorbing surface at 1 AU [N/m^2 = Pa].
-constexpr double SOLAR_PRESSURE_1AU_PA = SOLAR_IRRADIANCE_1AU_W_M2 / (C_LIGHT * 1000.0);
+/// Solar radiation pressure on a totally absorbing surface at 1 AU [N/m^2 =
+/// Pa].
+constexpr double SOLAR_PRESSURE_1AU_PA =
+    SOLAR_IRRADIANCE_1AU_W_M2 / (C_LIGHT * 1000.0);
 
 // ============================================================================
 // Mass Ratios (Planet/Sun)
@@ -310,21 +316,21 @@ constexpr double PLUTO_MASS_RATIO = 1.0 / 1.35e8;
 // ============================================================================
 
 namespace planets {
-    /// Planet ID codes (compatible with JPL HORIZONS)
-    enum class PlanetID {
-        MERCURY = 1,
-        VENUS = 2,
-        EARTH = 3,
-        MARS = 4,
-        JUPITER = 5,
-        SATURN = 6,
-        URANUS = 7,
-        NEPTUNE = 8,
-        PLUTO = 9,
-        MOON = 10,
-        SUN = 0
-    };
-} // namespace planets
+/// Planet ID codes (compatible with JPL HORIZONS)
+enum class PlanetID {
+    MERCURY = 1,
+    VENUS = 2,
+    EARTH = 3,
+    MARS = 4,
+    JUPITER = 5,
+    SATURN = 6,
+    URANUS = 7,
+    NEPTUNE = 8,
+    PLUTO = 9,
+    MOON = 10,
+    SUN = 0
+};
+}  // namespace planets
 
 // ============================================================================
 // Relativistic Constants
@@ -334,8 +340,8 @@ namespace planets {
 constexpr double SCHWARZSCHILD_SUN = 2.0 * GMS_SI / (C_LIGHT * C_LIGHT);
 
 /// 1/c^2 in AU and day units [day^2/AU^2]
-constexpr double INV_C2_AU = SECONDS_PER_DAY * SECONDS_PER_DAY / 
-                              (C_LIGHT * C_LIGHT * AU * AU);
+constexpr double INV_C2_AU =
+    SECONDS_PER_DAY * SECONDS_PER_DAY / (C_LIGHT * C_LIGHT * AU * AU);
 
 // ============================================================================
 // Conversion Factors
@@ -372,7 +378,7 @@ constexpr double LARGE = 1.0e30;
 /// Default convergence tolerance
 constexpr double DEFAULT_TOLERANCE = 1.0e-14;
 
-} // namespace constants
-} // namespace astdyn
+}  // namespace constants
+}  // namespace astdyn
 
-#endif // ASTDYN_CORE_CONSTANTS_HPP
+#endif  // ASTDYN_CORE_CONSTANTS_HPP

@@ -30,7 +30,9 @@
 #include <stdexcept>
 
 // Forward-declare the upstream type to avoid polluting the public header
-namespace ioc::gaia { class UnifiedGaiaCatalog; }
+namespace ioc::gaia {
+class UnifiedGaiaCatalog;
+}
 
 namespace astdyn::catalog {
 
@@ -44,7 +46,9 @@ struct CatalogError : std::runtime_error {
 
 struct CatalogNotInitialized : CatalogError {
     CatalogNotInitialized()
-        : CatalogError("GaiaDR3Catalog not initialized — call GaiaDR3Catalog::initialize() first") {}
+        : CatalogError(
+              "GaiaDR3Catalog not initialized — call "
+              "GaiaDR3Catalog::initialize() first") {}
 };
 
 // ============================================================================
@@ -52,11 +56,11 @@ struct CatalogNotInitialized : CatalogError {
 // ============================================================================
 
 struct CatalogStats {
-    uint64_t total_queries   = 0;
-    uint64_t stars_returned  = 0;
-    double   avg_query_ms    = 0.0;
-    double   cache_hit_rate  = 0.0;
-    uint64_t cache_size_mb   = 0;
+    uint64_t total_queries = 0;
+    uint64_t stars_returned = 0;
+    double avg_query_ms = 0.0;
+    double cache_hit_rate = 0.0;
+    uint64_t cache_size_mb = 0;
 };
 
 // ============================================================================
@@ -69,20 +73,22 @@ struct CatalogStats {
 /// is alpha* (Gaia convention); correlations are meaningful only when
 /// params_solved >= 5.
 struct StarAstrometricErrors {
-    double ra_error_mas       = 0.0;
-    double dec_error_mas      = 0.0;
+    double ra_error_mas = 0.0;
+    double dec_error_mas = 0.0;
     double parallax_error_mas = 0.0;
-    double pmra_error_mas_yr  = 0.0;
+    double pmra_error_mas_yr = 0.0;
     double pmdec_error_mas_yr = 0.0;
-    int    astrometric_params_solved = 0;
-    double ra_dec_corr = 0.0, ra_parallax_corr = 0.0, ra_pmra_corr = 0.0, ra_pmdec_corr = 0.0;
+    int astrometric_params_solved = 0;
+    double ra_dec_corr = 0.0, ra_parallax_corr = 0.0, ra_pmra_corr = 0.0,
+           ra_pmdec_corr = 0.0;
     double dec_parallax_corr = 0.0, dec_pmra_corr = 0.0, dec_pmdec_corr = 0.0;
-    double parallax_pmra_corr = 0.0, parallax_pmdec_corr = 0.0, pmra_pmdec_corr = 0.0;
+    double parallax_pmra_corr = 0.0, parallax_pmdec_corr = 0.0,
+           pmra_pmdec_corr = 0.0;
 };
 
 /// Gaia DR3 broad-band photometry of one star, in magnitudes.
 struct StarPhotometry {
-    double g_mag  = 0.0;
+    double g_mag = 0.0;
     double bp_mag = 0.0;
     double rp_mag = 0.0;
 };
@@ -149,7 +155,8 @@ public:
      * @param params  Center, radius, magnitude and parallax cuts.
      * @return Stars within the cone, sorted by G magnitude.
      */
-    [[nodiscard]] std::vector<Star> query_cone(const ConeQuery& params) const override;
+    [[nodiscard]] std::vector<Star> query_cone(
+        const ConeQuery& params) const override;
 
     /**
      * @brief Search along a polyline corridor on the sky.
@@ -160,7 +167,8 @@ public:
      * @param params  Path, half-width, magnitude limit.
      * @return Stars within the corridor.
      */
-    [[nodiscard]] std::vector<Star> query_corridor(const CorridorQuery& params) const override;
+    [[nodiscard]] std::vector<Star> query_corridor(
+        const CorridorQuery& params) const override;
 
     /**
      * @brief Search stars along a propagated orbit (Chebyshev representation).
@@ -180,11 +188,15 @@ public:
     // Direct lookups
     // -----------------------------------------------------------------------
 
-    [[nodiscard]] std::optional<Star> by_source_id(int64_t source_id) const override;
-    [[nodiscard]] std::optional<Star> by_name(const std::string& common_name) const override;
+    [[nodiscard]] std::optional<Star> by_source_id(
+        int64_t source_id) const override;
+    [[nodiscard]] std::optional<Star> by_name(
+        const std::string& common_name) const override;
     [[nodiscard]] std::optional<Star> by_hd(const std::string& hd_number) const;
-    [[nodiscard]] std::optional<Star> by_hipparcos(const std::string& hip_number) const;
-    [[nodiscard]] std::optional<Star> by_tycho2(const std::string& tycho2_id) const;
+    [[nodiscard]] std::optional<Star> by_hipparcos(
+        const std::string& hip_number) const;
+    [[nodiscard]] std::optional<Star> by_tycho2(
+        const std::string& tycho2_id) const;
 
     // -----------------------------------------------------------------------
     // Astrometric errors (online fetch + local cache)
@@ -200,8 +212,8 @@ public:
      * @param source_id Gaia DR3 source identifier.
      * @return Errors if available (locally or online), std::nullopt if neither.
      */
-    [[nodiscard]] std::optional<StarAstrometricErrors>
-    fetch_astrometric_errors(int64_t source_id) const;
+    [[nodiscard]] std::optional<StarAstrometricErrors> fetch_astrometric_errors(
+        int64_t source_id) const;
 
     /**
      * @brief Gaia G, BP and RP for one star.
@@ -211,7 +223,8 @@ public:
      * first, then one archive query by source_id. In off-line mode the archive
      * is never asked: a star missing from the cache gives std::nullopt.
      */
-    [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(int64_t source_id) const;
+    [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(
+        int64_t source_id) const;
 
     /**
      * @brief Fills the photometry cache for many stars with ONE archive query.
@@ -222,7 +235,8 @@ public:
      * Does nothing with a star list (is_star_list()) or in off-line mode.
      * @return Number of stars newly cached.
      */
-    std::size_t prefetch_photometry(const std::vector<int64_t>& source_ids) const;
+    std::size_t prefetch_photometry(
+        const std::vector<int64_t>& source_ids) const;
 
     // -----------------------------------------------------------------------
     // Diagnostics
@@ -244,6 +258,6 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_GAIADR3CATALOG_HPP
+#endif  // ASTDYN_CATALOG_GAIADR3CATALOG_HPP

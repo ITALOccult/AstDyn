@@ -14,16 +14,20 @@
 #include <tuple>
 #include <memory>
 
-namespace astdyn { struct AstDynConfig; }
+namespace astdyn {
+struct AstDynConfig;
+}
 
 namespace astdyn::astrometry {
 
 /**
- * @brief Represents an asteroid trajectory as a series of daily Chebyshev polynomials.
+ * @brief Represents an asteroid trajectory as a series of daily Chebyshev
+ * polynomials.
  *
  * This class pre-calculates positions (RA, Dec, Distance) for a given asteroid
- * over a specified time interval, fitting one Chebyshev polynomial per 24-hour period.
- * It provides extremely fast position retrieval compared to direct propagation.
+ * over a specified time interval, fitting one Chebyshev polynomial per 24-hour
+ * period. It provides extremely fast position retrieval compared to direct
+ * propagation.
  */
 class AsteroidChebyshevEphemeris : public IChebyshevEphemeris {
 public:
@@ -38,11 +42,8 @@ public:
      */
     AsteroidChebyshevEphemeris(
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start_time,
-        time::EpochTDB end_time,
-        const astdyn::AstDynConfig& config,
-        int degree = 12
-    );
+        time::EpochTDB start_time, time::EpochTDB end_time,
+        const astdyn::AstDynConfig& config, int degree = 12);
 
     /**
      * @brief Evaluate position at a specific epoch.
@@ -51,15 +52,18 @@ public:
      * @return Tuple containing {RA [deg], Dec [deg], Distance [AU]}.
      * @throw std::out_of_range if epoch is outside the pre-calculated interval.
      */
-    std::tuple<double, double, double> evaluate(time::EpochTDB epoch) const override;
+    std::tuple<double, double, double> evaluate(
+        time::EpochTDB epoch) const override;
 
     /**
      * @brief Evaluate position and velocity (derivatives) at a specific epoch.
-     * 
+     *
      * @param epoch Target time (TDB).
-     * @return pair of tuples: (RA deg, Dec deg, Dist AU), (vRA deg/day, vDec deg/day, vDist AU/day)
+     * @return pair of tuples: (RA deg, Dec deg, Dist AU), (vRA deg/day, vDec
+     * deg/day, vDist AU/day)
      */
-    std::pair<std::tuple<double, double, double>, std::tuple<double, double, double>> 
+    std::pair<std::tuple<double, double, double>,
+              std::tuple<double, double, double>>
     evaluate_full(time::EpochTDB epoch) const override;
 
     /**
@@ -80,7 +84,8 @@ public:
     /**
      * @brief Get segment containing a specific epoch.
      */
-    const catalog::ChebyshevSegment& get_segment(time::EpochTDB epoch) const override;
+    const catalog::ChebyshevSegment& get_segment(
+        time::EpochTDB epoch) const override;
 
 private:
     std::vector<catalog::ChebyshevSegment> segments_;
@@ -90,6 +95,6 @@ private:
     double jd_end_;
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP
+#endif  // ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP

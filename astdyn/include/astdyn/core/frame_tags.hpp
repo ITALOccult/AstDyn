@@ -39,6 +39,6 @@ struct TIRS {};
  */
 struct ECLIPJ2000 {};
 
-} // namespace astdyn::core
+}  // namespace astdyn::core
 
-#endif // ASTDYN_CORE_FRAME_TAGS_HPP
+#endif  // ASTDYN_CORE_FRAME_TAGS_HPP

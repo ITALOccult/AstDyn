@@ -11,12 +11,13 @@
 namespace astdyn::core {
 
 /**
- * @brief Advanced configuration manager supporting JSON, YAML, and OOP-style formats.
- * Designed after IOC_Config pattern.
+ * @brief Advanced configuration manager supporting JSON, YAML, and OOP-style
+ * formats. Designed after IOC_Config pattern.
  */
 class IOCConfig {
 public:
-    using ConfigValue = std::variant<std::string, double, int, bool, nlohmann::json>;
+    using ConfigValue =
+        std::variant<std::string, double, int, bool, nlohmann::json>;
 
     IOCConfig() = default;
 
@@ -40,7 +41,8 @@ public:
      */
     bool load_yaml(const std::string& filename);
 
-    /// Parse a YAML string. Throws on malformed input rather than half-reading it.
+    /// Parse a YAML string. Throws on malformed input rather than half-reading
+    /// it.
     bool load_yaml_string(const std::string& content);
 
     /**
@@ -113,6 +115,6 @@ private:
     const nlohmann::json* find_node(const std::string& path) const;
 };
 
-} // namespace astdyn::core
+}  // namespace astdyn::core
 
-#endif // ASTDYN_CORE_IOCCONFIG_HPP
+#endif  // ASTDYN_CORE_IOCCONFIG_HPP

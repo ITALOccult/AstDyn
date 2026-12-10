@@ -13,11 +13,12 @@
 namespace astdyn::astrometry {
 
 /**
- * @brief High-level manager to handle Chebyshev polynomials for a collection of asteroids.
+ * @brief High-level manager to handle Chebyshev polynomials for a collection of
+ * asteroids.
  *
- * This class coordinates the pre-calculation and retrieval of ephemerides for multiple
- * bodies (from Keplerian elements or SPK files), optimizing the transition from 
- * numerical propagation to analytical interpolation.
+ * This class coordinates the pre-calculation and retrieval of ephemerides for
+ * multiple bodies (from Keplerian elements or SPK files), optimizing the
+ * transition from numerical propagation to analytical interpolation.
  */
 class ChebyshevEphemerisManager {
 public:
@@ -29,14 +30,11 @@ public:
     void add_asteroid(
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start,
-        time::EpochTDB end,
-        int degree = 12
-    );
+        time::EpochTDB start, time::EpochTDB end, int degree = 12);
 
     /**
      * @brief Add a body from an SPK file.
-     * 
+     *
      * @param id Human-readable ID.
      * @param naif_id NAIF integer ID.
      * @param reader Initialized SPKReader.
@@ -44,21 +42,17 @@ public:
      * @param end End epoch.
      * @param degree Polynomial degree.
      */
-    void add_system_body(
-        const std::string& id,
-        int naif_id,
-        io::SPKReader& reader,
-        time::EpochTDB start,
-        time::EpochTDB end,
-        int degree = 12
-    );
+    void add_system_body(const std::string& id, int naif_id,
+                         io::SPKReader& reader, time::EpochTDB start,
+                         time::EpochTDB end, int degree = 12);
 
     /**
-     * @brief Aggiunge un satellite descritto dalla sua orbita attorno al primario.
+     * @brief Aggiunge un satellite descritto dalla sua orbita attorno al
+     * primario.
      *
      * Da usare quando non esiste un kernel SPK per il satellite — il caso della
-     * gran parte dei binari noti, per i quali la letteratura pubblica soltanto i
-     * parametri dell'orbita mutua.
+     * gran parte dei binari noti, per i quali la letteratura pubblica soltanto
+     * i parametri dell'orbita mutua.
      *
      * @param id               identificativo del satellite
      * @param primary_elements elementi eliocentrici del primario
@@ -68,15 +62,13 @@ public:
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
         const OrbitingChebyshevEphemeris::OrbitaMutua& orbita,
-        time::EpochTDB start,
-        time::EpochTDB end,
-        int degree = 12
-    );
+        time::EpochTDB start, time::EpochTDB end, int degree = 12);
 
     /**
      * @brief Evaluate position and velocity for a specific body.
      */
-    std::pair<std::tuple<double, double, double>, std::tuple<double, double, double>>
+    std::pair<std::tuple<double, double, double>,
+              std::tuple<double, double, double>>
     evaluate_full(const std::string& id, time::EpochTDB t) const;
 
     /**
@@ -115,6 +107,6 @@ private:
     std::map<std::string, double> diameters_km_;
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_CHEBYSHEV_EPHEMERIS_MANAGER_HPP
+#endif  // ASTDYN_ASTROMETRY_CHEBYSHEV_EPHEMERIS_MANAGER_HPP

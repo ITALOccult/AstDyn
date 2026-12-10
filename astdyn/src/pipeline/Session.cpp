@@ -29,11 +29,16 @@ AstDynConfig engine_config_without_file(const SessionOptions& options) {
     return config;
 }
 
-void apply_ephemeris_overrides(const SessionOptions& options, AstDynEngine& engine) {
-    if (options.planetary_ephemeris_file.empty() && options.asteroid_ephemeris_file.empty()) return;
+void apply_ephemeris_overrides(const SessionOptions& options,
+                               AstDynEngine& engine) {
+    if (options.planetary_ephemeris_file.empty() &&
+        options.asteroid_ephemeris_file.empty())
+        return;
     AstDynConfig config = engine.config();
-    if (!options.planetary_ephemeris_file.empty()) config.ephemeris_file = options.planetary_ephemeris_file;
-    if (!options.asteroid_ephemeris_file.empty()) config.asteroid_ephemeris_file = options.asteroid_ephemeris_file;
+    if (!options.planetary_ephemeris_file.empty())
+        config.ephemeris_file = options.planetary_ephemeris_file;
+    if (!options.asteroid_ephemeris_file.empty())
+        config.asteroid_ephemeris_file = options.asteroid_ephemeris_file;
     engine.set_config(config);
 }
 
@@ -41,26 +46,32 @@ std::string find_observatory_catalog() {
     const std::string home = home_directory();
     const std::vector<std::string> candidates = {
         home + "/.ioccultcalc/observatories/ObsCodes.txt",
-        home + "/.ioccultcalc/ObsCodes.txt",
-        "ObsCodes.txt"};
+        home + "/.ioccultcalc/ObsCodes.txt", "ObsCodes.txt"};
     for (const auto& candidate : candidates) {
         if (std::ifstream(candidate).good()) return candidate;
     }
     return {};
 }
 
-} // namespace
+}  // namespace
 
-Session::Session(const SessionOptions& options) : is_offline_(options.is_offline) {
+Session::Session(const SessionOptions& options)
+    : is_offline_(options.is_offline) {
     io::set_offline_mode(is_offline_);
-    if (options.config_file.empty()) engine_.set_config(engine_config_without_file(options));
-    else engine_.load_config(options.config_file);
+    if (options.config_file.empty())
+        engine_.set_config(engine_config_without_file(options));
+    else
+        engine_.load_config(options.config_file);
     apply_ephemeris_overrides(options, engine_);
-    if (is_offline_) require_readable_file(engine_.config().ephemeris_file, "planetary ephemeris");
+    if (is_offline_)
+        require_readable_file(engine_.config().ephemeris_file,
+                              "planetary ephemeris");
 
-    auto provider = std::make_shared<ephemeris::DE441Provider>(engine_.config().ephemeris_file);
+    auto provider = std::make_shared<ephemeris::DE441Provider>(
+        engine_.config().ephemeris_file);
     ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
-    planetary_ephemeris_ = std::make_shared<ephemeris::PlanetaryEphemeris>(provider);
+    planetary_ephemeris_ =
+        std::make_shared<ephemeris::PlanetaryEphemeris>(provider);
 }
 
 std::string default_planetary_ephemeris_path() {
@@ -74,16 +85,22 @@ std::string default_planetary_ephemeris_path() {
 }
 
 std::size_t load_observatory_codes(const std::string& file) {
-    const std::string path = file.empty() ? find_observatory_catalog() : io::expand_home(file);
+    const std::string path =
+        file.empty() ? find_observatory_catalog() : io::expand_home(file);
     if (path.empty()) {
-        std::cout << "[osservatori] ATTENZIONE: catalogo MPC non trovato. Le osservazioni "
-                     "saranno ridotte dal GEOCENTRO, perdendo la parallasse topocentrica. "
-                     "Impostare 'observatories.file' oppure collocare ObsCodes.txt in "
+        std::cout << "[osservatori] ATTENZIONE: catalogo MPC non trovato. Le "
+                     "osservazioni "
+                     "saranno ridotte dal GEOCENTRO, perdendo la parallasse "
+                     "topocentrica. "
+                     "Impostare 'observatories.file' oppure collocare "
+                     "ObsCodes.txt in "
                      "~/.ioccultcalc/observatories/\n";
         return 0;
     }
     try {
-        const std::size_t count = observations::ObservatoryDatabase::getInstance().loadFromMPCFile(path);
+        const std::size_t count =
+            observations::ObservatoryDatabase::getInstance().loadFromMPCFile(
+                path);
         std::cout << "[osservatori] " << count << " codici da " << path << "\n";
         return count;
     } catch (const std::exception& e) {
@@ -98,4 +115,4 @@ void require_readable_file(const std::string& path, const std::string& what) {
         throw std::runtime_error(what + " not found or unreadable: " + path);
 }
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

@@ -10,7 +10,8 @@
  * @code
  * using namespace astdyn::pipeline;
  * const auto ids = parse_asteroid_list("9091,420248");
- * const TimeWindow window = TimeWindow::from_jd(parse_epoch_to_jd("2026-12-12"), 2.0);
+ * const TimeWindow window =
+ * TimeWindow::from_jd(parse_epoch_to_jd("2026-12-12"), 2.0);
  * use_star_list(load_star_csv("star.csv"));
  * @endcode
  */
@@ -31,14 +32,15 @@ namespace astdyn::pipeline {
  * order), and "@file" with one entry (number, range or name) per line.
  * Entries that are not numbers or ranges are kept as they are.
  */
-[[nodiscard]] std::vector<std::string> parse_asteroid_list(const std::string& specification);
+[[nodiscard]] std::vector<std::string> parse_asteroid_list(
+    const std::string& specification);
 
 /**
  * @brief Julian Date (TDB) of a flexible epoch specification.
  *
- * Accepts "YYYY-MM-DD", "YYYY-MM-DD hh:mm[:ss]" (or with "T"), "YYYY MM DD.ddd",
- * "jd:2461000.5", "mjd:61000", or a bare number (JD when >= 2400000, MJD
- * otherwise). Blank input gives 0. A malformed time of day is an error.
+ * Accepts "YYYY-MM-DD", "YYYY-MM-DD hh:mm[:ss]" (or with "T"), "YYYY MM
+ * DD.ddd", "jd:2461000.5", "mjd:61000", or a bare number (JD when >= 2400000,
+ * MJD otherwise). Blank input gives 0. A malformed time of day is an error.
  * @throws std::invalid_argument when the text is not a number nor a date.
  */
 [[nodiscard]] double parse_epoch_to_jd(const std::string& specification);
@@ -48,14 +50,17 @@ struct TimeWindow {
     time::EpochTDB start;
     time::EpochTDB end;
 
-    [[nodiscard]] static TimeWindow from_jd(double start_jd, double duration_days) {
-        return {time::EpochTDB::from_jd(start_jd), time::EpochTDB::from_jd(start_jd + duration_days)};
+    [[nodiscard]] static TimeWindow from_jd(double start_jd,
+                                            double duration_days) {
+        return {time::EpochTDB::from_jd(start_jd),
+                time::EpochTDB::from_jd(start_jd + duration_days)};
     }
 };
 
-/// Value of a star option: a local star file, or a Gaia source_id kept after the search.
+/// Value of a star option: a local star file, or a Gaia source_id kept after
+/// the search.
 struct StarSelection {
-    std::string star_file;                 ///< CSV of gaia_source columns; empty: catalogue
+    std::string star_file;  ///< CSV of gaia_source columns; empty: catalogue
     std::optional<std::string> source_id;  ///< keep only events on this star
 };
 
@@ -82,16 +87,18 @@ inline constexpr const char* kDefaultStarCatalogJson =
     R"({"catalog_type":"sqlite_dr3","sqlite_file_path":"~/.catalog/crossreference/gaia_dr3_occult_pro.db"})";
 
 /// Opens the Gaia DR3 catalogue described by @p catalog_json.
-void use_star_catalog(const std::string& catalog_json = kDefaultStarCatalogJson);
+void use_star_catalog(
+    const std::string& catalog_json = kDefaultStarCatalogJson);
 
 /**
  * @brief Stars from the selection's file when given, else from the catalogue.
  * @param catalog_json used only when @p selection has no star file.
  */
-void initialize_stars(const StarSelection& selection,
-                      const std::string& catalog_json = kDefaultStarCatalogJson);
+void initialize_stars(
+    const StarSelection& selection,
+    const std::string& catalog_json = kDefaultStarCatalogJson);
 
 /// Releases the star catalogue; call once at the end of the run.
 void shutdown_stars();
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

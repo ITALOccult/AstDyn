@@ -23,7 +23,9 @@
 namespace astdyn::catalog {
 
 struct Tycho2NotInitialized : std::runtime_error {
-    Tycho2NotInitialized() : std::runtime_error("Tycho2Catalog: not initialized — call initialize() first") {}
+    Tycho2NotInitialized()
+        : std::runtime_error(
+              "Tycho2Catalog: not initialized — call initialize() first") {}
 };
 
 /**
@@ -62,13 +64,16 @@ public:
         return {};
     }
 
-    std::vector<Star> query_corridor(const CorridorQuery& params) const override {
+    std::vector<Star> query_corridor(
+        const CorridorQuery& params) const override {
         check_initialized();
         // TODO: implement corridor search
         return {};
     }
 
-    std::vector<Star> query_orbit(const OrbitQuery& params, ProgressCallback progress = nullptr) const override {
+    std::vector<Star> query_orbit(
+        const OrbitQuery& params,
+        ProgressCallback progress = nullptr) const override {
         check_initialized();
         // TODO: implement time-windowed orbit corridor search
         return {};
@@ -105,6 +110,6 @@ private:
     bool initialized_ = false;
 };
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog
 
-#endif // ASTDYN_CATALOG_TYCHO2_CATALOG_HPP
+#endif  // ASTDYN_CATALOG_TYCHO2_CATALOG_HPP

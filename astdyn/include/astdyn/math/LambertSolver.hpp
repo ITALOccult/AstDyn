@@ -17,14 +17,14 @@ namespace astdyn::math {
 
 /**
  * @brief Solver for Lambert's problem (2-point boundary value problem).
- * 
+ *
  * Given two positions r1, r2 and a time interval dt, finds the velocity v1.
  */
 class LambertSolver {
 public:
     /**
      * @brief Universal Variables Lambert solver.
-     * 
+     *
      * @param r1_vec Initial position vector [AU]
      * @param r2_vec Final position vector [AU]
      * @param dt Time interval [days]
@@ -36,7 +36,8 @@ public:
         const math::Vector3<core::GCRF, physics::Distance>& r1_vec,
         const math::Vector3<core::GCRF, physics::Distance>& r2_vec,
         time::TimeDuration dt,
-        physics::GravitationalParameter mu = physics::GravitationalParameter::sun(),
+        physics::GravitationalParameter mu =
+            physics::GravitationalParameter::sun(),
         bool retrograde = false);
 
 private:
@@ -46,6 +47,6 @@ private:
     static double S(double z);
 };
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
-#endif // ASTDYN_MATH_LAMBERT_SOLVER_HPP
+#endif  // ASTDYN_MATH_LAMBERT_SOLVER_HPP

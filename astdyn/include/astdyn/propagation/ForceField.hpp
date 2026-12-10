@@ -21,17 +21,17 @@ namespace astdyn::propagation {
 class ForceModel {
 public:
     virtual ~ForceModel() = default;
-    
+
     /**
      * @brief Compute acceleration [AU/day^2]
      * @param t Time (TDB)
-     * @param pos_au Particle position [AU] (Heliocentric or Barycentric depending on field)
+     * @param pos_au Particle position [AU] (Heliocentric or Barycentric
+     * depending on field)
      * @param vel_au_d Particle velocity [AU/day]
      * @return Acceleration [AU/day^2]
      */
     virtual Eigen::Vector3d compute_acceleration(
-        time::EpochTDB t, 
-        const Eigen::Vector3d& pos_au, 
+        time::EpochTDB t, const Eigen::Vector3d& pos_au,
         const Eigen::Vector3d& vel_au_d) const = 0;
 
     /**
@@ -51,8 +51,7 @@ public:
      * shortcut.
      */
     [[nodiscard]] virtual Eigen::Matrix3d acceleration_gradient(
-        time::EpochTDB /*t*/,
-        const Eigen::Vector3d& /*pos_au*/,
+        time::EpochTDB /*t*/, const Eigen::Vector3d& /*pos_au*/,
         const Eigen::Vector3d& /*vel_au_d*/) const {
         throw std::logic_error(
             "acceleration_gradient not implemented for this force term");
@@ -65,7 +64,9 @@ public:
      * one, and record which terms were skipped, instead of discovering the gap
      * through a thrown exception mid-propagation.
      */
-    [[nodiscard]] virtual bool has_acceleration_gradient() const { return false; }
+    [[nodiscard]] virtual bool has_acceleration_gradient() const {
+        return false;
+    }
 
     /**
      * @brief Second gradient of acceleration: d^2 A_i/dr_j dr_k [1/(AU day^2)].
@@ -78,14 +79,15 @@ public:
      * Default: throws, mirroring acceleration_gradient().
      */
     [[nodiscard]] virtual math::Tensor3 acceleration_second_gradient(
-        time::EpochTDB /*t*/,
-        const Eigen::Vector3d& /*pos_au*/,
+        time::EpochTDB /*t*/, const Eigen::Vector3d& /*pos_au*/,
         const Eigen::Vector3d& /*vel_au_d*/) const {
         throw std::logic_error(
             "acceleration_second_gradient not implemented for this force term");
     }
 
-    [[nodiscard]] virtual bool has_acceleration_second_gradient() const { return false; }
+    [[nodiscard]] virtual bool has_acceleration_second_gradient() const {
+        return false;
+    }
 
     /**
      * @brief Spectral radius of the acceleration gradient at pos_au [1/day^2].
@@ -95,8 +97,7 @@ public:
      * does not force a full gradient assembly at every substep.
      */
     [[nodiscard]] virtual double gradient_spectral_radius(
-        time::EpochTDB /*t*/,
-        const Eigen::Vector3d& /*pos_au*/) const {
+        time::EpochTDB /*t*/, const Eigen::Vector3d& /*pos_au*/) const {
         throw std::logic_error(
             "gradient_spectral_radius not implemented for this force term");
     }
@@ -107,17 +108,17 @@ public:
  */
 class ForceField : public ForceModel {
 public:
-    explicit ForceField(const PropagatorSettings& settings, 
-                        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr);
+    explicit ForceField(
+        const PropagatorSettings& settings,
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr);
 
     /**
      * @brief Compute total acceleration including all active models
      * Output is in AU/day^2.
      */
-    Eigen::Vector3d total_acceleration(
-        time::EpochTDB t, 
-        const Eigen::Vector3d& pos_au, 
-        const Eigen::Vector3d& vel_au_d) const;
+    Eigen::Vector3d total_acceleration(time::EpochTDB t,
+                                       const Eigen::Vector3d& pos_au,
+                                       const Eigen::Vector3d& vel_au_d) const;
 
     // --- ForceModel interface (implementazioni in ForceField.cpp) ----------
     Eigen::Vector3d compute_acceleration(
@@ -129,19 +130,25 @@ public:
     [[nodiscard]] Eigen::Matrix3d acceleration_gradient(
         time::EpochTDB t, const Eigen::Vector3d& pos_au,
         const Eigen::Vector3d& vel_au_d) const override;
-    [[nodiscard]] bool has_acceleration_gradient() const override { return true; }
+    [[nodiscard]] bool has_acceleration_gradient() const override {
+        return true;
+    }
 
     [[nodiscard]] math::Tensor3 acceleration_second_gradient(
         time::EpochTDB t, const Eigen::Vector3d& pos_au,
         const Eigen::Vector3d& vel_au_d) const override;
-    [[nodiscard]] bool has_acceleration_second_gradient() const override { return true; }
+    [[nodiscard]] bool has_acceleration_second_gradient() const override {
+        return true;
+    }
 
     [[nodiscard]] double gradient_spectral_radius(
         time::EpochTDB t, const Eigen::Vector3d& pos_au) const override;
 
     const PropagatorSettings& settings() const { return settings_; }
     /// The asteroid perturbers in use (nullptr when include_asteroids is off).
-    const ephemeris::AsteroidPerturbations* asteroid_perturbations() const { return asteroids_.get(); }
+    const ephemeris::AsteroidPerturbations* asteroid_perturbations() const {
+        return asteroids_.get();
+    }
     void update_settings(const PropagatorSettings& s) { settings_ = s; }
 
 private:
@@ -150,17 +157,26 @@ private:
     std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
 
     // Individual force calculations (internal refactoring for reuse)
-    Eigen::Vector3d n_body_perturbation(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r, const Eigen::Vector3d& v) const;
-    Eigen::Vector3d j2_correction(time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
-    struct HeliocentricState { Eigen::Vector3d pos_au; Eigen::Vector3d vel_au_d; };
-    HeliocentricState heliocentric_state(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+    Eigen::Vector3d n_body_perturbation(time::EpochTDB t,
+                                        const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r,
+                                            const Eigen::Vector3d& v) const;
+    Eigen::Vector3d j2_correction(time::EpochTDB t,
+                                  const Eigen::Vector3d& pos_au) const;
+    struct HeliocentricState {
+        Eigen::Vector3d pos_au;
+        Eigen::Vector3d vel_au_d;
+    };
+    HeliocentricState heliocentric_state(time::EpochTDB t,
+                                         const Eigen::Vector3d& pos_au,
                                          const Eigen::Vector3d& vel_au_d) const;
     double nongrav_g(double dist_au) const;
-    Eigen::Vector3d yarkovsky_acceleration(const HeliocentricState& helio) const;
-    Eigen::Vector3d radiation_pressure_acceleration(const HeliocentricState& helio) const;
+    Eigen::Vector3d yarkovsky_acceleration(
+        const HeliocentricState& helio) const;
+    Eigen::Vector3d radiation_pressure_acceleration(
+        const HeliocentricState& helio) const;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_FORCE_FIELD_HPP
+#endif  // ASTDYN_PROPAGATION_FORCE_FIELD_HPP

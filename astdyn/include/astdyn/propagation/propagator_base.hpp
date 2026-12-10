@@ -5,7 +5,7 @@
 #include "astdyn/core/messages.hpp"
 #include <optional>
 
-/** 
+/**
  * Note: Switched to std::optional for C++17 compatibility.
  */
 namespace astdyn::propagation {
@@ -28,10 +28,11 @@ public:
      * @param target_time Integration target instant.
      * @return Expected new TimedState or an error key.
      */
-    [[nodiscard]] virtual std::optional<TimedState<Frame, Rep>> 
-    propagate(const TimedState<Frame, Rep>& initial, const time::EpochTDB& target_time) const = 0;
+    [[nodiscard]] virtual std::optional<TimedState<Frame, Rep>> propagate(
+        const TimedState<Frame, Rep>& initial,
+        const time::EpochTDB& target_time) const = 0;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_PROPAGATOR_BASE_HPP
+#endif  // ASTDYN_PROPAGATION_PROPAGATOR_BASE_HPP

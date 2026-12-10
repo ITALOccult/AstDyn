@@ -3,7 +3,7 @@
  * @brief Main include file for AstDyn library
  * @author ITALOccult AstDyn Team
  * @date 2025-11-23
- * 
+ *
  * Include this file to access all OrbFit functionality.
  */
 
@@ -49,10 +49,10 @@ namespace astdyn {
 
 /**
  * @brief Initialize AstDyn library
- * 
+ *
  * Call this function once at program startup to initialize
  * the library and set up any global state.
- * 
+ *
  * @return true if initialization was successful
  */
 inline bool initialize() {
@@ -62,13 +62,13 @@ inline bool initialize() {
 
 /**
  * @brief Shutdown AstDyn library
- * 
+ *
  * Call this function at program exit to clean up resources.
  */
 inline void shutdown() {
     // Future: Clean up resources, close files, etc.
 }
 
-} // namespace astdyn
+}  // namespace astdyn
 
-#endif // ASTDYN_HPP
+#endif  // ASTDYN_HPP

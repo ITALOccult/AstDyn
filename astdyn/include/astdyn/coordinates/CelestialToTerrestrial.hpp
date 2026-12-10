@@ -7,8 +7,9 @@
  * Every rotation below carries its endpoints AND its time scale in the type, so
  * the two mistakes that actually cost us cannot be written:
  *
- *   era_rotation(ut1) * p_gcrf          // ERROR: Rotation<CIRS,TIRS> * Vec3<GCRF>
- *   cip_rotation(some_ut1_epoch)        // ERROR: EpochUT1 is not EpochTT
+ *   era_rotation(ut1) * p_gcrf          // ERROR: Rotation<CIRS,TIRS> *
+ * Vec3<GCRF> cip_rotation(some_ut1_epoch)        // ERROR: EpochUT1 is not
+ * EpochTT
  *
  * Nutation IAU 2000A (full series), CIO locator s (IAU 2006), polar motion from
  * the IERS file read by time::load_dut1_data. Tested against ERFA eraC2t06a
@@ -30,20 +31,26 @@
 namespace astdyn::coordinates {
 
 /// Bias-precession-nutation Q(t): GCRF -> CIRS. Requires TT.
-[[nodiscard]] math::Rotation<core::GCRF, core::CIRS> cip_rotation(time::EpochTT tt);
+[[nodiscard]] math::Rotation<core::GCRF, core::CIRS> cip_rotation(
+    time::EpochTT tt);
 
 /// Earth rotation R(ERA): CIRS -> TIRS. Requires UT1, never UTC.
-[[nodiscard]] math::Rotation<core::CIRS, core::TIRS> era_rotation(time::EpochUT1 ut1);
+[[nodiscard]] math::Rotation<core::CIRS, core::TIRS> era_rotation(
+    time::EpochUT1 ut1);
 
-/// Polar motion W(t): TIRS -> ITRF, from the pole coordinates and the TIO locator s'.
-[[nodiscard]] math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation(time::EpochTT tt, const time::PolarMotion& pole);
+/// Polar motion W(t): TIRS -> ITRF, from the pole coordinates and the TIO
+/// locator s'.
+[[nodiscard]] math::Rotation<core::TIRS, core::ITRF> polar_motion_rotation(
+    time::EpochTT tt, const time::PolarMotion& pole);
 
 /// The full chain, with the given pole coordinates.
-[[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1, const time::PolarMotion& pole);
+[[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(
+    time::EpochTT tt, time::EpochUT1 ut1, const time::PolarMotion& pole);
 
-/// The full chain, with the pole coordinates of the IERS file (time::get_polar_motion).
-/// Composition order is enforced by the type system.
-[[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(time::EpochTT tt, time::EpochUT1 ut1);
+/// The full chain, with the pole coordinates of the IERS file
+/// (time::get_polar_motion). Composition order is enforced by the type system.
+[[nodiscard]] math::Rotation<core::GCRF, core::ITRF> gcrf_to_itrf(
+    time::EpochTT tt, time::EpochUT1 ut1);
 
 /// Earth Rotation Angle (IAU 2000).
 [[nodiscard]] astrometry::Angle earth_rotation_angle(time::EpochUT1 ut1);
@@ -53,11 +60,12 @@ namespace astdyn::coordinates {
  * @brief Apparent place: ICRS -> true equator and equinox of date.
  *
  * Applies bias, precession and nutation. Annual aberration (up to 20.5") is NOT
- * applied, so this is the "of date" position rather than the fully apparent one.
+ * applied, so this is the "of date" position rather than the fully apparent
+ * one.
  */
-void apparent_place(time::EpochTT tt,
-                    astrometry::Angle ra_icrs, astrometry::Angle dec_icrs,
-                    astrometry::Angle& ra_date, astrometry::Angle& dec_date);
+void apparent_place(time::EpochTT tt, astrometry::Angle ra_icrs,
+                    astrometry::Angle dec_icrs, astrometry::Angle& ra_date,
+                    astrometry::Angle& dec_date);
 
 void cip_xy(time::EpochTT tt, astrometry::Angle& X, astrometry::Angle& Y);
 
@@ -80,9 +88,8 @@ struct SurfacePoint {
  */
 [[nodiscard]] std::optional<SurfacePoint> shadow_point(
     physics::Distance xi, physics::Distance eta,
-    const math::Direction<core::GCRF>& star_dir,
-    time::EpochTT tt, time::EpochUT1 ut1,
-    const Ellipsoid& ellipsoid = Ellipsoid::wgs84());
+    const math::Direction<core::GCRF>& star_dir, time::EpochTT tt,
+    time::EpochUT1 ut1, const Ellipsoid& ellipsoid = Ellipsoid::wgs84());
 
 /**
  * @brief Rotation of fundamental-plane coordinates (xi, eta) from axes on the
@@ -90,8 +97,10 @@ struct SurfacePoint {
  *
  * The occelmnt Besselian elements, like their sub-star point, are of date.
  */
-[[nodiscard]] Eigen::Matrix2d fundamental_plane_j2000_to_date(time::EpochTT tt, double ra_rad, double dec_rad);
+[[nodiscard]] Eigen::Matrix2d fundamental_plane_j2000_to_date(time::EpochTT tt,
+                                                              double ra_rad,
+                                                              double dec_rad);
 
-} // namespace astdyn::coordinates
+}  // namespace astdyn::coordinates
 
 #endif

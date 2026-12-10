@@ -12,19 +12,22 @@ namespace astdyn::orbit_determination {
 
 /**
  * @brief High-level service for orbit fitting.
- * 
- * Encapsulates the orchestration of ResidualCalculator, STM, and DifferentialCorrector.
+ *
+ * Encapsulates the orchestration of ResidualCalculator, STM, and
+ * DifferentialCorrector.
  */
 template <typename Frame>
 class OrbitFitter {
 public:
     OrbitFitter(std::shared_ptr<ephemeris::PlanetaryEphemeris> eph,
                 std::shared_ptr<propagation::Propagator> prop)
-        : ephemeris_(eph), propagator_(prop) 
-    {
-        auto residual_calc = std::make_shared<ResidualCalculator<Frame>>(ephemeris_, propagator_);
-        auto stm_computer = std::make_shared<StateTransitionMatrix<Frame>>(propagator_, ephemeris_);
-        corrector_ = std::make_unique<DifferentialCorrector<Frame>>(residual_calc, stm_computer);
+        : ephemeris_(eph), propagator_(prop) {
+        auto residual_calc = std::make_shared<ResidualCalculator<Frame>>(
+            ephemeris_, propagator_);
+        auto stm_computer = std::make_shared<StateTransitionMatrix<Frame>>(
+            propagator_, ephemeris_);
+        corrector_ = std::make_unique<DifferentialCorrector<Frame>>(
+            residual_calc, stm_computer);
     }
 
     void set_corrections(bool aberration, bool light_time) {
@@ -38,8 +41,7 @@ public:
     DifferentialCorrectorResult<Frame> fit(
         const std::vector<observations::OpticalObservation>& obs,
         const physics::CartesianStateTyped<Frame>& initial_state,
-        const DifferentialCorrectorSettings& settings) 
-    {
+        const DifferentialCorrectorSettings& settings) {
         return corrector_->fit(obs, initial_state, settings);
     }
 
@@ -49,6 +51,6 @@ private:
     std::unique_ptr<DifferentialCorrector<Frame>> corrector_;
 };
 
-} // namespace astdyn::orbit_determination
+}  // namespace astdyn::orbit_determination
 
-#endif // ASTDYN_ORBIT_FITTER_HPP
+#endif  // ASTDYN_ORBIT_FITTER_HPP

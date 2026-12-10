@@ -10,7 +10,8 @@
  * The payoff is that the following no longer compiles:
  *
  *     Vec3<GCRF> p = ...;
- *     auto q = era_rotation(jd_ut1) * p;    // ERROR: Rotation<CIRS,TIRS> * Vec3<GCRF>
+ *     auto q = era_rotation(jd_ut1) * p;    // ERROR: Rotation<CIRS,TIRS> *
+ * Vec3<GCRF>
  *
  * because ERA maps CIRS -> TIRS, not GCRF -> ITRF. Omitting the
  * bias-precession-nutation matrix Q becomes a type error rather than a silent
@@ -34,7 +35,8 @@ public:
      * really maps @c From to @c To. Every use is a hole in the type system, so
      * they belong in one audited place, not in application code.
      */
-    [[nodiscard]] static Rotation from_matrix_unchecked(const Eigen::Matrix3d& m) noexcept {
+    [[nodiscard]] static Rotation from_matrix_unchecked(
+        const Eigen::Matrix3d& m) noexcept {
         return Rotation(m);
     }
     [[nodiscard]] static Rotation identity() noexcept {
@@ -52,9 +54,11 @@ public:
         return Direction<To>::from_eigen(m_ * d.eigen());
     }
 
-    /// Compose: (Mid->To) * (From->Mid) == (From->To). Only the correct order types.
+    /// Compose: (Mid->To) * (From->Mid) == (From->To). Only the correct order
+    /// types.
     template <class Src>
-    [[nodiscard]] Rotation<Src, To> operator*(const Rotation<Src, From>& inner) const noexcept {
+    [[nodiscard]] Rotation<Src, To> operator*(
+        const Rotation<Src, From>& inner) const noexcept {
         return Rotation<Src, To>::from_matrix_unchecked(m_ * inner.matrix());
     }
 
@@ -68,6 +72,6 @@ private:
     Eigen::Matrix3d m_{Eigen::Matrix3d::Identity()};
 };
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
 #endif

@@ -29,7 +29,8 @@ std::vector<std::string> split_csv(const std::string& line) {
 
 double number(const Record& r, const std::string& column) {
     const auto it = r.find(column);
-    if (it == r.end()) throw std::runtime_error("Gaia SSO: missing column " + column);
+    if (it == r.end())
+        throw std::runtime_error("Gaia SSO: missing column " + column);
     return std::stod(it->second);
 }
 
@@ -40,34 +41,39 @@ Eigen::Matrix2d component_covariance(const Record& r, const std::string& kind) {
     const double rho = number(r, "ra_dec_correlation_" + kind);
     Eigen::Matrix2d c;
     c << sigma_ra * sigma_ra, rho * sigma_ra * sigma_dec,
-         rho * sigma_ra * sigma_dec, sigma_dec * sigma_dec;
+        rho * sigma_ra * sigma_dec, sigma_dec * sigma_dec;
     return c;
 }
 
-OpticalObservation to_observation(const Record& r, int observations_in_transit) {
+OpticalObservation to_observation(const Record& r,
+                                  int observations_in_transit) {
     const double au_m = constants::AU * 1000.0;
     OpticalObservation obs;
     obs.observatory_code = GAIA_OBSERVATORY_CODE;
-    obs.object_designation = r.count("number_mp") ? r.at("number_mp") : std::string();
+    obs.object_designation =
+        r.count("number_mp") ? r.at("number_mp") : std::string();
     obs.time = time::EpochUTC::from_jd(JD_J2010_UTC + number(r, "epoch_utc"));
     obs.ra = astrometry::RightAscension::from_deg(number(r, "ra"));
     obs.dec = astrometry::Declination::from_deg(number(r, "dec"));
-    obs.space_observer_gcrf = math::Vector3<core::GCRF, physics::Distance>::from_si(
-        number(r, "x_gaia_geocentric") * au_m, number(r, "y_gaia_geocentric") * au_m,
-        number(r, "z_gaia_geocentric") * au_m);
+    obs.space_observer_gcrf =
+        math::Vector3<core::GCRF, physics::Distance>::from_si(
+            number(r, "x_gaia_geocentric") * au_m,
+            number(r, "y_gaia_geocentric") * au_m,
+            number(r, "z_gaia_geocentric") * au_m);
     // The systematic error is common to the ~8 CCD observations of a transit:
     // counted once per observation it was trusted N times over. Inflating it by
     // N keeps the transit mean's systematic uncertainty whole (as Veres 2017
     // does for same-night batches).
-    const Eigen::Matrix2d cov = observations_in_transit * component_covariance(r, "systematic")
-                              + component_covariance(r, "random");
+    const Eigen::Matrix2d cov =
+        observations_in_transit * component_covariance(r, "systematic") +
+        component_covariance(r, "random");
     obs.radec_covariance_arcsec2 = cov;
     obs.sigma_ra = astrometry::Angle::from_arcsec(std::sqrt(cov(0, 0)));
     obs.sigma_dec = astrometry::Angle::from_arcsec(std::sqrt(cov(1, 1)));
     return obs;
 }
 
-} // namespace
+}  // namespace
 
 std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path) {
     std::ifstream in(path);
@@ -80,14 +86,16 @@ std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path) {
     while (std::getline(in, line)) {
         const auto fields = split_csv(line);
         Record r;
-        for (size_t i = 0; i < header.size() && i < fields.size(); ++i) r[header[i]] = fields[i];
+        for (size_t i = 0; i < header.size() && i < fields.size(); ++i)
+            r[header[i]] = fields[i];
         if (r["is_rejected"] == "true") continue;
         ++count_per_transit[r["transit_id"]];
         records.push_back(std::move(r));
     }
     std::vector<OpticalObservation> out;
-    for (const auto& r : records) out.push_back(to_observation(r, count_per_transit[r.at("transit_id")]));
+    for (const auto& r : records)
+        out.push_back(to_observation(r, count_per_transit[r.at("transit_id")]));
     return out;
 }
 
-} // namespace astdyn::observations
+}  // namespace astdyn::observations

@@ -15,6 +15,6 @@ struct Version {
     static constexpr const char* string = ASTDYN_VERSION_STRING;
 };
 
-} // namespace astdyn
+}  // namespace astdyn
 
-#endif // ASTDYN_VERSION_HPP
+#endif  // ASTDYN_VERSION_HPP

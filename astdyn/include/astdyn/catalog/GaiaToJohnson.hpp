@@ -15,9 +15,11 @@
 namespace astdyn::catalog {
 
 /// Johnson V from Gaia G and BP-RP; empty outside -0.5 < BP-RP < 5.0.
-[[nodiscard]] std::optional<double> johnson_v_from_gaia(double g_mag, double bp_rp_mag);
+[[nodiscard]] std::optional<double> johnson_v_from_gaia(double g_mag,
+                                                        double bp_rp_mag);
 
 /// Cousins R from Gaia G and BP-RP; empty outside -0.5 < BP-RP < 2.75.
-[[nodiscard]] std::optional<double> cousins_r_from_gaia(double g_mag, double bp_rp_mag);
+[[nodiscard]] std::optional<double> cousins_r_from_gaia(double g_mag,
+                                                        double bp_rp_mag);
 
-} // namespace astdyn::catalog
+}  // namespace astdyn::catalog

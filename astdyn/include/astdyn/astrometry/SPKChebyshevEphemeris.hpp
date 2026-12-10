@@ -11,23 +11,22 @@ namespace astdyn::astrometry {
 
 class SPKChebyshevEphemeris : public IChebyshevEphemeris {
 public:
-    SPKChebyshevEphemeris(
-        int naif_id,
-        io::SPKReader& reader,
-        time::EpochTDB start_time,
-        time::EpochTDB end_time,
-        int degree = 12
-    );
+    SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
+                          time::EpochTDB start_time, time::EpochTDB end_time,
+                          int degree = 12);
 
-    std::tuple<double, double, double> evaluate(time::EpochTDB epoch) const override;
+    std::tuple<double, double, double> evaluate(
+        time::EpochTDB epoch) const override;
 
-    std::pair<std::tuple<double, double, double>, std::tuple<double, double, double>> 
+    std::pair<std::tuple<double, double, double>,
+              std::tuple<double, double, double>>
     evaluate_full(time::EpochTDB epoch) const override;
 
     time::EpochTDB start_epoch() const override { return start_epoch_; }
     time::EpochTDB end_epoch() const override { return end_epoch_; }
     size_t num_segments() const override { return segments_.size(); }
-    const catalog::ChebyshevSegment& get_segment(time::EpochTDB epoch) const override;
+    const catalog::ChebyshevSegment& get_segment(
+        time::EpochTDB epoch) const override;
 
 private:
     std::vector<catalog::ChebyshevSegment> segments_;
@@ -37,6 +36,6 @@ private:
     double jd_end_;
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_SPK_CHEBYSHEV_EPHEMERIS_HPP
+#endif  // ASTDYN_ASTROMETRY_SPK_CHEBYSHEV_EPHEMERIS_HPP

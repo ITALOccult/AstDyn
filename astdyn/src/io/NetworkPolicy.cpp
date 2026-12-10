@@ -24,4 +24,4 @@ void require_network_access(const std::string& service) {
     if (is_offline_mode()) throw OfflineModeError(service);
 }
 
-} // namespace astdyn::io
+}  // namespace astdyn::io

@@ -30,21 +30,22 @@ struct MultiBodyState {
  */
 class MultiBodyPropagator {
 public:
-    explicit MultiBodyPropagator(std::shared_ptr<Integrator> integrator,
-                                 std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris = nullptr);
+    explicit MultiBodyPropagator(
+        std::shared_ptr<Integrator> integrator,
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris = nullptr);
 
     /**
      * @brief Propagate the system to a target epoch
      *
-     * @param initial_states Initial states of all bodies (must be at the same epoch)
+     * @param initial_states Initial states of all bodies (must be at the same
+     * epoch)
      * @param start_time Epoch of initial states
      * @param target_time Target epoch
      * @return Vector of evolved states at the target epoch
      */
     std::vector<MultiBodyState> propagate(
         const std::vector<MultiBodyState>& initial_states,
-        time::EpochTDB start_time,
-        time::EpochTDB target_time);
+        time::EpochTDB start_time, time::EpochTDB target_time);
 
 private:
     struct Dynamics {
@@ -54,15 +55,16 @@ private:
         time::EpochTDB t0_ephemeris;
         std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris;
         bool include_relativity = false;
-        bool include_moon       = false;
+        bool include_moon = false;
 
-        Eigen::VectorXd operator()(double t_sec, const Eigen::VectorXd& y) const;
+        Eigen::VectorXd operator()(double t_sec,
+                                   const Eigen::VectorXd& y) const;
     };
 
     std::shared_ptr<Integrator> integrator_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
 };
 
-} // namespace astdyn::propagation
+}  // namespace astdyn::propagation
 
-#endif // ASTDYN_PROPAGATION_MULTI_BODY_PROPAGATOR_HPP
+#endif  // ASTDYN_PROPAGATION_MULTI_BODY_PROPAGATOR_HPP

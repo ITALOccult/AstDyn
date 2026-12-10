@@ -12,7 +12,8 @@
  * std::vector<OccultationEvent> records;
  * for (const auto& event : events) {
  *     const PreparedBody* body = bodies.find(event.asteroid_id);
- *     records.push_back(to_occult_event(event, *body->elements, body->physics));
+ *     records.push_back(to_occult_event(event, *body->elements,
+ * body->physics));
  * }
  * write_occelmnt_xml(records, "out/events.xml");
  * @endcode
@@ -41,14 +42,17 @@ using astrometry::OccultationEvent;
  * Star V and R come from Gaia G, BP, RP (BP and RP from the Gaia archive when
  * the local catalogue lacks them and the session is on line).
  */
-[[nodiscard]] OccultationEvent to_occult_event(const Candidate& candidate, const KeplerianElements& elements,
-                                               const AsteroidPhysics& physics);
+[[nodiscard]] OccultationEvent to_occult_event(
+    const Candidate& candidate, const KeplerianElements& elements,
+    const AsteroidPhysics& physics);
 
 /// Positional star designation as Occult4 writes it: RA rounded, Dec truncated.
-[[nodiscard]] std::string positional_star_designation(double ra_hours, double dec_deg);
+[[nodiscard]] std::string positional_star_designation(double ra_hours,
+                                                      double dec_deg);
 
 /// Writes @p events as occelmnt XML, creating the directory; false on failure.
-bool write_occelmnt_xml(const std::vector<OccultationEvent>& events, const std::string& path);
+bool write_occelmnt_xml(const std::vector<OccultationEvent>& events,
+                        const std::string& path);
 
 /**
  * @brief Asks the Gaia archive, in one query, for the colours (BP, RP) of the
@@ -61,8 +65,10 @@ bool write_occelmnt_xml(const std::vector<OccultationEvent>& events, const std::
  */
 std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates);
 
-/// Writes @p events as the native JSON (with the SCOPE fields), creating the directory; false on failure.
-bool write_events_json(const std::vector<OccultationEvent>& events, const std::string& path);
+/// Writes @p events as the native JSON (with the SCOPE fields), creating the
+/// directory; false on failure.
+bool write_events_json(const std::vector<OccultationEvent>& events,
+                       const std::string& path);
 
 /// One map line: the path and its legend.
 struct MapEntry {
@@ -78,13 +84,17 @@ struct MapView {
     double zoom = 1.0;
 };
 
-/// Writes an SVG world map with every entry, creating the directory; false on failure.
-bool write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
-                   std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris);
+/// Writes an SVG world map with every entry, creating the directory; false on
+/// failure.
+bool write_map_svg(
+    const std::vector<MapEntry>& entries, const std::string& path,
+    const MapView& view,
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris);
 
-/// Writes the shadow paths of @p entries as KML (Google Earth), one placemark per
-/// entry named by its label, creating the directory. Colours are not used.
+/// Writes the shadow paths of @p entries as KML (Google Earth), one placemark
+/// per entry named by its label, creating the directory. Colours are not used.
 /// @return false when the file could not be written.
-bool write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path);
+bool write_paths_kml(const std::vector<MapEntry>& entries,
+                     const std::string& path);
 
-} // namespace astdyn::pipeline
+}  // namespace astdyn::pipeline

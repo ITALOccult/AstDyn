@@ -17,7 +17,7 @@ PlanetaryBody PlanetaryData::getBodyData(CelestialBody body) {
     data.gm = getGM(body);
     data.radius = getRadius(body);
     data.mass = getMass(body);
-    
+
     // Mean orbital semi-major axes [AU] and periods [days]
     // Source: JPL Horizons, epoch J2000.0
     switch (body) {
@@ -62,17 +62,17 @@ PlanetaryBody PlanetaryData::getBodyData(CelestialBody body) {
             data.period = 90560.0;
             break;
         case CelestialBody::MOON:
-            data.semi_major_axis = 0.00256955529; // ~384,400 km in AU
-            data.period = 27.321661; // Sidereal month
+            data.semi_major_axis = 0.00256955529;  // ~384,400 km in AU
+            data.period = 27.321661;               // Sidereal month
             break;
         default:
             data.semi_major_axis = 0.0;
             data.period = 0.0;
             break;
     }
-    
+
     return data;
 }
 
-} // namespace ephemeris
-} // namespace astdyn
+}  // namespace ephemeris
+}  // namespace astdyn

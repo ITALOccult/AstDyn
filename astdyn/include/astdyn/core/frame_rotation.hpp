@@ -17,15 +17,17 @@ struct RotationMatrixProvider {
 };
 
 /**
- * @brief Concept to verify if a rotation between two frames is mathematically defined.
+ * @brief Concept to verify if a rotation between two frames is mathematically
+ * defined.
  */
 template <typename From, typename To>
 concept IsRotatable = RotationMatrixProvider<From, To>::exists;
 
 /**
  * @brief Rotates an orbital state into a target reference frame.
- * Compiles ONLY if a valid RotationMatrixProvider specialization exists for the frames.
- * 
+ * Compiles ONLY if a valid RotationMatrixProvider specialization exists for the
+ * frames.
+ *
  * @tparam TargetFrame The desired destination frame tag.
  * @tparam Frame Initial frame tag.
  * @tparam Rep State representation tag.
@@ -33,14 +35,17 @@ concept IsRotatable = RotationMatrixProvider<From, To>::exists;
  * @return A new OrbitalState in the target frame.
  */
 template <typename TargetFrame, typename Frame, typename Rep>
-requires IsRotatable<Frame, TargetFrame>
-[[nodiscard]] constexpr OrbitalState<TargetFrame, Rep> rotate(const OrbitalState<Frame, Rep>& state) {
-    // Transformation logic would use RotationMatrixProvider<Frame, TargetFrame>::get_matrix()
-    // For now, it enforces the type safety and template constraints required.
-    const auto transformed_data = RotationMatrixProvider<Frame, TargetFrame>::apply(state.raw_data());
+    requires IsRotatable<Frame, TargetFrame>
+[[nodiscard]] constexpr OrbitalState<TargetFrame, Rep> rotate(
+    const OrbitalState<Frame, Rep>& state) {
+    // Transformation logic would use RotationMatrixProvider<Frame,
+    // TargetFrame>::get_matrix() For now, it enforces the type safety and
+    // template constraints required.
+    const auto transformed_data =
+        RotationMatrixProvider<Frame, TargetFrame>::apply(state.raw_data());
     return OrbitalState<TargetFrame, Rep>(transformed_data);
 }
 
-} // namespace astdyn::core
+}  // namespace astdyn::core
 
-#endif // ASTDYN_CORE_FRAME_ROTATION_HPP
+#endif  // ASTDYN_CORE_FRAME_ROTATION_HPP

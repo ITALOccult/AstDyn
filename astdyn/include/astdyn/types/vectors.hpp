@@ -18,11 +18,12 @@ struct Vector3 {
     double z = 0.0;
 
     constexpr Vector3() noexcept = default;
-    explicit constexpr Vector3(const double v1, const double v2, const double v3) noexcept 
+    explicit constexpr Vector3(const double v1, const double v2,
+                               const double v3) noexcept
         : x(v1), y(v2), z(v3) {}
 
     /** @brief Construct from Eigen vector. */
-    explicit Vector3(const Eigen::Vector3d& v) noexcept 
+    explicit Vector3(const Eigen::Vector3d& v) noexcept
         : x(v.x()), y(v.y()), z(v.z()) {}
 
     /** @brief Convert to Eigen vector. */
@@ -37,11 +38,9 @@ struct Vector3 {
 
     /** @brief Cross product. */
     [[nodiscard]] constexpr Vector3 cross(const Vector3& other) const noexcept {
-        return Vector3(
-            (y * other.z) - (z * other.y),
-            (z * other.x) - (x * other.z),
-            (x * other.y) - (y * other.x)
-        );
+        return Vector3((y * other.z) - (z * other.y),
+                       (z * other.x) - (x * other.z),
+                       (x * other.y) - (y * other.x));
     }
 
     /** @brief Vector norm (magnitude). */
@@ -62,12 +61,14 @@ struct Vector3 {
     }
 
     /** @brief Subtraction. */
-    [[nodiscard]] constexpr Vector3 operator-(const Vector3& other) const noexcept {
+    [[nodiscard]] constexpr Vector3 operator-(
+        const Vector3& other) const noexcept {
         return Vector3(x - other.x, y - other.y, z - other.z);
     }
 
     /** @brief Addition. */
-    [[nodiscard]] constexpr Vector3 operator+(const Vector3& other) const noexcept {
+    [[nodiscard]] constexpr Vector3 operator+(
+        const Vector3& other) const noexcept {
         return Vector3(x + other.x, y + other.y, z + other.z);
     }
 
@@ -109,13 +110,14 @@ struct Vector3 {
         z += other.z();
         return *this;
     }
-    
+
     /** @brief Friend scalar multiplication (scalar * vector). */
-    friend constexpr Vector3 operator*(double scalar, const Vector3& vec) noexcept {
+    friend constexpr Vector3 operator*(double scalar,
+                                       const Vector3& vec) noexcept {
         return vec * scalar;
     }
 };
 
-} // namespace astdyn::types
+}  // namespace astdyn::types
 
-#endif // ASTDYN_TYPES_VECTORS_HPP
+#endif  // ASTDYN_TYPES_VECTORS_HPP

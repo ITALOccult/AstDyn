@@ -27,8 +27,14 @@ struct AstrometricObservation {
     Angle residual_ra;
     Angle residual_dec;
 
-    AstrometricObservation() : ra(), dec(), distance(physics::Distance::from_au(1.0)), residual_ra(), residual_dec() {}
-    AstrometricObservation(RightAscension r, Declination d, physics::Distance dist)
+    AstrometricObservation()
+        : ra(),
+          dec(),
+          distance(physics::Distance::from_au(1.0)),
+          residual_ra(),
+          residual_dec() {}
+    AstrometricObservation(RightAscension r, Declination d,
+                           physics::Distance dist)
         : ra(r), dec(d), distance(dist), residual_ra(), residual_dec() {}
 };
 
@@ -42,6 +48,6 @@ enum class AstrometryError {
     InvalidInput
 };
 
-} // namespace astdyn::astrometry
+}  // namespace astdyn::astrometry
 
-#endif // ASTDYN_ASTROMETRY_TYPES_HPP
+#endif  // ASTDYN_ASTROMETRY_TYPES_HPP

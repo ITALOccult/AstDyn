@@ -19,23 +19,23 @@ public:
      * @brief Equinoctial orbital elements
      */
     struct EquinoctialElements {
-        std::string object_name;    ///< Object designation
-        time::EpochTDB epoch;       ///< Epoch (EpochTDB)
-        double a;                   ///< Semi-major axis (AU)
-        double h;                   ///< e·sin(ϖ) where ϖ = ω + Ω
-        double k;                   ///< e·cos(ϖ)
-        double p;                   ///< tan(i/2)·sin(Ω)
-        double q;                   ///< tan(i/2)·cos(Ω)
-        double lambda;              ///< Mean longitude λ = M + ω + Ω (degrees)
-        
+        std::string object_name;  ///< Object designation
+        time::EpochTDB epoch;     ///< Epoch (EpochTDB)
+        double a;                 ///< Semi-major axis (AU)
+        double h;                 ///< e·sin(ϖ) where ϖ = ω + Ω
+        double k;                 ///< e·cos(ϖ)
+        double p;                 ///< tan(i/2)·sin(Ω)
+        double q;                 ///< tan(i/2)·cos(Ω)
+        double lambda;            ///< Mean longitude λ = M + ω + Ω (degrees)
+
         // Optional
-        double magnitude = 0.0;     ///< Absolute magnitude
-        double mag_slope = 0.0;     ///< Magnitude slope parameter
+        double magnitude = 0.0;  ///< Absolute magnitude
+        double mag_slope = 0.0;  ///< Magnitude slope parameter
     };
 
     /**
      * @brief Parse equinoctial elements from an input stream
-     * 
+     *
      * @param stream Input stream containing .eq1 content
      * @return Equinoctial elements
      * @throws std::runtime_error if parsing fails
@@ -71,8 +71,10 @@ public:
             if (line.find("EQU") == 0 || line.find(" EQU") == 0) {
                 size_t start = line.find("EQU") + 3;
                 std::istringstream iss(line.substr(start));
-                if (!(iss >> elem.a >> elem.h >> elem.k >> elem.p >> elem.q >> elem.lambda)) {
-                    throw std::runtime_error("Failed to parse EQU line: " + line);
+                if (!(iss >> elem.a >> elem.h >> elem.k >> elem.p >> elem.q >>
+                      elem.lambda)) {
+                    throw std::runtime_error("Failed to parse EQU line: " +
+                                             line);
                 }
                 found_equ = true;
                 continue;
@@ -85,7 +87,8 @@ public:
                 std::string tdt_str;
                 double mjd_val;
                 if (!(iss >> mjd_val >> tdt_str)) {
-                    throw std::runtime_error("Failed to parse MJD line: " + line);
+                    throw std::runtime_error("Failed to parse MJD line: " +
+                                             line);
                 }
                 elem.epoch = time::EpochTDB::from_mjd(mjd_val);
                 found_mjd = true;
@@ -122,9 +125,9 @@ public:
 
     /**
      * @brief Parse .eq1 file
-     * 
+     *
      * Supports OEF2.0 format from AstDyS/OrbFit.
-     * 
+     *
      * @param filepath Path to .eq1 file
      * @return Equinoctial elements
      * @throws std::runtime_error if file cannot be parsed
@@ -139,14 +142,14 @@ public:
 
     /**
      * @brief Convert equinoctial elements to Keplerian
-     * 
+     *
      * @param equ Equinoctial elements
      * @return Keplerian elements (angles in radians)
      */
-    static void equinoctial_to_keplerian(
-        const EquinoctialElements& equ,
-        double& a, double& e, double& i, double& Omega, double& omega, double& M) {
-        
+    static void equinoctial_to_keplerian(const EquinoctialElements& equ,
+                                         double& a, double& e, double& i,
+                                         double& Omega, double& omega,
+                                         double& M) {
         const double PI = 3.14159265358979323846;
         const double DEG_TO_RAD = PI / 180.0;
 
@@ -174,12 +177,12 @@ public:
         // Mean longitude to mean anomaly
         double lambda_rad = equ.lambda * DEG_TO_RAD;
         M = lambda_rad - omega_plus_Omega;
-        
+
         // Normalize to [0, 2π)
         while (M < 0) M += 2.0 * PI;
         while (M >= 2.0 * PI) M -= 2.0 * PI;
     }
 };
 
-} // namespace io
-} // namespace astdyn
+}  // namespace io
+}  // namespace astdyn

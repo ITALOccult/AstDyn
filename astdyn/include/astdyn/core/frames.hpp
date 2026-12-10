@@ -6,12 +6,7 @@ namespace astdyn::core {
 /**
  * @brief Enumeration of supported reference frames.
  */
-enum class ReferenceFrame {
-    GCRF,
-    ITRF,
-    TEME,
-    ECLIPJ2000
-};
+enum class ReferenceFrame { GCRF, ITRF, TEME, ECLIPJ2000 };
 
 /**
  * @brief Contextual information for a reference frame at a specific epoch.
@@ -20,10 +15,10 @@ struct FrameContext {
     const ReferenceFrame frame;
     const double epoch_mjd;
 
-    explicit constexpr FrameContext(const ReferenceFrame f, const double mjd) 
+    explicit constexpr FrameContext(const ReferenceFrame f, const double mjd)
         : frame(f), epoch_mjd(mjd) {}
 };
 
-} // namespace astdyn::core
+}  // namespace astdyn::core
 
-#endif // ASTDYN_CORE_FRAMES_HPP
+#endif  // ASTDYN_CORE_FRAMES_HPP

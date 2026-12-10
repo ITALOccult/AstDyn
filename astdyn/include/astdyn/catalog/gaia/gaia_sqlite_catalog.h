@@ -20,7 +20,7 @@ public:
      * @param db_path Path to the SQLite database file
      */
     explicit GaiaSqliteCatalog(const std::string& db_path);
-    
+
     /**
      * @brief Destroy the Gaia SQLite Catalog
      */
@@ -33,7 +33,8 @@ public:
     /**
      * @brief Query stars in a cone
      */
-    std::vector<GaiaStar> queryCone(double ra, double dec, double radius, double max_mag = 21.0);
+    std::vector<GaiaStar> queryCone(double ra, double dec, double radius,
+                                    double max_mag = 21.0);
 
     /**
      * @brief Query a star by its Gaia Source ID
@@ -45,7 +46,8 @@ public:
      * @param catalog Catalog type ("SAO", "HD", "HIP", "TYC", "NAME")
      * @param designation The identifier in that catalog
      */
-    std::optional<GaiaStar> queryByDesignation(const std::string& catalog, const std::string& designation);
+    std::optional<GaiaStar> queryByDesignation(const std::string& catalog,
+                                               const std::string& designation);
 
     /**
      * @brief Get total number of stars in the database
@@ -79,4 +81,4 @@ private:
     void closeDatabase();
 };
 
-} // namespace ioc::gaia
+}  // namespace ioc::gaia

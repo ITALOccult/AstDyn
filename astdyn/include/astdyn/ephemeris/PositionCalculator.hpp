@@ -1,7 +1,8 @@
 // PositionCalculator.hpp
-// Utility class for fast computation of heliocentric position from orbital elements.
-// Supports Keplerian elements expressed in either ecliptic or equatorial reference frames.
-// The implementation is lightweight and header‑only for maximum performance.
+// Utility class for fast computation of heliocentric position from orbital
+// elements. Supports Keplerian elements expressed in either ecliptic or
+// equatorial reference frames. The implementation is lightweight and
+// header‑only for maximum performance.
 
 #ifndef ASTDYN_EPHEMERIS_POSITIONCALCULATOR_HPP
 #define ASTDYN_EPHEMERIS_POSITIONCALCULATOR_HPP
@@ -23,13 +24,14 @@ namespace ephemeris {
 
 // Simple struct for Keplerian elements (mean values).
 struct KeplerianElements {
-    double a;      // semi‑major axis (AU or meters depending on context, using AU here as it was)
-    double e;      // eccentricity
-    double i;      // inclination (rad)
-    double Omega;  // longitude of ascending node (rad)
-    double omega;  // argument of periapsis (rad)
-    double M;      // mean anomaly at epoch (rad)
-    time::EpochTDB epoch; // epoch of elements
+    double a;  // semi‑major axis (AU or meters depending on context, using AU
+               // here as it was)
+    double e;  // eccentricity
+    double i;  // inclination (rad)
+    double Omega;          // longitude of ascending node (rad)
+    double omega;          // argument of periapsis (rad)
+    double M;              // mean anomaly at epoch (rad)
+    time::EpochTDB epoch;  // epoch of elements
     // Optional: flag indicating whether the elements are expressed in the
     // equatorial J2000 frame. If false they are assumed to be ecliptic J2000.
     bool equatorial = false;
@@ -38,25 +40,28 @@ struct KeplerianElements {
 class PositionCalculator {
 public:
     // Compute heliocentric position (m) at a given Epoch.
-    static math::Vector3<core::GCRF, physics::Distance> computePosition(const KeplerianElements& elem,
-                                           time::EpochTDB target_time,
-                                           bool outputEquatorial = true) {
+    static math::Vector3<core::GCRF, physics::Distance> computePosition(
+        const KeplerianElements& elem, time::EpochTDB target_time,
+        bool outputEquatorial = true) {
         // Time since epoch in days (not used for pure Keplerian propagation).
         // For a simple two‑body problem the mean motion n = sqrt(mu / a^3).
-        // Using Gaussian gravitational constant k = 0.01720209895 AU^{3/2} / day.
+        // Using Gaussian gravitational constant k = 0.01720209895 AU^{3/2} /
+        // day.
         constexpr double k = 0.01720209895;
-        double a_au = elem.a; // Assuming elem.a is in AU for this specific calculator
-        double n = k * std::sqrt(1.0 / (a_au * a_au * a_au)); // rad/day
+        double a_au =
+            elem.a;  // Assuming elem.a is in AU for this specific calculator
+        double n = k * std::sqrt(1.0 / (a_au * a_au * a_au));  // rad/day
         double dt = target_time.mjd() - elem.epoch.mjd();
-        double M = elem.M + n * dt; // propagate mean anomaly
+        double M = elem.M + n * dt;  // propagate mean anomaly
         // Normalize M to [0, 2π)
         M = std::fmod(M, 2.0 * M_PI);
         if (M < 0) M += 2.0 * M_PI;
         // Solve Kepler's equation: M = E - e sin E
         double E = solveKepler(M, elem.e);
         // True anomaly
-        double nu = 2.0 * std::atan2(std::sqrt(1.0 + elem.e) * std::sin(E / 2.0),
-                                      std::sqrt(1.0 - elem.e) * std::cos(E / 2.0));
+        double nu =
+            2.0 * std::atan2(std::sqrt(1.0 + elem.e) * std::sin(E / 2.0),
+                             std::sqrt(1.0 - elem.e) * std::cos(E / 2.0));
         // Distance r
         double r = elem.a * (1.0 - elem.e * std::cos(E));
         // Position in orbital plane (PQW)
@@ -65,38 +70,45 @@ public:
         // Rotate to inertial frame
         Eigen::Vector3d pos = orbitalToInertial(x_orb, y_orb, elem);
         // If the input was equatorial, we need to rotate back to ecliptic for a
-        // heliocentric ecliptic coordinates (the library works internally in the
-        // ecliptic frame). The obliquity of the ecliptic J2000 is ε = 23.43928°.
+        // heliocentric ecliptic coordinates (the library works internally in
+        // the ecliptic frame). The obliquity of the ecliptic J2000 is ε
+        // = 23.43928°.
         if (elem.equatorial) {
-            auto R = coordinates::ReferenceFrame::j2000_to_ecliptic(target_time);
-            pos = R * pos; // convert equatorial -> ecliptic
+            auto R =
+                coordinates::ReferenceFrame::j2000_to_ecliptic(target_time);
+            pos = R * pos;  // convert equatorial -> ecliptic
         }
         if (outputEquatorial) {
             // Convert back to equatorial frame
-            auto R = coordinates::ReferenceFrame::ecliptic_to_j2000(target_time);
-            pos = R * pos; // ecliptic -> equatorial
+            auto R =
+                coordinates::ReferenceFrame::ecliptic_to_j2000(target_time);
+            pos = R * pos;  // ecliptic -> equatorial
         }
-        
+
         // Convert to meters
         using namespace astdyn::constants;
-        return math::Vector3<core::GCRF, physics::Distance>::from_si(pos.x() * AU, pos.y() * AU, pos.z() * AU);
+        return math::Vector3<core::GCRF, physics::Distance>::from_si(
+            pos.x() * AU, pos.y() * AU, pos.z() * AU);
     }
 
     // Compute position directly from a Cartesian state vector.
-    static math::Vector3<core::GCRF, physics::Distance> computePositionFromState(const Eigen::VectorXd& state,
-                                                   bool outputEquatorial = true) {
+    static math::Vector3<core::GCRF, physics::Distance>
+    computePositionFromState(const Eigen::VectorXd& state,
+                             bool outputEquatorial = true) {
         // Ensure the state has at least 3 components.
-        assert(state.size() >= 3 && "State vector must contain at least 3 elements (x, y, z)");
+        assert(state.size() >= 3 &&
+               "State vector must contain at least 3 elements (x, y, z)");
         Eigen::Vector3d pos = state.head<3>();
         if (outputEquatorial) {
-            auto R = coordinates::ReferenceFrame::ecliptic_to_j2000(); // Assume J2000 if no time context
-            pos = R * pos; // ecliptic -> equatorial
+            auto R = coordinates::ReferenceFrame::
+                ecliptic_to_j2000();  // Assume J2000 if no time context
+            pos = R * pos;            // ecliptic -> equatorial
         }
         // Convert to meters (assuming input state was in AU)
         using namespace astdyn::constants;
-        return math::Vector3<core::GCRF, physics::Distance>::from_si(pos.x() * AU, pos.y() * AU, pos.z() * AU);
+        return math::Vector3<core::GCRF, physics::Distance>::from_si(
+            pos.x() * AU, pos.y() * AU, pos.z() * AU);
     }
-
 
     // Newton‑Raphson solver for Kepler's equation.
     static double solveKepler(double M, double e) {
@@ -123,15 +135,16 @@ public:
         double cosw = std::cos(elem.omega);
         double sinw = std::sin(elem.omega);
         Eigen::Matrix3d R;
-        R << cosO * cosw - sinO * sinw * cosi, -cosO * sinw - sinO * cosw * cosi, sinO * sini,
-             sinO * cosw + cosO * sinw * cosi, -sinO * sinw + cosO * cosw * cosi, -cosO * sini,
-             sinw * sini,                     cosw * sini,                      cosi;
+        R << cosO * cosw - sinO * sinw * cosi,
+            -cosO * sinw - sinO * cosw * cosi, sinO * sini,
+            sinO * cosw + cosO * sinw * cosi, -sinO * sinw + cosO * cosw * cosi,
+            -cosO * sini, sinw * sini, cosw * sini, cosi;
         Eigen::Vector3d vec_orb(x_orb, y_orb, 0.0);
         return R * vec_orb;
     }
 };
 
-} // namespace ephemeris
-} // namespace astdyn
+}  // namespace ephemeris
+}  // namespace astdyn
 
-#endif // ASTDYN_EPHEMERIS_POSITIONCALCULATOR_HPP
+#endif  // ASTDYN_EPHEMERIS_POSITIONCALCULATOR_HPP

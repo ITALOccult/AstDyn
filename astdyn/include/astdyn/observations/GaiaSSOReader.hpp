@@ -26,6 +26,6 @@ namespace astdyn::observations {
  */
 std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path);
 
-} // namespace astdyn::observations
+}  // namespace astdyn::observations
 
-#endif // ASTDYN_OBSERVATIONS_GAIA_SSO_READER_HPP
+#endif  // ASTDYN_OBSERVATIONS_GAIA_SSO_READER_HPP

@@ -11,7 +11,7 @@ namespace astdyn::observations {
 
 /**
  * @brief Manages a collection of astronomical observations.
- * 
+ *
  * Handles loading from MPC/RWO formats, sorting by time,
  * and applying catalog bias corrections.
  */
@@ -42,7 +42,9 @@ public:
     /**
      * @brief Get reference to observations
      */
-    const std::vector<OpticalObservation>& observations() const { return observations_; }
+    const std::vector<OpticalObservation>& observations() const {
+        return observations_;
+    }
 
     /**
      * @brief Sort observations by time
@@ -66,9 +68,10 @@ public:
 
 private:
     std::vector<OpticalObservation> observations_;
-    std::map<std::string, std::pair<astrometry::Angle, astrometry::Angle>> catalog_biases_; // Code -> {RA, Dec} biases
+    std::map<std::string, std::pair<astrometry::Angle, astrometry::Angle>>
+        catalog_biases_;  // Code -> {RA, Dec} biases
 };
 
-} // namespace astdyn::observations
+}  // namespace astdyn::observations
 
-#endif // ASTDYN_OBSERVATION_MANAGER_HPP
+#endif  // ASTDYN_OBSERVATION_MANAGER_HPP

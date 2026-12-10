@@ -11,8 +11,8 @@
 
 namespace astdyn::propagation {
 
-using astdyn::Vector3d;
 using astdyn::Matrix3d;
+using astdyn::Vector3d;
 using astdyn::math::Tensor3;
 
 // ---- Keplerian U = -mu/r ------------------------------------------------
@@ -20,7 +20,8 @@ Matrix3d kepler_hessian(const Vector3d& u, double mu) {
     const double r = u.norm();
     const Vector3d rh = u / r;
     // U_ij = (mu/r^3)(delta_ij - 3 rh_i rh_j)
-    return (mu / (r * r * r)) * (Matrix3d::Identity() - 3.0 * rh * rh.transpose());
+    return (mu / (r * r * r)) *
+           (Matrix3d::Identity() - 3.0 * rh * rh.transpose());
 }
 
 Tensor3 kepler_third(const Vector3d& u, double mu) {
@@ -31,7 +32,8 @@ Tensor3 kepler_third(const Vector3d& u, double mu) {
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
             for (int k = 0; k < 3; ++k) {
-                const double s1 = (i == j) * rh[k] + (i == k) * rh[j] + (j == k) * rh[i];
+                const double s1 =
+                    (i == j) * rh[k] + (i == k) * rh[j] + (j == k) * rh[i];
                 T(i, j, k) = c * (5.0 * rh[i] * rh[j] * rh[k] - s1);
             }
     return T;
@@ -60,20 +62,26 @@ Tensor3 j2_third(const Vector3d& r, double mu, double j2, double r_eq) {
     const double C = j2_C(mu, j2, r_eq);
     const double rn = r.norm();
     const Vector3d rh = r / rn;
-    const double z = rh[2];                       // zeta = cos(theta)
+    const double z = rh[2];  // zeta = cos(theta)
     const double pref = C / std::pow(rn, 6);
     Tensor3 T;
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
             for (int k = 0; k < 3; ++k) {
                 const double diz = (i == 2), djz = (j == 2), dkz = (k == 2);
-                const double S1 = (i == j) * rh[k] + (i == k) * rh[j] + (j == k) * rh[i];
-                const double S2 = diz * djz * rh[k] + diz * dkz * rh[j] + djz * dkz * rh[i];
-                const double S3 = diz * (j == k) + djz * (i == k) + dkz * (i == j);
-                const double S4 = diz * rh[j] * rh[k] + djz * rh[i] * rh[k] + dkz * rh[i] * rh[j];
-                T(i, j, k) = pref * (15.0 * (1.0 - 7.0 * z * z) * S1
-                                     - 105.0 * (1.0 - 9.0 * z * z) * rh[i] * rh[j] * rh[k]
-                                     + 30.0 * S2 + 30.0 * z * S3 - 210.0 * z * S4);
+                const double S1 =
+                    (i == j) * rh[k] + (i == k) * rh[j] + (j == k) * rh[i];
+                const double S2 =
+                    diz * djz * rh[k] + diz * dkz * rh[j] + djz * dkz * rh[i];
+                const double S3 =
+                    diz * (j == k) + djz * (i == k) + dkz * (i == j);
+                const double S4 = diz * rh[j] * rh[k] + djz * rh[i] * rh[k] +
+                                  dkz * rh[i] * rh[j];
+                T(i, j, k) =
+                    pref *
+                    (15.0 * (1.0 - 7.0 * z * z) * S1 -
+                     105.0 * (1.0 - 9.0 * z * z) * rh[i] * rh[j] * rh[k] +
+                     30.0 * S2 + 30.0 * z * S3 - 210.0 * z * S4);
             }
     return T;
 }
@@ -81,6 +89,5 @@ Tensor3 j2_third(const Vector3d& r, double mu, double j2, double r_eq) {
 // ---- acceleration -------------------------------------------------------
 
 // ---- aggregates ---------------------------------------------------------
-
 
 }  // namespace astdyn::propagation

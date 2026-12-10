@@ -77,43 +77,41 @@ using KM_Per_Second = double;
 // Enumeration Types
 // ============================================================================
 
-
 /**
  * @brief Time scale types
  */
 enum class TimeScale {
-    UTC,                ///< Coordinated Universal Time
-    UT1,                ///< Universal Time 1
-    TAI,                ///< International Atomic Time
-    TT,                 ///< Terrestrial Time
-    TDB,                ///< Barycentric Dynamical Time
-    GPS                 ///< GPS Time
+    UTC,  ///< Coordinated Universal Time
+    UT1,  ///< Universal Time 1
+    TAI,  ///< International Atomic Time
+    TT,   ///< Terrestrial Time
+    TDB,  ///< Barycentric Dynamical Time
+    GPS   ///< GPS Time
 };
 
 /**
  * @brief Observation types
  */
 enum class ObservationType {
-    OPTICAL_RA_DEC,     ///< Optical astrometry (RA, Dec)
-    RADAR_RANGE,        ///< Radar ranging
-    RADAR_DOPPLER,      ///< Radar Doppler
-    SATELLITE,          ///< Satellite-based observation
-    OCCULTATION,        ///< Stellar occultation
-    ROVING_OBSERVER     ///< Roving observer
+    OPTICAL_RA_DEC,  ///< Optical astrometry (RA, Dec)
+    RADAR_RANGE,     ///< Radar ranging
+    RADAR_DOPPLER,   ///< Radar Doppler
+    SATELLITE,       ///< Satellite-based observation
+    OCCULTATION,     ///< Stellar occultation
+    ROVING_OBSERVER  ///< Roving observer
 };
-
 
 /**
  * @brief Force model components
  */
 enum class ForceComponent {
-    POINT_MASS,         ///< N-body point mass gravity
-    RELATIVISTIC,       ///< General relativistic corrections
-    YARKOVSKY,          ///< Yarkovsky thermal effect
-    YORP,               ///< YORP (spin effect)
-    SOLAR_PRESSURE,     ///< Solar radiation pressure
-    EARTH_HARMONICS,    ///< Earth spherical harmonics
-    ASTEROID_PERT       ///< Asteroid perturbations
+    POINT_MASS,       ///< N-body point mass gravity
+    RELATIVISTIC,     ///< General relativistic corrections
+    YARKOVSKY,        ///< Yarkovsky thermal effect
+    YORP,             ///< YORP (spin effect)
+    SOLAR_PRESSURE,   ///< Solar radiation pressure
+    EARTH_HARMONICS,  ///< Earth spherical harmonics
+    ASTEROID_PERT     ///< Asteroid perturbations
 };
 
 // ============================================================================
@@ -127,14 +125,10 @@ constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
 constexpr double Infinity = std::numeric_limits<double>::infinity();
 
 /// Check if value is NaN
-inline bool isNaN(double value) {
-    return std::isnan(value);
-}
+inline bool isNaN(double value) { return std::isnan(value); }
 
 /// Check if value is finite
-inline bool isFinite(double value) {
-    return std::isfinite(value);
-}
+inline bool isFinite(double value) { return std::isfinite(value); }
 
 // ============================================================================
 // Result Types (for error handling)
@@ -144,26 +138,22 @@ inline bool isFinite(double value) {
  * @brief Generic result type with success/failure status
  * @tparam T Result value type
  */
-template<typename T>
+template <typename T>
 struct Result {
     T value;                    ///< Result value (if successful)
     bool success;               ///< Success flag
     std::string error_message;  ///< Error message (if failed)
-    
+
     /// Constructor for success
-    static Result<T> Success(const T& val) {
-        return Result<T>{val, true, ""};
-    }
-    
+    static Result<T> Success(const T& val) { return Result<T>{val, true, ""}; }
+
     /// Constructor for failure
     static Result<T> Failure(const std::string& msg) {
         return Result<T>{T{}, false, msg};
     }
-    
+
     /// Check if result is successful
-    explicit operator bool() const {
-        return success;
-    }
+    explicit operator bool() const { return success; }
 };
 
 // ============================================================================
@@ -179,6 +169,6 @@ using ObjectName = std::string;
 /// Planet ID (1-9 for planets, 10 for Moon, 0 for Sun)
 using PlanetID = int;
 
-} // namespace astdyn
+}  // namespace astdyn
 
-#endif // ASTDYN_CORE_TYPES_HPP
+#endif  // ASTDYN_CORE_TYPES_HPP

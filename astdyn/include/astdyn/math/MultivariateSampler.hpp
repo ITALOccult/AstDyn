@@ -8,7 +8,8 @@
 namespace astdyn::math {
 
 /**
- * @brief Sampler for multivariate normal distributions using Cholesky decomposition.
+ * @brief Sampler for multivariate normal distributions using Cholesky
+ * decomposition.
  */
 class MultivariateNormalSampler {
 public:
@@ -21,12 +22,13 @@ public:
      * @param cov Covariance matrix (size N x N)
      */
     MultivariateNormalSampler(const VectorXd& mean, const MatrixXd& cov)
-        : mean_(mean), gen_(std::random_device{}())
-    {
+        : mean_(mean), gen_(std::random_device{}()) {
         // LL^T = P (Cholesky decomposition)
         Eigen::LLT<MatrixXd> llt(cov);
         if (llt.info() != Eigen::Success) {
-            throw std::runtime_error("MultivariateNormalSampler: covariance matrix is not positive-definite");
+            throw std::runtime_error(
+                "MultivariateNormalSampler: covariance matrix is not "
+                "positive-definite");
         }
         L_ = llt.matrixL();
         dist_ = std::normal_distribution<double>(0.0, 1.0);
@@ -63,6 +65,6 @@ private:
     std::normal_distribution<double> dist_;
 };
 
-} // namespace astdyn::math
+}  // namespace astdyn::math
 
-#endif // ASTDYN_MATH_MULTIVARIATE_SAMPLER_HPP
+#endif  // ASTDYN_MATH_MULTIVARIATE_SAMPLER_HPP
