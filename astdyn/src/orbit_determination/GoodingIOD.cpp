@@ -13,6 +13,10 @@
 
 namespace astdyn::orbit_determination {
 
+// to_eigen_si() is in metres and constants::AU in km: dividing by AU alone
+// left every vector 1000 times too large and dropped the slant ranges.
+static constexpr double METERS_PER_AU = constants::AU * 1000.0;
+
 // ---------------------------------------------------------------------------
 // Stumpff functions (inline, no dependency on private LambertSolver methods)
 // ---------------------------------------------------------------------------
@@ -176,11 +180,11 @@ GoodingIODResult GoodingIOD::compute(
         Eigen::Vector3d r1v = R1.to_eigen_si() + rho1.to_m() * L1;
         Eigen::Vector3d v1v = sol_state.velocity.to_eigen_si();
         Eigen::Vector3d r2v;
-        kepler_prop(r1v / constants::AU,
-                    v1v / (constants::AU / constants::SECONDS_PER_DAY),
+        kepler_prop(r1v / METERS_PER_AU,
+                    v1v / (METERS_PER_AU / constants::SECONDS_PER_DAY),
                     (t2 - t1).to_days(), settings_.mu.to_au3_d2(), r2v);
         sol.rho2 = physics::Distance::from_si(
-            (r2v * constants::AU - R2.to_eigen_si()).norm());
+            (r2v * METERS_PER_AU - R2.to_eigen_si()).norm());
 
         sol.rms_error = astrometry::Angle::from_rad(0.0);
         result.solutions.push_back(sol);
@@ -205,9 +209,9 @@ bool GoodingIOD::solve_iteration(
     const double dt12_d = dt12.to_days();
 
     // Use AU for numerical stability in the Newton solver
-    const Eigen::Vector3d R1_au = R1.to_eigen_si() / constants::AU;
-    const Eigen::Vector3d R2_au = R2.to_eigen_si() / constants::AU;
-    const Eigen::Vector3d R3_au = R3.to_eigen_si() / constants::AU;
+    const Eigen::Vector3d R1_au = R1.to_eigen_si() / METERS_PER_AU;
+    const Eigen::Vector3d R2_au = R2.to_eigen_si() / METERS_PER_AU;
+    const Eigen::Vector3d R3_au = R3.to_eigen_si() / METERS_PER_AU;
 
     double rho1_au = rho1.to_au();
     double rho3_au = rho3.to_au();
@@ -234,9 +238,9 @@ bool GoodingIOD::solve_iteration(
             math::LambertSolver::solve(r1v_full, r3v_full, dt13, settings_.mu);
 
         Eigen::Vector3d r2p_au;
-        Eigen::Vector3d r1v_au = r1v_full.to_eigen_si() / constants::AU;
+        Eigen::Vector3d r1v_au = r1v_full.to_eigen_si() / METERS_PER_AU;
         Eigen::Vector3d v1v_aupd =
-            v1_res.to_eigen_si() / (constants::AU / constants::SECONDS_PER_DAY);
+            v1_res.to_eigen_si() / (METERS_PER_AU / constants::SECONDS_PER_DAY);
 
         if (!kepler_prop(r1v_au, v1v_aupd, dt12_d, settings_.mu.to_au3_d2(),
                          r2p_au))
@@ -304,6 +308,9 @@ bool GoodingIOD::solve_iteration(
     }
 
     if (!converged) return false;
+    // The converged ranges go back to the caller, who reports them.
+    rho1 = physics::Distance::from_au(rho1_au);
+    rho3 = physics::Distance::from_au(rho3_au);
 
     Eigen::Vector3d r1v_au = R1_au + rho1_au * L1;
     Eigen::Vector3d r3v_au = R3_au + rho3_au * L3;
@@ -321,8 +328,8 @@ bool GoodingIOD::solve_iteration(
 
     final_state = physics::CartesianStateTyped<core::GCRF>::from_si(
         t1,
-        {r1v_au.x() * constants::AU, r1v_au.y() * constants::AU,
-         r1v_au.z() * constants::AU, v1_typed.x_si(), v1_typed.y_si(),
+        {r1v_au.x() * METERS_PER_AU, r1v_au.y() * METERS_PER_AU,
+         r1v_au.z() * METERS_PER_AU, v1_typed.x_si(), v1_typed.y_si(),
          v1_typed.z_si()},
         physics::GravitationalParameter::from_si(settings_.mu.to_m3_s2()));
 

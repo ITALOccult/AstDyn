@@ -85680,20 +85680,32 @@
       "language": "cpp",
       "lines": [
         1,
-        332
+        339
       ],
-      "sha256": "063387e384efb5e6269f12ef46e575c4639610056b77cad364456c6fb993526c",
+      "sha256": "2d2b68f4358f0f6a397787f81993511c13f27c99e7693cce15c35c717f759981",
       "metrics": {
-        "length_lines": 332,
+        "length_lines": 339,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 0
+        "magic_numbers": 1
       },
-      "violations": [],
-      "score": 100,
+      "violations": [
+        {
+          "rule_id": "CC-014",
+          "severity": "error",
+          "title": "Numeric constants only in constants files",
+          "metric": "magic_numbers",
+          "value": 1,
+          "threshold": 0,
+          "operator": "==",
+          "line": 1,
+          "suppressed": false
+        }
+      ],
+      "score": 80,
       "level": "none",
       "certified": false,
-      "stamp": "8510-7CBD-4116-56BE",
+      "stamp": "D7F1-1E1E-A11E-31BE",
       "children": [
         {
           "kind": "class",
@@ -85701,8 +85713,8 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            19,
-            86
+            23,
+            90
           ],
           "sha256": "864ea85f266e714e34e427aba5c769a03ea51c6f205909b50ae45f43a5ed0258",
           "metrics": {
@@ -85722,8 +85734,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                19,
-                26
+                23,
+                30
               ],
               "sha256": "ba43fb0bc602a8a787384d47b09020c23b74f322adf5976fe2a662d4c277924e",
               "metrics": {
@@ -85745,7 +85757,7 @@
                   "value": 5,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 19,
+                  "line": 23,
                   "suppressed": false
                 }
               ],
@@ -85761,8 +85773,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                37
+                31,
+                41
               ],
               "sha256": "16c6cb37279289e277927c0d3f5b453ae51d61710196699829f36248852e81d9",
               "metrics": {
@@ -85784,7 +85796,7 @@
                   "value": 5,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 27,
+                  "line": 31,
                   "suppressed": false
                 }
               ],
@@ -85800,8 +85812,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                43,
-                86
+                47,
+                90
               ],
               "sha256": "95ad029e0028a4231641e4219d181476b49cf822b6c6fb8b99269881fb3ac04a",
               "metrics": {
@@ -85823,7 +85835,7 @@
                   "value": 5,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 43,
+                  "line": 47,
                   "suppressed": false
                 },
                 {
@@ -85834,7 +85846,7 @@
                   "value": 6,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 43,
+                  "line": 47,
                   "suppressed": false
                 },
                 {
@@ -85845,7 +85857,7 @@
                   "value": 44,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 43,
+                  "line": 47,
                   "suppressed": false
                 },
                 {
@@ -85856,7 +85868,7 @@
                   "value": 5,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 43,
+                  "line": 47,
                   "suppressed": false
                 }
               ],
@@ -85874,20 +85886,20 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            88,
-            330
+            92,
+            337
           ],
-          "sha256": "8fe19e196bda055c8e7a2dd9d7ffdf1fe89067b0db0e4a535eb84023a685dd3c",
+          "sha256": "1dd5783e1616c0c8b50b4a8e8b41b4916f6d2f9029036d09b34b0c2feed05cee",
           "metrics": {
             "method_count": 3,
             "weighted_complexity": 20,
-            "length_lines": 243
+            "length_lines": 246
           },
           "violations": [],
           "score": 100,
           "level": "none",
           "certified": false,
-          "stamp": "B807-A0F5-E651-7D9D",
+          "stamp": "AB2F-4695-3CB5-D643",
           "children": [
             {
               "kind": "function",
@@ -85895,8 +85907,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                88,
-                90
+                92,
+                94
               ],
               "sha256": "defc40cb18c5124004a68b730d1b313a7dea833daabfbaef8da8f884ba255740",
               "metrics": {
@@ -85922,10 +85934,10 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                92,
-                192
+                96,
+                196
               ],
-              "sha256": "e42b308cd30a043f19c489f267f28caa9378065aa386b8dc8bc248758c72dab3",
+              "sha256": "badd26da975074bab704b35d2219432c25f89814a8464b7fc540eb27e0c16000",
               "metrics": {
                 "cyclomatic_complexity": 6,
                 "parameter_count": 5,
@@ -85945,7 +85957,7 @@
                   "value": 5,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 92,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -85956,7 +85968,7 @@
                   "value": 9,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 92,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -85967,7 +85979,7 @@
                   "value": 101,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 92,
+                  "line": 96,
                   "suppressed": false
                 },
                 {
@@ -85978,14 +85990,14 @@
                   "value": 5,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 92,
+                  "line": 96,
                   "suppressed": false
                 }
               ],
               "score": 51,
               "level": "none",
               "certified": false,
-              "stamp": "2DFD-80B8-320B-4186",
+              "stamp": "BBA2-9CDF-4CF8-1BAA",
               "children": []
             },
             {
@@ -85994,14 +86006,14 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                194,
-                330
+                198,
+                337
               ],
-              "sha256": "c1e923c0a344db93cc9a6ead4b32ed28d22b2c09270db071d58e99994311c7ff",
+              "sha256": "cae2f8ed8ca9ba1ca7885bd38b307fa5d787904ebf729c37b236f2d674fc87df",
               "metrics": {
                 "cyclomatic_complexity": 13,
                 "parameter_count": 12,
-                "length_lines": 137,
+                "length_lines": 140,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -86017,7 +86029,7 @@
                   "value": 12,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 194,
+                  "line": 198,
                   "suppressed": false
                 },
                 {
@@ -86028,7 +86040,7 @@
                   "value": 8,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 194,
+                  "line": 198,
                   "suppressed": false
                 },
                 {
@@ -86039,7 +86051,7 @@
                   "value": 13,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 194,
+                  "line": 198,
                   "suppressed": false
                 },
                 {
@@ -86047,10 +86059,10 @@
                   "severity": "error",
                   "title": "Method of at most 24 lines (80/24 rule)",
                   "metric": "length_lines",
-                  "value": 137,
+                  "value": 140,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 194,
+                  "line": 198,
                   "suppressed": false
                 },
                 {
@@ -86061,14 +86073,14 @@
                   "value": 12,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 194,
+                  "line": 198,
                   "suppressed": false
                 }
               ],
               "score": 31,
               "level": "none",
               "certified": false,
-              "stamp": "7FFC-0A3C-7043-9897",
+              "stamp": "A26D-BE24-D230-C600",
               "children": []
             }
           ]
@@ -116229,5 +116241,5 @@
       "children": []
     }
   ],
-  "certificate_id": "544D-5B1A-53D7-AA0A"
+  "certificate_id": "B8CD-1709-7C82-A3B7"
 }

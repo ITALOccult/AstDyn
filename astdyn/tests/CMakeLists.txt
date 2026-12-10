@@ -46,6 +46,7 @@ add_executable(astdyn_unit_tests
     test_residual_deflection.cpp
     test_moid.cpp
     test_gauss_iod.cpp
+    test_gooding_iod.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
