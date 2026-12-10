@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 493,
-      "none": 29
+      "gold": 498,
+      "none": 28
     },
     "class": {
-      "gold": 483,
-      "none": 52,
+      "gold": 486,
+      "none": 51,
       "silver": 1
     },
     "function": {
-      "gold": 2719,
-      "none": 255,
+      "gold": 2739,
+      "none": 249,
       "silver": 3
     }
   },
@@ -34467,412 +34467,21 @@
       "language": "cpp",
       "lines": [
         1,
-        349
+        169
       ],
-      "sha256": "26ca9f3a69855b26fa070860b2c848acba769fb2010abb4f3d786820f8d5a199",
+      "sha256": "56f20a83bbf18f7d38fc22defb683a33dd88489e3687a1f3103ab906032cdbc5",
       "metrics": {
-        "length_lines": 349,
+        "length_lines": 169,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "827F-1170-79BC-8352",
-      "children": [
-        {
-          "kind": "class",
-          "name": "astdyn::orbit_determination::ODPolicyAnalysis",
-          "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-          "language": "cpp",
-          "lines": [
-            101,
-            116
-          ],
-          "sha256": "9b99bb9d0e47164c5431f63d9da5eb65cc15e5e4f83f5706b58ada7790583e84",
-          "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 5,
-            "length_lines": 16
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "3794-1CC0-D518-B903",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyAnalysis::print",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                101,
-                116
-              ],
-              "sha256": "70462c041f6363713214bd814b1acd2ee1a02d465d54c917da775344a540bbf0",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 0,
-                "length_lines": 16,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "7623-6ACC-EC7C-372C",
-              "children": []
-            }
-          ]
-        },
-        {
-          "kind": "class",
-          "name": "astdyn::orbit_determination::ODPolicyEngine",
-          "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-          "language": "cpp",
-          "lines": [
-            130,
-            344
-          ],
-          "sha256": "d13900237ce11a465d2ca7c817acd1cd353b1f9026209b0ce5a7a224a8ec84b5",
-          "metrics": {
-            "method_count": 7,
-            "weighted_complexity": 27,
-            "length_lines": 215
-          },
-          "violations": [],
-          "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "16E2-1E54-995E-78DE",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::compute_keplerian",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                130,
-                171
-              ],
-              "sha256": "d37fc4de5619af07fda0d3f15fe0486fbaaa782c91f7f287575f2e999162ba18",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 1,
-                "length_lines": 42,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 11,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 11,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 130,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 42,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 130,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "EFE4-8703-971F-9486",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::compute_sma_au",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                175,
-                185
-              ],
-              "sha256": "a67068ce9cf41607e839d87b7f7ce66705942faa873e327ca43d5bff89442ba9",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 11,
-                "max_line_width": 70,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 175,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6DBB-3A6B-361F-8642",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::analyze_arc",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                188,
-                218
-              ],
-              "sha256": "2d3e8e6fa861c56349d7655ed7dfdea562ad37b0b9ef4accd03d908bd931e6b5",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 1,
-                "length_lines": 31,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 3,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 188,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 31,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 188,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "4D07-B9B0-0EBA-BF4B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::select_force_model",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                225,
-                262
-              ],
-              "sha256": "f8d9386fccff58efd6fbb113ace280b07396a314a6d577d4cc4b2f0885aced84",
-              "metrics": {
-                "cyclomatic_complexity": 8,
-                "parameter_count": 3,
-                "length_lines": 38,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 6,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 225,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 225,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 38,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 225,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "0FE1-6927-AD1C-D535",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::analyze",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                268,
-                284
-              ],
-              "sha256": "85b98d2492a5202586c57c42f71a88cdfa73e041632a8b6962f30e0805cb2ba3",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 3,
-                "length_lines": 17,
-                "max_line_width": 75,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9114-B764-1F11-D5F8",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::apply_auto_weights",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                301,
-                317
-              ],
-              "sha256": "73ce4ab0a746af110f435fb507ed764f454acd00a84eee0903476988ce6be43b",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 17,
-                "max_line_width": 71,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 301,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "55C1-4620-B653-E606",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ODPolicyEngine::catalog_sigma",
-              "path": "astdyn/include/astdyn/orbit_determination/ODSmartPolicy.hpp",
-              "language": "cpp",
-              "lines": [
-                321,
-                344
-              ],
-              "sha256": "f5df174be48153749226833238193504d69dba3beab96eba757623ddf8cd0b47",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 2,
-                "length_lines": 24,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 3,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 321,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "907D-472D-AAE0-39C0",
-              "children": []
-            }
-          ]
-        }
-      ]
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FBA3-93EC-3899-032C",
+      "children": []
     },
     {
       "kind": "module",
@@ -86564,6 +86173,786 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+      "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        186
+      ],
+      "sha256": "87687c8f6116891f0ae587c10f64bedbd6d9b8d1403888446512bf7f6b662f81",
+      "metrics": {
+        "length_lines": 186,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "110F-3EC1-27B2-3493",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+          "language": "cpp",
+          "lines": [
+            28,
+            103
+          ],
+          "sha256": "7a4a476d5dda493897d795726c1f96fa6ce08a73a71af4dfb97546adf67fd4d9",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 17,
+            "length_lines": 76
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "F98E-F4FB-8F39-35F0",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::motion_of",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                38
+              ],
+              "sha256": "f70935d53acbfd50eb0a1659fce6a128e780b72026d464e3e5e105aea095c3fb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D99E-13A5-C408-8881",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::is_unbound",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                42
+              ],
+              "sha256": "d7365780d8140953651b9ea6951351144186c3d587ff126a1ac6d46d63d6ca30",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C694-D378-357E-E96B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::semi_major_axis_au",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                46
+              ],
+              "sha256": "205d5beff2dad988ef4875f2cd51ffda0c2721a5568728308620a834b6a7e14e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7133-7A9F-5018-4CC7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::unbound_elements",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                54
+              ],
+              "sha256": "16dc2a6865f85eb56cd9cb2dfaabfb808cb3c534f25d68a40a0588e6baa19190",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 7,
+                "max_line_width": 38,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FB6B-2C72-B5C6-4750",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::inclination_deg",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                60
+              ],
+              "sha256": "fd4bb780ab13c589d43dbcb0e5fd5d405735d0532db09172498a74cd0736f04f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "55C3-6213-2B90-D217",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::bound_elements",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                62,
+                77
+              ],
+              "sha256": "aef52787eeb5cdbd27b5b3588feff45c2fd22ce54e3276bf0b33c7bd190eb454",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E08F-097D-7B0D-562E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::mjd_span",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                87
+              ],
+              "sha256": "6c75645b5b00907f1b8c03497cba95b9ea81f1f577f9def1efb639c97e39c932",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 61,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B313-0735-7B88-57B3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::rejection_reason_of",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                90,
+                97
+              ],
+              "sha256": "c5fa2d8f7e30548f922127073080ebf78f3237caca13a36c3c64ab197e3e722b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4DD2-A0D3-E60C-002E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::orbital_class_name",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                103
+              ],
+              "sha256": "75dec96808529b9b954283e9f97ea278abab9242b098e05f9d9ffed064921883",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 61,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0FFA-C3CB-F09C-91BB",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::ODPolicyAnalysis",
+          "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+          "language": "cpp",
+          "lines": [
+            107,
+            118
+          ],
+          "sha256": "a3891da23a2cbce755e8b930bd32d13914757edce524fa78da81fd5e6bb6ef2d",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 2,
+            "length_lines": 12
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "3C11-3348-28C2-8F41",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyAnalysis::print",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                118
+              ],
+              "sha256": "d17e992f274c93eed04887e862bfc41cf7e27a0dfcc6d2c5da24b11843a28ded",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 12,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "08E7-6504-1016-A581",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::ODPolicyEngine",
+          "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+          "language": "cpp",
+          "lines": [
+            120,
+            184
+          ],
+          "sha256": "f54d95f349d01b8f36cc5065b653e00dc37331aafb83a238ffa1d24e98cd39ad",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 12,
+            "length_lines": 65
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "E92A-1C65-8821-6F07",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::compute_keplerian",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                125
+              ],
+              "sha256": "77b37584c9ca4ecb1f4a3717ff905d7ad0916acd52bba891369c5acf35f759a4",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "918A-3B7F-AC79-29B2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::compute_sma_au",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                127,
+                131
+              ],
+              "sha256": "032aee04b694215734e0482473aff9d32bddcde0c30d90940edefdb39ee7488c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4682-E720-118F-2AFF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::analyze_arc",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                133,
+                147
+              ],
+              "sha256": "2cd29b9eb229bafeed2eb33d5a33e7bce0157a988e0a5cd73d897cf100955b59",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "503C-CB7F-DF0A-DE31",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::select_force_model",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                149,
+                159
+              ],
+              "sha256": "b34de2333c95b1642ed2e13f9806a444eef8ebe6296c8be8a9e960f5cf11184b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3393-B23C-D4BC-AE3C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::analyze",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                161,
+                173
+              ],
+              "sha256": "207313ee518ea76c1e318d4a2e2bc24ce726f69b2569ec03d7519407985ac421",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BE5B-4214-D675-5CB2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ODPolicyEngine::apply_auto_weights",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicy.cpp",
+              "language": "cpp",
+              "lines": [
+                175,
+                184
+              ],
+              "sha256": "809563c5a8a7b7d184382a1585c67325077b45fd5f9518e805d89382be4d8a6c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D40B-DAFE-1872-F670",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ODSmartPolicyConstants.hpp",
+      "path": "astdyn/src/orbit_determination/ODSmartPolicyConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        57
+      ],
+      "sha256": "ceafc67f8ee0210d743f561df6e5457bfd56978df26a445a9254f499c9e19d9a",
+      "metrics": {
+        "length_lines": 57,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2794-E0E5-9C5A-22B0",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+      "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        47
+      ],
+      "sha256": "7cc2b965a9a45b83dbfb09022193f17ead6c6bda44d6c187e644efd691752572",
+      "metrics": {
+        "length_lines": 47,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D971-3FEB-F3A8-2008",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::od_policy",
+          "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+          "language": "cpp",
+          "lines": [
+            9,
+            45
+          ],
+          "sha256": "ac15479c4afeb4e5341d40c670d55c499142942a96126ea81fdebec48d137ab7",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 17,
+            "length_lines": 37
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "289F-F91C-09C1-D0FE",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::needs_relativity",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                9,
+                11
+              ],
+              "sha256": "e494f4c5cca9d2cdd19c71c8c09a35ed67dd42a4cb037c63d3d6ba08128290dc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BBF2-1A9E-934E-F446",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::should_fit_yarkovsky",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                13,
+                15
+              ],
+              "sha256": "6b3a5ac382d7dfdea16d3710fbce0d11d3c21c066b9be251c80361f1c8fc5c39",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B816-CB5C-C176-1CFD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::may_approach_earth",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                19
+              ],
+              "sha256": "02d323bb3117bbf7d6cf51198440fc25184b8278f642317b019f93beb033671a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "22D3-E979-E755-72EA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::suggested_step_days",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                24
+              ],
+              "sha256": "f50b26799200aea1cd003caa984d22a274f14265f14c524dc3497fdd9ac19710",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B8C0-E6F5-AFAC-12CA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::rationale_of",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                36
+              ],
+              "sha256": "47e973aeb4250eaa1166a6863089ee3a62aa329f23d9b0f46e46bf02e71af552",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4B0D-6BAB-CAB8-3153",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::od_policy::catalog_sigma_arcsec",
+              "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                45
+              ],
+              "sha256": "a865f6b00ea9bd3af2d6e45991a1a5e9fb695859d730b53cdeb2bffa54b1f64d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "27E0-E812-C595-B6BC",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ODSmartPolicyRules.hpp",
+      "path": "astdyn/src/orbit_determination/ODSmartPolicyRules.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        23
+      ],
+      "sha256": "d2a165e091647b7336c0c3984fb3384fd51152115a5a2d4c090c1f60ba9e5124",
+      "metrics": {
+        "length_lines": 23,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E5A8-2903-311C-AA4D",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/orbit_determination/OrbFitAPI.cpp",
       "path": "astdyn/src/orbit_determination/OrbFitAPI.cpp",
       "language": "cpp",
@@ -114563,5 +114952,5 @@
       "children": []
     }
   ],
-  "certificate_id": "4551-2AF5-E330-A7D8"
+  "certificate_id": "8EBA-3E18-07F7-C419"
 }
