@@ -53,7 +53,7 @@ struct GaussIODSettings {
  * @brief Result from Gauss IOD
  */
 struct GaussIODResult {
-    bool success;
+    bool success = false;
     std::string error_message;
 
     // Resulting orbit
@@ -65,12 +65,12 @@ struct GaussIODResult {
     physics::Distance slant_range_1;  ///< Distance to object at obs 1
     physics::Distance slant_range_2;  ///< Distance to object at obs 2
     physics::Distance slant_range_3;  ///< Distance to object at obs 3
-    int iterations;                   ///< Iterations required
+    int iterations = 0;               ///< Iterations required
 
     // Indices of observations used
-    int obs_index_1;
-    int obs_index_2;
-    int obs_index_3;
+    int obs_index_1 = NO_OBSERVATION_INDEX;
+    int obs_index_2 = NO_OBSERVATION_INDEX;
+    int obs_index_3 = NO_OBSERVATION_INDEX;
 
     /**
      * @brief Print summary

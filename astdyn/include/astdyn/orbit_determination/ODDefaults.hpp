@@ -16,6 +16,9 @@ inline constexpr double EKF_PROCESS_NOISE = 1e-18;
 /// Default astrometric sigma of the extended Kalman filter [arcsec].
 inline constexpr double EKF_DEFAULT_SIGMA_ARCSEC = 0.5;
 
+/// Index of an IOD result that used no observation.
+inline constexpr int NO_OBSERVATION_INDEX = -1;
+
 /// Gauss IOD: maximum iterations.
 inline constexpr int GAUSS_MAX_ITERATIONS = 50;
 /// Gauss IOD: convergence tolerance [AU].

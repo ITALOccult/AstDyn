@@ -76,12 +76,12 @@ GaussIODResult GaussIOD::compute(
     }
 
     auto [idx1, idx2, idx3] = *selection;
+    result = compute_from_three(observations[idx1], observations[idx2],
+                                observations[idx3]);
     result.obs_index_1 = idx1;
     result.obs_index_2 = idx2;
     result.obs_index_3 = idx3;
-
-    return compute_from_three(observations[idx1], observations[idx2],
-                              observations[idx3]);
+    return result;
 }
 
 GaussIODResult GaussIOD::compute_from_three(
