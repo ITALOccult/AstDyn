@@ -196,8 +196,12 @@ TEST(PipelineExport, EmptyJsonFileIsWrittenOnItsOwn) {
 TEST(PipelineExport, KmlHasOnePlacemarkPerPath) {
     const auto path = std::filesystem::temp_directory_path() / "pipeline_out_kml" / "paths.kml";
     write_paths_kml({MapEntry{ShadowPath{}, "9091 - 1"}, MapEntry{ShadowPath{}, "420248 - 2"}}, path.string());
-    std::ifstream file(path);
-    const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    std::string text;
+    {
+        // Closed before remove_all: Windows cannot delete a file that is still open.
+        std::ifstream file(path);
+        text.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+    }
     EXPECT_NE(text.find("9091 - 1"), std::string::npos);
     EXPECT_NE(text.find("420248 - 2"), std::string::npos);
     std::filesystem::remove_all(path.parent_path());

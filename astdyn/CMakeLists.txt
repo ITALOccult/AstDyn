@@ -88,6 +88,12 @@ endif()
 # Dependencies
 # ============================================================================
 
+if(WIN32)
+    # The Windows C runtimes hide M_PI and the other math constants in strict
+    # ISO mode (CMAKE_CXX_EXTENSIONS OFF) unless this is defined.
+    add_compile_definitions(_USE_MATH_DEFINES)
+endif()
+
 # Include CMake modules
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
