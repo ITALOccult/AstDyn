@@ -14,6 +14,9 @@
 #include <vector>
 #include <algorithm>
 #include <cctype>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
 
 namespace astdyn {
 namespace utils {
@@ -124,6 +127,17 @@ inline std::string pad_right(const std::string& str, size_t width,
                              char fill = ' ') {
     return (str.size() < width) ? str + std::string(width - str.size(), fill)
                                 : str;
+}
+
+/**
+ * @brief @p text as a number (std::stod), or nothing when it holds none
+ */
+inline std::optional<double> number_in(const std::string& text) {
+    try {
+        return std::stod(text);
+    } catch (const std::logic_error&) {
+        return std::nullopt;
+    }
 }
 
 }  // namespace utils

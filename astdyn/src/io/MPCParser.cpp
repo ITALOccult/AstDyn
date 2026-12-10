@@ -8,6 +8,7 @@
 #include "astdyn/io/MPCFormat.hpp"
 #include "astdyn/time/TimeConstants.hpp"
 
+#include <astdyn/utils/StringUtils.hpp>
 #include <cctype>
 #include <cmath>
 #include <optional>
@@ -17,19 +18,12 @@
 namespace astdyn::io {
 namespace {
 
+using utils::number_in;
+
 using namespace mpc80;
 
 std::string field(const std::string& line, Column column) {
     return line.substr(column.start, column.width);
-}
-
-/// @p text as a number, or nothing when it does not hold one.
-std::optional<double> number_in(const std::string& text) {
-    try {
-        return std::stod(text);
-    } catch (const std::logic_error&) {
-        return std::nullopt;
-    }
 }
 
 struct CalendarDate {
