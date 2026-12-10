@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 543,
-      "none": 18
+      "gold": 547,
+      "none": 17
     },
     "class": {
-      "gold": 523,
-      "none": 37,
+      "gold": 525,
+      "none": 36,
       "silver": 1
     },
     "function": {
-      "gold": 2941,
-      "none": 191,
+      "gold": 2963,
+      "none": 183,
       "silver": 2
     }
   },
@@ -21542,11 +21542,11 @@
       "language": "cpp",
       "lines": [
         1,
-        112
+        110
       ],
-      "sha256": "b350a85f151a9ad580c5ca84a7dee2ece727f904936793ab9625454cbdd8559a",
+      "sha256": "e1e2a81bf90cb0a860d216cf5979259af681658b076e77723cff30496c19fcb8",
       "metrics": {
-        "length_lines": 112,
+        "length_lines": 110,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -21555,7 +21555,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "F129-D1E5-E3A9-DF50",
+      "stamp": "114C-0841-AE33-3553",
       "children": [
         {
           "kind": "class",
@@ -77235,20 +77235,20 @@
       "language": "cpp",
       "lines": [
         1,
-        324
+        212
       ],
-      "sha256": "6cb635c9eea3da77fa71a5f2276092e27e472979856c3e6c37fb25c95816f23b",
+      "sha256": "a91555ded9907ffe5a8f07378eb5d8e2ceebbe3dff4bd0c4eba379d547c69be3",
       "metrics": {
-        "length_lines": 324,
+        "length_lines": 212,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "50DF-EC86-DCD2-8B67",
+      "level": "gold",
+      "certified": true,
+      "stamp": "8CE4-7FC3-9E78-F090",
       "children": [
         {
           "kind": "class",
@@ -77256,20 +77256,20 @@
           "path": "astdyn/src/io/HorizonsClient.cpp",
           "language": "cpp",
           "lines": [
-            16,
-            50
+            22,
+            74
           ],
-          "sha256": "026470636a81fac273d6b1e476da4c09ec59a7f28a3fbc21a406093852235d4f",
+          "sha256": "490abf83c911f36ae60b6f16e5a42458f101018138405f4f37d1dcedf8388a34",
           "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 8,
-            "length_lines": 35
+            "method_count": 7,
+            "weighted_complexity": 12,
+            "length_lines": 53
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "8ACC-F1CD-48C6-CEC7",
+          "stamp": "6881-41FF-0B03-91E0",
           "children": [
             {
               "kind": "function",
@@ -77277,15 +77277,15 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                16,
-                16
+                22,
+                22
               ],
-              "sha256": "3b6c9af7161e6c7c9c73a2efc7bd62e0fc853fb3c02e6b70f394c7519d28de15",
+              "sha256": "e66fd678681fdc1fcfb044b2ad8aa9c2a24432e9465102a30abf5f9ebf0813a6",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 73,
+                "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -77295,7 +77295,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9A75-D8CD-AE1E-E021",
+              "stamp": "E6DF-26C6-0DDB-CECD",
               "children": []
             },
             {
@@ -77304,15 +77304,15 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                21,
-                25
+                24,
+                28
               ],
-              "sha256": "81fecb250a1de09fd01d8c0117592d4ff0a53172afbe218adba825e48f301dbc",
+              "sha256": "bdb352f3b6b034f94df652253be970ea97ed71cc1a498c1648bf0c3734bebeb3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 4,
                 "length_lines": 5,
-                "max_line_width": 71,
+                "max_line_width": 65,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -77327,14 +77327,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 21,
+                  "line": 24,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "F8F9-E3D2-5060-E3EE",
+              "stamp": "42D4-59BD-63F6-C8C4",
               "children": []
             },
             {
@@ -77343,10 +77343,10 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                39
+                30,
+                42
               ],
-              "sha256": "9b86cd571f837a2525f4c0edaa0c8272a2741cd97d1c493abf0860f3b3faa6cb",
+              "sha256": "3b96d8704980fab4e68018f827a0f9dd4b0c0d79eee09f04dc9deee5e1320c9e",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
@@ -77361,7 +77361,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "C33F-B14F-4CCE-370E",
+              "stamp": "3BED-5F20-FF03-6711",
               "children": []
             },
             {
@@ -77370,15 +77370,15 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                41,
-                50
+                47,
+                53
               ],
-              "sha256": "5ed89c28cf4457ca3a2c71e3045b7bb2bd4316cd0e6e3e087015052341f3ce1c",
+              "sha256": "669631420035242196a8ddc3dc39b2a463105ea66324371cf6c25241cb1ca1ae",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 10,
-                "max_line_width": 77,
+                "length_lines": 7,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -77388,7 +77388,88 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "84E8-0FF1-24A8-151F",
+              "stamp": "3136-8A23-7D5D-D0F4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::command_query",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                60
+              ],
+              "sha256": "4a4f3138c1672a97cecd49dbc3983a8c97aefc5b1757648be249f1498cf84cc0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3334-2273-4EEE-DA95",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::time_window",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                68
+              ],
+              "sha256": "a5f6d5d6224dec9292a338f689ac2e2e88e71f29cb95d1629329f23e74987263",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5EBE-8962-23FC-CE6A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::center_gm_km3_s2",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                74
+              ],
+              "sha256": "b822dd18751e51ee2bcbddc4a980bf53118416e0d8ba0e1f0a46680a2f28cdf3",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1ADE-8E34-0702-9679",
               "children": []
             }
           ]
@@ -77399,20 +77480,20 @@
           "path": "astdyn/src/io/HorizonsClient.cpp",
           "language": "cpp",
           "lines": [
-            52,
-            322
+            78,
+            210
           ],
-          "sha256": "877bc4b0aaf710bd8b5754c7c191eddfe0b31d2078c918f9390515a7e5fecbcb",
+          "sha256": "27c179b3d1e9fe0f8517179965be408a20d6d71e1b670e59154af6af74f5d63c",
           "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 47,
-            "length_lines": 271
+            "method_count": 11,
+            "weighted_complexity": 26,
+            "length_lines": 133
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "8362-0338-5DF3-E64E",
+          "level": "gold",
+          "certified": true,
+          "stamp": "15C4-A201-8458-CE32",
           "children": [
             {
               "kind": "function",
@@ -77420,8 +77501,8 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                52,
-                54
+                78,
+                80
               ],
               "sha256": "11e5acb191bf70575edd8cb621317ca1cfee435b1ce77ba4314fc93e17a0305b",
               "metrics": {
@@ -77447,8 +77528,8 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                56,
-                56
+                82,
+                82
               ],
               "sha256": "49b113ccd6ead54e2365ae0bc35bbc0535a28d8c3aa3c9f1f49e3d252fcac425",
               "metrics": {
@@ -77474,8 +77555,8 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                58,
-                75
+                84,
+                101
               ],
               "sha256": "156ea089df38cf6a3bac87d3e354336a6ef5e42a83b81938e56a26475f794246",
               "metrics": {
@@ -77501,60 +77582,485 @@
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                80,
-                105
+                106,
+                120
               ],
-              "sha256": "83cba86bf7b97e424b741db1aa91430b675551ba439dbb0f04b4c35ab2a563f2",
+              "sha256": "832839b4b2dfae899a595af840c007f6c13fe9830f2ecbeff61b622fee95b671",
               "metrics": {
-                "cyclomatic_complexity": 10,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 2,
-                "length_lines": 26,
+                "length_lines": 15,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 10,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 80,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 26,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 80,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "432B-CC55-E1CC-C0AB",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5BB0-7545-152D-71F0",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::io::HorizonsClient::parse_token",
+              "name": "astdyn::io::HorizonsClient::query_vectors",
               "path": "astdyn/src/io/HorizonsClient.cpp",
               "language": "cpp",
               "lines": [
-                107,
-                120
+                123,
+                140
               ],
-              "sha256": "b9d978ad60b5d2e1f46bd606abd1fde2be99189b2eaac7b775e46eaf58160326",
+              "sha256": "5b40d4ebf7987f3cdf2ae1ba7b8b21ca5c5fab9886743346337e2065bdeb6a54",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 18,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8F87-B38B-AF28-8A37",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::query_observation",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                143,
+                158
+              ],
+              "sha256": "f1ffb1bbd06a5bda3f649f4d64f96f07b908e9bbc1131a6580e9eaaa75ce5739",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 16,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0570-FE8B-3369-4308",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::query_physical_properties",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                161,
+                170
+              ],
+              "sha256": "e223e0c8c17dd2e6e921b79fe5a6f29848a42b76fd9609d693af1e994763f1c2",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "61BC-42AB-852F-DEDE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::format_julian_date",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                174,
+                179
+              ],
+              "sha256": "20dd25650892319654df8765adef4c7dd036d84f74aa8f8265042b5019d6dfc4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0C62-8A6B-6027-2446",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::build_elements_url",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                181,
+                187
+              ],
+              "sha256": "ec2bd4779c34e236291d5d4f6e54d5496c1f490cf23ab4ae52f201a680f6ba29",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8F17-3C19-93B5-4173",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::build_vectors_url",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                189,
+                200
+              ],
+              "sha256": "229eacaaba5d7b60906cb10116fed594d6f4a1fdbbb228d53b2b6173c919be4e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0568-CCCF-EA87-6EA8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::HorizonsClient::build_observer_url",
+              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "language": "cpp",
+              "lines": [
+                202,
+                210
+              ],
+              "sha256": "72db63dee04fa918c432c89764e63b82647c70e25c95329ce88c2a8cd3a05deb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7489-ADD1-7E55-73AA",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/HorizonsClientConstants.hpp",
+      "path": "astdyn/src/io/HorizonsClientConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        29
+      ],
+      "sha256": "5b0d1f4f075c3c22588ce37975c644f8b921942a2cb49693d4b9dd150282bca1",
+      "metrics": {
+        "length_lines": 29,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1E35-921F-9BBD-5D7F",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/HorizonsText.cpp",
+      "path": "astdyn/src/io/HorizonsText.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        155
+      ],
+      "sha256": "5a6406dd30b8147acc3cfecdfff5dde2868a1ab3dc34d02e67e7d1331db198ea",
+      "metrics": {
+        "length_lines": 155,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "AC02-B65F-8EB6-93F0",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::io::horizons",
+          "path": "astdyn/src/io/HorizonsText.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            153
+          ],
+          "sha256": "0908ca75fbc879d9e09c98d9e1032a03bfc9d96c8c8552c703dd963cad249a9f",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 35,
+            "length_lines": 134
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "19E7-4F9B-EF98-5D8A",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::read_sexagesimal",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                24
+              ],
+              "sha256": "d2a5c09666a441294feadbaff469f124822b335ca3008095dacee3aa5ae39a5f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5B37-4E2F-7976-A66B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::hours_to_rad",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                30
+              ],
+              "sha256": "cfe7de2a9243fc1b3ddb10db380bbb4e42ce6a01c0f374e3b99fb76a30a5230e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CBBB-84CC-07D3-6070",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::degrees_to_rad",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                40
+              ],
+              "sha256": "63bb5c60ddbf9ecc3ae5f0574924aef44bed81945296dfae0e0b2c5d94fd352a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FF1C-B8A8-2A41-4CF8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::designation_in",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                50
+              ],
+              "sha256": "447517920e4f94ce7156802230d87a19434091a046c34ab5556d44c03439620d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6259-28FA-4E27-8DCD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::diameter_km_in",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                66
+              ],
+              "sha256": "97e69587eb8602539ed65cfb0eb59d8d136cc8389ec5ae75fd3cd34602f74dff",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6631-F737-B3FC-CA7B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::result_text",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                72
+              ],
+              "sha256": "beafc2087646663f5a7e7cde875c9e3797be96db4361d6ab417bff37a03d27cd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7F89-0070-5CCD-B22C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::soe_block",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                74,
+                80
+              ],
+              "sha256": "80701a72e0de80ff370f64d88ff4b0ef921b93441753737067c15a231d6540a2",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2A48-C73D-F9D2-24A4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::token_value",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                82,
+                95
+              ],
+              "sha256": "74624335ad0cef578da5b2421f628160cce73770fafcf99f45d908e798c8a63d",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 2,
@@ -77569,340 +78075,143 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9BB2-A472-4AD4-8D93",
+              "stamp": "F0FC-D312-4AF9-39C0",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::io::HorizonsClient::query_vectors",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
+              "name": "astdyn::io::horizons::elements_in",
+              "path": "astdyn/src/io/HorizonsText.cpp",
               "language": "cpp",
               "lines": [
-                123,
+                97,
+                108
+              ],
+              "sha256": "d07f175d9cbb13e07f9730441204190d215922f2235442c1b9ab07f819ed1d23",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "079C-BBA2-DC66-C4AD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::vectors_in",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                110,
+                123
+              ],
+              "sha256": "830ea60c70693111d6da28b799812545c5213c8cfa45186e46308e3e0dd33108",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E406-999F-B59D-2C9B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::observer_values",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                126,
+                140
+              ],
+              "sha256": "ff0d95eda82ad07d41e7f0c42d421c6a8d8fec669ad199fc7417a47dd8b2da3d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6538-08F1-2609-397E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::io::horizons::physical_properties",
+              "path": "astdyn/src/io/HorizonsText.cpp",
+              "language": "cpp",
+              "lines": [
+                144,
                 153
               ],
-              "sha256": "8e9a2af4a481186d57733dba693f3a28074c7b09f22da52d566abc3995c47cfa",
+              "sha256": "8a899709882a410897a7949ccd2e05760a15543c58dee5bfde0c5110cadfbf44",
               "metrics": {
-                "cyclomatic_complexity": 11,
-                "parameter_count": 3,
-                "length_lines": 31,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 123,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 123,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 31,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 123,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "6CE2-A201-3C6F-794B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::query_observation",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                156,
-                202
-              ],
-              "sha256": "6ac1a50644214e0b168f4dac6f1bebb078b3b2e323ef343e87f1e3a3a60307f7",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 3,
-                "length_lines": 47,
-                "max_line_width": 75,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 156,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 47,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 156,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "CBCA-6B39-0052-344A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::format_julian_date",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                206,
-                210
-              ],
-              "sha256": "0681c2ee47772cffc6e63392edde85d623c3240635589f1562b33eb3377921bd",
-              "metrics": {
-                "cyclomatic_complexity": 1,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 68,
+                "length_lines": 10,
+                "max_line_width": 67,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 206,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B1E7-284D-E95E-F15F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::build_elements_url",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                212,
-                223
-              ],
-              "sha256": "9cf4e52eb2a7096aded5a6df2003573bcad41bd6f9e5e5b6767d077edfc0ab79",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 12,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 212,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DA63-CA14-1421-A818",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::build_vectors_url",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                225,
-                240
-              ],
-              "sha256": "4e9b4fea82f819300c419bdeae1d9f6ed7e4b3d4943c3bbd86ee16131019d873",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 3,
-                "length_lines": 16,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 225,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "C3A0-7657-F939-610F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::build_observer_url",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                242,
-                255
-              ],
-              "sha256": "0d743b75b91e7c53e7169af52b7241e113f41e4a911c73eba589583b11bde63a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 3,
-                "length_lines": 14,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 242,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "28B9-ECC6-A08C-BA50",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::io::HorizonsClient::query_physical_properties",
-              "path": "astdyn/src/io/HorizonsClient.cpp",
-              "language": "cpp",
-              "lines": [
-                262,
-                322
-              ],
-              "sha256": "021e509a81ca50d0bb7c6da0c188e6fd48e332e9bc6e2b46b1c83b4356ef5cd3",
-              "metrics": {
-                "cyclomatic_complexity": 8,
-                "parameter_count": 1,
-                "length_lines": 61,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 262,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 262,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 61,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 262,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "33D7-7654-78F4-5AF2",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "11F9-3B7F-D466-9988",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/io/HorizonsText.hpp",
+      "path": "astdyn/src/io/HorizonsText.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        45
+      ],
+      "sha256": "77549c2042fb2be3e409ad87ec2b77c2f6bbfb11013aac77707c841da0df9179",
+      "metrics": {
+        "length_lines": 45,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "30F9-ACAD-83A7-F4FD",
+      "children": []
     },
     {
       "kind": "module",
@@ -118610,5 +118919,5 @@
       "children": []
     }
   ],
-  "certificate_id": "5E55-ABA3-1EED-0FB4"
+  "certificate_id": "8932-2153-B3F3-3543"
 }

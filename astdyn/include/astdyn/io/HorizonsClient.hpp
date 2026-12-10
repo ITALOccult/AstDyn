@@ -103,8 +103,6 @@ private:
     std::string build_observer_url(const std::string& target,
                                    const time::EpochTDB& epoch,
                                    const std::string& center);
-    std::expected<double, HorizonsError> parse_token(const std::string& text,
-                                                     const std::string& token);
 };
 
 }  // namespace astdyn::io
