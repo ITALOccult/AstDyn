@@ -44,12 +44,12 @@ Eigen::VectorXd MultiBodyPropagator::Dynamics::operator()(
 
     std::vector<Eigen::Vector3d> planet_pos;
     if (ephemeris) {
-        const auto sun_ssb_au =
+        const Eigen::Vector3d sun_ssb_au =
             ephemeris->getSunBarycentricPosition(epoch_t).to_eigen_si() /
             (constants::AU * 1000.0);
 
         for (int i = 0; i < n_perturbers; ++i) {
-            const auto p_ssb_au =
+            const Eigen::Vector3d p_ssb_au =
                 ephemeris->getPosition(kPerturbingBodies[i], epoch_t)
                     .to_eigen_si() /
                 (constants::AU * 1000.0);

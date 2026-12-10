@@ -37,6 +37,7 @@ add_executable(astdyn_unit_tests
     test_offline_inputs.cpp
     test_pipeline.cpp
     test_satellite_search_region.cpp
+    test_multibody_propagator.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
