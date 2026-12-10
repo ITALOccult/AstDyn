@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 371,
-      "none": 65
+      "gold": 372,
+      "none": 64
     },
     "class": {
-      "gold": 352,
-      "none": 99,
+      "gold": 355,
+      "none": 98,
       "silver": 3
     },
     "function": {
-      "gold": 2163,
-      "none": 477,
+      "gold": 2173,
+      "none": 470,
       "silver": 28,
       "bronze": 1
     }
@@ -42212,65 +42212,465 @@
       "language": "cpp",
       "lines": [
         1,
-        151
+        153
       ],
-      "sha256": "a1b0e53105613bbc563a4ed53a67dd5531701211c5f532cda53807ccff423c70",
+      "sha256": "7a44fc5417cdae17be5ae89e17f499e1deb7c1c5c83c6175ef93c8192cc7aac9",
       "metrics": {
-        "length_lines": 151,
-        "max_line_width": 79,
+        "length_lines": 153,
+        "max_line_width": 78,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "DAC3-61FE-BE05-9694",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A6D5-1DD2-C5C6-2659",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::types::CartesianAccessors",
+          "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+          "language": "cpp",
+          "lines": [
+            32,
+            48
+          ],
+          "sha256": "94e85b51e82ddf6697ba3e893b35255a7c4479c41a0e130ac1ae3291d03e99fa",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 17
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2B91-9051-9A6C-726F",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::x",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                32,
+                32
+              ],
+              "sha256": "d4a6f7e51d6e4184a1eaad15820aa14ddafa142ea622326b54e389a6d3b127eb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5D75-9B38-760C-2457",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::y",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                33
+              ],
+              "sha256": "fb423453b8c268b7730052e6b469799abcfde4ff0658506f6fbf553ee89e8cf6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D50E-074D-13AC-C84A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::z",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                34
+              ],
+              "sha256": "08f935eb423129a48836574aafcf4669e4d8cb693997a6c946f472e15d806798",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0D63-F068-79E2-A142",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::vx",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                35,
+                37
+              ],
+              "sha256": "613e7d12e0d59434db7c95ca60d75226ca9e39deb1cf637d6389d0fe4a51868c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "03CA-2054-BEE5-B041",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::vy",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                40
+              ],
+              "sha256": "5fce6e21ea0fd5f48938bc7972b9ca9985d12ba6eb370d9c91f7c19831a5c123",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "36A8-92DC-6723-C9DC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::vz",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                43
+              ],
+              "sha256": "d5d0b7efa299728d56775e4b048f275a8a9d4aca27dcb5f0223232d0ef18ec2f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0873-0AD3-0A91-6971",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::CartesianAccessors::at",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                48
+              ],
+              "sha256": "5583a374a61387619ecef733939d2844b19edce74d671d2770f0dcf0f5f00a34",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9D49-2F62-6B39-B8B1",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::types::KeplerianAccessors",
+          "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+          "language": "cpp",
+          "lines": [
+            55,
+            71
+          ],
+          "sha256": "92f906f3d451e2671f854b6d3d0c7d0d9a06d1bd5c962814b1a5b9d6e9dbf84d",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 17
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0A34-DBC8-2CC0-FA54",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::a",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                55,
+                55
+              ],
+              "sha256": "007a226b4fc9b06ab43be94e94736a371c86f34f3614d1fd0932324cb2a32f75",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EA66-CD13-FB51-E131",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::e",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                56
+              ],
+              "sha256": "de4e96a0d87bf9df1abef615ef609d4347704d77ee49a230b440d7b9f964437d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EFEA-BEC6-0FA6-197A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::i",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                57
+              ],
+              "sha256": "a52a00240b9a8e5e1c2f659706e109e55e79a202cccac7769a2f30925d455848",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E183-041D-76C8-B153",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::raan",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                60
+              ],
+              "sha256": "3c33e61801c3751780105a93f4f6d7a2b93bce3759c0f4c430335e4034959ebd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "178E-02B7-D2FB-CC4B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::arg_peri",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                63
+              ],
+              "sha256": "84fa383090a7690c8e13a1a2ff2d6f91b44b472f00a84dd788957bd8c73d4ed2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D7B1-2D76-E183-397C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::m_anomaly",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                64,
+                66
+              ],
+              "sha256": "07324cc7e569d1d303d69fb03dd37a8f7e4f077d4505cf8f73442a7ef9fcc094",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "63BB-4555-A169-62F7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::KeplerianAccessors::at",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                71
+              ],
+              "sha256": "5583a374a61387619ecef733939d2844b19edce74d671d2770f0dcf0f5f00a34",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D4DA-3F05-0856-DB2B",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::types::OrbitalState",
           "path": "astdyn/include/astdyn/types/orbital_state.hpp",
           "language": "cpp",
           "lines": [
-            43,
-            143
+            101,
+            148
           ],
-          "sha256": "4f45328c75afc43688658aac5d434e2b85078c1b517771a38e9c253d699a2021",
+          "sha256": "e9f93d2ccdf0762cb0bab4c7e50ddfe11c622d276649799c8a1c9c0a14a7c61b",
           "metrics": {
-            "method_count": 16,
-            "weighted_complexity": 18,
-            "length_lines": 101
+            "method_count": 5,
+            "weighted_complexity": 8,
+            "length_lines": 48
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 16,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 43,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "0CB2-D235-9531-C806",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "18DE-9C11-C525-6216",
           "children": [
             {
               "kind": "function",
@@ -42278,8 +42678,8 @@
               "path": "astdyn/include/astdyn/types/orbital_state.hpp",
               "language": "cpp",
               "lines": [
-                43,
-                44
+                101,
+                102
               ],
               "sha256": "6f503e8edbcc6c07264425c0d5860af5b85fba4cd6ef5fce6ac09223b49d520e",
               "metrics": {
@@ -42305,8 +42705,8 @@
               "path": "astdyn/include/astdyn/types/orbital_state.hpp",
               "language": "cpp",
               "lines": [
-                46,
-                49
+                104,
+                107
               ],
               "sha256": "e9dbe5a9804cb3ee15301b1c03e39a3317eff5e5fa5797d7a1c0da2da6d1b0bc",
               "metrics": {
@@ -42328,408 +42728,12 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::types::OrbitalState::x",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                54,
-                56
-              ],
-              "sha256": "9b78e9c4d49d58f77a48e58a9b0f7b629a116eb36a4dff3909da464d701945de",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B328-57A9-9756-254A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::y",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                59,
-                61
-              ],
-              "sha256": "c353f3db2e30262c3586b6d5cec33e1b447127d12565b959f861e2c1e1dab370",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D042-7E2D-C9A2-63A9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::z",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                64,
-                66
-              ],
-              "sha256": "1d662778772818dc10479b84d527c1492e97a1d957a0df3b2a85a2f46415ca95",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "25A7-0501-B5C4-684A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::vx",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                69,
-                71
-              ],
-              "sha256": "75d85dfd83a0fdcaed3d714a88150108ce8ac8d21ee29abcb749aa28c420797e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 56,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 69,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "33EB-BC02-CAF7-5D9F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::vy",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                74,
-                76
-              ],
-              "sha256": "d2f34103b7b8e3775ef8ed582610fd92b3669c1557a5b0093b6f9beea46cfb93",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 56,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 74,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "524B-30F6-69BC-F6EF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::vz",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                79,
-                81
-              ],
-              "sha256": "d5b741d02a259054d8dd857e230701a24a53d0d83fe8d2af14444ea77c5623f9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 56,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 79,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "632C-B8AC-98A8-F9F3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::a",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                86,
-                88
-              ],
-              "sha256": "97c8c2efb900dc49281424b7b57a7d35f8cdf99d8cb40332afe1b43a4d861153",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "30B5-B696-C6F4-B760",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::e",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                91,
-                93
-              ],
-              "sha256": "d39d3365c57773a158cfb536bd38fff762e2c37d1551f5bc73f5478b9d73a923",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F8A4-7454-8D24-99AF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::i",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                96,
-                98
-              ],
-              "sha256": "3de8ff2bf79f619ce954c9aa167ce166bbadcf407f5ae970efde89d81f1ce653",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1842-67FE-7FE2-2B39",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::raan",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                101,
-                103
-              ],
-              "sha256": "5e8006ae48efa16290b3268a67aa5285aad70c7390fa3f6347e3585cccaf8120",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 58,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 101,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "BB7D-5434-3A8D-B65B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::arg_peri",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                106,
-                108
-              ],
-              "sha256": "188d7a06cbcb0564cc8fb28ae68900eb2594f5fb9f38412fa4cb13fd2d9543f7",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 62,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 106,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4088-F7F9-2769-9A80",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::types::OrbitalState::m_anomaly",
-              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
-              "language": "cpp",
-              "lines": [
-                111,
-                113
-              ],
-              "sha256": "44c76a9a097b107a2faead836150518760c0c88723baeceda1032da240ccd256",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 111,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "6C6F-40F2-7359-4F57",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::types::OrbitalState::raw_values",
               "path": "astdyn/include/astdyn/types/orbital_state.hpp",
               "language": "cpp",
               "lines": [
-                115,
-                117
+                109,
+                111
               ],
               "sha256": "339c3598fe275e43341efd478bc4a6980a569a037357f46b8075ae76508810ae",
               "metrics": {
@@ -42755,37 +42759,52 @@
               "path": "astdyn/include/astdyn/types/orbital_state.hpp",
               "language": "cpp",
               "lines": [
-                126,
-                143
+                120,
+                133
               ],
-              "sha256": "d1cc18b6d760f4776e7a3051b2bd869a8e9998bc51e252643c1ac1e8a0321e69",
+              "sha256": "ada694fae86dd32828c5d34896c80687b40e139428f60caf92b2b0d347cb3a0c",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 0,
-                "length_lines": 18,
-                "max_line_width": 79,
+                "length_lines": 14,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 13,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 13,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 126,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7B4A-BAC6-CA8E-A07C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::types::OrbitalState::scaled",
+              "path": "astdyn/include/astdyn/types/orbital_state.hpp",
+              "language": "cpp",
+              "lines": [
+                139,
+                148
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9B19-8044-D8DE-05FB",
+              "sha256": "e6844669f852ae0a4f80f2550fd230b991416b0a24d0ecdb3214728609484b37",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F3D9-968D-69E5-9768",
               "children": []
             }
           ]
@@ -107570,5 +107589,5 @@
       ]
     }
   ],
-  "certificate_id": "F640-B57A-072B-B0E1"
+  "certificate_id": "FE64-FFEB-F902-EF86"
 }
