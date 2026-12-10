@@ -22,19 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 232,
-      "none": 96,
-      "silver": 2
+      "gold": 239,
+      "none": 94
     },
     "class": {
-      "gold": 238,
-      "none": 142,
-      "silver": 6
+      "gold": 244,
+      "none": 139,
+      "silver": 4
     },
     "function": {
-      "gold": 1604,
-      "none": 662,
-      "silver": 43,
+      "gold": 1617,
+      "none": 657,
+      "silver": 39,
       "bronze": 1
     }
   },
@@ -979,11 +978,11 @@
       "language": "cpp",
       "lines": [
         1,
-        102
+        98
       ],
-      "sha256": "eb368eb3606754ace179c34659c28853f4fbb152f7d813ac7d91eef2510aaef5",
+      "sha256": "2805584d5d83c229ab5e468ecbfacde56e7667c9f9d84190b7651d3fc25cd1cc",
       "metrics": {
-        "length_lines": 102,
+        "length_lines": 98,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -992,7 +991,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "9C21-D588-57F0-9A0A",
+      "stamp": "0E34-3B70-6B97-B962",
       "children": [
         {
           "kind": "class",
@@ -1000,8 +999,8 @@
           "path": "astdyn/include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp",
           "language": "cpp",
           "lines": [
-            74,
-            84
+            70,
+            80
           ],
           "sha256": "343f686f3add293a4d159a9b267c7e6aed99c4ca9ec1c5c3d991e858b0462afc",
           "metrics": {
@@ -1021,8 +1020,8 @@
               "path": "astdyn/include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                74,
-                74
+                70,
+                70
               ],
               "sha256": "dcb0a4cd590016872f42791209af6ea5d6e9fbedf954c19fa8f053c8faf73214",
               "metrics": {
@@ -1048,8 +1047,8 @@
               "path": "astdyn/include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                79,
-                79
+                75,
+                75
               ],
               "sha256": "5a635748b672756ccd35c576863db8e225242627c79e42e77ac42d7f4b784573",
               "metrics": {
@@ -1075,8 +1074,8 @@
               "path": "astdyn/include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                84,
-                84
+                80,
+                80
               ],
               "sha256": "a277e811d1c425a342a817923cf159c3c29b94461854f05e8019104c2ffbfe5a",
               "metrics": {
@@ -1401,11 +1400,11 @@
       "language": "cpp",
       "lines": [
         1,
-        117
+        111
       ],
-      "sha256": "2010739168dd4d2980daccde2e13915e05c878c202c4baf809e5b6aca0784f10",
+      "sha256": "93bbd1b1def5f5522804b109c84125a5f0eac4549c0bf8e953d482b507470a8c",
       "metrics": {
-        "length_lines": 117,
+        "length_lines": 111,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -1414,7 +1413,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "4ED0-F978-00AE-B21F",
+      "stamp": "C8DF-07DD-BAF4-5375",
       "children": [
         {
           "kind": "class",
@@ -1423,13 +1422,13 @@
           "language": "cpp",
           "lines": [
             26,
-            107
+            101
           ],
           "sha256": "f66ae0c4aad8545e73a37ea34201260b51662a9aec6d493aafaa25a9de2cd049",
           "metrics": {
             "method_count": 6,
             "weighted_complexity": 7,
-            "length_lines": 82
+            "length_lines": 76
           },
           "violations": [],
           "score": 100,
@@ -1470,8 +1469,8 @@
               "path": "astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp",
               "language": "cpp",
               "lines": [
-                81,
-                83
+                75,
+                77
               ],
               "sha256": "a98863922635f5de12b4ae290b650065b610f2ae5fdb179f937d6ad33ef93d4d",
               "metrics": {
@@ -1497,8 +1496,8 @@
               "path": "astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp",
               "language": "cpp",
               "lines": [
-                85,
-                85
+                79,
+                79
               ],
               "sha256": "b3649b1096baed842b53f545e9cf6b8183df6ac43d16e243a82aa26e12f092c8",
               "metrics": {
@@ -1524,8 +1523,8 @@
               "path": "astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp",
               "language": "cpp",
               "lines": [
-                86,
-                86
+                80,
+                80
               ],
               "sha256": "b91064bba7785451f3935e458a3b557471452751d7f357eb97dd4e90bb2e5172",
               "metrics": {
@@ -1551,8 +1550,8 @@
               "path": "astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp",
               "language": "cpp",
               "lines": [
-                96,
-                98
+                90,
+                92
               ],
               "sha256": "e0f4f9146da008a0a0fecab44f070d141b1aece56abf8daf767e416d2f27c75c",
               "metrics": {
@@ -1578,8 +1577,8 @@
               "path": "astdyn/include/astdyn/astrometry/ChebyshevEphemerisManager.hpp",
               "language": "cpp",
               "lines": [
-                103,
-                107
+                97,
+                101
               ],
               "sha256": "9824a90a83bd1ba676bf7b858b6adb9e2f2bf90c5456e5b29db1c4fc915936df",
               "metrics": {
@@ -1602,6 +1601,29 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/ChebyshevWindow.hpp",
+      "path": "astdyn/include/astdyn/astrometry/ChebyshevWindow.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        22
+      ],
+      "sha256": "f6f55fd8d440d10f204767820994350b9209fc3a06b94c03a9c284b8c34d075d",
+      "metrics": {
+        "length_lines": 22,
+        "max_line_width": 71,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0DD0-F8BB-3E62-8891",
+      "children": []
     },
     {
       "kind": "module",
@@ -1628,6 +1650,80 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/DailySegmentSpans.hpp",
+      "path": "astdyn/include/astdyn/astrometry/DailySegmentSpans.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        35
+      ],
+      "sha256": "344d2fee2104d318ecbac17561f6430f89cedf4e4a41b983b62416f3217f3af7",
+      "metrics": {
+        "length_lines": 35,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A836-992F-802C-F1C2",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry",
+          "path": "astdyn/include/astdyn/astrometry/DailySegmentSpans.hpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            31
+          ],
+          "sha256": "b1fe0730d451af57a8dcac86ce8e0a0591ab94604588ff0a6cc89d47213f5ca5",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 2,
+            "length_lines": 12
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "39EC-6507-367E-F4B7",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::daily_segment_spans",
+              "path": "astdyn/include/astdyn/astrometry/DailySegmentSpans.hpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                31
+              ],
+              "sha256": "cece6adc1fead7a7c397d117603817316377fa9407086e137b942564b72f2bb1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "788D-5531-3726-88CB",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/astrometry/IChebyshevEphemeris.hpp",
       "path": "astdyn/include/astdyn/astrometry/IChebyshevEphemeris.hpp",
       "language": "cpp",
@@ -1647,6 +1743,29 @@
       "level": "gold",
       "certified": true,
       "stamp": "E962-D1D9-AD37-31B1",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/MutualOrbitConstants.hpp",
+      "path": "astdyn/include/astdyn/astrometry/MutualOrbitConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        27
+      ],
+      "sha256": "adec8467499705a57568baaf0cc33aa0bc1bd62f4711553f8b9baba9ce792ae6",
+      "metrics": {
+        "length_lines": 27,
+        "max_line_width": 73,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FD28-08F5-FC4F-D55B",
       "children": []
     },
     {
@@ -1861,11 +1980,11 @@
       "language": "cpp",
       "lines": [
         1,
-        104
+        103
       ],
-      "sha256": "339dcfa371380209496d36ad8a521f730a17b04db2bf207f3de8314ad054fc74",
+      "sha256": "58c0f30fb72478cb0f4dcb5ed31c97119eb283f5fe6e3a99787221786b4ab253",
       "metrics": {
-        "length_lines": 104,
+        "length_lines": 103,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -1874,7 +1993,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5242-33EF-C0F8-09B4",
+      "stamp": "E5BD-3B60-E48E-51D9",
       "children": [
         {
           "kind": "class",
@@ -1882,8 +2001,8 @@
           "path": "astdyn/include/astdyn/astrometry/OrbitingChebyshevEphemeris.hpp",
           "language": "cpp",
           "lines": [
-            80,
-            82
+            79,
+            81
           ],
           "sha256": "343f686f3add293a4d159a9b267c7e6aed99c4ca9ec1c5c3d991e858b0462afc",
           "metrics": {
@@ -1903,8 +2022,8 @@
               "path": "astdyn/include/astdyn/astrometry/OrbitingChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                80,
-                80
+                79,
+                79
               ],
               "sha256": "dcb0a4cd590016872f42791209af6ea5d6e9fbedf954c19fa8f053c8faf73214",
               "metrics": {
@@ -1930,8 +2049,8 @@
               "path": "astdyn/include/astdyn/astrometry/OrbitingChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                81,
-                81
+                80,
+                80
               ],
               "sha256": "5a635748b672756ccd35c576863db8e225242627c79e42e77ac42d7f4b784573",
               "metrics": {
@@ -1957,8 +2076,8 @@
               "path": "astdyn/include/astdyn/astrometry/OrbitingChebyshevEphemeris.hpp",
               "language": "cpp",
               "lines": [
-                82,
-                82
+                81,
+                81
               ],
               "sha256": "a277e811d1c425a342a817923cf159c3c29b94461854f05e8019104c2ffbfe5a",
               "metrics": {
@@ -1991,7 +2110,7 @@
         1,
         42
       ],
-      "sha256": "503be56d071af980b8e202385c914def47c38c3fd561adc686ec5e6a37c442ad",
+      "sha256": "1799140f22d7d72f1f0fba923e71280f47c53d5a09ccbd1b209be85d8ca0c0c6",
       "metrics": {
         "length_lines": 42,
         "max_line_width": 77,
@@ -2002,7 +2121,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "4E4F-1814-73FB-CE8D",
+      "stamp": "BC57-8370-6252-2948",
       "children": [
         {
           "kind": "class",
@@ -42988,20 +43107,20 @@
       "language": "cpp",
       "lines": [
         1,
-        101
+        86
       ],
-      "sha256": "b5ecf2582010681a0a838cf9d823bbb8aac2a749753e0b4f766a3296579f0d36",
+      "sha256": "aea71b42d5a9172358a73499890a4188e01eb0af3994d85aaa6d4970c52a62c0",
       "metrics": {
-        "length_lines": 101,
-        "max_line_width": 79,
+        "length_lines": 86,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "E912-BFD2-53E0-195F",
+      "level": "gold",
+      "certified": true,
+      "stamp": "862D-973C-34A6-BBC6",
       "children": [
         {
           "kind": "class",
@@ -43009,20 +43128,20 @@
           "path": "astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp",
           "language": "cpp",
           "lines": [
-            15,
-            99
+            16,
+            84
           ],
-          "sha256": "00c60e529f49afc12f59262692949e5908026cb28c857be472ae3a95aabaf524",
+          "sha256": "665223fd8218d7bcb0a4d3d71dccb612d0c1802344ab44264c703802bb37f7f1",
           "metrics": {
             "method_count": 4,
             "weighted_complexity": 15,
-            "length_lines": 85
+            "length_lines": 69
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "C0DD-6106-29F1-B026",
+          "level": "gold",
+          "certified": true,
+          "stamp": "4429-E118-BF25-718D",
           "children": [
             {
               "kind": "function",
@@ -43030,59 +43149,25 @@
               "path": "astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                15,
-                48
+                16,
+                33
               ],
-              "sha256": "b4525eda26b691a6fa757288c234e61ea74aad2461cb1c8e3224d528241217b5",
+              "sha256": "3d4a90ae92eef062035f6066e6254b0cc4343c752e305f353a4c2769528021a1",
               "metrics": {
                 "cyclomatic_complexity": 3,
-                "parameter_count": 5,
-                "length_lines": 34,
-                "max_line_width": 79,
+                "parameter_count": 3,
+                "length_lines": 18,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 15,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 34,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 15,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 15,
-                  "suppressed": false
-                }
-              ],
-              "score": 71,
-              "level": "none",
-              "certified": false,
-              "stamp": "00DD-E240-7DCD-6682",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A165-E88F-DC41-F0C5",
               "children": []
             },
             {
@@ -43091,8 +43176,8 @@
               "path": "astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                50,
-                68
+                35,
+                53
               ],
               "sha256": "869f72336051daa79879854b7e41b01fa044a0d3b1d92d3725fa46a3a7722524",
               "metrics": {
@@ -43118,8 +43203,8 @@
               "path": "astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                72,
-                87
+                57,
+                72
               ],
               "sha256": "3f3be0829806e7951fd60bbd1032c8a01734baddad1c078f1b74f84944e27353",
               "metrics": {
@@ -43145,8 +43230,8 @@
               "path": "astdyn/src/astrometry/AsteroidChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                89,
-                99
+                74,
+                84
               ],
               "sha256": "1ab29742ace6cee3ac22f81c405ff6ea0dac25337eccf5a67fe62ecf1edd5a3a",
               "metrics": {
@@ -43862,18 +43947,18 @@
         1,
         57
       ],
-      "sha256": "87e715247a9f279b9d9202cadeee152064652efd824ce27653c98afd8124a593",
+      "sha256": "5200a74e5e1af99e04cdcb9a438f8b766b0c0b0c543ad860485884a25f847291",
       "metrics": {
         "length_lines": 57,
-        "max_line_width": 80,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "silver",
+      "level": "gold",
       "certified": true,
-      "stamp": "56E9-A563-A1F3-4B3E",
+      "stamp": "B837-CA07-CBE9-7036",
       "children": [
         {
           "kind": "class",
@@ -43884,7 +43969,7 @@
             11,
             55
           ],
-          "sha256": "4d226c094156edd318ea2db38281af994a0515a374d8446df3d8b4ede1e5cd7d",
+          "sha256": "69458480009c2839fe902b8587fb3ef6088cfd662e4fb5e7c0413ef6c234aa23",
           "metrics": {
             "method_count": 5,
             "weighted_complexity": 7,
@@ -43892,9 +43977,9 @@
           },
           "violations": [],
           "score": 100,
-          "level": "silver",
+          "level": "gold",
           "certified": true,
-          "stamp": "67AF-EBAA-A6C3-6001",
+          "stamp": "CBCB-7825-40AB-C19B",
           "children": [
             {
               "kind": "function",
@@ -43905,11 +43990,77 @@
                 11,
                 17
               ],
-              "sha256": "0d6203e7b82426e66c966644ad71808839a4542e28d3c2d0a5a557bc07e9cf82",
+              "sha256": "b17c35532ab2529b981bf22c92ee07239b7ca33c7aff3ab8dbb8adde7e360fc4",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 5,
+                "parameter_count": 3,
                 "length_lines": 7,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C2DA-8121-519E-8D09",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::ChebyshevEphemerisManager::add_system_body",
+              "path": "astdyn/src/astrometry/ChebyshevEphemerisManager.cpp",
+              "language": "cpp",
+              "lines": [
+                19,
+                24
+              ],
+              "sha256": "6963aa775b4ec7869dd048b65406b0867dd4e9634bd00c35de3029c46dd446af",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 19,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "396B-22CA-61F4-4E19",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::ChebyshevEphemerisManager::add_orbiting_body",
+              "path": "astdyn/src/astrometry/ChebyshevEphemerisManager.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                33
+              ],
+              "sha256": "c2cb340e2d3fb76d25e25fbe030bf5b481c4b4c76223fb1f2839c0f9af31c14a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 8,
                 "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -43922,128 +44073,17 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 11,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 11,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
-              "certified": true,
-              "stamp": "BA2E-A2F9-5248-085A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::ChebyshevEphemerisManager::add_system_body",
-              "path": "astdyn/src/astrometry/ChebyshevEphemerisManager.cpp",
-              "language": "cpp",
-              "lines": [
-                19,
-                24
-              ],
-              "sha256": "76b83975222624a013114199cc5bd30b2295f4269c4897dfc831269b9ae3a22a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 6,
-                "length_lines": 6,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 19,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 19,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
-              "certified": true,
-              "stamp": "B330-3A6B-B418-522B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::ChebyshevEphemerisManager::add_orbiting_body",
-              "path": "astdyn/src/astrometry/ChebyshevEphemerisManager.cpp",
-              "language": "cpp",
-              "lines": [
-                26,
-                33
-              ],
-              "sha256": "6e9dc2a4851d8cae5d4a7c5a82ee5c1a389a6a82db3b72fd1f2ef0edcf5e368d",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 6,
-                "length_lines": 8,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
                   "line": 26,
                   "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 26,
-                  "suppressed": false
                 }
               ],
-              "score": 91,
-              "level": "silver",
+              "score": 98,
+              "level": "gold",
               "certified": true,
-              "stamp": "7695-CE29-A8E0-6D7B",
+              "stamp": "C3AC-C624-6D55-35AD",
               "children": []
             },
             {
@@ -44415,7 +44455,7 @@
         1,
         1508
       ],
-      "sha256": "490259711f357a2b4a4192f64e0717db0fe3fde4caddf43080d577854972560a",
+      "sha256": "b384d450b53b55162467ce23831bc7d9fac085ee890821c0062b12118197f663",
       "metrics": {
         "length_lines": 1508,
         "max_line_width": 80,
@@ -44449,7 +44489,7 @@
       "score": 73,
       "level": "none",
       "certified": false,
-      "stamp": "3ED2-528B-424B-9A79",
+      "stamp": "EF53-FEA1-0B2F-5201",
       "children": [
         {
           "kind": "class",
@@ -44881,7 +44921,7 @@
             186,
             1506
           ],
-          "sha256": "7a02b438c8c1d434d22530b4ac479b10e57eec4a2ec65ed8992eb22a8538fe6c",
+          "sha256": "3f4e7de5d1ff267bd60569a28d9185f5a7c228e11cc004d11a25e3d5b1e3d555",
           "metrics": {
             "method_count": 14,
             "weighted_complexity": 114,
@@ -44925,7 +44965,7 @@
           "score": 79,
           "level": "none",
           "certified": false,
-          "stamp": "7731-92A4-14D1-1E6E",
+          "stamp": "D806-510B-BC7C-0D91",
           "children": [
             {
               "kind": "function",
@@ -45695,7 +45735,7 @@
                 993,
                 1080
               ],
-              "sha256": "602836759af4a7fc41507af01a3956ec93edb6c4f15b9c5316c541167a93cca0",
+              "sha256": "9a92aeac718d60b3aefd4e001e2e60367fc42fe92a9e140964b5b8b375b02375",
               "metrics": {
                 "cyclomatic_complexity": 10,
                 "parameter_count": 6,
@@ -45777,7 +45817,7 @@
               "score": 24,
               "level": "none",
               "certified": false,
-              "stamp": "AD4E-2C0F-6A1E-6EAE",
+              "stamp": "5FD4-19E4-0554-94EC",
               "children": []
             },
             {
@@ -47046,32 +47086,20 @@
       "language": "cpp",
       "lines": [
         1,
-        177
+        180
       ],
-      "sha256": "bbe6589d1881b91a063a3d2743c03890f80ffa1fdcf2911ac77634207f146ea1",
+      "sha256": "fb6f237c1f66da666258f44c45ce16b663f39182bfef54eebc1de29fc22d5a12",
       "metrics": {
-        "length_lines": 177,
+        "length_lines": 180,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 3
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 3,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "A94E-7216-ED7E-DE33",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7E7F-474D-1EBA-C379",
       "children": [
         {
           "kind": "class",
@@ -47079,20 +47107,20 @@
           "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
           "language": "cpp",
           "lines": [
-            26,
-            43
+            28,
+            101
           ],
-          "sha256": "c81363500fc1c43db48a62ed913a61bf7a8e32842246398419294c2fba10e885",
+          "sha256": "3c0cbfb22547024ac84efcd3a229cdb376fe1f2f639d0a504f365cea8448d2d8",
           "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 6,
-            "length_lines": 18
+            "method_count": 4,
+            "weighted_complexity": 9,
+            "length_lines": 74
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "AA5F-BE0A-37D0-423B",
+          "level": "gold",
+          "certified": true,
+          "stamp": "E07F-6216-374F-2BA7",
           "children": [
             {
               "kind": "function",
@@ -47100,10 +47128,10 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                26,
-                43
+                28,
+                45
               ],
-              "sha256": "c2dbf911d17f73cfba390ceccb2eea29a02f51e4b72bdcddd08048485ebead8e",
+              "sha256": "fb23032e4d34edb4f180088f84cf32d399292a2dfcca49aa7d6971f531596097",
               "metrics": {
                 "cyclomatic_complexity": 6,
                 "parameter_count": 2,
@@ -47111,26 +47139,95 @@
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 26,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B159-E5DA-63BB-576E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::posizione_nel_piano",
+              "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                60
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4621-5BE1-ED1D-7011",
+              "sha256": "9beae53ad412a9e4fe5059d81fb73ec75dbfdd0ebb0572f5b143d6d549267f4e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A304-4A47-F938-9E49",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::ruota_dal_piano",
+              "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                77
+              ],
+              "sha256": "3e3ad91cc2fc12a0c3a6ad0546e898348343b2eebe18a67654839b31762fc47d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5590-3ADD-0645-B20E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::posizione_satellite",
+              "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
+              "language": "cpp",
+              "lines": [
+                81,
+                101
+              ],
+              "sha256": "f1a6ef67b1125ca53232426741eee07a875b80b1d4e9c3c9502b724c73231e36",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 21,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1846-1741-553F-ED62",
               "children": []
             }
           ]
@@ -47141,20 +47238,20 @@
           "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
           "language": "cpp",
           "lines": [
-            47,
-            175
+            105,
+            178
           ],
-          "sha256": "258e5343ac778c7fdbc08289775fe57326010ae10f10fe6dcc1851475da037e2",
+          "sha256": "8c7b57e407a882f812c593ee0c7baa9a1059e2faf03c87f117d8a20823cc08b1",
           "metrics": {
             "method_count": 6,
             "weighted_complexity": 14,
-            "length_lines": 129
+            "length_lines": 74
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "D722-5839-E124-9BC5",
+          "level": "gold",
+          "certified": true,
+          "stamp": "984F-B36D-8906-0885",
           "children": [
             {
               "kind": "function",
@@ -47162,10 +47259,10 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                47,
-                59
+                105,
+                117
               ],
-              "sha256": "d22eba069e4ff77909ecc5616918d58d7c45c1a6e388f4463447b2170f11d1f8",
+              "sha256": "0a48feb640053ce06a1ecc4b774d74e404e369fd10deefc149f08903f34ec032",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 2,
@@ -47173,26 +47270,14 @@
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 47,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "E709-9F36-F14A-ACB1",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C986-F60B-3B1F-D4F9",
               "children": []
             },
             {
@@ -47201,37 +47286,25 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                61,
-                103
+                119,
+                133
               ],
-              "sha256": "fe14e60ad51cadfea364cb57a94e719bd6808125b4459c46767fd9482e0443aa",
+              "sha256": "181dff3406f0fb74bf6ed4facbd84fd0bd5a15eb19083f51daf09e797f61d41c",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 43,
-                "max_line_width": 80,
+                "length_lines": 15,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 43,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 61,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "434E-A7DF-4A99-29DA",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "35E9-F693-38EE-4FA3",
               "children": []
             },
             {
@@ -47240,18 +47313,18 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                105,
-                152
+                135,
+                155
               ],
-              "sha256": "1b9cfc6cee3de2414bd96a6c079e65fd0166a2e0fd0e5cfbae21b8751844a31a",
+              "sha256": "272fb95734cad0ec38ce17c986ff339d208f674ef0f693263a7d381aaf1feb68",
               "metrics": {
                 "cyclomatic_complexity": 3,
-                "parameter_count": 6,
-                "length_lines": 48,
+                "parameter_count": 4,
+                "length_lines": 21,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -47260,50 +47333,17 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 6,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 105,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 105,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 48,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 105,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 105,
+                  "line": 135,
                   "suppressed": false
                 }
               ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "2C57-890F-7B83-0806",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8352-ACD8-8B52-D179",
               "children": []
             },
             {
@@ -47312,8 +47352,8 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                154,
-                157
+                157,
+                160
               ],
               "sha256": "7a68cd8f033916f9d323ad6cf641028ef6a80041da257710a8812e6d809e9a4d",
               "metrics": {
@@ -47339,8 +47379,8 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                161,
-                163
+                164,
+                166
               ],
               "sha256": "1449a2ee765857de8a778ad52accf45c227a3ebdabfe833c05200bef5dc6c140",
               "metrics": {
@@ -47366,8 +47406,8 @@
               "path": "astdyn/src/astrometry/OrbitingChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                165,
-                175
+                168,
+                178
               ],
               "sha256": "668a5f563ae17b6d0e05d4ace0009b581f5d893df431c8ada74449e0f5655994",
               "metrics": {
@@ -47398,20 +47438,20 @@
       "language": "cpp",
       "lines": [
         1,
-        57
+        56
       ],
-      "sha256": "8bfaa7130489d6ec6f48382a17de8a375bbab7832f9b7de5fc1b88f133b9ea58",
+      "sha256": "c4eb6cc5df7d4cf511a78dc46b03c2cb935c3cb4aa9be82895bc2d1eaec3257a",
       "metrics": {
-        "length_lines": 57,
+        "length_lines": 56,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "silver",
+      "level": "gold",
       "certified": true,
-      "stamp": "84E0-C539-1870-D669",
+      "stamp": "C528-90F5-A281-C24B",
       "children": [
         {
           "kind": "class",
@@ -47420,19 +47460,19 @@
           "language": "cpp",
           "lines": [
             9,
-            55
+            54
           ],
-          "sha256": "66b41632e13ae12151722d8e0f4207d40543b2217cf9df286d504d4617f26e7b",
+          "sha256": "1aed88fa1b9522c6e189d0401c6ae037371b1b4cfc2d4f9587c9dec150afee72",
           "metrics": {
             "method_count": 4,
             "weighted_complexity": 8,
-            "length_lines": 47
+            "length_lines": 46
           },
           "violations": [],
           "score": 100,
-          "level": "silver",
+          "level": "gold",
           "certified": true,
-          "stamp": "2932-5E02-91F4-9E89",
+          "stamp": "96F3-FBB6-FF1D-18B9",
           "children": [
             {
               "kind": "function",
@@ -47441,47 +47481,24 @@
               "language": "cpp",
               "lines": [
                 9,
-                28
+                27
               ],
-              "sha256": "1102d3880618ea389632f039f7f3f9cb3cbae161c94d18840e09380f64f28dc6",
+              "sha256": "e09671ed00b33d9c9a38bd9bc7ff02449eed57afe752de8fe64b33188360c918",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 5,
-                "length_lines": 20,
+                "parameter_count": 3,
+                "length_lines": 19,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 9,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 9,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
               "certified": true,
-              "stamp": "B8A8-E16B-27B4-4657",
+              "stamp": "475C-5367-D6AB-ADF7",
               "children": []
             },
             {
@@ -47490,8 +47507,8 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                30,
-                33
+                29,
+                32
               ],
               "sha256": "dda6a50adbf3c61beaa9db9e5747f8483ca5b22f5ade6678e1093d225c356a55",
               "metrics": {
@@ -47517,8 +47534,8 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                39
+                36,
+                38
               ],
               "sha256": "a13b18640d9fce622c0d74576d2f1ffa9f83efbfa3443fbbc01094cf16166998",
               "metrics": {
@@ -47544,8 +47561,8 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                41,
-                55
+                40,
+                54
               ],
               "sha256": "21311a18eda45f6d53f1cc7f566408eb5c3afbbe58eebd67e6be735094a8dd78",
               "metrics": {
@@ -79857,12 +79874,12 @@
       "language": "cpp",
       "lines": [
         1,
-        68
+        69
       ],
-      "sha256": "c2e8adf6adcdc194712b50c3c174f4a30896ffdf3b6572835ee9ec0077c2381e",
+      "sha256": "cce5d70e1dc89c517153dbc25c02ea0ea498383ee2d16fe93ca0515935f64675",
       "metrics": {
-        "length_lines": 68,
-        "max_line_width": 80,
+        "length_lines": 69,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -79870,7 +79887,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "A6C9-1BE8-DCD4-DEF5",
+      "stamp": "AD0A-AEB3-1AFB-D32D",
       "children": [
         {
           "kind": "class",
@@ -79879,19 +79896,19 @@
           "language": "cpp",
           "lines": [
             9,
-            66
+            67
           ],
-          "sha256": "c03ce1217f8eee88aee822e1ebff8ea0fbc3ef15bbf81f419ed58235f9ac2ed5",
+          "sha256": "d5911de6640a67aff3cf5aecbc0b3f28b7c6e29366283d41fb5ee6153a0ef4c9",
           "metrics": {
             "method_count": 7,
             "weighted_complexity": 14,
-            "length_lines": 58
+            "length_lines": 59
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "B24F-7B07-6F34-F955",
+          "stamp": "F869-D791-8C20-56CE",
           "children": [
             {
               "kind": "function",
@@ -79927,14 +79944,14 @@
               "language": "cpp",
               "lines": [
                 12,
-                19
+                20
               ],
-              "sha256": "a381328c31eff000ba3fd8f57ebddcdbc44074898525b4328f32532e72f87f31",
+              "sha256": "8b96387fed0712b55a8be31bf966f4c5fa0497329aa64d069590fa6e9a88e594",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 3,
-                "length_lines": 8,
-                "max_line_width": 78,
+                "length_lines": 9,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -79944,7 +79961,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "5760-3688-2E97-891F",
+              "stamp": "28CF-EF9E-2A4B-1DB3",
               "children": []
             },
             {
@@ -79953,10 +79970,10 @@
               "path": "astdyn/src/pipeline/BodySet.cpp",
               "language": "cpp",
               "lines": [
-                21,
-                29
+                22,
+                30
               ],
-              "sha256": "a717f41a3eb48e60d570f0864eb1e83edd084ec3570e50be7fbb2bda878b8080",
+              "sha256": "58b0d1717851e6ab2057c19f1e92eb26909c8c1ab4f6bab55be8f45aaa1b1f96",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 4,
@@ -79976,14 +79993,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 21,
+                  "line": 22,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "282B-76A6-E829-3524",
+              "stamp": "9724-A33B-12CA-5BC6",
               "children": []
             },
             {
@@ -79992,15 +80009,15 @@
               "path": "astdyn/src/pipeline/BodySet.cpp",
               "language": "cpp",
               "lines": [
-                31,
-                47
+                32,
+                48
               ],
-              "sha256": "593e497e5a8d920cd93beea5eaa26319d6612483404f6a6529e4d23e9cc84b23",
+              "sha256": "1a82c5b03d989d1491bcd68bd67b09c1152ad4ccccc351a8e24b93fd4c41b75e",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 4,
                 "length_lines": 17,
-                "max_line_width": 80,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -80015,14 +80032,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 31,
+                  "line": 32,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "F94B-59AF-F591-51D4",
+              "stamp": "00A0-E0A3-6314-D096",
               "children": []
             },
             {
@@ -80031,8 +80048,8 @@
               "path": "astdyn/src/pipeline/BodySet.cpp",
               "language": "cpp",
               "lines": [
-                49,
-                52
+                50,
+                53
               ],
               "sha256": "5da4fef24ca247384ef8d7f6af1369ef8f3c86319115f2f995e355eec874b87e",
               "metrics": {
@@ -80058,8 +80075,8 @@
               "path": "astdyn/src/pipeline/BodySet.cpp",
               "language": "cpp",
               "lines": [
-                54,
-                59
+                55,
+                60
               ],
               "sha256": "84a3c8bff048214e71c082d7e0a2f41c526b5b135e95934f8c4fa3d2a74be4ba",
               "metrics": {
@@ -80085,8 +80102,8 @@
               "path": "astdyn/src/pipeline/BodySet.cpp",
               "language": "cpp",
               "lines": [
-                61,
-                66
+                62,
+                67
               ],
               "sha256": "13a1de90666640bbe633b45b39670a831072f022b2b11a4d43b8fdc972ecd2bc",
               "metrics": {
@@ -98623,5 +98640,5 @@
       ]
     }
   ],
-  "certificate_id": "525F-5757-B96F-6911"
+  "certificate_id": "B26D-3FF9-FCF7-7D3B"
 }

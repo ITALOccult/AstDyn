@@ -11,25 +11,25 @@ namespace astdyn::astrometry {
 void ChebyshevEphemerisManager::add_asteroid(
     const std::string& id,
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-    time::EpochTDB start, time::EpochTDB end, int degree) {
+    const ChebyshevWindow& window) {
     ephemerides_[id] = std::make_unique<AsteroidChebyshevEphemeris>(
-        initial_elements, start, end, config_, degree);
+        initial_elements, window, config_);
 }
 
 void ChebyshevEphemerisManager::add_system_body(
     const std::string& id, int naif_id, io::SPKReader& reader,
-    time::EpochTDB start, time::EpochTDB end, int degree) {
-    ephemerides_[id] = std::make_unique<SPKChebyshevEphemeris>(
-        naif_id, reader, start, end, degree);
+    const ChebyshevWindow& window) {
+    ephemerides_[id] =
+        std::make_unique<SPKChebyshevEphemeris>(naif_id, reader, window);
 }
 
 void ChebyshevEphemerisManager::add_orbiting_body(
     const std::string& id,
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
-    const OrbitingChebyshevEphemeris::OrbitaMutua& orbita, time::EpochTDB start,
-    time::EpochTDB end, int degree) {
+    const OrbitingChebyshevEphemeris::OrbitaMutua& orbita,
+    const ChebyshevWindow& window) {
     ephemerides_[id] = std::make_unique<OrbitingChebyshevEphemeris>(
-        primary_elements, orbita, start, end, config_, degree);
+        primary_elements, orbita, window, config_);
 }
 
 std::pair<std::tuple<double, double, double>,

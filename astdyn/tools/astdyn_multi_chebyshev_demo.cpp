@@ -47,7 +47,7 @@ int main() {
             auto elements = astdyn::propagation::cartesian_to_keplerian<astdyn::core::ECLIPJ2000>(
                 state_vec->cast_frame<astdyn::core::ECLIPJ2000>()
             );
-            manager.add_asteroid(id, elements, start_epoch, end_epoch);
+            manager.add_asteroid(id, elements, {start_epoch, end_epoch});
         }
     }
     std::cout << "DONE.\n\n";

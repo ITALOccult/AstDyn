@@ -11,7 +11,8 @@ BodySet::BodySet(const AstDynConfig& engine_config, const TimeWindow& window)
 
 void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
                            const AsteroidPhysics& physics) {
-    ephemerides_.add_asteroid(id, orbit.elements, window_.start, window_.end);
+    ephemerides_.add_asteroid(id, orbit.elements,
+                              {window_.start, window_.end});
     PreparedBody body{id, physics, orbit.elements, std::nullopt,
                       orbit.covariance_au_day};
     body.initial_state = propagation::keplerian_to_cartesian(orbit.elements);
@@ -21,8 +22,8 @@ void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
 void BodySet::add_spk_body(const std::string& id, int naif_id,
                            std::shared_ptr<io::SPKReader> kernel,
                            const AsteroidPhysics& physics) {
-    ephemerides_.add_system_body(id, naif_id, *kernel, window_.start,
-                                 window_.end);
+    ephemerides_.add_system_body(id, naif_id, *kernel,
+                                 {window_.start, window_.end});
     kernels_.push_back(std::move(kernel));
     remember(
         PreparedBody{id, physics, std::nullopt, std::nullopt, std::nullopt});
@@ -40,8 +41,8 @@ void BodySet::add_satellite(const std::string& id,
         throw std::runtime_error(
             "manca 'orbit.period_days', necessario per il parametro "
             "gravitazionale");
-    ephemerides_.add_orbiting_body(id, *primary->elements, orbit, window_.start,
-                                   window_.end);
+    ephemerides_.add_orbiting_body(id, *primary->elements, orbit,
+                                   {window_.start, window_.end});
     remember(
         PreparedBody{id, physics, std::nullopt, std::nullopt, std::nullopt});
 }

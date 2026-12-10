@@ -4,11 +4,12 @@
  */
 
 #include "astdyn/astrometry/OrbitingChebyshevEphemeris.hpp"
-#include <iostream>
 #include "astdyn/catalog/CatalogIntegration.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/AstDynEngine.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/astrometry/DailySegmentSpans.hpp"
+#include "astdyn/astrometry/MutualOrbitConstants.hpp"
 #include <cmath>
 #include <stdexcept>
 #include <algorithm>
@@ -17,29 +18,86 @@ namespace astdyn::astrometry {
 
 namespace {
 
-constexpr double PI = 3.14159265358979323846;
-constexpr double GRADI_A_RAD = PI / 180.0;
-constexpr double SECONDI_AL_GIORNO = 86400.0;
+using constants::DEG_TO_RAD;
+using constants::PI;
+using constants::SECONDS_PER_DAY;
+using constants::TWO_PI;
 
 /// Risolve l'equazione di Keplero  E - e sin E = M  con Newton-Raphson.
 /// Ritorna l'anomalia eccentrica in radianti.
 double risolvi_keplero(double M, double e) {
     // normalizzazione in [-pi, pi] per una partenza vicina alla soluzione
-    M = std::fmod(M, 2.0 * PI);
-    if (M > PI) M -= 2.0 * PI;
-    if (M < -PI) M += 2.0 * PI;
+    M = std::fmod(M, TWO_PI);
+    if (M > PI) M -= TWO_PI;
+    if (M < -PI) M += TWO_PI;
 
     // stima iniziale: per e piccola E ~ M; per e grande conviene partire da pi
-    double E = (e < 0.8) ? M : PI;
+    double E = (e < KEPLER_HIGH_ECCENTRICITY) ? M : PI;
 
-    for (int i = 0; i < 50; ++i) {
+    for (int i = 0; i < KEPLER_MAX_ITERATIONS; ++i) {
         const double f = E - e * std::sin(E) - M;
         const double fp = 1.0 - e * std::cos(E);
         const double dE = f / fp;
         E -= dE;
-        if (std::abs(dE) < 1e-14) break;
+        if (std::abs(dE) < KEPLER_TOLERANCE_RAD) break;
     }
     return E;
+}
+
+/// Posizione nel piano orbitale (x verso il pericentro) [km].
+Eigen::Vector2d posizione_nel_piano(
+    const OrbitingChebyshevEphemeris::OrbitaMutua& orb, time::EpochTDB t) {
+    const double mu =
+        OrbitingChebyshevEphemeris::mu_dal_periodo(orb.a_km, orb.period_days);
+    // moto medio e anomalia media all'istante richiesto
+    const double n = std::sqrt(mu / (orb.a_km * orb.a_km * orb.a_km));  // rad/s
+    const double dt = (t.mjd() - orb.epoch.mjd()) * SECONDS_PER_DAY;    // s
+    const double M = orb.M_deg * DEG_TO_RAD + n * dt;
+    const double E = risolvi_keplero(M, orb.e);
+    const double fattore = std::sqrt(1.0 - orb.e * orb.e);
+    return {orb.a_km * (std::cos(E) - orb.e),
+            orb.a_km * fattore * std::sin(E)};
+}
+
+/// Rotazione dal piano orbitale: R_z(-nodo) R_x(-i) R_z(-peri).
+Eigen::Vector3d ruota_dal_piano(
+    const OrbitingChebyshevEphemeris::OrbitaMutua& orb,
+    const Eigen::Vector2d& p) {
+    const double om = orb.peri_deg * DEG_TO_RAD;
+    const double On = orb.node_deg * DEG_TO_RAD;
+    const double in = orb.i_deg * DEG_TO_RAD;
+    const double co = std::cos(om), so = std::sin(om);
+    const double cO = std::cos(On), sO = std::sin(On);
+    const double ci = std::cos(in), si = std::sin(in);
+    return {(cO * co - sO * so * ci) * p.x() +
+                (-cO * so - sO * co * ci) * p.y(),
+            (sO * co + cO * so * ci) * p.x() +
+                (-sO * so + cO * co * ci) * p.y(),
+            (so * si) * p.x() + (co * si) * p.y()};
+}
+
+/// Posizione eliocentrica del satellite [km]: primario propagato piu'
+/// vettore relativo.
+catalog::FornitorePosizione posizione_satellite(
+    const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
+    const OrbitingChebyshevEphemeris::OrbitaMutua& orbita,
+    const astdyn::AstDynConfig& config) {
+    // Un motore dedicato, costruito una volta sola: ricrearlo per ogni
+    // campione costerebbe caro.
+    auto motore = std::make_shared<AstDynEngine>();
+    motore->set_config(config);
+    motore->set_initial_orbit(primary_elements);
+    return [motore, orbita](double et_tdb) -> Eigen::Vector3d {
+        const double jd = et_tdb / SECONDS_PER_DAY + constants::JD2000;
+        const time::EpochTDB t = time::EpochTDB::from_jd(jd);
+        auto kep = motore->propagate_to(t);
+        auto cart = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(kep);
+        const Eigen::Vector3d r_primario =
+            cart.position.to_eigen_si() / constants::METERS_PER_KM;  // km
+        const auto rel =
+            OrbitingChebyshevEphemeris::vettore_relativo(orbita, t);
+        return r_primario + rel;
+    };
 }
 
 }  // namespace
@@ -54,41 +112,13 @@ double OrbitingChebyshevEphemeris::mu_dal_periodo(double a_km,
             std::to_string(a_km) + " km, P=" + std::to_string(period_days) +
             " d)");
     }
-    const double P = period_days * SECONDI_AL_GIORNO;     // s
-    return 4.0 * PI * PI * a_km * a_km * a_km / (P * P);  // km^3/s^2
+    const double P = period_days * SECONDS_PER_DAY;                // s
+    return FOUR_PI_SQUARED * a_km * a_km * a_km / (P * P);  // km^3/s^2
 }
 
 Eigen::Vector3d OrbitingChebyshevEphemeris::vettore_relativo(
     const OrbitaMutua& orb, time::EpochTDB t) {
-    const double mu = mu_dal_periodo(orb.a_km, orb.period_days);
-
-    // moto medio e anomalia media all'istante richiesto
-    const double n = std::sqrt(mu / (orb.a_km * orb.a_km * orb.a_km));  // rad/s
-    const double dt = (t.mjd() - orb.epoch.mjd()) * SECONDI_AL_GIORNO;  // s
-    const double M = orb.M_deg * GRADI_A_RAD + n * dt;
-
-    const double E = risolvi_keplero(M, orb.e);
-
-    // posizione nel piano orbitale
-    const double cosE = std::cos(E), sinE = std::sin(E);
-    const double fattore = std::sqrt(1.0 - orb.e * orb.e);
-    const double x_p = orb.a_km * (cosE - orb.e);
-    const double y_p = orb.a_km * fattore * sinE;
-
-    // rotazione al frame di riferimento: R_z(-nodo) R_x(-i) R_z(-peri)
-    const double om = orb.peri_deg * GRADI_A_RAD;
-    const double On = orb.node_deg * GRADI_A_RAD;
-    const double in = orb.i_deg * GRADI_A_RAD;
-
-    const double co = std::cos(om), so = std::sin(om);
-    const double cO = std::cos(On), sO = std::sin(On);
-    const double ci = std::cos(in), si = std::sin(in);
-
-    Eigen::Vector3d r;
-    r.x() = (cO * co - sO * so * ci) * x_p + (-cO * so - sO * co * ci) * y_p;
-    r.y() = (sO * co + cO * so * ci) * x_p + (-sO * so + cO * co * ci) * y_p;
-    r.z() = (so * si) * x_p + (co * si) * y_p;
-
+    Eigen::Vector3d r = ruota_dal_piano(orb, posizione_nel_piano(orb, t));
     // I parametri pubblicati sono di norma riferiti all'equatore J2000, mentre
     // la libreria lavora in eclittica: la conversione va fatta esplicitamente,
     // altrimenti l'orbita risulta ruotata di ~23.4 gradi e le tracce finiscono
@@ -104,51 +134,24 @@ Eigen::Vector3d OrbitingChebyshevEphemeris::vettore_relativo(
 
 OrbitingChebyshevEphemeris::OrbitingChebyshevEphemeris(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
-    const OrbitaMutua& orbita, time::EpochTDB start_time,
-    time::EpochTDB end_time, const astdyn::AstDynConfig& config, int degree)
-    : start_epoch_(start_time), end_epoch_(end_time) {
-    jd_start_ = start_time.jd();
-    jd_end_ = end_time.jd();
+    const OrbitaMutua& orbita, const ChebyshevWindow& window,
+    const astdyn::AstDynConfig& config)
+    : start_epoch_(window.start), end_epoch_(window.end) {
+    jd_start_ = window.start.jd();
+    jd_end_ = window.end.jd();
 
     if (jd_end_ <= jd_start_) {
         throw std::invalid_argument(
             "OrbitingChebyshevEphemeris: end_time deve seguire start_time");
     }
-
-    // Un motore dedicato per propagare l'orbita eliocentrica del primario.
-    // Costruito una volta sola: ricrearlo per ogni campione costerebbe caro.
-    auto motore = std::make_shared<AstDynEngine>();
-    motore->set_config(config);
-    motore->set_initial_orbit(primary_elements);
-
-    // Fornitore di posizione: primario propagato piu' vettore relativo.
-    auto posizione_satellite = [motore,
-                                orbita](double et_tdb) -> Eigen::Vector3d {
-        const double jd = et_tdb / SECONDI_AL_GIORNO + constants::JD2000;
-        const time::EpochTDB t = time::EpochTDB::from_jd(jd);
-
-        auto kep = motore->propagate_to(t);
-        auto cart = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(kep);
-        const Eigen::Vector3d r_primario =
-            cart.position.to_eigen_si() / 1000.0;  // km
-
-        const auto rel = vettore_relativo(orbita, t);
-        return r_primario + rel;
-    };
-
-    // Segmenti giornalieri, come per gli altri corpi. Un satellite con periodo
-    // di qualche giorno percorre una frazione modesta di orbita in un giorno,
-    // quindi un polinomio di grado 12 la descrive ampiamente.
-    double current_jd = jd_start_;
-    while (current_jd < jd_end_) {
-        const double next_jd = std::min(current_jd + 1.0, jd_end_);
-        const double durata = next_jd - current_jd;
-        const auto centro = time::EpochTDB::from_jd(current_jd + durata / 2.0);
-
+    const auto posizione =
+        posizione_satellite(primary_elements, orbita, config);
+    // Segmenti giornalieri, come per gli altri corpi: un satellite con periodo
+    // di qualche giorno percorre in un giorno una frazione modesta di orbita.
+    for (const SegmentSpan& span : daily_segment_spans(jd_start_, jd_end_))
         segments_.push_back(catalog::fit_chebyshev_da_posizione(
-            posizione_satellite, centro, durata, degree));
-        current_jd = next_jd;
-    }
+            posizione, time::EpochTDB::from_jd(span.center_jd),
+            span.duration_days, window.degree));
 }
 
 std::tuple<double, double, double> OrbitingChebyshevEphemeris::evaluate(

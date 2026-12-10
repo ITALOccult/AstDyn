@@ -7,12 +7,10 @@
 namespace astdyn::astrometry {
 
 SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
-                                             time::EpochTDB start_time,
-                                             time::EpochTDB end_time,
-                                             int degree)
-    : start_epoch_(start_time), end_epoch_(end_time) {
-    jd_start_ = start_time.jd();
-    jd_end_ = end_time.jd();
+                                             const ChebyshevWindow& window)
+    : start_epoch_(window.start), end_epoch_(window.end) {
+    jd_start_ = window.start.jd();
+    jd_end_ = window.end.jd();
 
     // Create daily segments
     using constants::JD_MIDNIGHT_OFFSET;
@@ -21,7 +19,8 @@ SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
     while (current_jd < jd_end_) {
         time::EpochTDB midnight = time::EpochTDB::from_jd(current_jd);
         auto seg =
-            catalog::fit_chebyshev_spk(reader, naif_id, midnight, 1.0, degree);
+            catalog::fit_chebyshev_spk(reader, naif_id, midnight, 1.0,
+                                       window.degree);
         segments_.push_back(seg);
         current_jd += 1.0;
     }

@@ -1006,7 +1006,7 @@ OccultationLogic::find_system_occultations(
             int naif_id = std::stoi(id);
             // Convert SPK orbital data into daily Chebyshev segments for
             // high-speed geometric search.
-            SPKChebyshevEphemeris eph(naif_id, spk, start, end);
+            SPKChebyshevEphemeris eph(naif_id, spk, {start, end});
 
             // Use a more robust way to iterate over the time window:
             // Iterate through all 1-day segments of the asteroid's ephemeris

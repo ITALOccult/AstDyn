@@ -62,7 +62,7 @@ int main(int argc, char** argv) {
 
         std::cout << "Calculating daily Chebyshev polynomials for " << duration << " days...\n";
         // Polynomial degree 12 is usually enough for 1-day segments (sub-milliarcsec precision)
-        astdyn::astrometry::AsteroidChebyshevEphemeris ephem(elements, start_epoch, end_epoch, engine.config(), 12);
+        astdyn::astrometry::AsteroidChebyshevEphemeris ephem(elements, {start_epoch, end_epoch, 12}, engine.config());
 
         std::cout << "\nComparison with high-precision AstrometryReducer (inclusive of light-time & aberration):\n";
         std::cout << std::fixed << std::setprecision(6);

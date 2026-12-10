@@ -61,8 +61,8 @@ int main() {
     const auto fine   = time::EpochTDB::from_mjd(61259.0);   // sei giorni: ~1.7 periodi
 
     astrometry::ChebyshevEphemerisManager manager(cfg);
-    manager.add_asteroid("22", kalliope, inizio, fine);
-    manager.add_orbiting_body("22-S1", kalliope, linus, inizio, fine);
+    manager.add_asteroid("22", kalliope, {inizio, fine});
+    manager.add_orbiting_body("22-S1", kalliope, linus, {inizio, fine});
 
     // diagnostica: le due posizioni cartesiane allo stesso istante
     {

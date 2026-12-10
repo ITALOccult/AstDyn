@@ -1,7 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_SPK_CHEBYSHEV_EPHEMERIS_HPP
 #define ASTDYN_ASTROMETRY_SPK_CHEBYSHEV_EPHEMERIS_HPP
 
-#include "astdyn/astrometry/ChebyshevDefaults.hpp"
+#include "astdyn/astrometry/ChebyshevWindow.hpp"
 #include "astdyn/astrometry/IChebyshevEphemeris.hpp"
 #include "astdyn/io/SPKReader.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
@@ -12,9 +12,9 @@ namespace astdyn::astrometry {
 
 class SPKChebyshevEphemeris : public IChebyshevEphemeris {
 public:
+    /// Daily segments fitted to body @p naif_id of @p reader over @p window.
     SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
-                          time::EpochTDB start_time, time::EpochTDB end_time,
-                          int degree = DEFAULT_CHEBYSHEV_DEGREE);
+                          const ChebyshevWindow& window);
 
     std::tuple<double, double, double> evaluate(
         time::EpochTDB epoch) const override;

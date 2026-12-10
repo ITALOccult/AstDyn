@@ -31,8 +31,7 @@ public:
     void add_asteroid(
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start, time::EpochTDB end,
-        int degree = DEFAULT_CHEBYSHEV_DEGREE);
+        const ChebyshevWindow& window);
 
     /**
      * @brief Add a body from an SPK file.
@@ -40,14 +39,10 @@ public:
      * @param id Human-readable ID.
      * @param naif_id NAIF integer ID.
      * @param reader Initialized SPKReader.
-     * @param start Start epoch.
-     * @param end End epoch.
-     * @param degree Polynomial degree.
+     * @param window Interval and polynomial degree.
      */
     void add_system_body(const std::string& id, int naif_id,
-                         io::SPKReader& reader, time::EpochTDB start,
-                         time::EpochTDB end,
-                         int degree = DEFAULT_CHEBYSHEV_DEGREE);
+                         io::SPKReader& reader, const ChebyshevWindow& window);
 
     /**
      * @brief Aggiunge un satellite descritto dalla sua orbita attorno al
@@ -65,8 +60,7 @@ public:
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
         const OrbitingChebyshevEphemeris::OrbitaMutua& orbita,
-        time::EpochTDB start, time::EpochTDB end,
-        int degree = DEFAULT_CHEBYSHEV_DEGREE);
+        const ChebyshevWindow& window);
 
     /**
      * @brief Evaluate position and velocity for a specific body.

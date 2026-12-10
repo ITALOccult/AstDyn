@@ -90,8 +90,8 @@ int main(int argc, char** argv) {
 
     astrometry::ChebyshevEphemerisManager manager(cfg);
     manager.add_asteroid("820987", orbita,
-                         time::EpochTDB::from_mjd(mjd_tca - 0.2),
-                         time::EpochTDB::from_mjd(mjd_tca + 0.2));
+                         {time::EpochTDB::from_mjd(mjd_tca - 0.2),
+                          time::EpochTDB::from_mjd(mjd_tca + 0.2)});
 
     // geometria al TCA e derivate prime
     auto valuta = [&](double mjd, double& xi, double& eta, double& ra, double& dec) {

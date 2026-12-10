@@ -6,7 +6,7 @@
 #ifndef ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP
 #define ASTDYN_ASTROMETRY_ASTEROID_CHEBYSHEV_EPHEMERIS_HPP
 
-#include "astdyn/astrometry/ChebyshevDefaults.hpp"
+#include "astdyn/astrometry/ChebyshevWindow.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/time/epoch.hpp"
@@ -36,16 +36,12 @@ public:
      * @brief Construct and pre-calculate ephemeris.
      *
      * @param initial_elements Orbit at some epoch.
-     * @param start_time       Start of the interval.
-     * @param end_time         End of the interval.
+     * @param window           Interval and polynomial degree.
      * @param config           AstDyn configuration (propagator settings, etc.).
-     * @param degree           Chebyshev polynomial degree (default: 12).
      */
     AsteroidChebyshevEphemeris(
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        time::EpochTDB start_time, time::EpochTDB end_time,
-        const astdyn::AstDynConfig& config,
-        int degree = DEFAULT_CHEBYSHEV_DEGREE);
+        const ChebyshevWindow& window, const astdyn::AstDynConfig& config);
 
     /**
      * @brief Evaluate position at a specific epoch.

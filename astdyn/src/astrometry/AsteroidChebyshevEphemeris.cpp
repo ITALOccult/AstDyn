@@ -6,6 +6,7 @@
 #include "astdyn/astrometry/AsteroidChebyshevEphemeris.hpp"
 #include "astdyn/catalog/CatalogIntegration.hpp"
 #include "astdyn/AstDynEngine.hpp"
+#include "astdyn/astrometry/DailySegmentSpans.hpp"
 #include <cmath>
 #include <stdexcept>
 #include <algorithm>
@@ -14,37 +15,21 @@ namespace astdyn::astrometry {
 
 AsteroidChebyshevEphemeris::AsteroidChebyshevEphemeris(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-    time::EpochTDB start_time, time::EpochTDB end_time,
-    const astdyn::AstDynConfig& config, int degree)
-    : start_epoch_(start_time), end_epoch_(end_time) {
-    jd_start_ = start_time.jd();
-    jd_end_ = end_time.jd();
+    const ChebyshevWindow& window, const astdyn::AstDynConfig& config)
+    : start_epoch_(window.start), end_epoch_(window.end) {
+    jd_start_ = window.start.jd();
+    jd_end_ = window.end.jd();
 
     if (jd_end_ <= jd_start_) {
         throw std::invalid_argument(
             "AsteroidChebyshevEphemeris: end_time must be after start_time.");
     }
 
-    // Partition into daily segments (1 day = 1.0 JD)
-    // We aim for segments starting at floor(jd) + 0.5 (noon) or floor(jd)
-    // (midnight) For simplicity, we just divide the interval into 1-day chunks
-    // starting from jd_start_
-    double current_jd = jd_start_;
-    while (current_jd < jd_end_) {
-        double next_jd = std::min(current_jd + 1.0, jd_end_);
-        double segment_duration = next_jd - current_jd;
-
-        // center_epoch for fit_chebyshev
-        time::EpochTDB center =
-            time::EpochTDB::from_jd(current_jd + segment_duration / 2.0);
-
-        // Use the existing catalog utility to fit the segment
-        auto seg = catalog::fit_chebyshev(initial_elements, center,
-                                          segment_duration, config, degree);
-        segments_.push_back(std::move(seg));
-
-        current_jd = next_jd;
-    }
+    // One-day segments from jd_start_ (not aligned to midnight or noon).
+    for (const SegmentSpan& span : daily_segment_spans(jd_start_, jd_end_))
+        segments_.push_back(catalog::fit_chebyshev(
+            initial_elements, time::EpochTDB::from_jd(span.center_jd),
+            span.duration_days, config, window.degree));
 }
 
 std::tuple<double, double, double> AsteroidChebyshevEphemeris::evaluate(
