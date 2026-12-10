@@ -68,8 +68,8 @@ void set_shadow_centre(OccultationParameters& params) {
                                           params.star_dec_apparent.to_rad());
     const auto star_dir =
         math::Direction<core::GCRF>::from_xyz(k.x(), k.y(), k.z());
-    if (const auto sp = coordinates::shadow_point(params.xi_ca, params.eta_ca,
-                                                  star_dir, tt, ut1)) {
+    if (const auto sp = coordinates::shadow_point(
+            {params.xi_ca, params.eta_ca, star_dir}, tt, ut1)) {
         params.center_lat = sp->lat.angle();
         params.center_lon = sp->lon;
     }

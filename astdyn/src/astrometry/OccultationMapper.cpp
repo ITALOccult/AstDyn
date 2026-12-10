@@ -49,7 +49,7 @@ std::optional<GeoPoint> OccultationMapper::project_to_earth(
     const auto star_dir = math::Direction<core::GCRF>::from_xyz(
         std::cos(d) * std::cos(a), std::cos(d) * std::sin(a), std::sin(d));
 
-    const auto sp = coordinates::shadow_point(xi, eta, star_dir, tt, ut1);
+    const auto sp = coordinates::shadow_point({xi, eta, star_dir}, tt, ut1);
     if (!sp) return std::nullopt;  // the axis misses the Earth
 
     // sp->lat is a GeodeticLatitude: a geocentric one could not have got here.

@@ -224,16 +224,14 @@ OccultationEvent to_occult_event(const Candidate& cand,
     ev.double_star_code = 0;
     ev.k2_flag = "";
     {
-        Angle ra_app, dec_app;
         // Occult4's "apparent of date" includes the annual aberration.
-        if (pr.has_apparent_star)
-            coordinates::apparent_place(t_tt, pr.star_ra_apparent,
-                                        pr.star_dec_apparent, ra_app, dec_app);
-        else
-            coordinates::apparent_place(t_tt, s_ep.ra(), s_ep.dec(), ra_app,
-                                        dec_app);
-        ev.star_app_ra_h = ra_app.to_deg() / 15.0;
-        ev.star_app_dec_deg = dec_app.to_deg();
+        const auto app =
+            pr.has_apparent_star
+                ? coordinates::apparent_place(t_tt, pr.star_ra_apparent,
+                                              pr.star_dec_apparent)
+                : coordinates::apparent_place(t_tt, s_ep.ra(), s_ep.dec());
+        ev.star_app_ra_h = app.ra.to_deg() / 15.0;
+        ev.star_app_dec_deg = app.dec.to_deg();
     }
     ev.mag_drops_adjusted = 0;
     // Nessun controllo sulle stelle vicine viene eseguito. La specifica

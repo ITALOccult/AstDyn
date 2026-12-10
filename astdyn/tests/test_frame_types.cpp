@@ -116,8 +116,8 @@ TEST(FrameTypes, GeodeticConversionIsExactOnTheEllipsoid) {
 TEST(FrameTypes, ShadowAxisThroughGeocentreLandsOnEllipsoid) {
     const auto dir = Direction<GCRF>::from_xyz(std::cos(0.5)*std::cos(1.0),
                                                std::cos(0.5)*std::sin(1.0), std::sin(0.5));
-    auto p = coordinates::shadow_point(physics::Distance::from_km(0.0),
-                                       physics::Distance::from_km(0.0), dir,
+    auto p = coordinates::shadow_point({physics::Distance::from_km(0.0),
+                                        physics::Distance::from_km(0.0), dir},
                                        time::EpochTT::from_jd(2461236.5),
                                        time::EpochUT1::from_jd(2461236.5));
     ASSERT_TRUE(p.has_value());
@@ -127,8 +127,8 @@ TEST(FrameTypes, ShadowAxisThroughGeocentreLandsOnEllipsoid) {
 TEST(FrameTypes, AxisMissingEarthReturnsNullopt) {
     const auto dir = Direction<GCRF>::from_xyz(std::cos(0.5)*std::cos(1.0),
                                                std::cos(0.5)*std::sin(1.0), std::sin(0.5));
-    auto p = coordinates::shadow_point(physics::Distance::from_km(50000.0),
-                                       physics::Distance::from_km(0.0), dir,
+    auto p = coordinates::shadow_point({physics::Distance::from_km(50000.0),
+                                        physics::Distance::from_km(0.0), dir},
                                        time::EpochTT::from_jd(2461236.5),
                                        time::EpochUT1::from_jd(2461236.5));
     EXPECT_FALSE(p.has_value());

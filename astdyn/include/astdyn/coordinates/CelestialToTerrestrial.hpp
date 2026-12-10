@@ -55,7 +55,12 @@ namespace astdyn::coordinates {
 /// Earth Rotation Angle (IAU 2000).
 [[nodiscard]] astrometry::Angle earth_rotation_angle(time::EpochUT1 ut1);
 
-/// CIP coordinates X, Y in GCRS (IAU 2006/2000A).
+/// Right ascension and declination on the true equator and equinox of date.
+struct EquatorOfDatePlace {
+    astrometry::Angle ra;
+    astrometry::Angle dec;
+};
+
 /**
  * @brief Apparent place: ICRS -> true equator and equinox of date.
  *
@@ -63,10 +68,11 @@ namespace astdyn::coordinates {
  * applied, so this is the "of date" position rather than the fully apparent
  * one.
  */
-void apparent_place(time::EpochTT tt, astrometry::Angle ra_icrs,
-                    astrometry::Angle dec_icrs, astrometry::Angle& ra_date,
-                    astrometry::Angle& dec_date);
+[[nodiscard]] EquatorOfDatePlace apparent_place(time::EpochTT tt,
+                                                astrometry::Angle ra_icrs,
+                                                astrometry::Angle dec_icrs);
 
+/// CIP coordinates X, Y in GCRS (IAU 2006/2000A).
 void cip_xy(time::EpochTT tt, astrometry::Angle& X, astrometry::Angle& Y);
 
 /// A point on the Earth's surface. The latitude type is geodetic by
@@ -74,6 +80,14 @@ void cip_xy(time::EpochTT tt, astrometry::Angle& X, astrometry::Angle& Y);
 struct SurfacePoint {
     GeodeticLatitude lat;
     astrometry::Angle lon;
+};
+
+/// The shadow axis: through the fundamental-plane point (xi, eta), parallel
+/// to the star direction.
+struct ShadowAxis {
+    physics::Distance xi;
+    physics::Distance eta;
+    math::Direction<core::GCRF> star_dir;
 };
 
 /**
@@ -87,9 +101,8 @@ struct SurfacePoint {
  * swapped because EpochTT and EpochUT1 are distinct types.
  */
 [[nodiscard]] std::optional<SurfacePoint> shadow_point(
-    physics::Distance xi, physics::Distance eta,
-    const math::Direction<core::GCRF>& star_dir, time::EpochTT tt,
-    time::EpochUT1 ut1, const Ellipsoid& ellipsoid = Ellipsoid::wgs84());
+    const ShadowAxis& axis, time::EpochTT tt, time::EpochUT1 ut1,
+    const Ellipsoid& ellipsoid = Ellipsoid::wgs84());
 
 /**
  * @brief Rotation of fundamental-plane coordinates (xi, eta) from axes on the
