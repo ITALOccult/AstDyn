@@ -32,6 +32,8 @@ endforeach()
 target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
     ioccultcalc_requests.cpp ioccultcalc_bodies.cpp ioccultcalc_system.cpp
     ioccultcalc_outputs.cpp ioccultcalc_uncertainty.cpp)
+target_sources(satellite_band PRIVATE satellite_band_event.cpp
+    satellite_band_bands.cpp)
 
 install(TARGETS ioccultcalc bsp_info satellite_band RUNTIME DESTINATION bin)
 install(PROGRAMS ioccultcalc_setup.py scarica_gaia_satelliti.py DESTINATION bin)

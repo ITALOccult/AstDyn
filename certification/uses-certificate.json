@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 483,
-      "none": 31
+      "gold": 488,
+      "none": 30
     },
     "class": {
-      "gold": 478,
+      "gold": 480,
       "none": 52,
       "silver": 1
     },
     "function": {
-      "gold": 2659,
-      "none": 272,
+      "gold": 2675,
+      "none": 266,
       "silver": 9
     }
   },
@@ -110935,270 +110935,88 @@
       "language": "cpp",
       "lines": [
         1,
-        339
+        129
       ],
-      "sha256": "859af4ceb79934fe3a8f3b31e48b1ba6f814b9608c2fca83fa3d4ee5d004317e",
+      "sha256": "c2dbac50054e3d63927170e735aba1b2696be6ed5442132f15268f272b71c7dc",
       "metrics": {
-        "length_lines": 339,
+        "length_lines": 129,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 9
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 9,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "86FC-F32A-CB61-89DD",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C229-5C87-2230-F249",
       "children": [
+        {
+          "kind": "function",
+          "name": "add_input_options",
+          "path": "astdyn/tools/satellite_band.cpp",
+          "language": "cpp",
+          "lines": [
+            26,
+            42
+          ],
+          "sha256": "cf32cf1536f49caf07867ce53a71fc80828e759b9face4f40a05ff5ffa04e140",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 17,
+            "max_line_width": 80,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "667E-E57E-7AB6-9BAD",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_region_options",
+          "path": "astdyn/tools/satellite_band.cpp",
+          "language": "cpp",
+          "lines": [
+            44,
+            64
+          ],
+          "sha256": "72b9b4f5a46ce3af8e56814177bcbf3669c3e03d7df11f29c518148f9453d43a",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 21,
+            "max_line_width": 80,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2969-1007-C8CA-B7CC",
+          "children": []
+        },
         {
           "kind": "function",
           "name": "option_list",
           "path": "astdyn/tools/satellite_band.cpp",
           "language": "cpp",
           "lines": [
-            53,
-            89
+            66,
+            75
           ],
-          "sha256": "0fc8f1e044a19186afd86fb9e0f205a2a497e196b2a44fc48a464de3ac4ece29",
+          "sha256": "352881be5de514911ef1f33acd18eafd89f9d472030fe8dede401105452ee85d",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
-            "length_lines": 37,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 4,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 4,
-              "threshold": 0,
-              "operator": "==",
-              "line": 53,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 37,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 53,
-              "suppressed": false
-            }
-          ],
-          "score": 60,
-          "level": "none",
-          "certified": false,
-          "stamp": "CC0C-992C-0D56-E6CB",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "read_event",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            91,
-            99
-          ],
-          "sha256": "2715e8d5e93d5fd1a60eb4cb1c0bd8393c34da66a7c9c695be054e0090256326",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 1,
-            "length_lines": 9,
-            "max_line_width": 78,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "C1FE-D3D1-5B1D-5FC9",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "event_geometry",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            101,
-            115
-          ],
-          "sha256": "7ab238185138fa4724fb10303ac117e5d85e913d7dbf41b2f3ac8c478c7fac6b",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 2,
-            "length_lines": 15,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "1304-B3C9-E3A4-25C8",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "shadow_speed_km_s",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            118,
-            123
-          ],
-          "sha256": "720408d3ad1cec0794f392c64db62e63261db3ce3725660e7e4a75ff545c2739",
-          "metrics": {
-            "cyclomatic_complexity": 1,
-            "parameter_count": 1,
-            "length_lines": 6,
-            "max_line_width": 73,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "4845-880B-B384-FB77",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "primary_radius_km",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            125,
-            131
-          ],
-          "sha256": "9e68053e566e50b3cb8449ff0813685132b6fee7aebdddb2f594f4208e883a18",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 2,
-            "length_lines": 7,
-            "max_line_width": 79,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 1,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 1,
-              "threshold": 0,
-              "operator": "==",
-              "line": 125,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "7B13-25EA-B5A5-45B9",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "primary_sigma_km",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            136,
-            143
-          ],
-          "sha256": "3a88d37f6ede5ca785917aa562bcb4e68992b850b4bf5924bd65edf22156bfdb",
-          "metrics": {
-            "cyclomatic_complexity": 2,
-            "parameter_count": 2,
-            "length_lines": 8,
-            "max_line_width": 76,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "9A7E-AB1D-3B25-18D6",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "asteroid_number",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            146,
-            152
-          ],
-          "sha256": "0adc15f3def2ad3b8e93e2205742496d01fe8aec5c715255641aacb18049cd02",
-          "metrics": {
-            "cyclomatic_complexity": 4,
-            "parameter_count": 1,
-            "length_lines": 7,
-            "max_line_width": 65,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "4B0B-1AAB-AE3A-CAF3",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "models_of",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            154,
-            163
-          ],
-          "sha256": "3ec4dc10b2a086c22698a7d805f734682bdb1fbb83f11b30f00b81d15faa3e7b",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 2,
             "length_lines": 10,
             "max_line_width": 80,
             "generic_name": false,
@@ -111210,173 +111028,50 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "F4FC-2D4C-DD8B-7C8B",
+          "stamp": "5C38-EA27-0CED-A256",
           "children": []
         },
         {
           "kind": "function",
-          "name": "band_of",
+          "name": "region_of",
           "path": "astdyn/tools/satellite_band.cpp",
           "language": "cpp",
           "lines": [
-            177,
-            211
+            78,
+            87
           ],
-          "sha256": "bb19610ae286f2537c90cc099764ac254ad8ab679ad46788aa2017f817bb2a32",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 5,
-            "length_lines": 35,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-001",
-              "severity": "info",
-              "title": "Preferably at most 3 arguments",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 3,
-              "operator": "<=",
-              "line": 177,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 35,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 177,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-006",
-              "severity": "warning",
-              "title": "At most 4 parameters",
-              "metric": "parameter_count",
-              "value": 5,
-              "threshold": 4,
-              "operator": "<=",
-              "line": 177,
-              "suppressed": false
-            }
-          ],
-          "score": 71,
-          "level": "none",
-          "certified": false,
-          "stamp": "1A1C-D6AF-7CB0-A08C",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "band_json",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            213,
-            237
-          ],
-          "sha256": "aac4081a27aaa5c4c6b557b1c82f1335b0ddb9120f8fe23a6c11f31c698a25a1",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 1,
-            "length_lines": 25,
-            "max_line_width": 77,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 25,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 213,
-              "suppressed": false
-            }
-          ],
-          "score": 80,
-          "level": "none",
-          "certified": false,
-          "stamp": "C777-A887-F02F-136A",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "print_band",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            239,
-            265
-          ],
-          "sha256": "b05b82d3ba6f395e5f73e168c52ba09f09be5b0f160877f8796c276a868e0a30",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 1,
-            "length_lines": 27,
-            "max_line_width": 80,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 4,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 4,
-              "threshold": 0,
-              "operator": "==",
-              "line": 239,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 27,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 239,
-              "suppressed": false
-            }
-          ],
-          "score": 60,
-          "level": "none",
-          "certified": false,
-          "stamp": "61AD-DCAC-96C6-4946",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "write_samples",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            267,
-            277
-          ],
-          "sha256": "59357d63165c099773ebc436c98836539a185942113b1685a1a4681e2b3d8c67",
+          "sha256": "bfa501abe7d64c6a76dba18850e31d0997d07eec17c5f5df324ee4907f286db4",
           "metrics": {
             "cyclomatic_complexity": 2,
             "parameter_count": 2,
-            "length_lines": 11,
+            "length_lines": 10,
+            "max_line_width": 78,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "548C-EF73-9E5A-D6C9",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "report_satellite_band",
+          "path": "astdyn/tools/satellite_band.cpp",
+          "language": "cpp",
+          "lines": [
+            90,
+            109
+          ],
+          "sha256": "db6eceeac0d589671990dfe0d80862c75a697b847821974897e11010f9938b81",
+          "metrics": {
+            "cyclomatic_complexity": 4,
+            "parameter_count": 1,
+            "length_lines": 20,
             "max_line_width": 77,
             "generic_name": false,
             "swallowed_errors": 0,
@@ -111387,84 +111082,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "39E7-0118-B0CF-32BF",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "bands_of",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            279,
-            292
-          ],
-          "sha256": "728d1bfc5cb761e1f7f8c92bf794c6c717325222c9c42138cc6c4f25f6c27ca9",
-          "metrics": {
-            "cyclomatic_complexity": 3,
-            "parameter_count": 3,
-            "length_lines": 14,
-            "max_line_width": 74,
-            "generic_name": false,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "3FAE-3D66-3CC2-338D",
-          "children": []
-        },
-        {
-          "kind": "function",
-          "name": "run",
-          "path": "astdyn/tools/satellite_band.cpp",
-          "language": "cpp",
-          "lines": [
-            294,
-            319
-          ],
-          "sha256": "68e8e395b5449b634e88f0523159dd0a888794d6bcd70c111681712294f34ada",
-          "metrics": {
-            "cyclomatic_complexity": 5,
-            "parameter_count": 1,
-            "length_lines": 26,
-            "max_line_width": 78,
-            "generic_name": true,
-            "swallowed_errors": 0,
-            "magic_numbers": 0,
-            "duplicate_count": 0
-          },
-          "violations": [
-            {
-              "rule_id": "AD-004",
-              "severity": "info",
-              "title": "No generic operation names (process, execute, handle...)",
-              "metric": "generic_name",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 294,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 26,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 294,
-              "suppressed": false
-            }
-          ],
-          "score": 78,
-          "level": "none",
-          "certified": false,
-          "stamp": "1BA2-9FDE-AF04-CB65",
+          "stamp": "F99F-58B4-E5CC-F303",
           "children": []
         },
         {
@@ -111473,10 +111091,10 @@
           "path": "astdyn/tools/satellite_band.cpp",
           "language": "cpp",
           "lines": [
-            323,
-            339
+            113,
+            129
           ],
-          "sha256": "da788a62e0b7eb2a672e41a3896a50f5bb066cc8b50e5f204f17921c1603d27f",
+          "sha256": "27c1f589d2052d5578314b327f2633eff27c1a34c908089d374b0eda3cae6225",
           "metrics": {
             "cyclomatic_complexity": 3,
             "parameter_count": 2,
@@ -111491,10 +111109,663 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "0AE7-66A8-A7B3-C88A",
+          "stamp": "C5C9-F3F7-10AB-6BE1",
           "children": []
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/satellite_band_bands.cpp",
+      "path": "astdyn/tools/satellite_band_bands.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        164
+      ],
+      "sha256": "cf467dbb264b19b34b8bff869f7ffe6cce1cb10621ee39292496c16d9ab24ac4",
+      "metrics": {
+        "length_lines": 164,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "41CD-6434-CB5E-CFAA",
+      "children": [
+        {
+          "kind": "class",
+          "name": "satellite_band",
+          "path": "astdyn/tools/satellite_band_bands.cpp",
+          "language": "cpp",
+          "lines": [
+            14,
+            162
+          ],
+          "sha256": "83b994fd8e308eea3c22d831a27e215ec71e2f0977f70a6cb4a20b466f6ec100",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 21,
+            "length_lines": 149
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7565-3EA5-05FA-4E6A",
+          "children": [
+            {
+              "kind": "function",
+              "name": "satellite_band::smallest_satellite_radius_km",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                14,
+                21
+              ],
+              "sha256": "1238b3ba6664f9523e7614da89982b50dd83164dd3f511e2b5f3b2b450184371",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3ED6-EA58-15C2-A9CF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::place_stations",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                38
+              ],
+              "sha256": "69beabea33ecb3bcc746a510cab25ed00fce65b33a8febb4e909ca6e6dc58551",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1361-92BE-8E74-71F7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::band_of",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                56
+              ],
+              "sha256": "827a8f8859803ca761484b3420d0e939a0dc52214149d2dd86896c738bc1fb23",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 17,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6DB2-061A-7E2A-6DE0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::stations_json",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                67
+              ],
+              "sha256": "6d508fdb84deb3d02cda5cacaaa409dfcac6d7da6b7af5bbcfd957012e324ed7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9DA4-9061-FFDA-4472",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::coverage_json",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                74
+              ],
+              "sha256": "5fcd542c5fad550d0c2228d8e3eb5877be9d94a1d921fca4bc19efcf19146cff",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7EA6-A282-A6F7-5968",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::print_summary",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                76,
+                93
+              ],
+              "sha256": "47e00a03ae8a02760f538cc7c14d7b8cea0d2767055f41032e77ac34595ca91b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 18,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AE3A-7343-F106-D518",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::print_coverage",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                95,
+                101
+              ],
+              "sha256": "622049999aba832934a2df0ddb2cb04449fb03eab808c7a79c490ab6769ce2d2",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D415-583A-897C-56C8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::print_stations",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                103,
+                112
+              ],
+              "sha256": "38fa34a4646c2cc3e936d5322ccbbff3d6bd7c445a3f50ea7f040619de7ed378",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6DFA-D041-6151-D534",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::bands_of",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                116,
+                128
+              ],
+              "sha256": "1d4bf2d731a5370b1cf05b8a86b38274064c057be8596e8cc1890ecb289370ca",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B766-B2E8-F43B-4B2F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::band_json",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                130,
+                144
+              ],
+              "sha256": "3d2211332af264f3de11ef4b8179e8a376d975f0a7a67e181bd9f06591e63b2b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "86DF-A8DB-A5B4-3DBF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::print_band",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                146,
+                150
+              ],
+              "sha256": "6e80c7a5c7ae29cfdbb14f52205e0d3ad877b52ad175adacf8f1aed6693c1fd6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 35,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9B10-C0E8-BCAA-9ECC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::write_samples",
+              "path": "astdyn/tools/satellite_band_bands.cpp",
+              "language": "cpp",
+              "lines": [
+                152,
+                162
+              ],
+              "sha256": "59357d63165c099773ebc436c98836539a185942113b1685a1a4681e2b3d8c67",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DDD8-627E-5006-8F7D",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/satellite_band_constants.hpp",
+      "path": "astdyn/tools/satellite_band_constants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        32
+      ],
+      "sha256": "279a11572caa202e0812b2a5961bffe8b47c3bd2ef9e9f43e4823616521d2fdb",
+      "metrics": {
+        "length_lines": 32,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CA35-DA8D-856B-7EEF",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/satellite_band_event.cpp",
+      "path": "astdyn/tools/satellite_band_event.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        90
+      ],
+      "sha256": "726eb897092f0f44534e92f66e074e7cf43237654755d86beb97a001ea35dfc9",
+      "metrics": {
+        "length_lines": 90,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3A44-9862-7786-239D",
+      "children": [
+        {
+          "kind": "class",
+          "name": "satellite_band",
+          "path": "astdyn/tools/satellite_band_event.cpp",
+          "language": "cpp",
+          "lines": [
+            14,
+            88
+          ],
+          "sha256": "b5e1b893d214ccbd2e171239dfa5df78b262cb9c50c875a80daafefea652b457",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 20,
+            "length_lines": 75
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7A59-755A-ED60-538D",
+          "children": [
+            {
+              "kind": "function",
+              "name": "satellite_band::read_event",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                14,
+                23
+              ],
+              "sha256": "7cb8e6128ebbdaf812a45f6d10a07bbbb968d8bb82b1aedd06cce755894149fa",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4553-CED7-0B97-7894",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::event_geometry",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                39
+              ],
+              "sha256": "7ab238185138fa4724fb10303ac117e5d85e913d7dbf41b2f3ac8c478c7fac6b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F8C9-25E0-4286-E408",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::shadow_speed_km_s",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                47
+              ],
+              "sha256": "720408d3ad1cec0794f392c64db62e63261db3ce3725660e7e4a75ff545c2739",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3A78-B4CB-E94E-41B1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::primary_radius_km",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                55
+              ],
+              "sha256": "fe944750b3a54d463499618187126e6dc508fc29610a9b8ed2f48deb2f84676a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "15AA-DA6D-0BC6-0E75",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::primary_sigma_km",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                67
+              ],
+              "sha256": "66a30e71fc3f8c48ea1eff0f2adec8bc2e6d5c7ce19e8027aeb46e9b088e4562",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98F6-F04D-069A-4CAC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::asteroid_number",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                76
+              ],
+              "sha256": "0adc15f3def2ad3b8e93e2205742496d01fe8aec5c715255641aacb18049cd02",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9902-0338-577C-0587",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "satellite_band::models_of",
+              "path": "astdyn/tools/satellite_band_event.cpp",
+              "language": "cpp",
+              "lines": [
+                78,
+                88
+              ],
+              "sha256": "e83b53b80da187d66e787454fbb8a327a5c6e530f60e24e29ce321ae715da559",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D95C-1F43-1DFF-F2A3",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/satellite_band_parts.hpp",
+      "path": "astdyn/tools/satellite_band_parts.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        71
+      ],
+      "sha256": "39065773c857140bb8e7f1e64b7a9d9a41a2afb8ed2e0f3eefd668439099faa8",
+      "metrics": {
+        "length_lines": 71,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0DDA-630E-E26F-3F31",
+      "children": []
     },
     {
       "kind": "module",
@@ -113838,5 +114109,5 @@
       "children": []
     }
   ],
-  "certificate_id": "332B-DFF2-EC3A-6F7C"
+  "certificate_id": "A5FE-EE04-B990-5CFD"
 }
