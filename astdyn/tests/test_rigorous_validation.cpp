@@ -77,13 +77,12 @@ TEST(RigorousValidation, PropagationTest) {
     // Earth-like circular orbit in meters
     double a = 7000000.0; // 7000 km
     double mu = constants::GM_EARTH * 1e9; // km^3/s^2 to m^3/s^2
-    
+
     auto initial = physics::KeplerianStateTyped<core::GCRF>::from_traditional(
         time::EpochTDB::from_mjd(51544.5),
-        a / (constants::AU * 1000.0), 0.0, 0.0, 0.0, 0.0, 0.0,
-        physics::GravitationalParameter::from_si(mu)
-    );
-    
+        {a / (constants::AU * 1000.0), 0.0, 0.0, 0.0, 0.0, 0.0},
+        physics::GravitationalParameter::from_si(mu));
+
     double a_au = initial.a.to_au();
     double mu_au_d2 = initial.gm.to_au3_d2();
     double n_rad_day = std::sqrt(mu_au_d2 / (a_au * a_au * a_au));

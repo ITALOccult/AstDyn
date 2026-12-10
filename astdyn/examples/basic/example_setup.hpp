@@ -41,12 +41,12 @@ read_astdys_orbit(const std::string& path) {
     using astdyn::constants::RAD_TO_DEG;
     const auto elements = astdyn::io::parsers::OrbFitEQ1Parser().parse(path);
     return astdyn::physics::KeplerianStateTyped<astdyn::core::ECLIPJ2000>::
-        from_traditional(elements.epoch, elements.semi_major_axis,
-                         elements.eccentricity,
-                         elements.inclination * RAD_TO_DEG,
-                         elements.longitude_asc_node * RAD_TO_DEG,
-                         elements.argument_perihelion * RAD_TO_DEG,
-                         elements.mean_anomaly * RAD_TO_DEG);
+        from_traditional(elements.epoch,
+                         {elements.semi_major_axis, elements.eccentricity,
+                          elements.inclination * RAD_TO_DEG,
+                          elements.longitude_asc_node * RAD_TO_DEG,
+                          elements.argument_perihelion * RAD_TO_DEG,
+                          elements.mean_anomaly * RAD_TO_DEG});
 }
 
 }  // namespace examples

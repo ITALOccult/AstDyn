@@ -45,8 +45,8 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> orbita_bk290() {
     // Elementi AstDyS di 820987 (2015 BK290), epoca MJD 61200.0 TDT
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
         time::EpochTDB::from_mjd(EPOCA_BK290),
-        2.68777076554469, 0.103208119159221,
-        11.8524777541786, 253.159103985645, 98.1398343280325, 333.016364934386);
+        {2.68777076554469, 0.103208119159221, 11.8524777541786,
+         253.159103985645, 98.1398343280325, 333.016364934386});
 }
 
 AstDynEngine engine_standard() {
@@ -269,13 +269,17 @@ TEST(ValidazioneEsterna, SABA4AccettatoEPreciso) {
     c.propagator_settings.include_asteroids = c.propagator_settings.include_relativity = false;
     c.propagator_settings.include_earth_j2 = c.propagator_settings.include_sun_j2 = false;
     EXPECT_NO_THROW(e.set_config(c));
-    const auto k0 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(61200.0), 2.5, 0.3, 5.0, 30.0, 40.0, 0.0);
+    const auto k0 =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(61200.0),
+            {2.5, 0.3, 5.0, 30.0, 40.0, 0.0});
     e.set_initial_orbit(k0);
     const auto k = e.propagate_to(time::EpochTDB::from_mjd(61200.0 + 3652.5));
     const double n_deg = std::sqrt(constants::GMS / (2.5 * 2.5 * 2.5)) * 180.0 / M_PI;
-    const auto exact = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(61200.0 + 3652.5), 2.5, 0.3, 5.0, 30.0, 40.0, std::fmod(n_deg * 3652.5, 360.0));
+    const auto exact =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(61200.0 + 3652.5),
+            {2.5, 0.3, 5.0, 30.0, 40.0, std::fmod(n_deg * 3652.5, 360.0)});
     const double err_km = (propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k).position.to_eigen_si()
         - propagation::keplerian_to_cartesian<core::ECLIPJ2000>(exact).position.to_eigen_si()).norm() / 1000.0;
     EXPECT_LT(err_km, 1e-3) << err_km;
@@ -424,9 +428,11 @@ std::vector<double> horizons_errors_km(const HorizonsCase& c, const char* astero
         engine.set_config(cfg);
         const Eigen::Vector3d pos_m = c.pos0_au * AU_M;
         const Eigen::Vector3d vel_m_s = c.vel0_au_d * (AU_M / constants::SECONDS_PER_DAY);
-        const auto start = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
-            time::EpochTDB::from_jd(c.epoch_jd), pos_m.x(), pos_m.y(), pos_m.z(),
-            vel_m_s.x(), vel_m_s.y(), vel_m_s.z());
+        const auto start =
+            physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
+                time::EpochTDB::from_jd(c.epoch_jd),
+                {pos_m.x(), pos_m.y(), pos_m.z(), vel_m_s.x(), vel_m_s.y(),
+                 vel_m_s.z()});
         engine.set_initial_orbit(propagation::cartesian_to_keplerian<core::ECLIPJ2000>(start));
         const auto k = engine.propagate_to(time::EpochTDB::from_jd(oracle.jd));
         const Eigen::Vector3d pos_au =

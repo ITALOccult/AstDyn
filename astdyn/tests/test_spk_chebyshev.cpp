@@ -73,11 +73,11 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> ceres_astdys_orbit() {
         std::string(ASTDYN_TEST_DATA_DIR) +
         "/../../validation/data/astdys/1.eq1");
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        e.epoch, e.semi_major_axis, e.eccentricity,
-        e.inclination * constants::RAD_TO_DEG,
-        e.longitude_asc_node * constants::RAD_TO_DEG,
-        e.argument_perihelion * constants::RAD_TO_DEG,
-        e.mean_anomaly * constants::RAD_TO_DEG);
+        e.epoch, {e.semi_major_axis, e.eccentricity,
+                  e.inclination * constants::RAD_TO_DEG,
+                  e.longitude_asc_node * constants::RAD_TO_DEG,
+                  e.argument_perihelion * constants::RAD_TO_DEG,
+                  e.mean_anomaly * constants::RAD_TO_DEG});
 }
 
 /// The default force model of the IOccultCalc application.

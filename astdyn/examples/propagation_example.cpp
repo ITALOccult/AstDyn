@@ -39,15 +39,12 @@ int main() {
     // Mean motion n = sqrt(GMS / a^3) in rad/day
     double n = std::sqrt(GMS / (a_au * a_au * a_au));
     double m_rad = n * (epoch_jd_tdb - tp_jd_tdb);
-    
-    auto elements = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(epoch_mjd_tdb),
-        a_au, e, 
-        7.967893011038914, 
-        289.4707834155099, 
-        63.81392291128233, 
-        m_rad * constants::RAD_TO_DEG
-    );
+
+    auto elements =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(epoch_mjd_tdb),
+            {a_au, e, 7.967893011038914, 289.4707834155099, 63.81392291128233,
+             m_rad * constants::RAD_TO_DEG});
 
     // 2. Propagator Configuration
     HighPrecisionPropagator::Config config;

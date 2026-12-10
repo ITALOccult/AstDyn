@@ -250,10 +250,12 @@ physics::CartesianStateTyped<Frame> keplerian_to_cartesian(
     auto cart_legacy = keplerian_to_cartesian(legacy);
 
     return physics::CartesianStateTyped<Frame>::from_si(
-        kep.epoch, cart_legacy.position.x_si(), cart_legacy.position.y_si(),
-        cart_legacy.position.z_si(), cart_legacy.velocity.x_si(),
-        cart_legacy.velocity.y_si(), cart_legacy.velocity.z_si(),
-        cart_legacy.gravitational_parameter);
+        kep.epoch,
+        {cart_legacy.position.x_si(), cart_legacy.position.y_si(),
+         cart_legacy.position.z_si(), cart_legacy.velocity.x_si(),
+         cart_legacy.velocity.y_si(), cart_legacy.velocity.z_si()},
+        physics::GravitationalParameter::from_si(
+            cart_legacy.gravitational_parameter));
 }
 
 /**
@@ -274,11 +276,13 @@ physics::KeplerianStateTyped<Frame> cartesian_to_keplerian(
     auto kep_legacy = cartesian_to_keplerian(legacy);
 
     return physics::KeplerianStateTyped<Frame>::from_traditional(
-        cart.epoch, kep_legacy.semi_major_axis, kep_legacy.eccentricity,
-        kep_legacy.inclination * constants::RAD_TO_DEG,
-        kep_legacy.longitude_ascending_node * constants::RAD_TO_DEG,
-        kep_legacy.argument_perihelion * constants::RAD_TO_DEG,
-        kep_legacy.mean_anomaly * constants::RAD_TO_DEG, cart.gm);
+        cart.epoch,
+        {kep_legacy.semi_major_axis, kep_legacy.eccentricity,
+         kep_legacy.inclination * constants::RAD_TO_DEG,
+         kep_legacy.longitude_ascending_node * constants::RAD_TO_DEG,
+         kep_legacy.argument_perihelion * constants::RAD_TO_DEG,
+         kep_legacy.mean_anomaly * constants::RAD_TO_DEG},
+        cart.gm);
 }
 
 /**

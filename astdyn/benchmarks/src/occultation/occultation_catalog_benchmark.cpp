@@ -30,11 +30,12 @@ void run_test(const std::string& name, const std::string& config_json) {
         return;
     }
 
-    auto vesta_elements = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_jd(2461041.5), // 2026-01-01
-        2.3619, 0.0888, 7.14, 103.85, 151.20, 318.52, 
-        physics::GravitationalParameter::sun()
-    );
+    auto vesta_elements =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_jd(2461041.5),
+            {// 2026-01-01
+             2.3619, 0.0888, 7.14, 103.85, 151.20, 318.52},
+            physics::GravitationalParameter::sun());
 
     time::EpochTDB start = time::EpochTDB::from_jd(2461121.5); // 2026-03-21 12:00
     time::EpochTDB end   = time::EpochTDB::from_jd(2461122.5); // 2026-03-22 12:00

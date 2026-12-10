@@ -56,8 +56,9 @@ int main(int argc, char** argv) {
     cfg.ephemeris_type = EphemerisType::DE441;
     engine.set_config(cfg);
 
-    engine.set_initial_orbit(physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(epoca), a, ecc, inc, node, om, M));
+    engine.set_initial_orbit(
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(epoca), {a, ecc, inc, node, om, M}));
 
     auto obs = observations::RWOReader::readFile(rwo);
     std::cout << "osservazioni nel file: " << obs.size() << "\n";

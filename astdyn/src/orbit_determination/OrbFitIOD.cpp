@@ -40,7 +40,7 @@ orbfit::Vec3 observer_position_au(const observations::OpticalObservation& o,
     }
 
     auto dummy_state = physics::CartesianStateTyped<core::GCRF>::from_si(
-        t_tdb, R.x_si(), R.y_si(), R.z_si(), 0.0, 0.0, 0.0);
+        t_tdb, {R.x_si(), R.y_si(), R.z_si(), 0.0, 0.0, 0.0});
     auto r_eclip = dummy_state.cast_frame<core::ECLIPJ2000>().position;
     const double au_m = constants::AU * constants::METERS_PER_KM;
     return orbfit::Vec3(r_eclip.x_si() / au_m, r_eclip.y_si() / au_m,

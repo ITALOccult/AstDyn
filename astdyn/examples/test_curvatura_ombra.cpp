@@ -83,10 +83,11 @@ int main(int argc, char** argv) {
     cfg.ephemeris_file = eph;
     cfg.ephemeris_type = EphemerisType::DE441;
 
-    auto orbita = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(61200.0),
-        2.68777076554469, 0.103208119159221, 11.8524777541786,
-        253.159103985645, 98.1398343280325, 333.016364934386);
+    auto orbita =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(61200.0),
+            {2.68777076554469, 0.103208119159221, 11.8524777541786,
+             253.159103985645, 98.1398343280325, 333.016364934386});
 
     astrometry::ChebyshevEphemerisManager manager(cfg);
     manager.add_asteroid("820987", orbita,

@@ -92,8 +92,9 @@ int main(int argc, char** argv) {
     cfg.ephemeris_type = EphemerisType::DE441;
     engine.set_config(cfg);
 
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(epoch_mjd), a, ecc, inc, node, omega, M);
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(epoch_mjd), {a, ecc, inc, node, omega, M});
     auto cart0 = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(orbit);
 
     auto all_obs = observations::RWOReader::readFile(rwo);

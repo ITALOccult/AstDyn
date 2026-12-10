@@ -86,7 +86,8 @@ physics::CartesianStateTyped<core::GCRF> corrected_state(
     const Eigen::Vector3d r = state_vec.head<SPACE_DIMENSIONS>();
     const Eigen::Vector3d v = state_vec.tail<SPACE_DIMENSIONS>();
     return physics::CartesianStateTyped<core::GCRF>::from_si(
-        t_obs, r.x(), r.y(), r.z(), v.x(), v.y(), v.z(), x_pred.gm.to_m3_s2());
+        t_obs, {r.x(), r.y(), r.z(), v.x(), v.y(), v.z()},
+        physics::GravitationalParameter::from_si(x_pred.gm.to_m3_s2()));
 }
 
 /// Kalman gain, update, Joseph form for numerical stability/symmetry.

@@ -32,11 +32,12 @@ int main() {
     std::cout << "--- Searching Occultations for (4) Vesta ---" << std::endl;
     
     // Approximate elements for Vesta at epoch 2026-01-01
-    auto vesta_elements = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_jd(2461041.5), // 2026-01-01
-        2.3619, 0.0888, 7.14, 103.85, 151.20, 318.52, 
-        physics::GravitationalParameter::sun()
-    );
+    auto vesta_elements =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_jd(2461041.5),
+            {// 2026-01-01
+             2.3619, 0.0888, 7.14, 103.85, 151.20, 318.52},
+            physics::GravitationalParameter::sun());
 
     time::EpochTDB start = time::EpochTDB::from_jd(2461122.0); // 2026-03-22 12:00
     time::EpochTDB end   = time::EpochTDB::from_jd(2461122.16); // 2026-03-22 16:00

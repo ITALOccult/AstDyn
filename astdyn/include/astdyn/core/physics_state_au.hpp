@@ -124,8 +124,10 @@ struct CartesianStateAU {
         const double au_m = constants::AU * constants::METERS_PER_KM;
         const double aud_ms = au_m / constants::SECONDS_PER_DAY;
         return CartesianStateTyped<Frame>::from_si(
-            epoch, x * au_m, y * au_m, z * au_m, vx * aud_ms, vy * aud_ms,
-            vz * aud_ms, gm.to_m3_s2());
+            epoch,
+            {x * au_m, y * au_m, z * au_m, vx * aud_ms, vy * aud_ms,
+             vz * aud_ms},
+            physics::GravitationalParameter::from_si(gm.to_m3_s2()));
     }
 
     /// Export to raw Eigen vector [x, y, z, vx, vy, vz] for integrators

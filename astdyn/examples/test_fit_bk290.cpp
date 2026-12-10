@@ -40,14 +40,15 @@ int main(int argc, char** argv) {
     engine.set_config(cfg);
 
     // Orbita AstDyS di BK290 -- from_traditional vuole GRADI.
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(61200.0),
-        2.68777076554469,      // a [AU]
-        0.103208119159221,     // e
-        11.8524777541786,      // i [deg]
-        253.159103985645,      // node [deg]
-        98.1398343280325,      // omega [deg]
-        333.016364934386);     // M [deg]
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(61200.0),
+            {2.68777076554469,    // a [AU]
+             0.103208119159221,   // e
+             11.8524777541786,    // i [deg]
+             253.159103985645,    // node [deg]
+             98.1398343280325,    // omega [deg]
+             333.016364934386});  // M [deg]
     engine.set_initial_orbit(orbit);
     std::cout << "orbita: a=" << engine.orbit().a.to_au()
               << " e=" << engine.orbit().e

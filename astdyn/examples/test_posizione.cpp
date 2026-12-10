@@ -45,8 +45,9 @@ int main(int argc, char** argv) {
     if (const char* eph = std::getenv("ASTDYN_EPHEMERIS_PATH")) cfg.ephemeris_file = eph;
     cfg.ephemeris_type = EphemerisType::DE441;
 
-    auto orbita = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(ep), a, e, inc, node, peri, M);
+    auto orbita =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(ep), {a, e, inc, node, peri, M});
 
     const auto t = time::EpochTDB::from_mjd(t_req);
 

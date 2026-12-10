@@ -215,9 +215,11 @@ GaussIODResult GaussIOD::compute_from_three(
         (radius3 * f1 - radius1 * f3) / det / constants::SECONDS_PER_DAY;
 
     result.state = physics::CartesianStateTyped<core::GCRF>::from_si(
-        t2_tdb, radius2.x_si(), radius2.y_si(), radius2.z_si(), v2_vec.x_si(),
-        v2_vec.y_si(), v2_vec.z_si(),
-        physics::GravitationalParameter::sun().to_m3_s2());
+        t2_tdb,
+        {radius2.x_si(), radius2.y_si(), radius2.z_si(), v2_vec.x_si(),
+         v2_vec.y_si(), v2_vec.z_si()},
+        physics::GravitationalParameter::from_si(
+            physics::GravitationalParameter::sun().to_m3_s2()));
     result.success = true;
 
     return result;

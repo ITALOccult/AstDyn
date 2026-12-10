@@ -269,9 +269,11 @@ FitResult LeastSquaresFitter::fit(
             candidate_vec.head<6>() += dx_full * scale;
 
             candidate_state = physics::CartesianStateTyped<core::GCRF>::from_si(
-                result.state.epoch, candidate_vec[0], candidate_vec[1],
-                candidate_vec[2], candidate_vec[3], candidate_vec[4],
-                candidate_vec[5], result.state.gm.to_m3_s2());
+                result.state.epoch,
+                {candidate_vec[0], candidate_vec[1], candidate_vec[2],
+                 candidate_vec[3], candidate_vec[4], candidate_vec[5]},
+                physics::GravitationalParameter::from_si(
+                    result.state.gm.to_m3_s2()));
 
             candidate_residuals = residual_func(candidate_state, epoch);
             for (size_t i = 0; i < candidate_residuals.size(); ++i) {

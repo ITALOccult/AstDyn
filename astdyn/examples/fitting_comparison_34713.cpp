@@ -66,11 +66,13 @@ int main() {
         std::cout << "\nFit success. RMS RA: " << fit_result.rms_ra.value / 1000.0 << ", RMS Dec: " << fit_result.rms_dec.value / 1000.0 << " arcsec\n";
         // Convert OrbitalState to physics::KeplerianStateTyped for propagator
         const auto& fs = *fit_result.fitted_state;
-        auto engine_orbit = physics::KeplerianStateTyped<core::GCRF>::from_traditional(
-            initial_equ.epoch, fs.a(), fs.e(), fs.i() * constants::RAD_TO_DEG,
-            fs.raan() * constants::RAD_TO_DEG, fs.arg_peri() * constants::RAD_TO_DEG,
-            fs.m_anomaly() * constants::RAD_TO_DEG
-        );
+        auto engine_orbit =
+            physics::KeplerianStateTyped<core::GCRF>::from_traditional(
+                initial_equ.epoch,
+                {fs.a(), fs.e(), fs.i() * constants::RAD_TO_DEG,
+                 fs.raan() * constants::RAD_TO_DEG,
+                 fs.arg_peri() * constants::RAD_TO_DEG,
+                 fs.m_anomaly() * constants::RAD_TO_DEG});
         auto res_b = propagator.calculateGeocentricObservation(engine_orbit, target_jd_tdb, propagation::HighPrecisionPropagator::InputFrame::EQUATORIAL);
         auto state_b = propagator.propagate_cartesian(engine_orbit, target_mjd_tdb, propagation::HighPrecisionPropagator::InputFrame::EQUATORIAL);
         

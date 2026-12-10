@@ -81,8 +81,9 @@ int main(int argc, char** argv) {
     if (const char* eph = std::getenv("ASTDYN_EPHEMERIS_PATH")) cfg.ephemeris_file = eph;
     cfg.ephemeris_type = EphemerisType::DE441;
 
-    auto orbita = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(ep), a, e, inc, node, peri, M);
+    auto orbita =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(ep), {a, e, inc, node, peri, M});
 
     const double jd0 = time::EpochTDB::from_mjd(mjd0).jd();
     const auto centro = time::EpochTDB::from_jd(jd0 + giorni / 2.0);

@@ -79,11 +79,11 @@ EclipticElements orbit_from_state(const std::string& text) {
 EclipticElements orbit_from_eq1(const std::string& path) {
     const auto elements = io::parsers::OrbFitEQ1Parser().parse(path);
     return EclipticElements::from_traditional(
-        elements.epoch, elements.semi_major_axis, elements.eccentricity,
-        elements.inclination * constants::RAD_TO_DEG,
-        elements.longitude_asc_node * constants::RAD_TO_DEG,
-        elements.argument_perihelion * constants::RAD_TO_DEG,
-        elements.mean_anomaly * constants::RAD_TO_DEG);
+        elements.epoch, {elements.semi_major_axis, elements.eccentricity,
+                         elements.inclination * constants::RAD_TO_DEG,
+                         elements.longitude_asc_node * constants::RAD_TO_DEG,
+                         elements.argument_perihelion * constants::RAD_TO_DEG,
+                         elements.mean_anomaly * constants::RAD_TO_DEG});
 }
 
 EclipticElements read_orbit(const std::string& orbit) {

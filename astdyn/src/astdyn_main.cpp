@@ -245,12 +245,12 @@ int main(int argc, char** argv) {
 
             auto initial_typed = physics::
                 KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-                    initial.epoch, initial.semi_major_axis,
-                    initial.eccentricity,
-                    initial.inclination * constants::RAD_TO_DEG,
-                    initial.longitude_ascending_node * constants::RAD_TO_DEG,
-                    initial.argument_perihelion * constants::RAD_TO_DEG,
-                    initial.mean_anomaly * constants::RAD_TO_DEG,
+                    initial.epoch,
+                    {initial.semi_major_axis, initial.eccentricity,
+                     initial.inclination * constants::RAD_TO_DEG,
+                     initial.longitude_ascending_node * constants::RAD_TO_DEG,
+                     initial.argument_perihelion * constants::RAD_TO_DEG,
+                     initial.mean_anomaly * constants::RAD_TO_DEG},
                     physics::GravitationalParameter::sun());
             engine.set_initial_orbit(initial_typed);
         } else {

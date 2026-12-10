@@ -97,7 +97,7 @@ HorizonsClient::query_elements(const std::string& target,
         if (!a || !ec || !in_ || !om || !w || !ma)
             return std::unexpected(HorizonsError::ParsingError);
         return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-            epoch, *a, *ec, *in_, *om, *w, *ma,
+            epoch, {*a, *ec, *in_, *om, *w, *ma},
             physics::GravitationalParameter::sun());
     } catch (...) {
         return std::unexpected(HorizonsError::ParsingError);
@@ -143,8 +143,10 @@ HorizonsClient::query_vectors(const std::string& target,
                         ? constants::GM_EARTH
                         : constants::GM_SUN;
         return physics::CartesianStateTyped<core::GCRF>::from_si(
-            epoch, *x * 1000.0, *y * 1000.0, *z * 1000.0, *vx * 1000.0,
-            *vy * 1000.0, *vz * 1000.0, gm * 1e9);
+            epoch,
+            {*x * 1000.0, *y * 1000.0, *z * 1000.0, *vx * 1000.0, *vy * 1000.0,
+             *vz * 1000.0},
+            physics::GravitationalParameter::from_si(gm * 1e9));
     } catch (...) {
         return std::unexpected(HorizonsError::ParsingError);
     }

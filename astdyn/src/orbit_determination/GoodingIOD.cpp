@@ -320,9 +320,11 @@ bool GoodingIOD::solve_iteration(
         math::LambertSolver::solve(r1v_typed, r3v_typed, dt13, settings_.mu);
 
     final_state = physics::CartesianStateTyped<core::GCRF>::from_si(
-        t1, r1v_au.x() * constants::AU, r1v_au.y() * constants::AU,
-        r1v_au.z() * constants::AU, v1_typed.x_si(), v1_typed.y_si(),
-        v1_typed.z_si(), settings_.mu.to_m3_s2());
+        t1,
+        {r1v_au.x() * constants::AU, r1v_au.y() * constants::AU,
+         r1v_au.z() * constants::AU, v1_typed.x_si(), v1_typed.y_si(),
+         v1_typed.z_si()},
+        physics::GravitationalParameter::from_si(settings_.mu.to_m3_s2()));
 
     return true;
 }

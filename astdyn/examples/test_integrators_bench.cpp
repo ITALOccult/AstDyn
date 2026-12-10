@@ -52,8 +52,8 @@ static const std::vector<double> ARCHI = {0.1, 1.0, 10.0, 100.0, 1000.0, 3650.0}
 static physics::KeplerianStateTyped<core::ECLIPJ2000> orbita_bk290() {
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
         time::EpochTDB::from_mjd(EPOCA),
-        2.68777076554469, 0.103208119159221,
-        11.8524777541786, 253.159103985645, 98.1398343280325, 333.016364934386);
+        {2.68777076554469, 0.103208119159221, 11.8524777541786,
+         253.159103985645, 98.1398343280325, 333.016364934386});
 }
 
 static AstDynEngine make_engine(IntegratorType tipo, double tol) {

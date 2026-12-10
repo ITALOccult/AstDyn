@@ -79,11 +79,11 @@ public:
 
         result.fitted_orbit =
             physics::KeplerianStateTyped<core::GCRF>::from_traditional(
-                eq1_data.epoch, state.a(), state.e(),
-                state.i() * constants::RAD_TO_DEG,
-                state.raan() * constants::RAD_TO_DEG,
-                state.arg_peri() * constants::RAD_TO_DEG,
-                state.m_anomaly() * constants::RAD_TO_DEG);
+                eq1_data.epoch,
+                {state.a(), state.e(), state.i() * constants::RAD_TO_DEG,
+                 state.raan() * constants::RAD_TO_DEG,
+                 state.arg_peri() * constants::RAD_TO_DEG,
+                 state.m_anomaly() * constants::RAD_TO_DEG});
 
         result.rms_ra = api_result.rms_ra.value / 1000.0;  // mas -> arcsec
         result.rms_dec = api_result.rms_dec.value / 1000.0;
@@ -132,10 +132,10 @@ public:
         // Populate typed fitted_orbit (GCRF assumed if from memory for now?)
         result.fitted_orbit =
             physics::KeplerianStateTyped<core::GCRF>::from_traditional(
-                orbit.epoch, orbit.a, orbit.e, orbit.i * constants::RAD_TO_DEG,
-                orbit.Omega * constants::RAD_TO_DEG,
-                orbit.omega * constants::RAD_TO_DEG,
-                orbit.M * constants::RAD_TO_DEG);
+                orbit.epoch, {orbit.a, orbit.e, orbit.i * constants::RAD_TO_DEG,
+                              orbit.Omega * constants::RAD_TO_DEG,
+                              orbit.omega * constants::RAD_TO_DEG,
+                              orbit.M * constants::RAD_TO_DEG});
         result.rms_ra = 0.0;
         result.rms_dec = 0.0;
         result.num_observations = static_cast<int>(t_observations.size());
@@ -425,11 +425,12 @@ public:
             engine.set_config(conf);
 
             auto initial_ecl = physics::KeplerianStateTyped<core::ECLIPJ2000>::
-                from_traditional(cfg.orbit.epoch, cfg.orbit.a, cfg.orbit.e,
-                                 cfg.orbit.i * constants::RAD_TO_DEG,
-                                 cfg.orbit.Omega * constants::RAD_TO_DEG,
-                                 cfg.orbit.omega * constants::RAD_TO_DEG,
-                                 cfg.orbit.M * constants::RAD_TO_DEG);
+                from_traditional(cfg.orbit.epoch,
+                                 {cfg.orbit.a, cfg.orbit.e,
+                                  cfg.orbit.i * constants::RAD_TO_DEG,
+                                  cfg.orbit.Omega * constants::RAD_TO_DEG,
+                                  cfg.orbit.omega * constants::RAD_TO_DEG,
+                                  cfg.orbit.M * constants::RAD_TO_DEG});
             auto cart_ecl = propagation::keplerian_to_cartesian(initial_ecl);
             auto pos_eq = coordinates::ReferenceFrame::transform_pos<
                 core::ECLIPJ2000, core::GCRF>(cart_ecl.position);

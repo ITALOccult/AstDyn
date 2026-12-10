@@ -57,7 +57,8 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> elements_of(const HorizonsState& 
     const Eigen::Vector3d pos_m = s.pos_au * AU_M;
     const Eigen::Vector3d vel_m_s = s.vel_au_d * (AU_M / constants::SECONDS_PER_DAY);
     const auto cart = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
-        time::EpochTDB::from_jd(s.jd), pos_m.x(), pos_m.y(), pos_m.z(), vel_m_s.x(), vel_m_s.y(), vel_m_s.z());
+        time::EpochTDB::from_jd(s.jd), {pos_m.x(), pos_m.y(), pos_m.z(),
+                                        vel_m_s.x(), vel_m_s.y(), vel_m_s.z()});
     return propagation::cartesian_to_keplerian<core::ECLIPJ2000>(cart);
 }
 
@@ -120,7 +121,8 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> elements_at(const KeplerOrbit& o,
     const double n_deg_d = std::sqrt(constants::GMS / (o.a_au * o.a_au * o.a_au)) * 180.0 / M_PI;
     const double m_deg = std::fmod(o.m0_deg + n_deg_d * (jd - o.epoch_jd), 360.0);
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_jd(jd), o.a_au, o.e, o.i_deg, o.node_deg, o.peri_deg, m_deg);
+        time::EpochTDB::from_jd(jd),
+        {o.a_au, o.e, o.i_deg, o.node_deg, o.peri_deg, m_deg});
 }
 
 Eigen::Vector3d kepler_position_au(const KeplerOrbit& o, double jd) {
@@ -385,8 +387,9 @@ double aas_energy_error(bool is_time_symmetric, double orbits) {
     propagation::Propagator prop(aas, std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const double a = 2.5;
     const double period = 2.0 * M_PI * std::sqrt(a * a * a / constants::GMS);
-    const auto k0 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_jd(2461200.5), a, 0.6, 5.0, 30.0, 40.0, 0.0);
+    const auto k0 =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_jd(2461200.5), {a, 0.6, 5.0, 30.0, 40.0, 0.0});
     const auto c0 = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(k0);
     auto energy = [](const physics::CartesianStateTyped<core::ECLIPJ2000>& c) {
         const Eigen::Vector3d r = c.position.to_eigen_si() / AU_M;

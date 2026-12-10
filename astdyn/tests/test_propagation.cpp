@@ -208,10 +208,8 @@ TEST(TwoBodyPropagatorTest, CircularOrbitPeriod) {
     // Circular orbit should return to same position after one period
     auto kep = physics::KeplerianStateTyped<core::GCRF>::from_traditional(
         time::EpochTDB::from_mjd(constants::MJD2000),
-        1.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-        physics::GravitationalParameter::sun()
-    );
-    
+        {1.0, 0.0, 0.0, 0.0, 0.0, 0.0}, physics::GravitationalParameter::sun());
+
     double a_au = kep.a.to_au();
     double mu_au_d2 = kep.gm.to_au3_d2();
     double n_rad_day = std::sqrt(mu_au_d2 / (a_au * a_au * a_au));
@@ -234,10 +232,8 @@ TEST(TwoBodyPropagatorTest, CircularOrbitPeriod) {
 TEST(TwoBodyPropagatorTest, MeanAnomalyProgression) {
     auto kep = physics::KeplerianStateTyped<core::GCRF>::from_traditional(
         time::EpochTDB::from_mjd(constants::MJD2000),
-        2.5, 0.2, 0.0, 0.0, 0.0, 0.0,
-        physics::GravitationalParameter::sun()
-    );
-    
+        {2.5, 0.2, 0.0, 0.0, 0.0, 0.0}, physics::GravitationalParameter::sun());
+
     double a_au = kep.a.to_au();
     double mu_au_d2 = kep.gm.to_au3_d2();
     double n = std::sqrt(mu_au_d2 / (a_au * a_au * a_au));
@@ -271,16 +267,13 @@ TEST(PropagationTest, EnergyConservationTwoBody) {
     double energy0 = cart0_legacy.energy();
     
     // Build typed state for the propagator
-    physics::CartesianStateTyped<core::GCRF> cart0 = physics::CartesianStateTyped<core::GCRF>::from_si(
-        time::EpochTDB::from_mjd(kep.epoch.mjd()),
-        cart0_legacy.position.x_si(),
-        cart0_legacy.position.y_si(),
-        cart0_legacy.position.z_si(),
-        cart0_legacy.velocity.x_si(),
-        cart0_legacy.velocity.y_si(),
-        cart0_legacy.velocity.z_si(),
-        constants::GM_SUN * 1e9
-    );
+    physics::CartesianStateTyped<core::GCRF> cart0 =
+        physics::CartesianStateTyped<core::GCRF>::from_si(
+            time::EpochTDB::from_mjd(kep.epoch.mjd()),
+            {cart0_legacy.position.x_si(), cart0_legacy.position.y_si(),
+             cart0_legacy.position.z_si(), cart0_legacy.velocity.x_si(),
+             cart0_legacy.velocity.y_si(), cart0_legacy.velocity.z_si()},
+            physics::GravitationalParameter::from_si(constants::GM_SUN * 1e9));
 
     // Propagate using numerical integration (two-body only)
     auto integrator = std::make_unique<RKF78Integrator>(0.1, 1e-10);

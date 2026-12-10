@@ -42,9 +42,10 @@ int main() {
     cfg.ephemeris_type = EphemerisType::DE441;
 
     // (22) Kalliope — elementi AstDyS, epoca MJD 61200
-    auto kalliope = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(61200.0),
-        2.9095, 0.0996, 13.702, 66.02, 356.0, 120.0);
+    auto kalliope =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(61200.0),
+            {2.9095, 0.0996, 13.702, 66.02, 356.0, 120.0});
 
     OrbitingChebyshevEphemeris::OrbitaMutua linus;
     linus.a_km = 1099.0;

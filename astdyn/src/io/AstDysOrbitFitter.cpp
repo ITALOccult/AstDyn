@@ -357,9 +357,10 @@ AstDysOrbitFitter::equinoctial_to_keplerian(double a, double h, double k,
     // (il *AU era una doppia conversione -> a ~1.5e8x troppo grande -> orbita
     // assurda -> propagazione fuori range temporale).
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        epoch, a, e, i_rad * constants::RAD_TO_DEG,
-        Omega * constants::RAD_TO_DEG, omega * constants::RAD_TO_DEG,
-        M * constants::RAD_TO_DEG, physics::GravitationalParameter::sun());
+        epoch,
+        {a, e, i_rad * constants::RAD_TO_DEG, Omega * constants::RAD_TO_DEG,
+         omega * constants::RAD_TO_DEG, M * constants::RAD_TO_DEG},
+        physics::GravitationalParameter::sun());
 }
 
 std::string AstDysOrbitFitter::detect_format(const std::string& filename) {

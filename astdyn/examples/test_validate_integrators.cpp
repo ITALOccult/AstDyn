@@ -43,10 +43,11 @@ static void test_integrator(const char* name, IntegratorType itype, double tol) 
         cfg.ephemeris_type = EphemerisType::DE441;
         engine.set_config(cfg);
 
-        auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-            time::EpochTDB::from_mjd(61200.0),
-            2.68777076554469, 0.103208119159221,
-            11.8524777541786, 253.159103985645, 98.1398343280325, 333.016364934386);
+        auto orbit =
+            physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+                time::EpochTDB::from_mjd(61200.0),
+                {2.68777076554469, 0.103208119159221, 11.8524777541786,
+                 253.159103985645, 98.1398343280325, 333.016364934386});
         engine.set_initial_orbit(orbit);
 
         std::cout << std::left << std::setw(8) << name

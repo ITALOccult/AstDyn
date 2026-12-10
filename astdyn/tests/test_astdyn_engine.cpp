@@ -75,11 +75,10 @@ TEST_F(AstDynEngineTest, TopLevelAsteroidSpkOverridesWhenSet) {
 
 // Test 3: Set initial orbit
 TEST_F(AstDynEngineTest, SetInitialOrbit) {
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit);
     
     EXPECT_TRUE(engine->has_orbit());
@@ -121,11 +120,10 @@ TEST_F(AstDynEngineTest, ClearObservations) {
 // Test 6: Propagate orbit
 TEST_F(AstDynEngineTest, PropagateOrbit) {
     // Set initial orbit
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit);
     
     // Propagate 100 days forward
@@ -141,11 +139,10 @@ TEST_F(AstDynEngineTest, PropagateOrbit) {
 // Test 7: Compute ephemeris
 TEST_F(AstDynEngineTest, ComputeEphemeris) {
     // Set initial orbit
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit);
     
     // Generate ephemeris
@@ -171,11 +168,10 @@ TEST_F(AstDynEngineTest, VerboseMode) {
 
 // Test 9: Orbit without observations (should fail fit)
 TEST_F(AstDynEngineTest, FitOrbitWithoutObservations) {
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit);
     
     // Should throw because no observations
@@ -202,20 +198,18 @@ TEST_F(AstDynEngineTest, EphemerisWithoutOrbit) {
 // Test 12: Multiple orbits - verify update
 TEST_F(AstDynEngineTest, UpdateOrbit) {
     // Set first orbit
-    auto orbit1 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit1 =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit1);
     EXPECT_DOUBLE_EQ(engine->orbit().a.to_au(), 2.5);
     
     // Update to different orbit
-    auto orbit2 = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60100.0),
-        3.0, 0.15, 0.2, 0.6, 1.1, 0.5
-    );
-    
+    auto orbit2 =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60100.0), {3.0, 0.15, 0.2, 0.6, 1.1, 0.5});
+
     engine->set_initial_orbit(orbit2);
     EXPECT_DOUBLE_EQ(engine->orbit().a.to_au(), 3.0);
     EXPECT_DOUBLE_EQ(engine->orbit().e, 0.15);
@@ -239,11 +233,10 @@ TEST_F(AstDynEngineTest, PropagatorSettings) {
 // Test 14: Long ephemeris generation
 TEST_F(AstDynEngineTest, LongEphemeris) {
     // Set initial orbit
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     engine->set_initial_orbit(orbit);
     
     // Generate 1 year ephemeris with 10-day steps
@@ -260,11 +253,10 @@ TEST_F(AstDynEngineTest, LongEphemeris) {
 
 // Test 15: Integration with different tolerances
 TEST_F(AstDynEngineTest, DifferentTolerances) {
-    auto orbit = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        time::EpochTDB::from_mjd(60000.0),
-        2.5, 0.1, 0.1, 0.5, 1.0, 0.0
-    );
-    
+    auto orbit =
+        physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+            time::EpochTDB::from_mjd(60000.0), {2.5, 0.1, 0.1, 0.5, 1.0, 0.0});
+
     // Test with tight tolerance
     AstDynConfig config = engine->config();
     config.tolerance = 1e-14;

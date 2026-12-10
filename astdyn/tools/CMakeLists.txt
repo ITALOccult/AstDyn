@@ -35,6 +35,7 @@ target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
 
 install(TARGETS ioccultcalc bsp_info satellite_band RUNTIME DESTINATION bin)
 install(PROGRAMS ioccultcalc_setup.py scarica_gaia_satelliti.py DESTINATION bin)
+install(FILES gaia_satelliti_costanti.py DESTINATION bin)
 
 if(ASTDYN_BUILD_DEVELOPMENT_TOOLS)
     set(DEVELOPMENT_TOOLS

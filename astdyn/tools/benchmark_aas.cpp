@@ -40,8 +40,7 @@ CartesianStateTyped<GCRF> get_ceres_initial() {
 CartesianStateTyped<GCRF> get_icarus_initial() {
     auto epoch = time::EpochTDB::from_mjd(60479.0);
     auto icarus = KeplerianStateTyped<GCRF>::from_traditional(
-        epoch, 1.078, 0.827, 22.8, 88.0, 31.3, 0.0
-    );
+        epoch, {1.078, 0.827, 22.8, 88.0, 31.3, 0.0});
     return propagation::keplerian_to_cartesian<GCRF>(icarus);
 }
 

@@ -3,10 +3,24 @@
 
 #include "astdyn/math/frame_algebra.hpp"
 #include "astdyn/core/physics_types.hpp"
+#include "astdyn/core/Types.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/astrometry/sky_types.hpp"
 
 namespace astdyn::physics {
+
+/**
+ * @brief Cartesian position (m) and velocity (m/s) components, as read
+ * from files or untyped vectors.
+ */
+struct CartesianComponentsSi {
+    double x_m;
+    double y_m;
+    double z_m;
+    double vx_m_s;
+    double vy_m_s;
+    double vz_m_s;
+};
 
 /**
  * @brief Strongly-typed Cartesian State Vector
@@ -29,14 +43,17 @@ struct CartesianStateTyped {
                         GravitationalParameter g)
         : epoch(t), position(p), velocity(v), gm(g) {}
 
-    // Factory method for creating from SI components
+    /** @brief State from SI components (m, m/s) in this frame. */
     [[nodiscard]] static CartesianStateTyped from_si(
-        time::EpochTDB t, double rx, double ry, double rz, double vx, double vy,
-        double vz, double gm_val = constants::GM_SUN * 1e9) {
+        time::EpochTDB t, const CartesianComponentsSi& components,
+        GravitationalParameter g = GravitationalParameter::sun()) {
         return CartesianStateTyped(
-            t, math::Vector3<Frame, Distance>::from_si(rx, ry, rz),
-            math::Vector3<Frame, Velocity>::from_si(vx, vy, vz),
-            GravitationalParameter::from_si(gm_val));
+            t,
+            math::Vector3<Frame, Distance>::from_si(
+                components.x_m, components.y_m, components.z_m),
+            math::Vector3<Frame, Velocity>::from_si(
+                components.vx_m_s, components.vy_m_s, components.vz_m_s),
+            g);
     }
 
     [[nodiscard]] static CartesianStateTyped from_si(
@@ -47,16 +64,16 @@ struct CartesianStateTyped {
     }
 
     // Convert to un-typed Eigen state vector (r, v) in SI
-    [[nodiscard]] Eigen::Matrix<double, 6, 1> to_eigen_si() const {
-        Eigen::Matrix<double, 6, 1> state;
+    [[nodiscard]] Vector6d to_eigen_si() const {
+        Vector6d state;
         state << position.x_si(), position.y_si(), position.z_si(),
             velocity.x_si(), velocity.y_si(), velocity.z_si();
         return state;
     }
 
     // Convert to un-typed Eigen state vector (r, v) in AU / AU/day
-    [[nodiscard]] Eigen::Matrix<double, 6, 1> to_eigen_au_aud() const {
-        Eigen::Matrix<double, 6, 1> state;
+    [[nodiscard]] Vector6d to_eigen_au_aud() const {
+        Vector6d state;
         state << Distance::from_si(position.x_si()).to_au(),
             Distance::from_si(position.y_si()).to_au(),
             Distance::from_si(position.z_si()).to_au(),
@@ -76,9 +93,9 @@ struct CartesianStateTyped {
                 Distance::from_au(y[0]).to_m(), Distance::from_au(y[1]).to_m(),
                 Distance::from_au(y[2]).to_m()),
             math::Vector3<Frame, Velocity>::from_si(
-                Velocity::from_au_d(y[3]).to_ms(),
-                Velocity::from_au_d(y[4]).to_ms(),
-                Velocity::from_au_d(y[5]).to_ms()),
+                Velocity::from_au_d(y[SPACE_DIMENSIONS]).to_ms(),
+                Velocity::from_au_d(y[SPACE_DIMENSIONS + 1]).to_ms(),
+                Velocity::from_au_d(y[SPACE_DIMENSIONS + 2]).to_ms()),
             g);
     }
 
@@ -91,7 +108,23 @@ struct CartesianStateTyped {
 };
 
 /**
+ * @brief Keplerian elements in the units of the orbit databases
+ * (AU and degrees), as read from MPC, AstDyS or Horizons.
+ */
+struct TraditionalElements {
+    double a_au;
+    double e;
+    double i_deg;
+    double node_deg;
+    double omega_deg;
+    double M_deg;
+};
+
+/**
  * @brief Strongly-typed Keplerian Elements
+ *
+ * An aggregate: build it with designated or positional braces, or with
+ * from_traditional().
  */
 template <typename Frame>
 struct KeplerianStateTyped {
@@ -104,21 +137,6 @@ struct KeplerianStateTyped {
     astrometry::Angle M;      // mean anomaly
     GravitationalParameter gm = GravitationalParameter::sun();
 
-    KeplerianStateTyped() = default;
-
-    KeplerianStateTyped(time::EpochTDB t, Distance semi, double ecc,
-                        astrometry::Angle inc, astrometry::Angle raan,
-                        astrometry::Angle argp, astrometry::Angle ma,
-                        GravitationalParameter g)
-        : epoch(t),
-          a(semi),
-          e(ecc),
-          i(inc),
-          node(raan),
-          omega(argp),
-          M(ma),
-          gm(g) {}
-
     /**
      * @brief Factory for importing from traditional astronomical databases
      * (MPC, AstDys, etc.)
@@ -129,18 +147,21 @@ struct KeplerianStateTyped {
      *
      * Example for AstDys (Ecliptic J2000):
      *   auto k = KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-     *       EpochTDB::from_mjd(mjd), a_au, e, i_deg, node_deg, omega_deg,
-     * M_deg);
+     *       EpochTDB::from_mjd(mjd),
+     *       {a_au, e, i_deg, node_deg, omega_deg, M_deg});
      */
     [[nodiscard]] static KeplerianStateTyped from_traditional(
-        time::EpochTDB t, double a_au, double ecc, double i_deg,
-        double node_deg, double omega_deg, double M_deg,
+        time::EpochTDB t, const TraditionalElements& elements,
         GravitationalParameter gm_val = GravitationalParameter::sun()) {
-        return KeplerianStateTyped(t, Distance::from_au(a_au), ecc,
-                                   astrometry::Angle::from_deg(i_deg),
-                                   astrometry::Angle::from_deg(node_deg),
-                                   astrometry::Angle::from_deg(omega_deg),
-                                   astrometry::Angle::from_deg(M_deg), gm_val);
+        return KeplerianStateTyped{
+            t,
+            Distance::from_au(elements.a_au),
+            elements.e,
+            astrometry::Angle::from_deg(elements.i_deg),
+            astrometry::Angle::from_deg(elements.node_deg),
+            astrometry::Angle::from_deg(elements.omega_deg),
+            astrometry::Angle::from_deg(elements.M_deg),
+            gm_val};
     }
 
     [[nodiscard]] double period_days() const {

@@ -111,11 +111,12 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> ecliptic_orbit(
     const propagation::EquinoctialElements& equ) {
     const auto kep = propagation::equinoctial_to_keplerian(equ);
     return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-        equ.epoch, kep.semi_major_axis, kep.eccentricity,
-        kep.inclination * constants::RAD_TO_DEG,
-        kep.longitude_ascending_node * constants::RAD_TO_DEG,
-        kep.argument_perihelion * constants::RAD_TO_DEG,
-        kep.mean_anomaly * constants::RAD_TO_DEG,
+        equ.epoch,
+        {kep.semi_major_axis, kep.eccentricity,
+         kep.inclination * constants::RAD_TO_DEG,
+         kep.longitude_ascending_node * constants::RAD_TO_DEG,
+         kep.argument_perihelion * constants::RAD_TO_DEG,
+         kep.mean_anomaly * constants::RAD_TO_DEG},
         physics::GravitationalParameter::sun());
 }
 
