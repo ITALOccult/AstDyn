@@ -1,11 +1,47 @@
 #include <astdyn/catalog/gaia/types.h>
-#include <sstream>
-#include <iomanip>
+
 #include <cmath>
+#include <iomanip>
+#include <sstream>
 #include <vector>
 
 namespace ioc {
 namespace gaia {
+
+namespace {
+
+namespace k = type_constants;
+
+bool is_in_sky(double ra, double dec) {
+    return ra >= 0.0 && ra < k::FULL_TURN_DEG && dec >= -k::POLE_DEC_DEG &&
+           dec <= k::POLE_DEC_DEG;
+}
+
+/// NaN fails every comparison, so it is never rejected here (as before).
+bool is_outside_sky(double ra, double dec) {
+    return ra < 0.0 || ra >= k::FULL_TURN_DEG || dec < -k::POLE_DEC_DEG ||
+           dec > k::POLE_DEC_DEG;
+}
+
+bool is_implausible_magnitude(double g_mag) {
+    return g_mag < k::BRIGHTEST_G_MAG || g_mag > k::FAINTEST_G_MAG;
+}
+
+void add_designation(std::vector<std::string>& designations,
+                     const std::string& prefix, const std::string& value) {
+    if (!value.empty()) designations.push_back(prefix + value);
+}
+
+std::string joined(const std::vector<std::string>& parts) {
+    std::string result;
+    for (size_t i = 0; i < parts.size(); ++i) {
+        if (i > 0) result += " | ";
+        result += parts[i];
+    }
+    return result;
+}
+
+}  // namespace
 
 // =============================================================================
 // GaiaStar Implementation
@@ -31,22 +67,9 @@ GaiaStar::GaiaStar()
       ruwe(0.0) {}
 
 bool GaiaStar::isValid() const {
-    // Check basic validity criteria
-    if (source_id <= 0) return false;
-
-    // RA range [0, 360)
-    if (ra < 0.0 || ra >= 360.0) return false;
-
-    // Dec range [-90, 90]
-    if (dec < -90.0 || dec > 90.0) return false;
-
-    // G magnitude should be reasonable
-    if (phot_g_mean_mag < -5.0 || phot_g_mean_mag > 30.0) return false;
-
-    // Parallax error should be positive
-    if (parallax_error < 0.0) return false;
-
-    return true;
+    return source_id > 0 && !is_outside_sky(ra, dec) &&
+           !is_implausible_magnitude(phot_g_mean_mag) &&
+           !(parallax_error < 0.0);
 }
 
 double GaiaStar::getBpRpColor() const {
@@ -63,58 +86,27 @@ std::string GaiaStar::getDesignation() const {
 }
 
 std::string GaiaStar::getAllDesignations() const {
-    std::vector<std::string> designations;
-
-    // Add Gaia designation (always present)
-    designations.push_back("Gaia DR3 " + std::to_string(source_id));
-
-    // Add other catalog designations if available
-    if (!sao_designation.empty()) {
-        designations.push_back("SAO " + sao_designation);
-    }
-
-    if (!tycho2_designation.empty()) {
-        designations.push_back("TYC " + tycho2_designation);
-    }
-
-    if (!hd_designation.empty()) {
-        designations.push_back("HD " + hd_designation);
-    }
-
-    if (!hip_designation.empty()) {
-        designations.push_back("HIP " + hip_designation);
-    }
-
-    if (!common_name.empty()) {
-        designations.push_back(common_name);
-    }
-
-    // Join all designations with " | "
-    std::string result;
-    for (size_t i = 0; i < designations.size(); ++i) {
-        if (i > 0) result += " | ";
-        result += designations[i];
-    }
-
-    return result;
+    std::vector<std::string> designations{"Gaia DR3 " +
+                                          std::to_string(source_id)};
+    add_designation(designations, "SAO ", sao_designation);
+    add_designation(designations, "TYC ", tycho2_designation);
+    add_designation(designations, "HD ", hd_designation);
+    add_designation(designations, "HIP ", hip_designation);
+    add_designation(designations, "", common_name);
+    return joined(designations);
 }
 
+// Gaia DR3 epoch is J2016.0 = JD 2457389.0 TCB, taken here as TDB.
 GaiaStar GaiaStar::propagateToEpoch(double mjd_tdb) const {
     GaiaStar result = *this;
-
-    // Gaia DR3 epoch is J2016.0 = JD 2457389.0 TCB
-    // We approximate to JD 2457389.0 TDB for convenience
-    const double MJD_GAIA_DR3 = 2457389.0 - 2400000.5;
-    double dt_years = (mjd_tdb - MJD_GAIA_DR3) / 365.25;
-
-    if (std::abs(dt_years) < 1e-9) return result;
-
-    double cos_dec = std::cos(dec * M_PI / 180.0);
-    if (std::abs(cos_dec) > 1e-6) {
-        result.ra += (pmra * dt_years / 3600000.0) / cos_dec;
+    const double MJD_GAIA_DR3 = k::JD_J2016 - k::JD_MINUS_MJD;
+    double dt_years = (mjd_tdb - MJD_GAIA_DR3) / k::DAYS_PER_JULIAN_YEAR;
+    if (std::abs(dt_years) < k::MIN_PROPAGATION_YEARS) return result;
+    double cos_dec = std::cos(dec * M_PI / k::HALF_TURN_DEG);
+    if (std::abs(cos_dec) > k::MIN_COS_DEC) {
+        result.ra += (pmra * dt_years / k::MAS_PER_DEGREE) / cos_dec;
     }
-    result.dec += (pmdec * dt_years / 3600000.0);
-
+    result.dec += (pmdec * dt_years / k::MAS_PER_DEGREE);
     return result;
 }
 
@@ -122,56 +114,44 @@ GaiaStar GaiaStar::propagateToEpoch(double mjd_tdb) const {
 // JulianDate Implementation
 // =============================================================================
 
+// Meeus algorithm; the JD starts at noon.
 JulianDate JulianDate::fromCalendar(int year, int month, int day, double ut) {
-    // Julian Date calculation (Meeus algorithm)
-    int a = (14 - month) / 12;
-    int y = year + 4800 - a;
-    int m = month + 12 * a - 3;
-
-    double jd =
-        day + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400 - 32045;
-    jd += (ut / 24.0) - 0.5;  // Add fractional day from UT (JD starts at noon)
-
+    int a = (k::MEEUS_MONTH_SHIFT - month) / k::MONTHS_PER_YEAR;
+    int y = year + k::MEEUS_YEAR_OFFSET - a;
+    int m = month + k::MONTHS_PER_YEAR * a - k::MEEUS_MARCH_OFFSET;
+    double jd = day + (k::MEEUS_MONTH_DAYS * m + 2) / k::MEEUS_MONTH_DIVISOR +
+                k::DAYS_PER_YEAR * y + y / k::LEAP_YEAR_EVERY - y / k::CENTURY +
+                y / k::GREGORIAN_CYCLE - k::MEEUS_DAY_OFFSET;
+    jd += (ut / k::HOURS_PER_DAY) - k::HALF_DAY;
     return JulianDate(jd);
 }
 
 void JulianDate::toCalendar(int& year, int& month, int& day, double& ut) const {
-    // Inverse algorithm (JD starts at noon, so add 0.5 for midnight-based
-    // calendar)
-    double jd_midnight = jd + 0.5;
+    double jd_midnight = jd + k::HALF_DAY;
     int a = static_cast<int>(jd_midnight);
-    int b = a + 1537;
-    int c = (b - 122.1) / 365.25;
-    int d = 365.25 * c;
-    int e = (b - d) / 30.6001;
-
-    day = b - d - static_cast<int>(30.6001 * e);
-    month = e - (e < 14 ? 1 : 13);
-    year = c - (month > 2 ? 4716 : 4715);
-
-    // Fractional part is UT
-    ut = (jd_midnight - a) * 24.0;
+    int b = a + k::CALENDAR_B_OFFSET;
+    int c = (b - k::CALENDAR_C_OFFSET) / k::DAYS_PER_JULIAN_YEAR;
+    int d = k::DAYS_PER_JULIAN_YEAR * c;
+    int e = (b - d) / k::MEAN_MONTH_DAYS;
+    day = b - d - static_cast<int>(k::MEAN_MONTH_DAYS * e);
+    month = e - (e < k::FIRST_MONTH_OF_NEXT_YEAR ? 1 : k::MONTH_SHIFT_LATE);
+    year = c - (month > k::JANUARY_FEBRUARY_END ? k::YEAR_OFFSET_EARLY
+                                                : k::YEAR_OFFSET_LATE);
+    ut = (jd_midnight - a) * k::HOURS_PER_DAY;
 }
 
 // =============================================================================
 // Utility Functions
 // =============================================================================
 
-/**
- * Convert string to GaiaRelease enum
- */
 GaiaRelease stringToRelease(const std::string& str) {
     if (str == "DR2") return GaiaRelease::DR2;
     if (str == "EDR3") return GaiaRelease::EDR3;
     if (str == "DR3") return GaiaRelease::DR3;
-
     throw GaiaException(ErrorCode::INVALID_PARAMS,
                         "Invalid Gaia release: " + str);
 }
 
-/**
- * Convert GaiaRelease enum to string
- */
 std::string releaseToString(GaiaRelease release) {
     switch (release) {
         case GaiaRelease::DR2:
@@ -185,216 +165,41 @@ std::string releaseToString(GaiaRelease release) {
     }
 }
 
-/**
- * Calculate angular distance between two coordinates (haversine formula)
- * @return Distance in degrees
- */
+/// Haversine distance, in degrees.
 double angularDistance(const EquatorialCoordinates& c1,
                        const EquatorialCoordinates& c2) {
-    constexpr double DEG_TO_RAD = M_PI / 180.0;
-
+    constexpr double DEG_TO_RAD = M_PI / k::HALF_TURN_DEG;
     double ra1 = c1.ra * DEG_TO_RAD;
     double dec1 = c1.dec * DEG_TO_RAD;
     double ra2 = c2.ra * DEG_TO_RAD;
     double dec2 = c2.dec * DEG_TO_RAD;
-
     double dra = ra2 - ra1;
     double ddec = dec2 - dec1;
-
     double a = std::sin(ddec / 2.0) * std::sin(ddec / 2.0) +
                std::cos(dec1) * std::cos(dec2) * std::sin(dra / 2.0) *
                    std::sin(dra / 2.0);
-
     double c = 2.0 * std::atan2(std::sqrt(a), std::sqrt(1.0 - a));
-
-    return c / DEG_TO_RAD;  // Convert back to degrees
+    return c / DEG_TO_RAD;
 }
 
-/**
- * Validate coordinate ranges
- */
 bool isValidCoordinate(const EquatorialCoordinates& coord) {
-    return (coord.ra >= 0.0 && coord.ra < 360.0 && coord.dec >= -90.0 &&
-            coord.dec <= 90.0);
+    return is_in_sky(coord.ra, coord.dec);
 }
 
-/**
- * Validate query parameters
- */
 bool isValidQueryParams(const QueryParams& params) {
-    if (params.radius <= 0.0 || params.radius > 180.0) return false;
-    if (params.max_magnitude < 0.0 || params.max_magnitude > 30.0) return false;
-
+    if (params.radius <= 0.0 || params.radius > k::HALF_TURN_DEG) return false;
+    if (params.max_magnitude < 0.0 || params.max_magnitude > k::FAINTEST_G_MAG)
+        return false;
     EquatorialCoordinates center(params.ra_center, params.dec_center);
     return isValidCoordinate(center);
 }
 
-/**
- * Validate box region
- */
 bool isValidBoxRegion(const BoxRegion& box) {
-    if (box.ra_min < 0.0 || box.ra_max > 360.0) return false;
-    if (box.dec_min < -90.0 || box.dec_max > 90.0) return false;
-    if (box.ra_min >= box.ra_max) return false;
-    if (box.dec_min >= box.dec_max) return false;
-    return true;
-}
-
-// =============================================================================
-// CorridorQueryParams Implementation
-// =============================================================================
-
-namespace {
-// Simple JSON parser for corridor queries
-std::string extractValue(const std::string& json, const std::string& key) {
-    size_t pos = json.find("\"" + key + "\"");
-    if (pos == std::string::npos) return "";
-
-    pos = json.find(":", pos);
-    if (pos == std::string::npos) return "";
-
-    // Skip whitespace
-    pos++;
-    while (pos < json.size() &&
-           (json[pos] == ' ' || json[pos] == '\t' || json[pos] == '\n'))
-        pos++;
-
-    if (pos >= json.size()) return "";
-
-    // Handle string value
-    if (json[pos] == '"') {
-        pos++;
-        size_t end = json.find("\"", pos);
-        if (end == std::string::npos) return "";
-        return json.substr(pos, end - pos);
-    }
-
-    // Handle number value
-    size_t end = pos;
-    while (end < json.size() &&
-           (std::isdigit(json[end]) || json[end] == '.' || json[end] == '-' ||
-            json[end] == '+' || json[end] == 'e' || json[end] == 'E')) {
-        end++;
-    }
-    return json.substr(pos, end - pos);
-}
-
-std::vector<CelestialPoint> extractPath(const std::string& json) {
-    std::vector<CelestialPoint> path;
-
-    size_t pos = json.find("\"path\"");
-    if (pos == std::string::npos) return path;
-
-    pos = json.find("[", pos);
-    if (pos == std::string::npos) return path;
-
-    size_t end = json.find("]", pos);
-    if (end == std::string::npos) return path;
-
-    std::string path_str = json.substr(pos, end - pos + 1);
-
-    // Parse each point object
-    size_t obj_start = 0;
-    while ((obj_start = path_str.find("{", obj_start)) != std::string::npos) {
-        size_t obj_end = path_str.find("}", obj_start);
-        if (obj_end == std::string::npos) break;
-
-        std::string obj = path_str.substr(obj_start, obj_end - obj_start + 1);
-
-        std::string ra_str = extractValue(obj, "ra");
-        std::string dec_str = extractValue(obj, "dec");
-
-        if (!ra_str.empty() && !dec_str.empty()) {
-            CelestialPoint pt;
-            pt.ra = std::stod(ra_str);
-            pt.dec = std::stod(dec_str);
-            path.push_back(pt);
-        }
-
-        obj_start = obj_end + 1;
-    }
-
-    return path;
-}
-
-double angularDistancePoints(double ra1, double dec1, double ra2, double dec2) {
-    constexpr double DEG_TO_RAD = M_PI / 180.0;
-
-    double dra = (ra2 - ra1) * DEG_TO_RAD;
-    double ddec = (dec2 - dec1) * DEG_TO_RAD;
-
-    double a = std::sin(ddec / 2.0) * std::sin(ddec / 2.0) +
-               std::cos(dec1 * DEG_TO_RAD) * std::cos(dec2 * DEG_TO_RAD) *
-                   std::sin(dra / 2.0) * std::sin(dra / 2.0);
-
-    double c = 2.0 * std::atan2(std::sqrt(a), std::sqrt(1.0 - a));
-
-    return c / DEG_TO_RAD;
-}
-}  // namespace
-
-CorridorQueryParams CorridorQueryParams::fromJSON(const std::string& json) {
-    CorridorQueryParams params;
-
-    // Parse path
-    params.path = extractPath(json);
-
-    // Parse width
-    std::string width_str = extractValue(json, "width");
-    if (!width_str.empty()) {
-        params.width = std::stod(width_str);
-    }
-
-    // Parse max_magnitude
-    std::string mag_str = extractValue(json, "max_magnitude");
-    if (!mag_str.empty()) {
-        params.max_magnitude = std::stod(mag_str);
-    }
-
-    // Parse min_parallax
-    std::string parallax_str = extractValue(json, "min_parallax");
-    if (!parallax_str.empty()) {
-        params.min_parallax = std::stod(parallax_str);
-    }
-
-    // Parse max_results
-    std::string results_str = extractValue(json, "max_results");
-    if (!results_str.empty()) {
-        params.max_results = std::stoull(results_str);
-    }
-
-    return params;
-}
-
-std::string CorridorQueryParams::toJSON() const {
-    std::ostringstream ss;
-    ss << std::fixed << std::setprecision(6);
-
-    ss << "{\n";
-    ss << "  \"path\": [\n";
-    for (size_t i = 0; i < path.size(); ++i) {
-        ss << "    {\"ra\": " << path[i].ra << ", \"dec\": " << path[i].dec
-           << "}";
-        if (i < path.size() - 1) ss << ",";
-        ss << "\n";
-    }
-    ss << "  ],\n";
-    ss << "  \"width\": " << width << ",\n";
-    ss << "  \"max_magnitude\": " << max_magnitude << ",\n";
-    ss << "  \"min_parallax\": " << min_parallax << ",\n";
-    ss << "  \"max_results\": " << max_results << "\n";
-    ss << "}";
-
-    return ss.str();
-}
-
-double CorridorQueryParams::getPathLength() const {
-    double length = 0.0;
-    for (size_t i = 1; i < path.size(); ++i) {
-        length += angularDistancePoints(path[i - 1].ra, path[i - 1].dec,
-                                        path[i].ra, path[i].dec);
-    }
-    return length;
+    if (box.ra_min < 0.0 || box.ra_max > k::FULL_TURN_DEG) return false;
+    if (box.dec_min < -k::POLE_DEC_DEG || box.dec_max > k::POLE_DEC_DEG)
+        return false;
+    // Written as negations so that NaN limits pass, as they always did.
+    return !(box.ra_min >= box.ra_max) && !(box.dec_min >= box.dec_max);
 }
 
 }  // namespace gaia

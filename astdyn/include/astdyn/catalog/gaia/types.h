@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gaia_types_constants.h"
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -119,12 +120,16 @@ struct JulianDate {
     void toCalendar(int& year, int& month, int& day, double& ut) const;
 
     // Epoch conversions
-    static JulianDate J2000() { return JulianDate(2451545.0); }
+    static JulianDate J2000() { return JulianDate(type_constants::JD_J2000); }
     static JulianDate J2016() {
-        return JulianDate(2457389.0);
+        return JulianDate(type_constants::JD_J2016);
     }  // Gaia DR3 epoch
 
-    double toYears() const { return (jd - 2451545.0) / 365.25 + 2000.0; }
+    double toYears() const {
+        return (jd - type_constants::JD_J2000) /
+                   type_constants::DAYS_PER_JULIAN_YEAR +
+               type_constants::YEAR_OF_J2000;
+    }
 };
 
 /**
@@ -141,7 +146,7 @@ struct QueryParams {
         : ra_center(0.0),
           dec_center(0.0),
           radius(1.0),
-          max_magnitude(20.0),
+          max_magnitude(type_constants::DEFAULT_MAX_G_MAG),
           min_parallax(-1.0) {}
 };
 
@@ -189,8 +194,8 @@ struct CorridorQueryParams {
                            ///< oltre, allarga il raggio e rigenera
 
     CorridorQueryParams()
-        : width(0.5),
-          max_magnitude(20.0),
+        : width(type_constants::DEFAULT_CORRIDOR_HALF_WIDTH_DEG),
+          max_magnitude(type_constants::DEFAULT_MAX_G_MAG),
           min_parallax(-1.0),
           max_results(0),
           max_cones(0) {}
@@ -262,7 +267,11 @@ struct OrbitQueryParams {
         0;  ///< Max query cones (0 = default 200); oltre, allarga il raggio
 
     OrbitQueryParams()
-        : t_start(0), t_end(0), width(0.1), max_magnitude(20.0), step_size(0) {}
+        : t_start(0),
+          t_end(0),
+          width(type_constants::DEFAULT_ORBIT_WIDTH_DEG),
+          max_magnitude(type_constants::DEFAULT_MAX_G_MAG),
+          step_size(0) {}
 
     bool isValid() const {
         return t_end > t_start && !polynomials.empty() && width > 0;
@@ -283,7 +292,9 @@ struct CacheStats {
         : total_tiles(0), cached_tiles(0), total_stars(0), disk_size_bytes(0) {}
 
     double getCoveragePercent() const {
-        return total_tiles > 0 ? (100.0 * cached_tiles / total_tiles) : 0.0;
+        return total_tiles > 0
+                   ? (type_constants::PERCENT * cached_tiles / total_tiles)
+                   : 0.0;
     }
 };
 
