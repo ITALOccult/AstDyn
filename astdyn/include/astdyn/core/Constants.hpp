@@ -78,6 +78,9 @@ constexpr double JD_MIDNIGHT_OFFSET = 0.5;
 /// Meters in a kilometer
 constexpr double METERS_PER_KM = 1000.0;
 
+/// Cubic meters in a cubic kilometer
+constexpr double M3_PER_KM3 = 1e9;
+
 /// Seconds per hour
 constexpr double SECONDS_PER_HOUR = 3600.0;
 

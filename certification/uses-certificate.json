@@ -22,17 +22,16 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 585,
-      "none": 11
+      "gold": 586,
+      "none": 10
     },
     "class": {
-      "gold": 556,
-      "none": 28,
-      "silver": 1
+      "gold": 563,
+      "none": 23
     },
     "function": {
-      "gold": 3128,
-      "none": 116,
+      "gold": 3113,
+      "none": 100,
       "silver": 2
     }
   },
@@ -14283,11 +14282,11 @@
       "language": "cpp",
       "lines": [
         1,
-        408
+        411
       ],
-      "sha256": "3cc8410e9a1d0788505b747bbb280107201dd94e35b917823e63e795b8f5a116",
+      "sha256": "8949950afb1f33ab52dfea76580fa45f384ac5d1565a21fa34a12d13210989fd",
       "metrics": {
-        "length_lines": 408,
+        "length_lines": 411,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -14296,7 +14295,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "E004-C25F-0C26-1EEE",
+      "stamp": "A121-A927-AFB9-2B55",
       "children": []
     },
     {
@@ -16028,69 +16027,57 @@
       "language": "cpp",
       "lines": [
         1,
-        421
+        312
       ],
-      "sha256": "da62461159fd709638a2e8d96405a97906afe158dd6ff1bcfb0d1a646bbec2c0",
+      "sha256": "81f4712ac82d5a7145cce213f5a0627f5047e6d0c9c1fb853725b6beb114f80b",
       "metrics": {
-        "length_lines": 421,
+        "length_lines": 312,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "C412-EBC9-9BE7-EAE7",
+      "level": "gold",
+      "certified": true,
+      "stamp": "6549-4300-7952-2938",
       "children": [
         {
           "kind": "class",
-          "name": "astdyn::physics::Distance",
+          "name": "astdyn::physics::ScalarQuantity",
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            15,
-            96
+            17,
+            55
           ],
-          "sha256": "121615639d15b02b8e11ea7f215b20fa8f901da40216c803d2ab450bad87e590",
+          "sha256": "513e978f664f983c0de2132a8a5744af0c3c4b87e103ab5d53b4ec09e6b5e43b",
           "metrics": {
-            "method_count": 22,
-            "weighted_complexity": 22,
-            "length_lines": 82
+            "method_count": 9,
+            "weighted_complexity": 9,
+            "length_lines": 39
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 22,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 15,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "7945-FF4E-7BF1-5443",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B24A-E5F5-3C2C-42A7",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::physics::Distance::Distance",
+              "name": "astdyn::physics::ScalarQuantity::operator +",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                15,
-                15
+                17,
+                20
               ],
-              "sha256": "cc2791ed3335384f3c287627b86a3f590eabdfd119b6c0d0e9c6d9043085b27e",
+              "sha256": "66897c348dcdc23d80c5c57180ed5dbd421283e6ea99634077a35d2ed613248a",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 52,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 46,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -16100,17 +16087,256 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6201-1923-490F-6875",
+              "stamp": "7834-2A59-EF63-5FB0",
               "children": []
             },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::operator -",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                24
+              ],
+              "sha256": "1d5d864c35e7518eb023dddcaf42d5382ac76f83c935eb3887efb8c0d5198d28",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 46,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B18F-CFEC-40C2-0EBC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::operator *",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                27
+              ],
+              "sha256": "9d341ad0ef5f94e9485e0ed5e570df5f998a3e7a896f2de6c1a5c9ff23f96881",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E8E0-594E-B044-8ED6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::operator /",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                30
+              ],
+              "sha256": "529514f5a9bc87206265a98103e67544bddf8ee3069937fb027caa7a35686b0b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8E49-D724-CB2C-2A69",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::operator +=",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                34
+              ],
+              "sha256": "f1e260d5c951a0d9a4bafa529dcbac87673f105b74866c528335d83350cb592d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F254-0CF2-EF2C-B73A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::operator -=",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                35,
+                38
+              ],
+              "sha256": "574a696959c57a5c13ecdf47fbe0bc53831d5af16c3f9433951841b8835060bd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "39AD-480B-8754-AA22",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::ScalarQuantity",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                46
+              ],
+              "sha256": "af4e786f41d5924ef57c69e51c5b58bb1069969db97566246056223e90fd5a05",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4097-5159-771A-ACBB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::value",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                48
+              ],
+              "sha256": "5a0dbf532cb4cce6744a3a539e29a820e016abfce67672d32cce75b6bc533355",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9DBC-584E-85A3-F922",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::ScalarQuantity::made",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                51,
+                55
+              ],
+              "sha256": "0dba5155e1298981f5d7128ad699866ee5e5f500382ff6dabdb2a13a9a465db6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6BB4-A528-0D41-BDFC",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::physics::Distance",
+          "path": "astdyn/include/astdyn/core/physics_types.hpp",
+          "language": "cpp",
+          "lines": [
+            67,
+            92
+          ],
+          "sha256": "62507f412943f357021933a4a2c0ebe90a68454897fec9e0a34cbef1bcd6ceaa",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 9,
+            "length_lines": 26
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "FC7C-D4B2-3B50-A1C5",
+          "children": [
             {
               "kind": "function",
               "name": "astdyn::physics::Distance::from_si",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                18,
-                20
+                67,
+                69
               ],
               "sha256": "131635bf348fa2789b10fba39ac1a2abbfb5e250e8510319d8952862aa1b30a5",
               "metrics": {
@@ -16136,8 +16362,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                21,
-                23
+                70,
+                72
               ],
               "sha256": "0f61b8d1db625305949eb4b24b06126285a08e8ec25088bea6115f68c085cba0",
               "metrics": {
@@ -16163,10 +16389,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                24,
-                26
+                73,
+                75
               ],
-              "sha256": "479cdb44782439ceaec1522744cb1ee8a3f83d97bcd887efd0fe811490a87b2e",
+              "sha256": "58f0bd903ef62fe51bcf5d29adeb6f5b780c06f61ffec1b3d9b29c0db3c6ece9",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -16174,26 +16400,14 @@
                 "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 24,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "A1F3-71F2-24A0-C268",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F1A5-6C2A-AE40-8E9F",
               "children": []
             },
             {
@@ -16202,10 +16416,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                27,
-                29
+                76,
+                78
               ],
-              "sha256": "b9ec6caf1819cf6cc2d3ffc18207af12f01c6ad47cb5c8543a6328da6ae6daca",
+              "sha256": "053d55301d92c72159410d3100fa35f224cb0756c56af7cd30e02d02aaea1d3d",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -16213,26 +16427,14 @@
                 "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 27,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "555D-B72D-C895-31B9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6CDD-E2B0-46B8-5B92",
               "children": []
             },
             {
@@ -16241,8 +16443,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                30,
-                32
+                79,
+                81
               ],
               "sha256": "fcef9cecc7ccfb1e9064c1b9d2d8a0ec260444d6c56fee270f5a4d5475c20533",
               "metrics": {
@@ -16268,15 +16470,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                35,
-                35
+                83,
+                83
               ],
-              "sha256": "3db48b683f053023cf0d547c7ac973b3d4e2fe4da589c2b27348ca1e6c6d8866",
+              "sha256": "759e37bd60498cdc117f412e57533da1d3201d0e009f401e9b6b6f9cb8774df3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 77,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -16286,7 +16488,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8FA0-E825-5A60-84EA",
+              "stamp": "690B-3B36-D3E9-6ABA",
               "children": []
             },
             {
@@ -16295,10 +16497,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                36,
-                38
+                84,
+                86
               ],
-              "sha256": "bd370cee3e614826b49d706ca37456e854cd02329874bc96fa090a2ece350523",
+              "sha256": "b18e3dca6a7c2f8c96be988d26e37208296345d38233216c68003176e8d653fe",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -16306,26 +16508,14 @@
                 "max_line_width": 59,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 36,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "972F-3D5F-666A-E55D",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FF9D-4E97-3D93-40EA",
               "children": []
             },
             {
@@ -16334,107 +16524,14 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                39,
-                41
+                87,
+                89
               ],
-              "sha256": "149bb9ebf7825bedbec0422b84160369101d31a6ba38d42f0f83e06353178d52",
+              "sha256": "4f26497a5fb2e54a8f5cca8bb5dfb4ba41ddb255eb3ab38b0bf4de105c9aa347",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 3,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 39,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9115-CE12-22AF-6840",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator +",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                44,
-                47
-              ],
-              "sha256": "6d6d59297f6a3abeb044389261ae7711496564fd1195575eec523b4c08a4a631",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4FBD-F7D9-1365-83B8",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator -",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                48,
-                51
-              ],
-              "sha256": "20b36cbbbef5ad3490000e7f2870de86dd3aa1a68e6368c13b5f6db759288fab",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "18EF-C1D0-5B82-FC1A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator +=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                52,
-                55
-              ],
-              "sha256": "44c7c0a24eb8c640f098cbced5406cccf3d3877cd93d9552f5aaf4bae4d9fc5f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
                 "max_line_width": 68,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -16445,267 +16542,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F044-344C-9AD6-540D",
+              "stamp": "12F2-0A52-FCAE-ABE2",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::Distance::operator -=",
+              "name": "astdyn::physics::Distance::Distance",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                56,
-                59
+                92,
+                92
               ],
-              "sha256": "f53fd9214f87e379e89bd425f7931860b77e45cdd4cf2ff54502f56cb712720e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1DF1-2C1C-84E9-1A03",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                62,
-                64
-              ],
-              "sha256": "3b7a80a0552216df5a411b3e328db820bd4bd0fb99b805c1e7ccce35c9827eee",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "0B05-F4A6-1A3A-C2B9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator /",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                65,
-                67
-              ],
-              "sha256": "9c5d6b779b8f3329280b50cd6fd249bd7f8d3a5d272bd51685191ff072d09735",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8B4F-BA1E-1CB8-9E07",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator ==",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                70,
-                73
-              ],
-              "sha256": "76a55d65006d93e86ca03014ee597895d97cb67385b2d980225e5dbe54e3dfed",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FE3E-7A30-FEEC-FF1E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator !=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                74,
-                77
-              ],
-              "sha256": "87842f76627a419258dae7c10ceb33c05f55ab145c823616131ca6b23e976a3d",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B4BC-345F-4E13-6C93",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator <",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                78,
-                81
-              ],
-              "sha256": "6e861839f6848d1ce711b0d4c5995f4eaef84048adc2fc35503c9a6a7f67955a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C77A-B534-A827-A819",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator >",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                82,
-                85
-              ],
-              "sha256": "0549e3670ecea8f8b0f4a7d321125d3fc99b0ba8b5b91cd44b4c7488605cf759",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2093-39AD-3357-2147",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator <=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                86,
-                89
-              ],
-              "sha256": "8f983e491e4bcd3265c43c6a7207d56b7699f5006e1e4cc09b267553d4c22817",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8469-A9A2-E94A-03D8",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::operator >=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                90,
-                93
-              ],
-              "sha256": "90bf9c384441d0d28f41c04dc26085c9778b18a7509eff23875e822efaae7f1c",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "473F-78C3-6B5F-CBA9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Distance::Distance#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                96,
-                96
-              ],
-              "sha256": "0b766cb1838615257671cc0294076315898627dc96d912818854145bf3711114",
+              "sha256": "3bce2e61551c77889d4df4fcf6ec21e6652070b34b9a408631816ae834c12b58",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 67,
+                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -16715,7 +16569,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0006-6697-D995-C4A0",
+              "stamp": "0D6F-F1C7-7CAC-9B23",
               "children": []
             }
           ]
@@ -16726,68 +16580,29 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            106,
-            149
+            102,
+            115
           ],
-          "sha256": "6ebb948fd34f6d6144ecb167743fc0deaf17b17636b025f94511654ca603d9b3",
+          "sha256": "5d8d432eb97ea0ad0c8ee254798419284365b6d96679a21610558598daa57f43",
           "metrics": {
-            "method_count": 13,
-            "weighted_complexity": 13,
-            "length_lines": 44
+            "method_count": 5,
+            "weighted_complexity": 5,
+            "length_lines": 14
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 13,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 106,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "9001-85BB-D7C1-3783",
+          "stamp": "2713-581D-7501-0EDC",
           "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::DistanceAU",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                106,
-                106
-              ],
-              "sha256": "c258a2189ac1c36e1e76ea7d29e1223d608a9fceb13f5fd9d191db3018c8f40b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9721-FD0E-63FD-7EEA",
-              "children": []
-            },
             {
               "kind": "function",
               "name": "astdyn::physics::DistanceAU::from_au",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                107,
-                109
+                102,
+                104
               ],
               "sha256": "b50c8dbe4a272143367e47f3d5dc97b133d0482325b79cb6859e7788514509f8",
               "metrics": {
@@ -16813,8 +16628,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                110,
-                112
+                105,
+                107
               ],
               "sha256": "35641719cab94020d51abbf6b611de22d318698aa4ad1d7557747ac8eb8aae01",
               "metrics": {
@@ -16840,15 +16655,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                114,
-                114
+                109,
+                109
               ],
-              "sha256": "e3351130acd4e5b64cb30b882cdda104814eda23a7d8cb9ed83c4ec51cefc59e",
+              "sha256": "2d4409943cbf0cfc3fee5e6fe5af26192d023e3429306fc0c86f0444f4048529",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 79,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -16858,7 +16673,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "B316-8D73-CCC6-53CD",
+              "stamp": "6DF4-C940-1D08-7A00",
               "children": []
             },
             {
@@ -16867,10 +16682,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                115,
-                117
+                110,
+                112
               ],
-              "sha256": "b572b95704a1e892d8f27d0dede4075a158c6a4c62b1decf5157a4a42b4d07e6",
+              "sha256": "d05655f707a14feadb41b5fa9a262dc5e401efed54304c7e24314909aa049936",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -16885,213 +16700,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "47A8-C0B1-E6A6-8F22",
+              "stamp": "7B08-900E-59E6-7756",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator +",
+              "name": "astdyn::physics::DistanceAU::DistanceAU",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                119,
-                122
+                115,
+                115
               ],
-              "sha256": "4e9df0d23104dabc9fdbf500e0aa1da206181032bb5d80c38abb711f2e15a9f9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D50D-13F0-2576-3148",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator -",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                123,
-                126
-              ],
-              "sha256": "05e67b8c3cab6a78ddd8dd7835333ae86415d7dd0a1bb89096dddd19ac679901",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A147-B12E-AA0E-954A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                127,
-                129
-              ],
-              "sha256": "a8f4e65c75cba16d3476d840e98d1d1c4302d17eb99391d8b69a5c0b992b2d3a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C2BB-1270-8463-63B2",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator /",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                130,
-                132
-              ],
-              "sha256": "dc1212d7890876f63372a36041b9b01cc24191581d1787e720e17f21f4243a86",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E06D-7C31-1868-B39C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator +=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                134,
-                137
-              ],
-              "sha256": "fb51575baa3029c7bdd95f024fcdba2177a83a616c56094c528428b0d0b96a5d",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "653B-BC58-BFD7-079C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator <",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                139,
-                142
-              ],
-              "sha256": "a10ea2e75b00abb5e0d4099e85c4c0ce2b047a37f3c1010064a3f9ca538d010b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 49,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F048-6124-F9AB-EED3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::operator >",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                143,
-                146
-              ],
-              "sha256": "d67d9187d5ce00327faaf97986507fb291988f69d40e45efc1815c7052567853",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 49,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "61C8-A40E-1BA9-307B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::DistanceAU::DistanceAU#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                149,
-                149
-              ],
-              "sha256": "5ee560b3e4fbb134ad8245fc73c0636df8c06c24a46d57d58f95e65d932bc15a",
+              "sha256": "943081d3e38e3ff5e5c1d95c53ac6a6bd3697ef5960ae30b1fe021111bc49940",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 72,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17101,7 +16727,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AE01-A3DF-5CAD-B7FD",
+              "stamp": "DC1F-21FD-8711-91F9",
               "children": []
             }
           ]
@@ -17112,68 +16738,29 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            159,
-            212
+            126,
+            153
           ],
-          "sha256": "7e31bb347158bc01ee8428c5ec326620359054d8693fe6c05a790167d740afe1",
+          "sha256": "7fec770c73b6f8c2c91d256b08df2ebe173dd09fa2c4c0ac4c4c8d1660af54bb",
           "metrics": {
-            "method_count": 16,
-            "weighted_complexity": 16,
-            "length_lines": 54
+            "method_count": 9,
+            "weighted_complexity": 9,
+            "length_lines": 28
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 16,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 159,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "02CE-9EBB-0B84-50C9",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D974-C18E-A07B-7A91",
           "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::Velocity",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                159,
-                159
-              ],
-              "sha256": "62dcc3e1bb1f3c1778577aa7b4d08ab0fcd9fc3ae5ec68d7cdf68a1a69f05093",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4242-9DFF-5035-09C0",
-              "children": []
-            },
             {
               "kind": "function",
               "name": "astdyn::physics::Velocity::from_si",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                162,
-                164
+                126,
+                128
               ],
               "sha256": "012a418dd52f4486fbb0d7937091ed4955292f58bee83e6f48013f4715c99ca8",
               "metrics": {
@@ -17199,8 +16786,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                165,
-                167
+                129,
+                131
               ],
               "sha256": "99189acf83e100b57f7f29884e6f3dcaff3b9954efc7f2da763f5b560f0c1a7e",
               "metrics": {
@@ -17226,10 +16813,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                168,
-                170
+                132,
+                134
               ],
-              "sha256": "4a3a68fe85ed81e3e8eaa700f99b18ed3c6ec24702a0f4016b8cc04e5e6a2b8a",
+              "sha256": "7dd6a6e3027888b73b09eb2ae698566823d372a986b6757f2dea28695a49859e",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -17237,26 +16824,14 @@
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 168,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "874B-113F-9CB4-0B53",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BA78-B4AF-67EB-4F27",
               "children": []
             },
             {
@@ -17265,37 +16840,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                171,
-                173
+                135,
+                138
               ],
-              "sha256": "7573b342567ce22cf55e9db89a30a9d64492df3ae05649e46fee599c7ec59d3b",
+              "sha256": "7af27d6c10189ba9d62375f7156f3cc714f7f5ae30570ba89e8e657584b696d2",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
+                "length_lines": 4,
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 171,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "0A68-A036-A2BD-354C",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BFC7-D357-FEA9-790A",
               "children": []
             },
             {
@@ -17304,8 +16867,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                174,
-                176
+                139,
+                141
               ],
               "sha256": "a4e6a4cf20ab46f6b0ab223e7c92dd732a486fd766b103e3aa03396e71a5a3f0",
               "metrics": {
@@ -17331,15 +16894,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                179,
-                179
+                143,
+                143
               ],
-              "sha256": "b586d2e5545537c0e8f96ae337f12b52690aa1c46fb1014fd33f6ecd1d733a29",
+              "sha256": "7467ad969d47eaf90ce2d2815eb7e01a9b5a34cd320399120b314696034de2d2",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 79,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17349,7 +16912,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D6B5-E0B7-237B-F243",
+              "stamp": "3FA0-BDF4-D3B9-C419",
               "children": []
             },
             {
@@ -17358,10 +16921,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                180,
-                182
+                144,
+                146
               ],
-              "sha256": "e6d78e59b87492201eaca3002f2d4fddcbe3097b929e6adb9d342198bc1703b3",
+              "sha256": "4aed8f479611310f093f7baf3ee21eef4dc2452db45458424d55542580f2a8f0",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -17369,26 +16932,14 @@
                 "max_line_width": 61,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 180,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4251-3954-F3A5-11FB",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "580A-931D-EE7F-4BC4",
               "children": []
             },
             {
@@ -17397,54 +16948,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                183,
-                185
+                147,
+                150
               ],
-              "sha256": "613c81e88f4fe25a5e61a5ec138e94fb99c46b777a4dacfa7e065dc8b9d6978a",
+              "sha256": "81edbcbca4b1af13298117d5e39c0a8e4a0b028d01e6271e3c21f05d5956d50d",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 62,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 183,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4FA4-CA3F-F122-FA3E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::operator +",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                188,
-                191
-              ],
-              "sha256": "8c786ce745b2688ad5d357a2f239767eb54e78251b78a8be5970d6f7aaf24900",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
                 "length_lines": 4,
-                "max_line_width": 53,
+                "max_line_width": 61,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17454,159 +16966,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "DBD9-EB85-8F0B-DABF",
+              "stamp": "0497-0BCE-A2E3-9E5A",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::Velocity::operator -",
+              "name": "astdyn::physics::Velocity::Velocity",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                192,
-                195
+                153,
+                153
               ],
-              "sha256": "ef927742ed8d5874f817f7baa8a300ab796dd2835ba7c0208b94a0289c1b6ee4",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4E9F-20EB-78E1-F1AF",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                196,
-                198
-              ],
-              "sha256": "8601a9ad32e4d5dde3def33f58ef43db4f0a190d6dbf696f592ad047ce8b8c1e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "BED7-E06A-45A8-3902",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::operator /",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                199,
-                201
-              ],
-              "sha256": "dc3718e8a2246e0aafa5604694204502d4ce6db8f020c66e78e0f976a39286d9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "FB81-AAC5-0009-7FB9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::operator +=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                202,
-                205
-              ],
-              "sha256": "3f4f0ac9d4db8357d5ccbfd96ff7d397ff1cbb34287a85f90e950ebe9181049b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4B31-3F09-9882-A396",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::operator -=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                206,
-                209
-              ],
-              "sha256": "2a1db64174154a1fcd126de65acb7c6c410c55907a46de2ebea96dda713b12f7",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1CF3-633A-DA54-C5A4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Velocity::Velocity#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                212,
-                212
-              ],
-              "sha256": "876676166562e3905fb30374abfdb32b80321770d58f5fb576d96e7cbb0572c1",
+              "sha256": "6df2e14771ab867f5246c7e9ad61686bb1a634dc062087c99a82845f17a936a0",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 70,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17616,7 +16993,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F862-C237-E087-3BC8",
+              "stamp": "F559-072A-6AC2-0DE5",
               "children": []
             }
           ]
@@ -17627,56 +17004,29 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            221,
-            250
+            162,
+            175
           ],
-          "sha256": "5cba866c8ad4ac7ca90f1cbb41ddf66f7476e918865416eedfd5a566614dbe86",
+          "sha256": "775e41840d277dbb451e0f46ab0c39c32d74232f56639d638ec36020f7cad2c5",
           "metrics": {
-            "method_count": 9,
-            "weighted_complexity": 9,
-            "length_lines": 30
+            "method_count": 5,
+            "weighted_complexity": 5,
+            "length_lines": 14
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "BF8B-5967-DBE1-2DCD",
+          "stamp": "19C7-01AF-9486-9953",
           "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::physics::VelocityAUD::VelocityAUD",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                221,
-                221
-              ],
-              "sha256": "aa4085b14ac0b1c5e948a57705d969a70e00560148efac6ac9e7890e4a6968a0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4B21-34BD-F691-6762",
-              "children": []
-            },
             {
               "kind": "function",
               "name": "astdyn::physics::VelocityAUD::from_au_d",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                222,
-                224
+                162,
+                164
               ],
               "sha256": "595ab2692e1af9d3becbdc67335c598e3eaea74d782feeabba594589ddd6cdeb",
               "metrics": {
@@ -17702,8 +17052,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                225,
-                227
+                165,
+                167
               ],
               "sha256": "769eec785b261fb3ec6106717202058d8df16a7e9bdc404739aa42ebacaa820b",
               "metrics": {
@@ -17729,15 +17079,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                229,
-                231
+                169,
+                169
               ],
-              "sha256": "bab86a9de75f17040a2be0ed7116508a7e488aa80101960d450a1593cd5a8f83",
+              "sha256": "5b223885013824ef69cf895d218b051f0b1d6b1695456a677e7195622f10d04b",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 61,
+                "length_lines": 1,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17747,7 +17097,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "207F-8837-838E-4042",
+              "stamp": "BCA9-9599-7A14-D14A",
               "children": []
             },
             {
@@ -17756,10 +17106,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                232,
-                234
+                170,
+                172
               ],
-              "sha256": "802c6b3d6c257ebd96808ec0843d466cbd820b35fa9782c1e597c0115a6c2cb8",
+              "sha256": "d2c3c7bdb6228d59f7ad31f393728b53ca54d760c43a4191e400abdacac3c85d",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -17774,105 +17124,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "EF5E-0420-8BA0-C808",
+              "stamp": "E87B-000F-C120-A55F",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::VelocityAUD::operator +",
+              "name": "astdyn::physics::VelocityAUD::VelocityAUD",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                236,
-                239
+                175,
+                175
               ],
-              "sha256": "24856b8485fdac592f6356d23adad598c6a9635730c38a2865e9407c32364d08",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 58,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4160-DA58-BBB5-C79F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::VelocityAUD::operator -",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                240,
-                243
-              ],
-              "sha256": "4f285ef98c6643efb3b9db46a7ed3bd148e389dde3a28f31e5226e81fc667de0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 58,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C645-70BB-C2E2-3F16",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::VelocityAUD::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                244,
-                247
-              ],
-              "sha256": "494bd52b0e18935c1b9f2b5493b704dd8846ffd1abf61a410eb52e519d3a7e6f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 50,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3EC1-C0BB-08B7-4CC5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::VelocityAUD::VelocityAUD#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                250,
-                250
-              ],
-              "sha256": "3a58b780097bf9ba91d4fb6bbbf8b0ccffa58ef2f0c4bd0086c2dc00e7fa0915",
+              "sha256": "83ea9e8a6b8e1245eb8143f7c52867d55fd94bd126fed4b773ec10d5a06ae3be",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 76,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -17882,7 +17151,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "81F3-B4B0-04F9-47EC",
+              "stamp": "2EC3-676B-1156-F008",
               "children": []
             }
           ]
@@ -17893,56 +17162,29 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            260,
-            305
+            186,
+            211
           ],
-          "sha256": "6778adc53c42858fca436ef02b1d66a6843ff944a3482442576f68577d1d48f8",
+          "sha256": "9df5e7aabee3782a0492ea0551f10d59372920c2cd3f8928021b1f24d3572e98",
           "metrics": {
-            "method_count": 12,
-            "weighted_complexity": 12,
-            "length_lines": 46
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 26
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "E403-5163-2B42-4539",
+          "level": "gold",
+          "certified": true,
+          "stamp": "5272-102C-0F47-3CD2",
           "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Acceleration::Acceleration",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                260,
-                260
-              ],
-              "sha256": "655eac157160def60a071c8d43771bc0c1d2e00fd8b4d225b3bd1fb593042a89",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 58,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6EE4-EE33-3898-53B9",
-              "children": []
-            },
             {
               "kind": "function",
               "name": "astdyn::physics::Acceleration::from_si",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                263,
-                265
+                186,
+                188
               ],
               "sha256": "c5a8bdb8ef300c26619d59e3f1afb021faf09b2f2dd11791ddb3232ef45cf7d8",
               "metrics": {
@@ -17968,8 +17210,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                266,
-                268
+                189,
+                191
               ],
               "sha256": "372563ad5b75c65cc27bffc43882dbb4d70e4a6b78feef5f25b4e6d06775797d",
               "metrics": {
@@ -17995,37 +17237,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                269,
-                273
+                192,
+                197
               ],
-              "sha256": "15fda17a55a5874290bfdede2cc4f1e04657216ebec1d58487af54c39d4803f5",
+              "sha256": "a3827ac001b24441cddb1e7de2d07e112a1997c19fcd3246ea4608d083e8ca29",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 61,
+                "length_lines": 6,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 269,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8921-E173-13D7-3CDE",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4A89-7B49-91B6-9C98",
               "children": []
             },
             {
@@ -18034,8 +17264,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                274,
-                276
+                198,
+                200
               ],
               "sha256": "a0f01cfeef290ce6b3ed537cb920f08be430e863566fca85fd6fbb50b9cc7ca2",
               "metrics": {
@@ -18061,15 +17291,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                279,
-                281
+                202,
+                202
               ],
-              "sha256": "ea4a364e11d169d4b4b839a9485bce8812edd6e8ff81577719ab0dea5450ba08",
+              "sha256": "de22c7b251c60b303d8272a87b8d194b92de31f6935d5260e2f0c84a839d75ac",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 60,
+                "length_lines": 1,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -18079,7 +17309,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "24B0-2F81-C723-8EFB",
+              "stamp": "B1F3-3F18-714C-DE54",
               "children": []
             },
             {
@@ -18088,54 +17318,15 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                282,
-                284
+                203,
+                207
               ],
-              "sha256": "52fa545e29ca5649ea8210f85522e9f990d53d313314d2d44381f90a7eb2bef0",
+              "sha256": "252093fda82ac4faa48432a94fb407f7340540dab1dbf08a9040984ee3be8899",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 3,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 282,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "A0DD-4A13-99DE-A41F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Acceleration::operator +",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                287,
-                290
-              ],
-              "sha256": "4658a414376ff326483056ae79f9f9008765f96ecf2096e217e9de7d2be71027",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 59,
+                "length_lines": 5,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -18145,24 +17336,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1914-1DEB-4599-831B",
+              "stamp": "CB4C-990C-0062-BF08",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::Acceleration::operator -",
+              "name": "astdyn::physics::Acceleration::Acceleration",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                291,
-                294
+                210,
+                211
               ],
-              "sha256": "852f092a267f34b3825c18a123dc677ba87152456bb9f050e53a088e1621fc0a",
+              "sha256": "acf661f816c35d5982f97747cb4776095b8a8eaa0712e0b293f200aed1748e4f",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 59,
+                "length_lines": 2,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -18172,88 +17363,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9568-C0D0-BE47-5543",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Acceleration::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                295,
-                298
-              ],
-              "sha256": "2e999056caf5f4a23d9575e3982c563f1605585b5914ab41650fb1f4ff978cca",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F3B1-B064-619E-46B4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Acceleration::operator +=",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                299,
-                302
-              ],
-              "sha256": "d5a96485d1806f231eb1c4c50a4e4517f60b5c204bc5dccc7fac1773b4d23271",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "5E3B-218C-2D12-A759",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::Acceleration::Acceleration#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                305,
-                305
-              ],
-              "sha256": "9e8f05398b301ab3d057aa81dbdb8c64a3babd6ead9a49ad762b396c27aa11eb",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "633E-00E4-12FD-1FF5",
+              "stamp": "DF28-148D-F8AE-D7A0",
               "children": []
             }
           ]
@@ -18264,56 +17374,29 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            314,
-            342
+            220,
+            234
           ],
-          "sha256": "c6697539ed8712baf79d5f8d0a9d675454d98f72fef363a6562874f2566f8587",
+          "sha256": "08d7be48d02622f8daccc37b473f55f22abb3bee0f40e5a81c488d7767275ebf",
           "metrics": {
-            "method_count": 8,
-            "weighted_complexity": 8,
-            "length_lines": 29
+            "method_count": 4,
+            "weighted_complexity": 4,
+            "length_lines": 15
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "5C7E-59F8-9F98-F2F8",
+          "stamp": "53E0-4545-F7E0-6245",
           "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::physics::AccelerationAUD2::AccelerationAUD2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                314,
-                314
-              ],
-              "sha256": "b3cf91cf9ed84cb3e2b7fa9cf24f47ed66c1c70e67d7a28b6067c46a43f86f82",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "470B-8017-1326-2F3C",
-              "children": []
-            },
             {
               "kind": "function",
               "name": "astdyn::physics::AccelerationAUD2::from_au_d2",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                315,
-                318
+                220,
+                223
               ],
               "sha256": "438789231dcffaad2e177683e074db85e40a45541556430f8ce68ae1bc1438da",
               "metrics": {
@@ -18339,10 +17422,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                320,
-                322
+                225,
+                227
               ],
-              "sha256": "202ab56ca60153849b97ceaad224de1e12969587f0396ac17cdc84273e62d488",
+              "sha256": "f57da03901f24e8538dfcf3c6069174eece25076813fe64ae56af98779952126",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -18357,7 +17440,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "150B-E369-35F0-D8C6",
+              "stamp": "B84B-8547-A921-2E58",
               "children": []
             },
             {
@@ -18366,10 +17449,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                323,
-                325
+                228,
+                230
               ],
-              "sha256": "23b7a1d8a5097b0d7352020272c79d9b0f1d891731c9eef9f757eeeebff998cc",
+              "sha256": "522f2265c14ab5224cb2e348a8ccddf697d39154d9f00e56503e9f599379805b",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -18384,100 +17467,19 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "48E5-CF2E-6301-CBAC",
+              "stamp": "3758-2C5B-F0D7-D602",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::physics::AccelerationAUD2::operator +",
+              "name": "astdyn::physics::AccelerationAUD2::AccelerationAUD2",
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                327,
-                330
+                233,
+                234
               ],
-              "sha256": "f57493519fe489a6e176db586fef94d2908f6832d6467e40b01a5716ca480c7e",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "711E-B7A7-0E78-B4E6",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::AccelerationAUD2::operator -",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                331,
-                334
-              ],
-              "sha256": "c872915b24ea6529e2f802b0c15147b5b1d2152cc0da84a0a54af0dec3de2af0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 65,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DEF1-2F2F-B3DA-B904",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::AccelerationAUD2::operator *",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                335,
-                338
-              ],
-              "sha256": "4f80fe7fb7ae6388f44d91f8ed94785888332a38dee5dee5c84e469099898d54",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A9E5-5793-A2DF-8E9F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::physics::AccelerationAUD2::AccelerationAUD2#2",
-              "path": "astdyn/include/astdyn/core/physics_types.hpp",
-              "language": "cpp",
-              "lines": [
-                341,
-                342
-              ],
-              "sha256": "26bf5879b643ba00d37d46101fb13c0e95951d4cb3cf78fb734be716f2656705",
+              "sha256": "db689c44f07442e424a4ff785760f0b98393e43e2923c70e35b7500e748dc119",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -18492,7 +17494,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "96AA-970B-EA26-D3BC",
+              "stamp": "3698-1510-95C6-1547",
               "children": []
             }
           ]
@@ -18503,20 +17505,20 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            352,
-            395
+            243,
+            285
           ],
-          "sha256": "0c9b212f0ec0b1d48bfdbffcc33dd072d5d95961e12c96bc5e733f0f00491b76",
+          "sha256": "c988019316357527bdf75b8e2aefa4fffe79e6a89cbd739b02c9db2d748adaeb",
           "metrics": {
-            "method_count": 10,
-            "weighted_complexity": 10,
-            "length_lines": 44
+            "method_count": 11,
+            "weighted_complexity": 11,
+            "length_lines": 43
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "14CA-7F1E-45E1-3BEA",
+          "level": "gold",
+          "certified": true,
+          "stamp": "1082-6A23-8680-AB8D",
           "children": [
             {
               "kind": "function",
@@ -18524,8 +17526,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                352,
-                352
+                243,
+                243
               ],
               "sha256": "3582c70f5338c66d6e098332d92bcee6c33cdeac17939a4a18ded3c90dc054b1",
               "metrics": {
@@ -18551,8 +17553,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                355,
-                358
+                245,
+                248
               ],
               "sha256": "13373f0a71eaee3adfcfec42aba1496b2c356c508602e1628a1abf023923e607",
               "metrics": {
@@ -18578,8 +17580,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                359,
-                362
+                249,
+                252
               ],
               "sha256": "e5868899eaca66a6623b3c1794d732a05ab82978e2cd9a0df14a521cc0a09a93",
               "metrics": {
@@ -18605,10 +17607,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                363,
-                366
+                253,
+                256
               ],
-              "sha256": "359f8de3221671041a88efddef78a786c0beb54ad2d85061763aeeae16940a6b",
+              "sha256": "e12708be75dc3e821d94d8c971a00477558852ac83faf5b45ae30336587b8b3f",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -18616,26 +17618,14 @@
                 "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 363,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "539D-F37B-87DE-A714",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1D27-C6ED-F0A4-FCE4",
               "children": []
             },
             {
@@ -18644,37 +17634,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                367,
-                373
+                257,
+                260
               ],
-              "sha256": "3b719ebe7d13ac39277688b1066599836ff47dab38b32b34f41706f6ff3e81ec",
+              "sha256": "dea0a75076b3972bf8579cc06b656dd5e4e8d0c3ff62fc6216fcf10a4deeda6a",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 7,
-                "max_line_width": 77,
+                "length_lines": 4,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 367,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "BF8F-90DC-4A1E-F2F9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6C98-3C53-FACE-1F8E",
               "children": []
             },
             {
@@ -18683,8 +17661,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                376,
-                378
+                262,
+                264
               ],
               "sha256": "5a434c2e34aaa4bb394da88aabaf24792309416e55bbc91ab76e9f12c9a3f327",
               "metrics": {
@@ -18710,10 +17688,10 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                379,
-                381
+                265,
+                267
               ],
-              "sha256": "d37a572dd65acfca95703f37cb283652f30fc83b812b40ab69c0c4bc16edf519",
+              "sha256": "7e5e7bcbd96c6e2538e88f744889d8dd41a7f21ff1855d85d0ec395c0804b15c",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -18721,26 +17699,14 @@
                 "max_line_width": 63,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 379,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "26EA-3C1A-A6B6-1E7D",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "33F0-197D-FC81-0694",
               "children": []
             },
             {
@@ -18749,37 +17715,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                382,
-                386
+                268,
+                270
               ],
-              "sha256": "a9c0a4aba2aac7ed4d7021c7cd345619baafd6c0c16830b364e131c6d41eb929",
+              "sha256": "00775b571e6592af4a6d76ec3762e8d48fde7995a86e3736cc168bd6a952c3a5",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 77,
+                "length_lines": 3,
+                "max_line_width": 63,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 382,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "051B-228F-1BD5-F03F",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6CF2-A233-7AA3-AB8E",
               "children": []
             },
             {
@@ -18788,8 +17742,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                389,
-                391
+                273,
+                275
               ],
               "sha256": "b806bc917dd41e76038de8cf4734fd45ab2e1aa3ab2535e12275d79d1196e24f",
               "metrics": {
@@ -18815,8 +17769,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                394,
-                395
+                278,
+                279
               ],
               "sha256": "9dc47b0b433a836048829670c28c0f891fb136c1ede16d3dcb756c4ec0829e75",
               "metrics": {
@@ -18835,6 +17789,33 @@
               "certified": true,
               "stamp": "2489-6AB0-260B-5031",
               "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::physics::GravitationalParameter::m3_s2_per_au3_d2",
+              "path": "astdyn/include/astdyn/core/physics_types.hpp",
+              "language": "cpp",
+              "lines": [
+                281,
+                285
+              ],
+              "sha256": "454761be9cb76b7ffb6ce20045252fd71649ce29e7d6d860bf6056ecf163bf48",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "ABA7-BA72-73F8-36B2",
+              "children": []
             }
           ]
         },
@@ -18844,20 +17825,20 @@
           "path": "astdyn/include/astdyn/core/physics_types.hpp",
           "language": "cpp",
           "lines": [
-            407,
-            416
+            297,
+            307
           ],
-          "sha256": "1937400c777b3dcc88475258c61add5227512d97f61e646ad22ef498f68f5d75",
+          "sha256": "86ec78b830501a6aada6029869ac0dbf7d8677900ab249d40214dabf4afd3de0",
           "metrics": {
             "method_count": 3,
             "weighted_complexity": 3,
-            "length_lines": 10
+            "length_lines": 11
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "9AEC-028B-6248-8E98",
+          "level": "gold",
+          "certified": true,
+          "stamp": "D6BC-01AD-CB88-6682",
           "children": [
             {
               "kind": "function",
@@ -18865,8 +17846,8 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                407,
-                409
+                297,
+                299
               ],
               "sha256": "0cfb0f27d6f745b8379e54e7f2a16f996fa1769480dd8a46c156889bd245b86f",
               "metrics": {
@@ -18892,37 +17873,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                410,
-                412
+                300,
+                302
               ],
-              "sha256": "4b939fb95e61c80e03ce6ff0b10fbb388e85fe4d0988c61aee1a1177c8264c1e",
+              "sha256": "dfd77da29398e9de8ee9359c093ec51cd88d32d5f9f724d733cf4a2d72288f8d",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 3,
-                "max_line_width": 60,
+                "max_line_width": 61,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 410,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DD44-4964-A5EA-60C9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "08C6-E349-C6B7-C36F",
               "children": []
             },
             {
@@ -18931,37 +17900,25 @@
               "path": "astdyn/include/astdyn/core/physics_types.hpp",
               "language": "cpp",
               "lines": [
-                413,
-                416
+                303,
+                307
               ],
-              "sha256": "b36b084528895a24f3e47d525180192db8efd8b83885f599f74747a156328bac",
+              "sha256": "893666cc3af8c335fa235f4a77a7fd5d7ccfc83bf8d5ce86776c51f040769b05",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 62,
+                "length_lines": 5,
+                "max_line_width": 64,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 413,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "627F-49E5-3BF3-EA0E",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A5E6-3D61-25F4-F5FE",
               "children": []
             }
           ]
@@ -121349,5 +120306,5 @@
       "children": []
     }
   ],
-  "certificate_id": "A52D-C9F1-978A-7222"
+  "certificate_id": "5035-CF5D-94ED-998A"
 }
