@@ -13,417 +13,339 @@
  * - Exports results
  */
 
-#include "astdyn/AstDynEngine.hpp"
-#include "astdyn/core/Constants.hpp"
-#include <iostream>
+#include <cmath>
+#include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <string>
 #include <vector>
-#include <fstream>
-#include <cmath>
+
+#include "astdyn/AstDynEngine.hpp"
+#include "astdyn/core/Constants.hpp"
+#include "astdyn_main_constants.hpp"
 
 using namespace astdyn;
+using namespace astdyn_main;
 
-// ============================================================================
-// Command Line Interface
-// ============================================================================
+namespace {
 
+/// Command line of the program.
 struct ProgramOptions {
     std::string obs_file;                  ///< Observations file
     std::string output_prefix = "astdyn";  ///< Output file prefix
 
     // Initial orbit (if provided)
     bool have_initial_orbit = false;
-    double epoch_mjd = 60000.0;
-    double a = 2.5;
-    double e = 0.1;
-    double i_deg = 10.0;
-    double omega_deg = 80.0;
-    double Omega_deg = 45.0;
-    double M_deg = 30.0;
+    double epoch_mjd = DEFAULT_EPOCH_MJD;
+    double a = DEFAULT_A_AU;
+    double e = DEFAULT_E;
+    double i_deg = DEFAULT_I_DEG;
+    double omega_deg = DEFAULT_OMEGA_DEG;
+    double Omega_deg = DEFAULT_NODE_DEG;
+    double M_deg = DEFAULT_M_DEG;
 
     // Settings
     bool compute_ephemeris = true;
     double ephem_start = 0.0;
     double ephem_end = 0.0;
-    double ephem_step = 1.0;
+    double ephem_step = DEFAULT_EPHEMERIS_STEP_DAYS;
 
     bool find_close_approaches = true;
     double ca_start = 0.0;
     double ca_end = 0.0;
 
     bool compute_moid = false;
-    int moid_planet = 3;  // Earth
+    int moid_planet = DEFAULT_MOID_PLANET;
 
     bool verbose = true;
-    int max_iterations = 10;
-    double tolerance = 1e-12;
+    int max_iterations = DEFAULT_MAX_ITERATIONS;
+    double tolerance = DEFAULT_TOLERANCE;
 };
+
+/// An option followed by value_count values.
+struct ValueOption {
+    const char* name;
+    int value_count;
+    void (*apply)(ProgramOptions&, char** values);
+};
+
+/// An option without values.
+struct FlagOption {
+    const char* name;
+    void (*apply)(ProgramOptions&);
+};
+
+// Only the first "-i" (iterations) can match: "-i DEG" of the usage text
+// never sets the inclination, as in the Fortran-era program.
+const ValueOption VALUE_OPTIONS[] = {
+    {"-o", 1, [](ProgramOptions& o, char** v) { o.output_prefix = v[0]; }},
+    {"-i", 1,
+     [](ProgramOptions& o, char** v) { o.max_iterations = std::stoi(v[0]); }},
+    {"-t", 1,
+     [](ProgramOptions& o, char** v) { o.tolerance = std::stod(v[0]); }},
+    {"-epoch", 1,
+     [](ProgramOptions& o, char** v) {
+         o.epoch_mjd = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"-a", 1,
+     [](ProgramOptions& o, char** v) {
+         o.a = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"-e", 1,
+     [](ProgramOptions& o, char** v) {
+         o.e = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"-omega", 1,
+     [](ProgramOptions& o, char** v) {
+         o.omega_deg = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"-Omega", 1,
+     [](ProgramOptions& o, char** v) {
+         o.Omega_deg = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"-M", 1,
+     [](ProgramOptions& o, char** v) {
+         o.M_deg = std::stod(v[0]);
+         o.have_initial_orbit = true;
+     }},
+    {"--ephem", EPHEMERIS_VALUE_COUNT,
+     [](ProgramOptions& o, char** v) {
+         o.ephem_start = std::stod(v[0]);
+         o.ephem_end = std::stod(v[1]);
+         o.ephem_step = std::stod(v[2]);
+         o.compute_ephemeris = true;
+     }},
+    {"--ca", 2,
+     [](ProgramOptions& o, char** v) {
+         o.ca_start = std::stod(v[0]);
+         o.ca_end = std::stod(v[1]);
+         o.find_close_approaches = true;
+     }},
+    {"--moid", 1, [](ProgramOptions& o, char** v) {
+         o.moid_planet = std::stoi(v[0]);
+         o.compute_moid = true;
+     }}};
+
+const FlagOption FLAG_OPTIONS[] = {
+    {"-v", [](ProgramOptions& o) { o.verbose = true; }},
+    {"-q", [](ProgramOptions& o) { o.verbose = false; }},
+    {"--no-ephem", [](ProgramOptions& o) { o.compute_ephemeris = false; }},
+    {"--no-ca", [](ProgramOptions& o) { o.find_close_approaches = false; }}};
 
 void print_usage(const char* program_name) {
     std::cout << "\nUSAGE: " << program_name
               << " [options] <observations_file>\n\n";
-    std::cout << "OPTIONS:\n";
-    std::cout << "  -o PREFIX       Output file prefix (default: astdyn)\n";
-    std::cout << "  -v              Verbose output (default: on)\n";
-    std::cout << "  -q              Quiet mode\n";
-    std::cout << "  -i N            Maximum iterations (default: 10)\n";
-    std::cout << "  -t TOL          Integration tolerance (default: 1e-12)\n";
-    std::cout << "\n";
-    std::cout << "INITIAL ORBIT (optional):\n";
-    std::cout << "  -epoch MJD      Epoch (MJD TDB)\n";
-    std::cout << "  -a AU           Semi-major axis (AU)\n";
-    std::cout << "  -e              Eccentricity\n";
-    std::cout << "  -i DEG          Inclination (degrees)\n";
-    std::cout << "  -omega DEG      Argument of perihelion (degrees)\n";
-    std::cout << "  -Omega DEG      Longitude of ascending node (degrees)\n";
-    std::cout << "  -M DEG          Mean anomaly (degrees)\n";
-    std::cout << "\n";
-    std::cout << "EPHEMERIS:\n";
-    std::cout << "  --ephem START END STEP   Generate ephemeris (MJD, days)\n";
-    std::cout << "  --no-ephem               Skip ephemeris generation\n";
-    std::cout << "\n";
-    std::cout << "CLOSE APPROACHES:\n";
-    std::cout << "  --ca START END           Search close approaches (MJD)\n";
-    std::cout << "  --no-ca                  Skip close approach search\n";
-    std::cout << "  --moid PLANET            Compute MOID with planet (1=Merc, "
-                 "3=Earth, etc)\n";
-    std::cout << "\n";
-    std::cout << "EXAMPLES:\n";
-    std::cout << "  " << program_name << " observations.txt\n";
-    std::cout << "  " << program_name << " -o asteroid99 -i 15 obs.txt\n";
-    std::cout << "  " << program_name << " --ephem 60000 61000 10 obs.txt\n";
-    std::cout << "  " << program_name
-              << " --moid 3 obs.txt   # MOID with Earth\n";
+    std::cout << USAGE_OPTIONS;
+    for (const char* example : USAGE_EXAMPLES)
+        std::cout << "  " << program_name << example;
     std::cout << "\n";
 }
 
-bool parse_args(int argc, char** argv, ProgramOptions& opts) {
-    if (argc < 2) {
-        return false;
+/// Index of the last value used by the option at argv[i] (i itself for a
+/// flag or a file name).
+int apply_option(int i, int argc, char** argv, ProgramOptions& opts) {
+    const std::string arg = argv[i];
+    for (const auto& option : VALUE_OPTIONS) {
+        if (arg != option.name || i + option.value_count >= argc) continue;
+        option.apply(opts, argv + i + 1);
+        return i + option.value_count;
     }
-
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-
-        if (arg == "-h" || arg == "--help") {
-            return false;
-        } else if (arg == "-o" && i + 1 < argc) {
-            opts.output_prefix = argv[++i];
-        } else if (arg == "-v") {
-            opts.verbose = true;
-        } else if (arg == "-q") {
-            opts.verbose = false;
-        } else if (arg == "-i" && i + 1 < argc) {
-            opts.max_iterations = std::stoi(argv[++i]);
-        } else if (arg == "-t" && i + 1 < argc) {
-            opts.tolerance = std::stod(argv[++i]);
-        } else if (arg == "-epoch" && i + 1 < argc) {
-            opts.epoch_mjd = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-a" && i + 1 < argc) {
-            opts.a = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-e" && i + 1 < argc) {
-            opts.e = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-i" && i + 1 < argc) {
-            opts.i_deg = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-omega" && i + 1 < argc) {
-            opts.omega_deg = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-Omega" && i + 1 < argc) {
-            opts.Omega_deg = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "-M" && i + 1 < argc) {
-            opts.M_deg = std::stod(argv[++i]);
-            opts.have_initial_orbit = true;
-        } else if (arg == "--ephem" && i + 3 < argc) {
-            opts.ephem_start = std::stod(argv[++i]);
-            opts.ephem_end = std::stod(argv[++i]);
-            opts.ephem_step = std::stod(argv[++i]);
-            opts.compute_ephemeris = true;
-        } else if (arg == "--no-ephem") {
-            opts.compute_ephemeris = false;
-        } else if (arg == "--ca" && i + 2 < argc) {
-            opts.ca_start = std::stod(argv[++i]);
-            opts.ca_end = std::stod(argv[++i]);
-            opts.find_close_approaches = true;
-        } else if (arg == "--no-ca") {
-            opts.find_close_approaches = false;
-        } else if (arg == "--moid" && i + 1 < argc) {
-            opts.moid_planet = std::stoi(argv[++i]);
-            opts.compute_moid = true;
-        } else if (arg[0] != '-') {
-            opts.obs_file = arg;
+    for (const auto& option : FLAG_OPTIONS)
+        if (arg == option.name) {
+            option.apply(opts);
+            return i;
         }
-    }
+    if (arg[0] != '-') opts.obs_file = arg;
+    return i;
+}
 
+bool is_help(const std::string& arg) { return arg == "-h" || arg == "--help"; }
+
+/// False on -h/--help or without an observations file.
+bool parse_args(int argc, char** argv, ProgramOptions& opts) {
+    if (argc < 2) return false;
+    for (int i = 1; i < argc; ++i) {
+        if (is_help(argv[i])) return false;
+        i = apply_option(i, argc, argv, opts);
+    }
     return !opts.obs_file.empty();
 }
 
-// ============================================================================
-// Main Program
-// ============================================================================
+/// Rule, title and rule, with the given text before and after.
+void print_section(const char* before, const char* title, const char* after) {
+    std::cout << before << RULE << "\n"
+              << title << "\n"
+              << RULE << "\n"
+              << after;
+}
+
+AstDynConfig engine_config(const ProgramOptions& opts) {
+    AstDynConfig config;
+    config.verbose = opts.verbose;
+    config.max_iterations = opts.max_iterations;
+    config.tolerance = opts.tolerance;
+    config.propagator_settings.include_planets = true;
+    config.propagator_settings.include_asteroids = true;
+    return config;
+}
+
+physics::KeplerianStateTyped<core::ECLIPJ2000> initial_orbit_of(
+    const ProgramOptions& opts) {
+    propagation::KeplerianElements initial;
+    initial.epoch = time::EpochTDB::from_mjd(opts.epoch_mjd);
+    initial.inclination = opts.i_deg * constants::DEG_TO_RAD;
+    initial.longitude_ascending_node = opts.Omega_deg * constants::DEG_TO_RAD;
+    initial.argument_perihelion = opts.omega_deg * constants::DEG_TO_RAD;
+    initial.mean_anomaly = opts.M_deg * constants::DEG_TO_RAD;
+    return physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
+        initial.epoch,
+        {opts.a, opts.e, initial.inclination * constants::RAD_TO_DEG,
+         initial.longitude_ascending_node * constants::RAD_TO_DEG,
+         initial.argument_perihelion * constants::RAD_TO_DEG,
+         initial.mean_anomaly * constants::RAD_TO_DEG},
+        physics::GravitationalParameter::sun());
+}
+
+/// The given orbit, else one from IOD; false when IOD fails.
+bool set_initial_orbit(AstDynEngine& engine, const ProgramOptions& opts) {
+    print_section("\n", "STEP 2: Initial Orbit", "\n");
+    if (opts.have_initial_orbit) {
+        engine.set_initial_orbit(initial_orbit_of(opts));
+        return true;
+    }
+    std::cout << "No initial orbit provided - attempting IOD...\n";
+    try {
+        engine.set_initial_orbit(engine.initial_orbit_determination());
+        return true;
+    } catch (const std::exception& e) {
+        std::cerr << "ERROR: IOD failed: " << e.what() << "\n";
+        std::cerr << "Please provide initial orbit via command line "
+                     "options\n";
+        return false;
+    }
+}
+
+// Without --ephem: over the time span of the observations.
+void write_ephemeris(AstDynEngine& engine, ProgramOptions& opts) {
+    print_section("\n", "STEP 4: Ephemeris Generation", "\n");
+    if (opts.ephem_start == 0.0) {
+        const auto& obs = engine.observations();
+        opts.ephem_start = obs.front().time.mjd();
+        opts.ephem_end = obs.back().time.mjd();
+    }
+    auto ephemeris = engine.compute_ephemeris(
+        time::EpochTDB::from_mjd(opts.ephem_start),
+        time::EpochTDB::from_mjd(opts.ephem_end), opts.ephem_step);
+    std::string ephem_file = opts.output_prefix + "_ephemeris.txt";
+    std::ofstream file(ephem_file);
+    file << "# AstDyn Ephemeris\n";
+    file << "# MJD_TDB   X(AU)   Y(AU)   Z(AU)   VX(AU/day)   "
+            "VY(AU/day)   VZ(AU/day)\n";
+    file << std::fixed << std::setprecision(EPHEMERIS_DIGITS);
+    for (const auto& state : ephemeris) {
+        file << state.epoch.mjd() << "  " << state.position.x_si() << "  "
+             << state.position.y_si() << "  " << state.position.z_si() << "  "
+             << state.velocity.x_si() << "  " << state.velocity.y_si() << "  "
+             << state.velocity.z_si() << "\n";
+    }
+    std::cout << "Ephemeris saved to: " << ephem_file << "\n";
+}
+
+// Distances in radii use the Earth radius for every body.
+void write_approaches(
+    const std::vector<close_approach::CloseApproach>& approaches,
+    const std::string& ca_file) {
+    std::ofstream file(ca_file);
+    file << "# Close Approaches\n";
+    file << "# Body  MJD_TDB  Distance(AU)  Distance(Radii)  "
+            "V_rel(km/s)\n";
+    file << std::fixed << std::setprecision(APPROACH_DIGITS);
+    for (const auto& ca : approaches) {
+        double vel_kms = ca.relative_velocity_mag * KM_PER_AU / SECONDS_PER_DAY;
+        double earth_radius_au = EARTH_RADIUS_KM / KM_PER_AU;
+        file << static_cast<int>(ca.body) << "  " << ca.time.mjd() << "  "
+             << ca.distance << "  " << ca.distance_in_radii(earth_radius_au)
+             << "  " << vel_kms << "\n";
+    }
+    std::cout << "Close approaches saved to: " << ca_file << "\n";
+}
+
+// Without --ca: the observed arc extended by its length on both sides.
+void find_approaches(AstDynEngine& engine, ProgramOptions& opts) {
+    print_section("\n", "STEP 5: Close Approach Analysis", "\n");
+    if (opts.ca_start == 0.0) {
+        const auto& obs = engine.observations();
+        double span = obs.back().time.mjd() - obs.front().time.mjd();
+        opts.ca_start = obs.front().time.mjd() - span;
+        opts.ca_end = obs.back().time.mjd() + span;
+    }
+    auto approaches =
+        engine.find_close_approaches(time::EpochTDB::from_mjd(opts.ca_start),
+                                     time::EpochTDB::from_mjd(opts.ca_end));
+    if (!approaches.empty())
+        write_approaches(approaches,
+                         opts.output_prefix + "_close_approaches.txt");
+}
+
+void print_moid(AstDynEngine& engine, int moid_planet) {
+    print_section("\n", "STEP 6: MOID Computation", "\n");
+    auto planet = static_cast<ephemeris::CelestialBody>(moid_planet);
+    double moid = engine.compute_moid(planet);
+    std::cout << "MOID = " << std::fixed << std::setprecision(APPROACH_DIGITS)
+              << moid << " AU\n";
+}
+
+void print_summary(const OrbitDeterminationResult& result,
+                   const std::string& orbit_file) {
+    print_section("\n", "SUMMARY", "\n");
+    std::cout << "✓ Observations processed: " << result.num_observations
+              << "\n";
+    std::cout << "✓ Outliers rejected: " << result.num_rejected << "\n";
+    std::cout << "✓ RMS residuals: " << std::fixed
+              << std::setprecision(RMS_DIGITS) << result.rms_ra << " × "
+              << result.rms_dec << " arcsec\n";
+    std::cout << "✓ Iterations: " << result.num_iterations << "\n";
+    std::cout << "✓ Converged: " << (result.converged ? "Yes" : "No") << "\n";
+    std::cout << "✓ Orbit saved: " << orbit_file << "\n";
+    print_section("\n", "AstDyn completed successfully!", "\n");
+}
+
+/// Fit, optional products and summary; the exit code.
+int determine_orbit(ProgramOptions& opts) {
+    AstDynEngine engine(engine_config(opts));
+    print_section("", "STEP 1: Loading Observations", "\n");
+    if (engine.load_observations(opts.obs_file) == 0) {
+        std::cerr << "ERROR: No observations loaded\n";
+        return 1;
+    }
+    if (!set_initial_orbit(engine, opts)) return 1;
+    print_section("\n", "STEP 3: Orbit Determination", "");
+    auto result = engine.fit_orbit();
+    std::string orbit_file = opts.output_prefix + ".oef";
+    engine.export_orbit(orbit_file, "oef");
+    if (opts.compute_ephemeris) write_ephemeris(engine, opts);
+    if (opts.find_close_approaches) find_approaches(engine, opts);
+    if (opts.compute_moid) print_moid(engine, opts.moid_planet);
+    print_summary(result, orbit_file);
+    return 0;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
-    std::cout << "\n";
-    std::cout << "╔════════════════════════════════════════════════════════════"
-                 "═══╗\n";
-    std::cout << "║                         ASTDYN C++                         "
-                 "   ║\n";
-    std::cout << "║          Orbit Determination from Observations             "
-                 "   ║\n";
-    std::cout << "║                                                            "
-                 "   ║\n";
-    std::cout << "║  Conversion from Fortran orbit fitting software (Milani & "
-                 "Gronchi)           ║\n";
-    std::cout << "╚════════════════════════════════════════════════════════════"
-                 "═══╝\n\n";
-
-    // Parse command line
+    std::cout << BANNER;
     ProgramOptions opts;
     if (!parse_args(argc, argv, opts)) {
         print_usage(argv[0]);
         return 1;
     }
-
     try {
-        // ====================================================================
-        // 1. Setup Configuration
-        // ====================================================================
-
-        AstDynConfig config;
-        config.verbose = opts.verbose;
-        config.max_iterations = opts.max_iterations;
-        config.tolerance = opts.tolerance;
-        config.propagator_settings.include_planets = true;
-        config.propagator_settings.include_asteroids =
-            true;  // Enabled by default for precision
-
-        AstDynEngine engine(config);
-
-        // ====================================================================
-        // 2. Load Observations
-        // ====================================================================
-
-        std::cout
-            << "═══════════════════════════════════════════════════════════\n";
-        std::cout << "STEP 1: Loading Observations\n";
-        std::cout << "═════════════════════════════════════════════════════════"
-                     "══\n\n";
-
-        int num_obs = engine.load_observations(opts.obs_file);
-        if (num_obs == 0) {
-            std::cerr << "ERROR: No observations loaded\n";
-            return 1;
-        }
-
-        // ====================================================================
-        // 3. Set Initial Orbit
-        // ====================================================================
-
-        std::cout << "\n═══════════════════════════════════════════════════════"
-                     "════\n";
-        std::cout << "STEP 2: Initial Orbit\n";
-        std::cout << "═════════════════════════════════════════════════════════"
-                     "══\n\n";
-
-        if (opts.have_initial_orbit) {
-            propagation::KeplerianElements initial;
-            initial.epoch = time::EpochTDB::from_mjd(opts.epoch_mjd);
-            initial.semi_major_axis = opts.a;
-            initial.eccentricity = opts.e;
-            initial.inclination = opts.i_deg * constants::DEG_TO_RAD;
-            initial.longitude_ascending_node =
-                opts.Omega_deg * constants::DEG_TO_RAD;
-            initial.argument_perihelion =
-                opts.omega_deg * constants::DEG_TO_RAD;
-            initial.mean_anomaly = opts.M_deg * constants::DEG_TO_RAD;
-            initial.gravitational_parameter = constants::GMS;
-
-            auto initial_typed = physics::
-                KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-                    initial.epoch,
-                    {initial.semi_major_axis, initial.eccentricity,
-                     initial.inclination * constants::RAD_TO_DEG,
-                     initial.longitude_ascending_node * constants::RAD_TO_DEG,
-                     initial.argument_perihelion * constants::RAD_TO_DEG,
-                     initial.mean_anomaly * constants::RAD_TO_DEG},
-                    physics::GravitationalParameter::sun());
-            engine.set_initial_orbit(initial_typed);
-        } else {
-            std::cout << "No initial orbit provided - attempting IOD...\n";
-            try {
-                auto initial = engine.initial_orbit_determination();
-                engine.set_initial_orbit(initial);
-            } catch (const std::exception& e) {
-                std::cerr << "ERROR: IOD failed: " << e.what() << "\n";
-                std::cerr << "Please provide initial orbit via command line "
-                             "options\n";
-                return 1;
-            }
-        }
-
-        // ====================================================================
-        // 4. Orbit Determination (Differential Correction)
-        // ====================================================================
-
-        std::cout << "\n═══════════════════════════════════════════════════════"
-                     "════\n";
-        std::cout << "STEP 3: Orbit Determination\n";
-        std::cout
-            << "═══════════════════════════════════════════════════════════\n";
-
-        auto result = engine.fit_orbit();
-
-        // Export orbit
-        std::string orbit_file = opts.output_prefix + ".oef";
-        engine.export_orbit(orbit_file, "oef");
-
-        // ====================================================================
-        // 5. Generate Ephemeris (optional)
-        // ====================================================================
-
-        if (opts.compute_ephemeris) {
-            std::cout << "\n═══════════════════════════════════════════════════"
-                         "════════\n";
-            std::cout << "STEP 4: Ephemeris Generation\n";
-            std::cout << "═════════════════════════════════════════════════════"
-                         "══════\n\n";
-
-            // Use observation timespan if not specified
-            if (opts.ephem_start == 0.0) {
-                const auto& obs = engine.observations();
-                opts.ephem_start = obs.front().time.mjd();
-                opts.ephem_end = obs.back().time.mjd();
-            }
-
-            auto ephemeris = engine.compute_ephemeris(
-                time::EpochTDB::from_mjd(opts.ephem_start),
-                time::EpochTDB::from_mjd(opts.ephem_end), opts.ephem_step);
-
-            // Save ephemeris to file
-            std::string ephem_file = opts.output_prefix + "_ephemeris.txt";
-            std::ofstream file(ephem_file);
-            file << "# AstDyn Ephemeris\n";
-            file << "# MJD_TDB   X(AU)   Y(AU)   Z(AU)   VX(AU/day)   "
-                    "VY(AU/day)   VZ(AU/day)\n";
-            file << std::fixed << std::setprecision(9);
-
-            for (const auto& state : ephemeris) {
-                file << state.epoch.mjd() << "  " << state.position.x_si()
-                     << "  " << state.position.y_si() << "  "
-                     << state.position.z_si() << "  " << state.velocity.x_si()
-                     << "  " << state.velocity.y_si() << "  "
-                     << state.velocity.z_si() << "\n";
-            }
-
-            std::cout << "Ephemeris saved to: " << ephem_file << "\n";
-        }
-
-        // ====================================================================
-        // 6. Close Approach Analysis (optional)
-        // ====================================================================
-
-        if (opts.find_close_approaches) {
-            std::cout << "\n═══════════════════════════════════════════════════"
-                         "════════\n";
-            std::cout << "STEP 5: Close Approach Analysis\n";
-            std::cout << "═════════════════════════════════════════════════════"
-                         "══════\n\n";
-
-            // Use extended timespan if not specified
-            if (opts.ca_start == 0.0) {
-                const auto& obs = engine.observations();
-                double span = obs.back().time.mjd() - obs.front().time.mjd();
-                opts.ca_start = obs.front().time.mjd() - span;
-                opts.ca_end = obs.back().time.mjd() + span;
-            }
-
-            auto approaches = engine.find_close_approaches(
-                time::EpochTDB::from_mjd(opts.ca_start),
-                time::EpochTDB::from_mjd(opts.ca_end));
-
-            if (!approaches.empty()) {
-                std::string ca_file =
-                    opts.output_prefix + "_close_approaches.txt";
-                std::ofstream file(ca_file);
-                file << "# Close Approaches\n";
-                file << "# Body  MJD_TDB  Distance(AU)  Distance(Radii)  "
-                        "V_rel(km/s)\n";
-                file << std::fixed << std::setprecision(6);
-
-                for (const auto& ca : approaches) {
-                    // Convert velocity from AU/day to km/s
-                    const double km_per_au = 149597870.7;
-                    const double sec_per_day = 86400.0;
-                    double vel_kms =
-                        ca.relative_velocity_mag * km_per_au / sec_per_day;
-
-                    // Need to know planet radius for distance in radii - use
-                    // Earth as default
-                    double earth_radius_km = 6378.137;
-                    double earth_radius_au = earth_radius_km / km_per_au;
-
-                    file << static_cast<int>(ca.body) << "  " << ca.time.mjd()
-                         << "  " << ca.distance << "  "
-                         << ca.distance_in_radii(earth_radius_au) << "  "
-                         << vel_kms << "\n";
-                }
-
-                std::cout << "Close approaches saved to: " << ca_file << "\n";
-            }
-        }
-
-        // ====================================================================
-        // 7. MOID Computation (optional)
-        // ====================================================================
-
-        if (opts.compute_moid) {
-            std::cout << "\n═══════════════════════════════════════════════════"
-                         "════════\n";
-            std::cout << "STEP 6: MOID Computation\n";
-            std::cout << "═════════════════════════════════════════════════════"
-                         "══════\n\n";
-
-            auto planet =
-                static_cast<ephemeris::CelestialBody>(opts.moid_planet);
-            double moid = engine.compute_moid(planet);
-
-            std::cout << "MOID = " << std::fixed << std::setprecision(6) << moid
-                      << " AU\n";
-        }
-
-        // ====================================================================
-        // Summary
-        // ====================================================================
-
-        std::cout << "\n═══════════════════════════════════════════════════════"
-                     "════\n";
-        std::cout << "SUMMARY\n";
-        std::cout << "═════════════════════════════════════════════════════════"
-                     "══\n\n";
-
-        std::cout << "✓ Observations processed: " << result.num_observations
-                  << "\n";
-        std::cout << "✓ Outliers rejected: " << result.num_rejected << "\n";
-        std::cout << "✓ RMS residuals: " << std::fixed << std::setprecision(3)
-                  << result.rms_ra << " × " << result.rms_dec << " arcsec\n";
-        std::cout << "✓ Iterations: " << result.num_iterations << "\n";
-        std::cout << "✓ Converged: " << (result.converged ? "Yes" : "No")
-                  << "\n";
-        std::cout << "✓ Orbit saved: " << orbit_file << "\n";
-
-        std::cout << "\n═══════════════════════════════════════════════════════"
-                     "════\n";
-        std::cout << "AstDyn completed successfully!\n";
-        std::cout << "═════════════════════════════════════════════════════════"
-                     "══\n\n";
-
-        return 0;
-
+        return determine_orbit(opts);
     } catch (const std::exception& e) {
         std::cerr << "\nERROR: " << e.what() << "\n\n";
         return 1;
