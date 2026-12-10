@@ -24,6 +24,7 @@
 #include "constants.h"
 #include "linalg.h"
 #include "orbital_elements.h"
+#include "element_partials.h"
 #include "integrator.h"
 #include "observations.h"
 #include "iod.h"

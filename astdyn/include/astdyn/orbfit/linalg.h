@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <iomanip>
+#include "constants.h"
 
 namespace orbfit {
 
@@ -16,10 +17,6 @@ struct Vec3 {
 
     Vec3(double x = 0, double y = 0, double z = 0) : x(x), y(y), z(z) {}
 
-    Vec3 operator+(const Vec3& o) const { return {x + o.x, y + o.y, z + o.z}; }
-    Vec3 operator-(const Vec3& o) const { return {x - o.x, y - o.y, z - o.z}; }
-    Vec3 operator*(double s) const { return {x * s, y * s, z * s}; }
-    Vec3 operator/(double s) const { return {x / s, y / s, z / s}; }
     Vec3& operator+=(const Vec3& o) {
         x += o.x;
         y += o.y;
@@ -41,7 +38,7 @@ struct Vec3 {
     double norm2() const { return x * x + y * y + z * z; }
     Vec3 unit() const {
         double n = norm();
-        return (n > 0) ? (*this / n) : Vec3{};
+        return (n > 0) ? Vec3{x / n, y / n, z / n} : Vec3{};
     }
 
     double& operator[](int i) {
@@ -56,6 +53,18 @@ struct Vec3 {
     }
 };
 
+inline Vec3 operator+(const Vec3& a, const Vec3& b) {
+    return {a.x + b.x, a.y + b.y, a.z + b.z};
+}
+inline Vec3 operator-(const Vec3& a, const Vec3& b) {
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+inline Vec3 operator*(const Vec3& v, double s) {
+    return {v.x * s, v.y * s, v.z * s};
+}
+inline Vec3 operator/(const Vec3& v, double s) {
+    return {v.x / s, v.y / s, v.z / s};
+}
 inline Vec3 operator*(double s, const Vec3& v) { return v * s; }
 
 // ─────────────────────────────────────────────────────────────
@@ -115,8 +124,9 @@ public:
         std::cout << name << " (" << rows << "x" << cols << "):\n";
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++)
-                std::cout << std::setw(14) << std::scientific
-                          << std::setprecision(6) << (*this)(i, j);
+                std::cout << std::setw(PRINT_WIDTH) << std::scientific
+                          << std::setprecision(PRINT_PRECISION)
+                          << (*this)(i, j);
             std::cout << "\n";
         }
     }
@@ -146,44 +156,55 @@ inline Matrix cholesky(const Matrix& A) {
     return L;
 }
 
+/// Row of the largest |A(i, k)| for i >= k; throws if it is negligible.
+inline int pivot_row(const Matrix& A, int k) {
+    int p = k;
+    double mx = std::abs(A(k, k));
+    for (int i = k + 1; i < A.rows; i++)
+        if (std::abs(A(i, k)) > mx) {
+            mx = std::abs(A(i, k));
+            p = i;
+        }
+    if (mx < SINGULAR_PIVOT)
+        throw std::runtime_error("Singular matrix in solve_linear");
+    return p;
+}
+
+/// Gaussian elimination below row @p k, applied to @p A and @p b.
+inline void eliminate_below(Matrix& A, std::vector<double>& b, int k) {
+    for (int i = k + 1; i < A.rows; i++) {
+        double f = A(i, k) / A(k, k);
+        for (int j = k; j < A.rows; j++) A(i, j) -= f * A(k, j);
+        b[i] -= f * b[k];
+    }
+}
+
+/// Solution of the upper-triangular system U x = b.
+inline std::vector<double> back_substitute(const Matrix& U,
+                                           const std::vector<double>& b) {
+    int n = U.rows;
+    std::vector<double> x(n);
+    for (int i = n - 1; i >= 0; i--) {
+        x[i] = b[i];
+        for (int j = i + 1; j < n; j++) x[i] -= U(i, j) * x[j];
+        x[i] /= U(i, i);
+    }
+    return x;
+}
+
 // ─────────────────────────────────────────────────────────────
 //  LU decomposition with partial pivoting
 //  Solves A x = b.
 // ─────────────────────────────────────────────────────────────
 inline std::vector<double> solve_linear(Matrix A, std::vector<double> b) {
     int n = A.rows;
-    std::vector<int> piv(n);
-    for (int i = 0; i < n; i++) piv[i] = i;
-
     for (int k = 0; k < n; k++) {
-        // find pivot
-        int p = k;
-        double mx = std::abs(A(k, k));
-        for (int i = k + 1; i < n; i++)
-            if (std::abs(A(i, k)) > mx) {
-                mx = std::abs(A(i, k));
-                p = i;
-            }
-        if (mx < 1e-15)
-            throw std::runtime_error("Singular matrix in solve_linear");
-        std::swap(piv[k], piv[p]);
+        int p = pivot_row(A, k);
         for (int j = 0; j < n; j++) std::swap(A(k, j), A(p, j));
         std::swap(b[k], b[p]);
-        // eliminate
-        for (int i = k + 1; i < n; i++) {
-            double f = A(i, k) / A(k, k);
-            for (int j = k; j < n; j++) A(i, j) -= f * A(k, j);
-            b[i] -= f * b[k];
-        }
+        eliminate_below(A, b, k);
     }
-    // back-substitution
-    std::vector<double> x(n);
-    for (int i = n - 1; i >= 0; i--) {
-        x[i] = b[i];
-        for (int j = i + 1; j < n; j++) x[i] -= A(i, j) * x[j];
-        x[i] /= A(i, i);
-    }
-    return x;
+    return back_substitute(A, b);
 }
 
 // ─────────────────────────────────────────────────────────────

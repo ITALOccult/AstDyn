@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "linalg.h"
 #include "orbital_elements.h"
+#include "element_partials.h"
 #include "integrator.h"
 #include <vector>
 #include <string>
@@ -37,6 +38,22 @@ struct PredictedObs {
     double lt;       // light-travel time [day]
 };
 
+/// Equatorial RA [0, 2pi) and Dec of the ecliptic vector @p rho.
+inline std::pair<double, double> ecliptic_to_radec(const Vec3& rho) {
+    double x = rho.x, y = rho.y, z = rho.z;
+    // Equatorial coords: rotate ecliptic → equatorial
+    const double eps = OBLIQUITY_DEG * DEG2RAD;
+    double ce = std::cos(eps), se = std::sin(eps);
+    double xeq = x;
+    double yeq = ce * y - se * z;
+    double zeq = se * y + ce * z;
+
+    double ra = std::atan2(yeq, xeq);
+    if (ra < 0) ra += 2.0 * M_PI;
+    double dec = std::asin(zeq / std::sqrt(xeq * xeq + yeq * yeq + zeq * zeq));
+    return {ra, dec};
+}
+
 // Compute predicted RA/Dec with iterative light-time correction
 // sv: state at some epoch; obs: observation record
 // integrator propagates sv to t_obs - lt
@@ -49,26 +66,13 @@ inline PredictedObs predict(const OrbitalElements& el, const Observation& obs,
     double lt = delta / CLIGHT;
 
     // Iterate (2 iterations usually sufficient)
-    for (int iter = 0; iter < 3; iter++) {
+    for (int iter = 0; iter < LIGHT_TIME_ITERATIONS; iter++) {
         sv = propagate(elements_to_state(el, el.epoch), obs.t_obs - lt, iopt);
         rho = sv.pos - obs.obs_pos;
         delta = rho.norm();
         lt = delta / CLIGHT;
     }
-
-    // Compute RA/Dec
-    double x = rho.x, y = rho.y, z = rho.z;
-    // Equatorial coords: rotate ecliptic → equatorial (ε = 23.4392911 deg)
-    const double eps = 23.4392911 * DEG2RAD;
-    double ce = std::cos(eps), se = std::sin(eps);
-    double xeq = x;
-    double yeq = ce * y - se * z;
-    double zeq = se * y + ce * z;
-
-    double ra = std::atan2(yeq, xeq);
-    if (ra < 0) ra += 2.0 * M_PI;
-    double dec = std::asin(zeq / std::sqrt(xeq * xeq + yeq * yeq + zeq * zeq));
-
+    const auto [ra, dec] = ecliptic_to_radec(rho);
     return {ra, dec, rho, delta, lt};
 }
 
@@ -99,45 +103,20 @@ inline std::pair<double, double> residual(const OrbitalElements& el,
 // ─────────────────────────────────────────────────────────────
 inline Matrix obs_partials(const OrbitalElements& el, const Observation& obs,
                            const IntegratorOptions& iopt = {}) {
-    const double EPS = 1e-6;
-    Matrix H(2, 6);
-
-    auto pack = [](const OrbitalElements& e) -> std::array<double, 6> {
-        return {e.a, e.e, e.i, e.Omega, e.omega, e.M0};
-    };
-    auto unpack = [](std::array<double, 6> p,
-                     OrbitalElements base) -> OrbitalElements {
-        base.a = p[0];
-        base.e = p[1];
-        base.i = p[2];
-        base.Omega = p[3];
-        base.omega = p[4];
-        base.M0 = p[5];
-        return base;
-    };
-
-    auto p0 = pack(el);
+    Matrix H(2, ELEMENT_COUNT);
+    const auto p0 = element_array(el);
     // Use predicted (computed) declination as projection reference — consistent
     // with residual().
     double cosd = std::cos(predict(el, obs, iopt).dec);
 
-    for (int j = 0; j < 6; j++) {
-        auto pp = p0;
-        pp[j] += EPS * std::max(std::abs(p0[j]), 1e-10);
-        auto pm = p0;
-        pm[j] -= EPS * std::max(std::abs(p0[j]), 1e-10);
-        double h2 = pp[j] - pm[j];
+    for (int j = 0; j < ELEMENT_COUNT; j++) {
+        const ElementPerturbation d = perturb_element(p0, j);
+        const double h2 = d.width;
+        auto predp = predict(with_elements(d.plus, el), obs, iopt);
+        auto predm = predict(with_elements(d.minus, el), obs, iopt);
 
-        auto predp = predict(unpack(pp, el), obs, iopt);
-        auto predm = predict(unpack(pm, el), obs, iopt);
-
-        double dra_p = predp.ra * cosd;
-        double dra_m = predm.ra * cosd;
-        double ddec_p = predp.dec;
-        double ddec_m = predm.dec;
-
-        H(0, j) = (dra_p - dra_m) / h2 * RAD2ARCSEC;
-        H(1, j) = (ddec_p - ddec_m) / h2 * RAD2ARCSEC;
+        H(0, j) = (predp.ra * cosd - predm.ra * cosd) / h2 * RAD2ARCSEC;
+        H(1, j) = (predp.dec - predm.dec) / h2 * RAD2ARCSEC;
     }
     return H;
 }

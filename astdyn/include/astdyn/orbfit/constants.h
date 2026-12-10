@@ -38,4 +38,44 @@ constexpr double JD_J2000 = 2451545.0;
 // Days per Julian year
 constexpr double DAY_PER_YEAR = 365.25;
 
+// solve_linear: pivots below this are treated as singular
+constexpr double SINGULAR_PIVOT = 1e-15;
+
+// Kepler's equation (Halley): start from E = pi above this eccentricity
+constexpr double KEPLER_HIGH_ECCENTRICITY = 0.8;
+constexpr int KEPLER_MAX_ITERATIONS = 50;
+constexpr double KEPLER_TOLERANCE = 1e-12;
+
+// state_to_elements: node vector and eccentricity treated as zero below
+constexpr double NODE_THRESHOLD = 1e-15;
+constexpr double CIRCULAR_THRESHOLD = 1e-10;
+
+// elements_jacobian: finite-difference step, relative to max(|p|, minimum)
+constexpr int ELEMENT_COUNT = 6;
+constexpr int POSITION_COMPONENTS = 3;
+constexpr double JACOBIAN_RELATIVE_STEP = 1e-6;
+constexpr double JACOBIAN_MIN_SCALE = 1e-10;
+
+// Planets with a mean-element orbit (Mercury..Neptune and the Moon) and the
+// eight that perturb the heliocentric motion
+constexpr int PLANET_COUNT = 9;
+constexpr int PERTURBING_PLANETS = 8;
+
+// planet_state_cached: empty slot, and epochs taken as equal [day]
+constexpr double CACHE_EMPTY_EPOCH = -1e30;
+constexpr double CACHE_EPOCH_TOLERANCE = 1e-9;
+
+// predict(): light-time iterations after the first guess
+constexpr int LIGHT_TIME_ITERATIONS = 3;
+
+// Mean obliquity of the ecliptic used by predict() [deg]
+constexpr double OBLIQUITY_DEG = 23.4392911;
+
+// Matrix::print column width and significant digits
+constexpr int PRINT_WIDTH = 14;
+constexpr int PRINT_PRECISION = 6;
+
+// Exponent of the inverse-square law written as |d|^3
+constexpr double CUBE_EXPONENT = 3.0;
+
 }  // namespace orbfit

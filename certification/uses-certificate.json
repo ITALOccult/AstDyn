@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 239,
-      "none": 94
+      "gold": 244,
+      "none": 90
     },
     "class": {
-      "gold": 244,
-      "none": 139,
-      "silver": 4
+      "gold": 251,
+      "none": 134,
+      "silver": 3
     },
     "function": {
-      "gold": 1617,
-      "none": 657,
+      "gold": 1640,
+      "none": 647,
       "silver": 39,
       "bronze": 1
     }
@@ -27716,12 +27716,12 @@
       "language": "cpp",
       "lines": [
         1,
-        41
+        81
       ],
-      "sha256": "623b9973867f145804e38c89c794a4e46af14536bbce4a27e1ea71f4230d2090",
+      "sha256": "fe642ad4c1bbb69a59d5790b4bf1608f0933c7c48442e286c85e87c27dd3df26",
       "metrics": {
-        "length_lines": 41,
-        "max_line_width": 53,
+        "length_lines": 81,
+        "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -27729,7 +27729,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "1332-A621-AE52-132A",
+      "stamp": "B626-663B-5B4B-787E",
       "children": []
     },
     {
@@ -27958,6 +27958,161 @@
               "level": "none",
               "certified": false,
               "stamp": "516C-E06F-B731-9C7A",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/orbfit/element_partials.h",
+      "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+      "language": "cpp",
+      "lines": [
+        1,
+        70
+      ],
+      "sha256": "77084b54eae324a350c68a68fc080ace286f2cc0703a9c634c587c34c8ea6aaa",
+      "metrics": {
+        "length_lines": 70,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2485-13F0-8045-FEEF",
+      "children": [
+        {
+          "kind": "class",
+          "name": "orbfit",
+          "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+          "language": "cpp",
+          "lines": [
+            14,
+            68
+          ],
+          "sha256": "cf1768c627c60a7d22574c74cc202891f6f2bb4d6e0875ed4ef1f5950eb825b7",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 6,
+            "length_lines": 55
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7BFD-BD35-D986-1BB8",
+          "children": [
+            {
+              "kind": "function",
+              "name": "orbfit::element_array",
+              "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+              "language": "cpp",
+              "lines": [
+                14,
+                17
+              ],
+              "sha256": "8137fc093b5d1ced6cba67a8f948a6916abf0c1f6546ebc466a44bba7ed26c94",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A517-083C-F580-6D22",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::with_elements",
+              "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+              "language": "cpp",
+              "lines": [
+                20,
+                30
+              ],
+              "sha256": "5bbbb21e073bca3779054eb2634fd017be105c570016db98bc8e2099de9edbc5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EF15-2CC8-5B53-CEF1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::perturb_element",
+              "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+              "language": "cpp",
+              "lines": [
+                39,
+                48
+              ],
+              "sha256": "0eb3190c48bbf9c700ad9f583cbcf3510f3fa7109e05c28ae651e48b8e725ebe",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "150C-A911-F0C3-4216",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::elements_jacobian",
+              "path": "astdyn/include/astdyn/orbfit/element_partials.h",
+              "language": "cpp",
+              "lines": [
+                54,
+                68
+              ],
+              "sha256": "d385f68fcc4041e807d4a3e69d7695d68f895e5b5e55893fd3955fd03173d8bf",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DA0E-DA43-766A-C8F0",
               "children": []
             }
           ]
@@ -28605,20 +28760,20 @@
       "language": "cpp",
       "lines": [
         1,
-        204
+        225
       ],
-      "sha256": "08fd4162ff74a11eb82f99e37206d862054c67315365ee7a3f11b7915605e47a",
+      "sha256": "b781ae5e345ecf1e121a435fe49ef01a5f387fc14ed0da1fdcc654e856d7aa72",
       "metrics": {
-        "length_lines": 204,
-        "max_line_width": 79,
+        "length_lines": 225,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "38BE-8BB9-15D9-B287",
+      "level": "gold",
+      "certified": true,
+      "stamp": "2D47-A954-4684-4C60",
       "children": [
         {
           "kind": "class",
@@ -28626,32 +28781,20 @@
           "path": "astdyn/include/astdyn/orbfit/linalg.h",
           "language": "cpp",
           "lines": [
-            17,
-            56
+            18,
+            53
           ],
-          "sha256": "3088f28e3e805cea57873d2b7c12d3d16679cc7b9de79bcc788091795b611ee1",
+          "sha256": "95155f7b2c082e37db3c52e781a23a3635187572e75c1d7aa75c4f6492474b00",
           "metrics": {
-            "method_count": 14,
-            "weighted_complexity": 19,
-            "length_lines": 40
+            "method_count": 10,
+            "weighted_complexity": 15,
+            "length_lines": 36
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 14,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 17,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "silver",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
           "certified": true,
-          "stamp": "864F-0821-D3A4-08BA",
+          "stamp": "CDC7-B4FD-C666-9302",
           "children": [
             {
               "kind": "function",
@@ -28659,8 +28802,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                17,
-                17
+                18,
+                18
               ],
               "sha256": "58ff0097faf3b1e9b18dfc8858f316e9a77b9f3b4482c048019f67b16ccc0f49",
               "metrics": {
@@ -28682,120 +28825,12 @@
             },
             {
               "kind": "function",
-              "name": "orbfit::Vec3::operator +",
-              "path": "astdyn/include/astdyn/orbfit/linalg.h",
-              "language": "cpp",
-              "lines": [
-                19,
-                19
-              ],
-              "sha256": "75f6161160c5fd08dea9f1f441d6f503a6fa307351e428a0b9f2043221f87ed3",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "465F-0021-AC16-5B28",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "orbfit::Vec3::operator -",
-              "path": "astdyn/include/astdyn/orbfit/linalg.h",
-              "language": "cpp",
-              "lines": [
-                20,
-                20
-              ],
-              "sha256": "7ef2035fb7dc17aab97511aafcffecae7be6c69e4a1325afd67d97c40b9d844a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3166-7337-92D2-8E2B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "orbfit::Vec3::operator *",
-              "path": "astdyn/include/astdyn/orbfit/linalg.h",
-              "language": "cpp",
-              "lines": [
-                21,
-                21
-              ],
-              "sha256": "c2aab04ae7a085264cd5e5d313afe8b68da0d408267c12837cab437d52a0c564",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E7A0-FA93-6879-B5DD",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "orbfit::Vec3::operator /",
-              "path": "astdyn/include/astdyn/orbfit/linalg.h",
-              "language": "cpp",
-              "lines": [
-                22,
-                22
-              ],
-              "sha256": "43c78cacd8a446e6d313ca9547de1a342a8efeb4e945861aa80aca7f9362f3e6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "112D-EA63-6017-8051",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "orbfit::Vec3::operator +=",
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                23,
-                28
+                20,
+                25
               ],
               "sha256": "777b326a2cd7c90e9b9941c5695f6b35a54a044af612ff749c8f9a96f23aa872",
               "metrics": {
@@ -28821,8 +28856,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                29,
-                34
+                26,
+                31
               ],
               "sha256": "6fd9c125bba2e2851a9daf64ddf8ffda264a6073725914b74f6176137ef0712b",
               "metrics": {
@@ -28848,8 +28883,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                36,
-                36
+                33,
+                33
               ],
               "sha256": "179c2e654768f8bcf6b90be38c2ba2e9a1c2af641c93514c6928044fe4d522ab",
               "metrics": {
@@ -28875,8 +28910,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                37,
-                39
+                34,
+                36
               ],
               "sha256": "9d706c90e7cba28cf041443a221c5a410493e8080f3c31dfd52c7947782a8e81",
               "metrics": {
@@ -28902,8 +28937,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                40,
-                40
+                37,
+                37
               ],
               "sha256": "fbbd1b9522ef009d406e5a47eb94b96fa32927d911a37b1e78a2629fc48095f6",
               "metrics": {
@@ -28929,8 +28964,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                41,
-                41
+                38,
+                38
               ],
               "sha256": "9df48eca166f7d41e553e5b0742441fc024e7c6cc5baadae17143ac7adb11261",
               "metrics": {
@@ -28956,15 +28991,15 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                42,
-                45
+                39,
+                42
               ],
-              "sha256": "e9ac01ecdeaad1b90079e84c34e7fa3953595772505190039bd9d36d8391be73",
+              "sha256": "48063c2ec0539c47f2ce4c26e21960a037eaf99701b65f396a7a91516e34ab51",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 0,
                 "length_lines": 4,
-                "max_line_width": 46,
+                "max_line_width": 60,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -28974,7 +29009,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D299-CB24-E180-DF6A",
+              "stamp": "13AE-6920-64E4-2202",
               "children": []
             },
             {
@@ -28983,8 +29018,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                47,
-                51
+                44,
+                48
               ],
               "sha256": "fe467912d7f70ad9dcd0f474bfce7c5a3b34846a268b77d6b0ca5591c15c8fbf",
               "metrics": {
@@ -29010,8 +29045,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                52,
-                56
+                49,
+                53
               ],
               "sha256": "caa875bbc5c8b623a5975ee94938d9862a159fff49953460c7561c182654c17b",
               "metrics": {
@@ -29039,29 +29074,137 @@
           "path": "astdyn/include/astdyn/orbfit/linalg.h",
           "language": "cpp",
           "lines": [
-            59,
-            202
+            56,
+            223
           ],
-          "sha256": "f8bab498b8c9eeeee8fa91409954e3ce6b1beb79f2e917439d0562209f67b549",
+          "sha256": "3b10dbd614d091a4b9b9f2ff750501315634fdbcd4238957bdeebee126e3b402",
           "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 21,
-            "length_lines": 144
+            "method_count": 11,
+            "weighted_complexity": 27,
+            "length_lines": 168
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "3661-00B0-90B1-7141",
+          "level": "gold",
+          "certified": true,
+          "stamp": "6746-0843-186D-A3DD",
           "children": [
+            {
+              "kind": "function",
+              "name": "orbfit::operator +",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                56,
+                58
+              ],
+              "sha256": "45dfcf3d2d2b0359a09ce214590d33850177cd32ce3a944bffbe7f785c13c70c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FB29-CAB5-2A08-FA15",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::operator -",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                59,
+                61
+              ],
+              "sha256": "30def99ec48e41f92b98151c745d8625676614baa399dac79a47942e3736a40b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EC05-DF5F-38B1-80FB",
+              "children": []
+            },
             {
               "kind": "function",
               "name": "orbfit::operator *",
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                59,
-                59
+                62,
+                64
+              ],
+              "sha256": "9d50ede76b17cffeae66e8370435aa934132691d0eebca7c13b66ef7392d1021",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A3E7-1070-C175-FC85",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::operator /",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                65,
+                67
+              ],
+              "sha256": "1416b6807add08fcadfce308c026a9323efce474058a64f99625fb73a659eff6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BC75-7CDF-FB1E-7CBB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::operator *#2",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                68,
+                68
               ],
               "sha256": "93019bf254a6e9f23eb109fd6db3b589b33e0ff64407abef2ca717f09fc2c758",
               "metrics": {
@@ -29078,7 +29221,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "3115-9526-0546-DAEB",
+              "stamp": "3684-3830-E273-49B5",
               "children": []
             },
             {
@@ -29087,8 +29230,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                129,
-                147
+                139,
+                157
               ],
               "sha256": "b53ddc61a69d251af72a8b42151b53a87deb4f8a817ca21dd81300b1438e9bee",
               "metrics": {
@@ -29110,63 +29253,110 @@
             },
             {
               "kind": "function",
+              "name": "orbfit::pivot_row",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                160,
+                171
+              ],
+              "sha256": "a28d1d36609c8adfdada360a39e82bce7d6aa0e5a7e31635f6f450e0082ea91a",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BBF8-0056-7C6C-50D4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::eliminate_below",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                174,
+                180
+              ],
+              "sha256": "41b215a2916ea84f7552d24bb074e779c6508a76d56c5b134b09627e4ef56955",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EECA-CA25-47C5-8B8F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::back_substitute",
+              "path": "astdyn/include/astdyn/orbfit/linalg.h",
+              "language": "cpp",
+              "lines": [
+                183,
+                193
+              ],
+              "sha256": "0272202e55be5a7d8927377dceb3016d500824826030faca00a748d0f8df6ecd",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8FEB-B84E-7141-F8B8",
+              "children": []
+            },
+            {
+              "kind": "function",
               "name": "orbfit::solve_linear",
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                153,
-                187
+                199,
+                208
               ],
-              "sha256": "49c3aaee435ec05ba72bf57e21a1a584e48445cac7233cbc3724fddd4604a813",
+              "sha256": "64dcf47eac71a3a1386538098505dc8e5549599276cd73cba2d968d299f30de1",
               "metrics": {
-                "cyclomatic_complexity": 11,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 2,
-                "length_lines": 35,
+                "length_lines": 10,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 153,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 153,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 35,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 153,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "F62C-CD03-9818-8747",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2DF6-3C97-B9BE-48EA",
               "children": []
             },
             {
@@ -29175,8 +29365,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                192,
-                202
+                213,
+                223
               ],
               "sha256": "2771557db6fb6e430ce5c0b113d9f9e13a4226bcfdf69507f358def13ebab195",
               "metrics": {
@@ -29204,20 +29394,20 @@
           "path": "astdyn/include/astdyn/orbfit/linalg.h",
           "language": "cpp",
           "lines": [
-            69,
-            122
+            78,
+            132
           ],
-          "sha256": "1417f1b189f4e068d577e9182defc0a879522835bb58558b4cd4aacc39ab4659",
+          "sha256": "1d974539a1a04a7418e9e5e1dc8480e4ea2f72176ccf4fca363c901155581851",
           "metrics": {
             "method_count": 11,
             "weighted_complexity": 23,
-            "length_lines": 54
+            "length_lines": 55
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "77BA-611A-B629-D99C",
+          "level": "gold",
+          "certified": true,
+          "stamp": "5033-0916-F31D-ACBF",
           "children": [
             {
               "kind": "function",
@@ -29225,8 +29415,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                69,
-                69
+                78,
+                78
               ],
               "sha256": "28f008b8853794e94aa54b21fbf79232a78cf5f4f8cb466d08246318888b53fd",
               "metrics": {
@@ -29252,8 +29442,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                70,
-                71
+                79,
+                80
               ],
               "sha256": "3e762c5300f10476e566c23a3199626d0a98ada5879017609a4449802d4555bb",
               "metrics": {
@@ -29279,8 +29469,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                73,
-                73
+                82,
+                82
               ],
               "sha256": "978514b9946f27706f8cb1c724d0f8378c89d0d59fb775067e02674e6aa3e463",
               "metrics": {
@@ -29306,8 +29496,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                74,
-                74
+                83,
+                83
               ],
               "sha256": "799f15249187f35b59e04b73d999af01a78aa71489f682923f0661c33fc7a97e",
               "metrics": {
@@ -29333,8 +29523,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                76,
-                80
+                85,
+                89
               ],
               "sha256": "2a2ba0fb1a980c76d634ff28048cbaae5e6e887a8512e769ad51df98219e690b",
               "metrics": {
@@ -29360,8 +29550,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                81,
-                85
+                90,
+                94
               ],
               "sha256": "d8046c668828a5ec2c4ef868f4e55767b9c25f86d8e73cdc6fcd986d15837a39",
               "metrics": {
@@ -29387,8 +29577,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                86,
-                90
+                95,
+                99
               ],
               "sha256": "a8dfaddadc4720885450691e80d7141c92cbe2fc3ed7b80e6cf78d8d89990abc",
               "metrics": {
@@ -29414,8 +29604,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                91,
-                100
+                100,
+                109
               ],
               "sha256": "6386070be100d782e45d3f4c04c3af1015acef8bd17a37e273d91a2aed808380",
               "metrics": {
@@ -29441,8 +29631,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                101,
-                106
+                110,
+                115
               ],
               "sha256": "c937281a1d87f9df906a9fe2594c74c1445ecefc428a7d3f411283ab6cc0afc8",
               "metrics": {
@@ -29468,8 +29658,8 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                108,
-                112
+                117,
+                121
               ],
               "sha256": "c1a499cc349b372587da50cd5475bb3a40732cd72886fff8f4785cd15a1ac3ef",
               "metrics": {
@@ -29495,37 +29685,25 @@
               "path": "astdyn/include/astdyn/orbfit/linalg.h",
               "language": "cpp",
               "lines": [
-                114,
-                122
+                123,
+                132
               ],
-              "sha256": "1d3d7a26abf307ac17cf12b6f9bb08d468259da294c7d4e15b2ca7017dacb847",
+              "sha256": "0bcb16f864c87f1398d05222fd64523785da4196546c037668755afcf888cd61",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 9,
-                "max_line_width": 67,
+                "length_lines": 10,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 114,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "4EA8-730C-8BDB-43F3",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "152B-6F53-F811-36DA",
               "children": []
             }
           ]
@@ -29539,20 +29717,20 @@
       "language": "cpp",
       "lines": [
         1,
-        161
+        140
       ],
-      "sha256": "f5495f5b0806a11b9e430e649a15e973e2a6dff19d5bc1def23027a98e99018d",
+      "sha256": "9725792bc35a3019fad7e6b9d19229084e5ae9677c4171ccd159398a29fd954c",
       "metrics": {
-        "length_lines": 161,
+        "length_lines": 140,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "8EE2-F16A-993E-B5A9",
+      "level": "gold",
+      "certified": true,
+      "stamp": "1BF5-AB31-7D82-E10F",
       "children": [
         {
           "kind": "class",
@@ -29560,8 +29738,8 @@
           "path": "astdyn/include/astdyn/orbfit/observations.h",
           "language": "cpp",
           "lines": [
-            25,
-            26
+            26,
+            27
           ],
           "sha256": "f4372640cf95e63f8f4d9a47ef2126b228028359a703613be7112696a138e792",
           "metrics": {
@@ -29581,8 +29759,8 @@
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                25,
-                25
+                26,
+                26
               ],
               "sha256": "f8f6886e86ce767dfe85c734b3e400ff0bbfb09f11d2ec8dc64d531c6e589d54",
               "metrics": {
@@ -29608,8 +29786,8 @@
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                26,
-                26
+                27,
+                27
               ],
               "sha256": "104891b0f1dbe4e04f9906874f9040c4306bd56b63207701faa702f59260b773",
               "metrics": {
@@ -29637,69 +29815,73 @@
           "path": "astdyn/include/astdyn/orbfit/observations.h",
           "language": "cpp",
           "lines": [
-            43,
-            159
+            42,
+            138
           ],
-          "sha256": "b29535e8938242fb251c2ce91475eaea328ed8082cb5f67537ca05fc475809d8",
+          "sha256": "3bb57c1ae051dda7d080670104bbcb3f68d3704cba53196f349511b9d134d004",
           "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 10,
-            "length_lines": 117
+            "method_count": 5,
+            "weighted_complexity": 11,
+            "length_lines": 97
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "6567-DAFB-D4D0-461C",
+          "level": "gold",
+          "certified": true,
+          "stamp": "6DD4-D890-5808-32C5",
           "children": [
+            {
+              "kind": "function",
+              "name": "orbfit::ecliptic_to_radec",
+              "path": "astdyn/include/astdyn/orbfit/observations.h",
+              "language": "cpp",
+              "lines": [
+                42,
+                55
+              ],
+              "sha256": "36d5ef07296b089a068475efdd418831ff7b71398963c22c9a83eae7bfd211d9",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "766C-18DF-085C-CFEF",
+              "children": []
+            },
             {
               "kind": "function",
               "name": "orbfit::predict",
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                43,
-                73
+                60,
+                77
               ],
-              "sha256": "00d7b806ab1b28a282bfcd039098d2f5402d35eeb4f251814946fd42d6719453",
+              "sha256": "e662cbacf736c40add6c7e8566abd24346b64ae88102373785b8b10dd8423fa5",
               "metrics": {
-                "cyclomatic_complexity": 3,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 31,
-                "max_line_width": 79,
+                "length_lines": 18,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 43,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 31,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 43,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "F01C-4DF1-BF42-7D69",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1DD0-DCD5-4730-6864",
               "children": []
             },
             {
@@ -29708,8 +29890,8 @@
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                79,
-                94
+                83,
+                98
               ],
               "sha256": "f441c1b31a5f739074890ac5d4b6427a40e4e59840a38d5a772792fbce049a7d",
               "metrics": {
@@ -29735,48 +29917,25 @@
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                100,
-                143
+                104,
+                122
               ],
-              "sha256": "11404fc0ff404f421cf561439f3c560e597f994f54cdada0d1b5f2026fdd55d9",
+              "sha256": "f2ab98caf28bf399fec7b0170c4af1fa199c151df97faa9c617cc124efa113bc",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 44,
+                "length_lines": 19,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 10,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 10,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 100,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 44,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 100,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "70B1-B023-A152-5DB0",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9805-4FDB-3FEC-7E4C",
               "children": []
             },
             {
@@ -29785,8 +29944,8 @@
               "path": "astdyn/include/astdyn/orbfit/observations.h",
               "language": "cpp",
               "lines": [
-                148,
-                159
+                127,
+                138
               ],
               "sha256": "08c973601fe973f02cf1e202065654888e746f72d770bdfbf206a3d1907a8f8e",
               "metrics": {
@@ -29817,11 +29976,11 @@
       "language": "cpp",
       "lines": [
         1,
-        64
+        65
       ],
-      "sha256": "7bc7f30e37b9f75adc5cd31f65b1b6c0b20fd13075c115a5d2038e153b4344f1",
+      "sha256": "cd7c69d6e6485c6fae7d8ac547ebd3a428d3c54ccedff592102ca3ec125b6b88",
       "metrics": {
-        "length_lines": 64,
+        "length_lines": 65,
         "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
@@ -29830,7 +29989,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "6948-2D7A-E9EA-CBFD",
+      "stamp": "9338-2085-3C17-C701",
       "children": [
         {
           "kind": "class",
@@ -29838,8 +29997,8 @@
           "path": "astdyn/include/astdyn/orbfit/orbfit.h",
           "language": "cpp",
           "lines": [
-            44,
-            62
+            45,
+            63
           ],
           "sha256": "df9c3e9c98aaba0fc1368b725a525c4bce870fa4fc837f0f3b409482728fff64",
           "metrics": {
@@ -29859,8 +30018,8 @@
               "path": "astdyn/include/astdyn/orbfit/orbfit.h",
               "language": "cpp",
               "lines": [
-                44,
-                62
+                45,
+                63
               ],
               "sha256": "b8a00084b89b05e441ede937d0e802b788912e39adb86ee548c02cea81a429bd",
               "metrics": {
@@ -29891,20 +30050,20 @@
       "language": "cpp",
       "lines": [
         1,
-        223
+        178
       ],
-      "sha256": "01fc1103b89dee78cf3dac5cd9fb0884b86d50067af67915762e0ba5e0877947",
+      "sha256": "aa121f7180a81cc09af740fc6aff8b473fda6b4c8f8538e3d804326ea5706829",
       "metrics": {
-        "length_lines": 223,
-        "max_line_width": 78,
+        "length_lines": 178,
+        "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "E243-6AC9-5DDB-48D8",
+      "level": "gold",
+      "certified": true,
+      "stamp": "9D6A-6D45-0FF8-9662",
       "children": [
         {
           "kind": "class",
@@ -30044,19 +30203,19 @@
           "language": "cpp",
           "lines": [
             45,
-            221
+            176
           ],
-          "sha256": "2fefce57a844507af78ffd1e077b096f84a09215b3065742e921ae233a98e375",
+          "sha256": "5949fe2112527417af5dc88a31566017c68d702806f783f076c3cfc127a76be2",
           "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 17,
-            "length_lines": 177
+            "method_count": 9,
+            "weighted_complexity": 19,
+            "length_lines": 132
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "BECA-AD05-0446-5F65",
+          "level": "gold",
+          "certified": true,
+          "stamp": "89A8-BB32-8BA1-085C",
           "children": [
             {
               "kind": "function",
@@ -30065,36 +30224,78 @@
               "language": "cpp",
               "lines": [
                 45,
-                64
+                65
               ],
-              "sha256": "16a3e897fa85b3b2b6a40aef1a6f160e1b5f1b2c159ec5645a7167229d9ed809",
+              "sha256": "cd0f4c2283bdb89c1e19be797d07075ebc986afaa3b775ea2ec7fb298620b101",
               "metrics": {
                 "cyclomatic_complexity": 5,
                 "parameter_count": 3,
-                "length_lines": 20,
-                "max_line_width": 68,
+                "length_lines": 21,
+                "max_line_width": 67,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 45,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FD8F-DE69-368E-C4A1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::perifocal_axes",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                74,
+                80
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "C48E-7E9D-9FDD-E710",
+              "sha256": "c2abb53f6d36888224256c826a966ff7009b523b5e00aee459ed9a624ad8e446",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8507-FDE1-6E35-CFEB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::from_perifocal",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                83,
+                86
+              ],
+              "sha256": "bb2692ddca0440a45bc52cdcccb5b6d25b6a651bb879f31a5eeb6bd32ef4168c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 4,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EE58-1785-C232-DDE0",
               "children": []
             },
             {
@@ -30103,37 +30304,133 @@
               "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
               "language": "cpp",
               "lines": [
-                69,
-                107
+                91,
+                108
               ],
-              "sha256": "fd76b2f397039b95309b4cdb194afb41ec42d71034a1b1b97e6546edef00da0c",
+              "sha256": "4afcfb13a34aeffc48ab525977c192ad9751f45a5fb77d1a24b112e1907b0db0",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 39,
-                "max_line_width": 75,
+                "length_lines": 18,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 39,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 69,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5490-33F0-99A9-E1EF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::clamped_acos",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                111,
+                113
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B538-7C24-6C09-A346",
+              "sha256": "74064939bce2483e6c8a4bf2ed28d2af226221e42359c5f24e902d962ba40b2d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "13A1-D19E-8C3D-F33F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::full_turn_angle",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                116,
+                119
+              ],
+              "sha256": "5fc53f37c7c1d71c162acff712373e92be285375d18928a7abfaa87991f8b409",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5F00-6058-F0B7-7AC0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::orientation_of",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                128,
+                143
+              ],
+              "sha256": "2bf7bc8d55d396f99ed00ebe1796c4e0e662c38c25e079ffaaf886b315e85e6f",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 16,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E710-CCE3-CD6A-1E46",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "orbfit::mean_from_true_anomaly",
+              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
+              "language": "cpp",
+              "lines": [
+                146,
+                151
+              ],
+              "sha256": "a705da40d34a86dda3af55649177348a190e6fdf0f983b13cc37b56e738d42b4",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4136-83E1-7F8E-F622",
               "children": []
             },
             {
@@ -30142,109 +30439,25 @@
               "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
               "language": "cpp",
               "lines": [
-                112,
+                156,
                 176
               ],
-              "sha256": "cd98f901cd69bb5f9d13b6a10845a63e5a3b219146e0840b5992082007382bf7",
+              "sha256": "eb378e8219ca9237c5a67bcb2070233b86afa1a55382d1c5bb01bcae1e626958",
               "metrics": {
-                "cyclomatic_complexity": 9,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 65,
-                "max_line_width": 78,
+                "length_lines": 21,
+                "max_line_width": 65,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 112,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 9,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 112,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 65,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 112,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "3972-66D9-55C5-560E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "orbfit::elements_jacobian",
-              "path": "astdyn/include/astdyn/orbfit/orbital_elements.h",
-              "language": "cpp",
-              "lines": [
-                182,
-                221
-              ],
-              "sha256": "2ee19377ca39977f0bf423f80e5be0712ee3e5802b2cbddf9f10ca1bfa481104",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 40,
-                "max_line_width": 71,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 15,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 15,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 182,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 40,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 182,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "1DD9-A3C4-B438-3DC4",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0204-E766-811C-4126",
               "children": []
             }
           ]
@@ -30258,32 +30471,20 @@
       "language": "cpp",
       "lines": [
         1,
-        55
+        56
       ],
-      "sha256": "42ea8d4a2dc06edadcd51666ec12f47e9eb6e2d2f3cff72d8e83a08aa47d666f",
+      "sha256": "a38fe01d5ae8adc10d2dad47080c812a94edf8d8aaa80e554f295e339cc17c6a",
       "metrics": {
-        "length_lines": 55,
+        "length_lines": 56,
         "max_line_width": 77,
         "todo_count": 0,
-        "magic_numbers": 1
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 1,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "5021-C079-4A7D-DBD4",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "74D7-84D0-02A1-5558",
       "children": [
         {
           "kind": "class",
@@ -30292,19 +30493,19 @@
           "language": "cpp",
           "lines": [
             23,
-            53
+            54
           ],
-          "sha256": "bff9879c77c42eccbda7d84c300d3e181e481000d72edbe185e647233984cc0f",
+          "sha256": "63f1cb11bec3eaac52a68a33dab991d33242412517b66bf2f2c512fff27d0be8",
           "metrics": {
             "method_count": 2,
             "weighted_complexity": 5,
-            "length_lines": 31
+            "length_lines": 32
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "AC10-4118-5883-1A48",
+          "level": "gold",
+          "certified": true,
+          "stamp": "EEF0-D4CF-CE32-5F58",
           "children": [
             {
               "kind": "function",
@@ -30315,7 +30516,7 @@
                 23,
                 31
               ],
-              "sha256": "332692ee0317b10c5228a4c6413101e73917a834b74f86d8223c6050624f7c3e",
+              "sha256": "6525b5d229f0f0df67088e40f2c18374703a0d5adf357ccf2d98ade51922b00c",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
@@ -30323,26 +30524,14 @@
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 23,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "FD8A-7E84-BF54-B2F8",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "ACE9-AEAE-4729-9195",
               "children": []
             },
             {
@@ -30352,17 +30541,17 @@
               "language": "cpp",
               "lines": [
                 34,
-                53
+                54
               ],
-              "sha256": "488634b094eb81abd2ed6956bcd06109afb447f557463f4be0cbd7a3e11c6d1a",
+              "sha256": "1fecbc113000e6440d6f68887717abc86e41bcc2bbf0a2e3c52f0bcb03bd0fcf",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 20,
+                "length_lines": 21,
                 "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -30376,23 +30565,12 @@
                   "operator": "<=",
                   "line": 34,
                   "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 34,
-                  "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "E413-0C65-D8BE-1BF1",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6793-8012-1097-817C",
               "children": []
             }
           ]
@@ -30406,11 +30584,11 @@
       "language": "cpp",
       "lines": [
         1,
-        268
+        269
       ],
-      "sha256": "5b64b9577436eaa9545f31bfd5525c479d4c2ae28939be721865406e76a53f09",
+      "sha256": "90545dd381ed877a5596858c5dfd975468e0a2f67a2a237a113b78fb6b2aabed",
       "metrics": {
-        "length_lines": 268,
+        "length_lines": 269,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -30419,7 +30597,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "61C5-948C-4E34-8E14",
+      "stamp": "E6F7-A370-23BC-E3C5",
       "children": [
         {
           "kind": "class",
@@ -30427,8 +30605,8 @@
           "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
           "language": "cpp",
           "lines": [
-            24,
-            98
+            25,
+            99
           ],
           "sha256": "1090a5aa5ffe024f43d789bb526eccc1192efbcb7e9f1f225a46d27b7247b89d",
           "metrics": {
@@ -30448,8 +30626,8 @@
               "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
               "language": "cpp",
               "lines": [
-                24,
-                98
+                25,
+                99
               ],
               "sha256": "474f8c61545c169046b10c986f0fad37d1fb96deff95cbd238fbbef9ec267e0f",
               "metrics": {
@@ -30471,7 +30649,7 @@
                   "value": 8,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 24,
+                  "line": 25,
                   "suppressed": false
                 },
                 {
@@ -30482,7 +30660,7 @@
                   "value": 19,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 24,
+                  "line": 25,
                   "suppressed": false
                 },
                 {
@@ -30493,7 +30671,7 @@
                   "value": 75,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 24,
+                  "line": 25,
                   "suppressed": false
                 }
               ],
@@ -30511,8 +30689,8 @@
           "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
           "language": "cpp",
           "lines": [
-            106,
-            266
+            107,
+            267
           ],
           "sha256": "9f56c8eab027c40bc059f4951780b8e2e265b98de832eebfe6fb3e24e32747ad",
           "metrics": {
@@ -30532,8 +30710,8 @@
               "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
               "language": "cpp",
               "lines": [
-                106,
-                134
+                107,
+                135
               ],
               "sha256": "978460824e4e07cf16e9da0556033b252d5c07a08a39903d71ce41f032cff31b",
               "metrics": {
@@ -30555,7 +30733,7 @@
                   "value": 4,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 106,
+                  "line": 107,
                   "suppressed": false
                 },
                 {
@@ -30566,7 +30744,7 @@
                   "value": 29,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 106,
+                  "line": 107,
                   "suppressed": false
                 }
               ],
@@ -30582,8 +30760,8 @@
               "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
               "language": "cpp",
               "lines": [
-                146,
-                213
+                147,
+                214
               ],
               "sha256": "856208487a2b83ff6ceb2fd0aa613d6ec10946d12cd4fd72270b35231d30929f",
               "metrics": {
@@ -30605,7 +30783,7 @@
                   "value": 7,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 146,
+                  "line": 147,
                   "suppressed": false
                 },
                 {
@@ -30616,7 +30794,7 @@
                   "value": 5,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 146,
+                  "line": 147,
                   "suppressed": false
                 },
                 {
@@ -30627,7 +30805,7 @@
                   "value": 9,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 146,
+                  "line": 147,
                   "suppressed": false
                 },
                 {
@@ -30638,7 +30816,7 @@
                   "value": 68,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 146,
+                  "line": 147,
                   "suppressed": false
                 },
                 {
@@ -30649,7 +30827,7 @@
                   "value": 7,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 146,
+                  "line": 147,
                   "suppressed": false
                 }
               ],
@@ -30665,8 +30843,8 @@
               "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
               "language": "cpp",
               "lines": [
-                220,
-                228
+                221,
+                229
               ],
               "sha256": "154fc114c7ef0ca713a215280ed7eab716f4fac1e7a150bb2c2865a4ec05e05f",
               "metrics": {
@@ -30688,7 +30866,7 @@
                   "value": 7,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 220,
+                  "line": 221,
                   "suppressed": false
                 }
               ],
@@ -30704,8 +30882,8 @@
               "path": "astdyn/include/astdyn/orbfit/uncertainty.h",
               "language": "cpp",
               "lines": [
-                234,
-                266
+                235,
+                267
               ],
               "sha256": "f2c26e138393dc45e7e3420e56223dd404807a8314e17365cf5ae14a74f0ea6d",
               "metrics": {
@@ -30727,7 +30905,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 234,
+                  "line": 235,
                   "suppressed": false
                 },
                 {
@@ -30738,7 +30916,7 @@
                   "value": 8,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 234,
+                  "line": 235,
                   "suppressed": false
                 },
                 {
@@ -30749,7 +30927,7 @@
                   "value": 33,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 234,
+                  "line": 235,
                   "suppressed": false
                 }
               ],
@@ -98640,5 +98818,5 @@
       ]
     }
   ],
-  "certificate_id": "B26D-3FF9-FCF7-7D3B"
+  "certificate_id": "CE65-6F05-8448-4A01"
 }
