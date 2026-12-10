@@ -62,8 +62,8 @@ public:
     void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
                          IntegrationSpan span, StepHistory& out) override;
 
-    /// Every target is approached with steps of the initial size (the step
-    /// does not adapt between attempts).
+    /// Adaptive steps toward each target, as in integrate(); the working
+    /// step carries over from one target to the next.
     std::vector<Eigen::VectorXd> integrate_at(
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
         const std::vector<double>& t_targets) override;

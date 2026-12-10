@@ -111,12 +111,20 @@ void RadauIntegrator::take_target_step(const DerivativeFunction& f,
                                        radau::Walk& walk,
                                        radau::Attempts& attempts, double tf) {
     const double direction = (tf > walk.t) ? 1.0 : -1.0;
-    const double candidate = direction * std::abs(attempts.work_h);
-    walk.h = (std::abs(tf - walk.t) < std::abs(candidate)) ? (tf - walk.t)
-                                                           : candidate;
+    const double candidate =
+        direction * std::abs(radau::candidate_step(attempts));
+    const bool is_clamped = std::abs(tf - walk.t) < std::abs(candidate);
+    walk.h = is_clamped ? (tf - walk.t) : candidate;
     radau::count_attempt(attempts, walk);
-    if (!adaptive_step(f, walk, tf) &&
-        std::abs(walk.h) < settings_.min_step_days)
+    // No target for the next step: shortened to land on tf it would become
+    // the working step of the next target. Each attempt is clamped above.
+    if (adaptive_step(f, walk, direction * radau::NO_TARGET)) {
+        radau::record_accepted(attempts, walk.h, is_clamped);
+        return;
+    }
+    stats_.num_rejected_steps++;
+    radau::record_rejected(attempts, walk.h);
+    if (std::abs(walk.h) < settings_.min_step_days)
         throw std::runtime_error("Radau: Step below h_min");
 }
 

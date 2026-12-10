@@ -9,6 +9,7 @@
 #include "astdyn/propagation/IntegratorDefaults.hpp"
 
 #include <cmath>
+#include <limits>
 
 namespace astdyn::propagation::radau {
 
@@ -40,6 +41,9 @@ inline constexpr double END_TOLERANCE_DAYS = 1e-14;
 inline constexpr int MAX_STEP_ATTEMPTS = 5000000;
 /// Consecutive rejected steps after which integrate() gives up.
 inline constexpr int MAX_CONSECUTIVE_REJECTIONS = 1000;
+
+/// Target time that never limits the next step.
+inline constexpr double NO_TARGET = std::numeric_limits<double>::infinity();
 
 /// Range the Newton iteration limit is clamped to by the constructor.
 inline constexpr int MIN_NEWTON_ITERATIONS = 2;

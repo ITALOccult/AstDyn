@@ -396,3 +396,28 @@ TEST(IntegratorComparative, AASTimeSymmetricStepHasNoEnergyDrift) {
     EXPECT_LT(std::abs(symmetric_200), 1e-9);                            // bounded
     EXPECT_LT(std::abs(symmetric_200), 0.05 * std::abs(adaptive_200));
 }
+
+// integrate_at() retried the initial step size forever: after a rejection
+// the next attempt was again the initial step, rejected again, until the
+// limit of 5,000,000 attempts (an orbit at 0.3 AU with a 0.5 day first step).
+// It must adapt like integrate() and agree with it.
+TEST(RadauIntegrateAt, AdaptsAfterRejectedStep) {
+    const double mu = 2.9591220828559115e-4;
+    const propagation::DerivativeFunction kepler = [mu](double, const Eigen::VectorXd& y) {
+        Eigen::VectorXd dy(6);
+        const Eigen::Vector3d r = y.head<3>();
+        const double rn = r.norm();
+        dy.head<3>() = y.segment<3>(3);
+        dy.tail<3>() = -mu * r / (rn * rn * rn);
+        return dy;
+    };
+    Eigen::VectorXd y0(6);
+    y0 << 0.3, 0.0, 0.0, 0.0, 0.055, 0.004;
+    propagation::RadauIntegrator at(propagation::RadauSettings{0.5});
+    propagation::RadauIntegrator full(propagation::RadauSettings{0.5});
+    const auto states = at.integrate_at(kepler, y0, 0.0, {5.0, 20.0, 60.0});
+    ASSERT_EQ(states.size(), 3u);
+    const Eigen::VectorXd y60 = full.integrate(kepler, y0, 0.0, 60.0);
+    EXPECT_LT((states[2] - y60).head<3>().norm(), 1e-9);
+    EXPECT_GT(at.statistics().num_rejected_steps, 0);
+}
