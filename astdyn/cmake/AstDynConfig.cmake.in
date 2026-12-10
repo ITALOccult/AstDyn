@@ -1,0 +1,24 @@
+# find_package(AstDyn 3.1) for programs that use the installed library.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+# Imported targets named in AstDynTargets.cmake: the static library carries its
+# private dependencies too, so the consumer must find them as well.
+find_dependency(Eigen3)
+find_dependency(Boost COMPONENTS filesystem program_options date_time)
+find_dependency(CURL)
+find_dependency(SQLite3)
+find_dependency(LibXml2)
+find_dependency(ZLIB)
+# OpenMP as the library found it (on macOS the Homebrew libomp, which
+# find_package(OpenMP) alone does not find with Apple Clang).
+if(@ASTDYN_HAS_OPENMP@ AND NOT TARGET OpenMP::OpenMP_CXX)
+    add_library(OpenMP::OpenMP_CXX INTERFACE IMPORTED)
+    set_target_properties(OpenMP::OpenMP_CXX PROPERTIES
+        INTERFACE_COMPILE_OPTIONS "@ASTDYN_OPENMP_COMPILE_OPTIONS@"
+        INTERFACE_INCLUDE_DIRECTORIES "@ASTDYN_OPENMP_INCLUDE_DIRS@"
+        INTERFACE_LINK_LIBRARIES "@ASTDYN_OPENMP_LINK_LIBRARIES@")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/AstDynTargets.cmake")
+check_required_components(AstDyn)

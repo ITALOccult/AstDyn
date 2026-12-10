@@ -5,8 +5,8 @@ if(POLICY CMP0167)
 endif()
 
 project(OrbFit
-    VERSION 0.9.0
-    DESCRIPTION "High-precision Asteroid Dynamics Library (beta 0.9)"
+    VERSION 3.1.0
+    DESCRIPTION "High-precision Asteroid Dynamics Library"
     HOMEPAGE_URL "https://github.com/ITALOccult/AstDyn"
     LANGUAGES CXX C
 )
@@ -247,6 +247,10 @@ include_directories(
 # Subdirectories
 # ============================================================================
 
+# Before src/: its install() rules use CMAKE_INSTALL_*DIR, which were still empty
+# there and sent the headers to /astdyn instead of <prefix>/include/astdyn.
+include(GNUInstallDirs)
+
 add_subdirectory(src)
 
 if(ASTDYN_BUILD_TESTS)
@@ -280,8 +284,6 @@ endif()
 # Installation
 # ============================================================================
 
-include(GNUInstallDirs)
-
 # Install headers
 install(DIRECTORY include/astdyn
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
@@ -302,10 +304,30 @@ write_basic_package_version_file(
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion
 )
+# The OpenMP target of this build, recorded for AstDynConfig.cmake.
+set(ASTDYN_HAS_OPENMP FALSE)
+if(TARGET OpenMP::OpenMP_CXX)
+    set(ASTDYN_HAS_OPENMP TRUE)
+    foreach(property COMPILE_OPTIONS INCLUDE_DIRECTORIES LINK_LIBRARIES)
+        get_target_property(value OpenMP::OpenMP_CXX INTERFACE_${property})
+        if(NOT value)
+            set(value "")
+        endif()
+        string(REPLACE "INCLUDE_DIRECTORIES" "INCLUDE_DIRS" name "${property}")
+        set(ASTDYN_OPENMP_${name} "${value}")
+    endforeach()
+endif()
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/AstDynConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/AstDynConfig.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/AstDyn
+)
 
+# Next to AstDynTargets.cmake: find_package(AstDyn) looks for all three there.
 install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/AstDynConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/AstDynConfigVersion.cmake"
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/OrbFit
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/AstDyn
 )
 
 # ============================================================================
@@ -316,7 +338,7 @@ message(STATUS "")
 message(STATUS "╔════════════════════════════════════════════════════════════╗")
 message(STATUS "║              AstDyn C++ Configuration Summary              ║")
 message(STATUS "╠════════════════════════════════════════════════════════════╣")
-message(STATUS "║ Version:          beta 0.9")
+message(STATUS "║ Version:          ${PROJECT_VERSION}")
 message(STATUS "║ Build Type:       ${CMAKE_BUILD_TYPE}")
 message(STATUS "║ C++ Standard:     C++${CMAKE_CXX_STANDARD}")
 message(STATUS "║ Compiler:         ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")

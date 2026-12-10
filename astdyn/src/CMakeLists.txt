@@ -53,7 +53,7 @@ target_link_libraries(astdyn
         Boost::date_time
         $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
     PRIVATE
-        $<BUILD_INTERFACE:CURL::libcurl>
+        CURL::libcurl
 )
 
 target_link_libraries(astdyn PRIVATE
@@ -86,7 +86,7 @@ if(ASTDYN_BUILD_SHARED)
             Boost::date_time
             $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
         PRIVATE
-            $<BUILD_INTERFACE:CURL::libcurl>
+            CURL::libcurl
     )
 
     target_link_libraries(astdyn_shared PRIVATE

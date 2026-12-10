@@ -27,7 +27,7 @@ namespace py = pybind11;
 using namespace astdyn;
 
 PYBIND11_MODULE(pyastdyn, m) {
-    m.doc() = "Python bindings for AstDyn beta 0.9 - High-precision Asteroid Dynamics";
+    m.doc() = "Python bindings for AstDyn - High-precision Asteroid Dynamics";
 
     // --- Time Module ---
     py::class_<time::EpochTDB>(m, "EpochTDB")
