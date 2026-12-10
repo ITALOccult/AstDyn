@@ -182,12 +182,16 @@ endif()
 # Python Bindings (pybind11)
 option(ASTDYN_BUILD_PYTHON "Build Python bindings" OFF)
 if(ASTDYN_BUILD_PYTHON)
-    FetchContent_Declare(
-      pybind11
-      GIT_REPOSITORY https://github.com/pybind/pybind11.git
-      GIT_TAG v2.11.1
-    )
-    FetchContent_MakeAvailable(pybind11)
+    find_package(pybind11 CONFIG QUIET)
+    if(NOT pybind11_FOUND)
+        include(FetchContent)
+        FetchContent_Declare(
+          pybind11
+          GIT_REPOSITORY https://github.com/pybind/pybind11.git
+          GIT_TAG v2.11.1
+        )
+        FetchContent_MakeAvailable(pybind11)
+    endif()
 endif()
 
 # Catalog bridge symbols are referenced by core astrometry code even when the

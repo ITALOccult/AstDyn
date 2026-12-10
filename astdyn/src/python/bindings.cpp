@@ -7,6 +7,7 @@
 #include "astdyn/astrometry/sky_types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/io/MPCParser.hpp"
+#include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/orbit_determination/GoodingIOD.hpp"
 #include "astdyn/orbit_determination/ExtendedKalmanFilter.hpp"
 #include "astdyn/orbit_determination/ResidualAnalysis.hpp"
@@ -17,6 +18,8 @@
 #include "astdyn/io/HorizonsClient.hpp"
 #include "astdyn/propagation/Propagator.hpp"
 #include "astdyn/propagation/Integrator.hpp"
+#include "astdyn/propagation/AASIntegrator.hpp"
+#include "astdyn/propagation/saba4_integrator.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrector.hpp"
 #include "astdyn/orbit_determination/OrbFitAPI.hpp"
 #include "astdyn/AstDynEngine.hpp"
@@ -102,7 +105,9 @@ PYBIND11_MODULE(pyastdyn, m) {
         .value("MOON", astdyn::ephemeris::CelestialBody::MOON)
         .export_values();
 
-    py::class_<astdyn::ephemeris::PlanetaryEphemeris>(m, "PlanetaryEphemeris")
+    py::class_<astdyn::ephemeris::PlanetaryEphemeris,
+               std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris>>(
+        m, "PlanetaryEphemeris")
         .def(py::init<>())  // Add default constructor for Python to create
                             // instances
         .def("get_position",
@@ -120,6 +125,14 @@ PYBIND11_MODULE(pyastdyn, m) {
         .def_static("parse_line", &io::MPCParser::parse_line)
         .def_static("parse_file", &io::MPCParser::parse_file);
 
+    m.def(
+        "load_observatory_codes",
+        [](const std::string& path) {
+            return observations::ObservatoryDatabase::getInstance()
+                .loadFromMPCFile(path);
+        },
+        py::arg("path"));
+
     py::class_<observations::OpticalObservation>(m, "OpticalObservation")
         .def(py::init<>())
         .def_readwrite("time", &observations::OpticalObservation::time)
@@ -133,7 +146,8 @@ PYBIND11_MODULE(pyastdyn, m) {
 
     // --- OD Module ---
     py::class_<orbit_determination::GoodingIOD>(m, "GoodingIOD")
-        .def(py::init<>())
+        .def(py::init<std::shared_ptr<ephemeris::PlanetaryEphemeris>>(),
+             py::arg("ephem"))
         .def("compute", &orbit_determination::GoodingIOD::compute);
 
     py::class_<orbit_determination::GoodingIODResult>(m, "GoodingIODResult")
@@ -247,9 +261,10 @@ PYBIND11_MODULE(pyastdyn, m) {
 
     py::class_<propagation::AASIntegrator, propagation::Integrator,
                std::shared_ptr<propagation::AASIntegrator>>(m, "AASIntegrator")
-        .def(py::init<double, double, double, double>(),
-             py::arg("precision") = 1e-4, py::arg("mu") = 1.32712440018e20,
-             py::arg("J2") = 0.0, py::arg("R_eq") = 6378137.0);
+        .def(
+            py::init<double, std::vector<double>>(),
+            py::arg("precision") = propagation::AAS_DEFAULT_PRECISION,
+            py::arg("gms") = std::vector<double>{propagation::SUN_GM_AU3_DAY2});
 
     py::class_<propagation::SABA4Integrator, propagation::Integrator,
                std::shared_ptr<propagation::SABA4Integrator>>(m,
@@ -288,15 +303,36 @@ PYBIND11_MODULE(pyastdyn, m) {
         .def("fit_orbit", &AstDynEngine::fit_orbit)
         .def("compute_ephemeris", &AstDynEngine::compute_ephemeris);
 
+    py::class_<orbit_determination::OrbFitResult>(m, "OrbFitResult")
+        .def_readonly("success", &orbit_determination::OrbFitResult::success)
+        .def_readonly("message", &orbit_determination::OrbFitResult::message)
+        .def_readonly("iterations",
+                      &orbit_determination::OrbFitResult::iterations)
+        .def_readonly("num_observations",
+                      &orbit_determination::OrbFitResult::num_observations)
+        .def_readonly("num_outliers",
+                      &orbit_determination::OrbFitResult::num_outliers)
+        .def_readonly("delta_a_km",
+                      &orbit_determination::OrbFitResult::delta_a_km)
+        .def_readonly("delta_e", &orbit_determination::OrbFitResult::delta_e)
+        .def_property_readonly(
+            "rms_ra_mas",
+            [](const orbit_determination::OrbFitResult& self) {
+                return self.rms_ra.value;
+            })
+        .def_property_readonly(
+            "rms_dec_mas", [](const orbit_determination::OrbFitResult& self) {
+                return self.rms_dec.value;
+            });
+
     py::class_<orbit_determination::OrbFitAPI>(m, "OrbFitAPI")
-        .def_static("run_fit",
-                    [](const std::string& eq1_file, const std::string& rwo_file,
-                       const std::string& config_file, bool verbose,
-                       const std::string& de441_path) {
-                        return orbit_determination::OrbFitAPI::run_fit(
-                            {eq1_file, rwo_file, config_file, de441_path,
-                             verbose});
-                    });
+        .def_static("run_fit", [](const std::string& eq1_file,
+                                  const std::string& rwo_file,
+                                  const std::string& config_file, bool verbose,
+                                  const std::string& de441_path) {
+            return orbit_determination::OrbFitAPI::run_fit(
+                {eq1_file, rwo_file, config_file, de441_path, verbose});
+        });
 
     m.def("analyze_orbit",
           [](const physics::CartesianStateTyped<core::GCRF>& state,
@@ -313,28 +349,59 @@ PYBIND11_MODULE(pyastdyn, m) {
           });
 
     // --- Occultation Module ---
+    py::class_<astrometry::SkyDirection>(m, "SkyDirection")
+        .def(py::init<astrometry::RightAscension, astrometry::Declination>(),
+             py::arg("ra"), py::arg("dec"));
+
+    py::class_<astrometry::AsteroidSighting>(m, "AsteroidSighting")
+        .def(py::init([](const astrometry::SkyDirection& place,
+                         double distance_km, const astrometry::Angle& dra_dt,
+                         const astrometry::Angle& ddec_dt) {
+                 return astrometry::AsteroidSighting{
+                     place, physics::Distance::from_km(distance_km), dra_dt,
+                     ddec_dt};
+             }),
+             py::arg("place"), py::arg("distance_km"),
+             py::arg("dra_dt_per_hour"), py::arg("ddec_dt_per_hour"));
+
+    py::class_<astrometry::EventDirections>(m, "EventDirections")
+        .def(py::init<astrometry::SkyDirection, astrometry::AsteroidSighting>(),
+             py::arg("star"), py::arg("asteroid"));
+
     py::class_<astrometry::OccultationParameters>(m, "OccultationParameters")
-        .def_readwrite("impact_parameter_km",
-                       &astrometry::OccultationParameters::impact_parameter_km)
-        .def_readwrite("shadow_velocity_kms",
-                       &astrometry::OccultationParameters::shadow_velocity_kms)
-        .def_readwrite("position_angle_deg",
-                       &astrometry::OccultationParameters::position_angle_deg)
-        .def_readwrite("d_ra_cos_dec_mas_sec",
-                       &astrometry::OccultationParameters::d_ra_cos_dec_mas_sec)
-        .def_readwrite("d_dec_mas_sec",
-                       &astrometry::OccultationParameters::d_dec_mas_sec)
-        .def_readwrite("closest_approach_time_offset_sec",
-                       &astrometry::OccultationParameters::
-                           closest_approach_time_offset_sec);
+        .def_property_readonly(
+            "xi_ca_km",
+            [](const astrometry::OccultationParameters& self) {
+                return self.xi_ca.to_km();
+            })
+        .def_property_readonly(
+            "eta_ca_km",
+            [](const astrometry::OccultationParameters& self) {
+                return self.eta_ca.to_km();
+            })
+        .def_property_readonly(
+            "impact_parameter_km",
+            [](const astrometry::OccultationParameters& self) {
+                return self.impact_parameter.to_km();
+            })
+        .def_property_readonly(
+            "shadow_velocity_km_s",
+            [](const astrometry::OccultationParameters& self) {
+                return self.shadow_velocity.to_km_s();
+            })
+        .def_property_readonly(
+            "position_angle_deg",
+            [](const astrometry::OccultationParameters& self) {
+                return self.position_angle.to_deg();
+            })
+        .def_readonly("t_ca", &astrometry::OccultationParameters::t_ca);
 
     py::class_<astrometry::OccultationLogic>(m, "OccultationLogic")
         .def_static("compute_parameters",
                     &astrometry::OccultationLogic::compute_parameters,
-                    py::arg("star_ra"), py::arg("star_dec"), py::arg("ast_ra"),
-                    py::arg("ast_dec"), py::arg("ast_dist_m"),
-                    py::arg("ast_dra_dt_rad_s"), py::arg("ast_ddec_dt_rad_s"),
-                    py::arg("ast_ddist_dt_m_s") = 0.0);
+                    py::arg("event"), py::arg("t_ca"),
+                    py::arg("ephem") =
+                        std::shared_ptr<ephemeris::PlanetaryEphemeris>{});
 
     m.attr("VERSION") = Version::string;
 }

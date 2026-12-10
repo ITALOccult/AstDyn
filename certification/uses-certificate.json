@@ -100310,11 +100310,11 @@
       "language": "cpp",
       "lines": [
         1,
-        340
+        407
       ],
-      "sha256": "919070a6dfa56ee1ea4852bec3313e5d8ac08df0dd02fb10e9ed69db9359fd0c",
+      "sha256": "4c96652127888ec6a9a10805f428e5fa56242392caf98364618f152fd0933e50",
       "metrics": {
-        "length_lines": 340,
+        "length_lines": 407,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -100323,7 +100323,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "A2A9-CF23-9E80-5E17",
+      "stamp": "CBD7-9270-0BC9-0814",
       "children": [
         {
           "kind": "function",
@@ -100331,18 +100331,18 @@
           "path": "astdyn/src/python/bindings.cpp",
           "language": "cpp",
           "lines": [
-            29,
-            340
+            32,
+            407
           ],
-          "sha256": "de55d7ffae5c342729a643a7793d440bcd922be72871f790251798f416f27590",
+          "sha256": "e86a79f4fdc2fd2f639ee155677852408c3255ffc85094f1258d4c8f3b59d4b8",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 2,
-            "length_lines": 312,
+            "length_lines": 376,
             "max_line_width": 80,
             "generic_name": false,
             "swallowed_errors": 0,
-            "magic_numbers": 7,
+            "magic_numbers": 4,
             "duplicate_count": 0
           },
           "violations": [
@@ -100351,10 +100351,10 @@
               "severity": "error",
               "title": "No magic numbers in functions",
               "metric": "magic_numbers",
-              "value": 7,
+              "value": 4,
               "threshold": 0,
               "operator": "==",
-              "line": 29,
+              "line": 32,
               "suppressed": false
             },
             {
@@ -100362,17 +100362,17 @@
               "severity": "error",
               "title": "Method of at most 24 lines (80/24 rule)",
               "metric": "length_lines",
-              "value": 312,
+              "value": 376,
               "threshold": 24,
               "operator": "<=",
-              "line": 29,
+              "line": 32,
               "suppressed": false
             }
           ],
           "score": 60,
           "level": "none",
           "certified": false,
-          "stamp": "6C01-84D5-B30A-E95B",
+          "stamp": "F7F6-045B-7ADD-89F8",
           "children": []
         }
       ]
@@ -107213,5 +107213,5 @@
       ]
     }
   ],
-  "certificate_id": "EEAA-EC0A-495F-9F3E"
+  "certificate_id": "1208-28C7-F569-3C44"
 }
