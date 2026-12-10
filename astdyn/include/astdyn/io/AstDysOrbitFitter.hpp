@@ -30,6 +30,17 @@ struct AstDysFitResult {
     std::optional<double> delta_i_arcsec;
 };
 
+/// Equinoctial elements as AstDyS writes them in .eq1 and .oel files:
+/// semi-major axis in AU, mean longitude in degrees.
+struct AstDysEquinoctial {
+    double a_au = 0.0;
+    double h = 0.0;
+    double k = 0.0;
+    double p = 0.0;
+    double q = 0.0;
+    double lambda_deg = 0.0;
+};
+
 class AstDysOrbitFitter {
 public:
     AstDysOrbitFitter();
@@ -59,8 +70,8 @@ public:
     /// Converte elementi equinoziali AstDyS (a, h, k, p, q, lambda + epoca) in
     /// elementi kepleriani tipizzati nel frame ECLIPJ2000. Utility pura.
     static physics::KeplerianStateTyped<core::ECLIPJ2000>
-    equinoctial_to_keplerian(double a, double h, double k, double p, double q,
-                             double lambda, time::EpochTDB epoch);
+    equinoctial_to_keplerian(const AstDysEquinoctial& elements,
+                             time::EpochTDB epoch);
 
 private:
     std::vector<observations::OpticalObservation> observations_;
@@ -70,14 +81,6 @@ private:
         reference_orbit_;
     std::optional<AstDynConfig> config_;
     bool verbose_;
-
-    void load_rwo_file(const std::string& filename);
-    void load_mpc_file(const std::string& filename);
-    void load_eq1_file(const std::string& filename);
-    void load_oel_file(const std::string& filename);
-    void load_json_file(const std::string& filename);
-
-    std::string detect_format(const std::string& filename);
 };
 
 }  // namespace io

@@ -58,7 +58,7 @@ LoadedOrbit load_orbit_eq1(const std::string& path) {
     // what equinoctial_to_keplerian expects: radians would convert twice.
     loaded.elements = std::apply(
         [&epoch](auto... value) {
-            return io::AstDysOrbitFitter::equinoctial_to_keplerian(value...,
+            return io::AstDysOrbitFitter::equinoctial_to_keplerian({value...},
                                                                    epoch);
         },
         six_values(orbit.elements));
