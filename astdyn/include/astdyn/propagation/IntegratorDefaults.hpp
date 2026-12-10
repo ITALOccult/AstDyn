@@ -54,6 +54,13 @@ inline constexpr double ORBFIT_TOLERANCE = 1e-10;
 inline constexpr double ORBFIT_MIN_STEP_DAYS = 1e-6;
 /// OrbFit Dormand-Prince: largest step [days].
 inline constexpr double ORBFIT_MAX_STEP_DAYS = 5.0;
+/// OrbFit integrators: step limit, accepted shortfall at the end [day],
+/// targets closer than this to the current time are not integrated [day]
+inline constexpr int ORBFIT_MAX_STEPS = 1000000;
+inline constexpr double ORBFIT_END_TOLERANCE_DAYS = 1e-12;
+inline constexpr double ORBFIT_SAME_TIME_DAYS = 1e-10;
+/// Derivative evaluations of one RK4 step
+inline constexpr int RK4_EVALUATIONS_PER_STEP = 4;
 
 /// |GM - GM_Sun| below which AAS treats the central body as the Sun.
 inline constexpr double SUN_GM_MATCH_TOLERANCE = 1e-5;

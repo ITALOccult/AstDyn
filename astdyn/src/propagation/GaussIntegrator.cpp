@@ -122,9 +122,10 @@ Eigen::VectorXd GaussIntegrator::integrate(const DerivativeFunction& f,
 }
 
 void GaussIntegrator::integrate_steps(const DerivativeFunction& f,
-                                      const Eigen::VectorXd& y0, double t0,
-                                      double tf, std::vector<double>& t_out,
-                                      std::vector<Eigen::VectorXd>& y_out) {
+    const Eigen::VectorXd& y0, IntegrationSpan span, StepHistory& out) {
+    const double t0 = span.t0, tf = span.tf;
+    std::vector<double>& t_out = out.t;
+    std::vector<Eigen::VectorXd>& y_out = out.y;
     stats_.reset();
 
     t_out.clear();

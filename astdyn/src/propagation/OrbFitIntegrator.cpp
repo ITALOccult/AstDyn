@@ -3,218 +3,211 @@
 #include "astdyn/propagation/OrbFitIntegrator.hpp"
 #include <cmath>
 #include <algorithm>
-#include "astdyn/utils/Atomics.hpp"
 
 namespace astdyn::propagation {
 
-Eigen::VectorXd OrbFitDPIntegrator::integrate(const DerivativeFunction& f,
-                                              const Eigen::VectorXd& y0,
-                                              double t0, double tf) {
-    std::vector<double> t_out;
-    std::vector<Eigen::VectorXd> y_out;
-    integrate_steps(f, y0, t0, tf, t_out, y_out);
-    return y_out.back();
+namespace {
+
+using namespace orbfit;  // Dormand-Prince tableau and controller
+
+/// Start of an attempted step: state, time and step size.
+struct StepPoint {
+    const Eigen::VectorXd& y;
+    double t;
+    double h;
+};
+
+/// The seven slopes of one Dormand-Prince step and its 5th-order result.
+struct DpTrial {
+    Eigen::VectorXd k1, k2, k3, k4, k5, k6, k7;
+    Eigen::VectorXd y5;
+};
+
+void first_slopes(DpTrial& k, const DerivativeFunction& f, StepPoint p) {
+    const auto& [y, t, h] = p;
+    k.k1 = f(t, y);
+    k.k2 = f(t + h * DP_C2, y + h * DP_A21 * k.k1);
+    k.k3 = f(t + h * DP_C3, y + h * (DP_A31 * k.k1 + DP_A32 * k.k2));
+    k.k4 = f(t + h * DP_C4,
+             y + h * (DP_A41 * k.k1 + DP_A42 * k.k2 + DP_A43 * k.k3));
+}
+
+void last_slopes(DpTrial& k, const DerivativeFunction& f, StepPoint p) {
+    const auto& [y, t, h] = p;
+    k.k5 = f(t + h, y + h * (DP_A51 * k.k1 + DP_A52 * k.k2 +
+                             DP_A53 * k.k3 + DP_A54 * k.k4));
+    k.k6 = f(t + h, y + h * (DP_A61 * k.k1 + DP_A62 * k.k2 +
+                             DP_A63 * k.k3 + DP_A64 * k.k4 +
+                             DP_A65 * k.k5));
+}
+
+DpTrial dp_trial(const DerivativeFunction& f, StepPoint p) {
+    DpTrial k;
+    first_slopes(k, f, p);
+    last_slopes(k, f, p);
+    k.y5 = p.y + p.h * (DP_B1 * k.k1 + DP_B3 * k.k3 + DP_B4 * k.k4 +
+                        DP_B5 * k.k5 + DP_B6 * k.k6);
+    k.k7 = f(p.t + p.h, k.y5);
+    return k;
+}
+
+/// Difference of the 5th- and 4th-order solutions, component @p i.
+double error_estimate(const DpTrial& k, size_t i, double h) {
+    return h * (DP_E1 * k.k1[i] + DP_E3 * k.k3[i] + DP_E4 * k.k4[i] +
+                DP_E5 * k.k5[i] + DP_E6 * k.k6[i] + DP_E7 * k.k7[i]);
+}
+
+/// RMS error scaled by atol + tol |y| (accept when <= 1).
+double error_norm(const DpTrial& k, StepPoint p, double tol) {
+    double err = 0.0;
+    for (size_t i = 0; i < static_cast<size_t>(p.y.size()); i++) {
+        const double ei = error_estimate(k, i, p.h);
+        const double sc = DEFAULT_ABSOLUTE_TOLERANCE +
+                          tol * std::max(std::abs(p.y[i]), std::abs(k.y5[i]));
+        err += (ei / sc) * (ei / sc);
+    }
+    return std::sqrt(err / p.y.size());
+}
+
+/// +1 when integrating forward to @p tf, -1 otherwise.
+double direction(double t, double tf) { return (tf > t) ? 1.0 : -1.0; }
+
+/// @p h shortened so as not to overshoot @p tf from @p t.
+double clipped_step(double h, double t, double tf) {
+    return (std::abs(h) > std::abs(tf - t)) ? tf - t : h;
+}
+
+}  // namespace
+
+// ---- OrbFitIntegratorBase -----------------------------------------------
+
+Eigen::VectorXd OrbFitIntegratorBase::integrate(const DerivativeFunction& f,
+                                                const Eigen::VectorXd& y0,
+                                                double t0, double tf) {
+    StepHistory steps;
+    integrate_steps(f, y0, {t0, tf}, steps);
+    return steps.y.back();
+}
+
+std::vector<Eigen::VectorXd> OrbFitIntegratorBase::integrate_at(
+    const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
+    const std::vector<double>& t_targets) {
+    std::vector<Eigen::VectorXd> results;
+    results.reserve(t_targets.size());
+    Eigen::VectorXd y = y0;
+    double t = t0;
+    for (double target_time : t_targets) {
+        if (!(std::abs(target_time - t) < ORBFIT_SAME_TIME_DAYS)) {
+            y = integrate(f, y, t, target_time);
+            t = target_time;
+        }
+        results.push_back(y);
+    }
+    return results;
+}
+
+void OrbFitIntegratorBase::record_accepted_step(double h) {
+    stats_.num_steps++;
+    stats_.min_step_size = (stats_.min_step_size == 0.0)
+                               ? std::abs(h)
+                               : std::min(stats_.min_step_size, std::abs(h));
+    stats_.max_step_size = std::max(stats_.max_step_size, std::abs(h));
+}
+
+void OrbFitIntegratorBase::require_reached(double t, double tf, double sign) {
+    // The step limit used to end the loop in silence, short of tf.
+    if (sign * (tf - t) > ORBFIT_END_TOLERANCE_DAYS) {
+        throw std::runtime_error(
+            "OrbFit integrator: step limit reached at t = " +
+            std::to_string(t) + " before t = " + std::to_string(tf));
+    }
+}
+
+// ---- OrbFitDPIntegrator -------------------------------------------------
+
+struct OrbFitDPIntegrator::Cursor {
+    Eigen::VectorXd y;
+    double t;
+    double h;
+    double sign;
+};
+
+OrbFitDPIntegrator::Cursor OrbFitDPIntegrator::attempt_step(
+    const DerivativeFunction& f, Cursor c, StepHistory& out) {
+    const StepPoint p{c.y, c.t, c.h};
+    const DpTrial k = dp_trial(f, p);
+    const double err = error_norm(k, p, tol_);
+    stats_.num_function_evals += DP_EVALUATIONS_PER_STEP;
+    if (err <= 1.0) {
+        c.t += c.h;
+        c.y = k.y5;
+        out.t.push_back(c.t);
+        out.y.push_back(c.y);
+        record_accepted_step(c.h);
+    } else {
+        stats_.num_rejected_steps++;
+    }
+    c.h = dp_next_step(c.h, err, c.sign, {h_min_, h_max_});
+    return c;
 }
 
 void OrbFitDPIntegrator::integrate_steps(const DerivativeFunction& f,
-                                         const Eigen::VectorXd& y0, double t0,
-                                         double tf, std::vector<double>& t_out,
-                                         std::vector<Eigen::VectorXd>& y_out) {
+                                         const Eigen::VectorXd& y0,
+                                         IntegrationSpan span,
+                                         StepHistory& out) {
     stats_.reset();
-
-    // Dormand-Prince tableau
-    static const double a21 = 1.0 / 5, a31 = 3.0 / 40, a32 = 9.0 / 40,
-                        a41 = 44.0 / 45, a42 = -56.0 / 15, a43 = 32.0 / 9,
-                        a51 = 19372.0 / 6561, a52 = -25360.0 / 2187,
-                        a53 = 64448.0 / 6561, a54 = -212.0 / 729,
-                        a61 = 9017.0 / 3168, a62 = -355.0 / 33,
-                        a63 = 46732.0 / 5247, a64 = 49.0 / 176,
-                        a65 = -5103.0 / 18656;
-
-    static const double b1 = 35.0 / 384, b3 = 500.0 / 1113, b4 = 125.0 / 192,
-                        b5 = -2187.0 / 6784, b6 = 11.0 / 84;
-    static const double e1 = 71.0 / 57600, e3 = -71.0 / 16695, e4 = 71.0 / 1920,
-                        e5 = -17253.0 / 339200, e6 = 22.0 / 525, e7 = -1.0 / 40;
-
-    Eigen::VectorXd y = y0;
-    size_t dim = y0.size();
-    double t = t0;
-    double h = (tf > t) ? h_init_ : -h_init_;
-    double sign = (tf > t) ? 1.0 : -1.0;
-
-    t_out.push_back(t);
-    y_out.push_back(y);
-
-    int maxstep = 1000000;
-    for (int step = 0; step < maxstep; step++) {
-        if (sign * (tf - t) <= 0.0) break;
-        if (std::abs(h) > std::abs(tf - t)) {
-            h = tf - t;
-        }
-
-        Eigen::VectorXd k1 = f(t, y);
-        Eigen::VectorXd k2 = f(t + h * 0.2, y + h * a21 * k1);
-        Eigen::VectorXd k3 = f(t + h * 0.3, y + h * (a31 * k1 + a32 * k2));
-        Eigen::VectorXd k4 =
-            f(t + h * 0.8, y + h * (a41 * k1 + a42 * k2 + a43 * k3));
-        Eigen::VectorXd k5 =
-            f(t + h, y + h * (a51 * k1 + a52 * k2 + a53 * k3 + a54 * k4));
-        Eigen::VectorXd k6 = f(t + h, y + h * (a61 * k1 + a62 * k2 + a63 * k3 +
-                                               a64 * k4 + a65 * k5));
-
-        Eigen::VectorXd y5 =
-            y + h * (b1 * k1 + b3 * k3 + b4 * k4 + b5 * k5 + b6 * k6);
-        Eigen::VectorXd k7 = f(t + h, y5);
-
-        double err = 0.0;
-        for (size_t i = 0; i < dim; i++) {
-            double ei = h * (e1 * k1[i] + e3 * k3[i] + e4 * k4[i] + e5 * k5[i] +
-                             e6 * k6[i] + e7 * k7[i]);
-            double sc =
-                1e-12 + tol_ * std::max(std::abs(y[i]), std::abs(y5[i]));
-            err += (ei / sc) * (ei / sc);
-        }
-        err = std::sqrt(err / dim);
-
-        stats_.num_function_evals += 7;
-
-        if (err <= 1.0) {
-            t += h;
-            y = y5;
-            t_out.push_back(t);
-            y_out.push_back(y);
-            stats_.num_steps++;
-            if (stats_.min_step_size == 0.0) {
-                stats_.min_step_size = std::abs(h);
-            } else {
-                stats_.min_step_size =
-                    std::min(stats_.min_step_size, std::abs(h));
-            }
-            stats_.max_step_size = std::max(stats_.max_step_size, std::abs(h));
-        } else {
-            stats_.num_rejected_steps++;
-        }
-
-        double factor = 0.9 * std::pow(1.0 / (err + 1e-10), 0.2);
-        factor = std::max(0.2, std::min(factor, 10.0));
-        h *= factor;
-        h = std::copysign(std::min(std::abs(h), h_max_), sign);
-        h = std::copysign(std::max(std::abs(h), h_min_), sign);
+    const double sign = direction(span.t0, span.tf);
+    Cursor c{y0, span.t0, sign > 0 ? h_init_ : -h_init_, sign};
+    out.t.push_back(c.t);
+    out.y.push_back(c.y);
+    for (int step = 0; step < ORBFIT_MAX_STEPS; step++) {
+        if (sign * (span.tf - c.t) <= 0.0) break;
+        c.h = clipped_step(c.h, c.t, span.tf);
+        c = attempt_step(f, c, out);
     }
-    stats_.final_time = t;
-    // The step limit used to end the loop in silence, short of tf.
-    if (sign * (tf - t) > 1e-12) {
-        throw std::runtime_error(
-            "OrbFit integrator: step limit reached at t = " +
-            std::to_string(t) + " before t = " + std::to_string(tf));
-    }
+    stats_.final_time = c.t;
+    require_reached(c.t, span.tf, sign);
 }
 
-std::vector<Eigen::VectorXd> OrbFitDPIntegrator::integrate_at(
-    const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
-    const std::vector<double>& t_targets) {
-    std::vector<Eigen::VectorXd> results;
-    results.reserve(t_targets.size());
+// ---- OrbFitRK4Integrator ------------------------------------------------
 
-    if (t_targets.empty()) return results;
+namespace {
 
-    Eigen::VectorXd y = y0;
-    double t = t0;
-
-    for (double target_time : t_targets) {
-        if (std::abs(target_time - t) < 1e-10) {
-            results.push_back(y);
-            continue;
-        }
-        y = integrate(f, y, t, target_time);
-        results.push_back(y);
-        t = target_time;
-    }
-
-    return results;
+/// State after one RK4 step of size @p h from @p y at @p t.
+Eigen::VectorXd rk4_advance(const DerivativeFunction& f, StepPoint p) {
+    const auto& [y, t, h] = p;
+    const Eigen::VectorXd k1 = f(t, y);
+    const Eigen::VectorXd k2 = f(t + h / 2.0, y + h * k1 / 2.0);
+    const Eigen::VectorXd k3 = f(t + h / 2.0, y + h * k2 / 2.0);
+    const Eigen::VectorXd k4 = f(t + h, y + h * k3);
+    return y + (h / RK4_DENOMINATOR) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
 }
 
-Eigen::VectorXd OrbFitRK4Integrator::integrate(const DerivativeFunction& f,
-                                               const Eigen::VectorXd& y0,
-                                               double t0, double tf) {
-    std::vector<double> t_out;
-    std::vector<Eigen::VectorXd> y_out;
-    integrate_steps(f, y0, t0, tf, t_out, y_out);
-    return y_out.back();
-}
+}  // namespace
 
 void OrbFitRK4Integrator::integrate_steps(const DerivativeFunction& f,
-                                          const Eigen::VectorXd& y0, double t0,
-                                          double tf, std::vector<double>& t_out,
-                                          std::vector<Eigen::VectorXd>& y_out) {
+                                          const Eigen::VectorXd& y0,
+                                          IntegrationSpan span,
+                                          StepHistory& out) {
     stats_.reset();
-
     Eigen::VectorXd y = y0;
-    double t = t0;
-    double h = (tf > t) ? std::abs(h_) : -std::abs(h_);
-    double sign = (tf > t) ? 1.0 : -1.0;
-
-    t_out.push_back(t);
-    y_out.push_back(y);
-
-    int maxstep = 1000000;
-    for (int step = 0; step < maxstep; step++) {
-        if (sign * (tf - t) <= 0.0) break;
-        if (std::abs(h) > std::abs(tf - t)) {
-            h = tf - t;
-        }
-
-        Eigen::VectorXd k1 = f(t, y);
-        Eigen::VectorXd k2 = f(t + h / 2.0, y + h * k1 / 2.0);
-        Eigen::VectorXd k3 = f(t + h / 2.0, y + h * k2 / 2.0);
-        Eigen::VectorXd k4 = f(t + h, y + h * k3);
-
-        y = y + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+    double t = span.t0;
+    const double sign = direction(t, span.tf);
+    double h = sign * std::abs(h_);
+    out.t.push_back(t);
+    out.y.push_back(y);
+    for (int step = 0; step < ORBFIT_MAX_STEPS; step++) {
+        if (sign * (span.tf - t) <= 0.0) break;
+        h = clipped_step(h, t, span.tf);
+        y = rk4_advance(f, {y, t, h});
         t += h;
-
-        stats_.num_function_evals += 4;
-        stats_.num_steps++;
-        if (stats_.min_step_size == 0.0) {
-            stats_.min_step_size = std::abs(h);
-        } else {
-            stats_.min_step_size = std::min(stats_.min_step_size, std::abs(h));
-        }
-        stats_.max_step_size = std::max(stats_.max_step_size, std::abs(h));
-
-        t_out.push_back(t);
-        y_out.push_back(y);
+        stats_.num_function_evals += RK4_EVALUATIONS_PER_STEP;
+        record_accepted_step(h);
+        out.t.push_back(t);
+        out.y.push_back(y);
     }
     stats_.final_time = t;
-    // The step limit used to end the loop in silence, short of tf.
-    if (sign * (tf - t) > 1e-12) {
-        throw std::runtime_error(
-            "OrbFit integrator: step limit reached at t = " +
-            std::to_string(t) + " before t = " + std::to_string(tf));
-    }
-}
-
-std::vector<Eigen::VectorXd> OrbFitRK4Integrator::integrate_at(
-    const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
-    const std::vector<double>& t_targets) {
-    std::vector<Eigen::VectorXd> results;
-    results.reserve(t_targets.size());
-
-    if (t_targets.empty()) return results;
-
-    Eigen::VectorXd y = y0;
-    double t = t0;
-
-    for (double target_time : t_targets) {
-        if (std::abs(target_time - t) < 1e-10) {
-            results.push_back(y);
-            continue;
-        }
-        y = integrate(f, y, t, target_time);
-        results.push_back(y);
-        t = target_time;
-    }
-
-    return results;
+    require_reached(t, span.tf, sign);
 }
 
 }  // namespace astdyn::propagation

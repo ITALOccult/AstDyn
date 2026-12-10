@@ -119,15 +119,28 @@ inline double dp_error_norm(const DpStep& step, const IntegratorOptions& opt) {
     return std::sqrt(err / STATE_COMPONENTS);
 }
 
-/// Next step after a step @p h with scaled error @p err.
-inline double next_step_size(double h, double err, double sign,
-                             const IntegratorOptions& opt) {
+/// Smallest and largest step size [day].
+struct StepBounds {
+    double h_min;
+    double h_max;
+};
+
+/// Dormand-Prince controller: step after a step @p h with scaled error
+/// @p err, within @p bounds, in the direction @p sign.
+inline double dp_next_step(double h, double err, double sign,
+                           StepBounds bounds) {
     double factor = DP_SAFETY * std::pow(1.0 / (err + DP_ERROR_FLOOR),
                                          DP_EXPONENT);
     factor = std::max(DP_MIN_FACTOR, std::min(factor, DP_MAX_FACTOR));
     h *= factor;
-    h = std::copysign(std::min(std::abs(h), opt.h_max), sign);
-    return std::copysign(std::max(std::abs(h), opt.h_min), sign);
+    h = std::copysign(std::min(std::abs(h), bounds.h_max), sign);
+    return std::copysign(std::max(std::abs(h), bounds.h_min), sign);
+}
+
+/// Next step after a step @p h with scaled error @p err.
+inline double next_step_size(double h, double err, double sign,
+                             const IntegratorOptions& opt) {
+    return dp_next_step(h, err, sign, {opt.h_min, opt.h_max});
 }
 
 /// @p c after one attempted step: advanced when accepted, new step size.

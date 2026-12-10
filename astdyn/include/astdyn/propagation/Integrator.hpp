@@ -63,6 +63,18 @@ struct IntegrationStatistics {
 /**
  * @brief Base class for numerical integrators
  */
+/// Time interval of an integration, from t0 to tf.
+struct IntegrationSpan {
+    double t0;
+    double tf;
+};
+
+/// Times and states of the accepted steps of an integration.
+struct StepHistory {
+    std::vector<double> t;
+    std::vector<Eigen::VectorXd> y;
+};
+
 class Integrator {
 public:
     virtual ~Integrator() = default;
@@ -100,15 +112,12 @@ public:
      *
      * @param f Derivative function
      * @param y0 Initial state
-     * @param t0 Initial time
-     * @param tf Final time
-     * @param t_out Output times
-     * @param y_out Output states (resized to match t_out)
+     * @param span Initial and final time
+     * @param out Accepted steps: times and states (appended)
      */
     virtual void integrate_steps(const DerivativeFunction& f,
-                                 const Eigen::VectorXd& y0, double t0,
-                                 double tf, std::vector<double>& t_out,
-                                 std::vector<Eigen::VectorXd>& y_out) = 0;
+                                 const Eigen::VectorXd& y0,
+                                 IntegrationSpan span, StepHistory& out) = 0;
 
     /**
      * @brief Integrate and return states at specific times
@@ -164,8 +173,7 @@ public:
                               double tf) override;
 
     void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
-                         double t0, double tf, std::vector<double>& t_out,
-                         std::vector<Eigen::VectorXd>& y_out) override;
+                         IntegrationSpan span, StepHistory& out) override;
 
     std::vector<Eigen::VectorXd> integrate_at(
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
@@ -224,8 +232,7 @@ public:
                               double tf) override;
 
     void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
-                         double t0, double tf, std::vector<double>& t_out,
-                         std::vector<Eigen::VectorXd>& y_out) override;
+                         IntegrationSpan span, StepHistory& out) override;
 
     std::vector<Eigen::VectorXd> integrate_at(
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,

@@ -224,9 +224,10 @@ Eigen::VectorXd SABA4Integrator::integrate(const DerivativeFunction& f,
 }
 
 void SABA4Integrator::integrate_steps(const DerivativeFunction& f,
-                                      const Eigen::VectorXd& y0, double t0,
-                                      double tf, std::vector<double>& t_out,
-                                      std::vector<Eigen::VectorXd>& y_out) {
+    const Eigen::VectorXd& y0, IntegrationSpan span, StepHistory& out) {
+    const double t0 = span.t0, tf = span.tf;
+    std::vector<double>& t_out = out.t;
+    std::vector<Eigen::VectorXd>& y_out = out.y;
     Integrator::reset_statistics();
     double t = t0, h = ((tf > t0) ? 1.0 : -1.0) * std::abs(h_initial_);
     Eigen::VectorXd y = y0;

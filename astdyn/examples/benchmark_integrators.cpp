@@ -328,7 +328,10 @@ void run_step_distribution_benchmark(const AsteroidState& apophis,
     std::vector<double> t_out;
     std::vector<Eigen::VectorXd> y_out;
     AASIntegrator integrator(1e-4, {MU_AU3D2});
-    integrator.integrate_steps(f, y0, 0.0, T_1YR_D, t_out, y_out);
+    StepHistory steps;
+        integrator.integrate_steps(f, y0, {0.0, T_1YR_D}, steps);
+        t_out = steps.t;
+        y_out = steps.y;
     for (size_t i = 1; i < t_out.size(); ++i) {
         if ((i - 1) % 10 != 0) continue;
         const double dt_d = t_out[i] - t_out[i - 1];
@@ -364,7 +367,10 @@ void run_shadow_benchmark(const AsteroidState& ceres, const std::string& out_dir
     {
         std::vector<double> t_out; std::vector<Eigen::VectorXd> y_out;
         AASIntegrator integrator(1e-4, {MU_AU3D2});
-        integrator.integrate_steps(f, y0, 0.0, T_2YR_D, t_out, y_out);
+        StepHistory steps;
+        integrator.integrate_steps(f, y0, {0.0, T_2YR_D}, steps);
+        t_out = steps.t;
+        y_out = steps.y;
         const double dt0_d = t_out.size() > 1 ? t_out[1] - t_out[0] : 1.0;
         write_shadow_rows(out, t_out, y_out, energy_au_d(y0, MU_AU3D2),
                           compute_shadow_H(y0, dt0_d), dt0_d, "AAS", false);
@@ -374,7 +380,10 @@ void run_shadow_benchmark(const AsteroidState& ceres, const std::string& out_dir
         const double step_d = 0.5;
         std::vector<double> t_out; std::vector<Eigen::VectorXd> y_out;
         SABA4Integrator integrator(step_d, 1e-30, step_d, step_d);
-        integrator.integrate_steps(f, y0, 0.0, T_2YR_D, t_out, y_out);
+        StepHistory steps;
+        integrator.integrate_steps(f, y0, {0.0, T_2YR_D}, steps);
+        t_out = steps.t;
+        y_out = steps.y;
         write_shadow_rows(out, t_out, y_out, energy_au_d(y0, MU_AU3D2),
                           compute_shadow_H(y0, step_d), step_d, "SABA4", true);
         std::cout << "  [B4] SABA4\n";

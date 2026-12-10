@@ -55,8 +55,7 @@ public:
                               double tf) override;
 
     void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
-                         double t0, double tf, std::vector<double>& t_out,
-                         std::vector<Eigen::VectorXd>& y_out) override;
+                         IntegrationSpan span, StepHistory& out) override;
 
     std::vector<Eigen::VectorXd> integrate_at(
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
