@@ -19,6 +19,10 @@ double next_stop(const Trip& trip);
 /// reached or passed.
 void record_passed(Trip& trip, const Orbit& orbit, double h);
 
+/// Records time and state after an accepted step, when the trip keeps
+/// every step.
+void record_step(Trip& trip, const Orbit& orbit);
+
 /// Records the state for the checkpoint at the current time.
 void record_current(Trip& trip, const Orbit& orbit);
 

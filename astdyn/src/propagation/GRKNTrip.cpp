@@ -36,6 +36,12 @@ void record_passed(Trip& trip, const Orbit& orbit, double h) {
         record_current(trip, orbit);
 }
 
+void record_step(Trip& trip, const Orbit& orbit) {
+    if (!trip.step_times) return;
+    trip.step_times->push_back(orbit.t);
+    trip.states.push_back(state_vector(orbit));
+}
+
 void record_current(Trip& trip, const Orbit& orbit) {
     trip.states.push_back(state_vector(orbit));
     trip.next_checkpoint++;

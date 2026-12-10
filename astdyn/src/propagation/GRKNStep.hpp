@@ -49,13 +49,15 @@ struct StepPair {
 };
 
 /// Where an integration goes and what it records: the state at each
-/// checkpoint is appended to @p states.
+/// checkpoint is appended to @p states; with @p step_times set, also the
+/// time and state after every accepted step.
 struct Trip {
     double t_end;
     const std::vector<double>& checkpoints;
     std::size_t next_checkpoint;
     double h;
     std::vector<Eigen::VectorXd>& states;
+    std::vector<double>* step_times = nullptr;
 };
 
 /// Orbit at @p t0 from a 6- or 42-component state.

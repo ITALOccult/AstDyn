@@ -39,7 +39,7 @@ void GRKNIntegrator::integrate_steps(const DerivativeFunction& f,
     out.t.push_back(span.t0);
     out.y.push_back(y0);
     const std::vector<double> no_checkpoints;
-    grkn::Trip trip{span.tf, no_checkpoints, 0, 0.0, out.y};
+    grkn::Trip trip{span.tf, no_checkpoints, 0, 0.0, out.y, &out.t};
     travel(f, orbit, trip);
 }
 
@@ -102,6 +102,7 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
         stats_.num_steps++;
         err_prev_ = err;
         grkn::record_passed(trip, orbit, trip.h);
+        grkn::record_step(trip, orbit);
         trip.h = next_step(orbit, trip, err);
     } else {
         stats_.num_rejected_steps++;

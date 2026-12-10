@@ -434,3 +434,30 @@ TEST(GRKNIntegrateAt, NoTargetsGivesNoStates) {
         };
     EXPECT_TRUE(grkn.integrate_at(zero, y0, 0.0, {}).empty());
 }
+
+// integrate_steps() recorded only the initial state: the steps were taken
+// but none was stored. Every accepted step must be there, ending at tf with
+// the state integrate() gives.
+TEST(GRKNIntegrateSteps, RecordsEveryStep) {
+    const double mu = 2.9591220828559115e-4;
+    const propagation::DerivativeFunction kepler =
+        [mu](double, const Eigen::VectorXd& y) {
+            Eigen::VectorXd dy(6);
+            const Eigen::Vector3d r = y.head<3>();
+            const double rn = r.norm();
+            dy.head<3>() = y.segment<3>(3);
+            dy.tail<3>() = -mu * r / (rn * rn * rn);
+            return dy;
+        };
+    Eigen::VectorXd y0(6);
+    y0 << 2.2, -0.5, 0.1, 0.003, 0.0105, -0.0008;
+    propagation::GRKNIntegrator stepper;
+    propagation::StepHistory history;
+    stepper.integrate_steps(kepler, y0, {0.0, 30.0}, history);
+    ASSERT_EQ(history.t.size(), history.y.size());
+    EXPECT_EQ(history.t.size(),
+              static_cast<size_t>(stepper.statistics().num_steps) + 1);
+    EXPECT_DOUBLE_EQ(history.t.back(), 30.0);
+    propagation::GRKNIntegrator direct;
+    EXPECT_EQ(history.y.back(), direct.integrate(kepler, y0, 0.0, 30.0));
+}

@@ -58,7 +58,6 @@ public:
                               const Eigen::VectorXd& y0, double t0,
                               double tf) override;
 
-    /// Records only the initial state (the steps are not recorded).
     void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
                          IntegrationSpan span, StepHistory& out) override;
 
