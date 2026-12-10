@@ -28,6 +28,17 @@
 namespace ioc_gaialib {
 
 /**
+ * @brief Cone (degrees) and G magnitude range of a catalog query.
+ */
+struct Mag18ConeQuery {
+    double ra;
+    double dec;
+    double radius;
+    double mag_min;
+    double mag_max;
+};
+
+/**
  * @brief Reader for compressed Gaia mag≤18 catalog
  *
  * Efficient access to pre-filtered Gaia subset with stars up to magnitude 18.
@@ -112,17 +123,12 @@ public:
 
     /**
      * @brief Cone search with magnitude filter
-     * @param ra Right Ascension (degrees)
-     * @param dec Declination (degrees)
-     * @param radius Search radius (degrees)
-     * @param mag_min Minimum G magnitude
-     * @param mag_max Maximum G magnitude
+     * @param query Cone (degrees) and G magnitude range
      * @param max_results Maximum number of results (0 = unlimited)
      * @return Vector of stars matching criteria
      */
     std::vector<ioc::gaia::GaiaStar> queryConeWithMagnitude(
-        double ra, double dec, double radius, double mag_min, double mag_max,
-        size_t max_results = 0) const;
+        const Mag18ConeQuery& query, size_t max_results = 0) const;
 
     /**
      * @brief Find N brightest stars in cone
@@ -166,22 +172,11 @@ private:
     std::optional<Mag18Record> readRecord(uint64_t index) const;
 
     /**
-     * @brief Convert Mag18Record to GaiaStar
-     * @param record Binary record
-     * @return GaiaStar structure
+     * @brief Stars of the loaded catalog that match the query, in file
+     * order, stopping at max_results (0 = unlimited).
      */
-    ioc::gaia::GaiaStar recordToStar(const Mag18Record& record) const;
-
-    /**
-     * @brief Calculate angular distance between two positions
-     * @param ra1 Right Ascension 1 (degrees)
-     * @param dec1 Declination 1 (degrees)
-     * @param ra2 Right Ascension 2 (degrees)
-     * @param dec2 Declination 2 (degrees)
-     * @return Angular distance (degrees)
-     */
-    double angularDistance(double ra1, double dec1, double ra2,
-                           double dec2) const;
+    std::vector<ioc::gaia::GaiaStar> matchingStars(const Mag18ConeQuery& query,
+                                                   size_t max_results) const;
 
     std::string catalog_file_;
     bool loaded_;
