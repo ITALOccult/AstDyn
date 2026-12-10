@@ -233,7 +233,7 @@ TEST(ValidazioneEsterna, IntegratoriConcordanti) {
 
     const double target = EPOCA_BK290 - 365.0;   // un anno indietro
 
-    auto propaga = [&](IntegratorType tipo) {
+    auto propaga = [&](IntegratorType tipo) -> Eigen::Vector3d {
         AstDynEngine e;
         AstDynConfig c = e.config();
         c.verbose = false;
