@@ -11,6 +11,7 @@
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
 
+#include <string>
 #include <vector>
 
 namespace astdyn::astrometry::occultation {
@@ -39,6 +40,10 @@ void append_candidates(std::vector<OccultationCandidate>& results,
                        const catalog::ChebyshevSegment& segment,
                        const catalog::Star& star,
                        const CandidateSearch& search);
+
+/// Gives `asteroid_id` to every candidate that has no id yet.
+void name_unnamed(std::vector<OccultationCandidate>& candidates,
+                  const std::string& asteroid_id);
 
 }  // namespace astdyn::astrometry::occultation
 

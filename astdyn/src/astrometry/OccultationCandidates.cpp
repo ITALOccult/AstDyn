@@ -107,4 +107,11 @@ void append_candidates(std::vector<OccultationCandidate>& results,
     }
 }
 
+void name_unnamed(std::vector<OccultationCandidate>& candidates,
+                  const std::string& asteroid_id) {
+    for (auto& candidate : candidates) {
+        if (candidate.asteroid_id.empty()) candidate.asteroid_id = asteroid_id;
+    }
+}
+
 }  // namespace astdyn::astrometry::occultation

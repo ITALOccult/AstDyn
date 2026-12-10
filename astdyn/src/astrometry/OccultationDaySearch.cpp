@@ -59,13 +59,6 @@ std::optional<DaySegment> fit_day(const OccultationSearchRequest& request,
     return DaySegment{std::move(segment), jd_mid};
 }
 
-void name_candidates(std::vector<OccultationCandidate>& found,
-                     const std::string& asteroid_id) {
-    for (auto& candidate : found) {
-        if (candidate.asteroid_id.empty()) candidate.asteroid_id = asteroid_id;
-    }
-}
-
 void append_day(std::vector<OccultationCandidate>& found, const DaySegment& day,
                 const OccultationSearchRequest& request,
                 const AstDynEngine& engine) {
@@ -79,7 +72,7 @@ void append_day(std::vector<OccultationCandidate>& found, const DaySegment& day,
         config, engine, request.start.jd(), request.end.jd(), 0.0};
     for (const auto& star : stars) {
         occultation::append_candidates(found, day.segment, star, search);
-        name_candidates(found, request.asteroid_id);
+        occultation::name_unnamed(found, request.asteroid_id);
     }
 }
 

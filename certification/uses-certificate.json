@@ -31,7 +31,7 @@
       "silver": 3
     },
     "function": {
-      "gold": 1906,
+      "gold": 1905,
       "none": 586,
       "silver": 36,
       "bronze": 1
@@ -46749,11 +46749,11 @@
       "language": "cpp",
       "lines": [
         1,
-        110
+        117
       ],
-      "sha256": "99adfeda995c4abd25db245cbd57e987d80daf40cf46d1141d288673c58a8fe4",
+      "sha256": "890ffe24cd3db15c3443398daf4c4fa8afe5c810ed0a764d7393c937ad677c33",
       "metrics": {
-        "length_lines": 110,
+        "length_lines": 117,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -46762,7 +46762,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "237E-F220-AA19-E331",
+      "stamp": "2820-61D4-388C-1846",
       "children": [
         {
           "kind": "class",
@@ -46771,19 +46771,19 @@
           "language": "cpp",
           "lines": [
             21,
-            108
+            115
           ],
-          "sha256": "44f6fbbc2d167a90fc9cc83fec59fd3e83232c8419fe0bb349f07a9b5dfb73e1",
+          "sha256": "211de2e9f2a72ab1c025d5115ae99d94f0856bd956fd0e5f2338cce19d13d2f6",
           "metrics": {
-            "method_count": 6,
-            "weighted_complexity": 16,
-            "length_lines": 88
+            "method_count": 7,
+            "weighted_complexity": 19,
+            "length_lines": 95
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "74CB-4D3B-92B9-7E23",
+          "stamp": "3D24-DD84-643E-42B3",
           "children": [
             {
               "kind": "function",
@@ -46982,6 +46982,33 @@
               "certified": true,
               "stamp": "AAE0-3263-9673-0A74",
               "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::occultation::name_unnamed",
+              "path": "astdyn/src/astrometry/OccultationCandidates.cpp",
+              "language": "cpp",
+              "lines": [
+                110,
+                115
+              ],
+              "sha256": "e1db2e49d940081207b7ce5ced9fec81f13b6c7eda43e168bab9fbfa40ba2c3f",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A6A4-4C0E-0661-1C6E",
+              "children": []
             }
           ]
         }
@@ -46994,11 +47021,11 @@
       "language": "cpp",
       "lines": [
         1,
-        45
+        50
       ],
-      "sha256": "6cbbf79d168fd9bcba4a2a824f20ccf902d6705f735b459872fe375ae6f1a2a4",
+      "sha256": "ffc58f57db0272721aeeb67ae1816b89cc95faaac968b5721c7d7c1ee18196f3",
       "metrics": {
-        "length_lines": 45,
+        "length_lines": 50,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
@@ -47007,7 +47034,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "940C-3F51-F59F-C4FF",
+      "stamp": "0711-E9D2-144B-B0CE",
       "children": []
     },
     {
@@ -47361,11 +47388,11 @@
       "language": "cpp",
       "lines": [
         1,
-        135
+        128
       ],
-      "sha256": "03fded8f97ed3bdfc26887891219e1506cf8c31c0327023874ce247db9cd9fab",
+      "sha256": "c79c5871e5c5ad5c54df119620c8c171506d85905718bec2aecbf83d3514e45e",
       "metrics": {
-        "length_lines": 135,
+        "length_lines": 128,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -47374,7 +47401,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "79A3-E533-69DD-8299",
+      "stamp": "02EF-855D-0D8D-701C",
       "children": [
         {
           "kind": "class",
@@ -47383,19 +47410,19 @@
           "language": "cpp",
           "lines": [
             41,
-            116
+            109
           ],
-          "sha256": "5ac280d887f6503e3f2d19e03f12c467507150fc042de04545cd589addacb538",
+          "sha256": "030fc7dd73a0cb320e577b2aa7fddbeb2db2cc7cd116cb6fc0e47d8ac73b79a2",
           "metrics": {
-            "method_count": 6,
-            "weighted_complexity": 16,
-            "length_lines": 76
+            "method_count": 5,
+            "weighted_complexity": 13,
+            "length_lines": 69
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "B110-6AF5-5A9B-0F35",
+          "stamp": "F8D2-3B21-E159-66AC",
           "children": [
             {
               "kind": "function",
@@ -47453,41 +47480,14 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::name_candidates",
-              "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
-              "language": "cpp",
-              "lines": [
-                62,
-                67
-              ],
-              "sha256": "c3874c9d0198d9d06a3232deec49f277c9d16683c11e9be29334d4baecf56175",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 6,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F0F5-263C-6D4C-9071",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::astrometry::append_day",
               "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
               "language": "cpp",
               "lines": [
-                69,
-                84
+                62,
+                77
               ],
-              "sha256": "f07ba5ca7150ef366802b2aa70d72375b727285fe3aefa93e2a13ae1d5b01252",
+              "sha256": "f201d6eb4c9cdda27ee06dd29067ba2c934c9da86160f3a8060c1acb93e7f82b",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 4,
@@ -47507,14 +47507,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 69,
+                  "line": 62,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "E07B-EBBE-BE29-CA2F",
+              "stamp": "5BBE-9A40-1361-F73D",
               "children": []
             },
             {
@@ -47523,8 +47523,8 @@
               "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
               "language": "cpp",
               "lines": [
-                88,
-                101
+                81,
+                94
               ],
               "sha256": "ec492b55bccbf8fd17bd3ec3a9c50a0bcfc69605ce11c609e56572de449fc891",
               "metrics": {
@@ -47546,7 +47546,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 88,
+                  "line": 81,
                   "suppressed": false
                 }
               ],
@@ -47562,8 +47562,8 @@
               "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
               "language": "cpp",
               "lines": [
-                104,
-                116
+                97,
+                109
               ],
               "sha256": "cec8ad846ff227b6d90a8cdd2ca3d6d4c089d1242439c9d3f5e0f441b4ca086a",
               "metrics": {
@@ -47591,8 +47591,8 @@
           "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
           "language": "cpp",
           "lines": [
-            120,
-            133
+            113,
+            126
           ],
           "sha256": "90f82dcc0cc6cb56bae6b8055607430b1e71aa58aee98ef89eda398d8e6e9a65",
           "metrics": {
@@ -47612,8 +47612,8 @@
               "path": "astdyn/src/astrometry/OccultationDaySearch.cpp",
               "language": "cpp",
               "lines": [
-                120,
-                133
+                113,
+                126
               ],
               "sha256": "c6dea785edb6f8207358c9f2dde88109e5f186728159a2689f88e8a81e40e83f",
               "metrics": {
@@ -48236,11 +48236,11 @@
       "language": "cpp",
       "lines": [
         1,
-        150
+        145
       ],
-      "sha256": "320c75f5de6d3301c8e1e3e091823d27d49101410f733d55e88f87b39b028dda",
+      "sha256": "668beb85920b3d8de3f159d6cc52813c2932f6e6a907e52df2603f54ae10bcc4",
       "metrics": {
-        "length_lines": 150,
+        "length_lines": 145,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -48249,7 +48249,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "4A0B-1B25-1E1E-7A63",
+      "stamp": "C88E-5B37-31FB-A92C",
       "children": [
         {
           "kind": "class",
@@ -48258,19 +48258,19 @@
           "language": "cpp",
           "lines": [
             29,
-            148
+            143
           ],
-          "sha256": "8bc171c2d758d261c5653145adc598973426ef8b9a435eb6f9f2f5f1620a7ce4",
+          "sha256": "16c001123d4d2d9430473b13d2246f37ae6afe00a4c76038d0a3cd5dc7539216",
           "metrics": {
-            "method_count": 11,
-            "weighted_complexity": 33,
-            "length_lines": 120
+            "method_count": 10,
+            "weighted_complexity": 30,
+            "length_lines": 115
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "216F-8AB0-3ADB-AF07",
+          "stamp": "2EF9-A586-A9E1-934D",
           "children": [
             {
               "kind": "function",
@@ -48448,41 +48448,14 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::astrometry::occultation::name_last",
-              "path": "astdyn/src/astrometry/OccultationManagedSearch.cpp",
-              "language": "cpp",
-              "lines": [
-                80,
-                84
-              ],
-              "sha256": "85010f555efcbe350eae96e503b082f7a8a0c5b575f103bc3f1efb4664b4610c",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 2,
-                "length_lines": 5,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8D91-32FE-C529-8BA7",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::astrometry::occultation::scan_segment",
               "path": "astdyn/src/astrometry/OccultationManagedSearch.cpp",
               "language": "cpp",
               "lines": [
-                87,
-                109
+                82,
+                104
               ],
-              "sha256": "a4df862cdab53c5c0477aa7e0af0af00e5a56876e83bd1d470c40bd452b4d3ff",
+              "sha256": "c0770102e362cfb1a80e5dd104d4de91b5ab072f0f47b4c593b3f6095e6c8adc",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 3,
@@ -48497,7 +48470,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F884-C389-5DCA-0B49",
+              "stamp": "0D63-F9E9-8A33-9446",
               "children": []
             },
             {
@@ -48506,8 +48479,8 @@
               "path": "astdyn/src/astrometry/OccultationManagedSearch.cpp",
               "language": "cpp",
               "lines": [
-                112,
-                123
+                107,
+                118
               ],
               "sha256": "4e9511329342c94e75096398366041bcf11bba9fb93fbac4376e823b7bb46667",
               "metrics": {
@@ -48533,8 +48506,8 @@
               "path": "astdyn/src/astrometry/OccultationManagedSearch.cpp",
               "language": "cpp",
               "lines": [
-                125,
-                137
+                120,
+                132
               ],
               "sha256": "53daec1d80b929913bc5b6ea7a2840baa07bdf2020213d0a7c52cd4059e8b27b",
               "metrics": {
@@ -48556,7 +48529,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 125,
+                  "line": 120,
                   "suppressed": false
                 }
               ],
@@ -48572,8 +48545,8 @@
               "path": "astdyn/src/astrometry/OccultationManagedSearch.cpp",
               "language": "cpp",
               "lines": [
-                141,
-                148
+                136,
+                143
               ],
               "sha256": "0d6dc9a0dc6486258e61d56b09d270c5270107be173a167391884e745f66a1ec",
               "metrics": {
@@ -104024,5 +103997,5 @@
       ]
     }
   ],
-  "certificate_id": "662E-F4FA-5C94-8F08"
+  "certificate_id": "6917-955F-BABB-A37F"
 }

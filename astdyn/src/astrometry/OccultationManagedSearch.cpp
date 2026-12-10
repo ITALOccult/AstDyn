@@ -77,13 +77,8 @@ void print_segment(const catalog::ChebyshevSegment& segment, double dist_au,
               << "\"  mag_max=" << max_mag << "\n";
 }
 
-void name_last(std::vector<OccultationCandidate>& results,
-               const std::string& id) {
-    if (!results.empty() && results.back().asteroid_id.empty())
-        results.back().asteroid_id = id;
-}
-
 /// Searches the segment containing `jd`; returns where the next one starts.
+/// Names every new candidate: a star can be approached twice per segment.
 double scan_segment(std::vector<OccultationCandidate>& results,
                     const BodyScan& scan, double jd) {
     const auto& segment =
@@ -103,7 +98,7 @@ double scan_segment(std::vector<OccultationCandidate>& results,
                   << "\n";
     for (const auto& star : stars) {
         append_candidates(results, segment, star, scan.candidates);
-        name_last(results, scan.id);
+        name_unnamed(results, scan.id);
     }
     return segment.t_end;
 }
