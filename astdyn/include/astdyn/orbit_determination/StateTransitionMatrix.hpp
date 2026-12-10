@@ -190,6 +190,18 @@ private:
     Eigen::Matrix3d compute_acceleration_position_partial(
         const astdyn::Vector3d& r, double mu) const;
 
+    /// Analytical gravity Jacobian: Sun plus the enabled planets.
+    astdyn::Matrix6d analytical_jacobian(time::EpochTDB t,
+                                         const Eigen::VectorXd& state);
+
+    /// Adds the planets' acceleration gradients to @p A.
+    void add_planetary_partials(astdyn::Matrix6d& A, time::EpochTDB t,
+                                const Eigen::Vector3d& r_ast);
+
+    /// Derivative of the state followed by the row-major STM.
+    Eigen::VectorXd augmented_derivative(double t_val,
+                                         const Eigen::VectorXd& y);
+
     /**
      * @brief Propagate state and STM together
      *
