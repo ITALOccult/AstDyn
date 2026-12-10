@@ -129,6 +129,14 @@ struct CloseApproachSettings {
     }
 };
 
+/// Ephemeris body of a close-approach body. BodyType::MOON (10) is not
+/// CelestialBody 10, which is the Sun.
+ephemeris::CelestialBody celestial_body_of(BodyType body);
+
+/// Close-approach body of an ephemeris body; nullopt for the Sun, which
+/// has none.
+std::optional<BodyType> body_type_of(ephemeris::CelestialBody body);
+
 /**
  * @brief Close approach detector
  *

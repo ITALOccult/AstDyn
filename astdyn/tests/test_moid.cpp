@@ -52,3 +52,39 @@ TEST(Moid, CircularOrbitOutsideEarthIsClosestAtAphelion) {
     const double expected_au = 1.2 - 1.00000261 * (1.0 + 0.0167);
     EXPECT_NEAR(moid_m / AU_M, expected_au, 1e-4);
 }
+
+// Bodies without a row in the mean-orbit table (the Moon) get a circular
+// orbit in the ecliptic at their PlanetaryData semi-major axis. In v3.1.1
+// their eccentricity and inclination were left uninitialised, and
+// BodyType::MOON (10) was cast to CelestialBody 10, the Sun.
+TEST(Moid, BodyWithoutMeanOrbitIsCircularAndEcliptic) {
+    auto object = earth_mean_orbit();
+    object.semi_major_axis = 1.3;
+    object.inclination = 4.0 * DEG;
+    propagation::KeplerianElements moon;
+    moon.epoch = time::EpochTDB::from_mjd(constants::MJD2000);
+    moon.gravitational_parameter = constants::GMS;
+    moon.semi_major_axis =
+        ephemeris::PlanetaryData::getBodyData(ephemeris::CelestialBody::MOON)
+            .semi_major_axis;
+    moon.eccentricity = 0.0;
+    moon.inclination = 0.0;
+    moon.longitude_ascending_node = 0.0;
+    moon.argument_perihelion = 0.0;
+    moon.mean_anomaly = 0.0;
+    EXPECT_EQ(MOIDCalculator::compute_moid(object, BodyType::MOON),
+              MOIDCalculator::compute_moid(object, moon));
+}
+
+TEST(Moid, MoonIsTheMoonInTheEphemeris) {
+    using ephemeris::CelestialBody;
+    EXPECT_EQ(close_approach::celestial_body_of(BodyType::MOON),
+              CelestialBody::MOON);
+    EXPECT_EQ(close_approach::celestial_body_of(BodyType::MARS),
+              CelestialBody::MARS);
+    EXPECT_EQ(close_approach::body_type_of(CelestialBody::MOON),
+              BodyType::MOON);
+    EXPECT_EQ(close_approach::body_type_of(CelestialBody::EARTH),
+              BodyType::EARTH);
+    EXPECT_FALSE(close_approach::body_type_of(CelestialBody::SUN));
+}

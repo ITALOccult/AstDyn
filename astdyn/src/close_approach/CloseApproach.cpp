@@ -256,12 +256,23 @@ BPlaneCoordinates CloseApproachDetector::compute_b_plane(
     return b_plane;
 }
 
-CelestialBody CloseApproachDetector::to_celestial_body(BodyType body) const {
+CelestialBody celestial_body_of(BodyType body) {
+    if (body == BodyType::MOON) return CelestialBody::MOON;
     return static_cast<CelestialBody>(body);
 }
 
+std::optional<BodyType> body_type_of(CelestialBody body) {
+    if (body == CelestialBody::SUN) return std::nullopt;
+    if (body == CelestialBody::MOON) return BodyType::MOON;
+    return static_cast<BodyType>(body);
+}
+
+CelestialBody CloseApproachDetector::to_celestial_body(BodyType body) const {
+    return celestial_body_of(body);
+}
+
 double CloseApproachDetector::get_planet_radius(BodyType body) const {
-    return PlanetaryData::getRadius(static_cast<CelestialBody>(body)) * 1000.0;
+    return PlanetaryData::getRadius(celestial_body_of(body)) * 1000.0;
 }
 
 // ============================================================================
@@ -343,7 +354,7 @@ KeplerianElements MOIDCalculator::get_planet_mean_elements(BodyType planet) {
     els.gravitational_parameter = GMS;
 
     // Get basic radius and semi-major axis from repository
-    auto data = PlanetaryData::getBodyData(static_cast<CelestialBody>(planet));
+    auto data = PlanetaryData::getBodyData(celestial_body_of(planet));
     els.semi_major_axis = data.semi_major_axis;
 
     // Node and perihelion: JPL "Approximate Positions of the Planets",
@@ -351,6 +362,10 @@ KeplerianElements MOIDCalculator::get_planet_mean_elements(BodyType planet) {
     els.longitude_ascending_node = 0.0;
     els.argument_perihelion = 0.0;
     els.mean_anomaly = 0.0;
+    // Bodies without a row below (the Moon) stay circular and ecliptic;
+    // until this fix their eccentricity and inclination were uninitialised.
+    els.eccentricity = 0.0;
+    els.inclination = 0.0;
 
     // The following are J2000 approximations
     switch (planet) {

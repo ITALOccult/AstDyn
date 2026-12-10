@@ -41,9 +41,10 @@ std::vector<close_approach::CloseApproach> AstDynEngine::find_close_approaches(
 
 double AstDynEngine::compute_moid(ephemeris::CelestialBody planet) {
     if (!has_orbit_) return engine_defaults::NO_ORBIT_MOID;
-    const auto b_type = static_cast<close_approach::BodyType>(planet);
+    const auto b_type = close_approach::body_type_of(planet);
+    if (!b_type) throw std::invalid_argument("MOID: the Sun has no mean orbit");
     return close_approach::MOIDCalculator::compute_moid(
-        legacy_elements(current_orbit_), b_type);
+        legacy_elements(current_orbit_), *b_type);
 }
 
 ApparentPlace AstDynEngine::compute_asteroid_apparent_place(
