@@ -243,6 +243,8 @@ void AstDysOrbitFitter::load_eq1_file(const std::string& filename) {
 
     // Parse equinoctial elements
     double a, h, k, p, q, lambda, mjd;
+    bool has_equ = false;
+    bool has_mjd = false;
     std::string line;
 
     while (std::getline(file, line)) {
@@ -254,13 +256,19 @@ void AstDysOrbitFitter::load_eq1_file(const std::string& filename) {
         if (iss >> key) {
             if (key == "EQU") {
                 iss >> a >> h >> k >> p >> q >> lambda;
+                has_equ = true;
             } else if (key == "MJD") {
                 double val;
                 std::string tdt;
                 iss >> val >> tdt;
                 mjd = val;
+                has_mjd = true;
             }
         }
+    }
+    if (!has_equ || !has_mjd) {
+        throw std::runtime_error("EQ1 file without EQU or MJD record: " +
+                                 filename);
     }
 
     initial_elements_ = equinoctial_to_keplerian(a, h, k, p, q, lambda,

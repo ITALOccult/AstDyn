@@ -75597,11 +75597,11 @@
       "language": "cpp",
       "lines": [
         1,
-        421
+        429
       ],
-      "sha256": "afc6ff9249ff7e4d04957df34c00efffdf29706046696f9522cbafc66c0453da",
+      "sha256": "eb737da91d6ce42168aa74f1653ace8c68547ea39554ee12fba8ce99c6026d36",
       "metrics": {
-        "length_lines": 421,
+        "length_lines": 429,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -75610,7 +75610,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "B4E4-BCDE-9D46-BC9D",
+      "stamp": "ABE6-62B5-BF74-0880",
       "children": [
         {
           "kind": "function",
@@ -75685,13 +75685,13 @@
           "language": "cpp",
           "lines": [
             47,
-            418
+            426
           ],
-          "sha256": "9876b469d72cf8db8802e8adb1a69048328f54f032baea701fd22fc84498a8b6",
+          "sha256": "514ad88638563f410e467bc0ee4ab221485f5f2a4509fcfe7afb9e4afa71a6f7",
           "metrics": {
             "method_count": 16,
-            "weighted_complexity": 70,
-            "length_lines": 372
+            "weighted_complexity": 72,
+            "length_lines": 380
           },
           "violations": [
             {
@@ -75699,7 +75699,7 @@
               "severity": "warning",
               "title": "Class of at most 300 lines",
               "metric": "length_lines",
-              "value": 372,
+              "value": 380,
               "threshold": 300,
               "operator": "<=",
               "line": 47,
@@ -75721,7 +75721,7 @@
               "severity": "warning",
               "title": "Total class complexity of at most 49 (7x7)",
               "metric": "weighted_complexity",
-              "value": 70,
+              "value": 72,
               "threshold": 49,
               "operator": "<=",
               "line": 47,
@@ -75731,7 +75731,7 @@
           "score": 79,
           "level": "none",
           "certified": false,
-          "stamp": "F521-9799-230B-7824",
+          "stamp": "9F6F-FC82-224D-969C",
           "children": [
             {
               "kind": "function",
@@ -76056,13 +76056,13 @@
               "language": "cpp",
               "lines": [
                 238,
-                268
+                276
               ],
-              "sha256": "423fd33e5d6dec4c06bba4de1aa68d2d9284267f7722cd61da38b4ce46fcb1c6",
+              "sha256": "119bf4d077e94982a1a931a027d67f9ae5956b26521fa3e8d1e933ebabce0f6d",
               "metrics": {
-                "cyclomatic_complexity": 9,
+                "cyclomatic_complexity": 11,
                 "parameter_count": 1,
-                "length_lines": 31,
+                "length_lines": 39,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -76075,7 +76075,7 @@
                   "severity": "error",
                   "title": "Cyclomatic complexity of at most 7",
                   "metric": "cyclomatic_complexity",
-                  "value": 9,
+                  "value": 11,
                   "threshold": 7,
                   "operator": "<=",
                   "line": 238,
@@ -76086,7 +76086,7 @@
                   "severity": "error",
                   "title": "Method of at most 24 lines (80/24 rule)",
                   "metric": "length_lines",
-                  "value": 31,
+                  "value": 39,
                   "threshold": 24,
                   "operator": "<=",
                   "line": 238,
@@ -76096,7 +76096,7 @@
               "score": 60,
               "level": "none",
               "certified": false,
-              "stamp": "D5C7-7CBF-F45A-5546",
+              "stamp": "4FF4-3386-EBD9-0A1A",
               "children": []
             },
             {
@@ -76105,8 +76105,8 @@
               "path": "astdyn/src/io/AstDysOrbitFitter.cpp",
               "language": "cpp",
               "lines": [
-                270,
-                273
+                278,
+                281
               ],
               "sha256": "3de159ba988430845efc0c052ed03d7e5c9aaf09ae91ab54add81080be75b19d",
               "metrics": {
@@ -76132,8 +76132,8 @@
               "path": "astdyn/src/io/AstDysOrbitFitter.cpp",
               "language": "cpp",
               "lines": [
-                275,
-                306
+                283,
+                314
               ],
               "sha256": "a5043d919d7c9e575343f978c08150f24afe65afca05b38296b796d6401fd634",
               "metrics": {
@@ -76155,7 +76155,7 @@
                   "value": 2,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 275,
+                  "line": 283,
                   "suppressed": false
                 },
                 {
@@ -76166,7 +76166,7 @@
                   "value": 10,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 275,
+                  "line": 283,
                   "suppressed": false
                 },
                 {
@@ -76177,7 +76177,7 @@
                   "value": 32,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 275,
+                  "line": 283,
                   "suppressed": false
                 }
               ],
@@ -76193,8 +76193,8 @@
               "path": "astdyn/src/io/AstDysOrbitFitter.cpp",
               "language": "cpp",
               "lines": [
-                309,
-                345
+                317,
+                353
               ],
               "sha256": "f6a1dfd5dddb22f73df4b08d6f083d7aff385147c145990d158810e7f256fa3a",
               "metrics": {
@@ -76216,7 +76216,7 @@
                   "value": 7,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 309,
+                  "line": 317,
                   "suppressed": false
                 },
                 {
@@ -76227,7 +76227,7 @@
                   "value": 37,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 309,
+                  "line": 317,
                   "suppressed": false
                 },
                 {
@@ -76238,7 +76238,7 @@
                   "value": 7,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 309,
+                  "line": 317,
                   "suppressed": false
                 }
               ],
@@ -76254,8 +76254,8 @@
               "path": "astdyn/src/io/AstDysOrbitFitter.cpp",
               "language": "cpp",
               "lines": [
-                347,
-                364
+                355,
+                372
               ],
               "sha256": "ec6276a13ea4529ed3917c0c8ea44d3413f01ca2d8660fd55c3ce2e94b32c110",
               "metrics": {
@@ -76281,8 +76281,8 @@
               "path": "astdyn/src/io/AstDysOrbitFitter.cpp",
               "language": "cpp",
               "lines": [
-                366,
-                418
+                374,
+                426
               ],
               "sha256": "de603ab43df85603f301c9c0be178c2aff90ad1932d3f933c828f2c7ed090d66",
               "metrics": {
@@ -76304,7 +76304,7 @@
                   "value": 53,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 366,
+                  "line": 374,
                   "suppressed": false
                 }
               ],
@@ -119443,5 +119443,5 @@
       "children": []
     }
   ],
-  "certificate_id": "BA05-AFE2-E2B4-4B86"
+  "certificate_id": "C3F7-90FD-102F-E1B3"
 }
