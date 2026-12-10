@@ -135,37 +135,22 @@ public:
     void addToIndices(uint64_t source_id, const CrossMatchInfo& info);
 
 private:
+    /// Reverse lookups: lower-case name and constellation, catalog numbers.
+    struct NameIndices {
+        std::unordered_map<std::string, uint64_t> name;
+        std::unordered_map<std::string, uint64_t> sao;
+        std::unordered_map<std::string, uint64_t> hd;
+        std::unordered_map<std::string, uint64_t> hip;
+        std::unordered_map<std::string, uint64_t> tycho2;
+        std::unordered_map<std::string, std::vector<uint64_t>> constellation;
+
+        void clear();
+        void add(uint64_t source_id, const CrossMatchInfo& info);
+    };
+
     // Primary storage: source_id -> cross-match info
     std::unordered_map<uint64_t, CrossMatchInfo> source_id_to_info_;
-
-    // Reverse lookup indices
-    std::unordered_map<std::string, uint64_t> name_to_source_id_;
-    std::unordered_map<std::string, uint64_t> sao_to_source_id_;
-    std::unordered_map<std::string, uint64_t> hd_to_source_id_;
-    std::unordered_map<std::string, uint64_t> hip_to_source_id_;
-    std::unordered_map<std::string, uint64_t> tycho2_to_source_id_;
-    std::unordered_map<std::string, std::vector<uint64_t>>
-        constellation_to_source_ids_;
-
-    /**
-     * @brief Parse CSV line into cross-match info
-     * @param line CSV line
-     * @param info Output cross-match info
-     * @param source_id Output source ID
-     * @return true if parsed successfully
-     */
-    bool parseLine(const std::string& line, CrossMatchInfo& info,
-                   uint64_t& source_id);
-
-    /**
-     * @brief Convert string to lowercase for case-insensitive lookup
-     */
-    std::string toLower(const std::string& str) const;
-
-    /**
-     * @brief Load embedded star database
-     */
-    void loadEmbeddedDatabase();
+    NameIndices indices_;
 };
 
 }  // namespace ioc::gaia

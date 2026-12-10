@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 436,
-      "none": 44
+      "gold": 438,
+      "none": 43
     },
     "class": {
-      "gold": 412,
-      "none": 75,
+      "gold": 415,
+      "none": 74,
       "silver": 1
     },
     "function": {
-      "gold": 2446,
-      "none": 351,
+      "gold": 2455,
+      "none": 347,
       "silver": 12
     }
   },
@@ -5348,11 +5348,11 @@
       "language": "cpp",
       "lines": [
         1,
-        171
+        156
       ],
-      "sha256": "0bd7c549ad65ea6c4282b0687e341683d683e167273542327dc25c3df2c054cb",
+      "sha256": "0026f094c079a6519161debfb93927d3f3abd2081af2c2a16023deef8a46345d",
       "metrics": {
-        "length_lines": 171,
+        "length_lines": 156,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -5361,7 +5361,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "8C1B-9FC3-8FE3-C804",
+      "stamp": "FC43-3C64-E6D0-CC25",
       "children": [
         {
           "kind": "class",
@@ -54888,6 +54888,29 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/catalog/gaia/CommonStarNamesTable.hpp",
+      "path": "astdyn/src/catalog/gaia/CommonStarNamesTable.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        100
+      ],
+      "sha256": "777269f451e05e630424c185980acc516d4ccd60af3368333162f2df16719d1a",
+      "metrics": {
+        "length_lines": 100,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2093-ED4D-C504-DE9E",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/catalog/gaia/GaiaMag18Constants.hpp",
       "path": "astdyn/src/catalog/gaia/GaiaMag18Constants.hpp",
       "language": "cpp",
@@ -54939,407 +54962,52 @@
       "language": "cpp",
       "lines": [
         1,
-        320
+        208
       ],
-      "sha256": "81ffd6d7a78fcd57aa5b3396b182a430733f619c93a8b2bb93ec2f98bede153d",
+      "sha256": "76aedff0cb94208afa77c354af3a18eaa7d6ddea9bbead76ef8f010787b1c4a4",
       "metrics": {
-        "length_lines": 320,
+        "length_lines": 208,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "FB52-9DEF-30B3-BC4E",
+      "level": "gold",
+      "certified": true,
+      "stamp": "373B-18B8-D546-A25A",
       "children": [
         {
           "kind": "class",
-          "name": "ioc::gaia::CommonStarNames",
+          "name": "ioc::gaia",
           "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
           "language": "cpp",
           "lines": [
-            11,
-            318
+            23,
+            94
           ],
-          "sha256": "46ed27646a223a1ccd72d117414f85ebe14d89d608a0f02124406ceaac6c34fb",
+          "sha256": "bf2caacf3c64faebf25f13bb617ae754df0b074eae7ae0ef2c73e626dca7958f",
           "metrics": {
-            "method_count": 14,
-            "weighted_complexity": 46,
-            "length_lines": 308
+            "method_count": 6,
+            "weighted_complexity": 15,
+            "length_lines": 72
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 308,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 11,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 14,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 11,
-              "suppressed": false
-            }
-          ],
-          "score": 86,
-          "level": "none",
-          "certified": false,
-          "stamp": "96E2-A97F-A3EC-60E9",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2AB0-61A9-BAD3-4F84",
           "children": [
             {
               "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::loadDatabase",
+              "name": "ioc::gaia::to_lower",
               "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
               "language": "cpp",
               "lines": [
-                11,
-                56
+                23,
+                28
               ],
-              "sha256": "6a831fe3e50e704bf548d3e8cadb41729b54e22f1fd758ed734831b23779364b",
-              "metrics": {
-                "cyclomatic_complexity": 6,
-                "parameter_count": 1,
-                "length_lines": 46,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 46,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 11,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "1348-A621-66AA-FC66",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::loadDefaultDatabase",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                58,
-                62
-              ],
-              "sha256": "17b66c41b26bad105dc43acd03bbd8baff72701e5fc60e7c159aba94bdf0a32b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 5,
-                "max_line_width": 45,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D0EF-B350-6361-8E44",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::getCrossMatch",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                64,
-                71
-              ],
-              "sha256": "f36dd0015b5cfe6456b263f954f7c6464e5dc889a7a0ce8be260bbfc6130616f",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 61,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6E27-DE09-7290-FC76",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::findByName",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                73,
-                81
-              ],
-              "sha256": "52911de54a1cf9f14e82ba7f0433f656bd3643c75288566a0cef7585b5b650fb",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 9,
-                "max_line_width": 52,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "5972-6AF5-08E0-A779",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::findBySAO",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                83,
-                90
-              ],
-              "sha256": "e384f91b02679a3b828076687c9b4ab33b2fc6afe13eb0f45672d7aec5222fd4",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "15CE-DA5C-FF67-7223",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::findByHD",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                92,
-                99
-              ],
-              "sha256": "c20336a209281528587ecdee99f5d621292036524666a032f97521ca73a45c8e",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 50,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C04A-2089-F6C7-8403",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::findByHipparcos",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                101,
-                108
-              ],
-              "sha256": "26ee7b0ad4e22bf528a660105da95eaa97e3e60130c010fc9d41a6be612502c8",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "9FDD-D68E-35A5-352A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::findByTycho2",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                110,
-                117
-              ],
-              "sha256": "4bb48679593a03bff0f9f3190ea79f90fba4d8c1fe71b90d5c23678876418b7c",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 8,
-                "max_line_width": 54,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A002-8885-DD5C-A506",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::getConstellationStars",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                119,
-                127
-              ],
-              "sha256": "29db5bc88580a21601c66e85f1e8fa1dd408be7244919e9d3dfa7c0f3555fd90",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 9,
-                "max_line_width": 69,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6A2E-7FD5-7F57-D7FA",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::getAllNames",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                129,
-                143
-              ],
-              "sha256": "e4489f9a2e84a14874093a3506636ad9e643665a5d286997187dd62d76ca981e",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 0,
-                "length_lines": 15,
-                "max_line_width": 63,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "154C-4227-D699-D351",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::parseLine",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                145,
-                179
-              ],
-              "sha256": "76921f27e1cba6d11012a7824fea7413bfe568225f276775d38022f950564318",
-              "metrics": {
-                "cyclomatic_complexity": 5,
-                "parameter_count": 3,
-                "length_lines": 35,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 145,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 35,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 145,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "A754-34D0-C9FB-056A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::toLower",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                181,
-                186
-              ],
-              "sha256": "6c053c95a181fdd3216faf384bccfdea41d806cae2f7aa69c096b05b89966d11",
+              "sha256": "2f2c612b420214249eb5f96e538c194e8845868413b7db72a8d89710fb957530",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -55354,7 +55022,512 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AB96-9D16-D69F-8007",
+              "stamp": "CAA0-AB14-085B-0461",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::comma_fields",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                36
+              ],
+              "sha256": "3ca37fdca926b71bb9f6a8e22cade5839535c81b655119be8ac6e7a6ecd255a8",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AAFF-32D9-7299-2B33",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::parse_line",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                57
+              ],
+              "sha256": "b80657e1f4b7f5b3efcb6caadf3b8ccdcec0d09897bd93c72a2f217c4bfcb30b",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 19,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B287-5E6B-F60F-E50B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::read_named_stars",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                74
+              ],
+              "sha256": "492b37318b24eebbbf0c4f1e5f7fb05c5a0f281cfa35d27efb5b6dbd538cc72e",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D51C-1048-7C52-D332",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::embedded_info",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                76,
+                86
+              ],
+              "sha256": "596711de9f2f2af63817120b786f9c612b2a15c1e856d6b14ef5152432c0dcd8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7F10-87FB-77C6-D372",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::find_in",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                88,
+                94
+              ],
+              "sha256": "bf621871ea168b47891e32599936e8117555945ebf61ab34a915007c1e844712",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "357A-AF3F-E9EF-7A1F",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "ioc::gaia::CommonStarNames::NameIndices",
+          "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+          "language": "cpp",
+          "lines": [
+            98,
+            117
+          ],
+          "sha256": "6606f4c36e2e119d2d9f2ea7ccbfff048b6a7755bb42825d980c587d47267a51",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 8,
+            "length_lines": 20
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "98FC-4F82-6F33-3C5D",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::NameIndices::clear",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                98,
+                105
+              ],
+              "sha256": "03bcf709df242ff80fe4cd6c7103ae36acb7ab28f53176cf29313792b1f2d87d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 8,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2447-8A9C-1205-CDCE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::NameIndices::add",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                117
+              ],
+              "sha256": "25a24a289880ddb2224d5129f546a3dea939e7f0edfdf8d9a7edf027081f5bc3",
+              "metrics": {
+                "cyclomatic_complexity": 7,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A686-BD68-DE5D-CB20",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "ioc::gaia::CommonStarNames",
+          "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+          "language": "cpp",
+          "lines": [
+            119,
+            206
+          ],
+          "sha256": "18d5ceab863669db27af85fde62bcfd2b3faeb1c6f1e05ba5547a83fafa025fc",
+          "metrics": {
+            "method_count": 11,
+            "weighted_complexity": 18,
+            "length_lines": 88
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D046-8118-C038-7F54",
+          "children": [
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::loadDatabase",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                119,
+                136
+              ],
+              "sha256": "dd0bd84a2afe611311c08c7cbc1e2c90bab635df6f22fba083d0b7b1d3c885c2",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 18,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "78AD-E3C7-CE38-50D7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::loadDefaultDatabase",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                138,
+                149
+              ],
+              "sha256": "81594c85a79acdf3f5fbe5928d0737ebb50206d0982f4e639148a226b64218a5",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 12,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B2F5-3BD3-0EF9-3D68",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::getCrossMatch",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                151,
+                156
+              ],
+              "sha256": "d3d786bb7918cad9d83de51a144a7e8924dee59ca588e27e5c359c4a08daf904",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 61,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9BDD-B83B-31BF-21F9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::findByName",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                158,
+                161
+              ],
+              "sha256": "4be475a6faa58470f078c50ae92cba1f89366211c5dbe74f5cb8d298f8f86a4e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "73AE-E166-79FB-61EA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::findBySAO",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                163,
+                166
+              ],
+              "sha256": "b97cdedb44bf9bcb1860d62e1026aad9e1d8b13af44e7d4d3ca67badaa3e1b93",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 51,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "694A-AEE6-C56B-3F7E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::findByHD",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                168,
+                171
+              ],
+              "sha256": "9cf03f2ed38432d87c26660a611258a8dec3bc4a383d4396e69b40b4a97b26af",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 50,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CACB-9C98-75A9-6674",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::findByHipparcos",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                173,
+                176
+              ],
+              "sha256": "b759c0970a91bd0ba3b994f2cc688bc78d60d73d1d1c05c85b7210d1a8e84620",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F980-4D97-0F1A-5A14",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::findByTycho2",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                178,
+                181
+              ],
+              "sha256": "f9fd70bc64afeca875ac634cf6b036b83d5e0ba87eb14a8317af0fc200fde339",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DC23-61C7-2036-F1D8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::getConstellationStars",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                183,
+                188
+              ],
+              "sha256": "ab3165fdba8535a6a7d2cec628c3bcaf1b9620a2e6eb385024fdabb644c11ed1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9D45-F9A5-6DA3-C13F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::CommonStarNames::getAllNames",
+              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
+              "language": "cpp",
+              "lines": [
+                191,
+                201
+              ],
+              "sha256": "637ce31c10fbdc5a6194c66f49ffe6bdb123e40528cd18f1d5261db4d185bcbf",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 11,
+                "max_line_width": 64,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D0AB-6362-7A68-8E90",
               "children": []
             },
             {
@@ -55363,98 +55536,25 @@
               "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
               "language": "cpp",
               "lines": [
-                188,
-                217
+                203,
+                206
               ],
-              "sha256": "1ea40e99aa7b3db87ef80cf20d2c53629ab45e04ead07ec24f3c078aae0e2b7f",
+              "sha256": "ed89ebb17ce7e87411c01789d018e6bccd94176fd756d3a294ea4e0d9e30ec58",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 30,
-                "max_line_width": 79,
+                "length_lines": 4,
+                "max_line_width": 64,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 30,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 188,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "7243-0E6E-7850-7A09",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CommonStarNames::loadEmbeddedDatabase",
-              "path": "astdyn/src/catalog/gaia/common_star_names.cpp",
-              "language": "cpp",
-              "lines": [
-                219,
-                318
-              ],
-              "sha256": "0a3e09761ac1c26f2cbf1b19ef095ab702518cac353f77728951edfa176f04d5",
-              "metrics": {
-                "cyclomatic_complexity": 9,
-                "parameter_count": 0,
-                "length_lines": 100,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 24,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 24,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 219,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 9,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 219,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 100,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 219,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "FB97-1186-5B03-A7DB",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1402-E9E4-6B10-4670",
               "children": []
             }
           ]
@@ -110127,5 +110227,5 @@
       "children": []
     }
   ],
-  "certificate_id": "3818-98E0-6060-C9D8"
+  "certificate_id": "F2CB-B795-9A79-3BD0"
 }
