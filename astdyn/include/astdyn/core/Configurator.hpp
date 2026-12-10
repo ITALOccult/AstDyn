@@ -17,6 +17,14 @@
 
 namespace astdyn::core {
 
+/// The settings loadFromStream and loadFromString fill.
+struct ConfiguredSettings {
+    propagation::PropagatorSettings propagator;
+    orbit_determination::DifferentialCorrectorSettings corrector;
+    orbit_determination::GaussIODSettings gauss_iod;
+    orbit_determination::STMSettings stm;
+};
+
 /**
  * @brief Configuration manager for AstDyn
  *
@@ -61,21 +69,18 @@ public:
     /**
      * @brief Load from standard stream
      */
-    static void loadFromStream(
-        std::istream& is, propagation::PropagatorSettings& prop_settings,
-        orbit_determination::DifferentialCorrectorSettings& dc_settings,
-        orbit_determination::GaussIODSettings& iod_settings,
-        orbit_determination::STMSettings& stm_settings);
+    /// Fills settings from a JSON stream; on a parse error prints it and
+    /// leaves settings unchanged.
+    static void loadFromStream(std::istream& is, ConfiguredSettings& settings);
 
-    /**
-     * @brief Load from string
-     */
-    static void loadFromString(
-        const std::string& json_string,
-        propagation::PropagatorSettings& prop_settings,
-        orbit_determination::DifferentialCorrectorSettings& dc_settings,
-        orbit_determination::GaussIODSettings& iod_settings,
-        orbit_determination::STMSettings& stm_settings);
+    /// Fills settings from a JSON string; on a parse error prints it and
+    /// leaves settings unchanged.
+    static void loadFromString(const std::string& json_string,
+                               ConfiguredSettings& settings);
+
+private:
+    static void assign_settings(const nlohmann::json& j,
+                                ConfiguredSettings& settings);
 };
 
 }  // namespace astdyn::core

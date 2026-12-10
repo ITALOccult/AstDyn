@@ -144,7 +144,12 @@ int main(int argc, char** argv) {
         std::cout << "Loading configuration from: " << config_file << std::endl;
         std::ifstream ifs(config_file);
         if (ifs.is_open()) {
-            Configurator::loadFromStream(ifs, base_settings, lsq_settings, iod_settings, stm_settings);
+            ConfiguredSettings loaded{base_settings, lsq_settings, iod_settings, stm_settings};
+            Configurator::loadFromStream(ifs, loaded);
+            base_settings = loaded.propagator;
+            lsq_settings = loaded.corrector;
+            iod_settings = loaded.gauss_iod;
+            stm_settings = loaded.stm;
         } else {
             std::cerr << "Warning: Could not open config file, using defaults." << std::endl;
         }
