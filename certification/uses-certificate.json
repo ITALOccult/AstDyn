@@ -87059,11 +87059,11 @@
       "language": "cpp",
       "lines": [
         1,
-        408
+        395
       ],
-      "sha256": "8154bde0d214dc17037d9d593dc70b7458845f74a0c40ed691717ac85b625c43",
+      "sha256": "dda52386390162f2f9eb12f6e1652bced22622bd1a9f038f9ef30de805c59e21",
       "metrics": {
-        "length_lines": 408,
+        "length_lines": 395,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -87072,7 +87072,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "DD7B-6143-CD0D-FA4A",
+      "stamp": "54FB-2D9D-A32A-E6F9",
       "children": [
         {
           "kind": "class",
@@ -87080,14 +87080,14 @@
           "path": "astdyn/src/orbit_determination/Residuals.cpp",
           "language": "cpp",
           "lines": [
-            31,
-            402
+            32,
+            389
           ],
-          "sha256": "20315d43d65823038e702b8b504bb05221c11842238ad915577764ed81cef447",
+          "sha256": "73d15d2f493ad107d265de9d2b6692b51b0826d47bc1922a96ba9fac00384c77",
           "metrics": {
             "method_count": 9,
-            "weighted_complexity": 43,
-            "length_lines": 372
+            "weighted_complexity": 40,
+            "length_lines": 358
           },
           "violations": [
             {
@@ -87095,17 +87095,17 @@
               "severity": "warning",
               "title": "Class of at most 300 lines",
               "metric": "length_lines",
-              "value": 372,
+              "value": 358,
               "threshold": 300,
               "operator": "<=",
-              "line": 31,
+              "line": 32,
               "suppressed": false
             }
           ],
           "score": 93,
           "level": "none",
           "certified": false,
-          "stamp": "E293-2D33-67FA-A67B",
+          "stamp": "C715-1048-CB02-22B1",
           "children": [
             {
               "kind": "function",
@@ -87113,8 +87113,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                31,
-                34
+                32,
+                35
               ],
               "sha256": "add1f3ba340268965dc4714924021ce95444bcaf08f4aadaa0f039f3abafb4bb",
               "metrics": {
@@ -87140,8 +87140,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                64
+                38,
+                65
               ],
               "sha256": "c992243cc3264110cf30ee0f56eb1a36405e60209f80460abf6c17b69cb82fc8",
               "metrics": {
@@ -87163,7 +87163,7 @@
                   "value": 28,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 37,
+                  "line": 38,
                   "suppressed": false
                 }
               ],
@@ -87179,8 +87179,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                66,
-                72
+                67,
+                73
               ],
               "sha256": "04ff2cfedd6e5e8d2ca27fa320e48a542a0cc9ace7e431ab29fabf8c728621b2",
               "metrics": {
@@ -87206,8 +87206,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                75,
-                225
+                76,
+                226
               ],
               "sha256": "239e7d65bff44386a9f05a97534cd3d5de63066c409f0aa529e0caeac2861a0a",
               "metrics": {
@@ -87229,7 +87229,7 @@
                   "value": 5,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 75,
+                  "line": 76,
                   "suppressed": false
                 },
                 {
@@ -87240,7 +87240,7 @@
                   "value": 12,
                   "threshold": 7,
                   "operator": "<=",
-                  "line": 75,
+                  "line": 76,
                   "suppressed": false
                 },
                 {
@@ -87251,7 +87251,7 @@
                   "value": 151,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 75,
+                  "line": 76,
                   "suppressed": false
                 }
               ],
@@ -87267,18 +87267,18 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                228,
-                280
+                229,
+                267
               ],
-              "sha256": "ddf0f23d071df8aeb3f0f116ea733e70a4330f655a8502910e6730b012f20c99",
+              "sha256": "7d76ace4450a03254afa03e427b51170de6f61fa5a24666b4df67da3b98d848e",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 6,
-                "length_lines": 53,
+                "length_lines": 39,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -87290,18 +87290,7 @@
                   "value": 6,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 228,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 228,
+                  "line": 229,
                   "suppressed": false
                 },
                 {
@@ -87309,10 +87298,10 @@
                   "severity": "error",
                   "title": "Method of at most 24 lines (80/24 rule)",
                   "metric": "length_lines",
-                  "value": 53,
+                  "value": 39,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 228,
+                  "line": 229,
                   "suppressed": false
                 },
                 {
@@ -87323,14 +87312,14 @@
                   "value": 6,
                   "threshold": 4,
                   "operator": "<=",
-                  "line": 228,
+                  "line": 229,
                   "suppressed": false
                 }
               ],
-              "score": 51,
+              "score": 71,
               "level": "none",
               "certified": false,
-              "stamp": "5E68-B387-DAB0-BF45",
+              "stamp": "9937-35B3-94C7-EA7F",
               "children": []
             },
             {
@@ -87339,8 +87328,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                284,
-                307
+                271,
+                294
               ],
               "sha256": "511cf31fb341b598dc38269b99674c792795902673d0fbf4ec6b5228f1a0ccc5",
               "metrics": {
@@ -87366,8 +87355,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                311,
-                321
+                298,
+                308
               ],
               "sha256": "f5f2e7e25c5d25d22d379cecec7646aa063a03e692141cca557daac14d07a2b2",
               "metrics": {
@@ -87393,8 +87382,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                324,
-                387
+                311,
+                374
               ],
               "sha256": "d3ed22afea83e960c66111ffe0716fe69fde53aa8f4b3cf497816fa7d395a13a",
               "metrics": {
@@ -87416,7 +87405,7 @@
                   "value": 64,
                   "threshold": 24,
                   "operator": "<=",
-                  "line": 324,
+                  "line": 311,
                   "suppressed": false
                 }
               ],
@@ -87432,8 +87421,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                390,
-                402
+                377,
+                389
               ],
               "sha256": "7ee5d855391785a75b6e98e9eb36e88489091b74123b3cdb0375479875a3c1b6",
               "metrics": {
@@ -112704,5 +112693,5 @@
       "children": []
     }
   ],
-  "certificate_id": "43E2-3737-EEC1-BA87"
+  "certificate_id": "BFD5-3E8B-4B57-3B6E"
 }

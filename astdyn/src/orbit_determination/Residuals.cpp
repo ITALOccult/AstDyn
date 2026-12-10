@@ -11,6 +11,7 @@
 #include "astdyn/time/TimeScale.hpp"
 #include "astdyn/propagation/Propagator.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
+#include "astdyn/astrometry/AstrometricCorrections.hpp"
 #include <cmath>
 #include <iomanip>
 #include <algorithm>
@@ -235,25 +236,11 @@ void ResidualCalculator<Frame>::cartesian_to_radec(
     auto eval_obs = observer_pos.to_eigen_si();
     auto eval_vel = observer_vel.to_eigen_si();
 
-    // Relativistic Light Bending (Sun)
-    Eigen::Vector3d p_sun = -eval_obs;
-    double d_sun = p_sun.norm();
-    auto u_sun = p_sun.normalized();
-    double cos_elongation = u_sun.dot(eval_dir);
-
-    if (light_deflection_ && d_sun > 1e6 && cos_elongation < 0.999) {
-        // BUG-13: Use derived constant for 2GM/c^2 instead of magic number
-        const double TWO_GM_C2 =
-            2.0 * physics::GravitationalParameter::sun().to_m3_s2() /
-            (physics::SpeedOfLight::to_ms() * physics::SpeedOfLight::to_ms());
-        auto cross_prod = u_sun.cross(eval_dir);
-        if (cross_prod.norm() > 1e-12) {
-            auto delta_dir = (TWO_GM_C2 / d_sun) *
-                             (cross_prod.cross(eval_dir)) /
-                             (1.0 + cos_elongation);
-            eval_dir = (eval_dir + delta_dir).normalized();
-        }
-    }
+    // Relativistic Light Bending (Sun): ERFA's form, away from the Sun by
+    // 2GM/(c^2 d) cot(psi/2).
+    if (light_deflection_)
+        eval_dir = astrometry::deflessione_relativistica(eval_dir, -eval_obs)
+                       .normalized();
 
     // Stellar Aberration
     // eval_vel is in m/s; C_LIGHT constant is in km/s, so use
