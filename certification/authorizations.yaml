@@ -59,10 +59,6 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/include/astdyn/io/EQ1Parser.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -92,10 +88,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/src/astrometry/Astrometry.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/astrometry/OccultationCovariance.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
@@ -211,15 +203,7 @@ authorizations:
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
-- path: astdyn/src/math/LambertSolver.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/src/observations/MPCReader.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/observations/ObservatoryDatabase.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
@@ -292,10 +276,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/src/propagation/PlanetaryPeriodicPerturbations.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/propagation/PotentialDerivatives.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele

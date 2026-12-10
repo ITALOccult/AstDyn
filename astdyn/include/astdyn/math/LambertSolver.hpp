@@ -22,29 +22,35 @@ namespace astdyn::math {
  */
 class LambertSolver {
 public:
-    /**
-     * @brief Universal Variables Lambert solver.
-     *
-     * @param r1_vec Initial position vector [AU]
-     * @param r2_vec Final position vector [AU]
-     * @param dt Time interval [days]
-     * @param mu Gravitational parameter [AU^3/day^2]
-     * @param retrograde Whether the motion is retrograde
-     * @return Velocity vector v1 [AU/day]
-     */
+    /// Prograde (short-way, counter-clockwise) transfer velocity at r1.
     static math::Vector3<core::GCRF, physics::Velocity> solve(
         const math::Vector3<core::GCRF, physics::Distance>& r1_vec,
         const math::Vector3<core::GCRF, physics::Distance>& r2_vec,
         time::TimeDuration dt,
         physics::GravitationalParameter mu =
-            physics::GravitationalParameter::sun(),
-        bool retrograde = false);
+            physics::GravitationalParameter::sun());
+
+    /// Retrograde (clockwise) transfer velocity at r1.
+    static math::Vector3<core::GCRF, physics::Velocity> solve_retrograde(
+        const math::Vector3<core::GCRF, physics::Distance>& r1_vec,
+        const math::Vector3<core::GCRF, physics::Distance>& r2_vec,
+        time::TimeDuration dt,
+        physics::GravitationalParameter mu =
+            physics::GravitationalParameter::sun());
 
 private:
-    /** @brief Universal Variable C(z) function. */
+    struct Transfer;
+    struct Geometry;
+    struct PsiBracket;
+
+    static math::Vector3<core::GCRF, physics::Velocity> solve_transfer(
+        const Transfer& transfer);
     static double C(double z);
-    /** @brief Universal Variable S(z) function. */
     static double S(double z);
+    static double y_of(const Geometry& g, double psi);
+    static double flight_time_days(const Geometry& g, double psi, double y);
+    static PsiBracket raise_lower_bound(const Geometry& g, PsiBracket b);
+    static double universal_psi(const Geometry& g);
 };
 
 }  // namespace astdyn::math

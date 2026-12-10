@@ -6,6 +6,8 @@
  */
 
 #include "astdyn/observations/ObservatoryDatabase.hpp"
+#include "astdyn/observations/DefaultObservatories.hpp"
+#include "astdyn/observations/ObservatoryConstants.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -17,9 +19,8 @@
 namespace astdyn {
 namespace observations {
 
-// WGS84 ellipsoid parameters
-static constexpr double WGS84_A = 6378137.0;            // Semi-major axis [m]
-static constexpr double WGS84_F = 1.0 / 298.257223563;  // Flattening
+using obscodes::WGS84_A;
+using obscodes::WGS84_F;
 
 /// Geocentric site position straight from the MPC parallax constants.
 ///
@@ -34,6 +35,52 @@ position_from_parallax_constants(double longitude_rad, double rho_cos_phi,
     return math::Vector3<core::ITRF, physics::Distance>::from_si(
         WGS84_A * rho_cos_phi * std::cos(longitude_rad),
         WGS84_A * rho_cos_phi * std::sin(longitude_rad), WGS84_A * rho_sin_phi);
+}
+
+/// Latitude and altitude from the parallax constants, taking h ~ 0:
+/// rho sin phi' = (1 - f) sin phi + h/a, rho cos phi' ~ cos phi + h/a cos phi.
+static void set_site_from_parallax(Observatory& obs) {
+    const double rho = std::sqrt(obs.rho_cos_phi * obs.rho_cos_phi +
+                                 obs.rho_sin_phi * obs.rho_sin_phi);
+    obs.latitude = std::atan2(obs.rho_sin_phi, obs.rho_cos_phi);
+    obs.altitude = (rho - 1.0) * WGS84_A;  // meters
+}
+
+/// @p name without leading and trailing blanks.
+static std::string trimmed(std::string name) {
+    name.erase(0, name.find_first_not_of(" \t"));
+    name.erase(name.find_last_not_of(" \t") + 1);
+    return name;
+}
+
+/// Code, longitude, parallax constants and name of one ObsCodes.txt line.
+static Observatory read_mpc_columns(const std::string& line) {
+    using namespace obscodes;
+    Observatory obs;
+    obs.code = line.substr(0, CODE_LENGTH);
+    obs.longitude =
+        std::stod(line.substr(LONGITUDE_START, LONGITUDE_WIDTH)) *
+        constants::DEG_TO_RAD;
+    obs.rho_cos_phi = std::stod(line.substr(RHO_COS_START, RHO_COS_WIDTH));
+    obs.rho_sin_phi = std::stod(line.substr(RHO_SIN_START, RHO_SIN_WIDTH));
+    if (line.length() > NAME_START) obs.name = trimmed(line.substr(NAME_START));
+    return obs;
+}
+
+/// Observatory of one ObsCodes.txt line; nothing for comments, short or
+/// malformed lines (unreadable numbers), which the MPC file may contain.
+static std::optional<Observatory> parse_mpc_line(const std::string& line) {
+    if (line.empty() || line[0] == '#') return std::nullopt;
+    if (line.length() < obscodes::MIN_LINE_LENGTH) return std::nullopt;
+    try {
+        Observatory obs = read_mpc_columns(line);
+        set_site_from_parallax(obs);
+        obs.position = position_from_parallax_constants(
+            obs.longitude, obs.rho_cos_phi, obs.rho_sin_phi);
+        return obs;
+    } catch (const std::logic_error&) {
+        return std::nullopt;  // std::stod: not a number or out of range
+    }
 }
 
 // ============================================================================
@@ -76,123 +123,28 @@ size_t ObservatoryDatabase::loadFromMPCFile(const std::string& filepath) {
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open observatory file: " + filepath);
     }
-
     size_t count = 0;
     std::string line;
-
     while (std::getline(file, line)) {
-        // Skip comments and empty lines
-        if (line.empty() || line[0] == '#') continue;
-
-        // MPC ObsCodes.txt format:
-        // Columns 1-3: Code
-        // Columns 5-13: Longitude (ddd.ddddd)
-        // Columns 14-21: Parallax cos (0.dddddd)
-        // Columns 22-30: Parallax sin (±0.dddddd)
-        // Columns 31-80: Name
-
-        if (line.length() < 30) continue;
-
-        Observatory obs;
-
-        try {
-            // Parse code
-            obs.code = line.substr(0, 3);
-
-            // Parse longitude (degrees)
-            std::string lon_str = line.substr(4, 9);
-            double lon_deg = std::stod(lon_str);
-            obs.longitude = lon_deg * constants::DEG_TO_RAD;
-
-            // Parse parallax constants
-            std::string rho_cos_str = line.substr(13, 8);
-            std::string rho_sin_str = line.substr(21, 9);
-            obs.rho_cos_phi = std::stod(rho_cos_str);
-            obs.rho_sin_phi = std::stod(rho_sin_str);
-
-            // Parse name (if present)
-            if (line.length() > 30) {
-                obs.name = line.substr(30);
-                // Trim whitespace
-                obs.name.erase(0, obs.name.find_first_not_of(" \t"));
-                obs.name.erase(obs.name.find_last_not_of(" \t") + 1);
-            }
-
-            // Compute latitude and altitude from parallax constants
-            // ρ sin φ' = (1 - f) sin φ + (h/a)
-            // ρ cos φ' = cos φ + (h/a) cos φ (approximately)
-            // For simplicity, assume h ≈ 0 for most observatories
-            double rho = std::sqrt(obs.rho_cos_phi * obs.rho_cos_phi +
-                                   obs.rho_sin_phi * obs.rho_sin_phi);
-            obs.latitude = std::atan2(obs.rho_sin_phi, obs.rho_cos_phi);
-            obs.altitude = (rho - 1.0) * WGS84_A;  // meters
-
-            obs.position = position_from_parallax_constants(
-                obs.longitude, obs.rho_cos_phi, obs.rho_sin_phi);
-
-            addObservatory(obs);
-            count++;
-
-        } catch (const std::exception& e) {
-            // Skip malformed lines
-            continue;
-        }
+        const auto obs = parse_mpc_line(line);
+        if (!obs) continue;
+        addObservatory(*obs);
+        count++;
     }
-
     return count;
 }
 
 void ObservatoryDatabase::loadDefaultObservatories() {
-    // Load a subset of most common observatories
-    // Data from MPC ObsCodes.txt
-
-    struct DefaultObs {
-        const char* code;
-        const char* name;
-        double lon_deg;  // East longitude
-        double rho_cos;
-        double rho_sin;
-    };
-
-    static const DefaultObs defaults[] = {
-        {"500", "Geocentric", 0.0, 0.0, 0.0},
-        {"568", "Mauna Kea", 204.52833, 0.56497, 0.82400},
-        {"G96", "Mt. Lemmon Survey", 249.20892, 0.77071, 0.63098},
-        {"F51", "Pan-STARRS 1, Haleakala", 203.74417, 0.56916, 0.81996},
-        {"F52", "Pan-STARRS 2, Haleakala", 203.74500, 0.56916, 0.81996},
-        {"691", "Steward Observatory, Kitt Peak-Spacewatch", 248.39750, 0.76377,
-         0.63852},
-        {"704", "Lincoln Lab's ETS, New Mexico", 253.39583, 0.73907, 0.66984},
-        {"703", "Catalina Sky Survey", 249.20611, 0.77071, 0.63098},
-        {"C51", "WISE", 0.0, 0.0, 0.0},  // Space-based
-        {"Y28", "Atlas-MLO, Mauna Loa", 204.41600, 0.56630, 0.82236},
-        {"T09", "Atlas-HKO, Haleakala", 203.74583, 0.56916, 0.81996},
-        {"W84", "Tenerife-ATLAS", 343.44167, 0.86090, 0.49633},
-        {"J04", "Cape Town", 18.47750, 0.84537, -0.52923},
-        {"474", "Siding Spring Observatory", 149.06611, 0.77014, -0.62868},
-        {"A77", "Siding Spring-SSO", 149.07083, 0.77014, -0.62868},
-        {"413", "Siding Spring Observatory-DSS", 149.10000, 0.77014, -0.62868}};
-
-    for (const auto& def : defaults) {
+    for (const auto& def : DEFAULT_OBSERVATORIES) {
         Observatory obs;
         obs.code = def.code;
         obs.name = def.name;
         obs.longitude = def.lon_deg * constants::DEG_TO_RAD;
         obs.rho_cos_phi = def.rho_cos;
         obs.rho_sin_phi = def.rho_sin;
-
-        // Compute latitude from parallax
-        if (obs.rho_cos_phi != 0.0 || obs.rho_sin_phi != 0.0) {
-            obs.latitude = std::atan2(obs.rho_sin_phi, obs.rho_cos_phi);
-            double rho = std::sqrt(obs.rho_cos_phi * obs.rho_cos_phi +
-                                   obs.rho_sin_phi * obs.rho_sin_phi);
-            obs.altitude = (rho - 1.0) * WGS84_A;
-        } else {
-            // Geocenter or space-based
-            obs.latitude = 0.0;
-            obs.altitude = 0.0;
-        }
-
+        // Geocenter and space-based entries keep latitude/altitude zero
+        if (obs.rho_cos_phi != 0.0 || obs.rho_sin_phi != 0.0)
+            set_site_from_parallax(obs);
         obs.position = position_from_parallax_constants(
             obs.longitude, obs.rho_cos_phi, obs.rho_sin_phi);
         addObservatory(obs);

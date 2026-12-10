@@ -48,8 +48,8 @@ int main() {
 
         // 1. Load AstDys Equinoctial Elements from BUILD dir
         auto eq = io::EQ1Parser::parse("/Users/michelebigi/Documents/Develop/ASTDYN/IOccultLibrary/build/136108.eq1");
-        double a_au, e, i, Omega, omega, M;
-        io::EQ1Parser::equinoctial_to_keplerian(eq, a_au, e, i, Omega, omega, M);
+        const auto [a_au, e, i, Omega, omega, M] =
+            io::EQ1Parser::equinoctial_to_keplerian(eq);
         
         std::cout << "AstDys Epoch: " << eq.epoch.mjd() << " MJD\n";
         
