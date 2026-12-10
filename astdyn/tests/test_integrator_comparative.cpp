@@ -421,3 +421,16 @@ TEST(RadauIntegrateAt, AdaptsAfterRejectedStep) {
     EXPECT_LT((states[2] - y60).head<3>().norm(), 1e-9);
     EXPECT_GT(at.statistics().num_rejected_steps, 0);
 }
+
+// integrate_at() read t_targets.back() of an empty list (undefined
+// behaviour, a crash in practice). No targets: no states.
+TEST(GRKNIntegrateAt, NoTargetsGivesNoStates) {
+    propagation::GRKNIntegrator grkn;
+    Eigen::VectorXd y0(6);
+    y0 << 2.2, -0.5, 0.1, 0.003, 0.0105, -0.0008;
+    const propagation::DerivativeFunction zero =
+        [](double, const Eigen::VectorXd& y) {
+            return Eigen::VectorXd::Zero(y.size()).eval();
+        };
+    EXPECT_TRUE(grkn.integrate_at(zero, y0, 0.0, {}).empty());
+}

@@ -47,8 +47,10 @@ std::vector<Eigen::VectorXd> GRKNIntegrator::integrate_at(
     const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
     const std::vector<double>& t_targets) {
     stats_.reset();
-    auto orbit = grkn::orbit_from_state(t0, y0);
     std::vector<Eigen::VectorXd> results;
+    // No target, nothing to integrate: t_targets.back() was read anyway.
+    if (t_targets.empty()) return results;
+    auto orbit = grkn::orbit_from_state(t0, y0);
     grkn::Trip trip{t_targets.back(), t_targets, 0, 0.0, results};
     travel(f, orbit, trip);
     return results;
