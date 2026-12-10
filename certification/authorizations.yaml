@@ -3,10 +3,6 @@
 # on each build. Remove an entry as soon as its files are certified.
 # See https://github.com/manvalan/uses-certifier#authorizations
 authorizations:
-- path: astdyn/include/astdyn/AstDynEngine.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
 - path: astdyn/include/astdyn/astrometry/WorldMapData.hpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
@@ -72,10 +68,6 @@ authorizations:
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele
 - path: astdyn/include/astdyn/types/orbital_state.hpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
-- path: astdyn/src/AstDynEngine.cpp
   reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
     da Michele nel thread di progetto, 2026-12-10 08:36)'
   authorized_by: Michele

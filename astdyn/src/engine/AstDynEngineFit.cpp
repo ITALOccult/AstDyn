@@ -1,0 +1,246 @@
+/**
+ * @file AstDynEngineFit.cpp
+ * @brief AstDynEngine: differential correction of the orbit on its
+ *        observations.
+ */
+#include "astdyn/AstDynEngine.hpp"
+
+#include "astdyn/AstDynEngineDefaults.hpp"
+#include "astdyn/core/Dimensions.hpp"
+
+#include <set>
+#include <stdexcept>
+
+namespace astdyn {
+
+using observations::OpticalObservation;
+
+namespace {
+
+/// Settings of one fit and of its optional second pass.
+struct FitOptions {
+    orbit_determination::DifferentialCorrectorSettings dc;
+    bool has_station_weights;
+    bool is_verbose;
+};
+
+bool is_weighted_out(const OpticalObservation& o) {
+    return o.sigma_ra.to_arcsec() >=
+               engine_defaults::NEGLIGIBLE_WEIGHT_SIGMA_ARCSEC ||
+           o.sigma_dec.to_arcsec() >=
+               engine_defaults::NEGLIGIBLE_WEIGHT_SIGMA_ARCSEC;
+}
+
+/// Throws when the observations cannot give the six elements.
+void verify_fit_observations(const std::vector<OpticalObservation>& obs) {
+    // An unknown station code used to be reduced from the geocentre,
+    // silently: on (420248) that alone tripled the residual RMS.
+    if (const auto unknown = unknown_observatory_codes(obs); !unknown.empty())
+        throw std::runtime_error(
+            "Fit: codici osservatorio sconosciuti (" + unknown +
+            "); caricare il catalogo MPC degli osservatori (ObsCodes.txt)");
+    if (obs.size() < STATE_SIZE)
+        throw std::runtime_error(
+            "Fit: osservazioni insufficienti dopo il filtro (" +
+            std::to_string(obs.size()) +
+            "); ne servono almeno 6 per determinare "
+            "i sei elementi orbitali");
+}
+
+template <typename Frame>
+physics::CartesianStateTyped<Frame> state_in_frame(
+    const physics::CartesianStateTyped<core::ECLIPJ2000>& s) {
+    if constexpr (std::is_same_v<Frame, core::ECLIPJ2000>) {
+        return s;
+    } else {
+        using coordinates::ReferenceFrame;
+        auto pos_f = ReferenceFrame::transform_pos<core::ECLIPJ2000, Frame>(
+            s.position, s.epoch);
+        auto vel_f = ReferenceFrame::transform_vel<core::ECLIPJ2000, Frame>(
+            s.position, s.velocity, s.epoch);
+        return physics::CartesianStateTyped<Frame>(s.epoch, pos_f, vel_f,
+                                                   s.gm);
+    }
+}
+
+template <typename Frame>
+physics::CartesianStateTyped<core::ECLIPJ2000> state_in_ecliptic(
+    const physics::CartesianStateTyped<Frame>& s) {
+    if constexpr (std::is_same_v<Frame, core::ECLIPJ2000>) {
+        return s;
+    } else {
+        using coordinates::ReferenceFrame;
+        auto pos_e = ReferenceFrame::transform_pos<Frame, core::ECLIPJ2000>(
+            s.position, s.epoch);
+        auto vel_e = ReferenceFrame::transform_vel<Frame, core::ECLIPJ2000>(
+            s.position, s.velocity, s.epoch);
+        return physics::CartesianStateTyped<core::ECLIPJ2000>(
+            s.epoch, pos_e, vel_e, s.gm);
+    }
+}
+
+/// Fit, then a second pass with each observatory weighted by the spread
+/// of its own residuals (what a station table, Veres 2017, encodes).
+template <typename Fitter, typename State>
+auto fit_with_station_weights(Fitter& fitter,
+                              std::vector<OpticalObservation>& obs,
+                              const State& initial,
+                              const FitOptions& options) {
+    auto result_dc = fitter.fit(obs, initial, options.dc);
+    if (!options.has_station_weights || !result_dc.converged) return result_dc;
+    const auto factors =
+        orbit_determination::station_sigma_factors(result_dc.residuals);
+    const int rescaled =
+        orbit_determination::apply_station_factors(obs, factors);
+    if (options.is_verbose)
+        std::cout << "Pesi per stazione: " << factors.size()
+                  << " osservatori, " << rescaled << " osservazioni ripesate\n";
+    auto second = fitter.fit(obs, result_dc.final_state, options.dc);
+    if (second.converged) result_dc = std::move(second);
+    return result_dc;
+}
+
+/// Statistics of a differential correction, for the fitted orbit.
+template <typename Result>
+OrbitDeterminationResult fit_statistics(
+    const Result& r,
+    const physics::KeplerianStateTyped<core::ECLIPJ2000>& orbit) {
+    OrbitDeterminationResult result;
+    result.orbit = orbit;
+    result.converged = r.converged;
+    result.exit_reason = r.rejection_reason;
+    result.rms_ra = r.statistics.rms_ra.to_arcsec();
+    result.rms_dec = r.statistics.rms_dec.to_arcsec();
+    result.rms_total_arcsec = r.statistics.rms_total.to_arcsec();
+    result.num_observations = r.statistics.num_observations;
+    result.num_iterations = r.iterations;
+    result.chi_squared = r.statistics.chi_squared;
+    result.degrees_of_freedom = r.statistics.degrees_of_freedom;
+    result.reduced_chi_squared = r.statistics.reduced_chi_squared;
+    result.num_rejected = r.statistics.num_outliers;
+    return result;
+}
+
+/// Adds the residuals of the observations kept by the fit.
+template <typename Result>
+void add_accepted_residuals(const Result& r, OrbitDeterminationResult& out) {
+    for (const auto& res : r.residuals) {
+        if (res.outlier) continue;
+        out.residuals_ra.push_back(res.residual_ra.to_arcsec());
+        out.residuals_dec.push_back(res.residual_dec.to_arcsec());
+    }
+}
+
+/// Result of a fit in Frame, with the covariance rotated to ECLIPJ2000.
+template <typename Frame, typename Result>
+OrbitDeterminationResult fit_summary(
+    const Result& r,
+    const physics::KeplerianStateTyped<core::ECLIPJ2000>& orbit) {
+    OrbitDeterminationResult result = fit_statistics(r, orbit);
+    result.covariance =
+        covariance_in_ecliptic<Frame>(r.covariance, r.final_state.epoch);
+    add_accepted_residuals(r, result);
+    return result;
+}
+
+}  // namespace
+
+std::string unknown_observatory_codes(
+    const std::vector<OpticalObservation>& observations) {
+    std::set<std::string> unknown;
+    const auto& database = observations::ObservatoryDatabase::getInstance();
+    for (const auto& o : observations) {
+        if (!is_weighted_out(o) && !o.space_observer_gcrf &&
+            !database.getObservatory(o.observatory_code))
+            unknown.insert(o.observatory_code);
+    }
+    std::string list;
+    for (const auto& code : unknown) list += (list.empty() ? "" : ", ") + code;
+    return list;
+}
+
+orbit_determination::DifferentialCorrectorSettings
+AstDynEngine::fit_settings() const {
+    orbit_determination::DifferentialCorrectorSettings dc;
+    dc.max_iterations = config_.max_iterations;
+    dc.convergence_tolerance =
+        physics::Distance::from_au(config_.convergence_threshold);
+    dc.outlier_sigma = config_.outlier_sigma;
+    dc.outlier_max_sigma = config_.outlier_max_sigma;
+    dc.outlier_min_sigma = config_.outlier_min_sigma;
+    // The .rwo selection replaces our own outlier rejection, as in AstDyS.
+    dc.reject_outliers = !config_.fit_use_rwo_selection;
+    dc.verbose = config_.verbose;
+    return dc;
+}
+
+// With fit_obs_years > 0 only the last N years before the orbit epoch are
+// used: a shorter arc fits faster but constrains the orbit less.
+std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
+    const auto& all = obs_context_.observations();
+    if (!(config_.fit_obs_years > 0.0)) return all;
+    const double mjd_min = current_orbit_.epoch.mjd() -
+                           config_.fit_obs_years * constants::DAYS_PER_YEAR;
+    std::vector<OpticalObservation> used;
+    for (const auto& o : all)
+        if (o.time.mjd() >= mjd_min) used.push_back(o);
+    if (config_.verbose)
+        std::cout << "Filtro " << config_.fit_obs_years
+                  << " anni: " << used.size() << " osservazioni su "
+                  << all.size() << "\n";
+    return used;
+}
+
+std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
+    std::vector<OpticalObservation> used = observations_in_window();
+    if (config_.fit_use_rwo_selection) {
+        std::erase_if(used, [](const auto& o) {
+            return o.astdys_selected && !*o.astdys_selected;
+        });
+    }
+    if (config_.fit_batch_deweighting) {
+        const int inflated = observations::deweight_nightly_batches(used);
+        if (config_.verbose)
+            std::cout << "Pesi per notte (Veres 2017): " << inflated
+                      << " osservazioni deweighted\n";
+    }
+    verify_fit_observations(used);
+    return used;
+}
+
+template <typename Frame>
+OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
+    // The partial derivatives do not need the precision of the final
+    // propagation; with fit_tolerance = 0 the current tolerance stays.
+    TolleranzaTemporanea guardia(
+        propagator_ ? propagator_->get_integrator() : nullptr,
+        config_.fit_tolerance);
+    orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
+    // No annual aberration on the computed position of an astrometric
+    // observation, whatever diffcorr.aberration says (~20" on every residual).
+    fitter.set_corrections(false, config_.light_time_correction);
+    const FitOptions options{fit_settings(), config_.fit_station_weights,
+                             config_.verbose};
+    const auto initial_state = state_in_frame<Frame>(
+        propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_));
+    std::vector<OpticalObservation> used = fit_observations();
+    const auto result_dc =
+        fit_with_station_weights(fitter, used, initial_state, options);
+    current_orbit_ = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(
+        state_in_ecliptic<Frame>(result_dc.final_state));
+    return fit_summary<Frame>(result_dc, current_orbit_);
+}
+
+OrbitDeterminationResult AstDynEngine::fit_orbit() {
+    if (!has_orbit_ || obs_context_.observations().empty())
+        throw std::runtime_error("No orbit or observations for fitting");
+    if (config_.verbose)
+        std::cout << "\n=== Differential Correction ===\nObservations: "
+                  << obs_context_.observations().size() << "\n";
+    last_result_ = (propagator_->settings().integrate_in_ecliptic)
+                       ? run_fit_in_frame<core::ECLIPJ2000>()
+                       : run_fit_in_frame<core::GCRF>();
+    return last_result_;
+}
+
+}  // namespace astdyn

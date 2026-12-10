@@ -1,0 +1,144 @@
+/**
+ * @file AstDynEngineTypes.hpp
+ * @brief Configuration and results of AstDynEngine (no function bodies).
+ */
+#ifndef ASTDYN_ASTDYN_ENGINE_TYPES_HPP
+#define ASTDYN_ASTDYN_ENGINE_TYPES_HPP
+
+#include "astdyn/astrometry/OccultationLogic.hpp"
+#include "astdyn/close_approach/CloseApproach.hpp"
+#include "astdyn/core/Enums.hpp"
+#include "astdyn/core/physics_state.hpp"
+#include "astdyn/propagation/PropagatorSettings.hpp"
+
+#include <Eigen/Core>
+#include <string>
+#include <vector>
+
+namespace astdyn {
+
+/// Returns the default path for the planetary ephemeris file.
+/// Priority: ASTDYN_EPHEMERIS_PATH env var →
+/// ~/.ioccultcalc/ephemerides/de441.bsp if present →
+/// ~/.ioccultcalc/ephemerides/de440s.bsp (what ioccultcalc_setup.py installs) →
+/// "de441.bsp"
+std::string resolve_default_ephemeris_path();
+
+/**
+ * @brief Configuration for OrbFit engine
+ */
+struct AstDynConfig {
+    // Propagation settings
+    propagation::PropagatorSettings propagator_settings;
+
+    // Integrator settings
+    IntegratorType integrator_type =
+        IntegratorType::RK4;         ///< RK4, RKF78, AAS, etc.
+    double initial_step_size = 0.1;  ///< Initial step size [days]
+    /// Integration tolerance. 1e-14 since 2026-12-05: RKF78 on (9091) against
+    /// Horizons after 3000 days, 41 km at 1e-12, 5.8 km at 1e-13, 0.067 km at
+    /// 1e-14 (0.2 s).
+    double tolerance = 1e-14;
+    /// AAS time-symmetric step: no secular energy drift (symplectic-like), ~4x
+    /// the cost.
+    bool aas_time_symmetric = false;
+    double aas_precision = 1e-2;  ///< AAS step precision (order 6 since
+                                  ///< 2026-12-05; was 1e-4 with order 4)
+
+    // Ephemeris Configuration
+    EphemerisType ephemeris_type =
+        EphemerisType::DE441;  ///< Analytical, DE441 (Default to high
+                               ///< precision)
+    std::string ephemeris_file = resolve_default_ephemeris_path();
+    std::string asteroid_ephemeris_file = "";
+
+    // Differential correction settings
+    int max_iterations = 10;              ///< Maximum DC iterations
+    double convergence_threshold = 1e-6;  ///< Convergence threshold
+    double outlier_sigma =
+        3.0;  ///< Outlier rejection threshold (legacy/default)
+    double outlier_max_sigma = 10.0;  ///< Carpentry start sigma
+    double outlier_min_sigma = 3.0;   ///< Carpentry end sigma
+
+    // Fit orbitale on-demand (Fase 5)
+    bool fit_enabled = false;  ///< Attiva il fit come parametro di calcolo
+    double fit_obs_years =
+        0.0;  ///< Usa solo le osservazioni degli ultimi N anni (0 = tutte)
+    double fit_tolerance = 0.0;  ///< Tolleranza dell'integratore durante il fit
+                                 ///< (0 = usa quella corrente)
+    bool fit_batch_deweighting = true;  ///< sigma * sqrt(N/4) per N > 4
+                                        ///< osservazioni per notte (Veres 2017)
+    bool fit_station_weights =
+        true;  ///< secondo passaggio con pesi per stazione dai residui
+    /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
+    /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
+    /// e fit_station_weights spenti per avere i pesi a priori del .rwo.
+    bool fit_use_rwo_selection = false;
+
+    // Close approach settings
+    close_approach::CloseApproachSettings ca_settings;
+
+    // Occultation Settings
+    astrometry::OccultationConfig occultation_settings;
+
+    // Residual calculation settings
+    bool aberrazione_differenziale = true;  ///< Apply annual aberration
+    bool light_time_correction = true;      ///< Apply light-time correction
+    bool deflessione_relativistica = true;  ///< Apply light deflection (GR)
+
+    // Output settings
+    bool verbose = true;            ///< Verbose output
+    bool save_residuals = true;     ///< Save residual plots
+    bool compute_ephemeris = true;  ///< Compute ephemeris
+
+    // Time settings
+    std::string eop_file = "";  ///< Path to IERS EOP file (finals.all)
+
+    // Catalog Settings
+    std::string preferred_catalog =
+        "gaia_dr3";                      ///< gaia_dr3, ucac4 (placeholder)
+    std::string catalog_bias_file = "";  ///< Path to catalog bias CSV file
+};
+
+/**
+ * @brief Results from orbit determination
+ */
+struct OrbitDeterminationResult {
+    physics::KeplerianStateTyped<core::ECLIPJ2000>
+        orbit;  ///< Fitted orbital elements
+    /// Covariance (6x6) of the Cartesian state at the epoch of the fit,
+    /// ECLIPJ2000, AU and AU/day: (A^T W A)^-1 with the a priori weights, not
+    /// scaled by chi^2.
+    Eigen::MatrixXd covariance;
+    std::vector<double> residuals_ra;   ///< RA residuals [arcsec]
+    std::vector<double> residuals_dec;  ///< Dec residuals [arcsec]
+    // Tutti inizializzati: un fit che esce prima di popolarli lasciava valori
+    // indeterminati, e `converged` non inizializzato risultava vero abbastanza
+    // spesso da far sostituire l'orbita con il risultato di un fit mai
+    // avvenuto.
+    double rms_ra = 0.0;               ///< RMS of RA residuals [arcsec]
+    double rms_dec = 0.0;              ///< RMS of Dec residuals [arcsec]
+    double rms_total_arcsec = 0.0;     ///< Total RMS [arcsec]
+    double chi_squared = 0.0;          ///< Chi-squared statistic
+    int degrees_of_freedom = 0;        ///< 2 * accepted observations - 6
+    double reduced_chi_squared = 0.0;  ///< chi^2 / degrees of freedom
+    int num_observations = 0;          ///< Number of observations used
+    int num_rejected = 0;              ///< Number of rejected outliers
+    int num_iterations = 0;            ///< Number of DC iterations
+    bool converged = false;            ///< Convergence flag
+    std::string exit_reason;  ///< Motivo dell'uscita dal ciclo di correzione
+};
+
+/**
+ * @brief Apparent position results for occultations
+ */
+struct ApparentPlace {
+    time::EpochTDB epoch;
+    astrometry::RightAscension ra;
+    astrometry::Declination dec;
+    physics::Distance dist;
+};
+
+}  // namespace astdyn
+
+#endif  // ASTDYN_ASTDYN_ENGINE_TYPES_HPP
