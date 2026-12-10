@@ -14,7 +14,7 @@ mode: migration
 
 # Migration only: minimum share (percent) of migrated source files.
 # Raise it over time; never lower it.
-migration_min_coverage: 82
+migration_min_coverage: 83
 
 # Paths excluded from certification (fnmatch syntax).
 # Scope (Michele, 2026-12-10): the library and the programs that are
