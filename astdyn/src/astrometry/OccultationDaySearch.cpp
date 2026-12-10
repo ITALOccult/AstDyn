@@ -51,9 +51,9 @@ std::optional<DaySegment> fit_day(const OccultationSearchRequest& request,
                                   const AstDynEngine& engine, double jd) {
     const double duration = std::min(jd + 1.0, request.end.jd()) - jd;
     const double jd_mid = jd + duration / 2.0;
-    auto segment = catalog::fit_chebyshev(request.initial_elements,
-                                          time::EpochTDB::from_jd(jd_mid),
-                                          duration, engine.config());
+    auto segment = catalog::fit_chebyshev(
+        request.initial_elements, {time::EpochTDB::from_jd(jd_mid), duration},
+        engine.config());
     const double dist_au = std::get<2>(segment.evaluate_all(jd_mid));
     if (dist_au < occultation::MIN_GEOCENTRIC_DISTANCE_AU) return std::nullopt;
     return DaySegment{std::move(segment), jd_mid};

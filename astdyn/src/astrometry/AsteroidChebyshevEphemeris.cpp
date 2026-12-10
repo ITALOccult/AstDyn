@@ -27,9 +27,11 @@ AsteroidChebyshevEphemeris::AsteroidChebyshevEphemeris(
 
     // One-day segments from jd_start_ (not aligned to midnight or noon).
     for (const SegmentSpan& span : daily_segment_spans(jd_start_, jd_end_))
-        segments_.push_back(catalog::fit_chebyshev(
-            initial_elements, time::EpochTDB::from_jd(span.center_jd),
-            span.duration_days, config, window.degree));
+        segments_.push_back(
+            catalog::fit_chebyshev(initial_elements,
+                                   {time::EpochTDB::from_jd(span.center_jd),
+                                    span.duration_days, window.degree},
+                                   config));
 }
 
 std::tuple<double, double, double> AsteroidChebyshevEphemeris::evaluate(

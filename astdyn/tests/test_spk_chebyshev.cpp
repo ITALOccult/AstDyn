@@ -112,14 +112,13 @@ TEST(SPKChebyshevEphemeris, AgreesWithPropagatedOrbit) {
         GTEST_SKIP() << "ASTDYN_ASTEROID_SPK o ASTDYN_EPHEMERIS_PATH non "
                         "impostate";
     io::SPKReader reader(asteroid_kernel());
-    const auto ephemeris =
-        ceres_ephemeris(reader, propagation_config(planets));
+    const auto ephemeris = ceres_ephemeris(reader, propagation_config(planets));
     const auto orbit = ceres_astdys_orbit();
     for (double mjd = 61396.0; mjd <= 61402.0; mjd += 1.5) {
         const auto t = time::EpochTDB::from_mjd(mjd);
         const auto [ra_spk, dec_spk, dist_spk] = ephemeris.evaluate(t);
-        const auto segment =
-            catalog::fit_chebyshev(orbit, t, 1.0, propagation_config(planets));
+        const auto segment = catalog::fit_chebyshev(
+            orbit, {t, 1.0}, propagation_config(planets));
         const auto [ra, dec, dist] = segment.evaluate_all(t.jd());
         const double cos_dec = std::cos(dec * constants::DEG_TO_RAD);
         EXPECT_NEAR((ra_spk - ra) * cos_dec * 3600.0, 0.0, 1.0) << mjd;

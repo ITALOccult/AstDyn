@@ -74,12 +74,28 @@ namespace astdyn::catalog {
  * @param chebyshev_degree Degree of the Chebyshev fit per segment
  * @return OrbitQuery ready for GaiaDR3Catalog::query_orbit()
  */
+/// Window, corridor and Chebyshev segmentation of an orbit query.
+struct OrbitQueryWindow {
+    time::EpochTDB t_start;
+    time::EpochTDB t_end;
+    Angle width = Angle::from_arcsec(120.0);
+    double max_magnitude = 18.0;
+    double segment_days = 10.0;
+    int chebyshev_degree = 12;
+};
+
+/// Time span of one Chebyshev segment and the degree of its polynomials.
+struct ChebyshevFitSpan {
+    time::EpochTDB center_epoch;  ///< centre of the segment (TDB)
+    double duration_days;         ///< total length of the segment
+    int degree = 12;              ///< polynomial degree
+};
+
+/// Query of the stars along the geocentric path of the body states.
 [[nodiscard]] OrbitQuery make_orbit_query(
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& states,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& earth_states,
-    time::EpochTDB t_start, time::EpochTDB t_end,
-    Angle width = Angle::from_arcsec(120.0), double max_magnitude = 18.0,
-    double segment_days = 10.0, int chebyshev_degree = 12);
+    const OrbitQueryWindow& window);
 
 /**
  * @brief Compute geocentric SkyCoord from heliocentric body and Earth
@@ -115,8 +131,7 @@ namespace astdyn::catalog {
     const GaiaDR3Catalog& catalog,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& body_states,
     const std::vector<physics::CartesianStateTyped<core::GCRF>>& earth_states,
-    time::EpochTDB t_start, time::EpochTDB t_end,
-    Angle width = Angle::from_arcsec(120.0), double max_magnitude = 18.0);
+    const OrbitQueryWindow& window);
 
 /**
  * @brief Generate a Chebyshev polynomial approximation for an orbit centered at
@@ -133,17 +148,10 @@ namespace astdyn::catalog {
  * @param degree           Chebyshev polynomial degree (default: 12)
  * @return Chebyshev coefficients for geocentric RA and Dec
  */
+/// Geocentric astrometric RA, Dec and distance of an orbit over a span.
 [[nodiscard]] ChebyshevSegment fit_chebyshev(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-    time::EpochTDB center_epoch, double duration_days,
-    const astdyn::AstDynConfig& cfg, int degree = 12);
-
-/// Time span of one Chebyshev segment and the degree of its polynomials.
-struct ChebyshevFitSpan {
-    time::EpochTDB center_epoch;  ///< centre of the segment (TDB)
-    double duration_days;         ///< total length of the segment
-    int degree = 12;              ///< polynomial degree
-};
+    const ChebyshevFitSpan& span, const astdyn::AstDynConfig& cfg);
 
 /**
  * @brief Generate a Chebyshev polynomial approximation for an SPK-based body.
