@@ -192,7 +192,10 @@ Eigen::Vector3d AstrometryReducer::compute_light_time_corrected_pos(
             integrator = std::make_unique<propagation::SABA4Integrator>(std::max(0.5, cfg.initial_step_size), cfg.tolerance);
             break;
         default:
-            integrator = std::make_unique<propagation::RKF78Integrator>(0.1, 1e-12);
+            // Any other integrator (RK4 is the engine default) is done with RKF78 at the
+            // configured tolerance. A fixed 1e-12 here put ioccultcalc 228 m and 21 ms
+            // away from the app (RKF78, 1e-14) on (420248) after 200 days.
+            integrator = std::make_unique<propagation::RKF78Integrator>(cfg.initial_step_size, cfg.tolerance);
     }
 
     auto propagator = std::make_shared<propagation::Propagator>(
