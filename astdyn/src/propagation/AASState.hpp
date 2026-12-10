@@ -24,7 +24,7 @@ Walk walk_from_state(double t0, const Eigen::VectorXd& y0,
                      std::size_t n_bodies);
 
 /// State vector of @p walk: r, v per body; with a matrix, all q, all p and
-/// the matrix.
+/// the matrix row by row.
 Eigen::VectorXd state_of(const Walk& walk, std::size_t n_bodies);
 
 /// Interleaved state vector r_i, v_i of @p q and @p p.

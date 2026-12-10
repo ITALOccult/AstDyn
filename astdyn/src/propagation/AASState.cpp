@@ -11,6 +11,8 @@ namespace astdyn::propagation::aas {
 namespace {
 
 constexpr int D = SPACE_DIMENSIONS;
+using RowMajorMap = Eigen::Map<
+    Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>>;
 
 /// The matrix stored row by row after the state, or empty when y0 holds
 /// only the state.
@@ -30,8 +32,8 @@ Eigen::VectorXd state_with_phi(const Walk& walk, std::size_t n_bodies) {
     Eigen::VectorXd y(n6 + n6 * n6);
     y.head(n_bodies * D) = walk.q;
     y.segment(n_bodies * D, n_bodies * D) = walk.p;
-    y.tail(n6 * n6) =
-        Eigen::Map<const Eigen::VectorXd>(walk.phi.data(), n6 * n6);
+    // Row by row, as it was read and as StateTransitionMatrix reads it.
+    RowMajorMap(y.data() + n6, n6, n6) = walk.phi;
     return y;
 }
 

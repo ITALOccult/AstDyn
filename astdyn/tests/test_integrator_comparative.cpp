@@ -472,3 +472,56 @@ TEST(GRKNIntegrateSteps, RecordsEveryStep) {
     propagation::GRKNIntegrator direct;
     EXPECT_EQ(history.y.back(), direct.integrate(kepler, y0, 0.0, 30.0));
 }
+
+namespace {
+
+/// Two-body field with the state transition matrix stored row by row after
+/// the state, as StateTransitionMatrix packs it.
+Eigen::VectorXd kepler_with_stm(double, const Eigen::VectorXd& y) {
+    const double mu = 2.9591220828559115e-4;
+    const Eigen::Vector3d r = y.head<3>();
+    const double rn = r.norm();
+    Eigen::VectorXd dy(y.size());
+    dy.head<3>() = y.segment<3>(3);
+    dy.segment<3>(3) = -mu * r / (rn * rn * rn);
+    if (y.size() == 6) return dy;
+    Eigen::Matrix<double, 6, 6> a = Eigen::Matrix<double, 6, 6>::Zero();
+    a.block<3, 3>(0, 3).setIdentity();
+    a.block<3, 3>(3, 0) = -mu * (Eigen::Matrix3d::Identity() / (rn * rn * rn) -
+                                 3.0 * r * r.transpose() / std::pow(rn, 5));
+    using RowMajor66 = Eigen::Matrix<double, 6, 6, Eigen::RowMajor>;
+    Eigen::Map<RowMajor66>(dy.data() + 6) =
+        a * Eigen::Map<const RowMajor66>(y.data() + 6);
+    return dy;
+}
+
+Eigen::Matrix<double, 6, 6> stm_of(const Eigen::VectorXd& y) {
+    using RowMajor66 = Eigen::Matrix<double, 6, 6, Eigen::RowMajor>;
+    return Eigen::Map<const RowMajor66>(y.data() + 6);
+}
+
+}  // namespace
+
+// AAS and GRKN propagate the matrix themselves; they wrote it column by
+// column while StateTransitionMatrix reads it row by row, so with either
+// integrator the partials of the differential corrections were transposed.
+// Starting from a non-symmetric matrix M, the result must be Phi(t) M in the
+// row-by-row layout, as RKF78 gives it.
+TEST(IntegratorStm, AasAndGrknUseTheRowMajorLayout) {
+    Eigen::VectorXd y0(42);
+    y0.head<6>() << 2.2, -0.5, 0.1, 0.003, 0.0105, -0.0008;
+    Eigen::Matrix<double, 6, 6> m = Eigen::Matrix<double, 6, 6>::Identity();
+    m(0, 3) = 2.0;
+    m(4, 1) = -0.5;
+    using RowMajor66 = Eigen::Matrix<double, 6, 6, Eigen::RowMajor>;
+    Eigen::Map<RowMajor66>(y0.data() + 6) = m;
+    propagation::RKF78Integrator rkf78(0.5, 1e-13);
+    const auto reference = stm_of(rkf78.integrate(kepler_with_stm, y0, 0, 200));
+    propagation::AASIntegrator aas(1e-3);
+    propagation::GRKNIntegrator grkn;
+    const double scale = reference.norm();
+    EXPECT_LT((stm_of(aas.integrate(kepler_with_stm, y0, 0, 200)) - reference)
+                      .norm() / scale, 1e-9);
+    EXPECT_LT((stm_of(grkn.integrate(kepler_with_stm, y0, 0, 200)) - reference)
+                      .norm() / scale, 1e-9);
+}

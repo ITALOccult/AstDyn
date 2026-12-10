@@ -9,6 +9,13 @@
 
 namespace astdyn::propagation::grkn {
 
+namespace {
+/// The matrix follows the state row by row, as StateTransitionMatrix packs
+/// it.
+using RowMajor66 =
+    Eigen::Matrix<double, STATE_SIZE, STATE_SIZE, Eigen::RowMajor>;
+}  // namespace
+
 Orbit orbit_from_state(double t0, const Eigen::VectorXd& y0) {
     Orbit orbit;
     orbit.t = t0;
@@ -16,7 +23,7 @@ Orbit orbit_from_state(double t0, const Eigen::VectorXd& y0) {
     orbit.phase.v = y0.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS);
     orbit.has_stm = (y0.size() == STATE_WITH_STM_SIZE);
     if (orbit.has_stm)
-        orbit.phi = Eigen::Map<const Mat66>(y0.data() + STATE_SIZE);
+        orbit.phi = Eigen::Map<const RowMajor66>(y0.data() + STATE_SIZE);
     return orbit;
 }
 
@@ -25,8 +32,7 @@ Eigen::VectorXd state_vector(const Orbit& orbit) {
     y.head<SPACE_DIMENSIONS>() = orbit.phase.r;
     y.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS) = orbit.phase.v;
     if (orbit.has_stm)
-        Eigen::Map<Eigen::MatrixXd>(y.data() + STATE_SIZE, STATE_SIZE,
-                                    STATE_SIZE) = orbit.phi;
+        Eigen::Map<RowMajor66>(y.data() + STATE_SIZE) = orbit.phi;
     return y;
 }
 
