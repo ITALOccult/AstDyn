@@ -297,9 +297,10 @@ TEST(EquinoctialElementsTest, Construction) {
     double p = 0.1;      // tan(i/2)·sin(Ω)
     double q = 0.2;      // tan(i/2)·cos(Ω)
     double lambda = PI / 4.0; // mean longitude
-    
-    EquinoctialElements eq(a, h, k, p, q, lambda, GM_EARTH);
-    
+
+    EquinoctialElements eq(
+        EquinoctialElementValues{a, h, k, p, q, lambda, GM_EARTH});
+
     EXPECT_NEAR(eq.semi_major_axis(), a, 1e-10);
     EXPECT_NEAR(eq.h(), h, 1e-10);
     EXPECT_NEAR(eq.k(), k, 1e-10);
@@ -316,9 +317,10 @@ TEST(EquinoctialElementsTest, DerivedElements) {
     double p = 0.0;   // equatorial
     double q = 0.0;
     double lambda = 0.0;
-    
-    EquinoctialElements eq(a, h, k, p, q, lambda, GM_EARTH);
-    
+
+    EquinoctialElements eq(
+        EquinoctialElementValues{a, h, k, p, q, lambda, GM_EARTH});
+
     // Check derived elements
     double e_expected = std::sqrt(h*h + k*k);
     EXPECT_NEAR(eq.eccentricity(), e_expected, 1e-10);
@@ -430,9 +432,9 @@ TEST(CometaryElementsTest, Construction) {
     double Omega = 90.0 * DEG_TO_RAD;
     double omega = 180.0 * DEG_TO_RAD;
     double T = 2451545.0;  // JD
-    
-    CometaryElements comet(q, e, i, Omega, omega, T);
-    
+
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
+
     EXPECT_NEAR(comet.perihelion_distance(), q, 1e-10);
     EXPECT_NEAR(comet.eccentricity(), e, 1e-10);
     EXPECT_NEAR(comet.inclination(), i, 1e-10);
@@ -448,9 +450,9 @@ TEST(CometaryElementsTest, EllipticOrbit) {
     double Omega = 0.0;
     double omega = 0.0;
     double T = 0.0;
-    
-    CometaryElements comet(q, e, i, Omega, omega, T);
-    
+
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
+
     EXPECT_TRUE(comet.is_elliptic());
     EXPECT_FALSE(comet.is_parabolic());
     EXPECT_FALSE(comet.is_hyperbolic());
@@ -474,9 +476,9 @@ TEST(CometaryElementsTest, ParabolicOrbit) {
     double Omega = 0.0;
     double omega = 0.0;
     double T = 0.0;
-    
-    CometaryElements comet(q, e, i, Omega, omega, T);
-    
+
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
+
     EXPECT_FALSE(comet.is_elliptic());
     EXPECT_TRUE(comet.is_parabolic(1e-10));
     EXPECT_FALSE(comet.is_hyperbolic());
@@ -495,9 +497,9 @@ TEST(CometaryElementsTest, HyperbolicOrbit) {
     double Omega = 0.0;
     double omega = 0.0;
     double T = 0.0;
-    
-    CometaryElements comet(q, e, i, Omega, omega, T);
-    
+
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
+
     EXPECT_FALSE(comet.is_elliptic());
     EXPECT_FALSE(comet.is_parabolic());
     EXPECT_TRUE(comet.is_hyperbolic());
@@ -518,9 +520,9 @@ TEST(CometaryElementsTest, KeplerianConversion) {
     double Omega = 30.0 * DEG_TO_RAD;
     double omega = 60.0 * DEG_TO_RAD;
     double T = 2451545.0;
-    
-    CometaryElements comet(q, e, i, Omega, omega, T);
-    
+
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
+
     // Convert to Keplerian at perihelion
     KeplerianElements kep = comet.to_keplerian(T);
     
@@ -546,7 +548,7 @@ TEST(CometaryElementsTest, CartesianConversion) {
     double omega = 0.0;
     double T = 0.0;
 
-    CometaryElements comet(q, e, i, Omega, omega, T);
+    CometaryElements comet(CometaryElementValues{q, e, i, Omega, omega, T});
 
     // Convert to Cartesian at perihelion
     CartesianState cart = comet.to_cartesian(T);
@@ -564,7 +566,8 @@ TEST(CometaryElementsTest, CartesianConversion) {
 TEST(CometaryElementsTest, ParabolicAtPerihelion) {
     // Parabolic comet with perihelion at 1 AU
     double q = AU; // km
-    CometaryElements comet(q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN);
+    CometaryElements comet(
+        CometaryElementValues{q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN});
 
     CartesianState cart = comet.to_cartesian(0.0); // t == T (perihelion)
 
@@ -578,7 +581,8 @@ TEST(CometaryElementsTest, ParabolicAtPerihelion) {
 
 TEST(CometaryElementsTest, ParabolicAfterPerihelion) {
     double q = AU;
-    CometaryElements comet(q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN);
+    CometaryElements comet(
+        CometaryElementValues{q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN});
 
     // 10 days after perihelion: object moves outward
     CartesianState cart = comet.to_cartesian(10.0);
@@ -592,7 +596,8 @@ TEST(CometaryElementsTest, ParabolicAfterPerihelion) {
 TEST(CometaryElementsTest, ParabolicTrueAnomalySymmetry) {
     // Barker's equation: nu(-dt) == -nu(+dt)
     double q = 0.5 * AU;
-    CometaryElements comet(q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN);
+    CometaryElements comet(
+        CometaryElementValues{q, 1.0, 0.0, 0.0, 0.0, 0.0, GM_SUN});
 
     double nu_plus  = comet.true_anomaly_at_time( 30.0);
     double nu_minus = comet.true_anomaly_at_time(-30.0);
@@ -604,7 +609,8 @@ TEST(CometaryElementsTest, ParabolicTrueAnomalySymmetry) {
 TEST(CometaryElementsTest, HyperbolicAtPerihelion) {
     double q = 0.5 * AU; // km, perihelion at 0.5 AU
     double e = 2.0;
-    CometaryElements comet(q, e, 0.0, 0.0, 0.0, 0.0, GM_SUN);
+    CometaryElements comet(
+        CometaryElementValues{q, e, 0.0, 0.0, 0.0, 0.0, GM_SUN});
 
     CartesianState cart = comet.to_cartesian(0.0);
 
@@ -618,7 +624,8 @@ TEST(CometaryElementsTest, HyperbolicAtPerihelion) {
 TEST(CometaryElementsTest, HyperbolicAfterPerihelion) {
     double q = 0.5 * AU;
     double e = 1.5;
-    CometaryElements comet(q, e, 0.3, 1.2, 0.8, 0.0, GM_SUN);
+    CometaryElements comet(
+        CometaryElementValues{q, e, 0.3, 1.2, 0.8, 0.0, GM_SUN});
 
     CartesianState cart = comet.to_cartesian(50.0); // 50 days after perihelion
     EXPECT_GT(cart.radius(), q);

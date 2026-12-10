@@ -104,7 +104,8 @@ void example_halley_comet() {
     double T = 2446470.0;           // JD of perihelion passage (Feb 9, 1986)
     
     std::cout << "\n1. Cometary Elements (perihelion-based):\n";
-    CometaryElements halley(q, e, i, Omega, omega, T, GM_SUN);
+    CometaryElements halley(
+        CometaryElementValues{q, e, i, Omega, omega, T, GM_SUN});
     std::cout << "  q = " << q / AU << " AU (perihelion)\n";
     std::cout << "  e = " << e << "\n";
     std::cout << "  i = " << i * RAD_TO_DEG << " deg (retrograde!)\n";
@@ -283,13 +284,15 @@ void example_orbit_classification() {
     std::cout << "   Period: " << molniya.period() / 3600.0 << " hours\n\n";
     
     // 3. Parabolic escape
-    CometaryElements escape(7000.0, 1.0, 0, 0, 0, 0, GM_EARTH);
+    CometaryElements escape(
+        CometaryElementValues{7000.0, 1.0, 0, 0, 0, 0, GM_EARTH});
     std::cout << "3. Parabolic (e=" << escape.eccentricity() << "):\n";
     std::cout << "   Parabolic: " << (escape.is_parabolic() ? "YES" : "NO") << "\n";
     std::cout << "   Bound: " << (escape.is_bound() ? "YES" : "NO") << "\n\n";
     
     // 4. Hyperbolic flyby
-    CometaryElements hyperbolic(7000.0, 1.5, 0, 0, 0, 0, GM_EARTH);
+    CometaryElements hyperbolic(
+        CometaryElementValues{7000.0, 1.5, 0, 0, 0, 0, GM_EARTH});
     std::cout << "4. Hyperbolic (e=" << hyperbolic.eccentricity() << "):\n";
     std::cout << "   Hyperbolic: " << (hyperbolic.is_hyperbolic() ? "YES" : "NO") << "\n";
     std::cout << "   Unbound: " << (hyperbolic.is_unbound() ? "YES" : "NO") << "\n";

@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 455,
-      "none": 38
+      "gold": 461,
+      "none": 36
     },
     "class": {
-      "gold": 439,
-      "none": 62,
+      "gold": 453,
+      "none": 60,
       "silver": 1
     },
     "function": {
-      "gold": 2545,
-      "none": 314,
-      "silver": 11
+      "gold": 2572,
+      "none": 305,
+      "silver": 9
     }
   },
   "failures": {},
@@ -8846,91 +8846,57 @@
       "language": "cpp",
       "lines": [
         1,
-        390
+        228
       ],
-      "sha256": "c2181f915a4ef7eb4fbb9dc80642026403a69c62897b7085b2d4e5b5b816eddf",
+      "sha256": "3a750a9d6d3fde1d34577ec4ff1849923305d744fbf29c9671415827403fce7b",
       "metrics": {
-        "length_lines": 390,
-        "max_line_width": 80,
+        "length_lines": 228,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "1E0C-A23C-E1AE-6EB0",
+      "level": "gold",
+      "certified": true,
+      "stamp": "09F9-7003-64BE-3E4A",
       "children": [
         {
           "kind": "class",
-          "name": "astdyn::coordinates::CometaryElements",
+          "name": "astdyn::coordinates::CometaryValues",
           "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
           "language": "cpp",
           "lines": [
-            55,
-            375
+            60,
+            81
           ],
-          "sha256": "047934d9ab61e790580f1dcfd311bb964ceeb15c0d16566e79b1c574e077b0e5",
+          "sha256": "78e8f1d237c70a5295f4f5c6854919db7746e654dc686fc73b50a13d6d2a3e37",
           "metrics": {
-            "method_count": 34,
-            "weighted_complexity": 51,
-            "length_lines": 321
+            "method_count": 10,
+            "weighted_complexity": 10,
+            "length_lines": 22
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 321,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 55,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 34,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 55,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-009",
-              "severity": "warning",
-              "title": "Total class complexity of at most 49 (7x7)",
-              "metric": "weighted_complexity",
-              "value": 51,
-              "threshold": 49,
-              "operator": "<=",
-              "line": 55,
-              "suppressed": false
-            }
-          ],
-          "score": 79,
-          "level": "none",
-          "certified": false,
-          "stamp": "9358-3BE4-FDFB-F7F5",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "CF10-B2B7-28EB-DEEC",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::CometaryElements",
+              "name": "astdyn::coordinates::CometaryValues::CometaryValues",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                55,
-                62
+                60,
+                60
               ],
-              "sha256": "33ffbf44240ebdd8b8e620c6575d017ababf2447487af467dc9dd9254be8feab",
+              "sha256": "af66433cad192af5e5030a5dd0a88eea5633ff701e5167d64ed977ac71905007",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 8,
-                "max_line_width": 35,
+                "length_lines": 1,
+                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -8940,69 +8906,73 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "FA97-1714-87ED-BB80",
+              "stamp": "9C1C-79A2-0A56-89F0",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::CometaryElements#2",
+              "name": "astdyn::coordinates::CometaryValues::CometaryValues#2",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                74,
-                76
+                63,
+                64
               ],
-              "sha256": "56770b0c4552cdea37465659f59c03a2db1633c3f256c86c53d3da8ac6ae538f",
+              "sha256": "8a2ec442f62810a5f68b85fbf4c82a85fa3bbef533a5e2708bd557b50a4a1841",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 7,
-                "length_lines": 3,
-                "max_line_width": 78,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 64,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 74,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 74,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
               "certified": true,
-              "stamp": "0F84-BE50-8AFC-871E",
+              "stamp": "741E-8A54-5B10-96E7",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::perihelion_distance",
+              "name": "astdyn::coordinates::CometaryValues::perihelion_distance",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                82,
-                82
+                67,
+                67
               ],
-              "sha256": "d1f0e0da9c38b7a591df2ded9e466697df1ff871c04cded2b59d929dc5ec6c3b",
+              "sha256": "99aedfcafd8fbd48579de05ab4f1e7840baa3f4be6da63837f19d2683994fecd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4B34-B10E-90A6-4B13",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryValues::eccentricity",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                69
+              ],
+              "sha256": "fdfa396c389d63508aaefad74b85ff244e0c729e3be43f59e86626038fbd0114",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -9017,127 +8987,19 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "5B10-01A5-0A2C-12A1",
+              "stamp": "38FE-EB37-E114-3D1B",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::eccentricity",
+              "name": "astdyn::coordinates::CometaryValues::inclination",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                83,
-                83
+                71,
+                71
               ],
-              "sha256": "bd06b7535ff63f73b137ad2040bc8e586aed64cae3391b8e9862c49b5aff0694",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 46,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "38D6-2374-6E7D-FE2E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::inclination",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                84,
-                84
-              ],
-              "sha256": "01aba5c8a42e01eeb5d489de2f94393928d8bc5f24dba3cc0641336b8196a633",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 45,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8E1F-4222-EAE5-4FF0",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::RAAN",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                85,
-                85
-              ],
-              "sha256": "168c49c11eadbc1e18c08ee64cb6dba8783761568e8b2fd07d51decf372a6b22",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 42,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4458-801D-55C0-D443",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::argument_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                86,
-                86
-              ],
-              "sha256": "c1de8bc97becafc991e05fc0f2b60f0c6fb9d4c42033854137c9f3029576018a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D0C9-EC7A-BB96-1513",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::time_of_perihelion",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                87,
-                87
-              ],
-              "sha256": "fd2ae724e7c79719cac993ff114e64a2d24b9dc2371fd12996732670cbd70b16",
+              "sha256": "f349821756ef72845f33702da2b6f260970d18a8eb1ce1e7e9665a68ee38f4c5",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -9152,602 +9014,19 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "CEAE-E1AC-5239-2195",
+              "stamp": "D42B-5087-0DED-9090",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::mu",
+              "name": "astdyn::coordinates::CometaryValues::RAAN",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                88,
-                88
+                73,
+                73
               ],
-              "sha256": "6b565c94f1fa18c32afa3bcaedad6e01aa81b87b95b3ac08df1bd12b627ce041",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F226-C260-1D46-20C5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_perihelion_distance",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                90,
-                90
-              ],
-              "sha256": "8ccc960c6101bbd8e28460876ad6415fff23b9345a4637ea1b69ab47bdb88e50",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 54,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "039C-E074-0C07-7122",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_eccentricity",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                91,
-                91
-              ],
-              "sha256": "41183ca71d5e38595c272ebd5e2c79eda56df53e90a7bf1cb70f10c78928710f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 47,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "CF6E-C1E3-AF12-BAB5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_inclination",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                92,
-                92
-              ],
-              "sha256": "623c808fd6ac508d494a6a7f33cd396e634f7b5b8b28ceb06751565049214c24",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 46,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D814-E953-7C47-83A4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_RAAN",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                93,
-                93
-              ],
-              "sha256": "f44391a3df81ba2fe43dcd78cca22eb889018028139f354bc9c36834f0307812",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 51,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "DDF3-3D77-C638-36EE",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_argument_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                94,
-                94
-              ],
-              "sha256": "a63deae34a07ffda5544e31f73536e86dbc5a66b9113ff5904f09eb31a875097",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 68,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B6CC-E4BB-2EDA-092A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_time_of_perihelion",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                95,
-                95
-              ],
-              "sha256": "34eee64001473b4e8a31f89f2949db3a51da963d518730da155ea2befe34ee04",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "C56A-1EC4-7FDE-980C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::set_mu",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                96,
-                96
-              ],
-              "sha256": "097bf1f7258c3e4fed016491ece3c65554c805328d2b262ec1cb25ee386278e9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 40,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "BD09-29FF-6AF4-5511",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                107,
-                112
-              ],
-              "sha256": "e2697425ab1ae30519dd3840769325ca441859e712c650faa2ca591a898b8b96",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 6,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 107,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "8580-694F-5046-79FA",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::aphelion_distance",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                118,
-                123
-              ],
-              "sha256": "01fadd482bd5238fe792e06add69449670d0656b7f0858b20e81b335b71ff69a",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 6,
-                "max_line_width": 59,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "2A71-F247-1DE4-7680",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::period",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                129,
-                135
-              ],
-              "sha256": "68f222aaf77a1d5731e8f5291bb2c017ea4eec27ff0710f7c3e5c602769d024f",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 7,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "CFC4-63B1-CA2A-0C6C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::semi_latus_rectum",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                140,
-                140
-              ],
-              "sha256": "728ed6b12fababc667b6b94c37f9da7d206e0695cae59e4243348719516fa0e5",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "00F5-F5F0-4BE8-D8C3",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::mean_motion",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                146,
-                152
-              ],
-              "sha256": "2349a3a659aab7697540213b0511a8cfed0013cf292aba0a0d741ea8a1878a6e",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 7,
-                "max_line_width": 44,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B450-CEAC-8F68-4E8A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::mean_anomaly_at_time",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                164,
-                180
-              ],
-              "sha256": "50f7f29b09c38ad4f328352464fd407de439548512e577fc7cafc3be93a36b0f",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 17,
-                "max_line_width": 75,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 164,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9657-0311-54A4-82E4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::to_keplerian",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                191,
-                197
-              ],
-              "sha256": "6a06a353e775aae8eef34e8664949e58232b3ed46e466afd0cb64bcffbe82f66",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 7,
-                "max_line_width": 71,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "7CB9-749C-E2B5-5684",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::from_keplerian",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                205,
-                213
-              ],
-              "sha256": "3e8d07aa43454a96cd6679a8d363f9ba6273521c44d629d15b11a62319e9f6ef",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 9,
-                "max_line_width": 74,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "8BE3-B576-4606-635E",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::true_anomaly_at_time",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                226,
-                270
-              ],
-              "sha256": "b63ecbd304f0e5a0dacfc31abe8ae4faee3a4bb9fa67cdd96daff20b4a241e13",
-              "metrics": {
-                "cyclomatic_complexity": 9,
-                "parameter_count": 1,
-                "length_lines": 45,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 9,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 226,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 9,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 226,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 45,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 226,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "816E-5538-202A-1BE8",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::to_cartesian",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                282,
-                313
-              ],
-              "sha256": "07e9e3670d5b6a96a5d2a11d560f5613e3b010953fafbd91e271d459118cbc68",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 32,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 32,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 282,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B759-7E61-FD6E-805D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::from_cartesian",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                321,
-                325
-              ],
-              "sha256": "74fc2984108e8a3873864696f05798562af5a4aa0df95d492bf94ee589cc6826",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 5,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6BC3-D605-B9E2-A002",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_elliptic",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                331,
-                331
-              ],
-              "sha256": "c1548fa4cb9704d77d119cb759b4d1f20d50ce4ba184356f6d9b1c5728cdb55a",
+              "sha256": "5fa26c557b2d86d80d0754ec8ec195a2729bdca95450701b736b712d505674c3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -9762,63 +9041,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9DCD-708C-FEDF-35F2",
+              "stamp": "4862-03B8-60E0-C7EB",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_parabolic",
+              "name": "astdyn::coordinates::CometaryValues::argument_of_periapsis",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                332,
-                334
+                75,
+                75
               ],
-              "sha256": "722be621cd66def60a280f891245eeaf6612648f2815fae371b44cdc8154d37a",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 48,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 332,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "594B-AA86-837F-3D75",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_hyperbolic",
-              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
-              "language": "cpp",
-              "lines": [
-                335,
-                335
-              ],
-              "sha256": "03f1e0c7e57aa6a674c645a5744d7419843fb2e5540b8a73cd94ffb733b60bf9",
+              "sha256": "e4fc65f8b138da640d69f25eddac27348ee2767b0ecb318da92e412008fc570b",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 51,
+                "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -9828,56 +9068,441 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D96B-C12F-8E3D-878C",
+              "stamp": "BB65-58AB-829F-123A",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_circular",
+              "name": "astdyn::coordinates::CometaryValues::time_of_perihelion",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                336,
-                336
+                77,
+                77
               ],
-              "sha256": "eee1c52e2d117f69ed1093d2ab5f8ad4a77b02a39ad159443d770a1919311c27",
+              "sha256": "b799350f359776a3c907bce926aeb374ddad7d390be168be2c636667942ea2d4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "096E-AAA7-6A93-A38E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryValues::mu",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                79
+              ],
+              "sha256": "d2479ed95ed35678f291fd3adb5b1e9df197f2688fed37c9dfc884dea718ac07",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "32B1-E601-C4B3-8011",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryValues::values",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                81,
+                81
+              ],
+              "sha256": "d67bd008b177d364ac4aea058bd6a5f9cd4cc5466922ca5ad889556e1ed7fb87",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6397-DD43-47FD-71F8",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CometarySetters",
+          "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+          "language": "cpp",
+          "lines": [
+            95,
+            107
+          ],
+          "sha256": "59aeb2eb69288332ac04894aecaceba662d42a2ff8e1dab38773d286a734da8b",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 13
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2FE4-BD57-D079-AF68",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_perihelion_distance",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                95,
+                95
+              ],
+              "sha256": "5f26829d146ba3721e9e9b5c2368e612a0f5e3be30ce1967f55ef58ebab92bdb",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 66,
+                "max_line_width": 61,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 336,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "EB7F-4637-5FBD-68C9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8E25-300D-7CD4-AFE3",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_bound",
+              "name": "astdyn::coordinates::CometarySetters::set_eccentricity",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                341,
-                341
+                97,
+                97
+              ],
+              "sha256": "b18fb6f62323441cbc5dc3a0aa942f8b468706c8ce39edd6db82c1908dc6519e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A4E4-4579-5338-3EFF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_inclination",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                99
+              ],
+              "sha256": "c99656060eb1b871ce4b8860c51c7048ca05ff086338071ea2226de7d67c12b4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 53,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4AA0-919E-D606-22D8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_RAAN",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                101,
+                101
+              ],
+              "sha256": "e54ea8efedd2d0c7abcafdebe6aae8bdc0ad241ba583baaf28ee25c43e40d184",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B58C-112A-FBF7-5A70",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_argument_of_periapsis",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                103,
+                103
+              ],
+              "sha256": "12953ff49ef7dd542917595c31af9501a375f7fe75ef1614cdf00147b6c3b83d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "99C0-B6B7-7FBA-EBBF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_time_of_perihelion",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                105,
+                105
+              ],
+              "sha256": "156d84cc43b559c170f9901d1e6104d3251ed8dc930489ec09553c1d18705f15",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A939-CC8F-A355-653F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometarySetters::set_mu",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                107
+              ],
+              "sha256": "da6813ab6397a5dcf668d555ff74e2c5048e8e830bac7cfaf87d843bd565f89d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "213A-E493-3A63-4156",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CometaryRegime",
+          "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+          "language": "cpp",
+          "lines": [
+            118,
+            137
+          ],
+          "sha256": "a6f485e6bb9b05a991312f9febd1766b167a356431732079f33d75e97e1cd5c3",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 6,
+            "length_lines": 20
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7AD1-3F3C-0E9D-3BBB",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryRegime::is_elliptic",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                118
+              ],
+              "sha256": "74f08107638e97515b5d0089a8ecc539f42a08c49ca1d8773df43ae28b145c3f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7D87-12DC-DF80-951B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryRegime::is_parabolic",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                121,
+                123
+              ],
+              "sha256": "33801c103a760e2aa9e697c202365d8296b50f6e0376887e1a8109bf320c1810",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AA98-345A-B1F3-6266",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryRegime::is_hyperbolic",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                126,
+                126
+              ],
+              "sha256": "8da209dce784a6d29a82c2fbbf4d063adec28c2463b5522b2a1e637a0ab3e013",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0074-63C8-9C07-7E56",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryRegime::is_circular",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                129,
+                131
+              ],
+              "sha256": "01ce779676c7872e2e7eca48efc836469a072ae46f84401da35b87dc1416e8bd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F3B-CD61-6F6F-670F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryRegime::is_bound",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                134,
+                134
               ],
               "sha256": "d54b0b126c57aba5615bc0896af48cd37de5c701e6576cfce7a4d60a12545b33",
               "metrics": {
@@ -9894,24 +9519,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "37E2-7CB3-CE9B-650F",
+              "stamp": "0ABC-4C0E-5553-5F6D",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::is_unbound",
+              "name": "astdyn::coordinates::CometaryRegime::is_unbound",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                346,
-                346
+                137,
+                137
               ],
-              "sha256": "38e042a16d51fe0f9d61c1fdeb58e1b2ff576698e76e6f3fb57e0a87fc61d3e7",
+              "sha256": "1b8e6b5c7fe2a3bf7dda0c90835e6504760e6e1f4e093b9b17005550d4d074ae",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 49,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -9921,23 +9546,328 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0CF3-13CF-3A1E-1C19",
+              "stamp": "B30F-57D0-4722-407C",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CometaryShape",
+          "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+          "language": "cpp",
+          "lines": [
+            148,
+            175
+          ],
+          "sha256": "210ccc597b5153a7bde9b838c5b3b8dc1bbc72fc3d71b8d2cd20653270e71289",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 28
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2D15-2C3E-6B3C-CBCA",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryShape::semi_major_axis",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                148,
+                152
+              ],
+              "sha256": "e756bb3c201964f3cad112f761af7465ddf44105ebb6b9ae56180c3ae76c9cc0",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "539A-9BBF-5A62-5846",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::CometaryElements::to_string",
+              "name": "astdyn::coordinates::CometaryShape::aphelion_distance",
               "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
               "language": "cpp",
               "lines": [
-                352,
-                375
+                155,
+                158
               ],
-              "sha256": "014ca47d906f39e562900350169021885667411ff844389ffabe425be3abfb22",
+              "sha256": "e23a9394f0d98ee2dad7775b6144c8a97265f34a635058a588a60a20d9eee8bc",
               "metrics": {
-                "cyclomatic_complexity": 3,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 0,
-                "length_lines": 24,
+                "length_lines": 4,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A174-A7DC-5F1E-D612",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryShape::period",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                161,
+                165
+              ],
+              "sha256": "116b91077791b40ed0c6c8f7befe0416fdcbd3a697f61c3c2ad77b0b97a2d876",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0FD5-2065-1555-7E77",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryShape::semi_latus_rectum",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                168,
+                168
+              ],
+              "sha256": "eb9dbb1ac91872e1a398ef7dfdc438291fa8d0a8acf0353f1c18f6e66288ddb0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6C42-D459-58FD-75FC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryShape::mean_motion",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                171,
+                175
+              ],
+              "sha256": "4dda5cd409674c1174b9d661cf64e297162074601346b9d38047fcbd72bdefc7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 51,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D5DE-AADE-85C5-ACA5",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CometaryElements",
+          "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+          "language": "cpp",
+          "lines": [
+            188,
+            219
+          ],
+          "sha256": "0151195e6ac1c699204cfb296e44c171a5a9e38500886ad51251afb076d6173e",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 2,
+            "length_lines": 32
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9691-D49F-6507-46A9",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::CometaryElements",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                188,
+                189
+              ],
+              "sha256": "9947b997da720af983952d28c4be3a244525e90705e64766de4315bb2e66e4a6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7B15-6223-7C09-AEE2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::from_cartesian",
+              "path": "astdyn/include/astdyn/coordinates/CometaryElements.hpp",
+              "language": "cpp",
+              "lines": [
+                216,
+                219
+              ],
+              "sha256": "c2becf6c86bea1cd5996552199d3999e062354af1d96c8cd8253850c88614e43",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AF1-6B36-07BD-5193",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/CometaryElementsConstants.hpp",
+      "path": "astdyn/include/astdyn/coordinates/CometaryElementsConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        34
+      ],
+      "sha256": "858ac33336148580317caaf2d0cb8a006d697a4894e63a7321ad966bd1ddacd6",
+      "metrics": {
+        "length_lines": 34,
+        "max_line_width": 70,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3971-3968-B0A2-7C0C",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+      "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        236
+      ],
+      "sha256": "b3e73d9129ba32339b2c6cbdb3a8a82695b9ad0c8ae02dcb1d0d99124984518b",
+      "metrics": {
+        "length_lines": 236,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "BABF-42E7-89ED-D108",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialValues",
+          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+          "language": "cpp",
+          "lines": [
+            60,
+            81
+          ],
+          "sha256": "5041bc6c2927c43ff5aaab9956b40f61b137cd01a8ce49a7119c0795840b8903",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 10,
+            "length_lines": 22
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "4AE1-1C18-6AAE-0CA6",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::EquinoctialValues",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                60
+              ],
+              "sha256": "74919d1a26b3f4edab3edd5bdff1daa296a90663661ea8ae314f8d963623c4e1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -9948,83 +9878,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6995-ADEB-68E9-16C8",
+              "stamp": "4355-E596-D3EF-71B6",
               "children": []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "kind": "module",
-      "name": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-      "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-      "language": "cpp",
-      "lines": [
-        1,
-        348
-      ],
-      "sha256": "f525dea63c36b09a1dcc70fb279f7abdda7677442251fa3f4efcd09f0a8fffad",
-      "metrics": {
-        "length_lines": 348,
-        "max_line_width": 80,
-        "todo_count": 0,
-        "magic_numbers": 0
-      },
-      "violations": [],
-      "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "6319-05F0-1CE4-7E84",
-      "children": [
-        {
-          "kind": "class",
-          "name": "astdyn::coordinates::EquinoctialElements",
-          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-          "language": "cpp",
-          "lines": [
-            53,
-            333
-          ],
-          "sha256": "457be3d6a50206b97c2eb4b74220659bf41b504c8bcc4ebfb13a6ce7d78d5ef7",
-          "metrics": {
-            "method_count": 33,
-            "weighted_complexity": 43,
-            "length_lines": 281
-          },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 33,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 53,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "1241-2D3B-D428-39A5",
-          "children": [
+            },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::EquinoctialElements",
+              "name": "astdyn::coordinates::EquinoctialValues::EquinoctialValues#2",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                53,
-                60
+                63,
+                64
               ],
-              "sha256": "019b1b2e3acaf32b5dbe8b8039ae5f8286256c78bcba8eac43ce029ed613973d",
+              "sha256": "b4bb5bb2e1de97a957b435aaa748a4d2d126b656f9c4c6f60068955176b5e88d",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 8,
-                "max_line_width": 35,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10034,74 +9905,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8BA1-C489-39C4-CB08",
+              "stamp": "0EDE-F890-560E-BE10",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::EquinoctialElements#2",
+              "name": "astdyn::coordinates::EquinoctialValues::semi_major_axis",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                72,
-                74
+                67,
+                67
               ],
-              "sha256": "117861030d3d946ea856b20964d2edcf8580472ba76ca084b527b1dd78275718",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 7,
-                "length_lines": 3,
-                "max_line_width": 73,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 72,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 7,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 72,
-                  "suppressed": false
-                }
-              ],
-              "score": 91,
-              "level": "silver",
-              "certified": true,
-              "stamp": "8EFE-79B7-79F6-E406",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                80,
-                80
-              ],
-              "sha256": "9523beef5c12920e503e4cf5c015a1e869ef88505945f2291aa4ce0bdf6bdd27",
+              "sha256": "f62a682ced95db9579e2b6170cac198dc78223143b153e78a3a45f682efbfb3f",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 49,
+                "max_line_width": 56,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10111,24 +9932,186 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "23EF-EDCE-99BC-5902",
+              "stamp": "0DDF-3B0C-3D0B-BDCE",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::h",
+              "name": "astdyn::coordinates::EquinoctialValues::h",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                69
+              ],
+              "sha256": "5435366ad002ac3ba8badcc044b43be8d4a6f7fbd90ecd01a68807c7f34e8d2d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 42,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F298-E492-56FD-4F57",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::k",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                71
+              ],
+              "sha256": "80329662c167db05369915430eee6612d87a4fa4b0b8bbacb1ac4e74c44a13f6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 42,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "59DD-A57B-0B07-F191",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::p",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                73
+              ],
+              "sha256": "88bb9508484218952c4f3f4919aa31c99fdeebcb9059dfff772b5cedc9762586",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 42,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B4FB-543E-55B4-1FD5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::q",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                75,
+                75
+              ],
+              "sha256": "ea83f25b605ed99170b696062e024f4dc1b44ea5883f682c0e6d0082ede8d1a5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 42,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6F78-655A-D7AE-3248",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::mean_longitude",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                77,
+                77
+              ],
+              "sha256": "94c95ed94f897fa50fd6ab16405ae2f049bd027347319264c57ca4e33570748d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "80E4-0B51-292C-2556",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::mu",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                79
+              ],
+              "sha256": "d2479ed95ed35678f291fd3adb5b1e9df197f2688fed37c9dfc884dea718ac07",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 44,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "14BB-4C67-B249-840B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialValues::values",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
                 81,
                 81
               ],
-              "sha256": "e0700dfedf2850aa46bde1d9ac5cd4a988c4223ed165a7bebb6fa224e4bbce4d",
+              "sha256": "6af2f9aa980049439a53c6d6c57c4322bb8c651ecd9e7e401f3e5bc01bad3277",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 35,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10138,159 +10121,47 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F9CE-69A6-3560-A3D4",
+              "stamp": "F9C0-8EC8-7105-37DE",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialSetters",
+          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+          "language": "cpp",
+          "lines": [
+            95,
+            107
+          ],
+          "sha256": "2a9a2579df94597bcf72d39e8e149596ab0cf0a9db25de312a2cbd01a87a43e4",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 13
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "567F-5056-F10E-46FC",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::k",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_semi_major_axis",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                82,
-                82
+                95,
+                95
               ],
-              "sha256": "b0d6f7bb4c976fbaeb0a967e4f891c34d14f8e0ef073e6df4770e6ae53fd8102",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 35,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "96DD-6F95-9AED-4C31",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::p",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                83,
-                83
-              ],
-              "sha256": "b5c3c6b3a7997cd5dec5619abb5c1cabe45555c3c0bd6571b8336f6749b64b16",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 35,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "28EA-01D3-D478-A03C",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::q",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                84,
-                84
-              ],
-              "sha256": "cf4e566dd6c3d17d4faf59bc399fb89544b375b254318422e94395813bbfd920",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 35,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B0FE-75E5-6644-C4D2",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::mean_longitude",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                85,
-                85
-              ],
-              "sha256": "5da07f81b023cfa6efe81de2d3ff91c8773e6994c63181a47c156cdf34137a69",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 53,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "A645-19D1-B0AE-20C5",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::mu",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                86,
-                86
-              ],
-              "sha256": "6b565c94f1fa18c32afa3bcaedad6e01aa81b87b95b3ac08df1bd12b627ce041",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 37,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "B796-0EB9-99C3-5D78",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_semi_major_axis",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                88,
-                88
-              ],
-              "sha256": "c8b1019d4853c8c96eca80da80b5792cf98fc55fb648ce43510857cf8adcae53",
+              "sha256": "d60deeb95b47325832d13987d3f7a6612b8020a234d08b488e02e1e026f846b8",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 50,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10300,24 +10171,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "7A22-FA8F-A337-7448",
+              "stamp": "F8AB-7FDC-1A4E-D9D7",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_h",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_h",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                89,
-                89
+                97,
+                97
               ],
-              "sha256": "66761ebd62b6cac47cf96868777d4d1ffa7d77d1fb27b76a8d20b9a2d0b1c773",
+              "sha256": "fe1b94d1576864e3b5d265210c7b0a945d96ce2571fc83fba3774e9a25fc56a3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 36,
+                "max_line_width": 43,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10327,24 +10198,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "88D3-F6E4-30FC-BA82",
+              "stamp": "B95B-68CC-BF74-E7C5",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_k",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_k",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                90,
-                90
+                99,
+                99
               ],
-              "sha256": "285f29e73fce4d5429c43be4a3c59a594a8e12287ecfb4d8f3243c9546095825",
+              "sha256": "f79e7987c134297b24df672d51df45d34be5cf95503d20beae452282b66ad246",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 36,
+                "max_line_width": 43,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10354,24 +10225,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "FD54-A909-83A0-ED97",
+              "stamp": "C844-181E-9807-AB8E",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_p",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_p",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                91,
-                91
+                101,
+                101
               ],
-              "sha256": "bd835219a27ff456541559202c97e82b893ff12989a4823d8e535fea6e58b293",
+              "sha256": "7b2f187a7c30c9819b5b10314f027abee3bc9bfd1682fb827124107768aa7b22",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 36,
+                "max_line_width": 43,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10381,104 +10252,127 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1BE7-8335-40F1-2D94",
+              "stamp": "96DE-BDF0-FAF9-86FE",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_q",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                92,
-                92
-              ],
-              "sha256": "aeb50f91e36e401ce92de6a8ea253c0b61c0f5d80a39353b41595deba3bc3204",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 36,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6AFB-DCD7-8797-C65F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_mean_longitude",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                93,
-                93
-              ],
-              "sha256": "cc59b5da00cc8e51aaa702d146930e8dc98dfaaec4959bce149e6322d782840b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 64,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "D00E-0560-1055-3F85",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::set_mu",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                94,
-                94
-              ],
-              "sha256": "097bf1f7258c3e4fed016491ece3c65554c805328d2b262ec1cb25ee386278e9",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 40,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "16B7-9C59-8823-B626",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::eccentricity",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_q",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
                 103,
                 103
               ],
-              "sha256": "dbaf1bc2497ae4f45151a4952b09a6b312a492b7a76589edcb8bec17eb4f5a43",
+              "sha256": "57642a326bcc25a4a6c6f638e1adb9fa0a0021b8293a5e8c4a72f8dc1ffbba42",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 43,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "57BD-EC74-A154-B75C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_mean_longitude",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                105,
+                105
+              ],
+              "sha256": "bd4ce77a57d8e6aeaa524295447ffcf84a702b8b42bf81b84d3c6f8e6faeec69",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C96A-C47C-BB1D-92F2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialSetters::set_mu",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                107
+              ],
+              "sha256": "da6813ab6397a5dcf668d555ff74e2c5048e8e830bac7cfaf87d843bd565f89d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 1,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C3D7-BC60-0695-6BE9",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialAngles",
+          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+          "language": "cpp",
+          "lines": [
+            118,
+            144
+          ],
+          "sha256": "1e0da7ace54a7363ec7b3b89445cd128fc8463a3dd03c43f3ac5c8d7ead3d2d0",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 6,
+            "length_lines": 27
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BE16-A065-B13E-D844",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialAngles::eccentricity",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                120
+              ],
+              "sha256": "8c67a892a7c06eefdb00e5410af46f5aeda34763f41737240419a0dd349058de",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 1,
+                "length_lines": 3,
                 "max_line_width": 72,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -10489,23 +10383,77 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "9F93-69C7-A2BB-AE35",
+              "stamp": "66DF-27F1-D68E-A74E",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::inclination",
+              "name": "astdyn::coordinates::EquinoctialAngles::inclination",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                109,
-                112
+                123,
+                126
               ],
-              "sha256": "a05c5f617467dcff3586c327d8749056fe19b8d192b8faaa2517f5ba48bd8311",
+              "sha256": "739806919874f46b2dc29f51992be1c86cfe960c5dafc0a2ff048533a8627a6a",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 4,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B2DC-9F30-141C-416D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialAngles::RAAN",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                129,
+                129
+              ],
+              "sha256": "c5a92bace007164dfafbb7ff8835824083c2545cd0a2a4548bd2b73f852d5bf3",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8995-96ED-50F6-F36B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialAngles::longitude_of_periapsis",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                132,
+                134
+              ],
+              "sha256": "5524ce6810397ec39adb7805e9d62975b4e6e025574671c8b20604c8262f58a0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
                 "max_line_width": 48,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -10516,71 +10464,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1395-3EA3-1F39-EDDD",
+              "stamp": "6EEA-2BC8-C093-0083",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::RAAN",
+              "name": "astdyn::coordinates::EquinoctialAngles::argument_of_periapsis",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                118,
-                118
-              ],
-              "sha256": "ef2a27f7f8e147297127035765f35e50a938b93421866fecc81385e7b3e8a2a2",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 54,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "3E32-F6F3-33AB-532D",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::longitude_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                124,
-                124
-              ],
-              "sha256": "28002586024d20dae6337d2aea948aec99a2dfaa2b1e8fdda23a4699fff5330b",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 72,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "7115-F890-18E8-149F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::argument_of_periapsis",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                130,
-                132
+                137,
+                139
               ],
               "sha256": "630019dc96ae3ad55922c772723a133ddba9ad62a13c575f794bc136aa5ef77b",
               "metrics": {
@@ -10597,24 +10491,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4465-9A57-B1B1-7567",
+              "stamp": "F147-0ED8-DA99-40C5",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::mean_anomaly",
+              "name": "astdyn::coordinates::EquinoctialAngles::mean_anomaly",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                138,
-                138
+                142,
+                144
               ],
-              "sha256": "9e819e690192e78e0aefd77ad5f7d97649da280223d69385613f55ef78da8d2b",
+              "sha256": "ca5657bdb34db2b7e6877a2b5110a37db4dc73b98b723708001b40f5d23701a5",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 78,
+                "length_lines": 3,
+                "max_line_width": 57,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10624,24 +10518,47 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "1CF4-D96F-4500-DA5D",
+              "stamp": "8A1B-3554-EC40-272D",
               "children": []
-            },
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialShape",
+          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+          "language": "cpp",
+          "lines": [
+            155,
+            177
+          ],
+          "sha256": "e9871025067d8af07bf71fed08138eb66844e194fbc20dcba02896c422b05830",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 6,
+            "length_lines": 23
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "3401-389E-78B0-AEAC",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::period",
+              "name": "astdyn::coordinates::EquinoctialShape::period",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                143,
-                148
+                155,
+                159
               ],
-              "sha256": "447428d33b5946b27f23a0c198d67b633398e18ad9e3d8257557363519ac963b",
+              "sha256": "19cb8b33e31d9c0f32973523e1ae95ae6a123259beb3f41dffb7b2d2fd4e2fc1",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 0,
-                "length_lines": 6,
-                "max_line_width": 67,
+                "length_lines": 5,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10651,24 +10568,24 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0BD3-E406-713D-5A10",
+              "stamp": "97DC-C9A8-9D3F-A070",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::periapsis_distance",
+              "name": "astdyn::coordinates::EquinoctialShape::periapsis_distance",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                153,
-                153
+                162,
+                164
               ],
-              "sha256": "1c78fb4beb8aa19dc86da64735b993432addbaa5fb166360e04732e00f9df907",
+              "sha256": "382b29903d54cef2448a25810977a4c3f03919fd6a18e96432211acce65d4d61",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
-                "length_lines": 1,
-                "max_line_width": 77,
+                "length_lines": 3,
+                "max_line_width": 50,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -10678,23 +10595,50 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0FA9-AD57-F906-D274",
+              "stamp": "6770-BA73-0696-B72B",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::to_keplerian",
+              "name": "astdyn::coordinates::EquinoctialShape::is_circular",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                163,
-                179
+                167,
+                169
               ],
-              "sha256": "45adc64565241c6bd72d710cd04232aecb49e6c263619e1b4f97f9075f10d9a3",
+              "sha256": "777bd1d5078d364206f264ec5d29c5a6f04af88a187481146f18b485de722db0",
               "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 0,
-                "length_lines": 17,
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "09DA-4A2C-031B-E45C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialShape::is_equatorial",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                172,
+                174
+              ],
+              "sha256": "e10148409659c4c937884f4baf4ae67683eca6182c483675ec518adfac3e8a06",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -10705,237 +10649,17 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "DC8C-DBAB-3E96-1683",
+              "stamp": "3D2A-C08F-FA32-BA90",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::from_keplerian",
+              "name": "astdyn::coordinates::EquinoctialShape::is_elliptic",
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                186,
-                204
-              ],
-              "sha256": "5b86562a651a8e13f1236d7e995789433e4e7be6893f128637a2f76d8cf02dd6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 19,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "E657-A205-9B2D-80F1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::to_cartesian",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                210,
-                213
-              ],
-              "sha256": "e727cce99db4bae58e77cf535f5561ecaeca4d299ed8e2383cb0dcbfd184eb52",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 4,
-                "max_line_width": 55,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "6596-C41C-C4F6-F0CC",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::jacobian_to_cartesian",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                241,
-                293
-              ],
-              "sha256": "d6b12b6ff59ea858033662e82eae06c4c002225b7adb07c274398dd2e5eb7213",
-              "metrics": {
-                "cyclomatic_complexity": 9,
-                "parameter_count": 0,
-                "length_lines": 53,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 14,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 14,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 241,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 9,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 241,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 53,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 241,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "BB16-A0AD-FE32-CD0A",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::from_cartesian",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                300,
-                303
-              ],
-              "sha256": "41d240c6b58d26eb78429cf5975c39411ad505f60514f4351dce88e0017d67c6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 4,
-                "max_line_width": 76,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "172B-1488-B40C-AC10",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::is_circular",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                309,
-                309
-              ],
-              "sha256": "911b7357b665c5d07de82e942967d0b5b8e83138ce123b79cd324ed82b53fe8f",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 309,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9A0B-4D2D-2295-B952",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::is_equatorial",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                311,
-                311
-              ],
-              "sha256": "8a529624ac8f763454d2b8aed9c151e98f80caa1e9f76aadc6a2a726f71e1a07",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 1,
-                "length_lines": 1,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 311,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "EBCB-B06F-ADEB-BD11",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::coordinates::EquinoctialElements::is_elliptic",
-              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
-              "language": "cpp",
-              "lines": [
-                313,
-                313
+                177,
+                177
               ],
               "sha256": "b34f16cfd95e22fd809fe56ebc794f04af99d146ddfcdc69ec72a349ebf3d516",
               "metrics": {
@@ -10952,7 +10676,111 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D99E-E0C0-6C29-D243",
+              "stamp": "729E-A34E-9ED1-FF7D",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialElements",
+          "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+          "language": "cpp",
+          "lines": [
+            190,
+            230
+          ],
+          "sha256": "adfbb50ea3546b8e2ab43d60b3de84dd00140b4b161bbee2d1024ceb2ee4dc8c",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 4,
+            "length_lines": 41
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "FBF2-7332-DE8D-8F7E",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::EquinoctialElements",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                190,
+                191
+              ],
+              "sha256": "4dc77fe64130dc3bdbab12af251932b3c371706f6c1bbea09bce68c528cd24c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 2,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "00D4-7C2B-53B4-9E6A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::to_cartesian",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                200,
+                202
+              ],
+              "sha256": "97c4b97379776ebb6d8012067b0fc624822ab777968649787d1c404af114dc75",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 45,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "32F6-3A79-5AFA-E7A1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::from_cartesian",
+              "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
+              "language": "cpp",
+              "lines": [
+                211,
+                213
+              ],
+              "sha256": "b585d30d06b1539162ac07d617af10d5da7a1e27e115fbe746ef6106ed1ed054",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EC9A-3AB6-8F3B-A31B",
               "children": []
             },
             {
@@ -10961,10 +10789,10 @@
               "path": "astdyn/include/astdyn/coordinates/EquinoctialElements.hpp",
               "language": "cpp",
               "lines": [
-                319,
-                333
+                216,
+                230
               ],
-              "sha256": "eff31212980d272d061a24bf10cb376cbd9a29d9fb9a2e746ba0afc2955a0fc6",
+              "sha256": "a0511d59ac647935edaaf424be6c81874074bcd0a2505133a104c17da6673f8f",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
@@ -10979,12 +10807,35 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2ED1-AF4E-FFDC-8C85",
+              "stamp": "1399-C2B4-5B18-B081",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/coordinates/EquinoctialElementsConstants.hpp",
+      "path": "astdyn/include/astdyn/coordinates/EquinoctialElementsConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        24
+      ],
+      "sha256": "4074493c14288eb998f05e6f5382ab9d6f460484496a06f971afa8870728c121",
+      "metrics": {
+        "length_lines": 24,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7FD4-7C9B-D5D1-268F",
+      "children": []
     },
     {
       "kind": "module",
@@ -11545,11 +11396,11 @@
       "language": "cpp",
       "lines": [
         1,
-        71
+        79
       ],
-      "sha256": "37b88ade80f169da569d1e3ad557f9e52a61d81cdd05b8a9bbb1ffe1a71b8eb9",
+      "sha256": "c592de2ed76376b26a789c1d6eb42d05c4a626a254b78469c720fa4761792e84",
       "metrics": {
-        "length_lines": 71,
+        "length_lines": 79,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -11558,7 +11409,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5A8B-0270-CAF3-B05B",
+      "stamp": "AF8C-1D99-2992-560E",
       "children": [
         {
           "kind": "class",
@@ -11566,20 +11417,20 @@
           "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
           "language": "cpp",
           "lines": [
-            21,
-            66
+            22,
+            74
           ],
-          "sha256": "dc393c2caa60b16d9bce183c53086ebd6b06304b35c67c6490e2cbf8644d98be",
+          "sha256": "ca87ed1dacd3848f6370016d0962a87efea0570d603bff4ca725598122183cc4",
           "metrics": {
-            "method_count": 6,
-            "weighted_complexity": 8,
-            "length_lines": 46
+            "method_count": 7,
+            "weighted_complexity": 10,
+            "length_lines": 53
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "BA13-1691-C145-554D",
+          "stamp": "68B1-6D3D-B213-985F",
           "children": [
             {
               "kind": "function",
@@ -11587,8 +11438,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                21,
-                33
+                22,
+                34
               ],
               "sha256": "008cfa198eee747566ca0b71c7198a19403ac8569d858a946629fe1b8d0c9731",
               "metrics": {
@@ -11610,7 +11461,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 21,
+                  "line": 22,
                   "suppressed": false
                 }
               ],
@@ -11626,8 +11477,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                36,
-                38
+                37,
+                39
               ],
               "sha256": "c419c8aa1bb8763f8917540e6d0749bd421b147a6758ced7b46e622d37549cde",
               "metrics": {
@@ -11653,8 +11504,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                41,
-                46
+                42,
+                47
               ],
               "sha256": "7c6d8587089162e7789b4c1e9e78e51c27499e40915d29a964e8cccf6ede0468",
               "metrics": {
@@ -11680,8 +11531,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                49,
-                54
+                50,
+                55
               ],
               "sha256": "1bbd71362422fb894c3a45319e0d404ba52dfab2923e122ab4122170b6304015",
               "metrics": {
@@ -11707,8 +11558,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                57,
-                60
+                58,
+                61
               ],
               "sha256": "dc4af918938ccb12315d6379f0b83611c1196236b1fad24bc5736bf93476d59e",
               "metrics": {
@@ -11734,8 +11585,8 @@
               "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
               "language": "cpp",
               "lines": [
-                63,
-                66
+                64,
+                67
               ],
               "sha256": "af66652d99c831640fdfad5c5780c4196a662841d8a37906b0ca1b15eab629d0",
               "metrics": {
@@ -11753,6 +11604,33 @@
               "level": "gold",
               "certified": true,
               "stamp": "5AC5-567E-C45F-1F69",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::KeplerAnomaly::normalized_angle",
+              "path": "astdyn/include/astdyn/coordinates/KeplerAnomaly.hpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                74
+              ],
+              "sha256": "8da80796d944f9067324fd5d171a18f66214ee220179c7be2b141e71418adac6",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2985-4C79-B804-C8CE",
               "children": []
             }
           ]
@@ -65889,11 +65767,11 @@
       "language": "cpp",
       "lines": [
         1,
-        111
+        106
       ],
-      "sha256": "91b3d3a7da7eff63b58bbd9d89cde52294c7fc99e49e51bc68e713e24a16216d",
+      "sha256": "6aae8eb21697463daaa99f08b77be8ea939026d0710f694149fb7d0768e11eaa",
       "metrics": {
-        "length_lines": 111,
+        "length_lines": 106,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -65902,7 +65780,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "B9DD-11A1-CE01-2172",
+      "stamp": "ADD4-DEBB-1D10-5C34",
       "children": [
         {
           "kind": "class",
@@ -65911,19 +65789,19 @@
           "language": "cpp",
           "lines": [
             30,
-            109
+            104
           ],
-          "sha256": "6c4507f40d4884d6a00a0e97634ee07cb81ae2c8868953e358b0713883eb2f1a",
+          "sha256": "df4e3c3d894b030fce503618fad239d0be030b5d16b1e1222487460cd45f8231",
           "metrics": {
-            "method_count": 9,
-            "weighted_complexity": 18,
-            "length_lines": 80
+            "method_count": 8,
+            "weighted_complexity": 16,
+            "length_lines": 75
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "1D94-AFC0-07E2-2F12",
+          "stamp": "9562-D192-427F-B1F5",
           "children": [
             {
               "kind": "function",
@@ -66116,45 +65994,18 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::coordinates::normalized_angle",
-              "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
-              "language": "cpp",
-              "lines": [
-                89,
-                93
-              ],
-              "sha256": "4e6a6a34be62019ec7c6da4b443c8513c06bfa880e523342d3df15b085d90eb9",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 50,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "11F1-3019-0433-C917",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::coordinates::keplerian_values_of",
               "path": "astdyn/src/coordinates/CartesianToKeplerian.cpp",
               "language": "cpp",
               "lines": [
-                97,
-                109
+                91,
+                104
               ],
-              "sha256": "dc0230964fb5fd9b2f1ece47cc89ee5709534e0c5d3898d3917965ef9f6347dc",
+              "sha256": "7cbed35cb7a002adc0fd0c5326344b50c2fa496233a2bde2750da5593558c097",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 13,
+                "length_lines": 14,
                 "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -66165,7 +66016,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4F8C-37D8-D4D8-34B6",
+              "stamp": "9168-396C-86BE-81EF",
               "children": []
             }
           ]
@@ -66456,6 +66307,481 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/coordinates/CometaryElements.cpp",
+      "path": "astdyn/src/coordinates/CometaryElements.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        176
+      ],
+      "sha256": "3bb6a54884676fcada7eacd47bb495a364ff8ec6f2d6ebb5f9f53cfa5eda67f4",
+      "metrics": {
+        "length_lines": 176,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8D49-024B-5AAD-252D",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates",
+          "path": "astdyn/src/coordinates/CometaryElements.cpp",
+          "language": "cpp",
+          "lines": [
+            23,
+            107
+          ],
+          "sha256": "6fd367253ad90f03d8747d353d5f73f289da792400045aebfb9d1d4433406e69",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 15,
+            "length_lines": 85
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "62F0-2E21-2DFE-5EB7",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::seconds_since_perihelion",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                25
+              ],
+              "sha256": "a35fb91733d463a09b2410bbc543918e03f6a830b514c6ff338ebf970667644f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4E9A-A602-CF1B-AB52",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::barker_parameter",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                31
+              ],
+              "sha256": "7e792b25691fb459ebf54311eaa5f0b64f2e96d0d53868cbd735202042bee282",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8AF0-EAE2-8DA4-2C1D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::parabolic_true_anomaly",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                38
+              ],
+              "sha256": "aee1bf999c519e1eb042a23f885efda27bffa78e22505a47c31c38b7fd0d1cc5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1704-84DC-31B3-4CB2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::hyperbolic_anomaly",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                56
+              ],
+              "sha256": "fbd0f1c3b86f7c13a3bc9f138178d79a2b3fc9cbc92c090765d90b1291fc7165",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A38E-4068-CB18-A9D3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::hyperbolic_true_anomaly",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                62
+              ],
+              "sha256": "55bfb8193545c5192577adb65eea7e9b3fc6fce36be25e5c9e04b1ea6c765c71",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "41A7-D567-5D83-54D2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::elliptic_true_anomaly",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                76
+              ],
+              "sha256": "f6940eaf69986408f365bb10fe9e186c4cd840d24e5746decc53ee60e59ba056",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1E4F-1B8C-2554-83AD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::perifocal_axes",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                78,
+                85
+              ],
+              "sha256": "98c3223056e7851559b904909172364d3c3de04e433a3b58e193e2a76f5e0166",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E3FC-D4FD-D628-47E6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::along_axes",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                88,
+                92
+              ],
+              "sha256": "1f6d76904f2dacdc746da1b18cafd9f470a788857813825d52ff890046c31bbb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 5,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C40D-0543-0384-9261",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::open_orbit_state",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                96,
+                107
+              ],
+              "sha256": "685126b7cae7c98020fcbc09fb4c8c91c3df27d0c7a06a63a3c634da439cc55d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "87CB-5F08-21F5-C96E",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::CometaryElements",
+          "path": "astdyn/src/coordinates/CometaryElements.cpp",
+          "language": "cpp",
+          "lines": [
+            111,
+            173
+          ],
+          "sha256": "56f03fec434db5df65d1c664915e895f60f00b7abae35206677ca07d7f192d78",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 13,
+            "length_lines": 63
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "05EC-D680-9A7B-E956",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::mean_anomaly_at_time",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                111,
+                118
+              ],
+              "sha256": "cbd312bbd6869572d97483ec95f90f6fd5502aa085d87d27e56ac3a1be7b5c7e",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0B82-03CA-559C-875F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::to_keplerian",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                125
+              ],
+              "sha256": "8c1b9925bdb8255c82cf269fad8728e5d234218f211270c6db6f667645b4bfcc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EAD9-2822-A29C-1BBD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::from_keplerian",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                127,
+                133
+              ],
+              "sha256": "0b308c872641c13f16a684a8b89a52bc65ae252eaaf96780d65e0880188b8817",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7ACC-9745-C0F6-35AC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::true_anomaly_at_time",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                135,
+                145
+              ],
+              "sha256": "96ab479538e34baacbfc588621579ba788830eeba7bce1157d1706da4e78fa1b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5A81-6136-BD95-4018",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::to_cartesian",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                147,
+                150
+              ],
+              "sha256": "68f4c672606809536bcaa18e1b6502dd4659c012f95c01889282754c65fafb95",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4E69-0E9C-48EE-5603",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::CometaryElements::to_string",
+              "path": "astdyn/src/coordinates/CometaryElements.cpp",
+              "language": "cpp",
+              "lines": [
+                152,
+                173
+              ],
+              "sha256": "fd500649abb689ba35077e6f0ad278d91a83a2ba482b6742375c070131463758",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 22,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D45C-7532-7C3D-12D5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/coordinates/ElementaryRotations.hpp",
       "path": "astdyn/src/coordinates/ElementaryRotations.hpp",
       "language": "cpp",
@@ -66576,6 +66902,238 @@
               "level": "gold",
               "certified": true,
               "stamp": "8C3F-7E53-0B7D-E9E9",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/coordinates/EquinoctialElements.cpp",
+      "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        90
+      ],
+      "sha256": "2538b086f11a8b953a3681cfbfa05bd7103dc8584d76705faafe5dbe86b6ed6d",
+      "metrics": {
+        "length_lines": 90,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "90A1-7778-86BE-4059",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates",
+          "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+          "language": "cpp",
+          "lines": [
+            26,
+            53
+          ],
+          "sha256": "ec00f5287e986e81505969ffa424c273e7d8f0cd31c31776f085a3b0337a31fd",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 4,
+            "length_lines": 28
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9223-A654-F0AA-03D8",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::equinoctial_steps",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                26,
+                35
+              ],
+              "sha256": "082c8076a6d7aa171f2f7778fc3766c850e5a512df0c21e43c93359e1b738bf2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9AB8-3782-21A0-F93D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::shifted_cartesian",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                42
+              ],
+              "sha256": "ff3484f06521e1b731e591f2f12421c25ff9652039b8453c7ff8cf0eaf47e806",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E0C6-6A98-EC7C-191A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::central_difference",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                53
+              ],
+              "sha256": "d3b2a99b80f57ecb73b865800eb2438968197513dee3a18ee2766cffbbf6d953",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B427-2664-9C48-F045",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::coordinates::EquinoctialElements",
+          "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+          "language": "cpp",
+          "lines": [
+            57,
+            87
+          ],
+          "sha256": "240abc172082a77cbb175700edca57591e63590278d35c7c0b5bc01ac2195aef",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 4,
+            "length_lines": 31
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9C58-622A-63B6-B82F",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::to_keplerian",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                63
+              ],
+              "sha256": "a307f1a4a7fe45810e2af5b0d6a5b236f35472ef9ebd39df04eda1661ecc93fe",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 7,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CCF7-54D7-8FC6-4283",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::from_keplerian",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                74
+              ],
+              "sha256": "13939ed7cd5ecfed3f5d1f9a4b72816c241f99cf73ec8f6e4a80ff176a51a013",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5A90-C6F1-BBD5-73E2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::coordinates::EquinoctialElements::jacobian_to_cartesian",
+              "path": "astdyn/src/coordinates/EquinoctialElements.cpp",
+              "language": "cpp",
+              "lines": [
+                78,
+                87
+              ],
+              "sha256": "11670b475f9cc20dbce4af5e0dc0b6076e6780459d4f73489fdc26b36e898db7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "73B1-8CB4-6848-01AF",
               "children": []
             }
           ]
@@ -89945,11 +90503,11 @@
       "language": "cpp",
       "lines": [
         1,
-        122
+        123
       ],
-      "sha256": "eb976b266bec9d695ccbf0bd88659413403c95735494c5b69c8eb98c04526fe0",
+      "sha256": "e2d9da65da5904c2d36998ef06a07c685ba98a74712a80f37a0c064468487e63",
       "metrics": {
-        "length_lines": 122,
+        "length_lines": 123,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -89958,7 +90516,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5D0B-76B9-F96D-26D1",
+      "stamp": "1032-1C54-585F-BDFD",
       "children": [
         {
           "kind": "class",
@@ -89967,19 +90525,19 @@
           "language": "cpp",
           "lines": [
             25,
-            120
+            121
           ],
-          "sha256": "379acdad1e3ef2f2180d45b954ccb171f382a0184254c2b248485d922fc6bc8e",
+          "sha256": "dbc0c13b1a6548257736c0752257b788aa8b2fcaa04ae8f134c2f36bfb92e189",
           "metrics": {
             "method_count": 6,
             "weighted_complexity": 18,
-            "length_lines": 96
+            "length_lines": 97
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "D3E7-0376-6552-BA86",
+          "stamp": "31CE-8941-FCB3-2B6A",
           "children": [
             {
               "kind": "function",
@@ -90015,13 +90573,13 @@
               "language": "cpp",
               "lines": [
                 33,
-                49
+                50
               ],
-              "sha256": "d45a3e9a117fed61017dcee7a035246bc71ae9fef90fd7b06abfeec9945150b4",
+              "sha256": "5b0197f91a4b64a20f44724db2a66aafa8c998ae027fb5f5f6c66f8918f87df7",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 17,
+                "length_lines": 18,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -90032,7 +90590,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "495A-A793-928D-3D49",
+              "stamp": "DC7C-8A87-93D4-74C0",
               "children": []
             },
             {
@@ -90041,8 +90599,8 @@
               "path": "astdyn/src/pipeline/Orbit.cpp",
               "language": "cpp",
               "lines": [
-                51,
-                72
+                52,
+                73
               ],
               "sha256": "c8860febf7cfb409a1ab986d1ea70e12a77589f1ca68f8dec75ecd7ca05883a8",
               "metrics": {
@@ -90068,8 +90626,8 @@
               "path": "astdyn/src/pipeline/Orbit.cpp",
               "language": "cpp",
               "lines": [
-                81,
-                102
+                82,
+                103
               ],
               "sha256": "7b4b66a1d5178ce454786cdbb6572252b6f28c42f5c64ba45238fc0e19accc35",
               "metrics": {
@@ -90095,8 +90653,8 @@
               "path": "astdyn/src/pipeline/Orbit.cpp",
               "language": "cpp",
               "lines": [
-                104,
-                112
+                105,
+                113
               ],
               "sha256": "ebf5662103f4f468af1317b2c3a24df6cfa88878170d7149bc7ec358e77f46ef",
               "metrics": {
@@ -90122,8 +90680,8 @@
               "path": "astdyn/src/pipeline/Orbit.cpp",
               "language": "cpp",
               "lines": [
-                114,
-                120
+                115,
+                121
               ],
               "sha256": "60da335411db64dd04820c7e81ca54f58fff2d7c1b6a93617dcf27a5a75985c9",
               "metrics": {
@@ -90145,7 +90703,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 114,
+                  "line": 115,
                   "suppressed": false
                 }
               ],
@@ -90163,8 +90721,8 @@
           "path": "astdyn/src/pipeline/Orbit.cpp",
           "language": "cpp",
           "lines": [
-            74,
-            79
+            75,
+            80
           ],
           "sha256": "ae55e90ee8e10aaaf7a89c3c8b54a614f50df84924bd00387e2a0c86f2c79ed7",
           "metrics": {
@@ -90184,8 +90742,8 @@
               "path": "astdyn/src/pipeline/Orbit.cpp",
               "language": "cpp",
               "lines": [
-                74,
-                79
+                75,
+                80
               ],
               "sha256": "ce53374c82b22aa003113c1b54e8de2a3c5c51c748299e02de150633d01c83ca",
               "metrics": {
@@ -90452,11 +91010,11 @@
       "language": "cpp",
       "lines": [
         1,
-        145
+        147
       ],
-      "sha256": "3960183a8d8c8691c9767a6ba29380afab794b762e0715cb6e6c610e86e2c870",
+      "sha256": "a5859883420d497bd0b388eee119223abab08e069b8e6ccd9586d1ed630e9a32",
       "metrics": {
-        "length_lines": 145,
+        "length_lines": 147,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -90465,7 +91023,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "E6B8-1D4D-05A8-0A33",
+      "stamp": "6A50-BB7D-05A4-F2FA",
       "children": [
         {
           "kind": "class",
@@ -90474,19 +91032,19 @@
           "language": "cpp",
           "lines": [
             16,
-            143
+            145
           ],
-          "sha256": "7ab474ff5213d2d0d35fddb4be1c717b8fc03c2010873a877d915514f2e4d2a8",
+          "sha256": "626ec44692f8a96f690896388cc2d87017678c944f4637ed92140741cf529cd4",
           "metrics": {
             "method_count": 10,
             "weighted_complexity": 20,
-            "length_lines": 128
+            "length_lines": 130
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "2793-5909-3537-3D35",
+          "stamp": "0EF4-71CF-3373-A58C",
           "children": [
             {
               "kind": "function",
@@ -90522,13 +91080,13 @@
               "language": "cpp",
               "lines": [
                 22,
-                43
+                45
               ],
-              "sha256": "a4216cc52acc368792c5aa8933a3fb4a861229e6dba64c3518007d495b24a9d3",
+              "sha256": "c5fe15b81a771fd67c5e0c9ecb000488bc164e7989035ce81951af0b089073b3",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 22,
+                "length_lines": 24,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -90539,7 +91097,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2226-86F5-A9E9-0D52",
+              "stamp": "D8E0-EB1B-0C56-B51B",
               "children": []
             },
             {
@@ -90548,8 +91106,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                50,
-                62
+                52,
+                64
               ],
               "sha256": "1a29a55676c28ed2589d7bcfac2b99709e021f457307a058ab1ad4c744d17687",
               "metrics": {
@@ -90575,8 +91133,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                66,
-                73
+                68,
+                75
               ],
               "sha256": "1f98729e36d9fb86a79aecca55d726c8a90437974625beff910f2e5f9fa3f998",
               "metrics": {
@@ -90602,8 +91160,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                75,
-                87
+                77,
+                89
               ],
               "sha256": "c97a274c5892e6341f2d7ed01854660d826bc86d984d0fe229d5454a7408aff3",
               "metrics": {
@@ -90629,8 +91187,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                89,
-                93
+                91,
+                95
               ],
               "sha256": "bcacdc58b13636c5023f474e4470a2f8614da3256a6f53f399122adcd59033ae",
               "metrics": {
@@ -90656,8 +91214,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                95,
-                107
+                97,
+                109
               ],
               "sha256": "25c8d2209f5f75e4017995ae17fba36094f2b05feaacc3b36f8ee76c62328178",
               "metrics": {
@@ -90679,7 +91237,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 95,
+                  "line": 97,
                   "suppressed": false
                 }
               ],
@@ -90695,8 +91253,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                109,
-                122
+                111,
+                124
               ],
               "sha256": "e962b4202ac09a191396221d59f325dc3d1a63929c2375917ac51342c3cfeb23",
               "metrics": {
@@ -90722,8 +91280,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                124,
-                132
+                126,
+                134
               ],
               "sha256": "65dbfe0d197c082a9123ee812e1a94c0da08c08784db326404f00eefa0a7a85d",
               "metrics": {
@@ -90749,8 +91307,8 @@
               "path": "astdyn/src/pipeline/Search.cpp",
               "language": "cpp",
               "lines": [
-                134,
-                143
+                136,
+                145
               ],
               "sha256": "fd095e02d771e80154e327dc06ff869b3043080fca1d1b9cf057d6667c61b6c7",
               "metrics": {
@@ -109605,11 +110163,11 @@
       "language": "cpp",
       "lines": [
         1,
-        263
+        264
       ],
-      "sha256": "b33aeb196607f5750303b2218e1fb5e761630df061d85313f96dedb13bb3ab73",
+      "sha256": "793773c424caf9368e336bb708f71e8eaa8c0f1232c06b1a3fcda312719dd4cf",
       "metrics": {
-        "length_lines": 263,
+        "length_lines": 264,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -109618,7 +110176,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "9D4D-2C50-6D13-B731",
+      "stamp": "E322-BFDE-4B9A-3C73",
       "children": [
         {
           "kind": "function",
@@ -109789,13 +110347,13 @@
           "language": "cpp",
           "lines": [
             138,
-            159
+            160
           ],
-          "sha256": "c76d934463ccb74b948f575bb7593edd24f81c5c49a4638c3b5b284a87197324",
+          "sha256": "1ad45c15fe3a36f81d5e3ac47fcb65bcf6b9eb6db9a532394df36b3cfe5d05d5",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
-            "length_lines": 22,
+            "length_lines": 23,
             "max_line_width": 78,
             "generic_name": false,
             "swallowed_errors": 0,
@@ -109806,7 +110364,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "2AAA-0D0B-0BDF-CA54",
+          "stamp": "CAC6-1193-5B29-E577",
           "children": []
         },
         {
@@ -109815,8 +110373,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            173,
-            180
+            174,
+            181
           ],
           "sha256": "26938f3c33abe4bd2ad53baad8f10e5d61069650bc28ae5f5ec96dfbc709a227",
           "metrics": {
@@ -109842,8 +110400,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            182,
-            186
+            183,
+            187
           ],
           "sha256": "563a789fd313294b5932ad00f723c8a5d50adfdc4ea94b861d7d030e10fd8614",
           "metrics": {
@@ -109869,8 +110427,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            188,
-            192
+            189,
+            193
           ],
           "sha256": "2b49516b9c477a24f96e73d39643217a09392be012e289201468dfc7c4eb4431",
           "metrics": {
@@ -109896,8 +110454,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            194,
-            214
+            195,
+            215
           ],
           "sha256": "e9b06d7f506aa90b99ce3550828d54b84572b775f5a79a1c654f5a9bc8dd103b",
           "metrics": {
@@ -109923,8 +110481,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            216,
-            220
+            217,
+            221
           ],
           "sha256": "2fabeab42f268318fafcdac4a0b64ec057dba0840ab5b3a6aee7ba6c24d87cac",
           "metrics": {
@@ -109950,8 +110508,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            222,
-            227
+            223,
+            228
           ],
           "sha256": "145fff95b6bc741208ad51b7e6808a9b40a6c7dfe08354fa49b046f8478c1c17",
           "metrics": {
@@ -109977,8 +110535,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            230,
-            252
+            231,
+            253
           ],
           "sha256": "0bbb215184ab4dea51b7132ab84a0b751cb6c93a3b8a9cbce02374c8e418a8d6",
           "metrics": {
@@ -110004,8 +110562,8 @@
           "path": "astdyn/validation/astdyn_validation.cpp",
           "language": "cpp",
           "lines": [
-            256,
-            263
+            257,
+            264
           ],
           "sha256": "c6fd66eeffecc05e2a158f39f42df332a2b73d62ea8ea9d6e76bee819bc12e12",
           "metrics": {
@@ -111681,5 +112239,5 @@
       "children": []
     }
   ],
-  "certificate_id": "38BE-C8AC-900C-20E4"
+  "certificate_id": "962E-E0BE-CA25-9B76"
 }

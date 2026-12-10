@@ -34,7 +34,8 @@ astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit) {
     io::CovarianceIO::to_si(orbit);
     const auto equinoctial = std::apply(
         [](auto... value) {
-            return coordinates::EquinoctialElements(value...);
+            return coordinates::EquinoctialElements(
+                coordinates::EquinoctialElementValues{value...});
         },
         six_values(orbit.elements));
     const astdyn::Matrix6d jacobian = equinoctial.jacobian_to_cartesian();

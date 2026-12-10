@@ -25,8 +25,10 @@ FallbackCovariance covariance_from_eq1(const std::string& path) {
     io::CovarianceIO::to_si(orbit);  // a -> km, lambda -> rad
     const auto& elements = orbit.elements;
     coordinates::EquinoctialElements equinoctial(
-        elements(0), elements(1), elements(2), elements(EQUINOCTIAL_P_INDEX),
-        elements(EQUINOCTIAL_Q_INDEX), elements(MEAN_LONGITUDE_INDEX));
+        coordinates::EquinoctialElementValues{
+            elements(0), elements(1), elements(2),
+            elements(EQUINOCTIAL_P_INDEX), elements(EQUINOCTIAL_Q_INDEX),
+            elements(MEAN_LONGITUDE_INDEX)});
     const auto state_km = equinoctial.to_cartesian();
     const auto epoch =
         time::to_tdb(time::EpochTT::from_mjd(orbit.epoch_mjd_tt));

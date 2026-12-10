@@ -7,6 +7,7 @@
 
 #include <cmath>
 
+#include "astdyn/core/Constants.hpp"
 #include "astdyn/coordinates/KeplerianElementsConstants.hpp"
 
 namespace astdyn::coordinates {
@@ -63,6 +64,13 @@ struct KeplerAnomaly {
     static double true_to_mean_anomaly(double nu, double e) {
         double E = true_to_eccentric_anomaly(nu, e);
         return eccentric_to_mean_anomaly(E, e);
+    }
+
+    /** @brief Angle reduced to [0, 2π). */
+    static double normalized_angle(double angle) {
+        angle = std::fmod(angle, 2.0 * constants::PI);
+        if (angle < 0.0) angle += 2.0 * constants::PI;
+        return angle;
     }
 };
 

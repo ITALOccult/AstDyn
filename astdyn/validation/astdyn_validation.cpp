@@ -139,10 +139,11 @@ InitialCovariance astdys_covariance(const std::string& eq1_path) {
     auto orbit = io::CovarianceIO::read_eq1(eq1_path);
     io::CovarianceIO::to_si(orbit);
     const coordinates::EquinoctialElements equinoctial(
-        orbit.elements(0), orbit.elements(1), orbit.elements(2),
-        orbit.elements(EQUINOCTIAL_P_INDEX),
-        orbit.elements(EQUINOCTIAL_Q_INDEX),
-        orbit.elements(MEAN_LONGITUDE_INDEX));
+        coordinates::EquinoctialElementValues{
+            orbit.elements(0), orbit.elements(1), orbit.elements(2),
+            orbit.elements(EQUINOCTIAL_P_INDEX),
+            orbit.elements(EQUINOCTIAL_Q_INDEX),
+            orbit.elements(MEAN_LONGITUDE_INDEX)});
     const Matrix6d jacobian = equinoctial.jacobian_to_cartesian();
     Vector6d km_to_au_day;
     km_to_au_day << Eigen::Vector3d::Constant(1.0 / constants::AU),

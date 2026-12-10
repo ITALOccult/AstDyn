@@ -86,12 +86,6 @@ double true_anomaly_of(const OrbitVectors& o) {
     return std::atan2(o.r.y(), o.r.x());
 }
 
-double normalized_angle(double angle) {
-    angle = std::fmod(angle, 2.0 * constants::PI);
-    if (angle < 0.0) angle += 2.0 * constants::PI;
-    return angle;
-}
-
 }  // namespace
 
 KeplerianElementValues keplerian_values_of(const CartesianState& state) {
@@ -102,9 +96,10 @@ KeplerianElementValues keplerian_values_of(const CartesianState& state) {
         semi_major_axis_of(o, mu),
         o.e,
         inclination_of(o),
-        normalized_angle(ascending_node_of(o)),
-        normalized_angle(periapsis_argument_of(o)),
-        normalized_angle(KeplerAnomaly::true_to_mean_anomaly(nu, o.e)),
+        KeplerAnomaly::normalized_angle(ascending_node_of(o)),
+        KeplerAnomaly::normalized_angle(periapsis_argument_of(o)),
+        KeplerAnomaly::normalized_angle(
+            KeplerAnomaly::true_to_mean_anomaly(nu, o.e)),
         mu};
 }
 
