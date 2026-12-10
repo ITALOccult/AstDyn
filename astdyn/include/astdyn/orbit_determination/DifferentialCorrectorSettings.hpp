@@ -1,0 +1,47 @@
+/**
+ * @file DifferentialCorrectorSettings.hpp
+ * @brief Settings of the differential corrector (defaults only).
+ */
+
+#ifndef ASTDYN_ORBIT_DETERMINATION_DIFFERENTIAL_CORRECTOR_SETTINGS_HPP
+#define ASTDYN_ORBIT_DETERMINATION_DIFFERENTIAL_CORRECTOR_SETTINGS_HPP
+
+#include "astdyn/core/IOCConfig.hpp"
+#include "astdyn/core/physics_types.hpp"
+
+namespace astdyn::orbit_determination {
+
+/// Iteration limits, outlier rejection and line search of a fit.
+struct DifferentialCorrectorSettings {
+    int max_iterations = 20;
+    physics::Distance convergence_tolerance = physics::Distance::from_au(1e-6);
+    double outlier_sigma = 3.0;
+    double outlier_max_sigma = 10.0;
+    double outlier_min_sigma = 3.0;
+    bool reject_outliers = true;
+    bool compute_covariance = true;
+    bool verbose = false;
+    bool use_line_search = true;
+    double line_search_min_alpha = 1e-4;
+    int outlier_ramp_steps =
+        3;  ///< Iterazioni per passare da
+            ///< outlier_max_sigma a outlier_min_sigma.
+            ///< Slegato da max_iterations, che e' un
+            ///< limite di sicurezza e non deve
+            ///< influenzare quali osservazioni si scartano.
+    int max_line_search_steps =
+        5;  ///< Tetto ai dimezzamenti di alpha: ogni
+            ///< tentativo costa una propagazione completa,
+            ///< e da 1 a 1e-4 sarebbero 14 tentativi.
+    double rms_tolerance_arcsec = 0.001;
+    bool check_energy_barrier = true;
+    double energy_barrier_fraction = 0.5;
+
+    /// The defaults overridden by the diffcorr.* keys of @p cfg.
+    static DifferentialCorrectorSettings from_config(
+        const core::IOCConfig& cfg);
+};
+
+}  // namespace astdyn::orbit_determination
+
+#endif  // ASTDYN_ORBIT_DETERMINATION_DIFFERENTIAL_CORRECTOR_SETTINGS_HPP
