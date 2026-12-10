@@ -39,7 +39,7 @@ FallbackCovariance covariance_from_eq1(const std::string& path) {
                 epoch,
                 {position_m(0), position_m(1), position_m(2), velocity_m_s(0),
                  velocity_m_s(1), velocity_m_s(2)},
-                physics::GravitationalParameter::from_si(constants::GMS_SI))};
+                physics::GravitationalParameter::sun())};
 }
 
 struct GeoPoint {

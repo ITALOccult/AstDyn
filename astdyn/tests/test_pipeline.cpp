@@ -158,6 +158,14 @@ TEST(PipelineUncertainty, Eq1CovarianceFileCarriesItsState) {
     EXPECT_TRUE(fallback.covariance_au_day.isApprox(*orbit.covariance_au_day, 1e-12));
 }
 
+TEST(PipelineUncertainty, Eq1CovarianceStateUsesTheSunGmInSi) {
+    const FallbackCovariance fallback =
+        read_covariance_file(kEq1WithCovariance);
+    ASSERT_TRUE(fallback.state.has_value());
+    EXPECT_DOUBLE_EQ(fallback.state->gm.to_m3_s2(),
+                     physics::GravitationalParameter::sun().to_m3_s2());
+}
+
 TEST(PipelineFilters, ObserverFilterKeepsNearbyPaths) {
     const std::vector<Candidate> candidates = {candidate_centred_at(45.0, 10.0, 1),
                                                candidate_centred_at(-30.0, 150.0, 2)};
