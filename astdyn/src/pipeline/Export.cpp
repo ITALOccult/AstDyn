@@ -3,6 +3,7 @@
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
 #include "astdyn/catalog/GaiaToJohnson.hpp"
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
+#include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/io/OccultationJSONIO.hpp"
 #include "astdyn/io/OccultationXMLIO.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <iostream>
 
 namespace astdyn::pipeline {
 
@@ -88,6 +90,9 @@ static catalog::StarPhotometry fotometria_gaia(const catalog::Star& stella) {
         return fotometria;
     if (auto da_archivio = catalog::GaiaDR3Catalog::instance().fetch_photometry(stella.source_id))
         return *da_archivio;
+    if (io::is_offline_mode())
+        std::cerr << "[stelle] off-line: Gaia DR3 " << stella.source_id
+                  << " senza BP/RP locali, V = G (nessun colore)\n";
     return fotometria;
 }
 

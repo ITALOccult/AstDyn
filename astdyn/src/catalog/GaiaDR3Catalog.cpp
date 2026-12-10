@@ -648,7 +648,9 @@ std::optional<StarPhotometry> GaiaDR3Catalog::fetch_photometry(int64_t source_id
     }
     sqlite3* cache = open_error_cache();
     auto photometry = photometry_cache_read(cache, source_id);
-    if (!photometry) {
+    // Off line the archive is never asked: colours are optional (V falls back
+    // to G), so a missing one is not a reason to refuse the whole run.
+    if (!photometry && !io::is_offline_mode()) {
         photometry = photometry_from_archive(source_id);
         if (photometry) photometry_cache_write(cache, source_id, *photometry);
     }

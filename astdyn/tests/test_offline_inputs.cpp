@@ -184,3 +184,26 @@ TEST(PathUtils, ExpandsOnlyALeadingTilde) {
     EXPECT_EQ(io::expand_home("~other/x.bsp"), "~other/x.bsp");
     EXPECT_EQ(io::expand_home("de440s.bsp"), "de440s.bsp");
 }
+
+TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
+    // The local SQLite extract has G only: off line, a star without BP/RP must
+    // not send the export to the Gaia archive (which would end the run with 3).
+    const auto home = std::filesystem::temp_directory_path() / "astdyn_offline_photometry";
+    std::filesystem::create_directories(home / ".ioccultcalc");
+    const char* old_home = std::getenv("HOME");
+    const std::string saved_home = old_home ? old_home : "";
+    setenv("HOME", home.c_str(), 1);
+    const auto db = home / "gaia_dr3_empty.db";
+    { std::ofstream touch(db); }
+    const std::string config = std::string(R"({"catalog_type":"sqlite_dr3","sqlite_file_path":")") +
+                               db.string() + R"("})";
+    catalog::GaiaDR3Catalog::initialize(config);
+    io::set_offline_mode(true);
+    std::optional<catalog::StarPhotometry> photometry;
+    EXPECT_NO_THROW(photometry = catalog::GaiaDR3Catalog::instance().fetch_photometry(3363101199707149440LL));
+    EXPECT_FALSE(photometry.has_value());
+    io::set_offline_mode(false);
+    catalog::GaiaDR3Catalog::shutdown();
+    if (old_home) setenv("HOME", saved_home.c_str(), 1);
+    std::filesystem::remove_all(home);
+}

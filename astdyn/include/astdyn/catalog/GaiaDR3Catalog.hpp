@@ -208,7 +208,8 @@ public:
      *
      * The local SQLite extract stores G only, but Occult4 and OccultWatcher
      * need colours for Johnson V and R. Same path as the errors: local cache
-     * first, then one archive query by source_id.
+     * first, then one archive query by source_id. In off-line mode the archive
+     * is never asked: a star missing from the cache gives std::nullopt.
      */
     [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(int64_t source_id) const;
 
