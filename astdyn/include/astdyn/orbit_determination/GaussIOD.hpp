@@ -30,6 +30,7 @@
 #include "astdyn/astrometry/sky_types.hpp"
 #include "astdyn/core/frame_tags.hpp"
 #include <vector>
+#include <array>
 #include <optional>
 
 namespace astdyn::orbit_determination {
@@ -77,6 +78,11 @@ struct GaussIODResult {
      */
     void print_summary() const;
 };
+
+namespace gauss_iod {
+struct GaussGeometry;
+struct SlantRanges;
+}  // namespace gauss_iod
 
 /**
  * @brief Gauss method for Initial Orbit Determination
@@ -149,50 +155,33 @@ private:
     Eigen::Vector3d compute_line_of_sight(astrometry::RightAscension ra,
                                           astrometry::Declination dec) const;
 
-    /**
-     * @brief Solve Gauss polynomial for slant ranges
-     *
-     * Uses 8th order polynomial to iteratively refine slant ranges.
-     *
-     * @param tau1 Time interval t2-t1 [days]
-     * @param tau3 Time interval t3-t2 [days]
-     * @param l1 Line of sight vector at obs 1
-     * @param l2 Line of sight vector at obs 2
-     * @param l3 Line of sight vector at obs 3
-     * @param R1 Earth position at obs 1 [AU]
-     * @param R2 Earth position at obs 2 [AU]
-     * @param R3 Earth position at obs 3 [AU]
-     * @param[out] rho1 Slant range at obs 1 [AU]
-     * @param[out] rho2 Slant range at obs 2 [AU]
-     * @param[out] rho3 Slant range at obs 3 [AU]
-     * @param[out] iterations Number of iterations
-     * @return true if converged
-     */
-    bool solve_slant_ranges(
-        time::TimeDuration tau1, time::TimeDuration tau3,
-        const Eigen::Vector3d& l1, const Eigen::Vector3d& l2,
-        const Eigen::Vector3d& l3,
-        const math::Vector3<core::GCRF, physics::Distance>& R1,
-        const math::Vector3<core::GCRF, physics::Distance>& R2,
-        const math::Vector3<core::GCRF, physics::Distance>& R3,
-        physics::Distance& rho1, physics::Distance& rho2,
-        physics::Distance& rho3, int& iterations);
+    using ObserverPosition = math::Vector3<core::GCRF, physics::Distance>;
+    using ObservationTriple =
+        std::array<const observations::OpticalObservation*, IOD_OBSERVATIONS>;
+    using ObserverTriple = std::array<ObserverPosition, IOD_OBSERVATIONS>;
 
-    /**
-     * @brief Compute Lagrange coefficients
-     *
-     * f and g functions for two-body propagation.
-     *
-     * @param r Position vector [AU]
-     * @param v Velocity vector [AU/day]
-     * @param dt Time interval [days]
-     * @param mu Gravitational parameter [AU³/day²]
-     * @return (f, g) coefficients
-     */
-    std::pair<double, double> compute_f_g_coefficients(
-        const math::Vector3<core::GCRF, physics::Distance>& r,
-        const math::Vector3<core::GCRF, physics::Velocity>& v, double dt,
-        double mu) const;
+    /// Observer position; throws without an ephemeris.
+    ObserverPosition observer_position(
+        const observations::OpticalObservation& obs) const;
+
+    /// Earth position plus the observatory displacement, when known.
+    ObserverPosition topocentric_position(
+        const observations::OpticalObservation& obs) const;
+
+    /// Time intervals, lines of sight and observer positions [AU].
+    gauss_iod::GaussGeometry geometry_of(
+        const ObservationTriple& obs, const ObserverTriple& observers) const;
+
+    /// Fills ranges, iterations and the middle state of a converged solve.
+    void fill_solution(GaussIODResult& result,
+                       const gauss_iod::GaussGeometry& geometry,
+                       const ObserverTriple& observers,
+                       const gauss_iod::SlantRanges& ranges) const;
+
+    /// Middle observation closest to the centre of the arc [i, k].
+    std::optional<int> middle_observation(
+        const std::vector<observations::OpticalObservation>& observations,
+        int i, int k) const;
 };
 
 }  // namespace astdyn::orbit_determination

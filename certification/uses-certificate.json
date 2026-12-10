@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 507,
-      "none": 26
+      "gold": 511,
+      "none": 25
     },
     "class": {
-      "gold": 495,
-      "none": 48,
+      "gold": 499,
+      "none": 46,
       "silver": 1
     },
     "function": {
-      "gold": 2785,
-      "none": 237,
+      "gold": 2806,
+      "none": 231,
       "silver": 3
     }
   },
@@ -34411,11 +34411,11 @@
       "language": "cpp",
       "lines": [
         1,
-        200
+        189
       ],
-      "sha256": "1c7db83a0f1e21bd3d6edb37cb0d504e50bd45640526c592ff706147a92ffa41",
+      "sha256": "4e9a4851eea7797d119a79392347d627072fa2bf8493e89b60b6c3ac71ba2428",
       "metrics": {
-        "length_lines": 200,
+        "length_lines": 189,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -34424,7 +34424,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "8F8F-776B-70D3-F828",
+      "stamp": "68CE-3CDC-F7F0-7103",
       "children": [
         {
           "kind": "class",
@@ -34432,8 +34432,8 @@
           "path": "astdyn/include/astdyn/orbit_determination/GaussIOD.hpp",
           "language": "cpp",
           "lines": [
-            124,
-            125
+            130,
+            131
           ],
           "sha256": "f74a8a8e92cf41d778d14861e2ddadcfaf83ae0a46b196c0f7cdbb0408576a50",
           "metrics": {
@@ -34453,8 +34453,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/GaussIOD.hpp",
               "language": "cpp",
               "lines": [
-                124,
-                124
+                130,
+                130
               ],
               "sha256": "3340e42e60879a0b7f3566ee4e636052b8142d08ba587d2dba38618da9f3e96d",
               "metrics": {
@@ -34480,8 +34480,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/GaussIOD.hpp",
               "language": "cpp",
               "lines": [
-                125,
-                125
+                131,
+                131
               ],
               "sha256": "705c7a2aae4b0c572c9a353fd3e247fa70491b3cae693fe9f1a277198c7fc01e",
               "metrics": {
@@ -84837,41 +84837,172 @@
       "language": "cpp",
       "lines": [
         1,
-        388
+        240
       ],
-      "sha256": "6b0847938eed19a9e197d1133089fbfa4340f1f67b2c005ee9fb938acdd03991",
+      "sha256": "166a0e61953b06d2cc6ef86791127fc6a5db08163fe148aa9282cae5611006e1",
       "metrics": {
-        "length_lines": 388,
+        "length_lines": 240,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "B280-7402-945F-1F62",
+      "level": "gold",
+      "certified": true,
+      "stamp": "6F6A-A4BC-E20D-751F",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+          "language": "cpp",
+          "lines": [
+            27,
+            67
+          ],
+          "sha256": "49bf5e4a9eae8f397734684fef4a8fed425efe7969e4f7ea457bfc5b48ce71cb",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 7,
+            "length_lines": 41
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "455A-D0FA-BBDC-BA88",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::print_state",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                35
+              ],
+              "sha256": "6c2b710491fd1ca3256e636bcd8ba56334c084a192c72b0f8508acbf4b1639aa",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7711-6620-967C-3FC0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::print_observers",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                46
+              ],
+              "sha256": "ca41d6953a66032ac0d1e2217896ea23890af9c5fc2d2da9ba2773e71f387487",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7EF5-282D-0AB1-2B92",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::print_lines_of_sight",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                52
+              ],
+              "sha256": "6d1f8d8213f8ac8b1f61bed48b076bd9aa198e4f8584606a0cbc409a276d4836",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6003-4010-A05E-2C3E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::object_positions",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                55,
+                67
+              ],
+              "sha256": "2a1ab7dac73291d155370149a142179d2250ac16a1572cd5eed315fed62a0bf6",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9465-C4FC-C075-BA3B",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::orbit_determination::GaussIODResult",
           "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
           "language": "cpp",
           "lines": [
-            27,
-            52
+            71,
+            86
           ],
-          "sha256": "60eb6c5397aa0daec99563efe4b7aec5b4a227e5bd264c1c7fe2679beca44865",
+          "sha256": "d4ac90b2095cfd2e3f15ec435f01f411893c8e68208c67be1cae2919f93ca9f9",
           "metrics": {
             "method_count": 1,
             "weighted_complexity": 3,
-            "length_lines": 26
+            "length_lines": 16
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "67E7-FE83-0094-7F91",
+          "level": "gold",
+          "certified": true,
+          "stamp": "8127-4DD5-8B76-5E7B",
           "children": [
             {
               "kind": "function",
@@ -84879,37 +85010,25 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                52
+                71,
+                86
               ],
-              "sha256": "78843955458dff5881d295a3bbd206cd9a56ed742c84d155258a873e0b427ca2",
+              "sha256": "51ca3402d7640857174c2f08504e7859fdc1cbebde9617c4b8fc14effd6dbda2",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 0,
-                "length_lines": 26,
+                "length_lines": 16,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 26,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 27,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "335A-5820-EA10-3899",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BA41-C498-E080-0773",
               "children": []
             }
           ]
@@ -84920,32 +85039,20 @@
           "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
           "language": "cpp",
           "lines": [
-            58,
-            386
+            88,
+            238
           ],
-          "sha256": "b2e14a2e777777c0352dc453b95701b05b44258cd8a86136ef771a260864ff25",
+          "sha256": "2d18d11279c87f200be498d53f88932b8d529c5d6d2e787076206430cb7631bc",
           "metrics": {
-            "method_count": 7,
-            "weighted_complexity": 36,
-            "length_lines": 329
+            "method_count": 10,
+            "weighted_complexity": 26,
+            "length_lines": 151
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 329,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 58,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "AD27-181F-3D21-F889",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "95F0-C526-9824-2DB9",
           "children": [
             {
               "kind": "function",
@@ -84953,8 +85060,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                58,
-                60
+                88,
+                90
               ],
               "sha256": "a343b5bb8dc4ef4d8c8c10c82c35151769ee2929224f165948848f1bc125d823",
               "metrics": {
@@ -84980,37 +85087,106 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                62,
-                85
+                92,
+                110
               ],
-              "sha256": "e87e7db326abd2444e76e9f8fb644d0137ea97c3b65ab03ba5eff738828e52bf",
+              "sha256": "ebe9d77493d6553a5761d85ca30f6f8064e995c421c36006b7bb99657558b2d7",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 24,
-                "max_line_width": 72,
+                "length_lines": 19,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 62,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "539C-59ED-6411-29E9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::GaussIOD::observer_position",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                114,
+                120
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "5034-C588-664D-EE19",
+              "sha256": "7b288174d1af417ec560a3379120e5999656ae10745f0011aa37d87d80b13679",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7A39-3EB6-8CCF-D462",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::GaussIOD::topocentric_position",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                126,
+                137
+              ],
+              "sha256": "6765c20de19763e7ca898c83c89a85ecb05bf246c5662680017a41d7e08fedc1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4626-5B81-30D9-A076",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::GaussIOD::geometry_of",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                139,
+                152
+              ],
+              "sha256": "a093f350f2d04aea885445d2d512967e4a1470fcfbf1d75ea3a85007ad7527e1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 14,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D4BC-2A86-9467-FD8E",
               "children": []
             },
             {
@@ -85019,59 +85195,91 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                87,
-                226
+                154,
+                174
               ],
-              "sha256": "99f44e264392918c08d68c57851a4f47be36b1f957280f8c65cb11df8150f2f3",
+              "sha256": "23254306d43b5e2f78bb6f1101d8fde44b861f91a2d619edd893b9fe15f816a5",
               "metrics": {
-                "cyclomatic_complexity": 8,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 3,
-                "length_lines": 140,
-                "max_line_width": 80,
+                "length_lines": 21,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 13,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A979-FB79-276D-FF36",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::GaussIOD::fill_solution",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                176,
+                188
+              ],
+              "sha256": "ccac6802ae9c85506a26dc7130a35858811670981261c05e47ce098d2e5efa50",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
                 {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 13,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 87,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
                   "operator": "<=",
-                  "line": 87,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 140,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 87,
+                  "line": 176,
                   "suppressed": false
                 }
               ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "42B8-6C85-FF50-7173",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6766-9EDE-2E72-5DC8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::GaussIOD::middle_observation",
+              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                192,
+                210
+              ],
+              "sha256": "a8ba3d339d4ca14163462dc51a8f10b70a9cae1768b1ee7aa49a8949b5afff9a",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 19,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3F7F-F214-4C50-832A",
               "children": []
             },
             {
@@ -85080,59 +85288,25 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                228,
-                280
+                215,
+                230
               ],
-              "sha256": "5c59bdc884f85b60c9edff872ee7fb5208627f5b04667f27c62c4f8de6a0bfa3",
+              "sha256": "9d52b104214f3c933c54ded4240471bd0f6e77a9312b289e42c3988b05f4106e",
               "metrics": {
-                "cyclomatic_complexity": 11,
+                "cyclomatic_complexity": 6,
                 "parameter_count": 1,
-                "length_lines": 53,
-                "max_line_width": 80,
+                "length_lines": 16,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 228,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 228,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 53,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 228,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "6DE7-5792-EF21-C176",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B71C-AEF6-FE20-A4F1",
               "children": []
             },
             {
@@ -85141,8 +85315,8 @@
               "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
               "language": "cpp",
               "lines": [
-                282,
-                288
+                232,
+                238
               ],
               "sha256": "c4f38b2fcb74414712bb09ca43234aee7af67c27e1a209ffc872f7ea09d0b445",
               "metrics": {
@@ -85161,108 +85335,176 @@
               "certified": true,
               "stamp": "0A16-8230-5635-46C2",
               "children": []
-            },
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GaussIODConstants.hpp",
+      "path": "astdyn/src/orbit_determination/GaussIODConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        31
+      ],
+      "sha256": "c58ce8ac5e355bbf031a332b18c5b63d6d99a0cc193b7162c39d5013d4b6a69e",
+      "metrics": {
+        "length_lines": 31,
+        "max_line_width": 73,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "61CB-BD66-9A44-CDD9",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+      "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        129
+      ],
+      "sha256": "d11a99fe1259ead1931bd82ba04ed61006e287e317b4dc11c06862a418abb142",
+      "metrics": {
+        "length_lines": 129,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D948-8B21-D488-EE66",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::gauss_iod",
+          "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            127
+          ],
+          "sha256": "43197760d34459dc50f6eb26638525f48449df5d58797626941b03517710f6e7",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 22,
+            "length_lines": 108
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1E48-7C7A-BAE6-2ECA",
+          "children": [
             {
               "kind": "function",
-              "name": "astdyn::orbit_determination::GaussIOD::solve_slant_ranges",
-              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "name": "astdyn::orbit_determination::gauss_iod::determinants_of",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
               "language": "cpp",
               "lines": [
-                290,
-                374
+                20,
+                30
               ],
-              "sha256": "ec628f924e2d7a9e337e2cb949ca4a51304c35be31580ffd136a83ec979381f2",
+              "sha256": "47dc37c4d23153710c2a7b0d5f00a7b838d90dec999d24e13afbde140a2f1309",
               "metrics": {
-                "cyclomatic_complexity": 11,
-                "parameter_count": 12,
-                "length_lines": 85,
-                "max_line_width": 80,
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 10,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 12,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 290,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 10,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 290,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 290,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 85,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 290,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 12,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 290,
-                  "suppressed": false
-                }
-              ],
-              "score": 31,
-              "level": "none",
-              "certified": false,
-              "stamp": "7885-5B7C-558B-E58F",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6E6A-67FE-F5A7-A341",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::orbit_determination::GaussIOD::compute_f_g_coefficients",
-              "path": "astdyn/src/orbit_determination/GaussIOD.cpp",
+              "name": "astdyn::orbit_determination::gauss_iod::lagrange_coefficients",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
               "language": "cpp",
               "lines": [
-                375,
-                386
+                33,
+                48
               ],
-              "sha256": "3807f61a671928b2d2974034aa40a6d7fcc3ca375683258268849bd18547ea95",
+              "sha256": "cd191786f38aa10d6a39624500c6c40e2c7cc284434991a5d2712759892173ea",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2843-4BE8-14EC-529E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::ranges_from",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                56
+              ],
+              "sha256": "b6d9a53286ff63c1668651ece7a8c4fc9987e8e5592a32fea4a1d97eb194abfa",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 4,
-                "length_lines": 12,
+                "parameter_count": 3,
+                "length_lines": 7,
                 "max_line_width": 69,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8E0A-9709-7D4E-DEE1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::gauss_step",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                59,
+                71
+              ],
+              "sha256": "ddd146a3683a975f87927d06d9daf6b2f1940dbc0943151540f2c9b9d2773733",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 4,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -85274,30 +85516,162 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 375,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 375,
+                  "line": 59,
                   "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "672D-950D-A113-FA64",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "313E-B021-8ABD-5E9B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::converged_ranges",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                80
+              ],
+              "sha256": "da482a30ba79e61655114211ec6dd7ce7d385750bf2f744de5889ef281cd1359",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AADE-6A60-09CD-C372",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::fg_series",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                84,
+                88
+              ],
+              "sha256": "79387c3e17923ad3a4e04b17cb899ef119e078a9efbeb02ee2d743c5ccfed5f5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7EA1-E5B9-CC94-D0F8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::solve_slant_ranges",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                90,
+                105
+              ],
+              "sha256": "00f60f06db0a48fbad5386742ae6ea03c053b67797ac3f6db2b7616defc53e17",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C8BA-D2B1-9073-03E1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gauss_iod::middle_state",
+              "path": "astdyn/src/orbit_determination/GaussIODGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                109,
+                127
+              ],
+              "sha256": "385054d5bc2a58e9b8ee7c96008f54319844044c2c35e7d5e372c0c8efb2c7c4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 19,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 109,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D8AE-24AC-4C49-B9D4",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GaussIODGeometry.hpp",
+      "path": "astdyn/src/orbit_determination/GaussIODGeometry.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        45
+      ],
+      "sha256": "92cc9ea0a9c14b70cf9ef63009ce65f167827a3e504adf2a030b8660822ea17c",
+      "metrics": {
+        "length_lines": 45,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C9CD-AA7F-EEDA-1C9C",
+      "children": []
     },
     {
       "kind": "module",
@@ -115855,5 +116229,5 @@
       "children": []
     }
   ],
-  "certificate_id": "1650-19E3-C509-72DE"
+  "certificate_id": "544D-5B1A-53D7-AA0A"
 }
