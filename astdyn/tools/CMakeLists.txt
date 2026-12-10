@@ -52,5 +52,10 @@ if(ASTDYN_BUILD_TESTS)
              COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/json_output_alone.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/json_output_alone)
-    set_tests_properties(ioccultcalc_json_output_alone PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME ioccultcalc_offline_star_without_colour
+             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_star_without_colour.sh
+                     $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
+                     ${CMAKE_CURRENT_BINARY_DIR}/offline_star_without_colour)
+    set_tests_properties(ioccultcalc_json_output_alone ioccultcalc_offline_star_without_colour
+                         PROPERTIES SKIP_RETURN_CODE 77)
 endif()

@@ -84,13 +84,18 @@ constexpr double kMagAssente = 99.0;
 
 /// G, BP e RP della stella: dal catalogo se le ha, altrimenti dall'archivio
 /// Gaia (il nostro estratto SQLite porta solo la G).
+static bool ha_colore(const catalog::StarPhotometry& fotometria) {
+    return magnitudine_disponibile(fotometria.bp_mag) && magnitudine_disponibile(fotometria.rp_mag);
+}
+
 static catalog::StarPhotometry fotometria_gaia(const catalog::Star& stella) {
     catalog::StarPhotometry fotometria{stella.g_mag, stella.bp_mag, stella.rp_mag};
-    if (magnitudine_disponibile(fotometria.bp_mag) && magnitudine_disponibile(fotometria.rp_mag))
-        return fotometria;
+    if (ha_colore(fotometria)) return fotometria;
     if (auto da_archivio = catalog::GaiaDR3Catalog::instance().fetch_photometry(stella.source_id))
-        return *da_archivio;
-    if (io::is_offline_mode())
+        fotometria = *da_archivio;
+    // Anche una lista --star senza BP/RP restituisce una fotometria (solo G):
+    // l'avviso va dato su quello che manca, non su come lo si e' cercato.
+    if (!ha_colore(fotometria) && io::is_offline_mode())
         std::cerr << "[stelle] off-line: Gaia DR3 " << stella.source_id
                   << " senza BP/RP locali, V = G (nessun colore)\n";
     return fotometria;
