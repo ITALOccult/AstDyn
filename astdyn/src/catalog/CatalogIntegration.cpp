@@ -209,7 +209,7 @@ ChebyshevSegment fit_chebyshev(
         time::EpochTDB t_obs = time::EpochTDB::from_jd(jd);
 
         auto obs = astrometry::AstrometryReducer::compute_observation(
-            initial_elements, initial_elements.epoch, t_obs, cfg, a_settings);
+            initial_elements, {initial_elements.epoch, t_obs}, cfg, a_settings);
 
         if (obs) {
             jd_samples[i] = jd;
@@ -234,9 +234,9 @@ ChebyshevSegment fit_chebyshev(
     return seg;
 }
 
-ChebyshevSegment fit_chebyshev_da_posizione(
-    const FornitorePosizione& posizione, const ChebyshevFitSpan& span,
-    const std::string& ephemeris_file) {
+ChebyshevSegment fit_chebyshev_da_posizione(const FornitorePosizione& posizione,
+                                            const ChebyshevFitSpan& span,
+                                            const std::string& ephemeris_file) {
     const time::EpochTDB center_epoch = span.center_epoch;
     const double duration_days = span.duration_days;
     const int degree = span.degree;
@@ -287,7 +287,7 @@ ChebyshevSegment fit_chebyshev_da_posizione(
         // c'e' nulla da propagare — solo da ridurre.
         auto obs =
             astrometry::AstrometryReducer::compute_observation_from_cartesian(
-                stato.cast_frame<core::GCRF>(), t_obs, t_obs, cfg_locale,
+                stato.cast_frame<core::GCRF>(), {t_obs, t_obs}, cfg_locale,
                 a_settings);
 
         if (!obs) {
@@ -312,8 +312,8 @@ ChebyshevSegment fit_chebyshev_da_posizione(
     return seg;
 }
 
-ChebyshevSegment fit_chebyshev_spk(astdyn::io::SPKReader& reader,
-                                   int target_id, const ChebyshevFitSpan& span,
+ChebyshevSegment fit_chebyshev_spk(astdyn::io::SPKReader& reader, int target_id,
+                                   const ChebyshevFitSpan& span,
                                    const std::string& ephemeris_file) {
     // La logica astrometrica sta in fit_chebyshev_da_posizione: qui si fornisce
     // soltanto la sorgente delle posizioni.

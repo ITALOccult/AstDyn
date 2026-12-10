@@ -199,7 +199,7 @@ int main(int argc, char* argv[]) {
 
             // Run Propagate & Compare
             auto start = std::chrono::high_resolution_clock::now();
-            auto obs_res = AstrometryReducer::compute_observation(initial_state_kep, start_time_tdb, target_time_tdb, cfg, a_settings);
+            auto obs_res = AstrometryReducer::compute_observation(initial_state_kep, {start_time_tdb, target_time_tdb}, cfg, a_settings);
             auto end = std::chrono::high_resolution_clock::now();
             double elapsed_ms = std::chrono::duration<double, std::milli>(end - start).count();
 
@@ -224,7 +224,7 @@ int main(int argc, char* argv[]) {
             
             // Diagnostic Run from Vectors (should be much better)
             if (model.name == "Full") {
-                 auto obs_vec = AstrometryReducer::compute_observation_from_cartesian(initial_vectors_eq, start_time_tdb, target_time_tdb, cfg, a_settings);
+                 auto obs_vec = AstrometryReducer::compute_observation_from_cartesian(initial_vectors_eq, {start_time_tdb, target_time_tdb}, cfg, a_settings);
                  if (obs_vec) {
                      double error_vec = calc_error(obs_vec);
                      std::cout << "    [DIAG] Calc:  RA=" << std::fixed << std::setprecision(8) << obs_vec->ra.value*constants::RAD_TO_DEG 

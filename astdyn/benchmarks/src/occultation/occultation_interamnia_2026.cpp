@@ -70,7 +70,7 @@ int main() {
 
     // Print nominal RA/Dec at start time for verification
     auto obs_start = astrometry::AstrometryReducer::compute_observation(
-        initial_elements, initial_elements.epoch, start, engine.config(), astrometry::AstrometricSettings());
+        initial_elements, {initial_elements.epoch, start}, engine.config(), astrometry::AstrometricSettings());
     if (obs_start) {
         std::cout << "  Nominal RA at search start: " << (*obs_start).ra.value * astdyn::constants::RAD_TO_DEG << " deg" << std::endl;
         std::cout << "  Nominal Dec at search start: " << (*obs_start).dec.value * astdyn::constants::RAD_TO_DEG << " deg" << std::endl;

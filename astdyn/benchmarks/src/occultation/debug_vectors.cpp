@@ -54,7 +54,7 @@ int main() {
         std::cout << "  Rho Ecl: " << rho_ecl.transpose() / (constants::AU*1000.0) << " AU" << std::endl;
 
         // 4. RA/Dec
-        auto obs = astrometry::AstrometryReducer::compute_observation(elements, elements.epoch, t, cfg, astrometry::AstrometricSettings());
+        auto obs = astrometry::AstrometryReducer::compute_observation(elements, {elements.epoch, t}, cfg, astrometry::AstrometricSettings());
         if (obs) {
              std::cout << "  -> Final RA/Dec: " << (*obs).ra.value * constants::RAD_TO_DEG << ", " << (*obs).dec.value * constants::RAD_TO_DEG << std::endl;
         }

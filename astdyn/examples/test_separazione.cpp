@@ -92,7 +92,7 @@ int main() {
         as.aberrazione_differenziale = false;
         as.frame_conversion_to_equatorial = true;
         auto oss = astrometry::AstrometryReducer::compute_observation(
-            kalliope, kalliope.epoch, t, cfg, as);
+            kalliope, {kalliope.epoch, t}, cfg, as);
         if (oss) {
             std::cout << "reducer 22: RA=" << oss->ra.to_deg()
                       << " Dec=" << oss->dec.to_deg()

@@ -63,7 +63,7 @@ int main() {
 
     // 4. Calculate AstDyn Prediction at EPOCH of elements (MJD 61071.0)
     auto obs_t0 = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, elements.epoch, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, elements.epoch}, engine.config(), astrometry::AstrometricSettings());
     
     if (obs_t0) {
         std::cout << "\n0. TEST AT EPOCH (MJD 61071.0):" << std::endl;
@@ -74,7 +74,7 @@ int main() {
     // 4b. Calculate AstDyn Prediction at EVENT time
     time::EpochTDB event_time = time::EpochTDB::from_mjd(ref.mjd);
     auto obs_res = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, event_time, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, event_time}, engine.config(), astrometry::AstrometricSettings());
 
     if (!obs_res) {
         std::cerr << "compute_observation failed!" << std::endl;
@@ -104,7 +104,7 @@ int main() {
     // We need velocities for compute_parameters
     time::EpochTDB t2 = event_time + time::TimeDuration::from_seconds(1.0);
     auto obs2_res = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t2, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, t2}, engine.config(), astrometry::AstrometricSettings());
     const auto& obs2 = *obs2_res;
 
     Angle dra_dt = Angle::from_rad(obs2.ra.value - obs.ra.value);

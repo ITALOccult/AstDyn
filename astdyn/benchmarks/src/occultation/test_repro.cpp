@@ -38,7 +38,7 @@ int main() {
     time::EpochTDB t_obs = time::EpochTDB::from_jd(2461132.5);
 
     auto obs = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t_obs, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, t_obs}, engine.config(), astrometry::AstrometricSettings());
 
     if (obs) {
         std::cout << "REPRO - RA:  " << std::fixed << std::setprecision(5) << (*obs).ra.value * constants::RAD_TO_DEG << " deg" << std::endl;

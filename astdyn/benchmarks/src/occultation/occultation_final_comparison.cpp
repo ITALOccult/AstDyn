@@ -47,7 +47,7 @@ int main() {
     time::EpochTDB t_obs = time::EpochTDB::from_mjd(ref.mjd);
 
     auto obs_res = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t_obs, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, t_obs}, engine.config(), astrometry::AstrometricSettings());
 
     if (!obs_res) return 1;
     const auto& obs = *obs_res;
@@ -74,7 +74,7 @@ int main() {
 
     // Geometry
     time::EpochTDB t2 = t_obs + time::TimeDuration::from_seconds(1.0);
-    auto obs2 = *astrometry::AstrometryReducer::compute_observation(elements, elements.epoch, t2, engine.config(), astrometry::AstrometricSettings());
+    auto obs2 = *astrometry::AstrometryReducer::compute_observation(elements, {elements.epoch, t2}, engine.config(), astrometry::AstrometricSettings());
     Angle dra_dt = Angle::from_rad(obs2.ra.value - obs.ra.value);
     Angle ddec_dt = Angle::from_rad(obs2.dec.value - obs.dec.value);
 

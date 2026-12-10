@@ -1,14 +1,16 @@
 #ifndef ASTDYN_ASTROMETRY_API_HPP
 #define ASTDYN_ASTROMETRY_API_HPP
 
-#include "astdyn/time/epoch.hpp"
-#include "astdyn/core/physics_state.hpp"
-#include "astdyn/AstDynEngine.hpp"
-#include "AstrometricTypes.hpp"
 #include <Eigen/Dense>
 #include <expected>
-
 #include <memory>
+#include <string>
+
+#include "AstrometricTypes.hpp"
+#include "astdyn/AstDynEngine.hpp"
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/core/physics_state.hpp"
+#include "astdyn/time/epoch.hpp"
 
 namespace astdyn {
 class AstDynEngine;
@@ -19,17 +21,31 @@ class DE441Provider;
 
 namespace astdyn::astrometry {
 
+/// Epoch of the orbital elements and epoch of the observation (TDB).
+struct ObservationEpochs {
+    time::EpochTDB elements;
+    time::EpochTDB observation;
+};
+
+/// Direction of a star [rad].
+struct StarDirectionRad {
+    double ra_rad;
+    double dec_rad;
+};
+
 /**
  * @brief Top-level API for computing high-precision astrometric observations.
  */
 class AstrometryReducer {
 public:
+    using Covariance6 = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
+
     /**
-     * @brief Computes an astrometric RA/Dec observation with corrections.
+     * @brief Geocentric astrometric RA/Dec with light time and the
+     * corrections chosen in a_cfg.
      *
      * @param initial Initial orbital state (Keplerian/Ecliptic).
-     * @param t_elements Epoch of elements (time::EpochTDB).
-     * @param t_obs Observation time (time::EpochTDB).
+     * @param epochs Epoch of the elements and of the observation.
      * @param engine_cfg Configuration for the propagator.
      * @param a_cfg Settings for astrometric corrections.
      * @return AstrometricObservation or error.
@@ -37,16 +53,16 @@ public:
     static std::expected<AstrometricObservation, AstrometryError>
     compute_observation(
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
-        const time::EpochTDB& t_elements, const time::EpochTDB& t_obs,
-        const AstDynConfig& engine_cfg, const AstrometricSettings& a_cfg);
+        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
+        const AstrometricSettings& a_cfg);
 
     /** @brief Computes an observation starting from truth Cartesian vector
      * (meters, m/s). */
     static std::expected<AstrometricObservation, AstrometryError>
     compute_observation_from_cartesian(
         const physics::CartesianStateTyped<core::GCRF>& initial,
-        const time::EpochTDB& t_elements, const time::EpochTDB& t_obs,
-        const AstDynConfig& engine_cfg, const AstrometricSettings& a_cfg);
+        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
+        const AstrometricSettings& a_cfg);
 
     /**
      * @brief Computes a topocentric RA/Dec observation from an observatory
@@ -55,8 +71,14 @@ public:
     static std::expected<AstrometricObservation, AstrometryError>
     compute_topocentric_observation(
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
-        const time::EpochTDB& t_elements, const time::EpochTDB& t_obs,
-        const std::string& obs_code, const AstDynConfig& engine_cfg);
+        const ObservationEpochs& epochs, const std::string& obs_code,
+        const AstDynConfig& engine_cfg);
+
+    /// Geocentric position of the observatory [m] in GCRF; zero for the
+    /// geocentre ("500"), the barycentre ("@ssb"), no code and unknown
+    /// codes.
+    static Eigen::Vector3d observatory_offset_gcrf(const std::string& obs_code,
+                                                   time::EpochTDB t);
 
     /**
      * @brief Applica l'aberrazione differenziale (Stellar/Planetary
@@ -72,16 +94,14 @@ public:
      * @brief Compute the 1-sigma cross-track uncertainty in the B-plane.
      *
      * @param covariance_eq 6x6 covariance matrix in Equatorial J2000 (km, km/s)
-     * @param rho_eq Vector from observer to body (meters)
+     * @param rho_eq Vector from observer to body (meters), not used
      * @param velocity_eq Velocity of body (m/s)
-     * @param star_ra Star RA
-     * @param star_dec Star Dec
+     * @param star Star direction
      * @return 1-sigma cross-track uncertainty in km
      */
     static double compute_cross_track_uncertainty(
-        const Eigen::Matrix<double, 6, 6>& covariance_eq,
-        const Eigen::Vector3d& rho_eq, const Eigen::Vector3d& velocity_eq,
-        double star_ra_rad, double star_dec_rad);
+        const Covariance6& covariance_eq, const Eigen::Vector3d& rho_eq,
+        const Eigen::Vector3d& velocity_eq, const StarDirectionRad& star);
 
     /**
      * @brief Applica la deflessione relativistica (Gravitational Light
@@ -99,12 +119,6 @@ private:
     static Eigen::Vector3d compute_earth_helio(
         std::shared_ptr<::astdyn::ephemeris::DE441Provider> de441,
         const time::EpochTDB& t_obs);
-
-    static Eigen::Vector3d compute_light_time_corrected_pos(
-        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
-        const time::EpochTDB& t_elements, const time::EpochTDB& t_obs,
-        const Eigen::Vector3d& earth_pos_helio_ecl, const AstDynConfig& cfg,
-        std::shared_ptr<::astdyn::ephemeris::DE441Provider> de441);
 
     static AstrometricObservation finalize_observation(
         const Eigen::Vector3d& final_rho_eq);

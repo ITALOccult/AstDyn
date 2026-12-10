@@ -46,7 +46,7 @@ int main() {
     time::EpochTDB t_obs = elements.epoch;
 
     auto obs = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t_obs, engine.config(), astrometry::AstrometricSettings());
+        elements, {elements.epoch, t_obs}, engine.config(), astrometry::AstrometricSettings());
 
     if (obs) {
         std::cout << "XML DATA TEST AT MJD 61071.0:" << std::endl;

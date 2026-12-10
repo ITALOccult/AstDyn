@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     as.frame_conversion_to_equatorial = true;
 
     auto obs = astrometry::AstrometryReducer::compute_observation(
-        orbita, orbita.epoch, t, cfg, as);
+        orbita, {orbita.epoch, t}, cfg, as);
 
     if (!obs) { std::cout << "riduzione fallita\n"; return 1; }
 

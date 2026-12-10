@@ -83,7 +83,7 @@ int main(int argc, char** argv) {
 
             // 2. Position from high-precision reducer
             auto res = astdyn::astrometry::AstrometryReducer::compute_observation(
-                elements, elements.epoch, t_epoch, engine.config(), a_settings
+                elements, {elements.epoch, t_epoch}, engine.config(), a_settings
             );
             
             if (!res) continue;

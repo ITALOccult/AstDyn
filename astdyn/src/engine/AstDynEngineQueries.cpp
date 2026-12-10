@@ -31,18 +31,6 @@ propagation::KeplerianElements legacy_elements(
     return legacy;
 }
 
-/// Geocentric position of the observatory [m], zero for the geocentre,
-/// the barycentre and unknown codes.
-Eigen::Vector3d observatory_offset_gcrf(const std::string& obs_code,
-                                        time::EpochTDB t) {
-    if (obs_code.empty() || obs_code == "500" || obs_code == "@ssb")
-        return Eigen::Vector3d::Zero();
-    auto obs = observations::ObservatoryDatabase::getInstance().getObservatory(
-        obs_code);
-    if (!obs) return Eigen::Vector3d::Zero();
-    return obs->getPositionGCRF(time::to_utc(t)).to_eigen_si();
-}
-
 }  // namespace
 
 std::vector<close_approach::CloseApproach> AstDynEngine::find_close_approaches(
@@ -64,7 +52,7 @@ ApparentPlace AstDynEngine::compute_asteroid_apparent_place(
         throw std::runtime_error("No orbit available for apparent place");
     auto obs_res =
         astrometry::AstrometryReducer::compute_topocentric_observation(
-            current_orbit_, current_orbit_.epoch, t_occult, observatory_code,
+            current_orbit_, {current_orbit_.epoch, t_occult}, observatory_code,
             config_);
     if (!obs_res)
         return {t_occult, astrometry::RightAscension::from_rad(0.0),
@@ -75,7 +63,8 @@ ApparentPlace AstDynEngine::compute_asteroid_apparent_place(
 
 ApparentPlace AstDynEngine::compute_star_apparent_place(
     const catalog::Star& star, time::EpochTDB t, const std::string& obs_code) {
-    const Eigen::Vector3d obs_pos_gcrf = observatory_offset_gcrf(obs_code, t);
+    const Eigen::Vector3d obs_pos_gcrf =
+        astrometry::AstrometryReducer::observatory_offset_gcrf(obs_code, t);
     std::optional<Eigen::Vector3d> observer_bary = std::nullopt;
     if (ephemeris_) {
         auto earth_h = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t);

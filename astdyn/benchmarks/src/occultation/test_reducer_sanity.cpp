@@ -32,7 +32,7 @@ int main() {
     time::EpochTDB t_obs = elements.epoch;
 
     auto obs = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t_obs, cfg, astrometry::AstrometricSettings());
+        elements, {elements.epoch, t_obs}, cfg, astrometry::AstrometricSettings());
 
     if (obs) {
         std::cout << "REDUCER TEST (Verified Elements, No Propagation):" << std::endl;
@@ -43,7 +43,7 @@ int main() {
     // Time: Epoch + 1 day
     t_obs = elements.epoch + time::TimeDuration::from_days(1.0);
     auto obs2 = astrometry::AstrometryReducer::compute_observation(
-        elements, elements.epoch, t_obs, cfg, astrometry::AstrometricSettings());
+        elements, {elements.epoch, t_obs}, cfg, astrometry::AstrometricSettings());
     
     if (obs2) {
         std::cout << "REDUCER TEST (Epoch + 1 day):" << std::endl;
