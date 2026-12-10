@@ -32,9 +32,12 @@ bool magnitudine_disponibile(double m) {
 }
 
 
+/// A directory that cannot be created is not an exception here: the writer that
+/// follows fails to open the file and returns false, the outcome callers check.
 void create_parent_directory(const std::string& path) {
     const auto parent = std::filesystem::path(path).parent_path();
-    if (!parent.empty()) std::filesystem::create_directories(parent);
+    std::error_code ignored;
+    if (!parent.empty()) std::filesystem::create_directories(parent, ignored);
 }
 
 } // namespace
@@ -358,7 +361,7 @@ bool write_events_json(const std::vector<OccultationEvent>& events, const std::s
     return io::OccultationJSONIO::write_file(events, path);
 }
 
-void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
+bool write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
                    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris) {
     std::vector<ShadowPath> paths;
     std::vector<std::string> labels;
@@ -369,12 +372,12 @@ void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path
         colors.push_back(entry.color);
     }
     create_parent_directory(path);
-    OccultationMapper::export_global_svg(paths, labels, colors, path, std::move(planetary_ephemeris),
+    return OccultationMapper::export_global_svg(paths, labels, colors, path, std::move(planetary_ephemeris),
                                          Angle::from_deg(view.center_latitude_deg),
                                          Angle::from_deg(view.center_longitude_deg), view.zoom);
 }
 
-void write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path) {
+bool write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path) {
     std::vector<ShadowPath> paths;
     std::vector<std::string> labels;
     for (const auto& entry : entries) {
@@ -382,7 +385,7 @@ void write_paths_kml(const std::vector<MapEntry>& entries, const std::string& pa
         labels.push_back(entry.label);
     }
     create_parent_directory(path);
-    OccultationMapper::export_kml(paths, labels, path);
+    return OccultationMapper::export_kml(paths, labels, path);
 }
 
 } // namespace astdyn::pipeline

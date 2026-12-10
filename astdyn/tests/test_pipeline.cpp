@@ -203,6 +203,23 @@ TEST(PipelineExport, KmlHasOnePlacemarkPerPath) {
     std::filesystem::remove_all(path.parent_path());
 }
 
+/// A path under a regular file cannot be created: the map writers must say so,
+/// as the XML and JSON writers do (ioccultcalc then exits with 1).
+TEST(PipelineExport, MapWritersReportAFileThatCannotBeWritten) {
+    const auto directory = std::filesystem::temp_directory_path() / "pipeline_out_maps";
+    std::filesystem::create_directories(directory);
+    const auto blocker = directory / "not_a_directory";
+    { std::ofstream touch(blocker); }
+    const std::vector<MapEntry> entries{MapEntry{ShadowPath{}, "9091 - 1"}};
+    EXPECT_TRUE(write_paths_kml(entries, (directory / "paths.kml").string()));
+    EXPECT_TRUE(write_map_svg(entries, (directory / "map.svg").string(), MapView{}, nullptr));
+    EXPECT_FALSE(write_paths_kml(entries, (blocker / "paths.kml").string()));
+    EXPECT_FALSE(write_map_svg(entries, (blocker / "map.svg").string(), MapView{}, nullptr));
+    EXPECT_FALSE(write_occelmnt_xml({}, (blocker / "events.xml").string()));
+    EXPECT_FALSE(write_events_json({}, (blocker / "events.json").string()));
+    std::filesystem::remove_all(directory);
+}
+
 TEST(PipelineExport, PrefetchNeverAsksTheArchiveForAStarList) {
     catalog::Star star;
     star.source_id = 3363101199707149440;

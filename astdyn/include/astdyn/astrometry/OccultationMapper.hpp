@@ -100,8 +100,9 @@ public:
 
     /**
      * @brief Generates a global SVG map with world background and multiple paths.
+     * @return false when the file could not be written.
      */
-    static void export_global_svg(
+    static bool export_global_svg(
         const std::vector<OccultationPath>& paths,
         const std::vector<std::string>& labels,
         const std::vector<std::string>& colors,
@@ -120,8 +121,9 @@ public:
 
     /**
      * @brief Generates a KML file with multiple paths (system or comparison).
+     * @return false when the file could not be written.
      */
-    static void export_kml(
+    static bool export_kml(
         const std::vector<OccultationPath>& paths,
         const std::vector<std::string>& labels,
         const std::string& filename);

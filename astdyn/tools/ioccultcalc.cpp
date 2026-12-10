@@ -464,12 +464,13 @@ void write_maps(const std::vector<PredictedEvent>& events, const OutputFiles& fi
     std::vector<MapEntry> entries;
     for (std::size_t index = 0; index < events.size(); ++index) entries.push_back(map_entry(events[index], index));
     if (!files.kml.empty()) {
-        write_paths_kml(entries, files.in_directory(files.kml));
-        std::cout << "[ioccultcalc] Saved " << entries.size() << " paths (KML) to " << files.in_directory(files.kml)
-                  << "\n";
+        const std::string kml_path = files.in_directory(files.kml);
+        report_written(write_paths_kml(entries, kml_path), entries.size(), " (KML)", kml_path);
     }
     if (!files.svg.empty()) {
-        write_map_svg(entries, files.in_directory(files.svg), overview, session.planetary_ephemeris());
+        const std::string svg_path = files.in_directory(files.svg);
+        report_written(write_map_svg(entries, svg_path, overview, session.planetary_ephemeris()), entries.size(),
+                       " (SVG)", svg_path);
     }
     if (files.directory.empty()) return;
     constexpr double kSingleEventZoom = 4.0;
@@ -479,7 +480,9 @@ void write_maps(const std::vector<PredictedEvent>& events, const OutputFiles& fi
         name << files.prefix << "_" << candidate.asteroid_id << "_" << candidate.star.source_id << "_"
              << static_cast<int>(candidate.params.t_ca.mjd()) << ".svg";
         const MapView view{candidate.params.center_lat.to_deg(), candidate.params.center_lon.to_deg(), kSingleEventZoom};
-        write_map_svg({entries[index]}, files.in_directory(name.str()), view, session.planetary_ephemeris());
+        const std::string svg_path = files.in_directory(name.str());
+        report_written(write_map_svg({entries[index]}, svg_path, view, session.planetary_ephemeris()), 1, " (SVG)",
+                       svg_path);
     }
 }
 

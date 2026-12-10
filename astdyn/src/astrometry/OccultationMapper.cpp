@@ -354,7 +354,7 @@ std::string band_path(const std::vector<GeoPoint>& north, const std::vector<GeoP
 
 } // namespace
 
-void OccultationMapper::export_global_svg(
+bool OccultationMapper::export_global_svg(
     const std::vector<OccultationPath>& paths,
     const std::vector<std::string>& labels,
     const std::vector<std::string>& colors,
@@ -499,6 +499,8 @@ void OccultationMapper::export_global_svg(
     }
 
     ofs << "</svg>\n";
+    ofs.close();
+    return !ofs.fail();
 }
 
 void OccultationMapper::export_kml(const OccultationPath& path, const std::string& filename) {
@@ -565,7 +567,7 @@ void OccultationMapper::export_kml(const OccultationPath& path, const std::strin
     ofs << "</Document>\n</kml>\n";
 }
 
-void OccultationMapper::export_kml(
+bool OccultationMapper::export_kml(
     const std::vector<OccultationPath>& paths,
     const std::vector<std::string>& labels,
     const std::string& filename) 
@@ -611,6 +613,8 @@ void OccultationMapper::export_kml(
     }
 
     ofs << "</Document>\n</kml>\n";
+    ofs.close();
+    return !ofs.fail();
 }
 
 } // namespace astdyn::astrometry

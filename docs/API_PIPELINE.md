@@ -196,6 +196,8 @@ centre line, the shadow limits, the 1σ limits and time markers, as geographic p
 - `write_map_svg(entries, path, view, ephemeris)`: world map with one or more paths.
 - `write_paths_kml(entries, path)`: the same paths as KML for Google Earth
   (`ioccultcalc --kml`).
+- All four writers return `false` when the file cannot be written, also when its
+  directory cannot be created; `ioccultcalc` then exits with 1.
 
 ## Threads and global state
 

@@ -78,12 +78,13 @@ struct MapView {
     double zoom = 1.0;
 };
 
-/// Writes an SVG world map with every entry, creating the directory.
-void write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
+/// Writes an SVG world map with every entry, creating the directory; false on failure.
+bool write_map_svg(const std::vector<MapEntry>& entries, const std::string& path, const MapView& view,
                    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris);
 
 /// Writes the shadow paths of @p entries as KML (Google Earth), one placemark per
 /// entry named by its label, creating the directory. Colours are not used.
-void write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path);
+/// @return false when the file could not be written.
+bool write_paths_kml(const std::vector<MapEntry>& entries, const std::string& path);
 
 } // namespace astdyn::pipeline
