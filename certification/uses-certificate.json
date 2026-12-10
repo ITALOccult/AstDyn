@@ -22,16 +22,16 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 590,
-      "none": 7
+      "gold": 626,
+      "none": 6
     },
     "class": {
-      "gold": 566,
-      "none": 18
+      "gold": 568,
+      "none": 17
     },
     "function": {
-      "gold": 3119,
-      "none": 80,
+      "gold": 3124,
+      "none": 77,
       "silver": 2
     }
   },
@@ -2306,197 +2306,21 @@
       "language": "cpp",
       "lines": [
         1,
-        14796
+        31
       ],
-      "sha256": "57968976e7c5b8ea41a9ab2946e38bcf69ec473307da7624221557adfad7c0c0",
+      "sha256": "bf5f8ff0d7b06c5942d66f9d71c8afd2f023e88441e553c1589df7ecd9a98d4e",
       "metrics": {
-        "length_lines": 14796,
-        "max_line_width": 80,
+        "length_lines": 31,
+        "max_line_width": 74,
         "todo_count": 0,
         "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-009",
-          "severity": "warning",
-          "title": "Source file of at most 500 lines",
-          "metric": "length_lines",
-          "value": 14796,
-          "threshold": 500,
-          "operator": "<=",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 93,
-      "level": "none",
-      "certified": false,
-      "stamp": "150C-7B3D-7AD1-F8C0",
-      "children": [
-        {
-          "kind": "class",
-          "name": "astdyn::astrometry::WorldMapData",
-          "path": "astdyn/include/astdyn/astrometry/WorldMapData.hpp",
-          "language": "cpp",
-          "lines": [
-            16,
-            14791
-          ],
-          "sha256": "7edfab6402c1d3d9da05775704f2414c70a0274f5478721cc43b99223303172a",
-          "metrics": {
-            "method_count": 3,
-            "weighted_complexity": 3,
-            "length_lines": 14776
-          },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 14776,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 16,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "2B62-7D87-2669-85F0",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::WorldMapData::get_coastlines",
-              "path": "astdyn/include/astdyn/astrometry/WorldMapData.hpp",
-              "language": "cpp",
-              "lines": [
-                16,
-                11982
-              ],
-              "sha256": "a8f724634114e4238ff6bd1c4d1533c48b75e95257dbe5c9ff41574ed6292156",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 11967,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 11967,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 16,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "52D4-464E-69F6-EAC1",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::WorldMapData::get_borders",
-              "path": "astdyn/include/astdyn/astrometry/WorldMapData.hpp",
-              "language": "cpp",
-              "lines": [
-                11984,
-                14689
-              ],
-              "sha256": "8deebd3846976d3975814f1fc85e7975aca81df5cfccdf1da8943d643cf07538",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 2706,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 2706,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 11984,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "DEEA-AC07-1992-ECD9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::astrometry::WorldMapData::get_major_cities",
-              "path": "astdyn/include/astdyn/astrometry/WorldMapData.hpp",
-              "language": "cpp",
-              "lines": [
-                14691,
-                14791
-              ],
-              "sha256": "cb90497a219ad32cb3faec718c3e91f6f69f49591fb6b79bd2f0bef0381631e6",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 101,
-                "max_line_width": 57,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 198,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 198,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 14691,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 101,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 14691,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "832E-1E15-B0E0-AFB3",
-              "children": []
-            }
-          ]
-        }
-      ]
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "083D-8A1C-93FD-B65A",
+      "children": []
     },
     {
       "kind": "module",
@@ -51972,6 +51796,993 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/WorldMapData.cpp",
+      "path": "astdyn/src/astrometry/WorldMapData.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        51
+      ],
+      "sha256": "bd9494b72f45086580f308ad40993a04a5147752f008a01dcadf3379eac0b95a",
+      "metrics": {
+        "length_lines": 51,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CB57-AEDA-1466-55EF",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry",
+          "path": "astdyn/src/astrometry/WorldMapData.cpp",
+          "language": "cpp",
+          "lines": [
+            13,
+            30
+          ],
+          "sha256": "407dbf0742e5125753c814e94c937a5da092535fab2c2fbb702465eea97f0c98",
+          "metrics": {
+            "method_count": 2,
+            "weighted_complexity": 6,
+            "length_lines": 18
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "F9C1-2956-2E67-D5E1",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::append_piece",
+              "path": "astdyn/src/astrometry/WorldMapData.cpp",
+              "language": "cpp",
+              "lines": [
+                13,
+                19
+              ],
+              "sha256": "859248a5730d09ccdca340e3bde6ecd86dd59b87d1b5f1b26fb781ba74a9d660",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8995-394B-AD9A-1B6E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::joined_paths",
+              "path": "astdyn/src/astrometry/WorldMapData.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                30
+              ],
+              "sha256": "588fbc629c5b44442cd60c4715cbdf2dc679d7ffa07c5e28013f64f38eca2f05",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 49,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8610-FB8E-4AE4-2CB9",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::WorldMapData",
+          "path": "astdyn/src/astrometry/WorldMapData.cpp",
+          "language": "cpp",
+          "lines": [
+            34,
+            49
+          ],
+          "sha256": "1548969f1d979d9c73abde96db461c9b90dc9bba985b1f55c6450c96d11caf76",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 4,
+            "length_lines": 16
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "34E0-41AC-110C-1B1E",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::WorldMapData::get_coastlines",
+              "path": "astdyn/src/astrometry/WorldMapData.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                36
+              ],
+              "sha256": "6b302cbb98cdc04e2420319df9aae879ffb8efa57a9524b701b480754353d943",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "014F-A8A1-ACA1-5979",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::WorldMapData::get_borders",
+              "path": "astdyn/src/astrometry/WorldMapData.cpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                40
+              ],
+              "sha256": "71ce2f70448cd1551edaa566eedc624deb1ee6f1e2dd09602a6c26c3484fc650",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1083-CF7C-36C2-BCC0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::WorldMapData::get_major_cities",
+              "path": "astdyn/src/astrometry/WorldMapData.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                49
+              ],
+              "sha256": "5b759737a2110ec177abc80050f17be928b70552450c79534e838d8881aa7bea",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 0,
+                "length_lines": 8,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B5D7-BC1D-604E-D5B3",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders01.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders01.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "7d26ee0348a47ec45d05c85e5e62cc63319d912246a38fe81eeaef6323ec403e",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "69C5-0355-0E38-CC8F",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders02.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders02.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "59cd31a1306218422ba330e7f5a360b0ababf668e343392cd9621504442348b7",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D0DD-7A65-9227-3D36",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders03.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders03.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "eb4b2928687c0aa1ab5c59225f069ec4c911671140aa7741d8f3e32b03d4c0b7",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E77E-6AC8-4DEF-30F2",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders04.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders04.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "6b562f4a5785888018d8d7decad0c733b8e920b9bc5f6494dc5b78c90955a3e3",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A2D0-C6C6-A280-BDE8",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders05.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders05.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "9c49df81116c574e11b45b04836bf27e8f9b78aea5f553f79cd31118ecfdacc4",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0203-2AEE-4125-0799",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Borders06.hpp",
+      "path": "astdyn/src/astrometry/world_map/Borders06.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        376
+      ],
+      "sha256": "006333cb028f4343351d99c68e008b8b6884d92dc51e3602c7d8400e186fcb9a",
+      "metrics": {
+        "length_lines": 376,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "34CC-545C-B089-AA58",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines01.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines01.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "14915574b9b1c2a856605788dc9de043cf1b45c3c2e625ac5585b3bc43f9aee7",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "23A5-3173-647B-60CC",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines02.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines02.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "8a7b03f895c0aa565a1257c2a33d6c9902096bf2fade5b2edc6b962e1fb7ce7a",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "4F8D-A6F5-7EFC-D55D",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines03.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines03.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "4f9100da97aeb0e9869764d84ee68efd155bb0b2a52922a251f6046c3a96c012",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "DA8B-508F-EE4F-D3CE",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines04.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines04.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "e5588f78ce2d44c9e44a68513a579da5a74297f64f0537008708bc48535ea13d",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1A39-54A6-B24C-F5C3",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines05.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines05.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "41a5f75418ad2ed13fd1324b1bcb22740d075819c92c095bdc0e59ff10492f73",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B0CD-1BB1-D012-CFE0",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines06.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines06.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "decf134d625b4b8782529ad126986b7289777fefd71e1ae50f96b705274a672b",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A915-E516-8BB9-1CBB",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines07.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines07.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "52ab2a980c1914f46420ae04a41fea8f887528865a1c1f67399b712ea10b46a8",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8D67-8D85-7978-5C39",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines08.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines08.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "41effb62bc44cc2d8a3ae7a2de5d7b9703eace530b76c14771931f0d3302f0a8",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "4C12-AAEE-397E-A50D",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines09.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines09.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "150b1634c96e7d63ca0620f3be8a4e6cde4ee77e17ccae00f0ae917d58ddfcda",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7F7C-9A17-7ED0-A4C3",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines10.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines10.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "5e7e60cce7c59bef92f36eb77a97e750b66a8bf13d57c5200250551eb94dd790",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B1EF-2E5D-958F-ED1D",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines11.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines11.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "841b65b832c99725fce9b174ac33f6097f2f0619dfb7c5c9c0420166c0478252",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "12D4-BD99-DE89-138D",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines12.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines12.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "cfe7d12afcb3e2d0d019d27ae870a78354f8961cc4ee058b22c36a3fdf02f94b",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "6916-74A5-EB7D-3953",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines13.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines13.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "bda84a97b1a5bf35c51f622e7f3c792fbc1579af524113ddbb0e29f161d5c4dc",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "AF63-F19D-E28B-D2B8",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines14.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines14.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "374b8f4e59c1846668bd8c439a21cdbf88ef87f60e93e10863a4ee925b7ec701",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7C39-6597-2250-F9BF",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines15.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines15.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "0881f495d290b879811ed3fc946428a19aea8ea6a3441d7a3a9cf4665de2b0f5",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "10AB-CEFF-A0C9-A2D6",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines16.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines16.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "6edcbebc51e65efa1159ce4dd735868839a5b256df0a64406e6d5c3168949d5e",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 71,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1F1B-CD4A-972B-2819",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines17.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines17.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "28f8f535ebe9ffb56d7c2439e58ce1c0bb490e07059d44c79ffbf0a8722d6416",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C9FD-0C18-9AF2-F479",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines18.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines18.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "bbdde7b00aef7291f968cc7a1849325a816d0cdcd3f80d32f07af22aac843308",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "B698-98A8-8D4D-F929",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines19.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines19.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "e3a608f52d6778f13a0c1ad4f46d9366a34b540e74cf013f8723c5c10b0d2b4a",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2021-0C35-9779-E03F",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines20.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines20.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "1a832cf48bcf5a4c193d71970167f7d73376cba7928d4394f544a8e4f6954c4c",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2C81-1833-EB00-DFBB",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines21.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines21.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "7209cfe058205a32bc5a8c378269d96accc5b22dab92aaeb3a3860eda6a083c4",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0045-C951-654D-5F69",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines22.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines22.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "d3c6807ee6604c9deea61e367eea428261e06daea134829bb2f0ca816ba090e5",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3236-1C0A-B33F-BF75",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines23.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines23.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "3b1a2f7e865e4d7a6abda8092ef84b922207a5e210b0c32c1a8f35bcf26d3cd8",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "A30B-3FF5-D12D-EB90",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines24.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines24.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "6a768bb76b681349a880a48d97c78daba64f834d08fcd15b3d415f48a320c0b3",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CAC5-CF02-F3A7-2FFA",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines25.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines25.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        481
+      ],
+      "sha256": "02c75607d3fc2b84f2cbb69ca27715e22a2ffce1b36589151c6048c9de9090c1",
+      "metrics": {
+        "length_lines": 481,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E84B-9217-C22B-6F21",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/Coastlines26.hpp",
+      "path": "astdyn/src/astrometry/world_map/Coastlines26.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        277
+      ],
+      "sha256": "dd8506f6dcfdf1e1e0949354b77e505d9b20a55fed342c99da36ea60420bdef9",
+      "metrics": {
+        "length_lines": 277,
+        "max_line_width": 72,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "089C-28A4-C069-DA45",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/MajorCities.hpp",
+      "path": "astdyn/src/astrometry/world_map/MajorCities.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        117
+      ],
+      "sha256": "b8e3195066c42d7881138bee0f044403c55fc0ecdfaf2bf655919425da8cbc8a",
+      "metrics": {
+        "length_lines": 117,
+        "max_line_width": 68,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D500-5D49-931A-75E2",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/world_map/WorldMapParts.hpp",
+      "path": "astdyn/src/astrometry/world_map/WorldMapParts.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        84
+      ],
+      "sha256": "7d6487a46a962174659fa166e195a2e8a5683bb044d9005e2b0670faad467e8c",
+      "metrics": {
+        "length_lines": 84,
+        "max_line_width": 70,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E326-8156-0536-3FA0",
+      "children": []
     },
     {
       "kind": "module",
@@ -119281,5 +120092,5 @@
       "children": []
     }
   ],
-  "certificate_id": "7EBD-54E3-3BF9-2523"
+  "certificate_id": "3760-6747-0884-F95A"
 }
