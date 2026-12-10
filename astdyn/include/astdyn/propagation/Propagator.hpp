@@ -15,6 +15,7 @@
 #ifndef ASTDYN_PROPAGATOR_HPP
 #define ASTDYN_PROPAGATOR_HPP
 
+#include "astdyn/propagation/IntegratorDefaults.hpp"
 #include "astdyn/propagation/OrbitalElements.hpp"
 #include "astdyn/propagation/Integrator.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
@@ -147,6 +148,13 @@ public:
         const std::vector<double>& tf_mjds);
 
 private:
+    /// States at @p times, from ecliptic AU/day vectors, in @p Frame.
+    template <typename Frame>
+    static std::vector<physics::CartesianStateTyped<Frame>> states_in_frame(
+        const std::vector<time::EpochTDB>& times,
+        const std::vector<Eigen::VectorXd>& states_au,
+        physics::GravitationalParameter gm);
+
     void update_force_cache(time::EpochTDB t);
 
     void setup_asteroid_perturbations();
@@ -184,7 +192,7 @@ private:
         ephemeris::CelestialBody body;
         Eigen::Vector3d pos_bary_au;
     };
-    PlanetStateCache planet_cache_[10];  // Fixed array to avoid allocations
+    PlanetStateCache planet_cache_[PLANET_CACHE_SLOTS];  // no allocations
 };
 
 class TwoBodyPropagator {
@@ -261,6 +269,22 @@ physics::CartesianStateTyped<Frame> Propagator::propagate_cartesian(
 }
 
 template <typename Frame>
+std::vector<physics::CartesianStateTyped<Frame>> Propagator::states_in_frame(
+    const std::vector<time::EpochTDB>& times,
+    const std::vector<Eigen::VectorXd>& states_au,
+    physics::GravitationalParameter gm) {
+    std::vector<physics::CartesianStateTyped<Frame>> results;
+    results.reserve(times.size());
+    for (size_t i = 0; i < times.size(); ++i) {
+        auto state_ecl =
+            physics::CartesianStateTyped<core::ECLIPJ2000>::from_au_aud(
+                times[i], states_au[i], gm);
+        results.push_back(state_ecl.template cast_frame<Frame>());
+    }
+    return results;
+}
+
+template <typename Frame>
 std::vector<physics::CartesianStateTyped<Frame>>
 Propagator::propagate_ephemeris(
     const physics::CartesianStateTyped<Frame>& initial,
@@ -280,16 +304,7 @@ Propagator::propagate_ephemeris(
     auto results_au = integrate_raw_au_batch(y0_au, initial.epoch.mjd(), mjds);
 
     // 4. Convert back to requested frame and SI
-    std::vector<physics::CartesianStateTyped<Frame>> results;
-    results.reserve(target_times.size());
-    for (size_t i = 0; i < target_times.size(); ++i) {
-        auto state_ecl =
-            physics::CartesianStateTyped<core::ECLIPJ2000>::from_au_aud(
-                target_times[i], results_au[i], initial.gm);
-        results.push_back(state_ecl.template cast_frame<Frame>());
-    }
-
-    return results;
+    return states_in_frame<Frame>(target_times, results_au, initial.gm);
 }
 
 template <typename Frame>

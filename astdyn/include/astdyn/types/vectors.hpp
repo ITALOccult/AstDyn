@@ -1,6 +1,7 @@
 #ifndef ASTDYN_TYPES_VECTORS_HPP
 #define ASTDYN_TYPES_VECTORS_HPP
 
+#include "astdyn/types/VectorConstants.hpp"
 #include <Eigen/Dense>
 #include <cmath>
 
@@ -56,7 +57,7 @@ struct Vector3 {
     /** @brief Normalized vector (unit vector). */
     [[nodiscard]] Vector3 normalized() const noexcept {
         double n = norm();
-        if (n < 1e-18) return Vector3(0, 0, 0);
+        if (n < MIN_NORMALIZABLE_NORM) return Vector3(0, 0, 0);
         return Vector3(x / n, y / n, z / n);
     }
 

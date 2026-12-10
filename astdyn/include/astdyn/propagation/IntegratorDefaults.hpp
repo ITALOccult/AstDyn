@@ -43,6 +43,11 @@ inline constexpr int AAS_DEFAULT_ORDER = 6;
 inline constexpr double SUN_GM_AU3_DAY2 = 0.0002959122082855911;
 /// Equatorial radius of the Sun [AU], used with J2.
 inline constexpr double SUN_EQUATORIAL_RADIUS_AU = 0.004650467261;
+/// Radius used by GRKNIntegrator::set_central_body when none is given [AU].
+inline constexpr double GRKN_CENTRAL_BODY_RADIUS_AU = 4.6505e-3;
+
+/// Slots of the per-step cache of planetary positions in Propagator.
+inline constexpr int PLANET_CACHE_SLOTS = 10;
 
 }  // namespace astdyn::propagation
 

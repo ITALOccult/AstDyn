@@ -14,6 +14,8 @@
 #ifndef ASTDYN_DE441_PROVIDER_HPP
 #define ASTDYN_DE441_PROVIDER_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/ephemeris/EphemerisConstants.hpp"
 #include "EphemerisProvider.hpp"
 #include "astdyn/time/epoch.hpp"
 #include <string>
@@ -55,7 +57,7 @@ public:
         CelestialBody body, time::EpochTDB t) override;
 
     std::string getName() const override { return "JPL DE441 (Native)"; }
-    double getAccuracy() const override { return 0.001; }  // ~1 mas
+    double getAccuracy() const override { return DE441_ACCURACY_ARCSEC; }
     bool isAvailable() const override { return loaded_; }
 
 private:
@@ -71,8 +73,8 @@ private:
     /**
      * @brief Read full state from SPK (Single access)
      */
-    Eigen::Matrix<double, 6, 1> readState(CelestialBody body,
-                                          time::EpochTDB t) const;
+    Eigen::Matrix<double, STATE_SIZE, 1> readState(CelestialBody body,
+                                                   time::EpochTDB t) const;
 };
 
 }  // namespace astdyn::ephemeris

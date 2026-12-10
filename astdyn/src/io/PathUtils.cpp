@@ -1,6 +1,7 @@
 #include "astdyn/io/PathUtils.hpp"
 
 #include <cstdlib>
+#include <stdexcept>
 
 namespace astdyn::io {
 
@@ -27,6 +28,13 @@ std::string expand_home(const std::string& path) {
     const char* home = home_directory();
     if (home == nullptr) return path;
     return std::string(home) + path.substr(1);
+}
+
+std::string required_environment(const char* name) {
+    const char* value = std::getenv(name);
+    if (value == nullptr || *value == '\0')
+        throw std::runtime_error(std::string(name) + " is not set");
+    return value;
 }
 
 }  // namespace astdyn::io

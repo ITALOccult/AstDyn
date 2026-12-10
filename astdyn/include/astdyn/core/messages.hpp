@@ -1,6 +1,7 @@
 #ifndef ASTDYN_CORE_MESSAGES_HPP
 #define ASTDYN_CORE_MESSAGES_HPP
 
+#include <array>
 #include <string_view>
 
 namespace astdyn::core {
@@ -19,6 +20,45 @@ enum class MessageKey {
     ValueOutOfRange
 };
 
+/// One message in every language.
+struct LocalizedMessage {
+    MessageKey key;
+    std::string_view english;
+    std::string_view italian;
+};
+
+/// Every message, in the order of MessageKey.
+inline constexpr std::array MESSAGES = {
+    LocalizedMessage{MessageKey::ConvergenceError,
+                     "Convergence error in the implicit system.",
+                     "Errore di convergenza nel sistema implicito."},
+    LocalizedMessage{MessageKey::StepSizeMinimumReached,
+                     "Integration step size fell below minimum.",
+                     "Passo di integrazione inferiore al minimo consentito."},
+    LocalizedMessage{MessageKey::MaxStepsExceeded,
+                     "Maximum number of integration steps reached.",
+                     "Raggiunto il numero massimo di passi di integrazione."},
+    LocalizedMessage{MessageKey::EnergyDriftDetected,
+                     "Significant energy drift detected.",
+                     "Rilevata deriva energetica significativa."},
+    LocalizedMessage{MessageKey::IntegrationStarted,
+                     "Starting orbital propagation.",
+                     "Inizio della propagazione orbitale."},
+    LocalizedMessage{MessageKey::BackPropagationNotSupported,
+                     "Back-propagation not supported by this engine.",
+                     "Propagazione all'indietro non supportata da questo "
+                     "motore."},
+    LocalizedMessage{MessageKey::FileOpenError,
+                     "Failed to open the requested file.",
+                     "Impossibile aprire il file richiesto."},
+    LocalizedMessage{MessageKey::InvalidFormat,
+                     "Invalid or corrupted file format.",
+                     "Formato del file non valido o corrotto."},
+    LocalizedMessage{MessageKey::ValueOutOfRange,
+                     "Physical value out of acceptable range.",
+                     "Valore fisico fuori dai limiti consentiti."},
+};
+
 /**
  * @brief Retrieves a localized message string based on the provided key and
  * language. Follows the "Fit in Your Head" protocol: no hardcoded strings in
@@ -26,51 +66,10 @@ enum class MessageKey {
  */
 [[nodiscard]] constexpr std::string_view get_message(
     const MessageKey key, const Language lang) noexcept {
-    if (lang == Language::Italian) {
-        switch (key) {
-            case MessageKey::ConvergenceError:
-                return "Errore di convergenza nel sistema implicito.";
-            case MessageKey::StepSizeMinimumReached:
-                return "Passo di integrazione inferiore al minimo consentito.";
-            case MessageKey::MaxStepsExceeded:
-                return "Raggiunto il numero massimo di passi di integrazione.";
-            case MessageKey::EnergyDriftDetected:
-                return "Rilevata deriva energetica significativa.";
-            case MessageKey::IntegrationStarted:
-                return "Inizio della propagazione orbitale.";
-            case MessageKey::BackPropagationNotSupported:
-                return "Propagazione all'indietro non supportata da questo "
-                       "motore.";
-            case MessageKey::FileOpenError:
-                return "Impossibile aprire il file richiesto.";
-            case MessageKey::InvalidFormat:
-                return "Formato del file non valido o corrotto.";
-            case MessageKey::ValueOutOfRange:
-                return "Valore fisico fuori dai limiti consentiti.";
-        }
+    for (const LocalizedMessage& message : MESSAGES) {
+        if (message.key != key) continue;
+        return lang == Language::Italian ? message.italian : message.english;
     }
-
-    switch (key) {
-        case MessageKey::ConvergenceError:
-            return "Convergence error in the implicit system.";
-        case MessageKey::StepSizeMinimumReached:
-            return "Integration step size fell below minimum.";
-        case MessageKey::MaxStepsExceeded:
-            return "Maximum number of integration steps reached.";
-        case MessageKey::EnergyDriftDetected:
-            return "Significant energy drift detected.";
-        case MessageKey::IntegrationStarted:
-            return "Starting orbital propagation.";
-        case MessageKey::BackPropagationNotSupported:
-            return "Back-propagation not supported by this engine.";
-        case MessageKey::FileOpenError:
-            return "Failed to open the requested file.";
-        case MessageKey::InvalidFormat:
-            return "Invalid or corrupted file format.";
-        case MessageKey::ValueOutOfRange:
-            return "Physical value out of acceptable range.";
-    }
-
     return "Unknown Message";
 }
 

@@ -111,6 +111,15 @@ AsteroidPhysics physics_from_local_sources(const std::string& id,
     return body;
 }
 
+/// Copies from @p properties what @p body still lacks.
+void fill_empty_fields(const io::PhysicalProperties& properties,
+                       bool has_h_and_g, AsteroidPhysics& body) {
+    if (body.name.empty()) body.name = properties.name;
+    if (body.diameter_km <= 0.0 && properties.diameter_km > 0.0)
+        body.diameter_km = properties.diameter_km;
+    if (!has_h_and_g) body.h_mag = properties.h_mag;
+}
+
 /// Horizons fills only what the local sources left empty.
 void complete_from_horizons(const std::string& id, bool has_h_and_g,
                             io::HorizonsClient& horizons,
@@ -119,11 +128,7 @@ void complete_from_horizons(const std::string& id, bool has_h_and_g,
         !body.name.empty() && body.diameter_km > 0.0 && has_h_and_g;
     if (is_complete) return;
     const auto properties = horizons.query_physical_properties(id);
-    if (!properties) return;
-    if (body.name.empty()) body.name = properties->name;
-    if (body.diameter_km <= 0.0 && properties->diameter_km > 0.0)
-        body.diameter_km = properties->diameter_km;
-    if (!has_h_and_g) body.h_mag = properties->h_mag;
+    if (properties) fill_empty_fields(*properties, has_h_and_g, body);
 }
 
 }  // namespace

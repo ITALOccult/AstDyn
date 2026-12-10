@@ -39,27 +39,9 @@ public:
     void log(LogLevel level, const std::string& message) {
         if (level < min_level_) return;
 
-        std::string level_str;
-        switch (level) {
-            case LogLevel::DEBUG:
-                level_str = "DEBUG";
-                break;
-            case LogLevel::INFO:
-                level_str = "INFO";
-                break;
-            case LogLevel::WARNING:
-                level_str = "WARNING";
-                break;
-            case LogLevel::ERROR:
-                level_str = "ERROR";
-                break;
-            case LogLevel::FATAL:
-                level_str = "FATAL";
-                break;
-        }
-
         std::ostringstream oss;
-        oss << "[" << getTimestamp() << "] " << level_str << ": " << message;
+        oss << "[" << getTimestamp() << "] " << level_name(level) << ": "
+            << message;
 
         std::string formatted = oss.str();
 
@@ -69,6 +51,22 @@ public:
             file_ << formatted << "\n";
             file_.flush();
         }
+    }
+
+    static std::string level_name(LogLevel level) {
+        switch (level) {
+            case LogLevel::DEBUG:
+                return "DEBUG";
+            case LogLevel::INFO:
+                return "INFO";
+            case LogLevel::WARNING:
+                return "WARNING";
+            case LogLevel::ERROR:
+                return "ERROR";
+            case LogLevel::FATAL:
+                return "FATAL";
+        }
+        return "";
     }
 
     void debug(const std::string& msg) { log(LogLevel::DEBUG, msg); }

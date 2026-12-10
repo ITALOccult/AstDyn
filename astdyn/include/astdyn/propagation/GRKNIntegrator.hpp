@@ -60,7 +60,7 @@ public:
     void set_tolerance(double tol) override { rtol_ = atol_ = tol; }
     void set_min_step(double h) { h_min_ = h; }
     void set_max_step(double h) { h_max_ = h; }
-    void set_central_body(double mu, double j2 = 0.0, double r_eq = 4.6505e-3) {
+    void set_central_body(double mu, double j2 = 0.0, double r_eq = GRKN_CENTRAL_BODY_RADIUS_AU) {
         mu_ = mu;
         j2_ = j2;
         r_eq_ = r_eq;

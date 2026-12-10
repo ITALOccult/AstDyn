@@ -11,6 +11,8 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_RESIDUALS_HPP
 #define ASTDYN_ORBIT_DETERMINATION_RESIDUALS_HPP
 
+#include "astdyn/core/Dimensions.hpp"
+#include "astdyn/orbit_determination/ODDefaults.hpp"
 #include <Eigen/Cholesky>
 #include "astdyn/core/Types.hpp"
 #include "astdyn/observations/Observation.hpp"
@@ -66,7 +68,7 @@ struct ObservationResidual {
     /**
      * @brief Check if residual is within tolerance
      */
-    bool is_outlier(double sigma_threshold = 3.0) const {
+    bool is_outlier(double sigma_threshold = RESIDUAL_OUTLIER_SIGMA) const {
         return (std::abs(normalized_ra) > sigma_threshold ||
                 std::abs(normalized_dec) > sigma_threshold);
     }
@@ -179,7 +181,7 @@ public:
      */
     static ResidualStatistics compute_statistics(
         const std::vector<ObservationResidual>& residuals,
-        int num_parameters = 6);
+        int num_parameters = STATE_SIZE);
 
     /**
      * @brief Identify and mark outliers
@@ -190,8 +192,9 @@ public:
      * @param sigma_threshold Threshold for outlier detection (default 3.0)
      * @return Number of outliers found
      */
-    static int identify_outliers(std::vector<ObservationResidual>& residuals,
-                                 double sigma_threshold = 3.0);
+    static int identify_outliers(
+        std::vector<ObservationResidual>& residuals,
+        double sigma_threshold = RESIDUAL_OUTLIER_SIGMA);
 
     /**
      * @brief Enable/disable light-time correction

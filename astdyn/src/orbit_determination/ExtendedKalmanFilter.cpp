@@ -7,6 +7,7 @@
 #include "astdyn/orbit_determination/Residuals.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
+#include "astdyn/core/Dimensions.hpp"
 #include <Eigen/Dense>
 #include <cmath>
 
@@ -20,74 +21,114 @@ ExtendedKalmanFilter::ExtendedKalmanFilter(
         propagator->get_ephemeris(), propagator);
 }
 
+namespace {
+
+using StateVector = Eigen::Matrix<double, STATE_SIZE, 1>;
+using ObservationPartials = Eigen::Matrix<double, 2, STATE_SIZE>;
+using KalmanGain = Eigen::Matrix<double, STATE_SIZE, 2>;
+
+/// Phi is computed in AU/days units by the integrator for stability. Convert
+/// to SI (m, m/s) to match the covariance and observation partials.
+astdyn::Matrix6d stm_in_si(const astdyn::Matrix6d& phi_au) {
+    astdyn::Matrix6d phi_si = phi_au;
+    const double au_m = physics::Distance::from_au(1.0).to_m();
+    const double aud_ms = physics::Velocity::from_au_d(1.0).to_ms();
+    constexpr int N = SPACE_DIMENSIONS;
+    phi_si.block<N, N>(0, N) *= (au_m / aud_ms);
+    phi_si.block<N, N>(N, 0) *= (aud_ms / au_m);
+    return phi_si;
+}
+
+/// State and covariance of the filter before an observation.
+struct Estimate {
+    const physics::CartesianStateTyped<core::GCRF>& state;
+    const astdyn::Matrix6d& covariance;
+};
+
+/// State and covariance propagated to the observation epoch.
+struct Prediction {
+    physics::CartesianStateTyped<core::GCRF> state;
+    astdyn::Matrix6d covariance;
+    time::EpochTDB epoch;
+};
+
+Prediction predict(StateTransitionMatrix<core::GCRF>& stm_engine,
+                   const Estimate& prior, time::EpochTDB t_obs,
+                   const astdyn::Matrix6d& process_noise) {
+    auto stm_res = stm_engine.compute(prior.state, t_obs);
+    const astdyn::Matrix6d phi_si = stm_in_si(stm_res.phi);
+    return {stm_res.final_state,
+            phi_si * prior.covariance * phi_si.transpose() + process_noise,
+            t_obs};
+}
+
+/// R must be consistent with the innovation y: since y[0] = residual_ra =
+/// d_ra * cos(dec) (projected), R[0,0] must be (sigma_ra * cos(dec))^2 = 1 /
+/// res.weight_ra.
+Eigen::Matrix2d observation_noise(const ObservationResidual& res) {
+    Eigen::Matrix2d R;
+    R << 1.0 / res.weight_ra, 0.0, 0.0, 1.0 / res.weight_dec;
+    return R;
+}
+
+KalmanGain kalman_gain(const astdyn::Matrix6d& P_pred,
+                       const ObservationPartials& H, const Eigen::Matrix2d& R) {
+    Eigen::Matrix2d S = H * P_pred * H.transpose() + R;
+    return P_pred * H.transpose() * S.ldlt().solve(Eigen::Matrix2d::Identity());
+}
+
+/// Predicted state @p x_pred moved by @p dx (SI), at the epoch @p t_obs.
+physics::CartesianStateTyped<core::GCRF> corrected_state(
+    const physics::CartesianStateTyped<core::GCRF>& x_pred,
+    const StateVector& dx, time::EpochTDB t_obs) {
+    StateVector state_vec = x_pred.to_eigen_si();
+    state_vec += dx;
+    const Eigen::Vector3d r = state_vec.head<SPACE_DIMENSIONS>();
+    const Eigen::Vector3d v = state_vec.tail<SPACE_DIMENSIONS>();
+    return physics::CartesianStateTyped<core::GCRF>::from_si(
+        t_obs, r.x(), r.y(), r.z(), v.x(), v.y(), v.z(), x_pred.gm.to_m3_s2());
+}
+
+/// Kalman gain, update, Joseph form for numerical stability/symmetry.
+EKFResult corrected_estimate(const Prediction& predicted,
+                             const ObservationPartials& H,
+                             const ObservationResidual& res) {
+    EKFResult result;
+    const astdyn::Matrix6d& P_pred = predicted.covariance;
+    Eigen::Vector2d y;
+    y << res.residual_ra.to_rad(), res.residual_dec.to_rad();
+    result.innovation = y;
+    const Eigen::Matrix2d R = observation_noise(res);
+    const KalmanGain K = kalman_gain(P_pred, H, R);
+    result.state = corrected_state(predicted.state, (K * y).head<STATE_SIZE>(),
+                                   predicted.epoch);
+    auto IKH = astdyn::Matrix6d::Identity() - K * H;
+    result.covariance = IKH * P_pred * IKH.transpose() + K * R * K.transpose();
+    return result;
+}
+
+}  // namespace
+
 EKFResult ExtendedKalmanFilter::update(
     const physics::CartesianStateTyped<core::GCRF>& prev_state,
     const astdyn::Matrix6d& prev_cov,
     const observations::OpticalObservation& obs) {
-    EKFResult result;
     time::EpochTDB t_obs = time::to_tdb(obs.time);
 
-    // 1. Prediction (Propagate state and covariance)
-    auto stm_res = stm_engine_.compute(prev_state, t_obs);
-    physics::CartesianStateTyped<core::GCRF> x_pred = stm_res.final_state;
+    // 1. Prediction (Propagate state and covariance): Phi_si P Phi_si^T + Q
+    const Prediction predicted = predict(stm_engine_, {prev_state, prev_cov},
+                                         t_obs, settings_.process_noise);
+    const auto& x_pred = predicted.state;
 
-    // Normalization: Φ is computed in AU/days units by the integrator for
-    // stability. Convert to SI (m, m/s) to match the covariance and observation
-    // partials.
-    astdyn::Matrix6d phi_si = stm_res.phi;
-    const double au_m = physics::Distance::from_au(1.0).to_m();
-    const double aud_ms = physics::Velocity::from_au_d(1.0).to_ms();
-
-    phi_si.block<3, 3>(0, 3) *= (au_m / aud_ms);
-    phi_si.block<3, 3>(3, 0) *= (aud_ms / au_m);
-
-    // Map covariance using Φ_si * P * Φ_siᵀ + Q
-    astdyn::Matrix6d P_pred =
-        phi_si * prev_cov * phi_si.transpose() + settings_.process_noise;
-
-    // 2. Innovation and Partials using the ResidualCalculator
+    // 2. Innovation y = z - h(x) and partials H [rad/m, rad/(m/s)]
     auto res_res = residual_calc_->compute_residuals({obs}, x_pred);
-    if (res_res.empty()) return result;
-
-    const auto& res = res_res[0];
-
-    // Get Partials (H) at predicted state
+    if (res_res.empty()) return EKFResult{};
     auto obs_pos_opt = residual_calc_->get_observer_position(obs);
-    if (!obs_pos_opt) return result;
-
-    // compute_with_partials returns H in [rad/m, rad/(m/s)]
-    auto partials_res =
-        stm_engine_.compute_with_partials(x_pred, t_obs, *obs_pos_opt);
-    Eigen::Matrix<double, 2, 6> H = partials_res.partial_radec;
-
-    // 3. Innovation Vector y = z - h(x)
-    Eigen::Vector2d y;
-    y << res.residual_ra.to_rad(), res.residual_dec.to_rad();
-    result.innovation = y;
-
-    // 4. Kalman Gain
-    // R must be consistent with the innovation y: since y[0] = residual_ra =
-    // d_ra * cos(dec) (projected), R[0,0] must be (sigma_ra * cos(dec))^2 = 1 /
-    // res.weight_ra.
-    Eigen::Matrix2d R;
-    R << 1.0 / res.weight_ra, 0.0, 0.0, 1.0 / res.weight_dec;
-
-    Eigen::Matrix2d S = H * P_pred * H.transpose() + R;
-    Eigen::Matrix<double, 6, 2> K =
-        P_pred * H.transpose() * S.ldlt().solve(Eigen::Matrix2d::Identity());
-
-    Eigen::Vector<double, 6> dx = (K * y).head<6>();
-    Eigen::Vector<double, 6> state_vec = x_pred.to_eigen_si();
-    state_vec += dx;
-
-    result.state = physics::CartesianStateTyped<core::GCRF>::from_si(
-        t_obs, state_vec[0], state_vec[1], state_vec[2], state_vec[3],
-        state_vec[4], state_vec[5], x_pred.gm.to_m3_s2());
-
-    // Joseph form for better numerical stability/symmetry
-    auto IKH = astdyn::Matrix6d::Identity() - K * H;
-    result.covariance = IKH * P_pred * IKH.transpose() + K * R * K.transpose();
-    return result;
+    if (!obs_pos_opt) return EKFResult{};
+    const ObservationPartials H =
+        stm_engine_.compute_with_partials(x_pred, t_obs, *obs_pos_opt)
+            .partial_radec;
+    return corrected_estimate(predicted, H, res_res[0]);
 }
 
 }  // namespace astdyn::orbit_determination

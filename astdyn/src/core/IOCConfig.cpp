@@ -9,20 +9,26 @@ namespace astdyn::core {
 
 namespace {
 
+nlohmann::json yaml_to_json(const fkyaml::node& n);
+
+nlohmann::json yaml_mapping_to_json(const fkyaml::node& n) {
+    nlohmann::json j = nlohmann::json::object();
+    for (const auto& kv : n.as_map())
+        j[kv.first.as_str()] = yaml_to_json(kv.second);
+    return j;
+}
+
+nlohmann::json yaml_sequence_to_json(const fkyaml::node& n) {
+    nlohmann::json j = nlohmann::json::array();
+    for (const auto& e : n.as_seq()) j.push_back(yaml_to_json(e));
+    return j;
+}
+
 /// fkYAML node -> nlohmann::json, recursively.
 nlohmann::json yaml_to_json(const fkyaml::node& n) {
     using J = nlohmann::json;
-    if (n.is_mapping()) {
-        J j = J::object();
-        for (const auto& kv : n.as_map())
-            j[kv.first.as_str()] = yaml_to_json(kv.second);
-        return j;
-    }
-    if (n.is_sequence()) {
-        J j = J::array();
-        for (const auto& e : n.as_seq()) j.push_back(yaml_to_json(e));
-        return j;
-    }
+    if (n.is_mapping()) return yaml_mapping_to_json(n);
+    if (n.is_sequence()) return yaml_sequence_to_json(n);
     if (n.is_boolean()) return J(n.as_bool());
     if (n.is_integer()) return J(n.as_int());
     if (n.is_float_number()) return J(n.as_float());
@@ -101,6 +107,25 @@ bool IOCConfig::load_yaml_string(const std::string& content) {
     return true;
 }
 
+namespace {
+
+/// The child @p segment of @p node, created as an empty object when
+/// @p create is set, otherwise nullptr when it is missing.
+nlohmann::json* child_node(nlohmann::json& node, const std::string& segment,
+                           bool create) {
+    if (!node.is_object()) {
+        if (!create) return nullptr;
+        node = nlohmann::json::object();
+    }
+    if (!node.contains(segment)) {
+        if (!create) return nullptr;
+        node[segment] = nlohmann::json::object();
+    }
+    return &node[segment];
+}
+
+}  // namespace
+
 nlohmann::json* IOCConfig::find_node(const std::string& path, bool create) {
     std::stringstream ss(path);
     std::string segment;
@@ -108,23 +133,8 @@ nlohmann::json* IOCConfig::find_node(const std::string& path, bool create) {
 
     while (std::getline(ss, segment, '.')) {
         if (segment.empty()) continue;
-
-        if (!current->is_object()) {
-            if (create) {
-                *current = nlohmann::json::object();
-            } else {
-                return nullptr;
-            }
-        }
-
-        if (!current->contains(segment)) {
-            if (create) {
-                (*current)[segment] = nlohmann::json::object();
-            } else {
-                return nullptr;
-            }
-        }
-        current = &((*current)[segment]);
+        current = child_node(*current, segment, create);
+        if (current == nullptr) return nullptr;
     }
     return current;
 }

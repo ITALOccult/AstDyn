@@ -2,6 +2,7 @@
 /// Helpers shared by the basic examples: the force model and the AstDyS orbit
 /// reader.
 
+#include "astdyn/io/PathUtils.hpp"
 #include <astdyn/AstDynEngine.hpp>
 #include <astdyn/io/parsers/OrbFitEQ1Parser.hpp>
 
@@ -12,10 +13,7 @@
 namespace examples {
 
 inline std::string environment_path(const char* name) {
-    const char* value = std::getenv(name);
-    if (value == nullptr || *value == '\0')
-        throw std::runtime_error(std::string(name) + " is not set");
-    return value;
+    return astdyn::io::required_environment(name);
 }
 
 /// DE440 planets and Moon, the 16 sb441 asteroids, general relativity, J2 of
@@ -26,8 +24,8 @@ inline astdyn::AstDynConfig full_force_model() {
     config.verbose = false;
     config.ephemeris_type = astdyn::EphemerisType::DE441;
     config.ephemeris_file = environment_path("ASTDYN_EPHEMERIS_PATH");
+    // RKF78 at the default tolerance of AstDynConfig (1e-14).
     config.integrator_type = astdyn::IntegratorType::RKF78;
-    config.tolerance = 1e-14;
     auto& forces = config.propagator_settings;
     forces.include_planets = forces.include_moon = forces.include_relativity =
         true;

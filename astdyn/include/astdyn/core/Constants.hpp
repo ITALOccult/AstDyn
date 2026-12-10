@@ -60,6 +60,9 @@ constexpr double MJD2000 = 51544.5;
 /// Seconds per day
 constexpr double SECONDS_PER_DAY = 86400.0;
 
+/// Meters in a kilometer
+constexpr double METERS_PER_KM = 1000.0;
+
 /// Seconds per hour
 constexpr double SECONDS_PER_HOUR = 3600.0;
 

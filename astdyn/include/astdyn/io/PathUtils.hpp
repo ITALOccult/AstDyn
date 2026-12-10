@@ -22,6 +22,12 @@ namespace astdyn::io {
  */
 [[nodiscard]] std::string expand_home(const std::string& path);
 
+/**
+ * @brief Value of the environment variable @p name.
+ * @throws std::runtime_error when the variable is unset or empty.
+ */
+[[nodiscard]] std::string required_environment(const char* name);
+
 }  // namespace astdyn::io
 
 #endif  // ASTDYN_IO_PATHUTILS_HPP

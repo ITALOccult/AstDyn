@@ -31,38 +31,24 @@ public:
      * @brief Returns the preferred catalog based on a string identifier.
      */
     StellarCatalog* get_catalog(const std::string& type = "gaia_dr3") {
-        if (type == "gaia_dr3") {
-            try {
-                return &GaiaDR3Catalog::instance();
-            } catch (...) {
-                return nullptr;
-            }
-        }
-        if (type == "ucac4") {
-            try {
-                return &UCAC4Catalog::instance();
-            } catch (...) {
-                return nullptr;
-            }
-        }
-        if (type == "tycho2") {
-            try {
-                return &Tycho2Catalog::instance();
-            } catch (...) {
-                return nullptr;
-            }
-        }
-        if (type == "hipparcos") {
-            try {
-                return &HipparcosCatalog::instance();
-            } catch (...) {
-                return nullptr;
-            }
-        }
+        if (type == "gaia_dr3") return instance_or_null<GaiaDR3Catalog>();
+        if (type == "ucac4") return instance_or_null<UCAC4Catalog>();
+        if (type == "tycho2") return instance_or_null<Tycho2Catalog>();
+        if (type == "hipparcos") return instance_or_null<HipparcosCatalog>();
         return nullptr;
     }
 
 private:
+    /// The catalog singleton, or nullptr when it cannot be opened.
+    template <typename Catalog>
+    static StellarCatalog* instance_or_null() {
+        try {
+            return &Catalog::instance();
+        } catch (...) {
+            return nullptr;
+        }
+    }
+
     CatalogManager() = default;
 };
 

@@ -19,6 +19,7 @@
 #include <astdyn/catalog/GaiaDR3Catalog.hpp>
 #include <astdyn/coordinates/EquinoctialElements.hpp>
 #include <astdyn/io/CovarianceIO.hpp>
+#include <astdyn/io/PathUtils.hpp>
 #include <astdyn/io/parsers/OrbFitEQ1Parser.hpp>
 #include <astdyn/propagation/OrbitalElements.hpp>
 #include <astdyn/time/TimeScale.hpp>
@@ -37,12 +38,7 @@ using EclipticState = physics::CartesianStateTyped<core::ECLIPJ2000>;
 
 namespace {
 
-std::string required_environment(const char* name) {
-    const char* value = std::getenv(name);
-    if (value == nullptr || *value == '\0')
-        throw std::runtime_error(std::string(name) + " is not set");
-    return value;
-}
+using io::required_environment;
 
 // Same force model as the application default: DE440 planets and Moon, the 16
 // sb441 asteroids (the target excluded, it must not attract itself), GR, J2 of

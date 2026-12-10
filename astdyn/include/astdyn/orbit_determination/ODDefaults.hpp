@@ -32,6 +32,9 @@ inline constexpr double GOODING_TOLERANCE_RAD = 1e-7;
 inline constexpr double LSQ_TOLERANCE = 1e-6;
 /// Least squares: maximum iterations.
 inline constexpr int LSQ_MAX_ITERATIONS = 10;
+/// Residuals: default outlier threshold [sigma].
+inline constexpr double RESIDUAL_OUTLIER_SIGMA = 3.0;
+
 /// Least squares: outlier rejection threshold [sigma].
 inline constexpr double LSQ_OUTLIER_SIGMA = 3.0;
 
