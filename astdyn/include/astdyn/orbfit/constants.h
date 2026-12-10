@@ -113,6 +113,56 @@ constexpr double RK4_DENOMINATOR = 6.0;
 constexpr double STM_JACOBIAN_STEP = 1e-7;
 constexpr int STM_MAX_STEPS = 100000;
 
+// Differential corrections (Gauss-Newton / Levenberg-Marquardt)
+constexpr int DC_MIN_OBSERVATIONS = 3;
+constexpr int DC_MAX_ITERATIONS = 50;
+constexpr double DC_CONVERGENCE_RMS_ARCSEC = 1e-5;
+constexpr double DC_CONVERGENCE_STEP = 1e-10;
+constexpr double DC_LAMBDA_INITIAL = 1e-3;
+constexpr double DC_LAMBDA_REJECT_FACTOR = 10.0;   // singular or implausible
+constexpr double DC_LAMBDA_ADAPT_FACTOR = 3.0;     // accepted / worse step
+constexpr double DC_LAMBDA_MIN = 1e-10;
+constexpr double DC_LAMBDA_MAX = 1e6;
+constexpr double DC_RMS_START = 1e30;
+constexpr double DC_MIN_SEMIMAJOR_AXIS_AU = 0.01;
+constexpr double DC_MAX_SEMIMAJOR_AXIS_AU = 1e4;
+
+// FitResult::print layout
+constexpr int FIT_LABEL_WIDTH = 8;
+constexpr int FIT_DISTANCE_PRECISION = 8;
+constexpr int FIT_ANGLE_PRECISION = 6;
+constexpr int FIT_EPOCH_PRECISION = 3;
+constexpr int FIT_RMS_PRECISION = 4;
+constexpr int DC_VERBOSE_PRECISION = 6;
+
+// Jacobi eigen-decomposition of the 6x6 covariance (LOV direction)
+constexpr int JACOBI_MAX_SWEEPS = 100;
+constexpr double JACOBI_OFF_DIAGONAL_TOLERANCE = 1e-15;
+constexpr double JACOBI_SKIP_THRESHOLD = 1e-14;
+constexpr int LOV_DEFAULT_SAMPLES = 101;
+
+// moid_estimate: approximate Earth orbit and grid
+constexpr double MOID_EARTH_ECCENTRICITY = 0.0167;
+constexpr double MOID_EARTH_PERIHELION_ARG_RAD = 1.7966;
+constexpr int MOID_DEFAULT_GRID = 360;
+constexpr double MOID_START_AU = 1e10;
+
+// find_close_approaches
+constexpr int EARTH_PLANET_INDEX = 2;
+constexpr double CLOSE_APPROACH_ALERT_AU = 0.05;
+constexpr double CLOSE_APPROACH_SCAN_STEP_DAY = 1.0;
+constexpr double CLOSE_APPROACH_START_AU = 1e10;
+constexpr int CLOSE_APPROACH_REFINEMENTS = 50;
+constexpr double CLOSE_APPROACH_TIME_TOLERANCE_DAY = 1e-5;
+constexpr double SECONDS_PER_DAY = 86400.0;
+
+// Palermo scale: f_bg = 0.03 E^-0.8 impacts/yr, E = (d / 0.1 km)^3 10 MT
+constexpr double PALERMO_REFERENCE_DIAMETER_KM = 0.1;
+constexpr double PALERMO_REFERENCE_ENERGY_MT = 10.0;
+constexpr double PALERMO_BACKGROUND_RATE = 0.03;
+constexpr double PALERMO_ENERGY_EXPONENT = -0.8;
+constexpr double PALERMO_UNDEFINED = -1e10;
+
 // Matrix::print column width and significant digits
 constexpr int PRINT_WIDTH = 14;
 constexpr int PRINT_PRECISION = 6;

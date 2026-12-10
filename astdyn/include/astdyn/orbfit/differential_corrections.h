@@ -2,246 +2,181 @@
 #include "constants.h"
 #include "linalg.h"
 #include "orbital_elements.h"
+#include "element_partials.h"
 #include "observations.h"
-#include <vector>
+#include "fit_result.h"
+#include "normal_equations.h"
 #include <cmath>
-#include <iostream>
 #include <iomanip>
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <vector>
 
 namespace orbfit {
 
-// ─────────────────────────────────────────────────────────────
-//  Fit result
-// ─────────────────────────────────────────────────────────────
-struct FitResult {
-    OrbitalElements elements;
-    Matrix covariance;  // 6×6 covariance in element space
-    Matrix normal;      // 6×6 normal matrix (C^-1)
-    double rms;         // weighted RMS [arcsec]
-    double chi2;        // χ²
-    int n_obs;          // number of observations used
-    int iterations;     // DC iterations used
-    bool converged;
+// Differential corrections (Gauss-Newton + Levenberg-Marquardt).
+// Minimises chi2 = sum [(dRA/sigma_RA)^2 + (dDec/sigma_Dec)^2] over the
+// elements (a, e, i, Omega, omega, M0).
 
-    // Sigma (1-sigma uncertainty) for each element
-    std::array<double, 6> sigma() const {
-        std::array<double, 6> s;
-        for (int i = 0; i < 6; i++) s[i] = std::sqrt(covariance(i, i));
-        return s;
-    }
-
-    void print() const {
-        auto s = sigma();
-        std::cout << std::fixed;
-        std::cout << "=== OrbFit Result ===\n";
-        std::cout << std::setw(8) << "a" << " = " << std::setprecision(8)
-                  << elements.a << " ± " << s[0] << " AU\n";
-        std::cout << std::setw(8) << "e" << " = " << std::setprecision(8)
-                  << elements.e << " ± " << s[1] << "\n";
-        std::cout << std::setw(8) << "i" << " = " << std::setprecision(6)
-                  << elements.i * RAD2DEG << " ± " << s[2] * RAD2DEG
-                  << " deg\n";
-        std::cout << std::setw(8) << "Omega" << " = " << std::setprecision(6)
-                  << elements.Omega * RAD2DEG << " ± " << s[3] * RAD2DEG
-                  << " deg\n";
-        std::cout << std::setw(8) << "omega" << " = " << std::setprecision(6)
-                  << elements.omega * RAD2DEG << " ± " << s[4] * RAD2DEG
-                  << " deg\n";
-        std::cout << std::setw(8) << "M0" << " = " << std::setprecision(6)
-                  << elements.M0 * RAD2DEG << " ± " << s[5] * RAD2DEG
-                  << " deg\n";
-        std::cout << std::setw(8) << "epoch" << " = JD " << std::setprecision(3)
-                  << elements.epoch << "\n";
-        std::cout << "RMS = " << std::setprecision(4) << rms << " arcsec,  "
-                  << "chi2 = " << chi2 << ",  nobs = " << n_obs
-                  << ",  iter = " << iterations << "\n";
-        std::cout << "Converged: " << (converged ? "YES" : "NO") << "\n";
-    }
-};
-
-// ─────────────────────────────────────────────────────────────
-//  Differential Corrections options
-// ─────────────────────────────────────────────────────────────
+/// Differential corrections options.
 struct DCOptions {
-    int max_iter = 50;
-    double conv_rms = 1e-5;     // convergence: RMS change [arcsec]
-    double conv_delta = 1e-10;  // convergence: element change norm
-    double lambda_init = 1e-3;  // Levenberg-Marquardt initial damping
-    bool use_lm = true;         // Levenberg-Marquardt (robust) vs pure GN
+    int max_iter = DC_MAX_ITERATIONS;
+    double conv_rms = DC_CONVERGENCE_RMS_ARCSEC;  // RMS change [arcsec]
+    double conv_delta = DC_CONVERGENCE_STEP;      // element change norm
+    double lambda_init = DC_LAMBDA_INITIAL;  // Levenberg-Marquardt damping
+    bool use_lm = true;  // Levenberg-Marquardt (robust) vs pure GN
     bool verbose = false;
     IntegratorOptions iopt;
 };
 
-// ─────────────────────────────────────────────────────────────
-//  Differential Corrections (Gauss-Newton + Levenberg-Marquardt)
-//  Minimises  χ² = Σ [(dRA/σ_RA)² + (dDec/σ_Dec)²]
-//
-//  Elements parameterised as (a, e, i, Ω, ω, M0)
-//  Normal equations:  (H^T W H) Δx = H^T W ξ
-// ─────────────────────────────────────────────────────────────
+/// Progress of the iterations.
+struct DcState {
+    OrbitalElements el;
+    double rms_prev;
+    double lambda;
+    double rms = 0.0;
+    int iter = 0;
+    bool converged = false;
+};
+
+enum class DcNext { iterate, stop };
+
+/// @p el moved by the correction @p dx.
+inline OrbitalElements corrected(const OrbitalElements& el,
+                                 const std::vector<double>& dx) {
+    auto p = element_array(el);
+    for (int k = 0; k < ELEMENT_COUNT; k++) p[k] += dx[k];
+    return with_elements(p, el);
+}
+
+/// Euclidean norm of the correction @p dx.
+inline double step_norm(const std::vector<double>& dx) {
+    double dnorm = 0;
+    for (int i = 0; i < ELEMENT_COUNT; i++) dnorm += dx[i] * dx[i];
+    return std::sqrt(dnorm);
+}
+
+/// Bound elliptic orbit with a plausible semi-major axis.
+inline bool is_plausible(const OrbitalElements& el) {
+    const bool is_bad_axis =
+        el.a < DC_MIN_SEMIMAJOR_AXIS_AU || el.a > DC_MAX_SEMIMAJOR_AXIS_AU;
+    const bool is_bad_eccentricity = el.e < 0.0 || el.e >= 1.0;
+    return !is_bad_axis && !is_bad_eccentricity;
+}
+
+/// Takes @p el_new unless Levenberg-Marquardt rejects it (higher RMS);
+/// adapts the damping. Returns whether the step was taken.
+inline bool accept_step(DcState& st, const OrbitalElements& el_new,
+                        double rms_new, const DCOptions& dco) {
+    const bool is_better = !dco.use_lm || rms_new < st.rms;
+    if (dco.use_lm && is_better)
+        st.lambda = std::max(st.lambda / DC_LAMBDA_ADAPT_FACTOR,
+                             DC_LAMBDA_MIN);
+    if (dco.use_lm && !is_better)
+        st.lambda = std::min(st.lambda * DC_LAMBDA_ADAPT_FACTOR,
+                             DC_LAMBDA_MAX);
+    if (is_better) st.el = el_new;
+    return is_better;
+}
+
+/// Stops when both the RMS change and the step are below the thresholds.
+inline DcNext check_convergence(DcState& st, double rms_new, double dnorm,
+                                const DCOptions& dco) {
+    const double drms = std::abs(st.rms_prev - rms_new);
+    if (drms < dco.conv_rms && dnorm < dco.conv_delta) {
+        st.converged = true;
+        if (dco.verbose)
+            std::cout << "  Converged at iter " << st.iter + 1 << "\n";
+        return DcNext::stop;
+    }
+    st.rms_prev = rms_new;
+    return DcNext::iterate;
+}
+
+/// Applies the correction @p dx when plausible and accepted.
+inline DcNext apply_correction(DcState& st, const std::vector<double>& dx,
+                               const std::vector<Observation>& obs,
+                               const DCOptions& dco) {
+    const OrbitalElements el_new = corrected(st.el, dx);
+    if (!is_plausible(el_new)) {
+        st.lambda *= DC_LAMBDA_REJECT_FACTOR;
+        return DcNext::iterate;
+    }
+    const double rms_new = compute_rms(el_new, obs, dco.iopt);
+    if (!accept_step(st, el_new, rms_new, dco)) return DcNext::iterate;
+    return check_convergence(st, rms_new, step_norm(dx), dco);
+}
+
+/// Damping of the normal equations: lambda with Levenberg-Marquardt.
+inline std::optional<double> damping_of(const DcState& st,
+                                        const DCOptions& dco) {
+    if (dco.use_lm) return st.lambda;
+    return std::nullopt;
+}
+
+/// One Gauss-Newton / Levenberg-Marquardt iteration.
+inline DcNext dc_iteration(DcState& st, const std::vector<Observation>& obs,
+                           const DCOptions& dco) {
+    const DesignSystem sys = build_design(st.el, obs, dco.iopt);
+    st.rms = std::sqrt(sys.chi2 / sys.H.rows);
+    if (dco.verbose)
+        std::cout << "  iter " << st.iter
+                  << "  rms=" << std::setprecision(DC_VERBOSE_PRECISION)
+                  << st.rms << " arcsec\n";
+    const auto dx =
+        solve_correction(normal_equations(sys), damping_of(st, dco));
+    if (dx) return apply_correction(st, *dx, obs, dco);
+    if (!dco.use_lm) return DcNext::stop;
+    st.lambda *= DC_LAMBDA_REJECT_FACTOR;
+    return DcNext::iterate;
+}
+
+/// @p C plus the normal-matrix contribution of one observation.
+inline void accumulate_normal(Matrix& C, const Matrix& Hk,
+                              const Observation& o) {
+    for (int i = 0; i < ELEMENT_COUNT; i++)
+        for (int j = 0; j < ELEMENT_COUNT; j++)
+            C(i, j) += Hk(0, i) * o.w_ra() * Hk(0, j) +
+                       Hk(1, i) * o.w_dec() * Hk(1, j);
+}
+
+/// Inverse of @p C, or a zero matrix when @p C is singular.
+inline Matrix covariance_of(const Matrix& C) {
+    try {
+        return invert(C);
+    } catch (...) {
+        return Matrix(ELEMENT_COUNT, ELEMENT_COUNT, 0.0);
+    }
+}
+
+/// Fit statistics, normal matrix and covariance at the solution of @p st.
+inline FitResult final_fit(const DcState& st,
+                           const std::vector<Observation>& obs,
+                           const IntegratorOptions& iopt) {
+    FitResult res{st.el, Matrix(), Matrix(ELEMENT_COUNT, ELEMENT_COUNT, 0.0),
+                  0.0, 0.0, static_cast<int>(obs.size()), st.iter,
+                  st.converged};
+    for (const auto& o : obs) {
+        const ObservationFit f = linearize(st.el, o, iopt);
+        res.chi2 += chi2_term(f, o);
+        accumulate_normal(res.normal, f.partials, o);
+    }
+    res.covariance = covariance_of(res.normal);
+    res.rms = std::sqrt(res.chi2 / (2 * res.n_obs));
+    return res;
+}
+
+/// Least-squares orbit from @p el0 and the observations @p obs.
 inline FitResult differential_corrections(OrbitalElements el0,
                                           const std::vector<Observation>& obs,
                                           const DCOptions& dco = {}) {
-    int nobs = obs.size();
-    if (nobs < 3) throw std::runtime_error("Need at least 3 observations");
-
-    int m = 2 * nobs;  // number of residuals
-    int n = 6;         // number of parameters
-
-    OrbitalElements el = el0;
-    double rms_prev = 1e30;
-    double lambda = dco.lambda_init;
-    bool converged = false;
-    int iter;
-
-    FitResult res;
-    res.n_obs = nobs;
-    res.covariance = Matrix(6, 6, 0.0);
-    res.normal = Matrix(6, 6, 0.0);
-
-    for (iter = 0; iter < dco.max_iter; iter++) {
-        // Build design matrix H (m×6) and residual vector xi (m×1)
-        Matrix H(m, n, 0.0);
-        std::vector<double> xi(m, 0.0);
-        std::vector<double> w(m, 0.0);  // weights
-
-        double chi2 = 0.0;
-
-        for (int k = 0; k < nobs; k++) {
-            const auto& o = obs[k];
-            auto [dra, ddec] = residual(el, o, dco.iopt);
-            auto Hk = obs_partials(el, o, dco.iopt);  // 2×6
-
-            xi[2 * k] = dra;
-            xi[2 * k + 1] = ddec;
-            w[2 * k] = o.w_ra();
-            w[2 * k + 1] = o.w_dec();
-
-            chi2 += dra * dra * o.w_ra() + ddec * ddec * o.w_dec();
-
-            for (int j = 0; j < 6; j++) {
-                H(2 * k, j) = Hk(0, j);
-                H(2 * k + 1, j) = Hk(1, j);
-            }
-        }
-
-        double rms = std::sqrt(chi2 / m);
-
-        if (dco.verbose) {
-            std::cout << "  iter " << iter << "  rms=" << std::setprecision(6)
-                      << rms << " arcsec\n";
-        }
-
-        // Normal matrix  C = H^T W H
-        Matrix C(n, n, 0.0);
-        std::vector<double> b(n, 0.0);
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                double s = 0;
-                for (int k = 0; k < m; k++) s += H(k, i) * w[k] * H(k, j);
-                C(i, j) = s;
-            }
-            double s = 0;
-            for (int k = 0; k < m; k++) s += H(k, i) * w[k] * xi[k];
-            b[i] = s;
-        }
-
-        // Levenberg-Marquardt damping
-        Matrix Clm = C;
-        if (dco.use_lm) {
-            for (int i = 0; i < n; i++) Clm(i, i) += lambda * C(i, i);
-        }
-
-        // Solve for correction Δx
-        std::vector<double> dx;
-        try {
-            dx = solve_linear(Clm, b);
-        } catch (...) {
-            if (dco.use_lm) {
-                lambda *= 10;
-                continue;
-            }
-            break;
-        }
-
-        // Compute norm of step
-        double dnorm = 0;
-        for (int i = 0; i < 6; i++) dnorm += dx[i] * dx[i];
-        dnorm = std::sqrt(dnorm);
-
-        // Apply correction
-        OrbitalElements el_new = el;
-        el_new.a += dx[0];
-        el_new.e += dx[1];
-        el_new.i += dx[2];
-        el_new.Omega += dx[3];
-        el_new.omega += dx[4];
-        el_new.M0 += dx[5];
-
-        // Sanity checks
-        if (el_new.a < 0.01 || el_new.a > 1e4) {
-            lambda *= 10;
-            continue;
-        }
-        if (el_new.e < 0.0 || el_new.e >= 1.0) {
-            lambda *= 10;
-            continue;
-        }
-
-        double rms_new = compute_rms(el_new, obs, dco.iopt);
-
-        if (dco.use_lm) {
-            if (rms_new < rms) {
-                lambda = std::max(lambda / 3.0, 1e-10);
-                el = el_new;
-            } else {
-                lambda = std::min(lambda * 3.0, 1e6);
-                continue;
-            }
-        } else {
-            el = el_new;
-        }
-
-        // Convergence check
-        double drms = std::abs(rms_prev - rms_new);
-        if (drms < dco.conv_rms && dnorm < dco.conv_delta) {
-            converged = true;
-            if (dco.verbose)
-                std::cout << "  Converged at iter " << iter + 1 << "\n";
-            break;
-        }
-        rms_prev = rms_new;
-    }
-
-    // Recompute final normal matrix and covariance
-    {
-        Matrix C(n, n, 0.0);
-        double chi2 = 0;
-        for (int k = 0; k < nobs; k++) {
-            const auto& o = obs[k];
-            auto [dra, ddec] = residual(el, o, dco.iopt);
-            auto Hk = obs_partials(el, o, dco.iopt);
-            chi2 += dra * dra * o.w_ra() + ddec * ddec * o.w_dec();
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j < n; j++) {
-                    C(i, j) += Hk(0, i) * o.w_ra() * Hk(0, j) +
-                               Hk(1, i) * o.w_dec() * Hk(1, j);
-                }
-        }
-        res.normal = C;
-        try {
-            res.covariance = invert(C);
-        } catch (...) {
-            res.covariance = Matrix(6, 6, 0.0);
-        }
-        res.chi2 = chi2;
-        res.rms = std::sqrt(chi2 / (2 * nobs));
-    }
-
-    res.elements = el;
-    res.iterations = iter;
-    res.converged = converged;
-    return res;
+    if (static_cast<int>(obs.size()) < DC_MIN_OBSERVATIONS)
+        throw std::runtime_error("Need at least 3 observations");
+    DcState st{el0, DC_RMS_START, dco.lambda_init};
+    for (st.iter = 0; st.iter < dco.max_iter; st.iter++)
+        if (dc_iteration(st, obs, dco) == DcNext::stop) break;
+    return final_fit(st, obs, dco.iopt);
 }
 
 }  // namespace orbfit
