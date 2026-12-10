@@ -75,6 +75,13 @@ private:
      */
     Eigen::Matrix<double, STATE_SIZE, 1> readState(CelestialBody body,
                                                    time::EpochTDB t) const;
+
+    /**
+     * @brief State of the Earth or the Moon: their SPK segments are relative
+     * to the Earth-Moon barycentre, which is added here.
+     */
+    Eigen::Matrix<double, STATE_SIZE, 1> barycentre_relative_state(
+        int target, double et_s) const;
 };
 
 }  // namespace astdyn::ephemeris

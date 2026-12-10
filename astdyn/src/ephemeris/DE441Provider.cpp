@@ -14,37 +14,27 @@
 
 namespace astdyn::ephemeris {
 
-using Vector3d = Eigen::Vector3d;
+namespace {
 
-// NAIF ID mapping
+/// SPK vectors are in km and km/s; the typed vectors are SI.
+template <typename Quantity>
+math::Vector3<core::GCRF, Quantity> from_km(const Eigen::Vector3d& value_km) {
+    return math::Vector3<core::GCRF, Quantity>::from_si(
+        value_km.x() * constants::METERS_PER_KM,
+        value_km.y() * constants::METERS_PER_KM,
+        value_km.z() * constants::METERS_PER_KM);
+}
+
+}  // namespace
+
 int DE441Provider::bodyToNAIFId(CelestialBody body) const {
-    switch (body) {
-        case CelestialBody::SUN:
-            return 10;
-        case CelestialBody::MERCURY:
-            return 1;
-        case CelestialBody::VENUS:
-            return 2;
-        case CelestialBody::EARTH:
-            return 399;
-        case CelestialBody::MARS:
-            return 4;
-        case CelestialBody::JUPITER:
-            return 5;
-        case CelestialBody::SATURN:
-            return 6;
-        case CelestialBody::URANUS:
-            return 7;
-        case CelestialBody::NEPTUNE:
-            return 8;
-        case CelestialBody::PLUTO:
-            return 9;
-        case CelestialBody::MOON:
-            return 301;
-        default:
-            throw std::invalid_argument("Unknown celestial body ID: " +
-                                        std::to_string((int)body));
-    }
+    const int code = static_cast<int>(body);
+    const bool is_barycentre =
+        code >= NAIF_MERCURY_BARYCENTER && code <= NAIF_SUN_CODE;
+    if (body == CelestialBody::EARTH) return NAIF_EARTH;
+    if (is_barycentre || code == NAIF_MOON) return code;
+    throw std::invalid_argument("Unknown celestial body ID: " +
+                                std::to_string(code));
 }
 
 DE441Provider::DE441Provider(const std::string& bsp_file)
@@ -61,82 +51,55 @@ DE441Provider::DE441Provider(const std::string& bsp_file)
 
 DE441Provider::~DE441Provider() = default;
 
-Eigen::Matrix<double, 6, 1> DE441Provider::readState(CelestialBody body,
-                                                     time::EpochTDB t) const {
+Eigen::Matrix<double, STATE_SIZE, 1> DE441Provider::readState(
+    CelestialBody body, time::EpochTDB t) const {
     if (!loaded_) throw std::runtime_error("DE441 not loaded");
-
-    int target = bodyToNAIFId(body);
-    // Convert JD (TDB) to ET
-    double et = (t.jd() - constants::JD2000) * 86400.0;
-
-    Eigen::Matrix<double, 6, 1> state;
+    const int target = bodyToNAIFId(body);
+    const double et_s =
+        (t.jd() - constants::JD2000) * constants::SECONDS_PER_DAY;
     try {
-        if (target == 399 || target == 301) {
-            // Earth and Moon are stored relative to the Earth-Moon barycentre
-            // (3). Without that segment the code used to return the EMB itself:
-            // the Earth ~4700 km off, the Moon ~380000 km off, and no message.
-            Eigen::VectorXd s_body_emb;
-            try {
-                s_body_emb = reader_->getState(target, et);
-            } catch (const std::exception& e) {
-                throw std::runtime_error(
-                    "SPK has no segment for NAIF " + std::to_string(target) +
-                    " relative to the Earth-Moon barycentre (" + e.what() +
-                    "); the EMB is not used in its place");
-            }
-            state = s_body_emb + reader_->getState(3, et);
-        } else {
-            int seg_id = target;
-            // Remap body codes to barycenters if needed
-            if (target > 10) {
-                if (target == 199)
-                    seg_id = 1;
-                else if (target == 299)
-                    seg_id = 2;
-                else if (target == 499)
-                    seg_id = 4;
-                else if (target == 599)
-                    seg_id = 5;
-                else if (target == 699)
-                    seg_id = 6;
-                else if (target == 799)
-                    seg_id = 7;
-                else if (target == 899)
-                    seg_id = 8;
-                else if (target == 999)
-                    seg_id = 9;
-            }
-            state = reader_->getState(seg_id, et);
-        }
+        if (target == NAIF_EARTH || target == NAIF_MOON)
+            return barycentre_relative_state(target, et_s);
+        return reader_->getState(target, et_s);
     } catch (const std::exception& e) {
         throw std::runtime_error("Native SPK Error: " + std::string(e.what()));
     }
-    return state;
+}
+
+Eigen::Matrix<double, STATE_SIZE, 1> DE441Provider::barycentre_relative_state(
+    int target, double et_s) const {
+    // Without the body's segment the code used to return the EMB itself: the
+    // Earth ~4700 km off, the Moon ~380000 km off, and no message.
+    Eigen::VectorXd relative_km;
+    try {
+        relative_km = reader_->getState(target, et_s);
+    } catch (const std::exception& e) {
+        throw std::runtime_error(
+            "SPK has no segment for NAIF " + std::to_string(target) +
+            " relative to the Earth-Moon barycentre (" + e.what() +
+            "); the EMB is not used in its place");
+    }
+    return relative_km + reader_->getState(NAIF_EARTH_MOON_BARYCENTER, et_s);
 }
 
 math::Vector3<core::GCRF, physics::Distance> DE441Provider::getPosition(
     CelestialBody body, time::EpochTDB t) {
-    Eigen::Matrix<double, 6, 1> state = readState(body, t);
-    return math::Vector3<core::GCRF, physics::Distance>::from_si(
-        state[0] * 1000.0, state[1] * 1000.0, state[2] * 1000.0);
+    const Eigen::Matrix<double, STATE_SIZE, 1> state_km = readState(body, t);
+    return from_km<physics::Distance>(state_km.head<SPACE_DIMENSIONS>());
 }
 
 math::Vector3<core::GCRF, physics::Velocity> DE441Provider::getVelocity(
     CelestialBody body, time::EpochTDB t) {
-    Eigen::Matrix<double, 6, 1> state = readState(body, t);
-    return math::Vector3<core::GCRF, physics::Velocity>::from_si(
-        state[3] * 1000.0, state[4] * 1000.0, state[5] * 1000.0);
+    const Eigen::Matrix<double, STATE_SIZE, 1> state_km = readState(body, t);
+    return from_km<physics::Velocity>(state_km.tail<SPACE_DIMENSIONS>());
 }
 
 physics::CartesianStateTyped<core::GCRF> DE441Provider::getState(
     CelestialBody body, time::EpochTDB t) {
-    Eigen::Matrix<double, 6, 1> raw = readState(body, t);
-    // SPK is km and km/s -> convert to SI (meters, m/s)
-    auto p = math::Vector3<core::GCRF, physics::Distance>::from_si(
-        raw[0] * 1000.0, raw[1] * 1000.0, raw[2] * 1000.0);
-    auto v = math::Vector3<core::GCRF, physics::Velocity>::from_si(
-        raw[3] * 1000.0, raw[4] * 1000.0, raw[5] * 1000.0);
-    return physics::CartesianStateTyped<core::GCRF>::from_si(t, p, v);
+    const Eigen::Matrix<double, STATE_SIZE, 1> state_km = readState(body, t);
+    return physics::CartesianStateTyped<core::GCRF>::from_si(
+        t, from_km<physics::Distance>(state_km.head<SPACE_DIMENSIONS>()),
+        from_km<physics::Velocity>(state_km.tail<SPACE_DIMENSIONS>()));
 }
 
 }  // namespace astdyn::ephemeris

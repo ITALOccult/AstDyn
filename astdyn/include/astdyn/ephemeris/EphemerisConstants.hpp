@@ -31,6 +31,16 @@ inline constexpr double FIT_OUTLIER_MAX_SIGMA = 10.0;
 /// Asteroid fit: smallest outlier rejection threshold [sigma].
 inline constexpr double FIT_OUTLIER_MIN_SIGMA = 3.0;
 
+/// NAIF codes that DE441Provider reads. Planetary systems are read at their
+/// barycentres (1..9, as CelestialBody numbers them); the Earth and the Moon
+/// are stored relative to the Earth-Moon barycentre.
+inline constexpr int NAIF_MERCURY_BARYCENTER = 1;
+inline constexpr int NAIF_PLUTO_BARYCENTER = 9;
+inline constexpr int NAIF_EARTH_MOON_BARYCENTER = 3;
+inline constexpr int NAIF_SUN_CODE = 10;
+inline constexpr int NAIF_EARTH = 399;
+inline constexpr int NAIF_MOON = 301;
+
 }  // namespace astdyn::ephemeris
 
 #endif  // ASTDYN_EPHEMERIS_EPHEMERIS_CONSTANTS_HPP

@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 368,
-      "none": 67
+      "gold": 369,
+      "none": 66
     },
     "class": {
-      "gold": 348,
-      "none": 101,
+      "gold": 350,
+      "none": 100,
       "silver": 3
     },
     "function": {
-      "gold": 2144,
-      "none": 487,
+      "gold": 2151,
+      "none": 482,
       "silver": 28,
       "bronze": 1
     }
@@ -20311,12 +20311,12 @@
       "language": "cpp",
       "lines": [
         1,
-        82
+        89
       ],
-      "sha256": "d1b315c4e7ec9d98820ed1fb775e9d4960822899185b16116ac259427255dca9",
+      "sha256": "30fb91922612164c337674fe23c1112ccd9a56d07058aa883002dab5d8de13ef",
       "metrics": {
-        "length_lines": 82,
-        "max_line_width": 75,
+        "length_lines": 89,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -20324,7 +20324,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2E7B-9E3F-50EF-ACD3",
+      "stamp": "8FC9-7075-F390-00F4",
       "children": [
         {
           "kind": "class",
@@ -20462,12 +20462,12 @@
       "language": "cpp",
       "lines": [
         1,
-        36
+        46
       ],
-      "sha256": "c003da3fb95e3c6bdfbf80b3358149b861b5494fa05521883763feddd570376e",
+      "sha256": "5a2c687893bc6bd4adeac6cc190b834f36f01122eca831f672933847ea12d7e1",
       "metrics": {
-        "length_lines": 36,
-        "max_line_width": 76,
+        "length_lines": 46,
+        "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -20475,7 +20475,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "45E1-8B9A-4C4A-A5AE",
+      "stamp": "23F0-F33F-DF3D-F971",
       "children": []
     },
     {
@@ -70884,41 +70884,91 @@
       "language": "cpp",
       "lines": [
         1,
-        142
+        105
       ],
-      "sha256": "c4a6b51d9f39ac93d9a525f68de4ea6260a0595731ae3dc652fda26f6f866252",
+      "sha256": "a87ea2b5b997ac811f63bb44c8507330a618e955fbccf783729ca0c8599dbee2",
       "metrics": {
-        "length_lines": 142,
-        "max_line_width": 80,
+        "length_lines": 105,
+        "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "0726-7616-CFB8-651C",
+      "level": "gold",
+      "certified": true,
+      "stamp": "ABCB-3B17-6D8D-4759",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::ephemeris",
+          "path": "astdyn/src/ephemeris/DE441Provider.cpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            26
+          ],
+          "sha256": "17d603ae027fb95eca67d6649f726d4c038a53ed43d6166bf60a29c261e3b802",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 1,
+            "length_lines": 6
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "C823-33D9-361C-D04B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::ephemeris::from_km",
+              "path": "astdyn/src/ephemeris/DE441Provider.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                26
+              ],
+              "sha256": "08994fd6dc88d32a785a238d272c17d26707125d9f889a3c53c129138617b244",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1B1A-5677-E8EA-0EBA",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::ephemeris::DE441Provider",
           "path": "astdyn/src/ephemeris/DE441Provider.cpp",
           "language": "cpp",
           "lines": [
-            20,
-            140
+            30,
+            103
           ],
-          "sha256": "13e8cd4147d4f1cbb06f416b3eaaec4cc635a4d5dadfae7301e937f6fe4c643c",
+          "sha256": "9b7a436cd76b4e596c165b9aacb57b123c3c1e66248d16840013d76e7d1f3e42",
           "metrics": {
-            "method_count": 6,
-            "weighted_complexity": 32,
-            "length_lines": 121
+            "method_count": 7,
+            "weighted_complexity": 17,
+            "length_lines": 74
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "BF8D-CC2C-4FF4-343C",
+          "level": "gold",
+          "certified": true,
+          "stamp": "6B43-54A5-6D74-C0E7",
           "children": [
             {
               "kind": "function",
@@ -70926,59 +70976,25 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                20,
-                48
+                30,
+                38
               ],
-              "sha256": "d71e22e5fe1249c1615438bc6cc404c4a0baca5fab2601090d4037987dbf5f52",
+              "sha256": "3a78230a90bd951fa9dea386c896ce695bfd383b0e98ebe3e7e9884264f42714",
               "metrics": {
-                "cyclomatic_complexity": 12,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 1,
-                "length_lines": 29,
-                "max_line_width": 71,
+                "length_lines": 9,
+                "max_line_width": 65,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 9,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 20,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 12,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 20,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 29,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 20,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "A6D3-579C-EF75-FD47",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6FD0-94A2-1B27-A771",
               "children": []
             },
             {
@@ -70987,8 +71003,8 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                50,
-                60
+                40,
+                50
               ],
               "sha256": "fd3272ce48d5ed937a2463106db06422e950b5bc2acbeb303777313e9a006f09",
               "metrics": {
@@ -71014,59 +71030,52 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                64,
-                115
+                54,
+                67
               ],
-              "sha256": "c663e6223ebe3cfab145202836628fe4ab2519bb6989a30437bf1763cf01b5ae",
+              "sha256": "ecb9b4110250ef6d08870c74d4ebb64683904236ce0c765ab7755f3eb79010a1",
               "metrics": {
-                "cyclomatic_complexity": 15,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 2,
-                "length_lines": 52,
-                "max_line_width": 80,
+                "length_lines": 14,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 21,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 21,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 64,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 15,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 64,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 52,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 64,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2291-B6CB-35FE-C151",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::ephemeris::DE441Provider::barycentre_relative_state",
+              "path": "astdyn/src/ephemeris/DE441Provider.cpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                83
               ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "7962-EE7E-3DB2-4D45",
+              "sha256": "b8cdde32a183cc0965fc65f2bf576a52aeca96bee3e5a1c98b079b43ee2e62b7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E4FE-B1EF-9CC2-78E2",
               "children": []
             },
             {
@@ -71075,37 +71084,25 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                117,
-                122
+                85,
+                89
               ],
-              "sha256": "fd5a5d2a5576735a7834240417f45278a5fe841a53ca3a172e3c59dfe01aef06",
+              "sha256": "c013f65b5a89615df5088925d6233174c2f28bef95cda3a65851fa282efdb62a",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 6,
-                "max_line_width": 72,
+                "length_lines": 5,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 4,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 117,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "86D4-0589-DA60-EADB",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C81A-A74A-86C4-50DA",
               "children": []
             },
             {
@@ -71114,37 +71111,25 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                124,
-                129
+                91,
+                95
               ],
-              "sha256": "09fdcaf4964af262e7e622c7cf241a268aa1a509de5f543cc88eb3cbffd96076",
+              "sha256": "e814337875fca77702e401c41ba3b8027cd35126ec931a2b8a81790535a690ad",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 6,
-                "max_line_width": 72,
+                "length_lines": 5,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 7,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 124,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "96AF-7C05-851D-9FA9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AC85-0039-03EF-3E19",
               "children": []
             },
             {
@@ -71153,37 +71138,25 @@
               "path": "astdyn/src/ephemeris/DE441Provider.cpp",
               "language": "cpp",
               "lines": [
-                131,
-                140
+                97,
+                103
               ],
-              "sha256": "34a0648a86739b3d5856e42d5f84b3b351c5766fb94c7e6e8d5473ac38f35023",
+              "sha256": "bf7e7b04b06fb5145cc74ce904d8950d8e5d7fb5dbaea173cb19a45a15f75bdf",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 10,
-                "max_line_width": 70,
+                "length_lines": 7,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 10,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 10,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 131,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "9BE2-F4DF-BB13-5C0E",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7216-842F-6AE2-54A7",
               "children": []
             }
           ]
@@ -107466,5 +107439,5 @@
       ]
     }
   ],
-  "certificate_id": "3F78-3C49-CD19-7814"
+  "certificate_id": "448B-D522-8A76-1CCD"
 }
