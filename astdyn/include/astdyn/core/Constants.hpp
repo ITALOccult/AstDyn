@@ -81,6 +81,9 @@ constexpr double METERS_PER_KM = 1000.0;
 /// Seconds per hour
 constexpr double SECONDS_PER_HOUR = 3600.0;
 
+/// Seconds in a minute
+constexpr double SECONDS_PER_MINUTE = 60.0;
+
 /// Mean rotation of the Earth relative to the Sun [deg/h]. Over the minutes a
 /// shadow takes to cross the Earth the sidereal excess (0.04 deg/h) is noise.
 constexpr double EARTH_ROTATION_DEG_PER_HOUR = 15.0;

@@ -2,6 +2,9 @@
 #define ASTDYN_TIME_EPOCH_HPP
 
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/time/TimeConstants.hpp"
+
+#include <compare>
 
 namespace astdyn::time {
 
@@ -18,97 +21,47 @@ struct UT1_tag {};
 // ============================================================================
 // Time Duration
 // ============================================================================
+/// A span of time, held in SI seconds. Arithmetic is below the class.
 class TimeDuration {
 public:
-    // Constructors
     constexpr TimeDuration() noexcept : seconds_(0.0) {}
 
-    // Factory methods
     [[nodiscard]] static constexpr TimeDuration from_seconds(
         double s) noexcept {
         return TimeDuration(s);
     }
     [[nodiscard]] static constexpr TimeDuration from_minutes(
         double m) noexcept {
-        return TimeDuration(m * 60.0);
+        return TimeDuration(m * constants::SECONDS_PER_MINUTE);
     }
     [[nodiscard]] static constexpr TimeDuration from_hours(double h) noexcept {
-        return TimeDuration(h * 3600.0);
+        return TimeDuration(h * constants::SECONDS_PER_HOUR);
     }
     [[nodiscard]] static constexpr TimeDuration from_days(double d) noexcept {
-        return TimeDuration(d * 86400.0);
+        return TimeDuration(d * constants::SECONDS_PER_DAY);
     }
     [[nodiscard]] static constexpr TimeDuration zero() noexcept {
         return TimeDuration(0.0);
     }
 
-    // Extraction methods
     [[nodiscard]] constexpr double to_seconds() const noexcept {
         return seconds_;
     }
     [[nodiscard]] constexpr double to_minutes() const noexcept {
-        return seconds_ / 60.0;
+        return seconds_ / constants::SECONDS_PER_MINUTE;
     }
     [[nodiscard]] constexpr double to_hours() const noexcept {
-        return seconds_ / 3600.0;
+        return seconds_ / constants::SECONDS_PER_HOUR;
     }
     [[nodiscard]] constexpr double to_days() const noexcept {
-        return seconds_ / 86400.0;
+        return seconds_ / constants::SECONDS_PER_DAY;
     }
 
-    // Arithmetic operations
-    [[nodiscard]] constexpr TimeDuration operator+(
-        const TimeDuration& other) const noexcept {
-        return TimeDuration(seconds_ + other.seconds_);
-    }
-    [[nodiscard]] constexpr TimeDuration operator-(
-        const TimeDuration& other) const noexcept {
-        return TimeDuration(seconds_ - other.seconds_);
-    }
-    constexpr TimeDuration& operator+=(const TimeDuration& other) noexcept {
-        seconds_ += other.seconds_;
-        return *this;
-    }
-    constexpr TimeDuration& operator-=(const TimeDuration& other) noexcept {
-        seconds_ -= other.seconds_;
-        return *this;
-    }
-
-    // Scalar operations
-    [[nodiscard]] constexpr TimeDuration operator*(
-        double scalar) const noexcept {
-        return TimeDuration(seconds_ * scalar);
-    }
-    [[nodiscard]] constexpr TimeDuration operator/(
-        double scalar) const noexcept {
-        return TimeDuration(seconds_ / scalar);
-    }
-
-    // Comparisons
-    [[nodiscard]] constexpr bool operator==(
-        const TimeDuration& other) const noexcept {
-        return seconds_ == other.seconds_;
-    }
-    [[nodiscard]] constexpr bool operator!=(
-        const TimeDuration& other) const noexcept {
-        return seconds_ != other.seconds_;
-    }
-    [[nodiscard]] constexpr bool operator<(
-        const TimeDuration& other) const noexcept {
-        return seconds_ < other.seconds_;
-    }
-    [[nodiscard]] constexpr bool operator>(
-        const TimeDuration& other) const noexcept {
-        return seconds_ > other.seconds_;
-    }
-    [[nodiscard]] constexpr bool operator<=(
-        const TimeDuration& other) const noexcept {
-        return seconds_ <= other.seconds_;
-    }
-    [[nodiscard]] constexpr bool operator>=(
-        const TimeDuration& other) const noexcept {
-        return seconds_ >= other.seconds_;
-    }
+    // Comparisons, as those of the seconds (NaN compares unordered).
+    [[nodiscard]] constexpr auto operator<=>(const TimeDuration&) const
+        noexcept = default;
+    [[nodiscard]] constexpr bool operator==(const TimeDuration&) const
+        noexcept = default;
 
 private:
     explicit constexpr TimeDuration(double s) noexcept : seconds_(s) {}
@@ -118,87 +71,91 @@ private:
 // ============================================================================
 // Strongly-Typed Epoch (Time Coordinate)
 // ============================================================================
+/// An instant on the time scale ScaleTag, held as an MJD. Epochs of different
+/// scales can be neither compared nor subtracted: the operators below and
+/// the defaulted comparisons take one ScaleTag only.
 template <typename ScaleTag>
 class Epoch {
 public:
-    // Constructors
     constexpr Epoch() noexcept : mjd_(0.0) {}
 
-    // Factory methods
     [[nodiscard]] static constexpr Epoch from_mjd(double mjd_val) noexcept {
         return Epoch(mjd_val);
     }
     [[nodiscard]] static constexpr Epoch from_jd(double jd_val) noexcept {
-        return Epoch(jd_val - 2400000.5);
+        return Epoch(jd_val - MJD_ZERO_JD);
     }
 
-    // Extraction methods
     [[nodiscard]] constexpr double mjd() const noexcept { return mjd_; }
     [[nodiscard]] constexpr double jd() const noexcept {
-        return mjd_ + 2400000.5;
+        return mjd_ + MJD_ZERO_JD;
     }
 
-    // Arithmetic: Delta between two epochs of the SAME scale is a TimeDuration
-    [[nodiscard]] constexpr TimeDuration operator-(
-        const Epoch& other) const noexcept {
-        return TimeDuration::from_days(mjd_ - other.mjd_);
-    }
-
-    // Arithmetic: Advancing an epoch by a TimeDuration yields the same scale
-    [[nodiscard]] constexpr Epoch operator+(
-        const TimeDuration& dt) const noexcept {
-        return Epoch(mjd_ + dt.to_days());
-    }
-    [[nodiscard]] constexpr Epoch operator-(
-        const TimeDuration& dt) const noexcept {
-        return Epoch(mjd_ - dt.to_days());
-    }
-
-    constexpr Epoch& operator+=(const TimeDuration& dt) noexcept {
-        mjd_ += dt.to_days();
-        return *this;
-    }
-    constexpr Epoch& operator-=(const TimeDuration& dt) noexcept {
-        mjd_ -= dt.to_days();
-        return *this;
-    }
-
-    // Comparisons (only within same scale)
-    [[nodiscard]] constexpr bool operator==(const Epoch& other) const noexcept {
-        return mjd_ == other.mjd_;
-    }
-    [[nodiscard]] constexpr bool operator!=(const Epoch& other) const noexcept {
-        return mjd_ != other.mjd_;
-    }
-    [[nodiscard]] constexpr bool operator<(const Epoch& other) const noexcept {
-        return mjd_ < other.mjd_;
-    }
-    [[nodiscard]] constexpr bool operator>(const Epoch& other) const noexcept {
-        return mjd_ > other.mjd_;
-    }
-    [[nodiscard]] constexpr bool operator<=(const Epoch& other) const noexcept {
-        return mjd_ <= other.mjd_;
-    }
-    [[nodiscard]] constexpr bool operator>=(const Epoch& other) const noexcept {
-        return mjd_ >= other.mjd_;
-    }
-
-    // ========================================================================
-    // DELETED operators for mixed scales to prevent compile-time bugs
-    // ========================================================================
-    template <typename OtherScale>
-    TimeDuration operator-(const Epoch<OtherScale>&) const = delete;
-
-    template <typename OtherScale>
-    bool operator==(const Epoch<OtherScale>&) const = delete;
-
-    template <typename OtherScale>
-    bool operator<(const Epoch<OtherScale>&) const = delete;
+    [[nodiscard]] constexpr auto operator<=>(const Epoch&) const noexcept =
+        default;
+    [[nodiscard]] constexpr bool operator==(const Epoch&) const noexcept =
+        default;
 
 private:
     explicit constexpr Epoch(double mjd_val) noexcept : mjd_(mjd_val) {}
     double mjd_;  // Internal representation is always Modified Julian Date
 };
+
+// ============================================================================
+// Arithmetic
+// ============================================================================
+[[nodiscard]] constexpr TimeDuration operator+(const TimeDuration& a,
+                                               const TimeDuration& b) noexcept {
+    return TimeDuration::from_seconds(a.to_seconds() + b.to_seconds());
+}
+[[nodiscard]] constexpr TimeDuration operator-(const TimeDuration& a,
+                                               const TimeDuration& b) noexcept {
+    return TimeDuration::from_seconds(a.to_seconds() - b.to_seconds());
+}
+constexpr TimeDuration& operator+=(TimeDuration& a,
+                                   const TimeDuration& b) noexcept {
+    return a = a + b;
+}
+constexpr TimeDuration& operator-=(TimeDuration& a,
+                                   const TimeDuration& b) noexcept {
+    return a = a - b;
+}
+[[nodiscard]] constexpr TimeDuration operator*(const TimeDuration& a,
+                                               double scalar) noexcept {
+    return TimeDuration::from_seconds(a.to_seconds() * scalar);
+}
+[[nodiscard]] constexpr TimeDuration operator/(const TimeDuration& a,
+                                               double scalar) noexcept {
+    return TimeDuration::from_seconds(a.to_seconds() / scalar);
+}
+
+/// The span between two epochs of the SAME scale.
+template <typename ScaleTag>
+[[nodiscard]] constexpr TimeDuration operator-(
+    const Epoch<ScaleTag>& a, const Epoch<ScaleTag>& b) noexcept {
+    return TimeDuration::from_days(a.mjd() - b.mjd());
+}
+/// Advancing an epoch by a TimeDuration yields the same scale.
+template <typename ScaleTag>
+[[nodiscard]] constexpr Epoch<ScaleTag> operator+(
+    const Epoch<ScaleTag>& epoch, const TimeDuration& dt) noexcept {
+    return Epoch<ScaleTag>::from_mjd(epoch.mjd() + dt.to_days());
+}
+template <typename ScaleTag>
+[[nodiscard]] constexpr Epoch<ScaleTag> operator-(
+    const Epoch<ScaleTag>& epoch, const TimeDuration& dt) noexcept {
+    return Epoch<ScaleTag>::from_mjd(epoch.mjd() - dt.to_days());
+}
+template <typename ScaleTag>
+constexpr Epoch<ScaleTag>& operator+=(Epoch<ScaleTag>& epoch,
+                                      const TimeDuration& dt) noexcept {
+    return epoch = epoch + dt;
+}
+template <typename ScaleTag>
+constexpr Epoch<ScaleTag>& operator-=(Epoch<ScaleTag>& epoch,
+                                      const TimeDuration& dt) noexcept {
+    return epoch = epoch - dt;
+}
 
 // ============================================================================
 // Type Aliases
