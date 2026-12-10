@@ -15,6 +15,7 @@ observatory codes.
 |---|---|
 | `propagate_orbit <orbit.eq1> <MJD TDB>` | Propagates an AstDyS orbit to another date with the full force model. |
 | `astrometric_position <orbit.eq1> <MJD TT>` | Gives the geocentric astrometric RA and Dec, the same quantity JPL Horizons gives with `QUANTITIES=1`. |
+| `predict_occultation <orbit.eq1> <stars.csv> <asteroid-info.csv> <start> <days> <out.xml>` | Off-line occultation prediction, one `astdyn::pipeline` call per phase ([API_PIPELINE.md](../../../docs/API_PIPELINE.md)). Needs only `ASTDYN_EPHEMERIS_PATH`. |
 | `fit_orbit <orbit.eq1> <observations.rwo> <ObsCodes.txt>` | Fits an orbit to the AstDyS observations in "fit as AstDyS" mode, then prints the RMS, the reduced χ² and the 1σ of the position. |
 
 Output measured on 2026-12-06 with de440s.bsp:

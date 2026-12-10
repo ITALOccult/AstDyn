@@ -34,6 +34,7 @@ add_executable(astdyn_unit_tests
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
     test_offline_inputs.cpp
+    test_pipeline.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

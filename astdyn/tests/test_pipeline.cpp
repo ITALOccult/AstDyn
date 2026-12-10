@@ -1,0 +1,176 @@
+/**
+ * @file test_pipeline.cpp
+ * @brief The phases of astdyn::pipeline that need no planetary ephemeris:
+ *        inputs, orbit loading, physical data, covariance, filters, export
+ *        helpers. The full chain is checked end to end by running ioccultcalc.
+ */
+
+#include <gtest/gtest.h>
+#include <astdyn/io/NetworkPolicy.hpp>
+#include <astdyn/pipeline/Pipeline.hpp>
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+
+using namespace astdyn;
+using namespace astdyn::pipeline;
+
+namespace {
+
+const std::string kEq1WithCovariance = std::string(ASTDYN_TEST_DATA_DIR) + "/../../data/17030.eq1";
+
+struct OfflineGuard {
+    OfflineGuard() { io::set_offline_mode(true); }
+    ~OfflineGuard() { io::set_offline_mode(false); }
+};
+
+Candidate candidate_centred_at(double latitude_deg, double longitude_deg, int64_t source_id) {
+    Candidate candidate;
+    candidate.asteroid_id = "17030";
+    candidate.star.source_id = source_id;
+    candidate.params.center_lat = astrometry::Angle::from_deg(latitude_deg);
+    candidate.params.center_lon = astrometry::Angle::from_deg(longitude_deg);
+    return candidate;
+}
+
+} // namespace
+
+TEST(PipelineInputs, AsteroidListTakesNumbersRangesAndNames) {
+    EXPECT_EQ(parse_asteroid_list("9091,420248"), (std::vector<std::string>{"9091", "420248"}));
+    EXPECT_EQ(parse_asteroid_list("12-10"), (std::vector<std::string>{"10", "11", "12"}));
+    EXPECT_EQ(parse_asteroid_list("Ceres,2004 MN4"), (std::vector<std::string>{"Ceres", "2004 MN4"}));
+    EXPECT_TRUE(parse_asteroid_list("").empty());
+}
+
+TEST(PipelineInputs, AsteroidListReadsAFile) {
+    const auto path = std::filesystem::temp_directory_path() / "pipeline_ids.txt";
+    std::ofstream(path) << "9091\n\n5-6\n";
+    EXPECT_EQ(parse_asteroid_list("@" + path.string()), (std::vector<std::string>{"9091", "5", "6"}));
+    std::filesystem::remove(path);
+}
+
+TEST(PipelineInputs, EpochAcceptsCalendarJdAndMjd) {
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026-12-12"), 2461386.5);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026 12 12.5"), 2461387.0);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("jd:2461386.5"), 2461386.5);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("mjd:61386"), 2461386.5);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("61386"), 2461386.5);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("  "), 0.0);
+}
+
+TEST(PipelineInputs, StarSelectionIsAFileOrASourceId) {
+    EXPECT_TRUE(parse_star_selection("").star_file.empty());
+    const StarSelection by_id = parse_star_selection("4117364233389858816");
+    ASSERT_TRUE(by_id.source_id.has_value());
+    EXPECT_EQ(*by_id.source_id, "4117364233389858816");
+    EXPECT_EQ(parse_star_selection(kEq1WithCovariance).star_file, kEq1WithCovariance);
+    EXPECT_THROW((void)parse_star_selection("no-such-file.csv"), std::runtime_error);
+}
+
+TEST(PipelineInputs, TimeWindowSpansTheDuration) {
+    const TimeWindow window = TimeWindow::from_jd(2461386.5, 2.0);
+    EXPECT_NEAR(window.end.jd() - window.start.jd(), 2.0, 1e-9);
+}
+
+TEST(PipelineOrbit, Eq1GivesElementsCovarianceAndMagnitude) {
+    const LoadedOrbit orbit = load_orbit_eq1(kEq1WithCovariance);
+    EXPECT_NEAR(orbit.elements.a.to_au(), 3.17547, 1e-4);
+    EXPECT_NEAR(orbit.elements.epoch.mjd(), 61000.0, 0.01);  // TT -> TDB differs by < 2 ms
+    ASSERT_TRUE(orbit.covariance_au_day.has_value());
+    EXPECT_GT((*orbit.covariance_au_day)(0, 0), 0.0);
+    ASSERT_TRUE(orbit.h_and_g.has_value());
+    EXPECT_DOUBLE_EQ(orbit.h_and_g->first, 13.29);
+    EXPECT_DOUBLE_EQ(orbit.h_and_g->second, 0.15);
+}
+
+TEST(PipelineOrbit, OfflineMissingEq1IsAnError) {
+    OfflineGuard offline;
+    OrbitFiles files;
+    files.is_offline = true;
+    EXPECT_THROW((void)load_local_orbit("17030", files), std::runtime_error);
+    files.elements_dir = "/nonexistent";
+    EXPECT_THROW((void)load_local_orbit("17030", files), std::runtime_error);
+}
+
+TEST(PipelineOrbit, OnlineMissingEq1FallsBackToHorizons) {
+    OrbitFiles files;
+    files.elements_dir = "/nonexistent";
+    EXPECT_FALSE(load_local_orbit("17030", files).has_value());
+}
+
+TEST(PipelineOrbit, SingleEq1IsUsedForTheAsteroid) {
+    OrbitFiles files;
+    files.single_eq1 = kEq1WithCovariance;
+    EXPECT_EQ(files.path_for("anything"), kEq1WithCovariance);
+    EXPECT_TRUE(files.is_eq1_mandatory());
+    EXPECT_TRUE(load_local_orbit("17030", files).has_value());
+}
+
+TEST(PipelineOrbit, RefineWithoutObservationsKeepsTheOrbit) {
+    const LoadedOrbit orbit = load_orbit_eq1(kEq1WithCovariance);
+    EXPECT_FALSE(refine_orbit(orbit, "/nonexistent/17030.rwo", AstDynConfig{}).has_value());
+}
+
+TEST(PipelinePhysics, OfflineTakesEverythingFromLocalSources) {
+    OfflineGuard offline;
+    io::HorizonsClient horizons;
+    io::AsteroidInfo info;
+    info.name = "Test";
+    info.diameter_km = 12.5;
+    info.diameter_error_km = 0.4;
+    const PhysicsSources sources{&info, std::make_pair(13.29, 0.15), true};
+    const AsteroidPhysics body = resolve_asteroid_physics("17030", sources, horizons);
+    EXPECT_EQ(body.name, "Test");
+    EXPECT_DOUBLE_EQ(body.diameter_km, 12.5);
+    EXPECT_DOUBLE_EQ(body.diameter_sigma_km, 0.4);
+    EXPECT_DOUBLE_EQ(body.h_mag, 13.29);
+}
+
+TEST(PipelinePhysics, OfflineIncompleteDataIsAnError) {
+    OfflineGuard offline;
+    io::HorizonsClient horizons;
+    io::AsteroidInfo info;
+    info.diameter_km = 12.5;
+    EXPECT_THROW((void)resolve_asteroid_physics("17030", PhysicsSources{&info, std::nullopt, true}, horizons),
+                 std::runtime_error);
+    EXPECT_THROW((void)resolve_asteroid_physics("99999999", PhysicsSources{nullptr, std::make_pair(13.0, 0.15), true},
+                                                horizons),
+                 std::runtime_error);
+}
+
+TEST(PipelineUncertainty, Eq1CovarianceFileCarriesItsState) {
+    const FallbackCovariance fallback = read_covariance_file(kEq1WithCovariance);
+    ASSERT_TRUE(fallback.state.has_value());
+    EXPECT_GT(fallback.covariance_au_day(0, 0), 0.0);
+    const LoadedOrbit orbit = load_orbit_eq1(kEq1WithCovariance);
+    EXPECT_TRUE(fallback.covariance_au_day.isApprox(*orbit.covariance_au_day, 1e-12));
+}
+
+TEST(PipelineFilters, ObserverFilterKeepsNearbyPaths) {
+    const std::vector<Candidate> candidates = {candidate_centred_at(45.0, 10.0, 1),
+                                               candidate_centred_at(-30.0, 150.0, 2)};
+    const auto near = filter_near_observer(candidates, 43.0, 12.0);
+    ASSERT_EQ(near.size(), 1u);
+    EXPECT_EQ(near[0].star.source_id, 1);
+    EXPECT_EQ(filter_near_observer(candidates, 43.0, 12.0, 1.0).size(), 0u);
+}
+
+TEST(PipelineFilters, KeepStarSelectsBySourceId) {
+    const std::vector<Candidate> candidates = {candidate_centred_at(0, 0, 11), candidate_centred_at(0, 0, 22)};
+    const auto kept = keep_star(candidates, "22");
+    ASSERT_EQ(kept.size(), 1u);
+    EXPECT_EQ(kept[0].star.source_id, 22);
+}
+
+TEST(PipelineExport, PositionalDesignationMatchesOccult4) {
+    // Reference from an Occult4 prediction: RA rounds, Dec truncates.
+    EXPECT_EQ(positional_star_designation(17.89358196, -21.78915475), "J175336.90-214720.9");
+}
+
+TEST(PipelineExport, EmptyEventFileIsWritten) {
+    const auto path = std::filesystem::temp_directory_path() / "pipeline_out" / "empty.xml";
+    EXPECT_TRUE(write_occelmnt_xml({}, path.string()));
+    EXPECT_TRUE(std::filesystem::exists(path));
+    std::filesystem::remove_all(path.parent_path());
+}
