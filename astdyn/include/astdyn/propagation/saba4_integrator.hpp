@@ -20,6 +20,12 @@
 
 namespace astdyn::propagation {
 
+namespace saba4 {
+struct Phase;
+struct StepStart;
+struct SplittingScheme;
+}  // namespace saba4
+
 class SABA4Integrator : public Integrator {
 public:
     SABA4Integrator(double initial_step = 1.0, double tolerance = 1e-6,
@@ -39,48 +45,29 @@ public:
     // Use base class statistics() and reset_statistics()
 
 private:
-    static constexpr int num_c_ = 4;
-    static constexpr int num_d_ = 4;
-    static const double c_coeffs_[num_c_];
-    static const double d_coeffs_[num_d_];
-
-    Eigen::VectorXd saba4_step(const DerivativeFunction& f,
-                               const Eigen::VectorXd& y, double t, double h);
-
-    Eigen::VectorXd saba2_step(const DerivativeFunction& f,
-                               const Eigen::VectorXd& y, double t, double h);
-
-    void split_state(const Eigen::VectorXd& y, Eigen::VectorXd& q,
-                     Eigen::VectorXd& p) const;
-    Eigen::VectorXd join_state(const Eigen::VectorXd& q,
-                               const Eigen::VectorXd& p) const;
-
-    Eigen::VectorXd compute_force(const DerivativeFunction& f, double t,
-                                  const Eigen::VectorXd& q,
-                                  const Eigen::VectorXd& p) const;
-
-    double adapt_step_size(double h_current, double error_estimate,
-                           bool last_accepted);
-
-    double compute_energy(const Eigen::VectorXd& y) const;
-
-    /// Exact two-body flow (elliptic orbits) about the origin for dt days.
-    void kepler_drift(Eigen::VectorXd& q, Eigen::VectorXd& p, double dt) const;
     /// Force minus the central two-body term (the part integrated by the
     /// kicks).
-    Eigen::VectorXd perturbing_force(const DerivativeFunction& f, double t,
-                                     const Eigen::VectorXd& q,
-                                     const Eigen::VectorXd& p) const;
+    Eigen::VectorXd perturbing_force(const DerivativeFunction& f,
+                                     const saba4::Phase& phase);
+    /// One step of a drift-kick splitting scheme.
+    Eigen::VectorXd split_step(const DerivativeFunction& f,
+                               const Eigen::VectorXd& y,
+                               saba4::StepStart start,
+                               const saba4::SplittingScheme& scheme);
+    double adapt_step_size(double h_current, double error_estimate) const;
+    void check_step_limit(double t, double target) const;
+    bool is_acceptable(const Eigen::VectorXd& y4, double err,
+                       double h) const;
+    /// Counts an accepted step of size h and moves walk past it.
+    void accept_step(saba4::StepStart& walk, double h, double err);
     Eigen::VectorXd advance(const DerivativeFunction& f,
-                            const Eigen::VectorXd& y, double& t, double& h,
+                            const Eigen::VectorXd& y, saba4::StepStart& walk,
                             double target);
 
     double h_initial_;
     double tolerance_;
     double h_min_;
     double h_max_;
-
-    double initial_energy_ = 0.0;
 };
 
 }  // namespace astdyn::propagation

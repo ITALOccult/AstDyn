@@ -11,33 +11,26 @@
  */
 
 #include "astdyn/propagation/saba4_integrator.hpp"
+
+#include "SABA4Kepler.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/propagation/SABA4Coefficients.hpp"
+
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <string>
 
 namespace astdyn::propagation {
 
-using namespace astdyn::constants;
+using astdyn::constants::GMS;
 
 namespace {
-// Laskar & Robutel (2001), SABA4: c1 c2 c3 c2 c1 drifts, d1 d2 d2 d1 kicks.
-const double SQRT30 = std::sqrt(30.0);
-const double C1 = 0.5 - std::sqrt(525.0 + 70.0 * SQRT30) / 70.0;
-const double C2 =
-    (std::sqrt(525.0 + 70.0 * SQRT30) - std::sqrt(525.0 - 70.0 * SQRT30)) /
-    70.0;
-const double C3 = std::sqrt(525.0 - 70.0 * SQRT30) / 35.0;
-const double D1 = 0.25 - SQRT30 / 72.0;
-const double D2 = 0.25 + SQRT30 / 72.0;
-// SABA2 (error estimate): c1 c2 c1 drifts, 1/2 1/2 kicks.
-const double S2_C1 = 0.5 - std::sqrt(3.0) / 6.0;
-const double S2_C2 = std::sqrt(3.0) / 3.0;
-constexpr int MAX_STEPS = 5'000'000;
+const saba4::SplittingScheme SABA4_SCHEME{saba4::SABA4_DRIFTS,
+                                          saba4::SABA4_KICKS};
+const saba4::SplittingScheme SABA2_SCHEME{saba4::SABA2_DRIFTS,
+                                          saba4::SABA2_KICKS};
 }  // namespace
-
-const double SABA4Integrator::c_coeffs_[num_c_] = {C1, C2, C3, 0.0};
-const double SABA4Integrator::d_coeffs_[num_d_] = {D1, D2, D2, D1};
 
 SABA4Integrator::SABA4Integrator(double initial_step, double tolerance,
                                  double min_step, double max_step)
@@ -46,199 +39,113 @@ SABA4Integrator::SABA4Integrator(double initial_step, double tolerance,
       h_min_(min_step),
       h_max_(max_step) {}
 
-void SABA4Integrator::split_state(const Eigen::VectorXd& y, Eigen::VectorXd& q,
-                                  Eigen::VectorXd& p) const {
-    if (y.size() != 6) {
-        throw std::invalid_argument(
-            "SABA4Integrator: only the 6-component state of one body is "
-            "supported "
-            "(got " +
-            std::to_string(y.size()) + " components)");
-    }
-    q = y.head<3>();
-    p = y.tail<3>();
+Eigen::VectorXd SABA4Integrator::perturbing_force(const DerivativeFunction& f,
+                                                  const saba4::Phase& phase) {
+    const double r = phase.q.norm();
+    const Eigen::VectorXd force =
+        f(phase.tau, saba4::state_of(phase)).tail(SPACE_DIMENSIONS);
+    return force + (GMS / (r * r * r)) * phase.q;
 }
 
-Eigen::VectorXd SABA4Integrator::join_state(const Eigen::VectorXd& q,
-                                            const Eigen::VectorXd& p) const {
-    Eigen::VectorXd y(6);
-    y << q, p;
-    return y;
-}
-
-Eigen::VectorXd SABA4Integrator::compute_force(const DerivativeFunction& f,
-                                               double t,
-                                               const Eigen::VectorXd& q,
-                                               const Eigen::VectorXd& p) const {
-    return f(t, join_state(q, p)).tail(3);
-}
-
-Eigen::VectorXd SABA4Integrator::perturbing_force(
-    const DerivativeFunction& f, double t, const Eigen::VectorXd& q,
-    const Eigen::VectorXd& p) const {
-    const double r = q.norm();
-    return compute_force(f, t, q, p) + (GMS / (r * r * r)) * q;
-}
-
-// Gauss f and g functions with the eccentric-anomaly increment dE, solved by
-// Newton from n dt = dE - (1 - r0/a) sin dE + sigma0/sqrt(a) (1 - cos dE).
-void SABA4Integrator::kepler_drift(Eigen::VectorXd& q, Eigen::VectorXd& p,
-                                   double dt) const {
-    const double r0 = q.norm();
-    const double v2 = p.squaredNorm();
-    const double inv_a = 2.0 / r0 - v2 / GMS;
-    if (inv_a <= 0.0) {
-        throw std::runtime_error(
-            "SABA4Integrator: Keplerian drift needs a bound orbit (energy >= "
-            "0)");
-    }
-    const double a = 1.0 / inv_a;
-    const double sqrt_a = std::sqrt(a);
-    const double n = std::sqrt(GMS * inv_a * inv_a * inv_a);
-    const double sigma0 = q.dot(p) / std::sqrt(GMS);
-    const double ec = 1.0 - r0 * inv_a;  // e cos E0
-    const double es = sigma0 / sqrt_a;   // e sin E0
-    const double mean = n * dt;
-    double dE = mean;
-    for (int iter = 0; iter < 50; ++iter) {
-        const double s = std::sin(dE), c = std::cos(dE);
-        const double g = dE - ec * s + es * (1.0 - c) - mean;
-        const double step = g / (1.0 - ec * c + es * s);
-        dE -= step;
-        if (std::abs(step) < 1e-15 * std::max(1.0, std::abs(dE))) break;
-    }
-    const double s = std::sin(dE), c = std::cos(dE);
-    const double fg_f = 1.0 - a / r0 * (1.0 - c);
-    const double fg_g = dt + (s - dE) / n;
-    const Eigen::Vector3d q_new = fg_f * q + fg_g * p;
-    const double r = q_new.norm();
-    const double fdot = -std::sqrt(GMS * a) * s / (r * r0);
-    const double gdot = 1.0 - a / r * (1.0 - c);
-    p = fdot * q + gdot * p;
-    q = q_new;
-}
-
-Eigen::VectorXd SABA4Integrator::saba2_step(const DerivativeFunction& f,
-                                            const Eigen::VectorXd& y, double t,
-                                            double h) {
-    Eigen::VectorXd q, p;
-    split_state(y, q, p);
-    double tau = t;
+Eigen::VectorXd SABA4Integrator::split_step(
+    const DerivativeFunction& f, const Eigen::VectorXd& y,
+    saba4::StepStart start, const saba4::SplittingScheme& scheme) {
+    saba4::Phase phase = saba4::phase_of(y, start.t);
     auto drift = [&](double c) {
-        kepler_drift(q, p, c * h);
-        tau += c * h;
+        saba4::kepler_drift(phase.q, phase.p, c * start.h);
+        phase.tau += c * start.h;
     };
-    auto kick = [&](double d) {
-        p += d * h * perturbing_force(f, tau, q, p);
+    drift(scheme.drifts[0]);
+    for (size_t i = 0; i < scheme.kicks.size(); ++i) {
+        phase.p += scheme.kicks[i] * start.h * perturbing_force(f, phase);
         stats_.num_function_evals++;
-    };
-    drift(S2_C1);
-    kick(0.5);
-    drift(S2_C2);
-    kick(0.5);
-    drift(S2_C1);
-    return join_state(q, p);
+        drift(scheme.drifts[i + 1]);
+    }
+    return saba4::state_of(phase);
 }
 
-Eigen::VectorXd SABA4Integrator::saba4_step(const DerivativeFunction& f,
-                                            const Eigen::VectorXd& y, double t,
-                                            double h) {
-    Eigen::VectorXd q, p;
-    split_state(y, q, p);
-    double tau = t;
-    auto drift = [&](double c) {
-        kepler_drift(q, p, c * h);
-        tau += c * h;
-    };
-    auto kick = [&](double d) {
-        p += d * h * perturbing_force(f, tau, q, p);
-        stats_.num_function_evals++;
-    };
-    drift(C1);
-    kick(D1);
-    drift(C2);
-    kick(D2);
-    drift(C3);
-    kick(D2);
-    drift(C2);
-    kick(D1);
-    drift(C1);
-    return join_state(q, p);
-}
-
-double SABA4Integrator::adapt_step_size(double h_current, double error_estimate,
-                                        bool) {
-    // The SABA2 - SABA4 difference is O(eps h^4): exponent 1/4.
+double SABA4Integrator::adapt_step_size(double h_current,
+                                        double error_estimate) const {
     double scale =
-        0.9 * std::pow(tolerance_ / std::max(error_estimate, 1e-30), 0.25);
-    scale = std::max(0.2, std::min(5.0, scale));
+        saba4::STEP_SAFETY *
+        std::pow(tolerance_ / std::max(error_estimate, saba4::MIN_ERROR),
+                 saba4::STEP_EXPONENT);
+    scale = std::max(saba4::MIN_STEP_SCALE,
+                     std::min(saba4::MAX_STEP_SCALE, scale));
     const double h_new = std::abs(h_current) * scale;
     return std::copysign(std::max(h_min_, std::min(h_max_, h_new)), h_current);
 }
 
-double SABA4Integrator::compute_energy(const Eigen::VectorXd& y) const {
-    if (y.size() != 6) return 0.0;
-    const double r = y.head<3>().norm();
-    return r < 1e-10 ? 0.0 : 0.5 * y.tail<3>().squaredNorm() - GMS / r;
+void SABA4Integrator::check_step_limit(double t, double target) const {
+    if (stats_.num_steps + stats_.num_rejected_steps >= saba4::MAX_STEPS) {
+        throw std::runtime_error(
+            "SABA4Integrator: step limit reached at t = " + std::to_string(t) +
+            " before t = " + std::to_string(target));
+    }
 }
 
-// One accepted step towards target (rejected steps are retried with a smaller
-// h).
+bool SABA4Integrator::is_acceptable(const Eigen::VectorXd& y4, double err,
+                                    double h) const {
+    return y4.allFinite() && (err <= tolerance_ || std::abs(h) <= h_min_);
+}
+
+// One accepted step towards target (rejected steps are retried with a
+// smaller h); the step grows only after a full, untruncated step.
 Eigen::VectorXd SABA4Integrator::advance(const DerivativeFunction& f,
-                                         const Eigen::VectorXd& y, double& t,
-                                         double& h, double target) {
+                                         const Eigen::VectorXd& y,
+                                         saba4::StepStart& walk,
+                                         double target) {
     while (true) {
-        if (stats_.num_steps + stats_.num_rejected_steps >= MAX_STEPS) {
-            throw std::runtime_error(
-                "SABA4Integrator: step limit reached at t = " +
-                std::to_string(t) + " before t = " + std::to_string(target));
-        }
+        check_step_limit(walk.t, target);
         const double current_h =
-            (std::abs(target - t) < std::abs(h)) ? (target - t) : h;
-        const Eigen::VectorXd y4 = saba4_step(f, y, t, current_h);
-        const Eigen::VectorXd y2 = saba2_step(f, y, t, current_h);
-        const double err = (y4 - y2).norm();
-        if (y4.allFinite() &&
-            (err <= tolerance_ || std::abs(current_h) <= h_min_)) {
-            t += current_h;
-            stats_.num_steps++;
-            if (std::abs(current_h) == std::abs(h))
-                h = adapt_step_size(current_h, err, true);
+            (std::abs(target - walk.t) < std::abs(walk.h)) ? (target - walk.t)
+                                                           : walk.h;
+        const saba4::StepStart start{walk.t, current_h};
+        const Eigen::VectorXd y4 = split_step(f, y, start, SABA4_SCHEME);
+        const double err = (y4 - split_step(f, y, start, SABA2_SCHEME)).norm();
+        if (is_acceptable(y4, err, current_h)) {
+            accept_step(walk, current_h, err);
             return y4;
         }
         stats_.num_rejected_steps++;
-        h = adapt_step_size(current_h, err, false);
+        walk.h = adapt_step_size(current_h, err);
     }
+}
+
+void SABA4Integrator::accept_step(saba4::StepStart& walk, double h,
+                                  double err) {
+    stats_.num_steps++;
+    if (std::abs(h) == std::abs(walk.h)) walk.h = adapt_step_size(h, err);
+    walk.t += h;
 }
 
 Eigen::VectorXd SABA4Integrator::integrate(const DerivativeFunction& f,
                                            const Eigen::VectorXd& y0, double t0,
                                            double tf) {
     Integrator::reset_statistics();
-    double t = t0, h = ((tf > t0) ? 1.0 : -1.0) * std::abs(h_initial_);
+    saba4::StepStart walk{t0, ((tf > t0) ? 1.0 : -1.0) * std::abs(h_initial_)};
     Eigen::VectorXd y = y0;
-    initial_energy_ = compute_energy(y0);
-    while (std::abs(tf - t) > 1e-14) y = advance(f, y, t, h, tf);
-    stats_.final_time = t;
+    while (std::abs(tf - walk.t) > saba4::END_TOLERANCE_DAYS)
+        y = advance(f, y, walk, tf);
+    stats_.final_time = walk.t;
     return y;
 }
 
 void SABA4Integrator::integrate_steps(const DerivativeFunction& f,
-    const Eigen::VectorXd& y0, IntegrationSpan span, StepHistory& out) {
-    const double t0 = span.t0, tf = span.tf;
-    std::vector<double>& t_out = out.t;
-    std::vector<Eigen::VectorXd>& y_out = out.y;
+                                      const Eigen::VectorXd& y0,
+                                      IntegrationSpan span, StepHistory& out) {
     Integrator::reset_statistics();
-    double t = t0, h = ((tf > t0) ? 1.0 : -1.0) * std::abs(h_initial_);
+    const double dir = (span.tf > span.t0) ? 1.0 : -1.0;
+    saba4::StepStart walk{span.t0, dir * std::abs(h_initial_)};
     Eigen::VectorXd y = y0;
-    t_out = {t};
-    y_out = {y};
-    while (std::abs(tf - t) > 1e-14) {
-        y = advance(f, y, t, h, tf);
-        t_out.push_back(t);
-        y_out.push_back(y);
+    out.t = {walk.t};
+    out.y = {y};
+    while (std::abs(span.tf - walk.t) > saba4::END_TOLERANCE_DAYS) {
+        y = advance(f, y, walk, span.tf);
+        out.t.push_back(walk.t);
+        out.y.push_back(y);
     }
-    stats_.final_time = t;
+    stats_.final_time = walk.t;
 }
 
 std::vector<Eigen::VectorXd> SABA4Integrator::integrate_at(
@@ -247,15 +154,15 @@ std::vector<Eigen::VectorXd> SABA4Integrator::integrate_at(
     Integrator::reset_statistics();
     std::vector<Eigen::VectorXd> res;
     res.reserve(t_targets.size());
-    double t = t0, h = std::abs(h_initial_);
+    saba4::StepStart walk{t0, std::abs(h_initial_)};
     Eigen::VectorXd y = y0;
-    initial_energy_ = compute_energy(y0);
     for (double tf : t_targets) {
-        h = ((tf >= t) ? 1.0 : -1.0) * std::abs(h);
-        while (std::abs(tf - t) > 1e-14) y = advance(f, y, t, h, tf);
+        walk.h = ((tf >= walk.t) ? 1.0 : -1.0) * std::abs(walk.h);
+        while (std::abs(tf - walk.t) > saba4::END_TOLERANCE_DAYS)
+            y = advance(f, y, walk, tf);
         res.push_back(y);
     }
-    stats_.final_time = t;
+    stats_.final_time = walk.t;
     return res;
 }
 

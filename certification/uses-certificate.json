@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 337,
-      "none": 73
+      "gold": 341,
+      "none": 72
     },
     "class": {
-      "gold": 316,
-      "none": 111,
+      "gold": 318,
+      "none": 110,
       "silver": 3
     },
     "function": {
-      "gold": 2033,
-      "none": 536,
+      "gold": 2051,
+      "none": 524,
       "silver": 30,
       "bronze": 1
     }
@@ -39604,6 +39604,29 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/propagation/SABA4Coefficients.hpp",
+      "path": "astdyn/include/astdyn/propagation/SABA4Coefficients.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        55
+      ],
+      "sha256": "330a309e6472e74d1ce5c29a0bd3da50e1869f21025899a08fe25ae4dcd4df2f",
+      "metrics": {
+        "length_lines": 55,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "FC6C-89FA-57ED-CB0B",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/propagation/StateTransitionTensor.hpp",
       "path": "astdyn/include/astdyn/propagation/StateTransitionTensor.hpp",
       "language": "cpp",
@@ -40201,11 +40224,11 @@
       "language": "cpp",
       "lines": [
         1,
-        88
+        75
       ],
-      "sha256": "5da9e111c4cd41aa823a030c255a35fe7a970e17cea9fc4e8e4a025b9a743781",
+      "sha256": "c24565b7d3e796dd09ceff62e1eab3275c3b7ff146a976e05d812c51aa3fa0f5",
       "metrics": {
-        "length_lines": 88,
+        "length_lines": 75,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -40214,7 +40237,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2627-20E1-6976-F36F",
+      "stamp": "4ED2-4937-48CE-61AF",
       "children": []
     },
     {
@@ -97604,6 +97627,331 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/propagation/SABA4Kepler.cpp",
+      "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        129
+      ],
+      "sha256": "5e166c0f00392335e3e78ff74399312b5330d7a96f746da87c98337b5f427cd0",
+      "metrics": {
+        "length_lines": 129,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "721F-BC1E-2784-270C",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::saba4",
+          "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+          "language": "cpp",
+          "lines": [
+            42,
+            127
+          ],
+          "sha256": "20e08e25c3cc730365e9127a918aa80514645a394c78e1667cf1c5eb1822d822",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 13,
+            "length_lines": 86
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0861-496D-4EF5-BF96",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::bound_inverse_semi_major_axis",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                50
+              ],
+              "sha256": "f5815af7a07831a7244253dbd0fdd32f303a6509a282f4fc3c7bb3ccbb60fbd7",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "829D-7296-87DD-49AA",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::orbit_of",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                52,
+                63
+              ],
+              "sha256": "86fd7ffd7a57805afcaa70a45f8b7c351537a9b3c1892f70111a864d2b194766",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "06EA-5906-C9CB-D68B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::newton_correction",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                69
+              ],
+              "sha256": "8ac23cde2748d2b222e415e74a6a1b447699e56489b71758bbdc10dd8c925af7",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 5,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2F54-D8BA-259E-7F1C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::eccentric_anomaly_step",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                80
+              ],
+              "sha256": "3f6319aff186588944fbfebf0778bc95c01011fb768e11d5217a2b6a8a24f8ae",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5EF0-6D67-52C7-0372",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::drifted_position",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                82,
+                89
+              ],
+              "sha256": "a7120fd03a408aa4fb81503d6d65445273598ac8f2ae7bb27240828c16dd94ff",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FD2C-A9F4-CF8E-01D7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::drifted_velocity",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                91,
+                100
+              ],
+              "sha256": "2d3743f30a6b31374559c33dc5eb579f566101bb71cdf7562e961a0ea3d7d03d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 10,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 91,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C3F3-47EB-129B-0C50",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::phase_of",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                104,
+                113
+              ],
+              "sha256": "c7a612dae039cbf4c6ac287691e8390f100774ef56136d50463c0a5066d52a00",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C076-7D01-C00E-07E1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::state_of",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                115,
+                119
+              ],
+              "sha256": "fa9c7b79196e23fe398b86cf76e9ed7178ca33efdcc6b6dc13c95e60b2c9622f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 46,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DC40-AFC5-AC4A-0C00",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::saba4::kepler_drift",
+              "path": "astdyn/src/propagation/SABA4Kepler.cpp",
+              "language": "cpp",
+              "lines": [
+                121,
+                127
+              ],
+              "sha256": "7bb99e6cf8c60191948e544239e3453c7aa69997d0f0f99563af6d9e5182dfec",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EA94-2E30-3F89-1A82",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/SABA4Kepler.hpp",
+      "path": "astdyn/src/propagation/SABA4Kepler.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        46
+      ],
+      "sha256": "4a640aebd2139703ac3d6e13fc7b3040f36ad1dc57346401f713734bf0a76576",
+      "metrics": {
+        "length_lines": 46,
+        "max_line_width": 71,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "984D-3836-C57F-FAC7",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/propagation/StateTransitionTensor.cpp",
       "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
       "language": "cpp",
@@ -98153,32 +98501,20 @@
       "language": "cpp",
       "lines": [
         1,
-        262
+        169
       ],
-      "sha256": "7ba86d4f2f9fa81f05a07da410bb24542b54a44a5df353a5582a9f911fea255f",
+      "sha256": "1c2186538b879536cb06c828ce3c9aaaa1a802fbc91c19754d8e0001e35a2ff1",
       "metrics": {
-        "length_lines": 262,
+        "length_lines": 169,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 23
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 23,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "E9B8-5AB8-1382-59F7",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "434B-7F34-972B-F3D4",
       "children": [
         {
           "kind": "class",
@@ -98186,32 +98522,20 @@
           "path": "astdyn/src/propagation/saba4_integrator.cpp",
           "language": "cpp",
           "lines": [
-            42,
-            260
+            35,
+            167
           ],
-          "sha256": "e27e49b3fef8c38699f0a23154e4df71aac7734ef55a7b1b5bb438d9e4a669d9",
+          "sha256": "64c510a1d5a825b570a93aae121b66b5cfee46d23408be8229c7362fd74455ec",
           "metrics": {
-            "method_count": 14,
-            "weighted_complexity": 34,
-            "length_lines": 219
+            "method_count": 11,
+            "weighted_complexity": 26,
+            "length_lines": 133
           },
-          "violations": [
-            {
-              "rule_id": "CTF-008",
-              "severity": "warning",
-              "title": "Class with at most 12 methods",
-              "metric": "method_count",
-              "value": 14,
-              "threshold": 12,
-              "operator": "<=",
-              "line": 42,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "E931-BA11-AA00-CE05",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "3A00-0314-DB2E-9C62",
           "children": [
             {
               "kind": "function",
@@ -98219,8 +98543,8 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                42,
-                47
+                35,
+                40
               ],
               "sha256": "fb8472131b9db9d0baf629858f51d5b813abe0d8ca62ac238bd9ab4b4318be2a",
               "metrics": {
@@ -98242,7 +98566,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 42,
+                  "line": 35,
                   "suppressed": false
                 }
               ],
@@ -98254,147 +98578,46 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::split_state",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                49,
-                60
-              ],
-              "sha256": "3fd61a7912fdde74077388214be0db91bf2730607da5eff18a6f285d09c49926",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 3,
-                "length_lines": 12,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 3,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 49,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "2AD1-8F8C-0117-8190",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::join_state",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                62,
-                67
-              ],
-              "sha256": "93a13ec2179ea2fbf1a76add7a1395992fcef0c375d942d5015207de3f4c94c0",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 2,
-                "length_lines": 6,
-                "max_line_width": 77,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 62,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "EC78-D836-BE46-01F9",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::compute_force",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                69,
-                74
-              ],
-              "sha256": "d7c46cea487d87e3aa71f79a19d11c49c6445bd600982695f0332cb5ac59a876",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 4,
-                "length_lines": 6,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 1,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 69,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 69,
-                  "suppressed": false
-                }
-              ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "04CD-664F-08FE-947E",
-              "children": []
-            },
-            {
-              "kind": "function",
               "name": "astdyn::propagation::SABA4Integrator::perturbing_force",
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                76,
-                81
+                42,
+                48
               ],
-              "sha256": "7721c480a15c3a7a558fed35bbfb267cb513fbc34470e20be2ac348d29828be6",
+              "sha256": "42ccb9d165670eb63f2cdc822a8aa6911a5ab066e318001ffd990e886a9e82c2",
               "metrics": {
                 "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D755-FCC3-6921-D67E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::SABA4Integrator::split_step",
+              "path": "astdyn/src/propagation/saba4_integrator.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                65
+              ],
+              "sha256": "33a75c0bdb5159226a2272f5721b1e20f69ce67585a783cfbc796dd211a84ae0",
+              "metrics": {
+                "cyclomatic_complexity": 2,
                 "parameter_count": 4,
-                "length_lines": 6,
-                "max_line_width": 68,
+                "length_lines": 16,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -98409,164 +98632,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 76,
+                  "line": 50,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "0892-821A-014C-CFEE",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::kepler_drift",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                85,
-                119
-              ],
-              "sha256": "b53622dced452e1e22ba756648d1f91f642ea1a58e39d8dc7ab81f1cfc2172ca",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 3,
-                "length_lines": 35,
-                "max_line_width": 78,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 85,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 35,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 85,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "B369-CE55-05FB-F5F4",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::saba2_step",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                121,
-                141
-              ],
-              "sha256": "e864024b46fe0537a765fc103d65c63b9b7297626a9ab25ee195a393e180a599",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 4,
-                "length_lines": 21,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 2,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 121,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 121,
-                  "suppressed": false
-                }
-              ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "EEAC-EE98-DB2A-748F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::saba4_step",
-              "path": "astdyn/src/propagation/saba4_integrator.cpp",
-              "language": "cpp",
-              "lines": [
-                143,
-                167
-              ],
-              "sha256": "5bbae4dbc0bc8316eb8876a780751cf71ed6abafacb4a078dd6f3e0a40a5aa11",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 4,
-                "length_lines": 25,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 143,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 25,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 143,
-                  "suppressed": false
-                }
-              ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "6FA9-A5B6-FFEB-CE15",
+              "stamp": "E759-78A5-F7BB-29EE",
               "children": []
             },
             {
@@ -98575,76 +98648,79 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                169,
-                177
+                67,
+                77
               ],
-              "sha256": "a35c22fb854fbc271542f5e7e1cc6e15fccb0338d92135939bc7ce6ebae87d0b",
+              "sha256": "3ab99c20e170d60d7f8ab4f35a64202fc52adc6958e73272038de1fcce98f90b",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 3,
-                "length_lines": 9,
-                "max_line_width": 80,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 169,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "61A3-27DF-C7D0-2C48",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "23BE-087E-BEB1-4E9D",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::SABA4Integrator::compute_energy",
+              "name": "astdyn::propagation::SABA4Integrator::check_step_limit",
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                179,
-                183
+                79,
+                85
               ],
-              "sha256": "f925b2230f3b4ede8a3d8b25a505e8900e68d1d6801c1a31f8712d5b8e2eb2f9",
+              "sha256": "11bff5c4717f8abb0e05f503c23e33ff3c10e3eefaf3a215c406e9b6a54edf30",
               "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 5,
-                "max_line_width": 72,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 179,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7360-7536-4CCD-F3AC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::SABA4Integrator::is_acceptable",
+              "path": "astdyn/src/propagation/saba4_integrator.cpp",
+              "language": "cpp",
+              "lines": [
+                87,
+                90
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "009A-DBF5-FC1C-1951",
+              "sha256": "344bf5fd17ebaf828d8a2a243f3601ed3141c71706e168c6c417188bf4c86f94",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2CCF-0393-2768-7E33",
               "children": []
             },
             {
@@ -98653,15 +98729,15 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                187,
-                212
+                94,
+                113
               ],
-              "sha256": "3f3c28f1b4e12251905b45f15177ef31d91f7eeb63d347499485594d70e0223d",
+              "sha256": "1b06d6d54432019cd1e80c9bcba469470bea3bc4f1ba546506b444852bacaa0f",
               "metrics": {
-                "cyclomatic_complexity": 8,
-                "parameter_count": 5,
-                "length_lines": 26,
-                "max_line_width": 77,
+                "cyclomatic_complexity": 4,
+                "parameter_count": 4,
+                "length_lines": 20,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -98673,50 +98749,44 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 5,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 187,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 187,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 26,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 187,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 187,
+                  "line": 94,
                   "suppressed": false
                 }
               ],
-              "score": 51,
-              "level": "none",
-              "certified": false,
-              "stamp": "4360-DC57-3E5A-781F",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F8CA-E0D5-E102-11C9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::SABA4Integrator::accept_step",
+              "path": "astdyn/src/propagation/saba4_integrator.cpp",
+              "language": "cpp",
+              "lines": [
+                115,
+                120
+              ],
+              "sha256": "397ad6d5e58f7da63d7abe91f5af1601513ab6c8bd2780c8785070896d3bdd52",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E247-2ED7-5148-DB06",
               "children": []
             },
             {
@@ -98725,10 +98795,10 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                214,
-                224
+                122,
+                132
               ],
-              "sha256": "09163d115b55af64b35081c1a6cdcaed6f129292d7d58eece5bc41762f81af3e",
+              "sha256": "22bcc2a1854f6da4c091c9d7ecd53897cf0807c6d6e9dbc8943b0755381981cd",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
@@ -98736,7 +98806,7 @@
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -98748,25 +98818,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 214,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 214,
+                  "line": 122,
                   "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "2092-6F6E-0F16-13AE",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7165-9DA4-6EEF-D357",
               "children": []
             },
             {
@@ -98775,18 +98834,18 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                226,
-                242
+                134,
+                149
               ],
-              "sha256": "6b6fbe46437142460b548e3191c4120725cc2e3490ccd16c052e929cc6b9ea3e",
+              "sha256": "df0d6f64e365a30671e02301510c3c2c57493cb46f5cff85ee664af521866c8a",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 17,
-                "max_line_width": 72,
+                "length_lines": 16,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -98798,25 +98857,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 226,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 226,
+                  "line": 134,
                   "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "73E8-A697-07F8-9C2E",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8C6E-856C-437A-AE5F",
               "children": []
             },
             {
@@ -98825,10 +98873,10 @@
               "path": "astdyn/src/propagation/saba4_integrator.cpp",
               "language": "cpp",
               "lines": [
-                244,
-                260
+                151,
+                167
               ],
-              "sha256": "1560d2b92f6d9c47011c80ec9519e4836e460cffa5b5d51e4429ec0b3e7efe54",
+              "sha256": "a837be9bbced2586f6bf21468df2ce92d941267a9f0e95b886efd2381675e848",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 4,
@@ -98836,7 +98884,7 @@
                 "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -98848,25 +98896,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 244,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 244,
+                  "line": 151,
                   "suppressed": false
                 }
               ],
-              "score": 78,
-              "level": "none",
-              "certified": false,
-              "stamp": "BDD7-B2C7-FA3A-9251",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2879-760D-1174-EB5C",
               "children": []
             }
           ]
@@ -105783,5 +105820,5 @@
       ]
     }
   ],
-  "certificate_id": "4AC6-EF2E-A360-137F"
+  "certificate_id": "57AC-680B-D9F7-A607"
 }
