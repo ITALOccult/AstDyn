@@ -133,7 +133,7 @@ int main() {
     
     // Test Gauss
     {
-        GaussIntegrator gauss(0.1, 1e-12);
+        GaussIntegrator gauss(GaussSettings{0.1, 1e-12});
         test_integrator("Gauss-Legendre (Symplectic, Order 8)", gauss, y0, t0, tf);
     }
     

@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 298,
-      "none": 78
+      "gold": 304,
+      "none": 77
     },
     "class": {
-      "gold": 294,
-      "none": 118,
+      "gold": 297,
+      "none": 117,
       "silver": 3
     },
     "function": {
-      "gold": 1906,
-      "none": 586,
-      "silver": 35,
+      "gold": 1926,
+      "none": 580,
+      "silver": 34,
       "bronze": 1
     }
   },
@@ -37380,16 +37380,39 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/propagation/GaussCoefficients.hpp",
+      "path": "astdyn/include/astdyn/propagation/GaussCoefficients.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        60
+      ],
+      "sha256": "692c52acb299c9899c01bb702504da2081953850fe700013c49a405bbeaa35a4",
+      "metrics": {
+        "length_lines": 60,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1088-B07B-3C7A-983E",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
       "path": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
       "language": "cpp",
       "lines": [
         1,
-        103
+        90
       ],
-      "sha256": "f00453ee23860b8961db8bb13b8da9e730e91388b81d8c33eea4eb2a773e489b",
+      "sha256": "0041d4a996325a342df726dd3af1515008391c872bd84c21c92cf5be67d8bfd5",
       "metrics": {
-        "length_lines": 103,
+        "length_lines": 90,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -37398,7 +37421,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "4AF3-E642-127F-F6BA",
+      "stamp": "C825-EB48-9534-9D49",
       "children": [
         {
           "kind": "class",
@@ -37406,10 +37429,10 @@
           "path": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
           "language": "cpp",
           "lines": [
-            64,
-            66
+            66,
+            68
           ],
-          "sha256": "52f0813f57f4361a0c856a63e5e4dc2c2b986e12cf532a0c371e5950fa1f57d7",
+          "sha256": "872da11d35c89f2dc40381ce4ef6044f647438db550b120ccd3599b2e4ab6386",
           "metrics": {
             "method_count": 3,
             "weighted_complexity": 3,
@@ -37419,7 +37442,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "3F60-7C83-ACB8-24A5",
+          "stamp": "CFBB-0B3D-2B4F-933D",
           "children": [
             {
               "kind": "function",
@@ -37427,8 +37450,8 @@
               "path": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
               "language": "cpp",
               "lines": [
-                64,
-                64
+                66,
+                66
               ],
               "sha256": "7181bba846795a0e6684f89ab202738c3a1c1d631ec3ed28d5a4cf0497e0f786",
               "metrics": {
@@ -37454,15 +37477,15 @@
               "path": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
               "language": "cpp",
               "lines": [
-                65,
-                65
+                67,
+                67
               ],
-              "sha256": "e0bbc19dc590bdac773680aa7913c84e0094a972079423d91f40fdb767286418",
+              "sha256": "63c8635d0c5726690a475ab24de8d0feda65d7ab6d2224dd558a1c53ec0577ef",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
                 "length_lines": 1,
-                "max_line_width": 65,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -37472,7 +37495,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "97AE-924E-FE58-B6AD",
+              "stamp": "4728-F670-7BFF-878F",
               "children": []
             },
             {
@@ -37481,15 +37504,15 @@
               "path": "astdyn/include/astdyn/propagation/GaussIntegrator.hpp",
               "language": "cpp",
               "lines": [
-                66,
-                66
+                68,
+                68
               ],
-              "sha256": "506fd314a19c981c19759c039505247b4799e01765ff9a748d53ea2721fd9a48",
+              "sha256": "ca920dc3ee66af84c5cf6b1c91b9fe093ab2cfb8b82437ecd49ea0b0df354ad9",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 0,
                 "length_lines": 1,
-                "max_line_width": 60,
+                "max_line_width": 69,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -37499,7 +37522,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "502A-6EF1-84F6-B518",
+              "stamp": "F7AF-C99F-4A81-C4E5",
               "children": []
             }
           ]
@@ -37980,11 +38003,11 @@
       "language": "cpp",
       "lines": [
         1,
-        73
+        71
       ],
-      "sha256": "21eef04d710a61043c8fa4147bb42195b1e16e19504a134c88e79efa2eac5b22",
+      "sha256": "b3d27afff405a664c1dbbf6d928596997064d16a9c6063d71e3a21f5721a3b75",
       "metrics": {
-        "length_lines": 73,
+        "length_lines": 71,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
@@ -37993,7 +38016,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5BBE-72D3-DB0F-D858",
+      "stamp": "DC25-8F1C-E29A-D769",
       "children": []
     },
     {
@@ -44226,7 +44249,7 @@
         1,
         518
       ],
-      "sha256": "0edd215f4e193676463d3b76bdcba33368b83cacccf9e25bf73c23da283af9e9",
+      "sha256": "8a7bebd3de632762f1f2436691fa309daeeda56ff50c9375ded9b7608275a112",
       "metrics": {
         "length_lines": 518,
         "max_line_width": 80,
@@ -44249,7 +44272,7 @@
       "score": 93,
       "level": "none",
       "certified": false,
-      "stamp": "A5B9-AB1B-6B43-0368",
+      "stamp": "6A98-356B-FA77-EFB1",
       "children": [
         {
           "kind": "class",
@@ -44322,7 +44345,7 @@
             71,
             516
           ],
-          "sha256": "f6e0253c3a071d3437149e542c56b5730e763fc4036afa6698f8fee5366a33a0",
+          "sha256": "f7cc6834d6775d9e7608d0abd18a962adf6642195c242764d299da6b36b176d4",
           "metrics": {
             "method_count": 26,
             "weighted_complexity": 67,
@@ -44366,7 +44389,7 @@
           "score": 79,
           "level": "none",
           "certified": false,
-          "stamp": "3066-444D-A05B-04BC",
+          "stamp": "6979-7DE7-E868-6515",
           "children": [
             {
               "kind": "function",
@@ -44431,7 +44454,7 @@
                 81,
                 113
               ],
-              "sha256": "5a3b7a0c37731e033da3faddad7d6c33aa9ee54291bf5567735c6bcdb1b53f87",
+              "sha256": "5581743543814e3cb302334f51b27bd8ae1f68a21b18b754d1f18dd28615c48e",
               "metrics": {
                 "cyclomatic_complexity": 8,
                 "parameter_count": 0,
@@ -44469,7 +44492,7 @@
               "score": 60,
               "level": "none",
               "certified": false,
-              "stamp": "3ACA-6A08-F648-EF30",
+              "stamp": "5A18-9206-4E78-6BCF",
               "children": []
             },
             {
@@ -67763,7 +67786,7 @@
         1,
         323
       ],
-      "sha256": "a05cd42a22681deefec79904a6b5161edfe672966666042e2c855feb55952a52",
+      "sha256": "99ea782d21c2b0ddabbbf902c40362e0f78aa1f50da369630615f1c34ef51eed",
       "metrics": {
         "length_lines": 323,
         "max_line_width": 80,
@@ -67774,7 +67797,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "0733-4722-C87D-223C",
+      "stamp": "16B5-6FD0-78E4-F3A2",
       "children": [
         {
           "kind": "class",
@@ -67785,7 +67808,7 @@
             14,
             321
           ],
-          "sha256": "28527cbf625c5b72d7bb8d33e8c032c6f3fa9beb38ff23e5b04c0b6b2de9546b",
+          "sha256": "deffa504b4320e85503ffd09d6ccd7d7f1c649cc982b6ae4f78ab5f3e1cca6ff",
           "metrics": {
             "method_count": 12,
             "weighted_complexity": 96,
@@ -67818,7 +67841,7 @@
           "score": 86,
           "level": "none",
           "certified": false,
-          "stamp": "F545-C88E-E9C9-6995",
+          "stamp": "0056-C019-061E-FAB9",
           "children": [
             {
               "kind": "function",
@@ -67929,12 +67952,12 @@
                 130,
                 175
               ],
-              "sha256": "e250fb4b733e0d033f51222eaba52fe049f19563e50e904d7685dd3297c84e73",
+              "sha256": "97f4589e0dbd4f61beddd38a46a1177c16ea052b67cc3ac998e0b7b35293e6f1",
               "metrics": {
                 "cyclomatic_complexity": 10,
                 "parameter_count": 1,
                 "length_lines": 46,
-                "max_line_width": 80,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 15,
@@ -67978,7 +68001,7 @@
               "score": 40,
               "level": "none",
               "certified": false,
-              "stamp": "15BF-31F7-BFF6-8585",
+              "stamp": "424C-FC13-3EC1-C39D",
               "children": []
             },
             {
@@ -90238,32 +90261,20 @@
       "language": "cpp",
       "lines": [
         1,
-        320
+        154
       ],
-      "sha256": "a5718ae1ffb18a40bca8e1bf5185b0a05e92063bf5c83053a31b35556d4f5b9c",
+      "sha256": "b34acdc73e912f538db5dae9955d12b217eb7ebcf50000fb2c1515cb4481bffa",
       "metrics": {
-        "length_lines": 320,
+        "length_lines": 154,
         "max_line_width": 80,
         "todo_count": 0,
-        "magic_numbers": 40
+        "magic_numbers": 0
       },
-      "violations": [
-        {
-          "rule_id": "CC-014",
-          "severity": "error",
-          "title": "Numeric constants only in constants files",
-          "metric": "magic_numbers",
-          "value": 40,
-          "threshold": 0,
-          "operator": "==",
-          "line": 1,
-          "suppressed": false
-        }
-      ],
-      "score": 80,
-      "level": "none",
-      "certified": false,
-      "stamp": "63F0-823E-09F0-A896",
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0203-0988-2EFC-9DCB",
       "children": [
         {
           "kind": "class",
@@ -90271,20 +90282,20 @@
           "path": "astdyn/src/propagation/GaussIntegrator.cpp",
           "language": "cpp",
           "lines": [
-            39,
-            318
+            25,
+            152
           ],
-          "sha256": "30a75d5ca22b54f48779cfc20e6f2206916cdea3300200da20e80f7214de86fe",
+          "sha256": "aa10950ace935e8acbaddeee7f7f876d6ea3cf4320f22844e9ed74c7da03e477",
           "metrics": {
-            "method_count": 8,
-            "weighted_complexity": 48,
-            "length_lines": 280
+            "method_count": 9,
+            "weighted_complexity": 28,
+            "length_lines": 128
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "3719-04E0-FA1D-70B2",
+          "level": "gold",
+          "certified": true,
+          "stamp": "E4A0-48F1-971F-D0E0",
           "children": [
             {
               "kind": "function",
@@ -90292,59 +90303,25 @@
               "path": "astdyn/src/propagation/GaussIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                53
+                25,
+                30
               ],
-              "sha256": "f1226c43c6c4f72cd977f2e684859ffcf6ac2868dfd57d15fd3f85ed9d258d87",
+              "sha256": "0dbeef6b619384284891f3e2c4a05604765eb3250d251fd4fe4d433a1b445775",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 5,
-                "length_lines": 15,
-                "max_line_width": 71,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 66,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 39,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 39,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 39,
-                  "suppressed": false
-                }
-              ],
-              "score": 71,
-              "level": "none",
-              "certified": false,
-              "stamp": "1A75-CC30-5E49-5CB0",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DD45-3C7B-4463-18F8",
               "children": []
             },
             {
@@ -90353,18 +90330,18 @@
               "path": "astdyn/src/propagation/GaussIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                55,
-                122
+                32,
+                43
               ],
-              "sha256": "194586c3d1bac0fdb14cccf33a13c134d15a89cb12f7c28d84251c335bdd570a",
+              "sha256": "8701035a7dd51c769da5dad1c68220a3313dc0ae140e33039b677eada840304e",
               "metrics": {
-                "cyclomatic_complexity": 12,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 68,
+                "length_lines": 12,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 9,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -90376,47 +90353,41 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 55,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 9,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 55,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 12,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 55,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 68,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 55,
+                  "line": 32,
                   "suppressed": false
                 }
               ],
-              "score": 38,
-              "level": "none",
-              "certified": false,
-              "stamp": "208F-EDED-23C0-C9FD",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AA00-3625-DDD8-51C9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::GaussIntegrator::take_free_step",
+              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                64
+              ],
+              "sha256": "9ec7a05dc1af3f6b8384374871d3ab8a9bd3784e5fcd6de8e5d29cf7c7e18fbf",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 20,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6635-1B30-9422-C0DE",
               "children": []
             },
             {
@@ -90425,18 +90396,18 @@
               "path": "astdyn/src/propagation/GaussIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                124,
-                176
+                66,
+                84
               ],
-              "sha256": "b7422d245817c48ce284c645e322972f64a9728569df1ba04a62a0e0bea60426",
+              "sha256": "6ba051dc6bb37a4fd434a7f5772b3c8c563601f32d7beb504ba0d77f0d3c895a",
               "metrics": {
-                "cyclomatic_complexity": 8,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 4,
-                "length_lines": 53,
-                "max_line_width": 72,
+                "length_lines": 19,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 2,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -90448,47 +90419,41 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 124,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 2,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 124,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 8,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 124,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 53,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 124,
+                  "line": 66,
                   "suppressed": false
                 }
               ],
-              "score": 38,
-              "level": "none",
-              "certified": false,
-              "stamp": "FAC0-9F41-59EF-7063",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8C3D-E4F9-0338-31C2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::GaussIntegrator::take_recorded_step",
+              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                102
+              ],
+              "sha256": "802f317d4c7938d1b7003bf565e5eeac69a33376f19d97a99589aeb2468f69b2",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 17,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BF7C-75AF-D661-C6DB",
               "children": []
             },
             {
@@ -90497,18 +90462,18 @@
               "path": "astdyn/src/propagation/GaussIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                178,
-                235
+                104,
+                117
               ],
-              "sha256": "0dd520735bbe96b3593ef10412e8f2557bd1100bf112baa448f241dc99a6eb14",
+              "sha256": "26b5cf1fe12f59c3a97bb43561204bc5b9699b1de13af4b976cc3e54f7139841",
               "metrics": {
-                "cyclomatic_complexity": 11,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 4,
-                "length_lines": 58,
-                "max_line_width": 76,
+                "length_lines": 14,
+                "max_line_width": 70,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 7,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -90520,47 +90485,68 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 178,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 178,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 11,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 178,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 58,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 178,
+                  "line": 104,
                   "suppressed": false
                 }
               ],
-              "score": 38,
-              "level": "none",
-              "certified": false,
-              "stamp": "5DE9-50B8-B62B-14D8",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "56F6-30B6-B8DC-3EB8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::GaussIntegrator::reach",
+              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "language": "cpp",
+              "lines": [
+                119,
+                126
+              ],
+              "sha256": "16dadfd22d792d0da33b5b60a3bcbb848bd1473849f7fbea558b6781f8c9defa",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C924-2912-4B29-98D7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::GaussIntegrator::take_target_step",
+              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "language": "cpp",
+              "lines": [
+                128,
+                145
+              ],
+              "sha256": "7976586f2b4b89f6c8e98a64cd14b39b909472d279bb8f6df5f8e0869489d46e",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 18,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "215E-6D0D-0786-EFFF",
               "children": []
             },
             {
@@ -90569,8 +90555,8 @@
               "path": "astdyn/src/propagation/GaussIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                237,
-                242
+                147,
+                152
               ],
               "sha256": "0897c44d871feb47470e485f88b4da94e9e540b55d7bd39505fd6c3f5ef38985",
               "metrics": {
@@ -90589,22 +90575,96 @@
               "certified": true,
               "stamp": "623E-B876-FF7B-6E5D",
               "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/GaussPicard.cpp",
+      "path": "astdyn/src/propagation/GaussPicard.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        92
+      ],
+      "sha256": "4bd4d18c451056f5b5fd98521b84bcccddd75ca8684d72329affb03d4cd750d1",
+      "metrics": {
+        "length_lines": 92,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "887A-4044-E1BF-078D",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::gauss",
+          "path": "astdyn/src/propagation/GaussPicard.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            90
+          ],
+          "sha256": "3547ce6ca2b89a445c7664db5f38ba48f07d43de315b4dad6a370f4328074ecd",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 17,
+            "length_lines": 71
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D6D1-1C3D-8240-AC16",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::initial_slopes",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                27
+              ],
+              "sha256": "8d5461899a1422f401c865238eb1bfc1f8717fc97728016beca07b1ae4428eef",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "046D-D806-8A40-E863",
+              "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::GaussIntegrator::solve_implicit_system",
-              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "name": "astdyn::propagation::gauss::stage_state",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
               "language": "cpp",
               "lines": [
-                244,
-                250
+                29,
+                34
               ],
-              "sha256": "a1656299c19d444cdabc094911369e4584182bed38171e3c6d4faf807c01b626",
+              "sha256": "e7d891d46730fd3e9562b15b913d498761535b50d33685b12319f2cfb6667a64",
               "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 5,
-                "length_lines": 7,
-                "max_line_width": 79,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 4,
+                "length_lines": 6,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -90616,48 +90676,64 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 5,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 244,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 244,
+                  "line": 29,
                   "suppressed": false
                 }
               ],
-              "score": 91,
-              "level": "silver",
+              "score": 98,
+              "level": "gold",
               "certified": true,
-              "stamp": "E157-31FA-8C38-4897",
+              "stamp": "B36B-7A02-A576-3013",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::GaussIntegrator::solve_implicit_system_with_iters",
-              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "name": "astdyn::propagation::gauss::slope_change",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
               "language": "cpp",
               "lines": [
-                252,
-                301
+                37,
+                46
               ],
-              "sha256": "2ffb4287672c9bc424267d99a08706db0eb0a82bd71be923062bad8235463818",
+              "sha256": "6796185298438ccd645e8c3de0e365484f31382a04105f2f4583e64a62c3a150",
               "metrics": {
-                "cyclomatic_complexity": 10,
-                "parameter_count": 6,
-                "length_lines": 50,
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "747F-2C8B-A5B1-6000",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::picard_sweep",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                60
+              ],
+              "sha256": "05bddc7b8bba70439d033b54fe35b3652db01f07977ef8b6af8cc26877392354",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 4,
+                "length_lines": 12,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
@@ -90666,105 +90742,343 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 6,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 252,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 252,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 10,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 252,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 50,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 252,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 252,
+                  "line": 49,
                   "suppressed": false
                 }
               ],
-              "score": 31,
-              "level": "none",
-              "certified": false,
-              "stamp": "385C-5DC0-D1C9-8880",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CCDD-D7B9-C8CC-93FE",
               "children": []
             },
             {
               "kind": "function",
-              "name": "astdyn::propagation::GaussIntegrator::compute_energy",
-              "path": "astdyn/src/propagation/GaussIntegrator.cpp",
+              "name": "astdyn::propagation::gauss::solve_stages",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
               "language": "cpp",
               "lines": [
-                303,
-                318
+                64,
+                74
               ],
-              "sha256": "af829e12a9253443915021ace00c7676e8e3d00cb31657204c6090bc903c84bb",
+              "sha256": "0b2eac04a32a4815529a6ba4f3e17282a811dfbdab4ee377101b976ccb0ae58c",
               "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 16,
-                "max_line_width": 72,
+                "cyclomatic_complexity": 5,
+                "parameter_count": 4,
+                "length_lines": 11,
+                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 5,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
               "violations": [
                 {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 303,
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 64,
                   "suppressed": false
                 }
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "E406-D389-A528-D4D3",
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D5E8-F657-84D1-2F09",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::advanced_state",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
+              "language": "cpp",
+              "lines": [
+                76,
+                81
+              ],
+              "sha256": "0c7e4a9c8a6cabf885e5e1961a6fce9593053178ae12e042b4d86db8f8003ffb",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 62,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E66C-5F24-84A2-B13A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::try_step",
+              "path": "astdyn/src/propagation/GaussPicard.cpp",
+              "language": "cpp",
+              "lines": [
+                85,
+                90
+              ],
+              "sha256": "d2cf967dec9702e9c4b1a8f4a5c8e77cb0980e1e67d022e8776f8ede54cb8908",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7481-D3BD-A26E-8E93",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/GaussPicard.hpp",
+      "path": "astdyn/src/propagation/GaussPicard.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        40
+      ],
+      "sha256": "92aaff7a19bfeca2e305215b539973d0736e6f96dcfb2320517ee5029e3adbd5",
+      "metrics": {
+        "length_lines": 40,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "EF29-8DA6-036E-62D8",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/GaussWalk.cpp",
+      "path": "astdyn/src/propagation/GaussWalk.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        50
+      ],
+      "sha256": "62484d8a6c064daa2ce7960b7024e896367b0cae25316b1cbf82b407812e3d0e",
+      "metrics": {
+        "length_lines": 50,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E47C-C202-59D5-5F6F",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::propagation::gauss",
+          "path": "astdyn/src/propagation/GaussWalk.cpp",
+          "language": "cpp",
+          "lines": [
+            15,
+            48
+          ],
+          "sha256": "28f5fbbc34c0ec1629b981e2b1e683b88f3130b454d883e518343f55fd06160b",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 34
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "AC56-E8DC-63FF-1C2B",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::clip_to_end",
+              "path": "astdyn/src/propagation/GaussWalk.cpp",
+              "language": "cpp",
+              "lines": [
+                15,
+                17
+              ],
+              "sha256": "051f1918c468876c279426f12ad66a3d1acd64ae9be20f205f301e306eff1824",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4D59-4060-D960-EEE4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::accept",
+              "path": "astdyn/src/propagation/GaussWalk.cpp",
+              "language": "cpp",
+              "lines": [
+                19,
+                23
+              ],
+              "sha256": "f3038a4d7801f0ba18cd78b82542d21ea2b00122e24ebbd7697cde7fd04f8b10",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 5,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "33DA-C679-0C1C-E235",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::iteration_scaled_step",
+              "path": "astdyn/src/propagation/GaussWalk.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                29
+              ],
+              "sha256": "9ee2ab88d5fe03d72b5c4fd7d80474425408876501316e411f3b5202f010b0cd",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0DA8-591C-BF1C-5A91",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::free_next_step",
+              "path": "astdyn/src/propagation/GaussWalk.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                40
+              ],
+              "sha256": "2c7e5bf87e0f662219a9842d9707c7bf8808ec1a26cba0a53b244d7eb036235e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3951-CE53-A045-9D52",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::gauss::record_step_size",
+              "path": "astdyn/src/propagation/GaussWalk.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                48
+              ],
+              "sha256": "9ae4e9a8910fa07e65141115524f365a6f781a2e2d8fca728108590d8c44508e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F4D7-7214-B240-51C4",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/propagation/GaussWalk.hpp",
+      "path": "astdyn/src/propagation/GaussWalk.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        42
+      ],
+      "sha256": "d648a43de5e33350f50f54cdb57c14d394c9887074427d227e85067fc0fc74d6",
+      "metrics": {
+        "length_lines": 42,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8D2E-FC95-00F3-6EF7",
+      "children": []
     },
     {
       "kind": "module",
@@ -103976,5 +104290,5 @@
       ]
     }
   ],
-  "certificate_id": "DAE8-070C-9A9C-EF38"
+  "certificate_id": "FE37-0E2A-61D1-EF26"
 }

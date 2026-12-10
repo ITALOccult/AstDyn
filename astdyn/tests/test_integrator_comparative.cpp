@@ -266,7 +266,7 @@ TEST(IntegratorComparative, OrderOfConvergenceAtFixedStep) {
     const std::vector<Case> cases = {
         {"RK4", 2.0, 4.0, [](double h) { return std::make_shared<RK4Integrator>(h); }},
         {"RKF78", 20.0, 8.0, [](double h) { return std::make_shared<RKF78Integrator>(h, BIG, h, h); }},
-        {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(h, 1e-14, 1e-8, h); }},
+        {"GAUSS", 10.0, 6.0, [](double h) { return std::make_shared<GaussIntegrator>(GaussSettings{h, 1e-14, 1e-8, h}); }},
         {"RADAU", 20.0, 5.0, [](double h) { return std::make_shared<RadauIntegrator>(h, BIG, h * 0.999999, h); }},
         {"GRKN64", 20.0, 6.0, [](double h) { return std::make_shared<GRKNIntegrator>(BIG, h, h, h); }},
         {"AAS4", 0.05, 4.0, [](double h) { return std::make_shared<AASIntegrator>(h, std::vector<double>{constants::GMS}, 0.0, 0.004650467261, 4); }},
@@ -316,7 +316,7 @@ TEST(IntegratorComparative, GaussRefusesToStopEarlySilently) {
     s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
     // min step = max step = 400 days: the implicit stages cannot converge and
     // the step cannot be reduced.
-    propagation::Propagator prop(std::make_shared<propagation::GaussIntegrator>(400.0, 1e-14, 400.0, 400.0),
+    propagation::Propagator prop(std::make_shared<propagation::GaussIntegrator>(propagation::GaussSettings{400.0, 1e-14, 400.0, 400.0}),
                                  std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const KeplerOrbit orbit{2.5, 0.3, 5.0, 30.0, 40.0, 0.0, 2461200.5};
     const auto start = propagation::keplerian_to_cartesian<core::ECLIPJ2000>(elements_at(orbit, orbit.epoch_jd));

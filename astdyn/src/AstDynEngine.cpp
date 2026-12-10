@@ -91,8 +91,8 @@ std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
             return std::make_unique<SABA4Integrator>(config_.initial_step_size,
                                                      config_.tolerance);
         case IntegratorType::GAUSS:
-            return std::make_unique<GaussIntegrator>(config_.initial_step_size,
-                                                     config_.tolerance);
+            return std::make_unique<GaussIntegrator>(GaussSettings{
+                config_.initial_step_size, config_.tolerance});
         case IntegratorType::RADAU:
             return std::make_unique<RadauIntegrator>(config_.initial_step_size,
                                                      config_.tolerance);

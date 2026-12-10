@@ -21,8 +21,6 @@ inline constexpr int RKF78_STAGES = 13;
 
 /// Gauss-Legendre: relative tolerance.
 inline constexpr double GAUSS_DEFAULT_TOLERANCE = 1e-12;
-/// Gauss-Legendre: maximum Newton iterations per step.
-inline constexpr int GAUSS_DEFAULT_NEWTON_ITERATIONS = 10;
 /// Gauss-Legendre and Radau IIA: implicit stages.
 inline constexpr int IMPLICIT_RK_STAGES = 3;
 
