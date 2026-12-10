@@ -5,6 +5,7 @@
 
 #include <astdyn/io/AstDysOrbitFitter.hpp>
 #include <astdyn/observations/MPCReader.hpp>
+#include <astdyn/observations/RWOReader.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
 #include <curl/curl.h>
 #include <fstream>
@@ -214,33 +215,13 @@ AstDysFitResult AstDysOrbitFitter::fit() {
 // Private helper methods
 
 void AstDysOrbitFitter::load_rwo_file(const std::string& filename) {
-    // RWO format: First 80 columns are MPC format + extended fields
     std::ifstream file(filename);
     if (!file.is_open()) {
         throw std::runtime_error("Cannot open RWO file: " + filename);
     }
 
-    // Extract MPC format (first 80 columns) to temporary file
-    std::string temp_file = "/tmp/astdyn_temp_mpc.txt";
-    std::ofstream temp(temp_file);
-
-    std::string line;
-    while (std::getline(file, line)) {
-        // RWO lines often start with a space. The MPC record (80 chars) starts
-        // after that.
-        if (line.empty()) continue;
-        size_t start = 0;
-        if (line[0] == ' ') start = 1;
-
-        if (line.length() >= start + 80) {
-            temp << line.substr(start, 80) << "\n";
-        }
-    }
-    temp.close();
-
-    // Parse with MPCReader and filter for post-1970 observations to avoid EOP
-    // issues
-    auto all_obs = observations::MPCReader::readFile(temp_file);
+    // Post-1970 observations only, to avoid EOP issues.
+    auto all_obs = observations::RWOReader::readStream(file);
     observations_.clear();
     for (const auto& obs : all_obs) {
         auto [y, m, d, f] = time::mjd_to_calendar(obs.time.mjd());
