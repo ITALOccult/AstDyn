@@ -24,7 +24,6 @@
 #include <astdyn/core/Constants.hpp>
 #include <Eigen/Dense>
 #include <vector>
-#include <vector>
 #include <string>
 #include <memory>
 
@@ -63,26 +62,6 @@ struct AsteroidData {
     bool has_analytic_elements = true;
 
     /**
-     * @brief Construct from raw values (for compatibility with existing data
-     * tables)
-     */
-    AsteroidData(int num, std::string nam, double gm_val, double a_au,
-                 double ecc, double i_deg, double om_deg, double Om_deg,
-                 double m0_deg, double mjd, double n_deg_day, int naif = -1)
-        : number(num),
-          naif_id(naif == -1 ? (num < 1000000 ? 2000000 + num : num) : naif),
-          name(std::move(nam)),
-          gm(physics::GravitationalParameter::from_km3_s2(gm_val)),
-          a(physics::Distance::from_au(a_au)),
-          e(ecc),
-          i(astrometry::Angle::from_deg(i_deg)),
-          omega(astrometry::Angle::from_deg(om_deg)),
-          Omega(astrometry::Angle::from_deg(Om_deg)),
-          M0(astrometry::Angle::from_deg(m0_deg)),
-          epoch(time::EpochTDB::from_mjd(mjd)),
-          mean_motion_deg_day(n_deg_day) {}
-
-    /**
      * @brief Default constructor
      */
     AsteroidData() = default;
@@ -100,23 +79,16 @@ struct AsteroidData {
 
 /**
  * @brief Provider for massive asteroid perturbations
+ *
+ * Positions come from an asteroid SPK when one is loaded and covers the
+ * body, otherwise from two-body motion on the tabulated elements.
  */
 class AsteroidPerturbations {
 public:
-    /**
-     * @brief Default constructor - loads 16 most massive asteroids
-     */
+    /// Empty set: load one with loadAstDynDefaultSet, loadSelection or
+    /// loadDefault30Asteroids.
     AsteroidPerturbations();
     ~AsteroidPerturbations();  // Defined in cpp
-
-    /**
-     * @brief Load asteroid data from file
-     * @param filename Path to asteroid orbital elements file
-     *
-     * File format (CSV):
-     * number,name,GM,a,e,i,omega,Omega,M0,epoch_mjd,n
-     */
-    explicit AsteroidPerturbations(const std::string& filename);
 
     /**
      * @brief Compute position of asteroid at given time
@@ -126,35 +98,6 @@ public:
      */
     math::Vector3<core::ECLIPJ2000, physics::Distance> getPosition(
         const AsteroidData& asteroid, time::EpochTDB t) const;
-
-    /**
-     * @brief Compute total perturbation acceleration from all loaded asteroids
-     *
-     * @param state Heliocentric state of interest
-     * @param sun_pos_bary Position of Sun relative to SSB (optional)
-     *
-     * @return Acceleration vector in Frame
-     */
-    template <typename Frame>
-    math::Vector3<Frame, physics::Acceleration> computePerturbation(
-        const physics::CartesianStateTyped<Frame>& state,
-        const math::Vector3<core::GCRF, physics::Distance>& sun_pos_bary =
-            math::Vector3<core::GCRF, physics::Distance>::from_si(0, 0,
-                                                                  0)) const;
-
-    /**
-     * @brief Compute perturbation from single asteroid
-     * @param target_pos Position of object being perturbed
-     * @param asteroid_pos Asteroid position
-     * @param gm Asteroid GM
-     * @return Acceleration
-     */
-    template <typename Frame>
-    static math::Vector3<Frame, physics::Acceleration>
-    computeSinglePerturbation(
-        const math::Vector3<Frame, physics::Distance>& target_pos,
-        const math::Vector3<Frame, physics::Distance>& asteroid_pos,
-        const physics::GravitationalParameter& gm);
 
     /**
      * @brief Compute perturbation using raw Eigen vectors (AU for pos, MJD for
@@ -178,16 +121,6 @@ public:
      * @brief Check if asteroid is enabled
      */
     bool isAsteroidEnabled(int number) const;
-
-    /**
-     * @brief Get total mass of all asteroids [solar masses]
-     */
-    double getTotalMass() const;
-
-    /**
-     * @brief Load default AST17 asteroid data
-     */
-    void loadDefaultAsteroids();
 
     /**
      * @brief Load the AstDyn default set: Pluto + the 16 most massive asteroids
@@ -222,12 +155,8 @@ public:
     void loadSPK(const std::string& filename);
 
 private:
-    /**
-     * @brief Convert Keplerian elements to Cartesian
-     */
-    Eigen::Vector3d keplerianToCartesian(double a, double e, double i,
-                                         double omega, double Omega, double M,
-                                         double gm_sun) const;
+    /// Positions of the enabled bodies at mjd, kept until the epoch changes.
+    void refreshPositionCache(double mjd) const;
 
     std::vector<AsteroidData> asteroids_;
     std::vector<bool> enabled_flags_;
@@ -240,39 +169,16 @@ private:
     mutable std::vector<Eigen::Vector3d> pos_cache_ecl_au_;
 };
 
-/**
- * @brief AST17 default asteroid data (Baer et al. 2011)
- *
- * Reference: Baer, J., et al. (2011). "Astrometric masses of 21 asteroids,
- * and an integrated asteroid ephemeris". Celestial Mechanics and Dynamical
- * Astronomy, 100(1), 27-42.
- */
-namespace ast17 {
-/**
- * @brief Get default AST17 asteroid parameters
- * @return Vector of 16 most massive asteroids with orbital elements
- */
-std::vector<AsteroidData> getDefaultAsteroids();
-
-// GM in km^3/s^2 from JPL IOM 392R-21-005 (Farnocchia 2021) Table 1,
-// the values used for DE441 (previous values were 1-68% off).
-constexpr double GM_CERES = 62.628889;      // (1) Ceres (dwarf planet)
-constexpr double GM_PALLAS = 13.665878;     // (2) Pallas
-constexpr double GM_VESTA = 17.288233;      // (4) Vesta
-constexpr double GM_HYGIEA = 5.625148;      // (10) Hygiea
-constexpr double GM_EUNOMIA = 2.023021;     // (15) Eunomia
-constexpr double GM_PSYCHE = 1.589658;      // (16) Psyche
-constexpr double GM_EUPHROSYNE = 1.079371;  // (31) Euphrosyne
-constexpr double GM_EUROPA = 2.683036;      // (52) Europa
-constexpr double GM_CYBELE = 0.938106;      // (65) Cybele
-constexpr double GM_SYLVIA = 2.168232;      // (87) Sylvia
-constexpr double GM_THISBE = 1.189808;      // (88) Thisbe
-constexpr double GM_DAVIDA = 3.894483;      // (511) Davida
-constexpr double GM_INTERAMNIA = 2.830410;  // (704) Interamnia
-constexpr double GM_BAMBERGA = 0.619300;    // (324) Bamberga
-constexpr double GM_PATIENTIA = 0.581856;   // (451) Patientia
-constexpr double GM_CAMILLA = 1.443738;     // (107) Camilla
-}  // namespace ast17
+/// The built-in perturber sets, as lists of bodies.
+namespace perturber_sets {
+/// Top 30 massive asteroids at J2000 (BC405-like set).
+std::vector<AsteroidData> default_30();
+/// Pluto + the 16 most massive asteroids, AstDyS elements at MJD 61200.
+std::vector<AsteroidData> astdyn_default_set();
+/// See AsteroidPerturbations::loadSelection.
+std::vector<AsteroidData> de441_selection(int most_massive_count,
+                                          const std::vector<int>& numbers);
+}  // namespace perturber_sets
 
 }  // namespace ephemeris
 }  // namespace astdyn
