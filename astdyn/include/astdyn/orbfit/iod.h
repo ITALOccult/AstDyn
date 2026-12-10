@@ -3,6 +3,7 @@
 #include "linalg.h"
 #include "orbital_elements.h"
 #include "observations.h"
+#include <array>
 #include <vector>
 #include <cmath>
 #include <stdexcept>
@@ -18,7 +19,7 @@ namespace orbfit {
 
 // Direction cosines from RA/Dec (ecliptic, after rotating equatorial→ecliptic)
 inline Vec3 radec_to_ecliptic_dir(double ra, double dec) {
-    const double eps = 23.4392911 * DEG2RAD;
+    const double eps = OBLIQUITY_DEG * DEG2RAD;
     double ce = std::cos(eps), se = std::sin(eps);
     double x = std::cos(dec) * std::cos(ra);
     double ye = std::cos(dec) * std::sin(ra);
@@ -33,189 +34,208 @@ struct GaussSolution {
     bool converged;
 };
 
-inline GaussSolution gauss_iod(const Observation& obs1, const Observation& obs2,
-                               const Observation& obs3) {
-    double t1 = obs1.t_obs, t2 = obs2.t_obs, t3 = obs3.t_obs;
+/// Lines of sight L, observer positions R and times of the three
+/// observations, with tau1 = t1 - t2, tau3 = t3 - t2, tau = tau3 - tau1.
+struct GaussSetup {
+    std::array<Vec3, IOD_OBSERVATION_COUNT> L;
+    std::array<Vec3, IOD_OBSERVATION_COUNT> R;
+    std::array<double, IOD_OBSERVATION_COUNT> t;
+    double tau1 = 0.0, tau3 = 0.0, tau = 0.0;
+};
 
-    // Direction unit vectors
-    Vec3 L1 = radec_to_ecliptic_dir(obs1.ra, obs1.dec);
-    Vec3 L2 = radec_to_ecliptic_dir(obs2.ra, obs2.dec);
-    Vec3 L3 = radec_to_ecliptic_dir(obs3.ra, obs3.dec);
+inline GaussSetup gauss_setup(const Observation& obs1, const Observation& obs2,
+                              const Observation& obs3) {
+    GaussSetup g;
+    g.L = {radec_to_ecliptic_dir(obs1.ra, obs1.dec),
+           radec_to_ecliptic_dir(obs2.ra, obs2.dec),
+           radec_to_ecliptic_dir(obs3.ra, obs3.dec)};
+    g.R = {obs1.obs_pos, obs2.obs_pos, obs3.obs_pos};
+    g.t = {obs1.t_obs, obs2.t_obs, obs3.t_obs};
+    g.tau1 = g.t[0] - g.t[1];
+    g.tau3 = g.t[2] - g.t[1];
+    g.tau = g.tau3 - g.tau1;
+    return g;
+}
 
-    // Observer positions
-    Vec3 R1 = obs1.obs_pos, R2 = obs2.obs_pos, R3 = obs3.obs_pos;
+/// D0 = L1 . (L2 x L3) and D(i, j) = R_i . p_j, with p1 = L2 x L3,
+/// p2 = L1 x L3, p3 = L1 x L2.
+struct GaussDeterminants {
+    double D0 = 0.0;
+    std::array<std::array<double, IOD_OBSERVATION_COUNT>,
+               IOD_OBSERVATION_COUNT>
+        D{};
+};
 
-    double tau1 = t1 - t2;
-    double tau3 = t3 - t2;
-    double tau = tau3 - tau1;
-
-    // Cross-product vectors
-    Vec3 p1 = L2.cross(L3);
-    Vec3 p2 = L1.cross(L3);
-    Vec3 p3 = L1.cross(L2);
-
-    double D0 = L1.dot(p1);
-    if (std::abs(D0) < 1e-12)
+inline GaussDeterminants gauss_determinants(const GaussSetup& g) {
+    const std::array<Vec3, IOD_OBSERVATION_COUNT> p = {
+        g.L[1].cross(g.L[2]), g.L[0].cross(g.L[2]), g.L[0].cross(g.L[1])};
+    GaussDeterminants d;
+    d.D0 = g.L[0].dot(p[0]);
+    if (std::abs(d.D0) < GAUSS_COPLANAR_THRESHOLD)
         throw std::runtime_error("Gauss: observations nearly coplanar");
+    for (int i = 0; i < IOD_OBSERVATION_COUNT; i++)
+        for (int j = 0; j < IOD_OBSERVATION_COUNT; j++)
+            d.D[i][j] = g.R[i].dot(p[j]);
+    return d;
+}
 
-    // D matrix elements
-    double D11 = R1.dot(p1), D12 = R1.dot(p2), D13 = R1.dot(p3);
-    double D21 = R2.dot(p1), D22 = R2.dot(p2), D23 = R2.dot(p3);
-    double D31 = R3.dot(p1), D32 = R3.dot(p2), D33 = R3.dot(p3);
+/// Coefficients of the Gauss-Lagrange equation r^8 + a r^6 + b r^3 + c = 0.
+struct GaussLagrangePolynomial {
+    double a = 0.0, b = 0.0, c = 0.0;
 
-    // Series coefficients (f,g series truncated)
-    double A1 = tau3 / tau;
-    double B1 = (1.0 / 6.0) * (tau * tau - tau3 * tau3) * tau3 / tau;
-    double A3 = -tau1 / tau;
-    double B3 = (1.0 / 6.0) * (tau * tau - tau1 * tau1) * tau1 /
-                tau;  // note: sign from def
-
-    double A = (A1 * D21 - D22 + A3 * D23) / (-D0);
-    double B = (B1 * D21 + B3 * D23) / (-D0);
-    double E = R2.dot(L2);
-
-    // 8th degree polynomial in r2 (scalar):
-    // r2^8 + a*r2^6 + b*r2^3 + c = 0  (Gauss-Lagrange equation)
-    double a_coef = -(A * A + 2 * A * E + R2.norm2());
-    double b_coef = -2 * GM_SUN * B * (A + E);
-    double c_coef = -(GM_SUN * GM_SUN) * (B * B);
-
-    // Solve numerically by bisection/Newton
-    auto poly = [&](double r) -> double {
+    double value(double r) const {
         double r3 = r * r * r, r6 = r3 * r3, r8 = r6 * r * r;
-        return r8 + a_coef * r6 + b_coef * r3 + c_coef;
-    };
-    auto dpoly = [&](double r) -> double {
+        return r8 + a * r6 + b * r3 + c;
+    }
+    double derivative(double r) const {
         double r2 = r * r, r5 = r2 * r2 * r, r7 = r5 * r2;
-        return 8 * r7 + 6 * a_coef * r5 + 3 * b_coef * r2;
-    };
+        return GAUSS_POLY_R8 * r7 + GAUSS_POLY_R6 * a * r5 +
+               GAUSS_POLY_R3 * b * r2;
+    }
+};
 
-    // Find positive real root by scanning
+/// Positive root by Newton from 2 AU, kept above GAUSS_MIN_RADIUS_AU.
+inline double gauss_lagrange_root(const GaussLagrangePolynomial& poly) {
     double r2 = 2.0;  // initial guess [AU]
-    for (int it = 0; it < 100; it++) {
-        double f = poly(r2), df = dpoly(r2);
-        if (std::abs(df) < 1e-15) break;
+    for (int it = 0; it < GAUSS_NEWTON_MAX_ITERATIONS; it++) {
+        double f = poly.value(r2), df = poly.derivative(r2);
+        if (std::abs(df) < GAUSS_DERIVATIVE_FLOOR) break;
         double dr = -f / df;
         r2 += dr;
-        r2 = std::max(r2, 0.1);
-        if (std::abs(dr) < 1e-12) break;
+        r2 = std::max(r2, GAUSS_MIN_RADIUS_AU);
+        if (std::abs(dr) < GAUSS_RADIUS_TOLERANCE_AU) break;
     }
+    return r2;
+}
 
-    // Range parameters
-    double rho2 = A + GM_SUN * B / (r2 * r2 * r2);
-    double rho1 = (A1 + B1 * GM_SUN / (r2 * r2 * r2)) * rho2 +
-                  (D11 * A1 + D12 + D13 * A3) / (D0 * A1);  // simplified
-    double rho3 = (A3 + B3 * GM_SUN / (r2 * r2 * r2)) * rho2 +
-                  (D31 * A1 + D32 + D33 * A3) / (D0 * A3);  // simplified
+/// Middle-observation coefficients: rho2 = A + mu B / r2^3, and the
+/// Gauss-Lagrange polynomial they define.
+struct GaussMiddle {
+    double A = 0.0, B = 0.0;
+    GaussLagrangePolynomial poly;
+};
 
-    // More precise:
-    rho1 = ((6 * (D31 * tau1 / tau3 + D21 * tau / tau3) * r2 * r2 * r2 +
-             GM_SUN * D31 * (tau * tau - tau1 * tau1) / tau3) /
-                (6 * r2 * r2 * r2 + GM_SUN * (tau * tau - tau3 * tau3)) -
-            D11) /
-           D0;
-    rho2 = A + GM_SUN * B / (r2 * r2 * r2);
-    rho3 = ((6 * (D13 * tau3 / tau1 - D23 * tau / tau1) * r2 * r2 * r2 +
-             GM_SUN * D13 * (tau * tau - tau3 * tau3) / tau1) /
-                (6 * r2 * r2 * r2 + GM_SUN * (tau * tau - tau1 * tau1)) -
-            D33) /
-           D0;
+inline GaussMiddle gauss_middle(const GaussSetup& g,
+                                const GaussDeterminants& d) {
+    const double tau1 = g.tau1, tau3 = g.tau3, tau = g.tau;
+    // Series coefficients (f,g series truncated)
+    double A1 = tau3 / tau;
+    double B1 = (1.0 / GAUSS_SERIES_DENOMINATOR) * (tau * tau - tau3 * tau3) *
+                tau3 / tau;
+    double A3 = -tau1 / tau;
+    double B3 = (1.0 / GAUSS_SERIES_DENOMINATOR) * (tau * tau - tau1 * tau1) *
+                tau1 / tau;  // note: sign from def
+    GaussMiddle m;
+    m.A = (A1 * d.D[1][0] - d.D[1][1] + A3 * d.D[1][2]) / (-d.D0);
+    m.B = (B1 * d.D[1][0] + B3 * d.D[1][2]) / (-d.D0);
+    double E = g.R[1].dot(g.L[1]);
+    m.poly = {-(m.A * m.A + 2 * m.A * E + g.R[1].norm2()),
+              -2 * GM_SUN * m.B * (m.A + E), -(GM_SUN * GM_SUN) * (m.B * m.B)};
+    return m;
+}
 
-    Vec3 rv2 = R2 + L2 * rho2;
+/// Topocentric ranges of the three observations for heliocentric r2.
+inline std::array<double, IOD_OBSERVATION_COUNT> gauss_ranges(
+    const GaussSetup& g, const GaussDeterminants& d, const GaussMiddle& m,
+    double r2) {
+    const double tau1 = g.tau1, tau3 = g.tau3, tau = g.tau;
+    const double six_r3 = GAUSS_SERIES_DENOMINATOR * r2 * r2 * r2;
+    double rho1 = ((GAUSS_SERIES_DENOMINATOR *
+                        (d.D[2][0] * tau1 / tau3 + d.D[1][0] * tau / tau3) *
+                        r2 * r2 * r2 +
+                    GM_SUN * d.D[2][0] * (tau * tau - tau1 * tau1) / tau3) /
+                       (six_r3 + GM_SUN * (tau * tau - tau3 * tau3)) -
+                   d.D[0][0]) /
+                  d.D0;
+    double rho2 = m.A + GM_SUN * m.B / (r2 * r2 * r2);
+    double rho3 = ((GAUSS_SERIES_DENOMINATOR *
+                        (d.D[0][2] * tau3 / tau1 - d.D[1][2] * tau / tau1) *
+                        r2 * r2 * r2 +
+                    GM_SUN * d.D[0][2] * (tau * tau - tau3 * tau3) / tau1) /
+                       (six_r3 + GM_SUN * (tau * tau - tau1 * tau1)) -
+                   d.D[2][2]) /
+                  d.D0;
+    return {rho1, rho2, rho3};
+}
 
-    // Velocity from Gibbs / Herrick-Gibbs (better for small separations)
-    Vec3 rv1 = R1 + L1 * rho1;
-    Vec3 rv3 = R3 + L3 * rho3;
+/// Herrick-Gibbs weight 1 / (dt_a dt_b) + mu / (12 r^3).
+inline double herrick_gibbs_weight(double dt_a, double dt_b, double r) {
+    return 1.0 / (dt_a * dt_b) +
+           GM_SUN / (HERRICK_GIBBS_DENOMINATOR * r * r * r);
+}
 
-    // Herrick-Gibbs formula for velocity at obs2
-    double r1n = rv1.norm(), r2n = rv2.norm(), r3n = rv3.norm();
-    double dt31 = t3 - t1, dt21 = t2 - t1, dt32 = t3 - t2;
-    Vec3 v2 =
-        rv1 *
-            (-dt32 * (1.0 / (dt21 * dt31) + GM_SUN / (12 * r1n * r1n * r1n))) +
-        rv2 * ((dt32 - dt21) *
-               (1.0 / (dt21 * dt32) + GM_SUN / (12 * r2n * r2n * r2n))) +
-        rv3 * (dt21 * (1.0 / (dt32 * dt31) + GM_SUN / (12 * r3n * r3n * r3n)));
+/// Herrick-Gibbs velocity at the middle position @p r[1].
+inline Vec3 herrick_gibbs_velocity(
+    const std::array<Vec3, IOD_OBSERVATION_COUNT>& r,
+    const std::array<double, IOD_OBSERVATION_COUNT>& t) {
+    double dt31 = t[2] - t[0], dt21 = t[1] - t[0], dt32 = t[2] - t[1];
+    return r[0] * (-dt32 * herrick_gibbs_weight(dt21, dt31, r[0].norm())) +
+           r[1] * ((dt32 - dt21) *
+                   herrick_gibbs_weight(dt21, dt32, r[1].norm())) +
+           r[2] * (dt21 * herrick_gibbs_weight(dt32, dt31, r[2].norm()));
+}
 
+inline GaussSolution gauss_iod(const Observation& obs1, const Observation& obs2,
+                               const Observation& obs3) {
+    const GaussSetup g = gauss_setup(obs1, obs2, obs3);
+    const GaussDeterminants d = gauss_determinants(g);
+    const GaussMiddle m = gauss_middle(g, d);
+    const auto rho = gauss_ranges(g, d, m, gauss_lagrange_root(m.poly));
+    const std::array<Vec3, IOD_OBSERVATION_COUNT> r = {
+        g.R[0] + g.L[0] * rho[0], g.R[1] + g.L[1] * rho[1],
+        g.R[2] + g.L[2] * rho[2]};
     StateVector sv2;
-    sv2.pos = rv2;
-    sv2.vel = v2;
-    sv2.epoch = t2;
+    sv2.pos = r[1];
+    sv2.vel = herrick_gibbs_velocity(r, g.t);
+    sv2.epoch = g.t[1];
     OrbitalElements el = state_to_elements(sv2);
 
-    // Quick residual check
+    // Quick residual check, two-body for speed
     std::vector<Observation> three{obs1, obs2, obs3};
     IntegratorOptions iopt;
-    iopt.perturbers = false;  // fast for IOD
-    double rms = compute_rms(el, three, iopt);
+    iopt.perturbers = false;
+    return {el, compute_rms(el, three, iopt), true};
+}
 
-    return {el, rms, true};
+/// Position-like quantity and its first two derivatives at t2, by
+/// quadratic interpolation of three samples.
+inline std::array<Vec3, IOD_OBSERVATION_COUNT> interpolate_at_middle(
+    const std::array<Vec3, IOD_OBSERVATION_COUNT>& f, double t2, double tau1,
+    double tau3) {
+    Vec3 fdot = (f[2] - f[0]) * (1.0 / (tau3 - tau1)) -
+                (f[0] + f[2] - f[1] * 2.0) * (t2 / (tau3 * tau3 - tau1 * tau1));
+    Vec3 fddot =
+        (f[0] - f[1] * 2.0 + f[2]) * (2.0 / ((tau3 - tau1) * (tau3 - tau1)));
+    return {f[1], fdot, fddot};
 }
 
 // ─────────────────────────────────────────────────────────────
 //  Laplace method — alternative IOD using angular acceleration
 //  Useful when observations span only 1–2 days
+//
+//  Only the degeneracy test of Laplace's method is implemented: when the
+//  lines of sight and their derivatives are not coplanar the orbit is
+//  computed with gauss_iod. The direct solution of the eighth-degree
+//  equation is future work.
 // ─────────────────────────────────────────────────────────────
 inline GaussSolution laplace_iod(const Observation& obs1,
                                  const Observation& obs2,
                                  const Observation& obs3) {
-    double t1 = obs1.t_obs, t2 = obs2.t_obs, t3 = obs3.t_obs;
-
-    Vec3 L1 = radec_to_ecliptic_dir(obs1.ra, obs1.dec);
-    Vec3 L2 = radec_to_ecliptic_dir(obs2.ra, obs2.dec);
-    Vec3 L3 = radec_to_ecliptic_dir(obs3.ra, obs3.dec);
-
-    Vec3 R1 = obs1.obs_pos, R2 = obs2.obs_pos, R3 = obs3.obs_pos;
-
-    // Lagrange interpolation coefficients
-    double tau1 = t1 - t2, tau3 = t3 - t2;
-
-    // Direction and its derivatives at t2 by polynomial interpolation
-    auto interp3 = [&](Vec3 f1, Vec3 f2, Vec3 f3) -> std::array<Vec3, 3> {
-        // f, f', f'' at t2
-        Vec3 fdot = (f3 - f1) * (1.0 / (tau3 - tau1)) -
-                    (f1 + f3 - f2 * 2.0) * (t2 / (tau3 * tau3 - tau1 * tau1));
-        Vec3 fddot =
-            (f1 - f2 * 2.0 + f3) * (2.0 / ((tau3 - tau1) * (tau3 - tau1)));
-        return {f2, fdot, fddot};
-    };
-
-    auto [L, Ldot, Lddot] = interp3(L1, L2, L3);
-    auto [R, Rdot, Rddot] = interp3(R1, R2, R3);
-
-    // Laplace equation: A*rho + B*rhodot + C*rhoddot = D
-    // Scalar version using triple products
+    const GaussSetup g = gauss_setup(obs1, obs2, obs3);
+    const auto [L, Ldot, Lddot] =
+        interpolate_at_middle(g.L, g.t[1], g.tau1, g.tau3);
     double D0 = L.dot(Ldot.cross(Lddot));
-    if (std::abs(D0) < 1e-14)
+    if (std::abs(D0) < LAPLACE_DEGENERATE_THRESHOLD)
         throw std::runtime_error("Laplace: degenerate configuration");
-
-    // Scalar equation in r (heliocentric range)
-    double Dc = -(R.dot(Ldot.cross(Lddot)) + Rdot.dot(L.cross(Lddot)) +
-                  Rddot.dot(L.cross(Ldot))) /
-                D0;
-
-    // Solve for r via Newton in the range equation
-    // r^3*(rddot + GM/r^3)*L + ... reduces to polynomial
-    double r = 2.0;
-    for (int it = 0; it < 50; it++) {
-        double r3 = r * r * r;
-        double f = r3 + Dc * r3 + GM_SUN;  // simplification
-        double df = 3 * r * r;
-        r -= 0.01 * (f / df);
-        r = std::max(r, 0.1);
-    }
-
-    // Placeholder solve for rho is currently bypassed by the robust Gauss
-    // fallback. Future work will implement the direct solution of the
-    // eighth-degree equation.
     return gauss_iod(obs1, obs2, obs3);
 }
 
 // ─────────────────────────────────────────────────────────────
 //  Select 3 well-separated observations for IOD from a larger set
 // ─────────────────────────────────────────────────────────────
-inline std::array<int, 3> select_iod_obs(const std::vector<Observation>& obs) {
-    if (obs.size() < 3)
+inline std::array<int, IOD_OBSERVATION_COUNT> select_iod_obs(
+    const std::vector<Observation>& obs) {
+    if (obs.size() < IOD_OBSERVATION_COUNT)
         throw std::runtime_error("Need at least 3 observations");
     // Pick first, middle, last (maximise time baseline)
     int n = obs.size();

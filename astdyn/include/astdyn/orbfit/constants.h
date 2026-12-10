@@ -71,6 +71,48 @@ constexpr int LIGHT_TIME_ITERATIONS = 3;
 // Mean obliquity of the ecliptic used by predict() [deg]
 constexpr double OBLIQUITY_DEG = 23.4392911;
 
+// Gauss initial orbit determination
+constexpr double GAUSS_COPLANAR_THRESHOLD = 1e-12;
+constexpr double GAUSS_SERIES_DENOMINATOR = 6.0;  // f,g series: tau^2 / 6
+constexpr double GAUSS_POLY_R8 = 8.0;  // exponents of r^8 + a r^6 + b r^3
+constexpr double GAUSS_POLY_R6 = 6.0;
+constexpr double GAUSS_POLY_R3 = 3.0;
+constexpr int GAUSS_NEWTON_MAX_ITERATIONS = 100;
+constexpr double GAUSS_DERIVATIVE_FLOOR = 1e-15;
+constexpr double GAUSS_MIN_RADIUS_AU = 0.1;
+constexpr double GAUSS_RADIUS_TOLERANCE_AU = 1e-12;
+constexpr double HERRICK_GIBBS_DENOMINATOR = 12.0;
+constexpr double LAPLACE_DEGENERATE_THRESHOLD = 1e-14;
+constexpr int IOD_OBSERVATION_COUNT = 3;
+
+// Integrated state: position and velocity
+constexpr int STATE_COMPONENTS = 6;
+
+// propagate_stm works on the state followed by the 6x6 STM, row-major
+constexpr int AUGMENTED_COMPONENTS =
+    STATE_COMPONENTS + STATE_COMPONENTS * STATE_COMPONENTS;
+
+// Julian century [day]
+constexpr double DAYS_PER_CENTURY = 36525.0;
+
+// 1PN acceleration (PPN beta = gamma = 1): 4 mu / r, 4 (r.v), 3/2
+constexpr double PN_COEFFICIENT = 4.0;
+constexpr double PN_RADIAL_VELOCITY_FACTOR = 3.0 / 2.0;
+
+// IntegratorOptions defaults: tolerances, steps [day]
+constexpr double DEFAULT_RELATIVE_TOLERANCE = 1e-10;
+constexpr double DEFAULT_ABSOLUTE_TOLERANCE = 1e-12;
+constexpr double DEFAULT_INITIAL_STEP_DAY = 0.1;
+constexpr double DEFAULT_MAX_STEP_DAY = 5.0;
+constexpr double DEFAULT_MIN_STEP_DAY = 1e-6;
+
+// RK4 weights (k1 + 2 k2 + 2 k3 + k4) / 6
+constexpr double RK4_DENOMINATOR = 6.0;
+
+// propagate_stm: finite-difference step of the EOM Jacobian, step limit
+constexpr double STM_JACOBIAN_STEP = 1e-7;
+constexpr int STM_MAX_STEPS = 100000;
+
 // Matrix::print column width and significant digits
 constexpr int PRINT_WIDTH = 14;
 constexpr int PRINT_PRECISION = 6;
