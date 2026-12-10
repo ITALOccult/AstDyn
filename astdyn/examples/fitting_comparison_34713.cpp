@@ -59,7 +59,8 @@ int main() {
 
     // --- CASE B: WITH FIT ---
     std::cout << "\n--- Case B: Differential Correction (Fitting Observations) ---\n";
-    auto fit_result = orbit_determination::OrbFitAPI::run_fit(eq1_file, rwo_file, "", true, config.de441_path);
+    auto fit_result = orbit_determination::OrbFitAPI::run_fit(
+        {eq1_file, rwo_file, "", config.de441_path, true});
     
     if (fit_result.success && fit_result.fitted_state) {
         std::cout << "\nFit success. RMS RA: " << fit_result.rms_ra.value / 1000.0 << ", RMS Dec: " << fit_result.rms_dec.value / 1000.0 << " arcsec\n";

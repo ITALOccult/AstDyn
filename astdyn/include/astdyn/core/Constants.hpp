@@ -53,6 +53,9 @@ constexpr double RIGHT_ANGLE_DEG = 90.0;
 /// Radians to arcseconds
 constexpr double RAD_TO_ARCSEC = (180.0 * 3600.0) / PI;
 
+/// Milliarcseconds in an arcsecond
+constexpr double MAS_PER_ARCSEC = 1000.0;
+
 // ============================================================================
 // Time Constants
 // ============================================================================

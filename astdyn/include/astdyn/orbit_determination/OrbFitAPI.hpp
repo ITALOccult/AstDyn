@@ -48,49 +48,30 @@ struct OrbFitResult {
 /**
  * @brief Simplified API for performing orbit fits using OrbFit file formats
  */
+/// What OrbFitAPI::run_fit fits and how.
+struct OrbFitRequest {
+    std::string eq1_file;     ///< AstDyS .eq1 with the starting orbit
+    std::string rwo_file;     ///< AstDyS .rwo with the observations
+    std::string config_file;  ///< Engine configuration; empty: defaults
+    std::string de441_path;   ///< Planetary SPK; empty: configured one
+    bool is_verbose = true;   ///< Print progress to standard output
+};
+
+/**
+ * @brief Fits an AstDyS orbit to its observations with AstDynEngine.
+ */
 class OrbFitAPI {
 public:
-    /**
-     * @brief Run a complete orbit fit using .eq1 and .rwo files
-     *
-     * This function encapsulates the entire workflow:
-     * 1. Parses the .eq1 file for initial Equinoctial elements (Ecliptic
-     * J2000).
-     * 2. Loads observations from the .rwo file.
-     * 3. Transforms valid initial elements to Equatorial J2000.
-     * 4. Configures the engine (loading .oop if provided, or defaults).
-     * 5. Runs the differential correction.
-     *
-     * @param eq1_file Path to OrbFit .eq1 file (initial orbit)
-     * @param rwo_file Path to OrbFit .rwo file (observations)
-     * @param config_file Path to configuration file (.json), optional
-     * @param verbose  Enable verbose output to stdout
-     * @return OrbFitResult structure containing fit statistics and final orbit
-     */
-    static OrbFitResult run_fit(const std::string& eq1_file,
-                                const std::string& rwo_file,
-                                const std::string& config_file = "",
-                                bool verbose = true,
-                                const std::string& de441_path = "");
+    /// Fits the orbit of @p request; errors are reported in the result.
+    static OrbFitResult run_fit(const OrbFitRequest& request);
 
-    /**
-     * @brief Parse an OrbFit .eq1 file to proper orbital elements
-     *
-     * Handles specific OrbFit format quirks and units.
-     */
+    /// Equinoctial elements and epoch read from an AstDyS .eq1 file.
     static propagation::EquinoctialElements parse_eq1(
         const std::string& filepath);
 
-    /**
-     * @brief Convert Mean Equinoctial elements (Ecliptic) to Osculating
-     * Keplerian (Equatorial)
-     */
+    /// Keplerian elements in GCRF of the ecliptic @p mean_equ.
     static types::OrbitalState<core::GCRF, types::KeplerianTag>
     prepare_initial_state(const propagation::EquinoctialElements& mean_equ);
-
-private:
-    // Helper to trim strings
-    static std::string ltrim(const std::string& s);
 };
 
 }  // namespace orbit_determination

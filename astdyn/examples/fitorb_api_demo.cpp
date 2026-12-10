@@ -49,7 +49,8 @@ int main(int argc, char** argv) {
     std::cout << "Obs:   " << rwo_file << "\n\n";
 
     // One-shot execution
-    auto result = astdyn::orbit_determination::OrbFitAPI::run_fit(eq1_file, rwo_file, oop_file, true);
+    auto result = astdyn::orbit_determination::OrbFitAPI::run_fit(
+        {eq1_file, rwo_file, oop_file, "", true});
 
     if (result.success) {
         std::cout << "\n=== FIT SUCCESS ===\n";

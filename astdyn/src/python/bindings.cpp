@@ -289,7 +289,14 @@ PYBIND11_MODULE(pyastdyn, m) {
         .def("compute_ephemeris", &AstDynEngine::compute_ephemeris);
 
     py::class_<orbit_determination::OrbFitAPI>(m, "OrbFitAPI")
-        .def_static("run_fit", &orbit_determination::OrbFitAPI::run_fit);
+        .def_static("run_fit",
+                    [](const std::string& eq1_file, const std::string& rwo_file,
+                       const std::string& config_file, bool verbose,
+                       const std::string& de441_path) {
+                        return orbit_determination::OrbFitAPI::run_fit(
+                            {eq1_file, rwo_file, config_file, de441_path,
+                             verbose});
+                    });
 
     m.def("analyze_orbit",
           [](const physics::CartesianStateTyped<core::GCRF>& state,
