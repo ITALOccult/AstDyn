@@ -18,6 +18,7 @@
 #define ASTDYN_PROPAGATION_STATE_TRANSITION_TENSOR_HPP
 
 #include "astdyn/propagation/ForceField.hpp"
+#include "astdyn/propagation/StateTransitionTensorConstants.hpp"
 #include "astdyn/math/Tensor3.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/core/physics_types.hpp"
@@ -50,7 +51,7 @@ public:
      * @param precision AAS step-metric precision (as in AASIntegrator)
      */
     explicit StateTransitionTensor(std::shared_ptr<const ForceField> force,
-                                   double precision = 1e-4);
+                                   double precision = stt::DEFAULT_PRECISION);
 
     /**
      * @brief Propagate (state, Phi, Psi) from x0.epoch to t1 (forward in time).
@@ -67,29 +68,50 @@ public:
                                          int n_steps) const;
 
 private:
+    /// State, STM and STT carried together through the steps.
+    struct Transport {
+        astdyn::Vector3d q;  ///< position [AU]
+        astdyn::Vector3d p;  ///< velocity [AU/day]
+        astdyn::Matrix6d phi;
+        astdyn::math::Tensor6 psi;
+    };
+
+    /// Number and range of the adaptive steps, for ASTDYN_STT_STEPS.
+    struct StepReport {
+        long n_steps = 0;
+        double g_min_days;
+        double g_max_days = 0.0;
+    };
+
+    [[nodiscard]] static Transport start(const State& x0);
+
     [[nodiscard]] State to_state(
         const astdyn::Vector3d& q, const astdyn::Vector3d& p, time::EpochTDB t,
         const astdyn::physics::GravitationalParameter& gm) const;
 
-    // one adaptive macro-step (7-stage Yoshida DKD) advancing dt days
-    void step(astdyn::Vector3d& q, astdyn::Vector3d& p, astdyn::Matrix6d& phi,
-              astdyn::math::Tensor6& psi, double dt, time::EpochTDB t) const;
-    void kick(const astdyn::Vector3d& q, astdyn::Vector3d& p,
-              astdyn::Matrix6d& phi, astdyn::math::Tensor6& psi, double h,
-              time::EpochTDB t) const;
-    void drift(astdyn::Vector3d& q, const astdyn::Vector3d& p,
-               astdyn::Matrix6d& phi, astdyn::math::Tensor6& psi,
-               double h) const;
-    // AAS adaptive metric (spectral radius via
-    // ForceField::gradient_spectral_radius)
+    /// Adaptive steps over @p span_days from the epoch of @p x0.
+    StepReport advance(Transport& transport, const State& x0,
+                       double span_days) const;
+
+    // one macro-step (7-stage Yoshida DKD) advancing dt days
+    void step(Transport& transport, double dt, time::EpochTDB t) const;
+    void kick(Transport& transport, double h, time::EpochTDB t) const;
+    void drift(Transport& transport, double h) const;
+
+    /// AAS adaptive metric (spectral radius via
+    /// ForceField::gradient_spectral_radius), capped at @p target_dt.
     [[nodiscard]] double estimate_step(const astdyn::Vector3d& q,
                                        const astdyn::Vector3d& p,
                                        double target_dt,
                                        time::EpochTDB t) const;
+    /// Harmonic mean of the metric steps at both ends of the step.
+    [[nodiscard]] double metric_step(const astdyn::Vector3d& q,
+                                     const astdyn::Vector3d& p,
+                                     time::EpochTDB t) const;
 
     std::shared_ptr<const ForceField> force_;
     double precision_;
-    double w1_, w0_, c1_, c2_, d1_, d2_;  ///< Yoshida-4 coefficients
+    double c1_, c2_, d1_, d2_;  ///< Yoshida-4 drift and kick coefficients
 };
 
 }  // namespace astdyn::propagation

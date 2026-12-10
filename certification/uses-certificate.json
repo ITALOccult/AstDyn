@@ -22,18 +22,18 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 378,
-      "none": 61
+      "gold": 380,
+      "none": 60
     },
     "class": {
-      "gold": 361,
-      "none": 95,
+      "gold": 362,
+      "none": 94,
       "silver": 3
     },
     "function": {
-      "gold": 2202,
-      "none": 460,
-      "silver": 27,
+      "gold": 2212,
+      "none": 454,
+      "silver": 26,
       "bronze": 1
     }
   },
@@ -39561,11 +39561,11 @@
       "language": "cpp",
       "lines": [
         1,
-        97
+        119
       ],
-      "sha256": "4504624053fb4961526f3cb16efa05259fac7fe3c1bf7029e573f88b491a2dba",
+      "sha256": "53c78fb816c91cca6543835a1be5301aee18854e7b3771bdb5ee2bd1a99fe118",
       "metrics": {
-        "length_lines": 97,
+        "length_lines": 119,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -39574,7 +39574,30 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "385E-9695-C4F4-3EF7",
+      "stamp": "0918-9450-E996-324A",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/propagation/StateTransitionTensorConstants.hpp",
+      "path": "astdyn/include/astdyn/propagation/StateTransitionTensorConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        37
+      ],
+      "sha256": "db3c92d216b612d2df3b4c6d5b5758039f9489adc4bbcb6faad4b1b8e17e538d",
+      "metrics": {
+        "length_lines": 37,
+        "max_line_width": 74,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C94E-057F-CFD1-47BC",
       "children": []
     },
     {
@@ -100065,20 +100088,20 @@
       "language": "cpp",
       "lines": [
         1,
-        185
+        190
       ],
-      "sha256": "ce6af64d485b58098abf8fac05b2b35bde0628d53c9a054dbaa59a1932ad5ace",
+      "sha256": "6fd756880284b5e5239873eb5a404e96b338eb72d7ae8b010c8cc5f07e0ca56e",
       "metrics": {
-        "length_lines": 185,
+        "length_lines": 190,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "9898-3390-CE1F-409C",
+      "level": "gold",
+      "certified": true,
+      "stamp": "BB42-6A93-1613-40C8",
       "children": [
         {
           "kind": "class",
@@ -100086,20 +100109,20 @@
           "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
           "language": "cpp",
           "lines": [
-            26,
-            183
+            30,
+            188
           ],
-          "sha256": "e9938cc8682ddd0e3c68be9d1262b4c8be91c2fcf4457ba748a41f9368a3f9c8",
+          "sha256": "f09370a53238f75d4c4fbc43a4b98d8abe952a86062abfef4d82afbe7c1878cd",
           "metrics": {
-            "method_count": 8,
-            "weighted_complexity": 16,
-            "length_lines": 158
+            "method_count": 11,
+            "weighted_complexity": 19,
+            "length_lines": 159
           },
           "violations": [],
           "score": 100,
-          "level": "none",
-          "certified": false,
-          "stamp": "2E8F-7917-988B-AE23",
+          "level": "gold",
+          "certified": true,
+          "stamp": "F77D-40F1-4D26-9556",
           "children": [
             {
               "kind": "function",
@@ -100107,10 +100130,10 @@
               "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
               "language": "cpp",
               "lines": [
-                26,
-                36
+                30,
+                40
               ],
-              "sha256": "ce099f049aab7767a3ef03aa405a02c6a59d1d43efc6ba204663979a28b10c0a",
+              "sha256": "c1b138b5379a22150ab8841fdba61a111d05e24fcb137f988b028049915830b2",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
@@ -100118,26 +100141,41 @@
                 "max_line_width": 62,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 1,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 1,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 26,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "38E2-E99F-9B47-16B9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::metric_step",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                53
               ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "D665-4E2E-E7D8-108A",
+              "sha256": "fc2ba74d74cb6e857629003031eda73caa9850909befbc48d1b9880dd274b34c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4AD7-DFB9-02BF-9642",
               "children": []
             },
             {
@@ -100146,198 +100184,15 @@
               "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                63
+                56,
+                70
               ],
-              "sha256": "7bc73ed78b9b1d1f096d04ad8549e13761b49acbcf1028ed0d59cb042cb1030a",
+              "sha256": "299e4cb5083c3b76c8d9f49ed7fce31ee5c5cdfcb4e7d0174cccccfcb488a23d",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 4,
-                "length_lines": 25,
+                "length_lines": 15,
                 "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 7,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 4,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 39,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 7,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 39,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 25,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 39,
-                  "suppressed": false
-                }
-              ],
-              "score": 58,
-              "level": "none",
-              "certified": false,
-              "stamp": "E7AE-338D-4742-326B",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::StateTransitionTensor::kick",
-              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
-              "language": "cpp",
-              "lines": [
-                67,
-                84
-              ],
-              "sha256": "229f0c8a1efb17613f9e0d69cd7a4b22ffd69703e6cf7e43534869d43ca35eed",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 6,
-                "length_lines": 18,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 8,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 67,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 8,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 67,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 67,
-                  "suppressed": false
-                }
-              ],
-              "score": 71,
-              "level": "none",
-              "certified": false,
-              "stamp": "E3A2-D922-DB23-6B36",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::StateTransitionTensor::drift",
-              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
-              "language": "cpp",
-              "lines": [
-                88,
-                93
-              ],
-              "sha256": "e80a22145c29fefec0886cc41a9fc2282ef6b4a891b1bb8e19440257ebb6f280",
-              "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 5,
-                "length_lines": 6,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 4,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 88,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 4,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 88,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 5,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 88,
-                  "suppressed": false
-                }
-              ],
-              "score": 71,
-              "level": "none",
-              "certified": false,
-              "stamp": "30FF-221B-B223-698F",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::propagation::StateTransitionTensor::step",
-              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
-              "language": "cpp",
-              "lines": [
-                96,
-                106
-              ],
-              "sha256": "14c27809302524b82c5b37d316a85d20616af926c8cbfd54887d9c346dd4f975",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 6,
-                "length_lines": 11,
-                "max_line_width": 73,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -100349,28 +100204,98 @@
                   "severity": "info",
                   "title": "Preferably at most 3 arguments",
                   "metric": "parameter_count",
-                  "value": 6,
+                  "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 96,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 96,
+                  "line": 56,
                   "suppressed": false
                 }
               ],
-              "score": 91,
-              "level": "silver",
+              "score": 98,
+              "level": "gold",
               "certified": true,
-              "stamp": "85AF-9A4B-A4E0-B7BF",
+              "stamp": "0F2E-D411-3FA3-B901",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::kick",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                92
+              ],
+              "sha256": "bacd7e0d743fcc80a6bbff0a2f7249e997f8b763ab753aad08be2fdbcbde7b45",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 20,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CD95-547C-581B-9122",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::drift",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                95,
+                101
+              ],
+              "sha256": "e9f8471f9e8b216d5a7aa3e83ac85254af29a079db7991d9a72a568a5b247b46",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AC1A-DCCE-CD29-FD2A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::step",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                104,
+                113
+              ],
+              "sha256": "d3301a78a82bfc8370db684896d999f539dbf99da48cbec6ca194ee760bb624c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DFEA-632F-D499-BFF1",
               "children": []
             },
             {
@@ -100379,8 +100304,8 @@
               "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
               "language": "cpp",
               "lines": [
-                108,
-                120
+                115,
+                127
               ],
               "sha256": "633bd4b8f1c57b7b4dec657a0daaf71e75510dc3753dbcbf696858a25fc7a8a4",
               "metrics": {
@@ -100402,7 +100327,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 108,
+                  "line": 115,
                   "suppressed": false
                 }
               ],
@@ -100414,52 +100339,83 @@
             },
             {
               "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::start",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                129,
+                134
+              ],
+              "sha256": "8a8f61d1dd5ba6d19c89277803d05b67f9fee286d07b557c0dd68aaa9338d1c6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D6C3-C893-F4E6-5109",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::StateTransitionTensor::advance",
+              "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
+              "language": "cpp",
+              "lines": [
+                136,
+                158
+              ],
+              "sha256": "d17c9236ddb8d246c1aa3209cf2ceecf326159488f147ddcc75dcc4452c82dd4",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 23,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AFBA-43AA-F613-6F05",
+              "children": []
+            },
+            {
+              "kind": "function",
               "name": "astdyn::propagation::StateTransitionTensor::propagate",
               "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
               "language": "cpp",
               "lines": [
-                122,
-                165
+                160,
+                175
               ],
-              "sha256": "cf79c7ab8d789b944921e3997fda9e2254e72725bbe7e7fbeb745dee6b35aa5a",
+              "sha256": "3407d4409ba6126af2dcdd53ca97e6269035d5b79a2ea07aa0581ff83991f00a",
               "metrics": {
-                "cyclomatic_complexity": 4,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 44,
-                "max_line_width": 80,
+                "length_lines": 16,
+                "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 6,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 6,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 122,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 44,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 122,
-                  "suppressed": false
-                }
-              ],
-              "score": 60,
-              "level": "none",
-              "certified": false,
-              "stamp": "5393-ECCF-EB7E-95F9",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "49AD-343F-0AF6-EA61",
               "children": []
             },
             {
@@ -100468,37 +100424,25 @@
               "path": "astdyn/src/propagation/StateTransitionTensor.cpp",
               "language": "cpp",
               "lines": [
-                167,
-                183
+                177,
+                188
               ],
-              "sha256": "40ca2dc9c04b97ee8897c9e6b39834ad6d1038fec201c11b20ddcc6c961b0607",
+              "sha256": "4f76f19bdac6b3a2e8f6dbf65a3487350d26184f15ce44565a73d41e13fef9c1",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 17,
+                "length_lines": 12,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
-                "magic_numbers": 3,
+                "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 3,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 167,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "B29F-70CA-D738-B48B",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CF42-33EC-B411-7ABE",
               "children": []
             }
           ]
@@ -107928,5 +107872,5 @@
       ]
     }
   ],
-  "certificate_id": "55C8-07C1-24E0-EAFF"
+  "certificate_id": "6999-CA67-5B72-9023"
 }
