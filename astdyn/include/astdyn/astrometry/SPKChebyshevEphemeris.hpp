@@ -30,6 +30,9 @@ public:
         time::EpochTDB epoch) const override;
 
 private:
+    /// JD at which the first (midnight-centred) segment starts.
+    [[nodiscard]] double first_segment_start() const;
+
     std::vector<catalog::ChebyshevSegment> segments_;
     time::EpochTDB start_epoch_;
     time::EpochTDB end_epoch_;

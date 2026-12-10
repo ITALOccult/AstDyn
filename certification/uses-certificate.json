@@ -31,7 +31,7 @@
       "silver": 3
     },
     "function": {
-      "gold": 1900,
+      "gold": 1901,
       "none": 586,
       "silver": 36,
       "bronze": 1
@@ -1377,11 +1377,11 @@
       "language": "cpp",
       "lines": [
         1,
-        18
+        21
       ],
-      "sha256": "2489c2e2ce481e4588db4de49bb54923189ff98571fb375dcf56572786216096",
+      "sha256": "50e39e8f19a0ad6f1e1811a878aa8cd7c2e9b9c68bb60735585d46f6e90f2b5c",
       "metrics": {
-        "length_lines": 18,
+        "length_lines": 21,
         "max_line_width": 71,
         "todo_count": 0,
         "magic_numbers": 0
@@ -1390,7 +1390,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "0EDC-5FD4-81B5-DD3F",
+      "stamp": "B262-1C0F-D755-99D0",
       "children": []
     },
     {
@@ -2154,11 +2154,11 @@
       "language": "cpp",
       "lines": [
         1,
-        42
+        45
       ],
-      "sha256": "1799140f22d7d72f1f0fba923e71280f47c53d5a09ccbd1b209be85d8ca0c0c6",
+      "sha256": "aab3e15c9d631d50b88174c444f73a93519ceca5a55b70531184d039b3964ca7",
       "metrics": {
-        "length_lines": 42,
+        "length_lines": 45,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -2167,7 +2167,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "BC57-8370-6252-2948",
+      "stamp": "0384-B05B-D405-68BE",
       "children": [
         {
           "kind": "class",
@@ -52361,11 +52361,11 @@
       "language": "cpp",
       "lines": [
         1,
-        56
+        60
       ],
-      "sha256": "c4eb6cc5df7d4cf511a78dc46b03c2cb935c3cb4aa9be82895bc2d1eaec3257a",
+      "sha256": "6b5dd39daac5eb00d5ded584bf2e9e1ea9ad0cb63a09562cc4d97669484b1ca7",
       "metrics": {
-        "length_lines": 56,
+        "length_lines": 60,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -52374,7 +52374,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "C528-90F5-A281-C24B",
+      "stamp": "5709-3851-F2FD-63F8",
       "children": [
         {
           "kind": "class",
@@ -52382,20 +52382,20 @@
           "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
           "language": "cpp",
           "lines": [
-            9,
-            54
+            10,
+            58
           ],
-          "sha256": "1aed88fa1b9522c6e189d0401c6ae037371b1b4cfc2d4f9587c9dec150afee72",
+          "sha256": "179887418048489b285a26a729f4c53fa01ae0b6de2784155967e853ae8d1d75",
           "metrics": {
-            "method_count": 4,
-            "weighted_complexity": 8,
-            "length_lines": 46
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 49
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "96F3-FBB6-FF1D-18B9",
+          "stamp": "2742-1304-D073-4ABD",
           "children": [
             {
               "kind": "function",
@@ -52403,14 +52403,14 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                9,
-                27
+                10,
+                26
               ],
-              "sha256": "e09671ed00b33d9c9a38bd9bc7ff02449eed57afe752de8fe64b33188360c918",
+              "sha256": "526b9e4257545511e3a6dca67bc3abc151a5282898df2941d4d3282289e36913",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 3,
-                "length_lines": 19,
+                "length_lines": 17,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -52421,7 +52421,34 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "475C-5367-D6AB-ADF7",
+              "stamp": "4EDE-AEB1-9ACA-153C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::SPKChebyshevEphemeris::first_segment_start",
+              "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
+              "language": "cpp",
+              "lines": [
+                28,
+                32
+              ],
+              "sha256": "2da3030f6908557843acdcee88beb54b35281ac460b46eaba0f9f8b8ced24fb5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 5,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3139-6B35-9C92-F37E",
               "children": []
             },
             {
@@ -52430,8 +52457,8 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                29,
-                32
+                34,
+                37
               ],
               "sha256": "dda6a50adbf3c61beaa9db9e5747f8483ca5b22f5ade6678e1093d225c356a55",
               "metrics": {
@@ -52457,8 +52484,8 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                36,
-                38
+                41,
+                43
               ],
               "sha256": "a13b18640d9fce622c0d74576d2f1ffa9f83efbfa3443fbbc01094cf16166998",
               "metrics": {
@@ -52484,15 +52511,15 @@
               "path": "astdyn/src/astrometry/SPKChebyshevEphemeris.cpp",
               "language": "cpp",
               "lines": [
-                40,
-                54
+                45,
+                58
               ],
-              "sha256": "21311a18eda45f6d53f1cc7f566408eb5c3afbbe58eebd67e6be735094a8dd78",
+              "sha256": "155a5ab0e0bbff3675360fd328d148032b825fbd8917295aea8b63250a70c17f",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 1,
-                "length_lines": 15,
-                "max_line_width": 79,
+                "length_lines": 14,
+                "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -52502,7 +52529,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "EECA-3CA0-C5A6-ABD9",
+              "stamp": "A416-0E6A-FA45-69A6",
               "children": []
             }
           ]
@@ -103792,5 +103819,5 @@
       ]
     }
   ],
-  "certificate_id": "B02C-64D9-92AA-550B"
+  "certificate_id": "399E-E7E8-5AE8-87FD"
 }

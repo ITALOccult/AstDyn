@@ -38,6 +38,7 @@ add_executable(astdyn_unit_tests
     test_pipeline.cpp
     test_satellite_search_region.cpp
     test_multibody_propagator.cpp
+    test_spk_chebyshev.cpp
 )
 
 target_link_libraries(astdyn_unit_tests
