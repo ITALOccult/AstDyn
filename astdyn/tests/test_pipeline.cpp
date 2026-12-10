@@ -50,6 +50,10 @@ TEST(PipelineInputs, AsteroidListReadsAFile) {
     std::filesystem::remove(path);
 }
 
+TEST(PipelineInputs, MissingAsteroidListFileIsAnError) {
+    EXPECT_THROW((void)parse_asteroid_list("@/nonexistent/pipeline_ids.txt"), std::runtime_error);
+}
+
 TEST(PipelineInputs, EpochAcceptsCalendarJdAndMjd) {
     EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026-12-12"), 2461386.5);
     EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026 12 12.5"), 2461387.0);
@@ -57,6 +61,13 @@ TEST(PipelineInputs, EpochAcceptsCalendarJdAndMjd) {
     EXPECT_DOUBLE_EQ(parse_epoch_to_jd("mjd:61386"), 2461386.5);
     EXPECT_DOUBLE_EQ(parse_epoch_to_jd("61386"), 2461386.5);
     EXPECT_DOUBLE_EQ(parse_epoch_to_jd("  "), 0.0);
+}
+
+TEST(PipelineInputs, EpochKeepsTheTimeOfDay) {
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026-12-24 12:00"), 2461399.0);
+    EXPECT_DOUBLE_EQ(parse_epoch_to_jd("2026-12-24T18:00:00"), 2461399.25);
+    EXPECT_NEAR(parse_epoch_to_jd("2026-12-24 06:30:36"), 2461398.5 + (6.0 + 30.0 / 60 + 36.0 / 3600) / 24.0, 1e-9);
+    EXPECT_THROW((void)parse_epoch_to_jd("2026-12-24 25:00"), std::runtime_error);
 }
 
 TEST(PipelineInputs, StarSelectionIsAFileOrASourceId) {

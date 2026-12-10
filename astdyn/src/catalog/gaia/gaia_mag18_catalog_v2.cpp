@@ -4,10 +4,23 @@
 #include <cstring>
 #include <ctime>
 #include <iostream>
+#ifdef _OPENMP
 #include <omp.h>
+#endif
 
 namespace ioc {
 namespace gaia {
+
+namespace {
+// Without OpenMP (ASTDYN_USE_OPENMP=OFF) the library must still link.
+std::size_t max_threads() {
+#ifdef _OPENMP
+    return static_cast<std::size_t>(omp_get_max_threads());
+#else
+    return 1;
+#endif
+}
+} // namespace
 
 // HEALPix constants
 static constexpr double PI = 3.14159265358979323846;
@@ -19,7 +32,7 @@ static constexpr double RAD2DEG = 180.0 / PI;
 Mag18CatalogV2::Mag18CatalogV2() 
     : file_(nullptr), 
       enable_parallel_(true),
-      num_threads_(omp_get_max_threads()) {
+      num_threads_(max_threads()) {
     chunk_cache_.reserve(MAX_CACHED_CHUNKS);
     if (num_threads_ == 0) num_threads_ = 4;  // Fallback
 }
@@ -39,9 +52,11 @@ void Mag18CatalogV2::setParallelProcessing(bool enable, size_t num_threads) {
     enable_parallel_.store(enable);
     if (num_threads > 0) {
         num_threads_ = num_threads;
-        omp_set_num_threads(num_threads);
+#ifdef _OPENMP
+        omp_set_num_threads(static_cast<int>(num_threads));
+#endif
     } else {
-        num_threads_ = omp_get_max_threads();
+        num_threads_ = max_threads();
         if (num_threads_ == 0) num_threads_ = 4;
     }
 }

@@ -36,8 +36,9 @@ namespace astdyn::pipeline {
 /**
  * @brief Julian Date (TDB) of a flexible epoch specification.
  *
- * Accepts "YYYY-MM-DD", "YYYY MM DD.ddd", "jd:2461000.5", "mjd:61000", or a
- * bare number (JD when >= 2400000, MJD otherwise). Blank input gives 0.
+ * Accepts "YYYY-MM-DD", "YYYY-MM-DD hh:mm[:ss]" (or with "T"), "YYYY MM DD.ddd",
+ * "jd:2461000.5", "mjd:61000", or a bare number (JD when >= 2400000, MJD
+ * otherwise). Blank input gives 0. A malformed time of day is an error.
  * @throws std::invalid_argument when the text is not a number nor a date.
  */
 [[nodiscard]] double parse_epoch_to_jd(const std::string& specification);

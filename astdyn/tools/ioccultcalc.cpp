@@ -429,11 +429,11 @@ std::vector<OccultationEvent> occult_records(const std::vector<PredictedEvent>& 
     return records;
 }
 
+/// A caller such as OccultWatcher reads the file after a zero exit code:
+/// a file that could not be written is an error (exit 1), not a warning.
 void report_written(bool is_written, std::size_t event_count, const std::string& format, const std::string& path) {
-    if (is_written)
-        std::cout << "[ioccultcalc] Saved " << event_count << " events" << format << " to " << path << "\n";
-    else
-        std::cerr << "[ioccultcalc] ERRORE: impossibile scrivere " << path << "\n";
+    if (!is_written) throw std::runtime_error("cannot write " + path);
+    std::cout << "[ioccultcalc] Saved " << event_count << " events" << format << " to " << path << "\n";
 }
 
 /// XML and JSON are independent: either one alone is written.

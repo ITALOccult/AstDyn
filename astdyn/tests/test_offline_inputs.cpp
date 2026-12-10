@@ -109,6 +109,15 @@ TEST(AsteroidInfoReader, ReadsRowsAndIgnoresUnknownColumns) {
     EXPECT_FALSE(info.at("820987").diameter_km.has_value());
 }
 
+TEST(AsteroidInfoReader, AcceptsAUtf8ByteOrderMark) {
+    // Excel and the .NET StreamWriter start a UTF-8 file with a BOM.
+    std::istringstream input("\xEF\xBB\xBFnumber,name,diameter,diameter_error\r\n"
+                             "9091,Ishidatakaki,4.3,0.4\r\n");
+    const auto info = io::read_asteroid_info_csv(input, "bom.csv");
+    ASSERT_EQ(info.size(), 1u);
+    EXPECT_DOUBLE_EQ(*info.at("9091").diameter_km, 4.3);
+}
+
 TEST(AsteroidInfoReader, RejectsRepeatsAndNegativeDiameters) {
     std::istringstream repeated("number,diameter\n1,10\n1,11\n");
     EXPECT_THROW((void)io::read_asteroid_info_csv(repeated, "a.csv"), std::runtime_error);

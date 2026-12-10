@@ -97,8 +97,9 @@ needs it, to reduce observations from the observatory rather than the geocentre.
 ### 2. Inputs
 
 - `parse_asteroid_list("9091,100-120,@list.txt")`: numbers, ranges, and a file with one
-  entry per line.
-- `parse_epoch_to_jd()`: `2026-12-12`, `2026 12 12.5`, `jd:2461386.5`, `mjd:61386`,
+  entry per line (a missing file is an error).
+- `parse_epoch_to_jd()`: `2026-12-12`, `2026-12-12 18:30` (or `2026-12-12T18:30:00`),
+  `2026 12 12.5`, `jd:2461386.5`, `mjd:61386`,
   or a bare number (JD when ≥ 2400000, MJD otherwise). The result is TDB.
 - Stars: `use_star_list(load_star_csv(path))` makes the CSV the only stars the
   search sees (no catalogue, no network). `use_star_catalog(json)` opens the local
@@ -190,7 +191,8 @@ centre line, the shadow limits, the 1σ limits and time markers, as geographic p
   (`J175336.90-214720.9`), because Occult4 does not know Gaia source_ids. The
   source_id stays in the JSON.
 - `write_occelmnt_xml()`, `write_events_json()`: create the directory, then write;
-  `false` when the file cannot be written. Each is independent of the other.
+  `false` when the file cannot be written (`ioccultcalc` then exits with 1). Each is
+  independent of the other.
 - `write_map_svg(entries, path, view, ephemeris)`: world map with one or more paths.
 - `write_paths_kml(entries, path)`: the same paths as KML for Google Earth
   (`ioccultcalc --kml`).
@@ -204,7 +206,9 @@ ephemeris and star set.
 
 ## Errors
 
-Every call reports a failure with an exception. `io::OfflineModeError` means that
+Calls report a failure with an exception, except `write_occelmnt_xml()` and
+`write_events_json()` (they return `false`), `refine_orbit()` (it returns nothing and
+the input orbit stays) and `load_observatory_codes()` (it returns 0). `io::OfflineModeError` means that
 network access was refused in off-line mode (`ioccultcalc` exits with code 3).
 `std::runtime_error` means a missing or invalid input. `ioccultcalc` skips an
 asteroid whose phase 3–5 fails and carries on with the others, except in off-line
