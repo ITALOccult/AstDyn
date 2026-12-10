@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 471,
-      "none": 33
+      "gold": 477,
+      "none": 32
     },
     "class": {
-      "gold": 471,
-      "none": 54,
+      "gold": 475,
+      "none": 53,
       "silver": 1
     },
     "function": {
-      "gold": 2613,
-      "none": 281,
+      "gold": 2635,
+      "none": 277,
       "silver": 9
     }
   },
@@ -35156,11 +35156,11 @@
       "language": "cpp",
       "lines": [
         1,
-        291
+        292
       ],
-      "sha256": "2af7ef4e4da7bdeb9e4003d59c36fad56813a8b74e972f077fe5bfa264f992ba",
+      "sha256": "38e19b6ca6c0a7da61263c8ea96791f7c716144cb60d8e8f066a3add774fe1d9",
       "metrics": {
-        "length_lines": 291,
+        "length_lines": 292,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -35169,7 +35169,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "563C-0889-90BD-2AF9",
+      "stamp": "A7D8-9E2C-4126-C19F",
       "children": [
         {
           "kind": "class",
@@ -35277,8 +35277,8 @@
           "path": "astdyn/include/astdyn/orbit_determination/Residuals.hpp",
           "language": "cpp",
           "lines": [
-            202,
-            216
+            218,
+            232
           ],
           "sha256": "855d4afb605901969eee52ef93177f1764ed6b17196f96487a96c4eca902071d",
           "metrics": {
@@ -35298,8 +35298,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/Residuals.hpp",
               "language": "cpp",
               "lines": [
-                202,
-                204
+                218,
+                220
               ],
               "sha256": "1a22acdc03fe5997992a429fd1acbc20b19ba7610a263cf09d5e474d9012b3e2",
               "metrics": {
@@ -35325,8 +35325,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/Residuals.hpp",
               "language": "cpp",
               "lines": [
-                209,
-                211
+                225,
+                227
               ],
               "sha256": "494213d95be39a3f75a87e088b03d7724a9167bec3e12a0728f2550a2feb84e0",
               "metrics": {
@@ -35352,8 +35352,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/Residuals.hpp",
               "language": "cpp",
               "lines": [
-                216,
-                216
+                232,
+                232
               ],
               "sha256": "437dd982c33c09110af9b5cd824ff2f3b02a8835b83a5fb7292b3199dba100fa",
               "metrics": {
@@ -87054,58 +87054,641 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/src/orbit_determination/Residuals.cpp",
-      "path": "astdyn/src/orbit_determination/Residuals.cpp",
+      "name": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
+      "path": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
       "language": "cpp",
       "lines": [
         1,
-        395
+        51
       ],
-      "sha256": "dda52386390162f2f9eb12f6e1652bced22622bd1a9f038f9ef30de805c59e21",
+      "sha256": "24bcd2b7a8b796aea216e540e22370cf9fbc6e5c157c2beac29e62000f788572",
       "metrics": {
-        "length_lines": 395,
+        "length_lines": 51,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "54FB-2D9D-A32A-E6F9",
+      "level": "gold",
+      "certified": true,
+      "stamp": "C8C6-355B-A11C-6B36",
       "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
+          "language": "cpp",
+          "lines": [
+            14,
+            49
+          ],
+          "sha256": "71c9f497a540b0a4f1b315f225f13d473b9d8d30f7bb3cf69eae1bb89710edbc",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 4,
+            "length_lines": 36
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "3288-79F8-558C-F5C4",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::light_time_s",
+              "path": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                14,
+                19
+              ],
+              "sha256": "e9ed268f181f2f0712740c0df211a3619de21bdd8483c7aae2032d1a128fd559",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "64BA-7D2C-310E-5254",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::emitted_position",
+              "path": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                35
+              ],
+              "sha256": "12bea1d438c6c5e1cc8ade802a37476d01295ef527689657aefd175485dd2f61",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 15,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2D7C-CB5F-DD29-1A31",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::topocentric_of",
+              "path": "astdyn/src/orbit_determination/ResidualGeometry.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                49
+              ],
+              "sha256": "6ce28053d38075757101386184573fabe53e62c54bdf8ff08292bdcfd0d615c9",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5A24-C7AD-48A6-7333",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ResidualGeometry.hpp",
+      "path": "astdyn/src/orbit_determination/ResidualGeometry.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        46
+      ],
+      "sha256": "ed5d32298f2f36da94c75b07c41ddea3fe02eb56a34f05e2ec2bb6d5d89e6d05",
+      "metrics": {
+        "length_lines": 46,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7CF5-2A2F-4E81-2CE8",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ResidualScores.cpp",
+      "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        130
+      ],
+      "sha256": "f88341716699779c1a9d9d781db017c531e7d03f78c78f26c7e6e35a97d75284",
+      "metrics": {
+        "length_lines": 130,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "90E2-95DB-FB26-F811",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+          "language": "cpp",
+          "lines": [
+            19,
+            128
+          ],
+          "sha256": "cdffe2f3552aec0bb15f6abe5e9cb9668439c983f5d75256f213ebe5e565537b",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 13,
+            "length_lines": 110
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "D56B-1AFE-6B36-BF29",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::positive_sigma",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                19,
+                21
+              ],
+              "sha256": "06ee425754ec2b28428b7095f247469977b9f3b9b292a7ec32e764519fae7ad1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6DBB-C3C3-5443-0466",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::fill_offsets",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                31
+              ],
+              "sha256": "ec02f275cf8cec5a661c1f8c66f4df5ff016beaa293e09641af4173220af5c9d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "72D1-316F-1C39-E52A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::fill_weights",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                35,
+                45
+              ],
+              "sha256": "740c1fe2b94bf6f77a09777c1dd0dcafdf01ebb1e8e4d53d2e35ff44bbf80879",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F45A-6AB2-6D97-36E4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::apply_whitening",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                47,
+                56
+              ],
+              "sha256": "9baca278fca2bfaad05b8cd90a2d0659324de4f05202aaea619738fe078afc8a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A98D-E5A6-452B-3CBE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::residual_of",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                77
+              ],
+              "sha256": "6ac0b3ccd14e8d76974c1a47b856f510ecb62fe45a89e82e2544fb2b84cf4dec",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 18,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7EAD-ECDB-3669-E7D3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::accumulated_residuals",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                100
+              ],
+              "sha256": "1833781a3f17c0cb2b764e828c6a7ef3ceccb073010bc76485e98f8064546c7c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 22,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6A80-3D65-8DEF-2E08",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::fill_rms",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                102,
+                118
+              ],
+              "sha256": "8c30e61da885a66fcf6f4668b227f2965f559a7ddc510db211614baae097a00e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 17,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D2FE-1F0E-7A6C-E42E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::clear_rms",
+              "path": "astdyn/src/orbit_determination/ResidualScores.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                128
+              ],
+              "sha256": "bc9ebdf230735f46ec289760f061608f20edebd7a11b7e51f767aae9e47cf2c0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A34A-E44B-2BA5-D884",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ResidualScores.hpp",
+      "path": "astdyn/src/orbit_determination/ResidualScores.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        46
+      ],
+      "sha256": "d9f1fd37a3c0a36a3e7cb2e6ed062bd0692ea280502841602df99fb6ba37c81a",
+      "metrics": {
+        "length_lines": 46,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "5D14-7688-1F37-FE39",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/Residuals.cpp",
+      "path": "astdyn/src/orbit_determination/Residuals.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        245
+      ],
+      "sha256": "9fac83c0ed3c72cb4b28414cdd13edc01dd3f5a7c67d0546dd55bf54d82ecf7b",
+      "metrics": {
+        "length_lines": 245,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "9DF4-DCDE-2A06-D97F",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/Residuals.cpp",
+          "language": "cpp",
+          "lines": [
+            31,
+            73
+          ],
+          "sha256": "6d72d41a1b3ef6ecfa6b25bb136fac00dfac922e5fa4b07cd901e6d957d03055",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 43
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B880-6A79-40DE-C182",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ephemeris_or_default",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                35
+              ],
+              "sha256": "fd32f006780e81b560cdad96a019b2a9e46b8be3eb57b2dd0f8c8e785e62d68a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3A93-18EE-A72C-B290",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::tdb_times",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                44
+              ],
+              "sha256": "95cb476b62f9a595487a43aaf1fbdedabbc2e84ac90d40300a0aa9fed4cddbf2",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "127D-DBBE-858B-A997",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::append_residual",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                49
+              ],
+              "sha256": "5381d5ba0b1e03fa9216b95ae0fbe7447803214a8dbeb95208e9ad7c53cf380c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "23C1-6302-A502-DC7F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::gcrf_place",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                52,
+                58
+              ],
+              "sha256": "39b2b8f8d1ca2b805043f2e45f7338d1ce14ad3bb7798f530579a47560bd3b08",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B070-C359-D7EF-C811",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::aberrated",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                73
+              ],
+              "sha256": "d2bd475f759eadce12fc7d732a569c0867db12678b5926a46685b2b684dd6377",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1089-413E-56D8-B262",
+              "children": []
+            }
+          ]
+        },
         {
           "kind": "class",
           "name": "astdyn::orbit_determination::ResidualCalculator<Frame>",
           "path": "astdyn/src/orbit_determination/Residuals.cpp",
           "language": "cpp",
           "lines": [
-            32,
-            389
+            78,
+            239
           ],
-          "sha256": "73d15d2f493ad107d265de9d2b6692b51b0826d47bc1922a96ba9fac00384c77",
+          "sha256": "152479c9304a141e1b954c8e741787818a2dfbe4f6f2b5759ebb29844311f965",
           "metrics": {
-            "method_count": 9,
-            "weighted_complexity": 40,
-            "length_lines": 358
+            "method_count": 11,
+            "weighted_complexity": 29,
+            "length_lines": 162
           },
-          "violations": [
-            {
-              "rule_id": "CC-007",
-              "severity": "warning",
-              "title": "Class of at most 300 lines",
-              "metric": "length_lines",
-              "value": 358,
-              "threshold": 300,
-              "operator": "<=",
-              "line": 32,
-              "suppressed": false
-            }
-          ],
-          "score": 93,
-          "level": "none",
-          "certified": false,
-          "stamp": "C715-1048-CB02-22B1",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BE48-137D-4A01-E083",
           "children": [
             {
               "kind": "function",
@@ -87113,8 +87696,8 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                32,
-                35
+                78,
+                81
               ],
               "sha256": "add1f3ba340268965dc4714924021ce95444bcaf08f4aadaa0f039f3abafb4bb",
               "metrics": {
@@ -87140,37 +87723,25 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                38,
-                65
+                86,
+                102
               ],
-              "sha256": "c992243cc3264110cf30ee0f56eb1a36405e60209f80460abf6c17b69cb82fc8",
+              "sha256": "1266f83ad8d005d2ad131f866dc442f6a23427966b03492650ff8f3def80188a",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 2,
-                "length_lines": 28,
+                "length_lines": 17,
                 "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 28,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 38,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "5AD6-7344-335B-854E",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FD9C-5F74-5D76-CAAB",
               "children": []
             },
             {
@@ -87179,14 +87750,14 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                67,
-                73
+                105,
+                109
               ],
-              "sha256": "04ff2cfedd6e5e8d2ca27fa320e48a542a0cc9ace7e431ab29fabf8c728621b2",
+              "sha256": "44bb8b30f781c0bb6fea779a6da95d322782a3eb7ace84e15c0396627edf5549",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 7,
+                "length_lines": 5,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -87197,7 +87768,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "FE43-B766-1615-6FE9",
+              "stamp": "C6DD-B622-B4AF-8EAF",
               "children": []
             },
             {
@@ -87206,120 +87777,106 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                76,
-                226
+                112,
+                122
               ],
-              "sha256": "239e7d65bff44386a9f05a97534cd3d5de63066c409f0aa529e0caeac2861a0a",
+              "sha256": "3d110e6d4dd483022c90d17377aa1c5fd3e0794491b51941ef6d36bb33f34236",
               "metrics": {
-                "cyclomatic_complexity": 12,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 151,
-                "max_line_width": 80,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 5,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-013",
-                  "severity": "error",
-                  "title": "No magic numbers in functions",
-                  "metric": "magic_numbers",
-                  "value": 5,
-                  "threshold": 0,
-                  "operator": "==",
-                  "line": 76,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-001",
-                  "severity": "error",
-                  "title": "Cyclomatic complexity of at most 7",
-                  "metric": "cyclomatic_complexity",
-                  "value": 12,
-                  "threshold": 7,
-                  "operator": "<=",
-                  "line": 76,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 151,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 76,
-                  "suppressed": false
-                }
-              ],
-              "score": 40,
-              "level": "none",
-              "certified": false,
-              "stamp": "A2E1-1212-6EC6-CE22",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "astdyn::orbit_determination::ResidualCalculator<Frame>::cartesian_to_radec",
-              "path": "astdyn/src/orbit_determination/Residuals.cpp",
-              "language": "cpp",
-              "lines": [
-                229,
-                267
-              ],
-              "sha256": "7d76ace4450a03254afa03e427b51170de6f61fa5a24666b4df67da3b98d848e",
-              "metrics": {
-                "cyclomatic_complexity": 4,
-                "parameter_count": 6,
-                "length_lines": 39,
+                "length_lines": 11,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CC-001",
-                  "severity": "info",
-                  "title": "Preferably at most 3 arguments",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 3,
-                  "operator": "<=",
-                  "line": 229,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 39,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 229,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-006",
-                  "severity": "warning",
-                  "title": "At most 4 parameters",
-                  "metric": "parameter_count",
-                  "value": 6,
-                  "threshold": 4,
-                  "operator": "<=",
-                  "line": 229,
-                  "suppressed": false
-                }
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1CE5-69CD-60A9-CE5B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ResidualCalculator<Frame>::observer_place",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                125,
+                132
               ],
-              "score": 71,
-              "level": "none",
-              "certified": false,
-              "stamp": "9937-35B3-94C7-EA7F",
+              "sha256": "df4c5891eaf35dcfd71cc50b97e86f35c90ebe8e88f1b628e8cf5a9ac4e47782",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C724-CBEE-4888-233B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ResidualCalculator<Frame>::retarded_place",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                143,
+                162
+              ],
+              "sha256": "fe6102b588abc6a60aba5b5fee61ef2b46bf3f49dd35a0c6b4c581cb55d8fdc9",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 3,
+                "length_lines": 20,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "144C-53F8-68F9-C685",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::ResidualCalculator<Frame>::apparent_place",
+              "path": "astdyn/src/orbit_determination/Residuals.cpp",
+              "language": "cpp",
+              "lines": [
+                165,
+                180
+              ],
+              "sha256": "e41b970a5c9bd2373072cb9be51e76f8925a003c942e6c67f3f35136623d04a9",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "52EC-2981-3220-5335",
               "children": []
             },
             {
@@ -87328,14 +87885,14 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                271,
-                294
+                186,
+                201
               ],
-              "sha256": "511cf31fb341b598dc38269b99674c792795902673d0fbf4ec6b5228f1a0ccc5",
+              "sha256": "fdeb776035ed6922cba9bb1f12c34abb6d6e810fe7d698bccee32a94d95b260d",
               "metrics": {
-                "cyclomatic_complexity": 4,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 24,
+                "length_lines": 16,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -87346,7 +87903,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "84DC-2C05-7611-0876",
+              "stamp": "BBB1-91B6-528D-A9CB",
               "children": []
             },
             {
@@ -87355,14 +87912,14 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                298,
-                308
+                205,
+                211
               ],
-              "sha256": "f5f2e7e25c5d25d22d379cecec7646aa063a03e692141cca557daac14d07a2b2",
+              "sha256": "9404c354055b9d2401eb9e9410804af5b4952b922e637e70bffad00f377ae09d",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 11,
+                "length_lines": 7,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -87373,7 +87930,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "4B92-CC87-8FCF-0D47",
+              "stamp": "813C-D7E2-ACD1-E25B",
               "children": []
             },
             {
@@ -87382,37 +87939,25 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                311,
-                374
+                214,
+                227
               ],
-              "sha256": "d3ed22afea83e960c66111ffe0716fe69fde53aa8f4b3cf497816fa7d395a13a",
+              "sha256": "444ce46a2eb6cba3b23c8866c8ab3cdda406764ce43c77ac477ad246bc2a4046",
               "metrics": {
-                "cyclomatic_complexity": 5,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 64,
-                "max_line_width": 80,
+                "length_lines": 14,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [
-                {
-                  "rule_id": "CTF-003",
-                  "severity": "error",
-                  "title": "Method of at most 24 lines (80/24 rule)",
-                  "metric": "length_lines",
-                  "value": 64,
-                  "threshold": 24,
-                  "operator": "<=",
-                  "line": 311,
-                  "suppressed": false
-                }
-              ],
-              "score": 80,
-              "level": "none",
-              "certified": false,
-              "stamp": "EA59-BF3C-F9D6-FA63",
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B106-CE5E-C525-5459",
               "children": []
             },
             {
@@ -87421,14 +87966,14 @@
               "path": "astdyn/src/orbit_determination/Residuals.cpp",
               "language": "cpp",
               "lines": [
-                377,
-                389
+                230,
+                239
               ],
-              "sha256": "7ee5d855391785a75b6e98e9eb36e88489091b74123b3cdb0375479875a3c1b6",
+              "sha256": "a6f2e49a3adad3a164fd689aba2cbf8cf14444d8f81c77c1efd81916f2b11e13",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 2,
-                "length_lines": 13,
+                "length_lines": 10,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -87439,12 +87984,35 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "45DF-4DFB-C076-44B9",
+              "stamp": "FF20-BDFB-AAD1-96B5",
               "children": []
             }
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/ResidualsConstants.hpp",
+      "path": "astdyn/src/orbit_determination/ResidualsConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        26
+      ],
+      "sha256": "7558f25b3c2a8a2176eec87c680b851392663a8b1c915c3257ea00c1731ddbd5",
+      "metrics": {
+        "length_lines": 26,
+        "max_line_width": 67,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "EFCA-A5F8-D80F-5C55",
+      "children": []
     },
     {
       "kind": "module",
@@ -112693,5 +113261,5 @@
       "children": []
     }
   ],
-  "certificate_id": "BFD5-3E8B-4B57-3B6E"
+  "certificate_id": "9A2E-BE14-8829-0E58"
 }

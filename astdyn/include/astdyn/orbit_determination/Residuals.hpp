@@ -122,6 +122,22 @@ struct ResidualStatistics {
 };
 
 /**
+ * @brief Heliocentric position [m] and velocity [m/s] in GCRF.
+ */
+struct GcrfPlace {
+    math::Vector3<core::GCRF, physics::Distance> position;
+    math::Vector3<core::GCRF, physics::Velocity> velocity;
+};
+
+/**
+ * @brief Computed right ascension and declination.
+ */
+struct ApparentPlace {
+    astrometry::RightAscension ra;
+    astrometry::Declination dec;
+};
+
+/**
  * @brief Residual calculator for orbit determination
  *
  * @tparam Frame Reference frame for integration
@@ -238,38 +254,23 @@ public:
         const astdyn::observations::OpticalObservation& obs) const;
 
 private:
-    /**
-     * @brief Compute topocentric position of object
-     *
-     * @param heliocentric_pos Object position (heliocentric) [m]
-     * @param observer_pos Observer position (heliocentric) [m]
-     * @param observer_vel Observer velocity (heliocentric) [m/s]
-     * @param[out] range Topocentric distance [m]
-     * @param[out] range_rate Topocentric range rate [m/s]
-     * @return Unit vector from observer to object
-     */
-    math::Vector3<core::GCRF, physics::Distance> compute_topocentric_direction(
-        const math::Vector3<core::GCRF, physics::Distance>& heliocentric_pos,
-        const math::Vector3<core::GCRF, physics::Distance>& observer_pos,
-        const math::Vector3<core::GCRF, physics::Velocity>& observer_vel,
-        double& range, double& range_rate) const;
+    /** @brief Observer position and velocity; nullopt if unavailable. */
+    std::optional<GcrfPlace> observer_place(
+        const astdyn::observations::OpticalObservation& obs) const;
 
     /**
-     * @brief Convert topocentric Cartesian to RA/Dec
-     *
-     * @param direction Unit vector (topocentric)
-     * @param rho_vec Topocentric vector [m]
-     * @param observer_pos Observer heliocentric position [m]
-     * @param observer_vel Observer heliocentric velocity [m/s]
-     * @param[out] ra Right ascension [rad]
-     * @param[out] dec Declination [rad]
+     * @brief Object where it was when the observed light left it
+     *        (light-time iteration), when the correction is on.
      */
-    void cartesian_to_radec(
-        const math::Vector3<core::GCRF, physics::Distance>& direction,
-        const math::Vector3<core::GCRF, physics::Distance>& rho_vec,
-        const math::Vector3<core::GCRF, physics::Distance>& observer_pos,
-        const math::Vector3<core::GCRF, physics::Velocity>& observer_vel,
-        astrometry::RightAscension& ra, astrometry::Declination& dec) const;
+    GcrfPlace retarded_place(const GcrfPlace& object, const GcrfPlace& observer,
+                             time::EpochTDB t_obs) const;
+
+    /**
+     * @brief RA/Dec of a topocentric unit vector, with the optional light
+     *        deflection and stellar aberration.
+     */
+    ApparentPlace apparent_place(const Eigen::Vector3d& direction,
+                                 const GcrfPlace& observer) const;
 
 private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
