@@ -31,7 +31,7 @@
       "silver": 1
     },
     "function": {
-      "gold": 3024,
+      "gold": 3025,
       "none": 154,
       "silver": 2
     }
@@ -85297,12 +85297,12 @@
       "language": "cpp",
       "lines": [
         1,
-        65
+        81
       ],
-      "sha256": "2cfc13d6e6a4f302c86988afcb03bf2c9ce931a54e7f5904ecb188f227435a53",
+      "sha256": "f808ba9dcc62819681d9b753a1eb72fdf89c9740c6a6407bc1a1edd686872fa2",
       "metrics": {
-        "length_lines": 65,
-        "max_line_width": 75,
+        "length_lines": 81,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -85310,7 +85310,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "A732-051B-1581-E90A",
+      "stamp": "4FA9-8E2F-4DC8-BF1B",
       "children": [
         {
           "kind": "class",
@@ -85318,36 +85318,36 @@
           "path": "astdyn/src/observations/ObservationText.cpp",
           "language": "cpp",
           "lines": [
-            12,
-            63
+            16,
+            79
           ],
-          "sha256": "e9f0179b5b270aa81a7e2894652e60a3713d8dd9d52d0011a735f99e87ad4c32",
+          "sha256": "27d7e54c1235442c6f7b03c3aa31495c78398be76f24a4d995092faff1fd5c7b",
           "metrics": {
-            "method_count": 5,
-            "weighted_complexity": 9,
-            "length_lines": 52
+            "method_count": 6,
+            "weighted_complexity": 14,
+            "length_lines": 64
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "90A0-7AF4-E255-8667",
+          "stamp": "FCA8-1238-FC2B-52C5",
           "children": [
             {
               "kind": "function",
-              "name": "astdyn::observations::text::read_calendar_day",
+              "name": "astdyn::observations::text::optional_seconds",
               "path": "astdyn/src/observations/ObservationText.cpp",
               "language": "cpp",
               "lines": [
-                12,
-                17
+                16,
+                20
               ],
-              "sha256": "c68cc741fca6793078dd4d5b7d820dd6e6509b24c77daaa70672cb2eda0bdbae",
+              "sha256": "7bd8e3a21da4d207c503c9358d1d414ff02a58319697ae40a7e637aceaa26322",
               "metrics": {
-                "cyclomatic_complexity": 1,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 60,
+                "length_lines": 5,
+                "max_line_width": 43,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -85357,7 +85357,34 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "2BE9-6F93-DCA4-1EF5",
+              "stamp": "D5DD-FECD-C44E-23B9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::observations::text::read_calendar_day",
+              "path": "astdyn/src/observations/ObservationText.cpp",
+              "language": "cpp",
+              "lines": [
+                24,
+                30
+              ],
+              "sha256": "762108816715e07c61d990283d1a2cb2e1624f49cdc8da5ea7791d49343bdced",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "05FC-AABB-1007-7083",
               "children": []
             },
             {
@@ -85366,8 +85393,8 @@
               "path": "astdyn/src/observations/ObservationText.cpp",
               "language": "cpp",
               "lines": [
-                19,
-                25
+                32,
+                38
               ],
               "sha256": "1ca6e94964d8ca398407c7498c0d93af705f2898ea6eaef3b664faae60f098a8",
               "metrics": {
@@ -85393,14 +85420,14 @@
               "path": "astdyn/src/observations/ObservationText.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                35
+                40,
+                50
               ],
-              "sha256": "09a7f281e8c1a3dbf599224501f9fa53df31e1a1048cd506e91b1579c06bcbf0",
+              "sha256": "547b8f43309b6af9b7b2f3d5f15fb7a97ff7291d27ac4bdae34bf34c72b67e43",
               "metrics": {
-                "cyclomatic_complexity": 1,
+                "cyclomatic_complexity": 2,
                 "parameter_count": 1,
-                "length_lines": 9,
+                "length_lines": 11,
                 "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -85411,7 +85438,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "77A4-2067-ADED-5CB7",
+              "stamp": "B16C-6737-53F6-93AD",
               "children": []
             },
             {
@@ -85420,15 +85447,15 @@
               "path": "astdyn/src/observations/ObservationText.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                47
+                52,
+                63
               ],
-              "sha256": "3cdb52b1f2c900f35ffe6199bb71870cba09345d1a89f8381eddafd8e79aad73",
+              "sha256": "4fd39bb756ded284c05a7c6d88ea1bdcf6f54c29be10543c1b6121764e131f23",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 11,
-                "max_line_width": 73,
+                "length_lines": 12,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -85438,7 +85465,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "A654-EE66-5736-CD40",
+              "stamp": "8CAD-0A4C-7387-6271",
               "children": []
             },
             {
@@ -85447,8 +85474,8 @@
               "path": "astdyn/src/observations/ObservationText.cpp",
               "language": "cpp",
               "lines": [
-                49,
-                63
+                65,
+                79
               ],
               "sha256": "ecacf7bd3157d67aa1397cc41026f0f432c705a22b9509f379174c7f015733e2",
               "metrics": {
@@ -85479,11 +85506,11 @@
       "language": "cpp",
       "lines": [
         1,
-        47
+        48
       ],
-      "sha256": "a68d4be05998422b2ea3dc42d9ed069ab2a358571441e2e56c7e35499fda1876",
+      "sha256": "91189c57a096135ef39a669239a1a20b7de3cc0925f8f8b4096715586fb24aae",
       "metrics": {
-        "length_lines": 47,
+        "length_lines": 48,
         "max_line_width": 75,
         "todo_count": 0,
         "magic_numbers": 0
@@ -85492,7 +85519,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "A3B4-D171-E790-56DF",
+      "stamp": "2E3E-8F8C-9A49-5E6D",
       "children": [
         {
           "kind": "class",
@@ -85500,8 +85527,8 @@
           "path": "astdyn/src/observations/ObservationText.hpp",
           "language": "cpp",
           "lines": [
-            39,
-            45
+            40,
+            46
           ],
           "sha256": "b696f995bb33c9892307b7e86a946ebb4e509f86ed8f41c743f67584fd37018f",
           "metrics": {
@@ -85521,8 +85548,8 @@
               "path": "astdyn/src/observations/ObservationText.hpp",
               "language": "cpp",
               "lines": [
-                39,
-                45
+                40,
+                46
               ],
               "sha256": "18dc397f3cdd7157b3602b3bfc00e256d7bae9c934805fb9359eebcc80b7eaa9",
               "metrics": {
@@ -119438,5 +119465,5 @@
       "children": []
     }
   ],
-  "certificate_id": "89DD-3ACC-60F9-52C7"
+  "certificate_id": "9AAC-6C19-FA98-63A1"
 }

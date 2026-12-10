@@ -19,15 +19,16 @@ struct CalendarDay {
     double day;
 };
 
+/// Throws when the three fields cannot be read.
 CalendarDay read_calendar_day(const std::string& date_str);
 
 /// UTC epoch of a calendar day with fraction.
 time::EpochUTC utc_of(const CalendarDay& date);
 
-/// "HH MM SS.sss".
+/// "HH MM SS.sss" (seconds may be missing); throws without HH MM.
 astrometry::RightAscension right_ascension_of(const std::string& ra_str);
 
-/// "sDD MM SS.ss".
+/// "sDD MM SS.ss" (seconds may be missing); throws without DD MM.
 astrometry::Declination declination_of(const std::string& dec_str);
 
 /// Observation sets by designation, each sorted by time.

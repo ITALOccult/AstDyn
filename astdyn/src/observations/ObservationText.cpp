@@ -1,6 +1,7 @@
 #include "ObservationText.hpp"
 
 #include <sstream>
+#include <stdexcept>
 
 #include "ObservationReaderConstants.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -9,10 +10,22 @@ namespace astdyn::observations::text {
 
 using namespace reader;
 
+namespace {
+
+// Reduced-precision positions omit the seconds: "+07 41" is 7 deg 41'.
+double optional_seconds(std::istream& in) {
+    double seconds = 0.0;
+    if (!(in >> seconds)) return 0.0;
+    return seconds;
+}
+
+}  // namespace
+
 CalendarDay read_calendar_day(const std::string& date_str) {
     std::istringstream iss(date_str);
     CalendarDay date;
-    iss >> date.year >> date.month >> date.day;
+    if (!(iss >> date.year >> date.month >> date.day))
+        throw std::runtime_error("Unreadable date: '" + date_str + "'");
     return date;
 }
 
@@ -27,8 +40,10 @@ time::EpochUTC utc_of(const CalendarDay& date) {
 astrometry::RightAscension right_ascension_of(const std::string& ra_str) {
     std::istringstream iss(ra_str);
     int hours, minutes;
-    double seconds;
-    iss >> hours >> minutes >> seconds;
+    if (!(iss >> hours >> minutes))
+        throw std::runtime_error("Unreadable right ascension: '" + ra_str +
+                                 "'");
+    const double seconds = optional_seconds(iss);
     double ra_deg = hours * DEG_PER_HOUR + minutes * DEG_PER_TIME_MINUTE +
                     seconds * DEG_PER_TIME_SECOND;
     return astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
@@ -38,8 +53,9 @@ astrometry::Declination declination_of(const std::string& dec_str) {
     char sign = dec_str[0];
     std::istringstream iss(dec_str.substr(1));
     int degrees, minutes;
-    double seconds;
-    iss >> degrees >> minutes >> seconds;
+    if (!(iss >> degrees >> minutes))
+        throw std::runtime_error("Unreadable declination: '" + dec_str + "'");
+    const double seconds = optional_seconds(iss);
     double dec_deg =
         degrees + minutes / ARCMIN_PER_DEG + seconds / ARCSEC_PER_DEG;
     if (sign == '-') dec_deg = -dec_deg;

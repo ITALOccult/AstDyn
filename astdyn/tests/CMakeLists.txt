@@ -32,6 +32,7 @@ add_executable(astdyn_unit_tests
     test_path_visibility.cpp
     test_dut1.cpp
     test_rwo_parser.cpp
+    test_mpc_reader.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
     test_offline_inputs.cpp
