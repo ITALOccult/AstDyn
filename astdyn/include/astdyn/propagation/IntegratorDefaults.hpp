@@ -32,6 +32,11 @@ inline constexpr int RADAU_DEFAULT_NEWTON_ITERATIONS = 7;
 /// GRKN: mixed absolute and relative tolerance.
 inline constexpr double GRKN_DEFAULT_TOLERANCE = 1e-12;
 
+/// SABA4: first step and step limits [days], local error tolerance.
+inline constexpr double SABA4_DEFAULT_INITIAL_STEP_DAYS = 1.0;
+inline constexpr double SABA4_DEFAULT_TOLERANCE = 1e-6;
+inline constexpr double SABA4_DEFAULT_MIN_STEP_DAYS = 1e-6;
+
 /// AAS: precision parameter.
 inline constexpr double AAS_DEFAULT_PRECISION = 1e-2;
 /// AAS: order of the scheme.

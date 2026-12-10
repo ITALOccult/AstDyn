@@ -1,5 +1,6 @@
 if(ASTDYN_BUILD_PYTHON)
-    pybind11_add_module(pyastdyn bindings.cpp)
+    pybind11_add_module(pyastdyn bindings.cpp BindCore.cpp BindPropagation.cpp
+        BindOrbitDetermination.cpp BindOccultation.cpp)
     target_link_libraries(pyastdyn PRIVATE astdyn Eigen3::Eigen)
 
     # Set output location to root for easy testing

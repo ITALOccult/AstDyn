@@ -22,17 +22,17 @@
   "level": "none",
   "summary": {
     "module": {
-      "gold": 388,
-      "none": 57
+      "gold": 395,
+      "none": 56
     },
     "class": {
-      "gold": 370,
+      "gold": 374,
       "none": 90,
       "silver": 3
     },
     "function": {
-      "gold": 2228,
-      "none": 426,
+      "gold": 2260,
+      "none": 425,
       "silver": 25,
       "bronze": 1
     }
@@ -37955,11 +37955,11 @@
       "language": "cpp",
       "lines": [
         1,
-        71
+        76
       ],
-      "sha256": "b3d27afff405a664c1dbbf6d928596997064d16a9c6063d71e3a21f5721a3b75",
+      "sha256": "63ea3de8dc359f63a87226a9d0c4e182fb959850f9e05459e2965254c5e1a4df",
       "metrics": {
-        "length_lines": 71,
+        "length_lines": 76,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
@@ -37968,7 +37968,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "DC25-8F1C-E29A-D769",
+      "stamp": "7049-8EE7-5346-833C",
       "children": []
     },
     {
@@ -40176,11 +40176,11 @@
       "language": "cpp",
       "lines": [
         1,
-        75
+        77
       ],
-      "sha256": "c24565b7d3e796dd09ceff62e1eab3275c3b7ff146a976e05d812c51aa3fa0f5",
+      "sha256": "d7e19b63d8aed539381634e02f11ae6e254443eaf9d5d303be85bb20c92522e6",
       "metrics": {
-        "length_lines": 75,
+        "length_lines": 77,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -40189,7 +40189,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "4ED2-4937-48CE-61AF",
+      "stamp": "6BF4-2864-E039-1B26",
       "children": []
     },
     {
@@ -100305,25 +100305,1108 @@
     },
     {
       "kind": "module",
-      "name": "astdyn/src/python/bindings.cpp",
-      "path": "astdyn/src/python/bindings.cpp",
+      "name": "astdyn/src/python/BindCore.cpp",
+      "path": "astdyn/src/python/BindCore.cpp",
       "language": "cpp",
       "lines": [
         1,
-        407
+        123
       ],
-      "sha256": "4c96652127888ec6a9a10805f428e5fa56242392caf98364618f152fd0933e50",
+      "sha256": "03bfc93f851eba71713975d8dbb6bff6dc4a54dd616159d49206f32e85a1c6e6",
       "metrics": {
-        "length_lines": 407,
+        "length_lines": 123,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
       "violations": [],
       "score": 100,
-      "level": "none",
-      "certified": false,
-      "stamp": "CBD7-9270-0BC9-0814",
+      "level": "gold",
+      "certified": true,
+      "stamp": "97C6-F624-B3F9-C3AE",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::python",
+          "path": "astdyn/src/python/BindCore.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            121
+          ],
+          "sha256": "4856aa59c5e8fa589b5e6f1d9c618d8015c0b3ffeaffce8ded718cc2d80c2e8e",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 7,
+            "length_lines": 102
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7A88-CCDC-FBF9-8F81",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_epochs",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                40
+              ],
+              "sha256": "015b36c239d2ec13213bd094dfbfa22bca09bf08cafdf8da4d49ccb75f311a13",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 21,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1B50-AD27-5675-A025",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_angles",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                42,
+                56
+              ],
+              "sha256": "f7571fc4a97fbcb5b6fb2d96bfb8b2ff73058ceab3252e7753863c2e7105e3ae",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "33CC-9871-7824-6E17",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_cartesian_state",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                71
+              ],
+              "sha256": "b888970d3592ea030e35724ea5020096caafa14627a6d2458b038febe469e240",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EED2-89E3-9D40-E863",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_celestial_bodies",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                87
+              ],
+              "sha256": "069567f733d0ef5c78fddfc8dee601e31d2848ff2e4ed8786b2183ce4ccc7deb",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 49,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A57C-D545-3803-02C4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_planetary_ephemeris",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                100
+              ],
+              "sha256": "c593628ed956a17f471b6a4a12768584af3a338551ec6dc8ccbe45d4c21d1dad",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5C0A-2B21-D3B3-0D28",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_ephemeris_providers",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                102,
+                110
+              ],
+              "sha256": "159852d59cdf86f43887195fb84fafe45b869404b23753253164bec457803245",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1843-9508-6E5B-2098",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_core",
+              "path": "astdyn/src/python/BindCore.cpp",
+              "language": "cpp",
+              "lines": [
+                114,
+                121
+              ],
+              "sha256": "19ee3513949170969b8decf80ae80c516cfe6888cee4bd06d4ca0c65a48015c1",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 32,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "06AC-E372-3486-B41A",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/BindOccultation.cpp",
+      "path": "astdyn/src/python/BindOccultation.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        84
+      ],
+      "sha256": "17fd31c49985e29b39cca8a5345eeb558e185a79a00b09ee78e4b6028a6c5300",
+      "metrics": {
+        "length_lines": 84,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2409-2F7C-E628-8887",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::python",
+          "path": "astdyn/src/python/BindOccultation.cpp",
+          "language": "cpp",
+          "lines": [
+            16,
+            82
+          ],
+          "sha256": "db6f31e918db2f007eb9181c5d2f8a9760802f618066cd5ed1a8c6cd00bc9b41",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 6,
+            "length_lines": 67
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7CED-FD6E-5746-F352",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::python::make_sighting",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                16,
+                20
+              ],
+              "sha256": "305bd58dd6b44d58728c1bd0982ca25474ce74c1ebc961c290138e2a3fd3d259",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 5,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 16,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DCD9-0F23-0BAD-40C8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_event_directions",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                22,
+                34
+              ],
+              "sha256": "eb74d1de24f1b6762973a27fe829992c4dabe71c3aa9c93f47cb3608ea52bb98",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A009-16B8-154A-1309",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::add_fundamental_plane",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                36,
+                50
+              ],
+              "sha256": "0865d049d721fbce38fab25868216f3a1db8eaa084bab26b46f469187c23ccf3",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FDC5-F74A-D622-9118",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::add_shadow_motion",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                52,
+                63
+              ],
+              "sha256": "b8a25858f8e8eea01736c2155fec60292b074530c2d051b773097464f400b004",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "429A-BF59-1FFD-0E16",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_parameters",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                75
+              ],
+              "sha256": "a7a20d9690c36a513a76b4391c939c6268b994e0803cf12322c123eb39409d76",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "155D-0606-7233-8526",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_occultation",
+              "path": "astdyn/src/python/BindOccultation.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                82
+              ],
+              "sha256": "a614b4b4a992dcc29d29fe73e6f5aa9bd87a179d604a071b080d53d5bc52c263",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 39,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2BCD-562A-B313-30EB",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/BindOrbitDetermination.cpp",
+      "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        155
+      ],
+      "sha256": "2878025e19152f3125ff347a5a2488859254d534185b4d17623ebe4a80414f04",
+      "metrics": {
+        "length_lines": 155,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "3520-064D-9286-2051",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::python",
+          "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+          "language": "cpp",
+          "lines": [
+            27,
+            153
+          ],
+          "sha256": "9c692067fe2806fdc0c171c3cc1ea94faecb6c0ade57364a61de2c2d1e8f11c5",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 10,
+            "length_lines": 127
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2568-C876-F505-62D4",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_observation_files",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                39
+              ],
+              "sha256": "bbcfe2148c5ea38751e609052b17123181882ed29cc2382b97ed97ed1a5c49c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "89E2-7242-7F38-5F22",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_optical_observation",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                41,
+                50
+              ],
+              "sha256": "d20f9c8b63005ab32996aca2ca1e82590943525ad441b41526411d4bcf9e99ac",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "93DE-290B-3E96-46C6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_gooding",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                52,
+                68
+              ],
+              "sha256": "acb1c773c47080ef66a6267911ceee603bf081656d0d39f5740bbcdc6402145f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4428-8779-7269-139C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_kalman_filter",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                79
+              ],
+              "sha256": "d39e4b8846065e89b45f034d8d43eaf477524a638423a43bbd7f63ebb90dd65a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "62A9-0EBD-F10E-D0E9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_covariance_propagator",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                81,
+                90
+              ],
+              "sha256": "b076d511dd69e7ae352377579ca10e4bcd2dbff3ac7a96d3e0264fd60afe0efd",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5AD5-09E2-014F-5905",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_engine",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                92,
+                98
+              ],
+              "sha256": "6783f3416c240a799b1b6ae670936df3f42a4626da9851b4239c5b0c02fbf541",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "17E5-DE5A-0A50-FA27",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_orbfit_result",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                100,
+                116
+              ],
+              "sha256": "1f15a47f3e7ab66f65da11e0fa5193085eda3f148075473ec265692f50a4a70b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 17,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D834-DAFC-61EE-73A8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_orbfit_api",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                127
+              ],
+              "sha256": "04419dec9080633b8bba758bb725b6032db36b4f12d80f31ef57fb85bdca2b47",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "018A-4A28-819B-7508",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::analyze_orbit",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                130,
+                139
+              ],
+              "sha256": "2fa96edc25c4000fc3316afbdbd425f21f71e84ca18c7367036da33b243a961a",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 71,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "33EE-D3A3-2616-A342",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_orbit_determination",
+              "path": "astdyn/src/python/BindOrbitDetermination.cpp",
+              "language": "cpp",
+              "lines": [
+                143,
+                153
+              ],
+              "sha256": "3b219d7ac54ba87714c4104fefcb20ff4ff2a58ea983572c0a6f3da724b348b8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3853-A62D-9805-E13D",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/BindPropagation.cpp",
+      "path": "astdyn/src/python/BindPropagation.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        128
+      ],
+      "sha256": "29347228e2542659e93d9e3de9af5f7ee57eb2d9443a2f42fb888c9bb8af069c",
+      "metrics": {
+        "length_lines": 128,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0C12-AD65-AECD-3090",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::python",
+          "path": "astdyn/src/python/BindPropagation.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            126
+          ],
+          "sha256": "76983d2698f8dc2da3df9da399b9851366cb252d133336cba9a4622a4092c75b",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 8,
+            "length_lines": 107
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "E34E-F9B4-0599-B704",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::python::add_model_switches",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                35
+              ],
+              "sha256": "8cec2601c4965bbcab7eb23eff11f651110b20b44b10b20f34523f174899a82c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D681-2364-C079-7223",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::add_planet_switches",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                47
+              ],
+              "sha256": "8ca1767edbb44917ad642a96c82c2010f7525933edef5499df3c0c318651be43",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E413-B39E-4EE8-7D77",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::add_non_gravitational",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                62
+              ],
+              "sha256": "fa62b6fc530b6192eb8d4f1bf65c18feb53fc0dd7927c3bd98f4f7cf88a5ad91",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C9F3-9710-B40C-F38F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_settings",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                64,
+                69
+              ],
+              "sha256": "61971babea3f904efcc60d09bfc469c73d1fcfa07665748c94cf6df67a68b3aa",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "24DE-4A74-FA16-71D6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_runge_kutta",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                84
+              ],
+              "sha256": "d59c9e60caeaaf016b1da7851b8cb5f08f3806f75b6723968a2c3b91efa4ea42",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "491C-F4D1-3AA9-8993",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_symplectic",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                86,
+                101
+              ],
+              "sha256": "13addd7e2bd8927d47a953bb7bc9bd9932e29b03c39bb4444b20b97532d99c26",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F5E5-979E-4A8E-7865",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_propagator",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                103,
+                117
+              ],
+              "sha256": "dd7d66edc417fd861fca440cccf1fad7d149fa3603574cf4a69b7995c806caa4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4CF8-73D2-E4DE-9721",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::python::bind_propagation",
+              "path": "astdyn/src/python/BindPropagation.cpp",
+              "language": "cpp",
+              "lines": [
+                121,
+                126
+              ],
+              "sha256": "ce4805896d261604e9c1b7c5b0ba021d9d6624b3e106b65829f651f9cbbc2d53",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 39,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1AF4-1968-C0F9-C8E8",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/PythonDefaults.hpp",
+      "path": "astdyn/src/python/PythonDefaults.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        9
+      ],
+      "sha256": "856592efb823957401f0b3846f2e917cc33981b64602b15c14b84c2a357f0c15",
+      "metrics": {
+        "length_lines": 9,
+        "max_line_width": 69,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "31E5-04B2-99EA-88F9",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/PythonModules.hpp",
+      "path": "astdyn/src/python/PythonModules.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        20
+      ],
+      "sha256": "58a6cef58e0ad926cd6b5f52e71ebe20aedbc07bc10bcd20ea97ca0bcc8e2429",
+      "metrics": {
+        "length_lines": 20,
+        "max_line_width": 63,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0FCB-D6F1-2A5C-AB40",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/python/bindings.cpp",
+      "path": "astdyn/src/python/bindings.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        13
+      ],
+      "sha256": "4e89a395111a38799277b1af50b7fb1cd37a1efee1485ea731d1d9a28cf58557",
+      "metrics": {
+        "length_lines": 13,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E6FC-CB0E-6947-786B",
       "children": [
         {
           "kind": "function",
@@ -100331,48 +101414,25 @@
           "path": "astdyn/src/python/bindings.cpp",
           "language": "cpp",
           "lines": [
-            32,
-            407
+            6,
+            13
           ],
-          "sha256": "e86a79f4fdc2fd2f639ee155677852408c3255ffc85094f1258d4c8f3b59d4b8",
+          "sha256": "3e61f59d2d58c544a2cf92365d1e2b19bc7e82602e78f4213f0ce34b63f39e58",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 2,
-            "length_lines": 376,
-            "max_line_width": 80,
+            "length_lines": 8,
+            "max_line_width": 78,
             "generic_name": false,
             "swallowed_errors": 0,
-            "magic_numbers": 4,
+            "magic_numbers": 0,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CC-013",
-              "severity": "error",
-              "title": "No magic numbers in functions",
-              "metric": "magic_numbers",
-              "value": 4,
-              "threshold": 0,
-              "operator": "==",
-              "line": 32,
-              "suppressed": false
-            },
-            {
-              "rule_id": "CTF-003",
-              "severity": "error",
-              "title": "Method of at most 24 lines (80/24 rule)",
-              "metric": "length_lines",
-              "value": 376,
-              "threshold": 24,
-              "operator": "<=",
-              "line": 32,
-              "suppressed": false
-            }
-          ],
-          "score": 60,
-          "level": "none",
-          "certified": false,
-          "stamp": "F7F6-045B-7ADD-89F8",
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "5374-407E-9843-8DDF",
           "children": []
         }
       ]
@@ -107213,5 +108273,5 @@
       ]
     }
   ],
-  "certificate_id": "1208-28C7-F569-3C44"
+  "certificate_id": "B2FC-5301-A676-8030"
 }

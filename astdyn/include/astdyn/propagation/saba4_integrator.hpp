@@ -28,8 +28,10 @@ struct SplittingScheme;
 
 class SABA4Integrator : public Integrator {
 public:
-    SABA4Integrator(double initial_step = 1.0, double tolerance = 1e-6,
-                    double min_step = 1e-6, double max_step = 100.0);
+    SABA4Integrator(double initial_step = SABA4_DEFAULT_INITIAL_STEP_DAYS,
+                    double tolerance = SABA4_DEFAULT_TOLERANCE,
+                    double min_step = SABA4_DEFAULT_MIN_STEP_DAYS,
+                    double max_step = DEFAULT_MAX_STEP_DAYS);
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
