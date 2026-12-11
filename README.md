@@ -84,21 +84,21 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
-### Checked on version 4.1.0
+### Checked on version 4.2.0
 
 Release build from scratch with tests, examples and validation, then `ctest` with the external
 data installed and the frozen validation (`astdyn/validation/run_validation.py`):
 
 | Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25 |
 |---|---|---|---|---|
-| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 385/385, none skipped | 166/166 PASS | (9091) +0.087 km, (420248) +0.176 km vs OWC |
-| Linux (x86-64), Ubuntu | GCC 15.2, CMake 3.31 | 385/385, none skipped | 166/166 PASS | same values as macOS |
-| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2, CMake 4.5 | 385/385; one test skipped (it needs POSIX sockets) | 166/166 PASS | same values as macOS |
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 387/387, none skipped | 166/166 PASS | (9091) +0.087 km, (420248) +0.176 km vs OWC |
+| Linux (x86-64), Ubuntu | GCC 15.2, CMake 3.31 | 387/387, none skipped | 166/166 PASS | same values as macOS |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2, CMake 4.5 | 387/387; one test skipped (it needs POSIX sockets) | 166/166 PASS | same values as macOS |
 
 The four `event` results of the validation (time of closest approach, impact parameter, shadow
 speed, 1σ for (9091) and (420248), JPL and AstDyS orbits) are identical on the three platforms
 to the printed digits, except one impact parameter that differs by 0.1 m between Linux and the
-other two (847.3991 vs 847.3992 km). They are also identical to those of version 4.0.0.
+other two (847.3991 vs 847.3992 km). They are also identical to those of versions 4.0.0 and 4.1.0.
 
 ## Code certification
 
