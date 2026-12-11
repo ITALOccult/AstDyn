@@ -2,8 +2,4 @@
 # Only a person may add or extend an entry, and every entry is printed
 # on each build. Remove an entry as soon as its files are certified.
 # See https://github.com/manvalan/uses-certifier#authorizations
-authorizations:
-- path: astdyn/src/catalog/GaiaDR3Catalog.cpp
-  reason: 'migrazione Gold della v3 in corso: file non ancora migrati (autorizzato
-    da Michele nel thread di progetto, 2026-12-10 08:36)'
-  authorized_by: Michele
+authorizations: []

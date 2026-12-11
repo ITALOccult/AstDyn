@@ -98,12 +98,91 @@ struct StarPhotometry {
 // ============================================================================
 
 /**
+ * @brief State shared by the GaiaDR3Catalog layers: initialization flags
+ * and diagnostics of the backing catalogue.
+ */
+class GaiaDR3CatalogBase : public StellarCatalog {
+public:
+    [[nodiscard]] bool is_initialized() const noexcept;
+
+    /// True when the catalog was initialized from a fixed list of stars.
+    [[nodiscard]] bool is_star_list() const noexcept;
+
+    [[nodiscard]] CatalogStats statistics() const noexcept;
+    void clear_cache() noexcept;
+
+    GaiaDR3CatalogBase(const GaiaDR3CatalogBase&) = delete;
+    GaiaDR3CatalogBase& operator=(const GaiaDR3CatalogBase&) = delete;
+
+protected:
+    GaiaDR3CatalogBase();
+    ~GaiaDR3CatalogBase() override;
+
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+/**
+ * @brief Designation lookups, error model and photometry of single stars;
+ * base of GaiaDR3Catalog.
+ */
+class GaiaDR3StarData : public GaiaDR3CatalogBase {
+public:
+    [[nodiscard]] std::optional<Star> by_hd(const std::string& hd_number) const;
+    [[nodiscard]] std::optional<Star> by_hipparcos(
+        const std::string& hip_number) const;
+    [[nodiscard]] std::optional<Star> by_tycho2(
+        const std::string& tycho2_id) const;
+
+
+    /**
+     * @brief Full astrometric error model for one star (5 errors + 10 corr).
+     *
+     * The local catalogue carries geometry only. This consults a local SQLite
+     * cache and, on a miss, fetches from the Gaia archive by source_id and
+     * caches the result. One network query per previously-unseen star.
+     *
+     * @param source_id Gaia DR3 source identifier.
+     * @return Errors if available (locally or online), std::nullopt if neither.
+     */
+    [[nodiscard]] std::optional<StarAstrometricErrors> fetch_astrometric_errors(
+        int64_t source_id) const;
+
+    /**
+     * @brief Gaia G, BP and RP for one star.
+     *
+     * The local SQLite extract stores G only, but Occult4 and OccultWatcher
+     * need colours for Johnson V and R. Same path as the errors: local cache
+     * first, then one archive query by source_id. In off-line mode the archive
+     * is never asked: a star missing from the cache gives std::nullopt.
+     */
+    [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(
+        int64_t source_id) const;
+
+    /**
+     * @brief Fills the photometry cache for many stars with ONE archive query.
+     *
+     * fetch_photometry asks the archive once per star: with dozens of events
+     * the round trips dominate the run time. Calling this first makes every
+     * later fetch_photometry a cache hit. Stars already cached are skipped.
+     * Does nothing with a star list (is_star_list()) or in off-line mode.
+     * @return Number of stars newly cached.
+     */
+    std::size_t prefetch_photometry(
+        const std::vector<int64_t>& source_ids) const;
+
+protected:
+    GaiaDR3StarData() = default;
+    ~GaiaDR3StarData() override = default;
+};
+
+/**
  * @brief Thread-safe singleton interface to the Gaia DR3 local catalog.
  *
  * Backed by IOC_GaiaLib's UnifiedGaiaCatalog. Supports multiple catalog
  * backends (multifile HEALPix, SQLite, online ESA/VizieR) configured via JSON.
  */
-class GaiaDR3Catalog : public StellarCatalog {
+class GaiaDR3Catalog : public GaiaDR3StarData {
 public:
     // -----------------------------------------------------------------------
     // Lifecycle
@@ -140,11 +219,6 @@ public:
      * @brief Release catalog resources. Safe to call multiple times.
      */
     static void shutdown() noexcept;
-
-    [[nodiscard]] bool is_initialized() const noexcept;
-
-    /// True when the catalog was initialized from a fixed list of stars.
-    [[nodiscard]] bool is_star_list() const noexcept;
 
     // -----------------------------------------------------------------------
     // Spatial queries
@@ -192,70 +266,11 @@ public:
         int64_t source_id) const override;
     [[nodiscard]] std::optional<Star> by_name(
         const std::string& common_name) const override;
-    [[nodiscard]] std::optional<Star> by_hd(const std::string& hd_number) const;
-    [[nodiscard]] std::optional<Star> by_hipparcos(
-        const std::string& hip_number) const;
-    [[nodiscard]] std::optional<Star> by_tycho2(
-        const std::string& tycho2_id) const;
 
-    // -----------------------------------------------------------------------
-    // Astrometric errors (online fetch + local cache)
-    // -----------------------------------------------------------------------
-
-    /**
-     * @brief Full astrometric error model for one star (5 errors + 10 corr).
-     *
-     * The local catalogue carries geometry only. This consults a local SQLite
-     * cache and, on a miss, fetches from the Gaia archive by source_id and
-     * caches the result. One network query per previously-unseen star.
-     *
-     * @param source_id Gaia DR3 source identifier.
-     * @return Errors if available (locally or online), std::nullopt if neither.
-     */
-    [[nodiscard]] std::optional<StarAstrometricErrors> fetch_astrometric_errors(
-        int64_t source_id) const;
-
-    /**
-     * @brief Gaia G, BP and RP for one star.
-     *
-     * The local SQLite extract stores G only, but Occult4 and OccultWatcher
-     * need colours for Johnson V and R. Same path as the errors: local cache
-     * first, then one archive query by source_id. In off-line mode the archive
-     * is never asked: a star missing from the cache gives std::nullopt.
-     */
-    [[nodiscard]] std::optional<StarPhotometry> fetch_photometry(
-        int64_t source_id) const;
-
-    /**
-     * @brief Fills the photometry cache for many stars with ONE archive query.
-     *
-     * fetch_photometry asks the archive once per star: with dozens of events
-     * the round trips dominate the run time. Calling this first makes every
-     * later fetch_photometry a cache hit. Stars already cached are skipped.
-     * Does nothing with a star list (is_star_list()) or in off-line mode.
-     * @return Number of stars newly cached.
-     */
-    std::size_t prefetch_photometry(
-        const std::vector<int64_t>& source_ids) const;
-
-    // -----------------------------------------------------------------------
-    // Diagnostics
-    // -----------------------------------------------------------------------
-
-    [[nodiscard]] CatalogStats statistics() const noexcept;
-    void clear_cache() noexcept;
-
-    // Non-copyable singleton
-    GaiaDR3Catalog(const GaiaDR3Catalog&) = delete;
-    GaiaDR3Catalog& operator=(const GaiaDR3Catalog&) = delete;
-
-    ~GaiaDR3Catalog();
+    ~GaiaDR3Catalog() override;
 
 private:
     GaiaDR3Catalog();
-
-    struct Impl;
-    std::unique_ptr<Impl> impl_;
 };
 
 }  // namespace astdyn::catalog
