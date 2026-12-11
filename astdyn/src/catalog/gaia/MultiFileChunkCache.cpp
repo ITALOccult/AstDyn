@@ -11,11 +11,14 @@ namespace ioc::gaia {
 
 namespace {
 
+// At least CHUNK_DIGITS digits, more from chunk 1000 on (as %03d).
 std::string chunk_path(const std::string& catalog_dir, uint64_t chunk_id) {
     const std::string number = std::to_string(chunk_id);
+    const std::size_t padding =
+        multifile::CHUNK_DIGITS - std::min(number.length(),
+                                           multifile::CHUNK_DIGITS);
     return catalog_dir + multifile::CHUNK_PREFIX +
-           std::string(multifile::CHUNK_DIGITS - number.length(), '0') +
-           number + multifile::CHUNK_SUFFIX;
+           std::string(padding, '0') + number + multifile::CHUNK_SUFFIX;
 }
 
 }  // namespace

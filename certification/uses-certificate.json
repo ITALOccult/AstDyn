@@ -61937,11 +61937,11 @@
       "language": "cpp",
       "lines": [
         1,
-        100
+        103
       ],
-      "sha256": "8f3184aff7fbc4791850d8baa4c5ca6c6befae519c3429327f66777a63fbdaf4",
+      "sha256": "03f14185efc1be5e7b76f43474722294e4ddea5b532af0da6a0e39e15fe3e8e4",
       "metrics": {
-        "length_lines": 100,
+        "length_lines": 103,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -61950,7 +61950,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "EC68-3E34-9D41-CF04",
+      "stamp": "BEC8-DF71-F58D-6683",
       "children": [
         {
           "kind": "class",
@@ -61958,20 +61958,20 @@
           "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
           "language": "cpp",
           "lines": [
-            14,
-            19
+            15,
+            22
           ],
-          "sha256": "4d1e5472edfc776af13f12b7624d7ddded9f341513be9f90f5e2c924531339fe",
+          "sha256": "01dbab098fe9be6193faf688ba80a971feb34c67dd2320cf2608308b348005f8",
           "metrics": {
             "method_count": 1,
             "weighted_complexity": 1,
-            "length_lines": 6
+            "length_lines": 8
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "A10C-FCF0-55D4-D421",
+          "stamp": "8EAD-FB04-9768-3AC3",
           "children": [
             {
               "kind": "function",
@@ -61979,14 +61979,14 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                14,
-                19
+                15,
+                22
               ],
-              "sha256": "c768f95a3698494183a6626aced43941de4fcea0d53f5bf7d67ce35d9fbac5ec",
+              "sha256": "01dfb14cbfa890d1ff93fab09afd3bda7a91dcdf263412f4c0f94c5cc71bc877",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 2,
-                "length_lines": 6,
+                "length_lines": 8,
                 "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -61997,7 +61997,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "D4A1-D513-1D91-D1AC",
+              "stamp": "98EC-F79A-66C1-D077",
               "children": []
             }
           ]
@@ -62008,8 +62008,8 @@
           "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
           "language": "cpp",
           "lines": [
-            23,
-            98
+            26,
+            101
           ],
           "sha256": "a3e3af9132409198e3bf4d7bbc1e0baf288d27776f95371a4f4ebe97e01da3cc",
           "metrics": {
@@ -62029,8 +62029,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                23,
-                26
+                26,
+                29
               ],
               "sha256": "027c7e72685a4294f4590a5fd47eea827c1613b3810bba4bc20ec0b4ce3438f0",
               "metrics": {
@@ -62056,8 +62056,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                28,
-                35
+                31,
+                38
               ],
               "sha256": "f1196af4ca90e51677bb26b9639b2106eae868872d04497d6ca006a961cded8d",
               "metrics": {
@@ -62083,8 +62083,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                37,
-                50
+                40,
+                53
               ],
               "sha256": "41ed0d64118dc88bc01246d6ef237cddec2331ffec1b1dc3cebec3e74a3c7d45",
               "metrics": {
@@ -62110,8 +62110,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                52,
-                71
+                55,
+                74
               ],
               "sha256": "b40695bb3f217bd5c98a39ec9d254afb08be56b45de03d18704d8c4daf6a8e4d",
               "metrics": {
@@ -62137,8 +62137,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                73,
-                85
+                76,
+                88
               ],
               "sha256": "ca1811b604dc62f70ae8ee11875ee1dbaf1abd98dc4c268fa561480dfd6829fc",
               "metrics": {
@@ -62164,8 +62164,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                87,
-                93
+                90,
+                96
               ],
               "sha256": "0c08054b6b2b98e2fe074c6d5e50648204616f069b3c7eb02a9f5901ce104b8a",
               "metrics": {
@@ -62191,8 +62191,8 @@
               "path": "astdyn/src/catalog/gaia/MultiFileChunkCache.cpp",
               "language": "cpp",
               "lines": [
-                95,
-                98
+                98,
+                101
               ],
               "sha256": "9a351874d092e2e138afc03057101d090d708dae89a613425d2c008521e76c57",
               "metrics": {
@@ -128844,5 +128844,5 @@
       "children": []
     }
   ],
-  "certificate_id": "18E7-3C49-2BEC-0A87"
+  "certificate_id": "8561-CBD3-22BB-F315"
 }
