@@ -63,9 +63,9 @@ int main() {
               Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt)}},
             t_ca, de441);
         
-        auto path = OccultationMapper::compute_path(params, star_ra, star_dec, physics::Distance::from_km(2224.0), time::to_utc(t_ca), de441);
+        auto path = OccultationMapper::compute_path(params, {{star_ra, star_dec}, physics::Distance::from_km(2224.0), time::to_utc(t_ca)});
         
-        OccultationMapper::export_global_svg({path}, {"Haumea Baseline (8.5 mas)"}, {"#ef4444"}, "/Users/michelebigi/.gemini/antigravity/brain/df2d9270-f3cf-4f0d-b697-705997e6ac28/haumea_baseline_calib.svg", de441, Angle::from_deg(15), Angle::from_deg(30), 2.5);
+        OccultationMapper::export_global_svg({{path}, {"Haumea Baseline (8.5 mas)"}, {"#ef4444"}}, "/Users/michelebigi/.gemini/antigravity/brain/df2d9270-f3cf-4f0d-b697-705997e6ac28/haumea_baseline_calib.svg", de441, {Angle::from_deg(15), Angle::from_deg(30), 2.5});
         
         std::cout << "Baseline map generated at /Users/michelebigi/.gemini/antigravity/brain/df2d9270-f3cf-4f0d-b697-705997e6ac28/haumea_baseline_calib.svg\n";
         std::cout << "Center: " << params.center_lat.to_deg() << " N, " << params.center_lon.to_deg() << " E\n";

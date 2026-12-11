@@ -61,6 +61,30 @@ struct PathVisibility {
     std::optional<GeoPoint> darkest_point;
 };
 
+/// What compute_path needs besides the Besselian elements.
+struct PathRequest {
+    SkyDirection star;                    ///< catalogue place of the star
+    physics::Distance asteroid_diameter;  ///< width of the nominal shadow
+    time::EpochUTC tca_utc;               ///< labels of the time markers
+    /// Length of path to generate, centred on the closest approach.
+    time::TimeDuration duration = time::TimeDuration::from_seconds(3600.0);
+};
+
+/// Paths drawn on a global map, with their legend labels and colours.
+/// Missing labels and colours get defaults.
+struct MapLayers {
+    std::vector<OccultationPath> paths;
+    std::vector<std::string> labels;
+    std::vector<std::string> colors;
+};
+
+/// Centre and zoom of a global map.
+struct GlobalMapView {
+    Angle center_lat = Angle::from_deg(0.0);
+    Angle center_lon = Angle::from_deg(0.0);
+    double zoom = 1.0;
+};
+
 /**
  * @brief Generates geographical data and visual files for occultations.
  */
@@ -70,20 +94,11 @@ public:
      * @brief Computes the geographical path of the shadow.
      *
      * @param params Calculated occultation parameters.
-     * @param star_ra Star Right Ascension
-     * @param star_dec Star Declination
-     * @param asteroid_diameter Nominal diameter for corridor calculation
-     * @param tca_utc Time of Closest Approach.
-     * @param duration Length of path to generate (default 300s).
+     * @param request Star, diameter, closest approach and length of path.
      * @return Full path data.
      */
-    static OccultationPath compute_path(
-        const OccultationParameters& params, const RightAscension& star_ra,
-        const Declination& star_dec, const physics::Distance& asteroid_diameter,
-        const time::EpochUTC& tca_utc,
-        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
-        const time::TimeDuration& duration =
-            time::TimeDuration::from_seconds(3600.0));
+    static OccultationPath compute_path(const OccultationParameters& params,
+                                        const PathRequest& request);
 
     /**
      * @brief Generates an SVG map representation.
@@ -94,12 +109,11 @@ public:
                            const std::string& filename);
 
     /**
-     * @brief Generates a high-quality comparison SVG with two paths.
+     * @brief Generates a comparison SVG with two paths, centred on the
+     * second one.
      */
-    static void export_comparison_svg(const OccultationPath& path1,
-                                      const std::string& label1,
-                                      const OccultationPath& path2,
-                                      const std::string& label2,
+    static void export_comparison_svg(const OccultationPath& first,
+                                      const OccultationPath& second,
                                       const std::string& filename);
 
     /**
@@ -108,12 +122,9 @@ public:
      * @return false when the file could not be written.
      */
     static bool export_global_svg(
-        const std::vector<OccultationPath>& paths,
-        const std::vector<std::string>& labels,
-        const std::vector<std::string>& colors, const std::string& filename,
+        const MapLayers& layers, const std::string& filename,
         std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
-        Angle center_lat = Angle::from_deg(0.0),
-        Angle center_lon = Angle::from_deg(0.0), double zoom = 1.0);
+        const GlobalMapView& view = {});
 
     /**
      * @brief Generates a KML file for Google Earth.
@@ -139,38 +150,9 @@ public:
      * null @p ephem the Sun comes from a 0.01-degree analytic formula.
      */
     static PathVisibility assess_visibility(
-        const OccultationParameters& params, const RightAscension& star_ra,
-        const Declination& star_dec,
+        const OccultationParameters& params, const SkyDirection& star,
         std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
         const VisibilityLimits& limits = {});
-
-private:
-    // Internal coordinate transformation helpers
-    /// Intersects the shadow axis at (xi, eta) with the WGS84 ellipsoid.
-    /// Returns geodetic lat/lon, or nullopt if the axis misses the Earth.
-    static std::optional<GeoPoint> project_to_earth(
-        const physics::Distance& xi, const physics::Distance& eta,
-        const RightAscension& ra, const Declination& dec,
-        const time::EpochUTC& t);
-
-    /**
-     * @brief Computes the points of the day/night terminator.
-     */
-    static std::vector<GeoPoint> compute_terminator(
-        const time::EpochTDB& t,
-        std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem);
-
-    // CFIYH Helpers
-    static double compute_era(const time::EpochUTC& t);
-
-    static std::optional<GeoPoint> calculate_geopoint_at_epoch(
-        const OccultationParameters& params, const RightAscension& star_ra,
-        const Declination& star_dec, const time::TimeDuration& dt_from_ca,
-        const physics::Distance& offset_perp);
-
-    static void add_time_marker(OccultationPath& path, const GeoPoint& pt,
-                                const time::TimeDuration& dt_from_ca,
-                                const time::EpochUTC& tca_utc);
 };
 
 }  // namespace astdyn::astrometry

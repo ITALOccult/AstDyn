@@ -191,13 +191,13 @@ int main() {
         std::cout << "Constructing geographical path for map...\n";
         time::EpochUTC tca_utc = time::to_utc(tca_tdb);
         physics::Distance diameter = physics::Distance::from_km(1500.0);
-        auto path = OccultationMapper::compute_path(params, star_ra, star_dec, diameter, tca_utc, ephem);
+        auto path = OccultationMapper::compute_path(params, {{star_ra, star_dec}, diameter, tca_utc});
         
         std::string results_dir = "results/verified_haumea/";
         std::filesystem::create_directories(results_dir);
         
         OccultationMapper::export_svg(path, results_dir + "haumea_path.svg");
-        OccultationMapper::export_global_svg({path}, {"Haumea 136108"}, {"#ef4444"}, results_dir + "haumea_map_global.svg", ephem, params.center_lat, params.center_lon, 2.0);
+        OccultationMapper::export_global_svg({{path}, {"Haumea 136108"}, {"#ef4444"}}, results_dir + "haumea_map_global.svg", ephem, {params.center_lat, params.center_lon, 2.0});
         OccultationMapper::export_kml(path, results_dir + "haumea_prediction.kml");
         
         auto [y_utc, m_utc, d_utc, f_utc] = time::mjd_to_calendar(tca_utc.mjd());

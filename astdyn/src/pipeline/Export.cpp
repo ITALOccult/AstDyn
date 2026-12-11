@@ -73,19 +73,17 @@ bool write_map_svg(
     const std::vector<MapEntry>& entries, const std::string& path,
     const MapView& view,
     std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris) {
-    std::vector<ShadowPath> paths;
-    std::vector<std::string> labels;
-    std::vector<std::string> colors;
+    astrometry::MapLayers layers;
     for (const auto& entry : entries) {
-        paths.push_back(entry.path);
-        labels.push_back(entry.label);
-        colors.push_back(entry.color);
+        layers.paths.push_back(entry.path);
+        layers.labels.push_back(entry.label);
+        layers.colors.push_back(entry.color);
     }
     create_parent_directory(path);
     return OccultationMapper::export_global_svg(
-        paths, labels, colors, path, std::move(planetary_ephemeris),
-        Angle::from_deg(view.center_latitude_deg),
-        Angle::from_deg(view.center_longitude_deg), view.zoom);
+        layers, path, std::move(planetary_ephemeris),
+        {Angle::from_deg(view.center_latitude_deg),
+         Angle::from_deg(view.center_longitude_deg), view.zoom});
 }
 
 bool write_paths_kml(const std::vector<MapEntry>& entries,

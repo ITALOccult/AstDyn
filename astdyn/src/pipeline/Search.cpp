@@ -116,7 +116,7 @@ std::vector<Candidate> filter_observable(
     for (const auto& candidate : candidates) {
         const auto visibility =
             astrometry::OccultationMapper::assess_visibility(
-                candidate.params, candidate.star.ra, candidate.star.dec,
+                candidate.params, {candidate.star.ra, candidate.star.dec},
                 planetary_ephemeris, limits);
         if (visibility.is_observable) observable.push_back(candidate);
     }
@@ -133,15 +133,18 @@ std::vector<Candidate> keep_star(const std::vector<Candidate>& candidates,
     return kept;
 }
 
+// The path needs no ephemeris (v3.1.1 passed it on unused): the parameter
+// stays so that the documented pipeline API does not change.
 ShadowPath compute_shadow_path(
     const Candidate& candidate, double diameter_km,
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris) {
+    [[maybe_unused]] std::shared_ptr<ephemeris::PlanetaryEphemeris>
+        planetary_ephemeris) {
     const time::EpochUTC closest_approach_utc =
         time::to_utc(candidate.params.t_ca);
     return astrometry::OccultationMapper::compute_path(
-        candidate.params, candidate.star.ra, candidate.star.dec,
-        physics::Distance::from_km(diameter_km), closest_approach_utc,
-        std::move(planetary_ephemeris));
+        candidate.params, {{candidate.star.ra, candidate.star.dec},
+                           physics::Distance::from_km(diameter_km),
+                           closest_approach_utc});
 }
 
 }  // namespace astdyn::pipeline

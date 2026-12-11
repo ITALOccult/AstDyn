@@ -129,7 +129,7 @@ int main() {
                   Angle::from_arcsec(ddec_hr)}},
                 t_ca, de441);
             
-            return OccultationMapper::compute_path(params, star_ra, star_dec, diam, time::to_utc(t_ca), de441);
+            return OccultationMapper::compute_path(params, {{star_ra, star_dec}, diam, time::to_utc(t_ca)});
         };
 
         auto path_h = compute_occult_path(1, physics::Distance::from_km(2224.0));
@@ -140,7 +140,7 @@ int main() {
         std::vector<std::string> labels = {"Haumea", "Hi'iaka", "Namaka"};
         std::vector<std::string> colors = {"#f43f5e", "#fbbf24", "#0ea5e9"};
 
-        OccultationMapper::export_global_svg(paths, labels, colors, "haumea_system_final_multibody.svg", de441, Angle::from_deg(15.0), Angle::from_deg(35.0), 3.0);
+        OccultationMapper::export_global_svg({paths, labels, colors}, "haumea_system_final_multibody.svg", de441, {Angle::from_deg(15.0), Angle::from_deg(35.0), 3.0});
         
         std::cout << "SUCCESS: ASTDYS VALIDATED MAP GENERATED (Optimized Integrator).\n";
 

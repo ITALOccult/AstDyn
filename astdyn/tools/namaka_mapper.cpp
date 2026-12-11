@@ -81,7 +81,7 @@ int main() {
                   Angle::from_deg(dra_dt), Angle::from_deg(ddec_dt)}},
                 ep_tca, de441);
             
-            return OccultationMapper::compute_path(params, star_ra, star_dec, physics::Distance::from_km(diam_km), time::to_utc(ep_tca), de441);
+            return OccultationMapper::compute_path(params, {{star_ra, star_dec}, physics::Distance::from_km(diam_km), time::to_utc(ep_tca)});
         };
         
         auto path_h = get_path(0, 61164.84742, 2224.0);
@@ -91,7 +91,7 @@ int main() {
         std::vector<std::string> labels = {"Haumea (136108)", "Namaka Shadow"};
         std::vector<std::string> colors = {"#f43f5e", "#0ea5e9"};
         
-        OccultationMapper::export_global_svg(paths, labels, colors, "haumea_system_aligned_final.svg", de441, Angle::from_deg(15), Angle::from_deg(30), 2.5);
+        OccultationMapper::export_global_svg({paths, labels, colors}, "haumea_system_aligned_final.svg", de441, {Angle::from_deg(15), Angle::from_deg(30), 2.5});
         OccultationMapper::export_kml(paths, labels, "haumea_system_occultation.kml");
         
         std::cout << "Relative high-precision map generated with corrected ForceField.\n";

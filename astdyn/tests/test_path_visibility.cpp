@@ -37,8 +37,9 @@ OccultationParameters parameters_of(const BesselianElements& e) {
 }
 
 PathVisibility visibility_of(const BesselianElements& e) {
-    return OccultationMapper::assess_visibility(parameters_of(e), RightAscension::from_deg(e.star_ra_h * 15.0),
-                                                Declination::from_deg(e.star_dec_deg), nullptr);
+    return OccultationMapper::assess_visibility(
+        parameters_of(e), {RightAscension::from_deg(e.star_ra_h * 15.0), Declination::from_deg(e.star_dec_deg)},
+        nullptr);
 }
 
 // MJD 61383 = 2026-12-09; 61496 = 2027-04-01.
