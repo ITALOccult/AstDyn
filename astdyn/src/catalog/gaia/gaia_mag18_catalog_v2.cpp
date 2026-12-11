@@ -1,4 +1,6 @@
 #include <astdyn/catalog/gaia/gaia_mag18_catalog_v2.h>
+
+#include "HealpixNested.hpp"
 #include <cmath>
 #include <algorithm>
 #include <cstring>
@@ -169,50 +171,7 @@ bool Mag18CatalogV2::loadChunkIndex() {
 }
 
 uint32_t Mag18CatalogV2::ang2pix_nest(double theta, double phi) const {
-    // Simplified HEALPix ang2pix_nest for NSIDE=64
-    // theta: colatitude [0, pi], phi: longitude [0, 2*pi]
-
-    const uint32_t nside = header_.healpix_nside;
-    const uint32_t nl2 = 2 * nside;
-    const double z = cos(theta);
-    const double za = fabs(z);
-
-    // Equatorial region
-    if (za <= 2.0 / 3.0) {
-        const double temp1 = nside * (0.5 + phi / TWOPI);
-        const double temp2 = nside * z * 0.75;
-        const uint32_t jp = static_cast<uint32_t>(temp1 - temp2);
-        const uint32_t jm = static_cast<uint32_t>(temp1 + temp2);
-        const uint32_t ir = nside + 1 + jp - jm;
-        const uint32_t kshift = 1 - (ir & 1);
-        const uint32_t ip = (jp + jm - nside + kshift + 1) / 2;
-
-        const uint32_t face_num = ((jp < nside)   ? 0
-                                   : (jm < nside) ? 2
-                                   : (jp >= nl2)  ? 4
-                                   : (jm >= nl2)  ? 6
-                                                  : 8) +
-                                  (ir - nside);
-
-        return face_num * nside * nside + (ip * nside + (ir - nside + 1));
-    }
-
-    // Polar caps
-    const uint32_t ntt = static_cast<uint32_t>(phi * 4.0 / TWOPI);
-    const double tp = phi - ntt * TWOPI / 4.0;
-    const double tmp = sqrt(3.0 * (1.0 - za));
-    const uint32_t jp = static_cast<uint32_t>(nside * tp / HALFPI * tmp);
-    const uint32_t jm =
-        static_cast<uint32_t>(nside * (1.0 - tp / HALFPI) * tmp);
-    const uint32_t ir = jp + jm + 1;
-    const uint32_t ip = ntt + 1;
-
-    if (z > 0) {
-        return 2 * ir * (ir - 1) + ip - 1;
-    } else {
-        const uint32_t npix = 12 * nside * nside;
-        return npix - 2 * ir * (ir + 1) + ip - 1;
-    }
+    return healpix::ang2pix_nest(header_.healpix_nside, {theta, phi});
 }
 
 uint32_t Mag18CatalogV2::getHEALPixPixel(double ra, double dec) const {
@@ -255,34 +214,9 @@ void Mag18CatalogV2::query_disc(double theta, double phi, double radius,
 
 void Mag18CatalogV2::pix2ang_nest(uint32_t pixel, double& theta,
                                   double& phi) const {
-    // Simplified HEALPix pix2ang_nest for NSIDE=64
-    const uint32_t nside = header_.healpix_nside;
-    const uint32_t npface = nside * nside;
-    const uint32_t ncap = 2 * nside * (nside - 1);
-
-    if (pixel < ncap) {
-        // North polar cap
-        const uint32_t iring =
-            static_cast<uint32_t>(0.5 * (1 + sqrt(1 + 2 * pixel)));
-        const uint32_t iphi = pixel - 2 * iring * (iring - 1);
-        theta = acos(1.0 - iring * iring / (3.0 * npface));
-        phi = (iphi + 0.5) * PI / (2.0 * iring);
-    } else if (pixel < 12 * npface - ncap) {
-        // Equatorial region
-        const uint32_t ip = pixel - ncap;
-        const uint32_t iring = ip / (4 * nside) + nside;
-        const uint32_t iphi = ip % (4 * nside);
-        theta = acos((2 * nside - iring) * 2.0 / (3.0 * nside));
-        phi = (iphi + 0.5) * PI / (2.0 * nside);
-    } else {
-        // South polar cap
-        const uint32_t ip = 12 * npface - pixel;
-        const uint32_t iring =
-            static_cast<uint32_t>(0.5 * (1 + sqrt(2 * ip - 1)));
-        const uint32_t iphi = 2 * iring * (iring + 1) - ip - 1;
-        theta = acos(-1.0 + iring * iring / (3.0 * npface));
-        phi = (iphi + 0.5) * PI / (2.0 * iring);
-    }
+    const auto angles = healpix::pix2ang_nest(header_.healpix_nside, pixel);
+    theta = angles.theta;
+    phi = angles.phi;
 }
 
 std::vector<uint32_t> Mag18CatalogV2::getPixelsInCone(double ra, double dec,
@@ -291,8 +225,7 @@ std::vector<uint32_t> Mag18CatalogV2::getPixelsInCone(double ra, double dec,
     double phi = ra * DEG2RAD;
 
     std::vector<uint32_t> pixels;
-    query_disc(theta, phi, radius * DEG2RAD,
-               pixels);  // BUG FIX: Convert radius to radians
+    query_disc(theta, phi, radius, pixels);  // query_disc takes degrees
 
     return pixels;
 }
@@ -354,10 +287,10 @@ std::vector<Mag18RecordV2> Mag18CatalogV2::readChunk(uint64_t chunk_id) {
                 });
             // Move assign (explicit for atomic members)
             lru->chunk_id = chunk_id;
-            lru->records = std::move(records);
+            lru->records = records;
             lru->access_count.store(1);
         } else {
-            chunk_cache_.emplace_back(chunk_id, std::move(records), 1);
+            chunk_cache_.emplace_back(chunk_id, records, 1);
         }
     }
 

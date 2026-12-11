@@ -45,6 +45,7 @@ add_executable(astdyn_unit_tests
     test_configurator_integrator.cpp
     test_orbfit_api.cpp
     test_gaia_sqlite_catalog.cpp
+    test_mag18_catalog_v2.cpp
     test_residual_deflection.cpp
     test_moid.cpp
     test_close_approach.cpp
