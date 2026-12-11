@@ -110,7 +110,7 @@ TEST(Mag18CatalogV2, NumbersPixelsAsHealpyNested) {
 // A star 2 deg from the centre of a 3 deg cone.
 TEST(Mag18CatalogV2, FindsStarsInsideAWideCone) {
     Mag18CatalogV2 catalogue(tiny_catalogue());
-    catalogue.setParallelProcessing(false);
+    catalogue.disableParallelProcessing();
     EXPECT_EQ(catalogue.queryCone(13.0, 0.5, 3.0).size(),
               static_cast<size_t>(kStars));
     EXPECT_TRUE(catalogue.queryCone(13.0, 0.5, 1.5).empty());
