@@ -125,8 +125,10 @@ std::string app_configuration_with_local_ephemerides() {
     std::string text = buffer.str();
     replace_text(text, "ephemerides/de440_full.bsp", planets_path);
     replace_text(text, "ephemerides/sb441-n16.bsp", asteroids_path);
-    const char* temporary_directory = std::getenv("TMPDIR");
-    const std::string path = std::string(temporary_directory ? temporary_directory : "/tmp") + "/astdyn_app_config_test.yaml";
+    // temp_directory_path: TMPDIR on POSIX, %TEMP% on Windows, where /tmp
+    // does not exist for a native program.
+    const std::string path = (std::filesystem::temp_directory_path() /
+                              "astdyn_app_config_test.yaml").string();
     std::ofstream(path) << text;
     return path;
 }

@@ -61,8 +61,12 @@ std::string tiny_catalogue() {
                           header.data_offset,
                           static_cast<uint32_t>(raw_size), 0};
 
+    // One file per test: ctest runs the tests of this suite in parallel.
+    const auto* test =
+        ::testing::UnitTest::GetInstance()->current_test_info();
     const auto path = std::filesystem::temp_directory_path() /
-                      "astdyn_tiny.mag18v2";
+                      ("astdyn_tiny_" + std::string(test->name()) +
+                       ".mag18v2");
     FILE* out = std::fopen(path.string().c_str(), "wb");
     std::fwrite(&header, sizeof(header), 1, out);
     std::fwrite(&pixel, sizeof(pixel), 1, out);
