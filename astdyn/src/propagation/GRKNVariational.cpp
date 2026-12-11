@@ -8,7 +8,22 @@ namespace astdyn::propagation::grkn {
 
 namespace {
 
-using Variation = Eigen::Matrix<double, SPACE_DIMENSIONS, STATE_SIZE>;
+using RowMajor66 =
+    Eigen::Matrix<double, STATE_SIZE, STATE_SIZE, Eigen::RowMajor>;
+
+/// Matrix rows at stage @p i: Nystrom positions, first-order velocities,
+/// as rkn_step does for the state.
+Mat66 stage_matrix(const Mat66& phi, const StepPair& pair, int i, double h) {
+    const Variation dr0 = phi.topRows<SPACE_DIMENSIONS>();
+    const Variation dv0 = phi.bottomRows<SPACE_DIMENSIONS>();
+    Mat66 stage;
+    stage.topRows<SPACE_DIMENSIONS>() = dr0 + C[i] * h * dv0;
+    for (int j = 0; j < i; ++j)
+        stage.topRows<SPACE_DIMENSIONS>() += h * h * A[i][j] * pair.k_phi[j];
+    stage.bottomRows<SPACE_DIMENSIONS>() =
+        (i == 0) ? dv0 : Variation(dv0 + C[i] * h * pair.k_phi[0]);
+    return stage;
+}
 
 /// Odd powers of the distance used by the J2 Hessian.
 struct RadialPowers {
@@ -83,6 +98,36 @@ void propagate_stm(Mat66& phi, const TakenStep& step,
             h2 * BHAT[i] * hessians[i] * dr[i];
         phi.block<SPACE_DIMENSIONS, STATE_SIZE>(SPACE_DIMENSIONS, 0) +=
             h * BHATD[i] * hessians[i] * dr[i];
+    }
+}
+
+StepPair rkn_step_with_matrix(const DerivativeFunction& f, double t,
+                              const Orbit& orbit, double h) {
+    StepPair pair;
+    const Phase& start = orbit.phase;
+    for (int i = 0; i < STAGES; ++i) {
+        Eigen::VectorXd stage_state(STATE_WITH_STM_SIZE);
+        stage_state.head<SPACE_DIMENSIONS>() =
+            stage_position({start, h, pair.k}, i);
+        stage_state.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS) =
+            (i == 0) ? start.v : Vec3(start.v + C[i] * h * pair.k[0]);
+        Eigen::Map<RowMajor66>(stage_state.data() + STATE_SIZE) =
+            stage_matrix(orbit.phi, pair, i, h);
+        const Eigen::VectorXd d = f(t + C[i] * h, stage_state);
+        pair.k[i] = d.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS);
+        pair.k_phi[i] = Eigen::Map<const RowMajor66>(d.data() + STATE_SIZE)
+                            .bottomRows<SPACE_DIMENSIONS>();
+    }
+    combine_stages(pair, start, h);
+    return pair;
+}
+
+void advance_matrix(Mat66& phi, double h, const StepPair& pair) {
+    const Variation dv0 = phi.bottomRows<SPACE_DIMENSIONS>();
+    phi.topRows<SPACE_DIMENSIONS>() += h * dv0;
+    for (int i = 0; i < STAGES; ++i) {
+        phi.topRows<SPACE_DIMENSIONS>() += h * h * BHAT[i] * pair.k_phi[i];
+        phi.bottomRows<SPACE_DIMENSIONS>() += h * BHATD[i] * pair.k_phi[i];
     }
 }
 

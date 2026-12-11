@@ -214,6 +214,7 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
 std::shared_ptr<propagation::Integrator> AstDynEngine::stm_integrator() {
     if (!config_.stm.use_propagator_integrator) return nullptr;
     std::shared_ptr<propagation::Integrator> integrator = create_integrator();
+    integrator->enable_variational_equations();
     if (config_.fit_tolerance > 0.0 && integrator->supports_tolerance())
         integrator->set_tolerance(config_.fit_tolerance);
     return integrator;

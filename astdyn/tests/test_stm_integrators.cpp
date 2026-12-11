@@ -17,6 +17,7 @@
 #include "test_data_path.hpp"
 #include "astdyn/propagation/AASIntegrator.hpp"
 #include "astdyn/propagation/GRKNIntegrator.hpp"
+#include "astdyn/propagation/saba4_integrator.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
 
 using namespace astdyn;
@@ -77,13 +78,14 @@ Matrix6d finite_difference_phi(Propagator& propagator) {
 }
 
 Matrix6d stm_phi(std::shared_ptr<Propagator> propagator,
-                 const STMSettings& settings) {
+                 const STMSettings& settings,
+                 std::shared_ptr<Integrator> integrator = nullptr) {
     StateTransitionMatrix<core::ECLIPJ2000> stm(propagator,
                                                 propagator->get_ephemeris());
     stm.apply_settings(settings);
-    if (settings.use_propagator_integrator)
-        stm.set_integrator(
-            std::make_shared<RKF78Integrator>(0.1, kTolerance));
+    if (!integrator)
+        integrator = std::make_shared<RKF78Integrator>(0.1, kTolerance);
+    if (settings.use_propagator_integrator) stm.set_integrator(integrator);
     const auto x0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_au_aud(
         time::EpochTDB::from_mjd(kT0), initial_state());
     return stm.compute(x0, time::EpochTDB::from_mjd(kT0 + kSpanDays)).phi;
@@ -162,11 +164,17 @@ TEST(StmIntegrators, RefusesIntegratorsWithoutVariationalEquations) {
         std::make_shared<RKF78Integrator>(0.1, kTolerance), nullptr,
         PropagatorSettings{});
     StateTransitionMatrix<core::ECLIPJ2000> stm(propagator);
-    EXPECT_THROW(stm.set_integrator(std::make_shared<AASIntegrator>(
-                     1e-2, std::vector<double>{SUN_GM_AU3_DAY2})),
+    auto aas = std::make_shared<AASIntegrator>(
+        1e-2, std::vector<double>{SUN_GM_AU3_DAY2});
+    auto grkn = std::make_shared<GRKNIntegrator>();
+    EXPECT_THROW(stm.set_integrator(aas), std::invalid_argument);
+    EXPECT_THROW(stm.set_integrator(grkn), std::invalid_argument);
+    EXPECT_THROW(stm.set_integrator(std::make_shared<SABA4Integrator>(1.0)),
                  std::invalid_argument);
-    EXPECT_THROW(stm.set_integrator(std::make_shared<GRKNIntegrator>()),
-                 std::invalid_argument);
+    aas->enable_variational_equations();
+    grkn->enable_variational_equations();
+    EXPECT_NO_THROW(stm.set_integrator(aas));
+    EXPECT_NO_THROW(stm.set_integrator(grkn));
     EXPECT_NO_THROW(
         stm.set_integrator(std::make_shared<RKF78Integrator>(0.1, 1e-12)));
 }
@@ -187,10 +195,8 @@ TEST(StmIntegrators, ConfigurationNamesAreChecked) {
 
 // The partials only steer the iterations: the converged orbit is set by the
 // residuals, so the coherent STM must land on the same solution.
-TEST(StmIntegrators, FitWithPropagatorIntegratorLandsOnTheSameOrbit) {
-    if (!has_pompeja_inputs())
-        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH, ASTDYN_OBSCODES or fixtures";
-    const AstDynConfig legacy = pompeja_config(IntegratorType::RKF78);
+void expect_same_fit(IntegratorType type) {
+    const AstDynConfig legacy = pompeja_config(type);
     AstDynConfig coherent = legacy;
     select_stm_integrator(coherent.stm, "propagator");
     select_stm_jacobian(coherent.stm, "force_field");
@@ -209,10 +215,47 @@ TEST(StmIntegrators, FitWithPropagatorIntegratorLandsOnTheSameOrbit) {
     EXPECT_NEAR(b.rms_dec, a.rms_dec, 1e-3);
 }
 
+TEST(StmIntegrators, FitWithPropagatorIntegratorLandsOnTheSameOrbit) {
+    if (!has_pompeja_inputs())
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH, ASTDYN_OBSCODES or fixtures";
+    expect_same_fit(IntegratorType::RKF78);
+    expect_same_fit(IntegratorType::AAS);
+}
+
 TEST(StmIntegrators, FitRefusesAnIntegratorThatCannotCarryTheStm) {
     if (!has_pompeja_inputs())
         GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH, ASTDYN_OBSCODES or fixtures";
-    AstDynConfig config = pompeja_config(IntegratorType::AAS);
+    AstDynConfig config = pompeja_config(IntegratorType::SABA4);
     select_stm_integrator(config.stm, "propagator");
     EXPECT_THROW(fit_pompeja(config), std::invalid_argument);
+}
+
+// AAS and GRKN64 with the caller's variational equations: the same Phi as
+// RKF78 with the same Jacobian, to the accuracy of each method.
+TEST(StmIntegrators, AasAndGrknFollowTheForceFieldJacobian) {
+    const char* spk = env_file("ASTDYN_ASTEROID_SPK");
+    if (!env_file("ASTDYN_EPHEMERIS_PATH") || !spk)
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH or ASTDYN_ASTEROID_SPK not set";
+    auto propagator = std::make_shared<Propagator>(
+        std::make_shared<RKF78Integrator>(0.1, kTolerance), de_ephemeris(),
+        full_forces(spk));
+    STMSettings coherent;
+    coherent.use_force_field_jacobian = true;
+    coherent.use_propagator_integrator = true;
+    const Matrix6d reference = stm_phi(propagator, coherent);
+    auto aas = std::make_shared<AASIntegrator>(
+        1e-3, std::vector<double>{SUN_GM_AU3_DAY2});
+    aas->enable_variational_equations();
+    GRKNSettings grkn_settings;
+    grkn_settings.tolerance = 1e-13;
+    auto grkn = std::make_shared<GRKNIntegrator>(grkn_settings);
+    grkn->enable_variational_equations();
+    const double err_aas =
+        relative_error(stm_phi(propagator, coherent, aas), reference);
+    const double err_grkn =
+        relative_error(stm_phi(propagator, coherent, grkn), reference);
+    std::cout << "Phi 400 d contro RKF78: AAS " << err_aas << ", GRKN64 "
+              << err_grkn << "\n";
+    EXPECT_LT(err_aas, 1e-6);
+    EXPECT_LT(err_grkn, 1e-6);
 }

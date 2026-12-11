@@ -24,7 +24,8 @@ public:
         : target_(target),
           gm_primary_(settings.field.gms[0]),
           n_bodies_(settings.field.n_bodies),
-          stage_time_(target.walk.t) {}
+          stage_time_(target.walk.t),
+          is_variational_from_field_(settings.is_variational_from_field) {}
 
     /// Yoshida fourth-order drift-kick sequence of length @p h.
     void yoshida4(double h) {
@@ -56,6 +57,8 @@ private:
     // evaluation), second order and symmetric, so the Yoshida composition
     // stays fourth order.
     void kick(double h) {
+        if (is_variational_from_field_ && target_.walk.phi.size() > 0)
+            return kick_with_field_matrix(h);
         Walk& walk = target_.walk;
         const auto n3 = static_cast<Eigen::Index>(n_bodies_ * D);
         const Eigen::VectorXd force_start =
@@ -83,10 +86,31 @@ private:
         }
     }
 
+    // Same midpoint kick, with f given the whole state: its matrix rows
+    // are A Phi, and the velocity rows d(Phi_v)/dt = dA/dr Phi_r + dA/dv
+    // Phi_v are what the kick applies (with dA/dv = 0 it is kick_matrix
+    // with the full gradient in place of the Kepler Hessian).
+    void kick_with_field_matrix(double h) {
+        Walk& walk = target_.walk;
+        const Eigen::VectorXd start = target_.f(stage_time_, state_of(walk, 1));
+        Walk middle = walk;
+        middle.p += KICK_MIDPOINT * h * start.segment<D>(D);
+        const Eigen::VectorXd mid = target_.f(stage_time_, state_of(middle, 1));
+        target_.stats.num_function_evals += 2;
+        compensated_add(walk.p, target_.compensation.p,
+                        Eigen::VectorXd(mid.segment<D>(D) * h));
+        walk.phi.bottomRows(D) +=
+            h * RowMajorMatrix(mid.data() + STATE_SIZE).bottomRows<D>();
+    }
+
+    using RowMajorMatrix = Eigen::Map<const Eigen::Matrix<
+        double, STATE_SIZE, STATE_SIZE, Eigen::RowMajor>>;
+
     const StepTarget& target_;
     double gm_primary_;
     std::size_t n_bodies_;
     double stage_time_;
+    bool is_variational_from_field_;
 };
 
 }  // namespace

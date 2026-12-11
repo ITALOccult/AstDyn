@@ -76,7 +76,7 @@ void GRKNIntegrator::advance(const DerivativeFunction& f, grkn::Orbit& orbit,
         trip.h = settings_.initial_step_days * grkn::toward_end(trip, orbit);
         return;
     }
-    const auto pair = grkn::rkn_step(f, orbit.t, orbit.phase, trip.h);
+    const auto pair = step_pair(f, orbit, trip.h);
     if (!pair.high.r.allFinite() || !pair.high.v.allFinite()) {
         stats_.num_rejected_steps++;
         trip.h *= grkn::STEP_HALVING;
@@ -94,9 +94,7 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
     const double err =
         grkn::error_norm(orbit.phase.r, pair, settings_.tolerance);
     if (err <= 1.0 || std::abs(trip.h) <= settings_.min_step_days) {
-        if (orbit.has_stm)
-            grkn::propagate_stm(orbit.phi, {orbit.phase, trip.h, pair.k},
-                                settings_.central_body);
+        if (orbit.has_stm) advance_orbit_matrix(orbit, pair, trip.h);
         orbit.phase = pair.high;
         orbit.t += trip.h;
         stats_.num_steps++;
@@ -111,6 +109,26 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
             trip.h = settings_.min_step_days * grkn::toward_end(trip, orbit);
     }
     grkn::check_step_limit(stats_, orbit, trip);
+}
+
+// With the caller's variational equations, f sees the whole state at
+// every stage; otherwise only position and velocity.
+grkn::StepPair GRKNIntegrator::step_pair(const DerivativeFunction& f,
+                                         const grkn::Orbit& orbit,
+                                         double h) const {
+    if (orbit.has_stm && settings_.is_variational_from_field)
+        return grkn::rkn_step_with_matrix(f, orbit.t, orbit, h);
+    return grkn::rkn_step(f, orbit.t, orbit.phase, h);
+}
+
+void GRKNIntegrator::advance_orbit_matrix(grkn::Orbit& orbit,
+                                          const grkn::StepPair& pair,
+                                          double h) const {
+    if (settings_.is_variational_from_field)
+        grkn::advance_matrix(orbit.phi, h, pair);
+    else
+        grkn::propagate_stm(orbit.phi, {orbit.phase, h, pair.k},
+                            settings_.central_body);
 }
 
 double GRKNIntegrator::next_step(const grkn::Orbit& orbit,

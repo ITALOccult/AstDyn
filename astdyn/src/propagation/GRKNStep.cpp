@@ -60,6 +60,11 @@ StepPair rkn_step(const DerivativeFunction& f, double t, const Phase& start,
             (i == 0) ? start.v : Vec3(start.v + C[i] * h * pair.k[0]);
         pair.k[i] = f(t + C[i] * h, stage_state).tail<SPACE_DIMENSIONS>();
     }
+    combine_stages(pair, start, h);
+    return pair;
+}
+
+void combine_stages(StepPair& pair, const Phase& start, double h) {
     const double h2 = h * h;
     pair.high = {start.r + h * start.v, start.v};
     pair.low = {start.r + h * start.v, start.v};
@@ -69,7 +74,6 @@ StepPair rkn_step(const DerivativeFunction& f, double t, const Phase& start,
         pair.low.r += h2 * B[i] * pair.k[i];
         pair.low.v += h * BD[i] * pair.k[i];
     }
-    return pair;
 }
 
 double error_norm(const Vec3& r_old, const StepPair& pair, double tolerance) {
