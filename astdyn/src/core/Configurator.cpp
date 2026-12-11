@@ -197,6 +197,12 @@ orbit_determination::STMSettings Configurator::parseSTMSettings(const json& j) {
                 stm["use_numerical_jacobian"].get<bool>();
         if (stm.contains("differentiation_step"))
             s.differentiation_step = stm["differentiation_step"].get<double>();
+        if (stm.contains("jacobian"))
+            orbit_determination::select_stm_jacobian(
+                s, stm["jacobian"].get<std::string>());
+        if (stm.contains("integrator"))
+            orbit_determination::select_stm_integrator(
+                s, stm["integrator"].get<std::string>());
     }
     return s;
 }

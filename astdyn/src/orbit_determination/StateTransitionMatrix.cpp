@@ -137,6 +137,8 @@ astdyn::Matrix6d StateTransitionMatrix<Frame>::compute_jacobian(
     time::EpochTDB t, const Eigen::VectorXd& state) {
     if (use_numerical_jacobian_)
         return stm::numerical_jacobian(*propagator_, t, state, diff_step_);
+    if (use_force_field_jacobian_)
+        return stm::force_field_jacobian(*propagator_, t, state);
     return analytical_jacobian(t, state);
 }
 

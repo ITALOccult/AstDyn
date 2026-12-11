@@ -24,10 +24,10 @@ public:
         : ephemeris_(eph), propagator_(prop) {
         auto residual_calc = std::make_shared<ResidualCalculator<Frame>>(
             ephemeris_, propagator_);
-        auto stm_computer = std::make_shared<StateTransitionMatrix<Frame>>(
-            propagator_, ephemeris_);
+        stm_ = std::make_shared<StateTransitionMatrix<Frame>>(propagator_,
+                                                             ephemeris_);
         corrector_ = std::make_unique<DifferentialCorrector<Frame>>(
-            residual_calc, stm_computer);
+            residual_calc, stm_);
     }
 
     void set_corrections(bool aberration, bool light_time) {
@@ -36,6 +36,22 @@ public:
             rc->set_aberration_correction(aberration);
             rc->set_light_time_correction(light_time);
         }
+    }
+
+    /**
+     * @brief How the partial derivatives are integrated.
+     *
+     * @param integrator Integrator of the STM when
+     *        settings.use_propagator_integrator is set (normally a new
+     *        instance of the propagation's one); ignored otherwise, and the
+     *        dedicated RKF78 stays.
+     * @throws std::invalid_argument when that integrator cannot carry the STM.
+     */
+    void configure_stm(const STMSettings& settings,
+                       std::shared_ptr<propagation::Integrator> integrator) {
+        stm_->apply_settings(settings);
+        if (settings.use_propagator_integrator)
+            stm_->set_integrator(std::move(integrator));
     }
 
     DifferentialCorrectorResult<Frame> fit(
@@ -48,6 +64,7 @@ public:
 private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     std::shared_ptr<propagation::Propagator> propagator_;
+    std::shared_ptr<StateTransitionMatrix<Frame>> stm_;
     std::unique_ptr<DifferentialCorrector<Frame>> corrector_;
 };
 

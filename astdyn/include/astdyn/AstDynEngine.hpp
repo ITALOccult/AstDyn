@@ -126,6 +126,8 @@ private:
     void load_physics_settings(const core::IOCConfig& ioc);
     void load_fitting_settings(const core::IOCConfig& ioc);
     void load_fit_options(const core::IOCConfig& ioc);
+    void load_stm_options(const core::IOCConfig& ioc);
+    std::shared_ptr<propagation::Integrator> stm_integrator();
     void load_occultation_settings(const core::IOCConfig& ioc);
     void load_occultation_limits(const core::IOCConfig& ioc);
     template <typename Frame>

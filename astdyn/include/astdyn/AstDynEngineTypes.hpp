@@ -9,6 +9,7 @@
 #include "astdyn/close_approach/CloseApproach.hpp"
 #include "astdyn/core/Enums.hpp"
 #include "astdyn/core/physics_state.hpp"
+#include "astdyn/orbit_determination/STMSettings.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
 
 #include <Eigen/Core>
@@ -74,6 +75,10 @@ struct AstDynConfig {
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
     /// e fit_station_weights spenti per avere i pesi a priori del .rwo.
     bool fit_use_rwo_selection = false;
+    /// Partial derivatives of the fit: integrator and Jacobian of the STM
+    /// (keys stm.integrator, stm.jacobian). Defaults: dedicated RKF78 and
+    /// gravity Jacobian, as in every release up to 3.x.
+    orbit_determination::STMSettings stm;
 
     // Close approach settings
     close_approach::CloseApproachSettings ca_settings;

@@ -113,6 +113,10 @@ public:
      */
     std::shared_ptr<Integrator> get_integrator() const { return integrator_; }
 
+    /// The force model of compute_derivatives(), built on first use: the
+    /// state transition matrix differentiates exactly these forces.
+    const ForceField& force_field();
+
     /**
      * @brief Get the ephemeris provider
      */

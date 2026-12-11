@@ -15,6 +15,7 @@
 
 #include "astdyn/core/Dimensions.hpp"
 #include "astdyn/orbit_determination/ODDefaults.hpp"
+#include "astdyn/orbit_determination/STMSettings.hpp"
 #include "astdyn/core/Types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/propagation/Integrator.hpp"
@@ -23,16 +24,9 @@
 #include "astdyn/math/frame_algebra.hpp"
 #include "astdyn/core/frame_tags.hpp"
 #include <memory>
+#include <stdexcept>
 
 namespace astdyn::orbit_determination {
-
-/**
- * @brief STM computation settings
- */
-struct STMSettings {
-    bool use_numerical_jacobian = false;  ///< Default to OrbFit style
-    double differentiation_step = STM_DIFFERENTIATION_STEP_AU;
-};
 
 /**
  * @brief State transition matrix result
@@ -126,10 +120,18 @@ public:
 
     /**
      * @brief Set integrator for variational equations
+     *
+     * @throws std::invalid_argument when @p integrator cannot carry the STM
+     *         (Integrator::integrates_variational_equations() is false): a
+     *         wrong Phi would otherwise go silently into the fit.
      */
     void set_integrator(
         std::shared_ptr<astdyn::propagation::Integrator> integrator) {
-        integrator_ = integrator;
+        if (!integrator || !integrator->integrates_variational_equations())
+            throw std::invalid_argument(
+                "StateTransitionMatrix: this integrator does not integrate "
+                "the variational equations");
+        integrator_ = std::move(integrator);
     }
 
     /**
@@ -137,6 +139,7 @@ public:
      */
     void apply_settings(const STMSettings& settings) {
         use_numerical_jacobian_ = settings.use_numerical_jacobian;
+        use_force_field_jacobian_ = settings.use_force_field_jacobian;
         diff_step_ = settings.differentiation_step;
     }
 
@@ -244,6 +247,7 @@ private:
     bool use_numerical_jacobian_ =
         false;  // analitica: validata vs numerica (rel 1e-9), 66x piu veloce
                 // ///< Default to true to match OrbFit logic
+    bool use_force_field_jacobian_ = false;
 };
 
 }  // namespace astdyn::orbit_determination

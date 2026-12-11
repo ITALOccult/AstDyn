@@ -131,6 +131,7 @@ astdyn/include/astdyn/orbit_determination/OrbitFitter.hpp
 astdyn/include/astdyn/orbit_determination/ResidualAnalysis.hpp
 astdyn/include/astdyn/orbit_determination/Residuals.hpp
 astdyn/include/astdyn/orbit_determination/StateTransitionMatrix.hpp
+astdyn/include/astdyn/orbit_determination/STMSettings.hpp
 astdyn/include/astdyn/orbit_determination/StationWeights.hpp
 astdyn/include/astdyn/propagation/AASIntegrator.hpp
 astdyn/include/astdyn/propagation/CovariancePropagator.hpp
@@ -266,6 +267,7 @@ astdyn/tests/test_eq1_parser.cpp
 astdyn/tests/test_external_validation.cpp
 astdyn/tests/test_force_field_gradient.cpp
 astdyn/tests/test_force_field_jacobian.cpp
+astdyn/tests/test_stm_integrators.cpp
 astdyn/tests/test_frame_types.cpp
 astdyn/tests/test_gaia_to_johnson.cpp
 astdyn/tests/test_horizons_client.cpp
@@ -690,6 +692,7 @@ astdyn/src/orbit_determination/ResidualScores.hpp
 astdyn/src/orbit_determination/ResidualsConstants.hpp
 astdyn/src/orbit_determination/StationWeightsConstants.hpp
 astdyn/src/orbit_determination/StmAugmented.cpp
+astdyn/src/orbit_determination/STMSettings.cpp
 astdyn/src/orbit_determination/StmAugmented.hpp
 astdyn/src/orbit_determination/StmConstants.hpp
 astdyn/src/orbit_determination/UniversalKepler.cpp
@@ -726,6 +729,7 @@ astdyn/src/propagation/ForceFieldFrames.cpp
 astdyn/src/propagation/ForceFieldFrames.hpp
 astdyn/src/propagation/ForceFieldGradient.cpp
 astdyn/src/propagation/ForceFieldJacobian.cpp
+astdyn/src/propagation/PropagatorForceField.cpp
 astdyn/src/propagation/ForceFieldNonGravitational.cpp
 astdyn/src/propagation/ForceFieldPerturbations.cpp
 astdyn/src/propagation/GRKNStep.cpp

@@ -90,6 +90,24 @@ astdyn::Matrix6d numerical_jacobian(propagation::Propagator& propagator,
     return A;
 }
 
+astdyn::Matrix6d force_field_jacobian(propagation::Propagator& propagator,
+                                      time::EpochTDB t,
+                                      const Eigen::VectorXd& state) {
+    const propagation::AccelerationJacobian partials =
+        propagator.force_field().acceleration_jacobian(
+            t, state.head<SPACE_DIMENSIONS>(),
+            state.tail<SPACE_DIMENSIONS>());
+    astdyn::Matrix6d A = astdyn::Matrix6d::Zero();
+    A.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(0, SPACE_DIMENSIONS) =
+        Eigen::Matrix3d::Identity();
+    A.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(SPACE_DIMENSIONS, 0) =
+        partials.d_position;
+    A.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(SPACE_DIMENSIONS,
+                                                SPACE_DIMENSIONS) =
+        partials.d_velocity;
+    return A;
+}
+
 Eigen::Matrix3d point_mass_gradient(const astdyn::Vector3d& r, double mu) {
     double r_mag = r.norm();
     double r3 = r_mag * r_mag * r_mag;

@@ -102,6 +102,17 @@ public:
     virtual void set_tolerance(double) {}
 
     /**
+     * @brief Can it carry the state transition matrix of a fit?
+     *
+     * True when the whole vector returned by f is integrated, so that the
+     * variational equations dPhi/dt = A Phi appended to the state are
+     * integrated like the state itself, with the caller's A. AAS and GRKN
+     * advance their own Phi with the central-body Hessian alone and SABA4
+     * holds six components: false until verified.
+     */
+    virtual bool integrates_variational_equations() const { return false; }
+
+    /**
      * @brief Integrate from t0 to tf
      *
      * @param f Derivative function dy/dt = f(t, y)
@@ -266,6 +277,8 @@ public:
     bool supports_tolerance() const override { return true; }
     void set_tolerance(double tol) override { tolerance_ = tol; }
     double tolerance() const override { return tolerance_; }
+    /// Explicit RK on the whole vector: the STM is integrated like the state.
+    bool integrates_variational_equations() const override { return true; }
 
     void set_min_step(double h_min) { h_min_ = h_min; }
     void set_max_step(double h_max) { h_max_ = h_max; }

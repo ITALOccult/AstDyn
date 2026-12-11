@@ -208,6 +208,17 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
     return used;
 }
 
+// A new instance of the propagation's integrator, at the fit tolerance like
+// the propagator (TolleranzaTemporanea), so that the partials and the
+// residuals come from the same method.
+std::shared_ptr<propagation::Integrator> AstDynEngine::stm_integrator() {
+    if (!config_.stm.use_propagator_integrator) return nullptr;
+    std::shared_ptr<propagation::Integrator> integrator = create_integrator();
+    if (config_.fit_tolerance > 0.0 && integrator->supports_tolerance())
+        integrator->set_tolerance(config_.fit_tolerance);
+    return integrator;
+}
+
 template <typename Frame>
 OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
     // The partial derivatives do not need the precision of the final
@@ -216,6 +227,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
         propagator_ ? propagator_->get_integrator() : nullptr,
         config_.fit_tolerance);
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
+    fitter.configure_stm(config_.stm, stm_integrator());
     // No annual aberration on the computed position of an astrometric
     // observation, whatever diffcorr.aberration says (~20" on every residual).
     fitter.set_corrections(false, config_.light_time_correction);

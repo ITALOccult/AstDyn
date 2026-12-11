@@ -39,6 +39,12 @@ Eigen::VectorXd augmented_derivative_of(const Eigen::VectorXd& f_state,
 /// The 6x6 rotations between GCRF and ECLIPJ2000.
 const EclipticRotation& ecliptic_rotation();
 /// Central-difference Jacobian of the propagator's dynamics.
+/// A = df/dy from the propagator's ForceField: every term of the forces,
+/// in the frame and units of compute_derivatives().
+astdyn::Matrix6d force_field_jacobian(propagation::Propagator& propagator,
+                                      time::EpochTDB t,
+                                      const Eigen::VectorXd& state);
+
 astdyn::Matrix6d numerical_jacobian(propagation::Propagator& propagator,
                                     time::EpochTDB t,
                                     const Eigen::VectorXd& state, double step);

@@ -78,6 +78,16 @@ void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
         ioc.get<bool>("diffcorr.station_weights", c.fit_station_weights);
     c.fit_use_rwo_selection =
         ioc.get<bool>("diffcorr.use_rwo_selection", c.fit_use_rwo_selection);
+    load_stm_options(ioc);
+}
+
+void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {
+    if (ioc.has("stm.jacobian"))
+        orbit_determination::select_stm_jacobian(
+            config_.stm, ioc.get<std::string>("stm.jacobian", ""));
+    if (ioc.has("stm.integrator"))
+        orbit_determination::select_stm_integrator(
+            config_.stm, ioc.get<std::string>("stm.integrator", ""));
 }
 
 void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {
