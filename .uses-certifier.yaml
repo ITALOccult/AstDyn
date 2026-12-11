@@ -8,13 +8,9 @@ min_level: gold
 # migration: existing program certified file by file. The build checks
 # strictly the files already at min_level ("migrated"); the others
 # ("legacy") build only when authorized (see authorizations below).
-# certify refuses to let a migrated file fall back. Switch to strict
-# when every file is migrated.
-mode: migration
-
-# Migration only: minimum share (percent) of migrated source files.
-# Raise it over time; never lower it.
-migration_min_coverage: 100
+# certify refuses to let a migrated file fall back.
+# Strict since 4.2.0 (Michele, 2026-12-11): every file reached gold.
+mode: strict
 
 # Paths excluded from certification (fnmatch syntax).
 # Scope (Michele, 2026-12-10): the library and the programs that are
