@@ -7,6 +7,7 @@
 
 #include "CatalogIntegrationConstants.hpp"
 #include "ChebyshevLeastSquares.hpp"
+#include "ContinuousRa.hpp"
 #include "astdyn/astrometry/Astrometry.hpp"
 #include "astdyn/catalog/CatalogIntegration.hpp"
 #include "astdyn/catalog/SpkHeliocentricPosition.hpp"
@@ -68,6 +69,7 @@ ChebyshevSegment fit_sampled(const ChebyshevFitSpan& span,
         samples.dec_deg[i] = obs.dec.to_deg();
         samples.dist_au[i] = obs.distance.to_au();
     }
+    make_ra_continuous(samples.ra_deg);
     return segment_of(t_start, t_end, samples, span.degree);
 }
 

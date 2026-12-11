@@ -17,5 +17,8 @@ inline constexpr double VELOCITY_STEP_S = 60.0;
 inline constexpr double METERS_PER_KM = 1000.0;
 /// Star search along one segment: every ~7 minutes.
 inline constexpr double SEGMENT_SEARCH_STEP_DAYS = 0.005;
+/// RA samples are made continuous: a step over half a turn is a wrap.
+inline constexpr double HALF_TURN_DEG = 180.0;
+inline constexpr double FULL_TURN_DEG = 360.0;
 
 }  // namespace astdyn::catalog::integration

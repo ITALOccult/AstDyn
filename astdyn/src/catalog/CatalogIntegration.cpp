@@ -8,6 +8,7 @@
 
 #include "CatalogIntegrationConstants.hpp"
 #include "ChebyshevLeastSquares.hpp"
+#include "ContinuousRa.hpp"
 
 namespace astdyn::catalog {
 
@@ -47,6 +48,7 @@ SkyTrack segment_samples(const SkyTrack& track, double seg_start,
         pts.ra_deg.push_back(track.ra_deg[i]);
         pts.dec_deg.push_back(track.dec_deg[i]);
     }
+    make_ra_continuous(pts.ra_deg);
     return pts;
 }
 
