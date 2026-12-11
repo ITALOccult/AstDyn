@@ -113,6 +113,16 @@ public:
     virtual bool integrates_variational_equations() const { return false; }
 
     /**
+     * @brief Asks the integrator to advance the matrix with the variational
+     *        equations returned by f, when it has a model of its own.
+     *
+     * No effect on the integrators that already integrate the whole vector
+     * (integrates_variational_equations() is true) or that cannot carry
+     * the matrix at all.
+     */
+    virtual void enable_variational_equations() {}
+
+    /**
      * @brief Integrate from t0 to tf
      *
      * @param f Derivative function dy/dt = f(t, y)

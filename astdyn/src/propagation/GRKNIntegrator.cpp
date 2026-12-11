@@ -43,16 +43,23 @@ void GRKNIntegrator::integrate_steps(const DerivativeFunction& f,
     travel(f, orbit, trip);
 }
 
+// Targets may lie on both sides of t0 and in any order, as for RKF78: each
+// side is a trip from t0. Before, a trip ran to the last target through the
+// others in the order given, and a list before t0 sorted in time, as the
+// residuals of a fit pass it, came back wrong by up to AU.
 std::vector<Eigen::VectorXd> GRKNIntegrator::integrate_at(
     const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
     const std::vector<double>& t_targets) {
     stats_.reset();
-    std::vector<Eigen::VectorXd> results;
-    // No target, nothing to integrate: t_targets.back() was read anyway.
-    if (t_targets.empty()) return results;
-    auto orbit = grkn::orbit_from_state(t0, y0);
-    grkn::Trip trip{t_targets.back(), t_targets, 0, 0.0, results};
-    travel(f, orbit, trip);
+    std::vector<Eigen::VectorXd> results(t_targets.size());
+    for (const auto& side : grkn::sides_of(t0, t_targets)) {
+        auto orbit = grkn::orbit_from_state(t0, y0);
+        std::vector<Eigen::VectorXd> states;
+        grkn::Trip trip{side.times.back(), side.times, 0, 0.0, states};
+        travel(f, orbit, trip);
+        for (std::size_t k = 0; k < states.size(); ++k)
+            results[side.indices[k]] = states[k];
+    }
     return results;
 }
 
@@ -76,7 +83,7 @@ void GRKNIntegrator::advance(const DerivativeFunction& f, grkn::Orbit& orbit,
         trip.h = settings_.initial_step_days * grkn::toward_end(trip, orbit);
         return;
     }
-    const auto pair = grkn::rkn_step(f, orbit.t, orbit.phase, trip.h);
+    const auto pair = step_pair(f, orbit, trip.h);
     if (!pair.high.r.allFinite() || !pair.high.v.allFinite()) {
         stats_.num_rejected_steps++;
         trip.h *= grkn::STEP_HALVING;
@@ -94,9 +101,7 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
     const double err =
         grkn::error_norm(orbit.phase.r, pair, settings_.tolerance);
     if (err <= 1.0 || std::abs(trip.h) <= settings_.min_step_days) {
-        if (orbit.has_stm)
-            grkn::propagate_stm(orbit.phi, {orbit.phase, trip.h, pair.k},
-                                settings_.central_body);
+        if (orbit.has_stm) advance_orbit_matrix(orbit, pair, trip.h);
         orbit.phase = pair.high;
         orbit.t += trip.h;
         stats_.num_steps++;
@@ -111,6 +116,26 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
             trip.h = settings_.min_step_days * grkn::toward_end(trip, orbit);
     }
     grkn::check_step_limit(stats_, orbit, trip);
+}
+
+// With the caller's variational equations, f sees the whole state at
+// every stage; otherwise only position and velocity.
+grkn::StepPair GRKNIntegrator::step_pair(const DerivativeFunction& f,
+                                         const grkn::Orbit& orbit,
+                                         double h) const {
+    if (orbit.has_stm && settings_.is_variational_from_field)
+        return grkn::rkn_step_with_matrix(f, orbit.t, orbit, h);
+    return grkn::rkn_step(f, orbit.t, orbit.phase, h);
+}
+
+void GRKNIntegrator::advance_orbit_matrix(grkn::Orbit& orbit,
+                                          const grkn::StepPair& pair,
+                                          double h) const {
+    if (settings_.is_variational_from_field)
+        grkn::advance_matrix(orbit.phi, h, pair);
+    else
+        grkn::propagate_stm(orbit.phi, {orbit.phase, h, pair.k},
+                            settings_.central_body);
 }
 
 double GRKNIntegrator::next_step(const grkn::Orbit& orbit,

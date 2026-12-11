@@ -18,6 +18,16 @@ Mat3 potential_hessian(const Vec3& q, const GRKNCentralBody& body);
 void propagate_stm(Mat66& phi, const TakenStep& step,
                    const GRKNCentralBody& body);
 
+/// The step with f given the 42-component state at each stage: the matrix
+/// rows go through the same Nystrom stages as position and velocity, and
+/// f's matrix rows (A Phi) are their accelerations.
+StepPair rkn_step_with_matrix(const DerivativeFunction& f, double t,
+                              const Orbit& orbit, double h);
+
+/// Advances @p phi over the step of length @p h with the matrix stage
+/// accelerations of @p pair (order 6 weights, as the state).
+void advance_matrix(Mat66& phi, double h, const StepPair& pair);
+
 }  // namespace astdyn::propagation::grkn
 
 #endif  // ASTDYN_SRC_PROPAGATION_GRKN_VARIATIONAL_HPP

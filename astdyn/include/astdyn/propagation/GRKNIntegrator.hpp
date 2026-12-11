@@ -46,6 +46,11 @@ struct GRKNSettings {
     double min_step_days = DEFAULT_MIN_STEP_DAYS;  ///< smallest step
     double max_step_days = DEFAULT_MAX_STEP_DAYS;  ///< largest step
     GRKNCentralBody central_body;
+    /// With a 42-component state, the matrix follows the variational
+    /// equations that f returns (the caller's Jacobian, every force) through
+    /// the same Nystrom stages, instead of central_body's Hessian; f then
+    /// always receives the 42-component state.
+    bool is_variational_from_field = false;
 };
 
 /// Runge-Kutta-Nystrom 6(4) integrator; a 42-component state carries the
@@ -68,6 +73,12 @@ public:
         const std::vector<double>& t_targets) override;
 
     void set_tolerance(double tol) override { settings_.tolerance = tol; }
+    void enable_variational_equations() override {
+        settings_.is_variational_from_field = true;
+    }
+    bool integrates_variational_equations() const override {
+        return settings_.is_variational_from_field;
+    }
     void set_min_step(double h) { settings_.min_step_days = h; }
     void set_max_step(double h) { settings_.max_step_days = h; }
     void set_central_body(double mu, double j2 = 0.0,
@@ -86,6 +97,12 @@ private:
     void settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
                      const grkn::StepPair& pair);
     /// Next step size after an accepted step.
+    /// The step pair of length @p h from @p orbit.
+    grkn::StepPair step_pair(const DerivativeFunction& f,
+                             const grkn::Orbit& orbit, double h) const;
+    /// Advances the matrix of @p orbit over the accepted step.
+    void advance_orbit_matrix(grkn::Orbit& orbit, const grkn::StepPair& pair,
+                              double h) const;
     double next_step(const grkn::Orbit& orbit, const grkn::Trip& trip,
                      double err) const;
 

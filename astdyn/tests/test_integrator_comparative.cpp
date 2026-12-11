@@ -528,3 +528,22 @@ TEST(IntegratorStm, AasAndGrknUseTheRowMajorLayout) {
     EXPECT_LT((stm_of(grkn.integrate(kepler_with_stm, y0, 0, 200)) - reference)
                       .norm() / scale, 1e-9);
 }
+
+// Targets before t0 in time order (as the residuals of a fit pass them) and
+// on both sides: GRKN ran one trip through them in the given order and came
+// back wrong by up to 2.3 AU at -300 days.
+TEST(IntegratorTargets, GrknAcceptsTargetsInAnyOrderLikeRkf78) {
+    Eigen::VectorXd y0(6);
+    y0 << 2.2, -0.5, 0.1, 0.003, 0.0105, -0.0008;
+    const std::vector<double> targets = {-300, -200, -100, 50, -250, 0, 120};
+    propagation::RKF78Integrator rkf78(0.1, 1e-13);
+    propagation::GRKNSettings settings;
+    settings.tolerance = 1e-12;
+    propagation::GRKNIntegrator grkn(settings);
+    const auto reference = rkf78.integrate_at(kepler_with_stm, y0, 0, targets);
+    const auto states = grkn.integrate_at(kepler_with_stm, y0, 0, targets);
+    ASSERT_EQ(states.size(), targets.size());
+    for (size_t i = 0; i < targets.size(); ++i)
+        EXPECT_LT((states[i] - reference[i]).head<3>().norm(), 1e-9)
+            << "t = " << targets[i];
+}

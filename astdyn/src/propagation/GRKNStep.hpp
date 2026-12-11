@@ -19,6 +19,9 @@ using Vec3 = Eigen::Vector3d;
 using Mat3 = Eigen::Matrix3d;
 using Mat66 = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
 using Stages = std::array<Vec3, STAGES>;
+/// Position or velocity rows of the state transition matrix.
+using Variation = Eigen::Matrix<double, SPACE_DIMENSIONS, STATE_SIZE>;
+using MatrixStages = std::array<Variation, STAGES>;
 
 /// Position and velocity.
 struct Phase {
@@ -46,6 +49,9 @@ struct StepPair {
     Phase high;
     Phase low;
     Stages k;
+    /// Stage accelerations of the matrix rows, filled only by
+    /// rkn_step_with_matrix.
+    MatrixStages k_phi;
 };
 
 /// Where an integration goes and what it records: the state at each
@@ -72,6 +78,9 @@ Vec3 stage_position(const TakenStep& step, int i);
 /// Computes the step of length @p h from (@p t, @p start).
 StepPair rkn_step(const DerivativeFunction& f, double t, const Phase& start,
                   double h);
+
+/// Order 6 and order 4 ends of the step from the stage accelerations.
+void combine_stages(StepPair& pair, const Phase& start, double h);
 
 /// RMS of the position difference of the pair, scaled by the tolerance.
 double error_norm(const Vec3& r_old, const StepPair& pair, double tolerance);

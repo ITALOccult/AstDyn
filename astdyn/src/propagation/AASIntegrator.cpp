@@ -19,7 +19,8 @@ AASIntegrator::AASIntegrator(double precision, std::vector<double> gms)
                 AAS_DEFAULT_ORDER,
                 0.0,
                 false,
-                {gms, gms.size(), 0.0, SUN_EQUATORIAL_RADIUS_AU}} {}
+                {gms, gms.size(), 0.0, SUN_EQUATORIAL_RADIUS_AU},
+                false} {}
 
 void AASIntegrator::set_order(int order) {
     if (order != aas::ORDER_FOUR && order != aas::ORDER_SIX)

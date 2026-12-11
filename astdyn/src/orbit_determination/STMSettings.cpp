@@ -25,4 +25,11 @@ void select_stm_integrator(STMSettings& settings, const std::string& name) {
     settings.use_propagator_integrator = (name == "propagator");
 }
 
+void select_stm_transport(STMSettings& settings, const std::string& name) {
+    if (name != "tensor" && name != "integrator")
+        throw std::invalid_argument("stm.transport: unknown value '" + name +
+                                    "' (tensor, integrator)");
+    settings.is_transport_with_integrator = (name == "integrator");
+}
+
 }  // namespace astdyn::orbit_determination

@@ -28,18 +28,10 @@ using occultation::UncertaintyGeometry;
 
 /// The nominal trajectory uses the SAME forces as the path: with relativity
 /// and the massive asteroids off it drifted ~15 km from the path over 18
-/// months on (3830). As in AstDynEngine::update_propagator, the top-level
-/// SPK only overrides when set: copying it unconditionally emptied the SPK
-/// put in propagator_settings, and every perturber without an SPK position
-/// was lost.
-propagation::PropagatorSettings transport_settings(const AstDynConfig& config) {
-    propagation::PropagatorSettings settings = config.propagator_settings;
-    if (!config.asteroid_ephemeris_file.empty())
-        settings.asteroid_ephemeris_file = config.asteroid_ephemeris_file;
-    settings.integrate_in_ecliptic = true;
-    settings.baricentric_integration = false;
-    return settings;
-}
+/// months on (3830). AstDynEngine::covariance_forces() keeps the top-level
+/// SPK override of AstDynEngine::update_propagator: copying it
+/// unconditionally emptied the SPK put in propagator_settings, and every
+/// perturber without an SPK position was lost.
 
 /// Integrator precision as a measurable knob (AAS step metric).
 double transport_precision() {
@@ -53,11 +45,18 @@ double transport_precision() {
 /// Psi, which is what makes the bias, the skewness and the index N
 /// computable at all.
 Transport transport(const UncertaintyInputs& inputs, time::EpochTDB t_ca,
-                    const AstDynEngine& engine) {
+                    AstDynEngine& engine) {
     auto force = std::make_shared<propagation::ForceField>(
-        transport_settings(engine.config()), engine.getEphemeris());
+        engine.covariance_forces(), engine.getEphemeris());
     propagation::StateTransitionTensor stt(force, transport_precision());
-    return stt.propagate(inputs.initial_state, t_ca);
+    Transport tr = stt.propagate(inputs.initial_state, t_ca);
+    if (!engine.config().stm.is_transport_with_integrator) return tr;
+    // Psi stays the tensor's: a second-order correction, while Phi and the
+    // nominal state come from the propagation's integrator and forces.
+    const auto linear = engine.transition_matrix(inputs.initial_state, t_ca);
+    tr.phi = linear.phi;
+    tr.final_state = linear.final_state;
+    return tr;
 }
 
 /// PlanetaryEphemeris states are J2000 EQUATORIAL while the tensor works in

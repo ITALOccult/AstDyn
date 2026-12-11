@@ -29,6 +29,11 @@ struct STMSettings {
     /// Integrate the STM with the integrator chosen for the propagation
     /// (same type and tolerance) instead of the dedicated RKF78.
     bool use_propagator_integrator = false;
+    /// Occultation uncertainty: Phi and the nominal state at the event from
+    /// AstDynEngine::transition_matrix (the propagation's integrator and
+    /// every force) instead of the state transition tensor's own AAS
+    /// kernel; the tensor still supplies Psi (bias, skewness, index N).
+    bool is_transport_with_integrator = false;
 };
 
 /// Configuration key "stm.jacobian": "gravity" (default), "force_field" or
@@ -38,6 +43,10 @@ void select_stm_jacobian(STMSettings& settings, const std::string& name);
 /// Configuration key "stm.integrator": "dedicated" (default, RKF78) or
 /// "propagator". @throws std::invalid_argument on any other name.
 void select_stm_integrator(STMSettings& settings, const std::string& name);
+
+/// Configuration key "stm.transport": "tensor" (default) or "integrator".
+/// @throws std::invalid_argument on any other name.
+void select_stm_transport(STMSettings& settings, const std::string& name);
 
 }  // namespace astdyn::orbit_determination
 

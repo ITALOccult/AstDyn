@@ -39,6 +39,11 @@ struct AASSettings {
     /// Time-symmetric adaptive step (Hut, Makino & McMillan 1995).
     bool is_time_symmetric;
     AASCentralField field;
+    /// With a 42-component state, the matrix is kicked with the variational
+    /// equations that f returns (the caller's Jacobian, every force) instead
+    /// of the Kepler Hessian of the primary; f then always receives the
+    /// 42-component state.
+    bool is_variational_from_field;
 };
 
 /// Compensated (Kahan) sums of the many small increments of q, p and t.
@@ -78,6 +83,15 @@ public:
     /// by iteration. false: step from the start state only (not
     /// time-reversible).
     void set_time_symmetric_step(bool on) { settings_.is_time_symmetric = on; }
+
+    /// The matrix follows the caller's variational equations (one body).
+    void enable_variational_equations() override {
+        settings_.is_variational_from_field = true;
+    }
+    bool integrates_variational_equations() const override {
+        return settings_.is_variational_from_field &&
+               settings_.field.n_bodies == 1;
+    }
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
