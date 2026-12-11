@@ -367,6 +367,9 @@ std::vector<uint32_t> ConcurrentMultiFileCatalogV2::getPixelsInCone(
 
     // Always include center pixel
     pixels.push_back(getHEALPixPixel(ra, dec));
+    // A zero (or negative) radius gives no sampling step: the centre
+    // pixel is all the cone can touch.
+    if (!(step > 0.0)) return pixels;
 
     // Sample the cone and surrounding area
     for (double test_dec = dec_min; test_dec <= dec_max; test_dec += step) {

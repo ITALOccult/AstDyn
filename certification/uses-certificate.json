@@ -60350,11 +60350,11 @@
       "language": "cpp",
       "lines": [
         1,
-        462
+        465
       ],
-      "sha256": "c0c13f2ca09f0114ce2187c3250a8c55151c83b22449d78d3c7476ad0c0077a3",
+      "sha256": "d5e48ff617f25a1eb3b12ca39128bd7b05a7546999937cfb77a016ef3b378ad1",
       "metrics": {
-        "length_lines": 462,
+        "length_lines": 465,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -60363,7 +60363,7 @@
       "score": 100,
       "level": "none",
       "certified": false,
-      "stamp": "17DB-85EC-B47B-6455",
+      "stamp": "140A-06A2-CA1E-C866",
       "children": [
         {
           "kind": "class",
@@ -60372,13 +60372,13 @@
           "language": "cpp",
           "lines": [
             11,
-            459
+            462
           ],
-          "sha256": "d9a2b14cac03dff7302bb4bc47811f1ee97e9d69c9b0bb6d2b7554eb060bd3d6",
+          "sha256": "8b70e647ec7d2da00818a354f44e6f475950dc5e1f4aa1f0c8efb6a64e8e848d",
           "metrics": {
             "method_count": 17,
-            "weighted_complexity": 77,
-            "length_lines": 449
+            "weighted_complexity": 78,
+            "length_lines": 452
           },
           "violations": [
             {
@@ -60386,7 +60386,7 @@
               "severity": "warning",
               "title": "Class of at most 300 lines",
               "metric": "length_lines",
-              "value": 449,
+              "value": 452,
               "threshold": 300,
               "operator": "<=",
               "line": 11,
@@ -60408,7 +60408,7 @@
               "severity": "warning",
               "title": "Total class complexity of at most 49 (7x7)",
               "metric": "weighted_complexity",
-              "value": 77,
+              "value": 78,
               "threshold": 49,
               "operator": "<=",
               "line": 11,
@@ -60418,7 +60418,7 @@
           "score": 79,
           "level": "none",
           "certified": false,
-          "stamp": "EDA8-CA33-AF96-2FD9",
+          "stamp": "5C4A-2860-A77F-2535",
           "children": [
             {
               "kind": "function",
@@ -60849,13 +60849,13 @@
               "language": "cpp",
               "lines": [
                 352,
-                393
+                396
               ],
-              "sha256": "7c224d47f1917a117b03efcdb2c492727e314ad41775006bd1752f74474f4d07",
+              "sha256": "c00bdbb7595b38abd33f52228060ed39a52774d2ec294809b03c156dcb3c99a8",
               "metrics": {
-                "cyclomatic_complexity": 7,
+                "cyclomatic_complexity": 8,
                 "parameter_count": 3,
-                "length_lines": 42,
+                "length_lines": 45,
                 "max_line_width": 77,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -60875,21 +60875,32 @@
                   "suppressed": false
                 },
                 {
+                  "rule_id": "CTF-001",
+                  "severity": "error",
+                  "title": "Cyclomatic complexity of at most 7",
+                  "metric": "cyclomatic_complexity",
+                  "value": 8,
+                  "threshold": 7,
+                  "operator": "<=",
+                  "line": 352,
+                  "suppressed": false
+                },
+                {
                   "rule_id": "CTF-003",
                   "severity": "error",
                   "title": "Method of at most 24 lines (80/24 rule)",
                   "metric": "length_lines",
-                  "value": 42,
+                  "value": 45,
                   "threshold": 24,
                   "operator": "<=",
                   "line": 352,
                   "suppressed": false
                 }
               ],
-              "score": 60,
+              "score": 40,
               "level": "none",
               "certified": false,
-              "stamp": "9352-F82F-1AD9-F6CC",
+              "stamp": "7D17-E799-9574-6527",
               "children": []
             },
             {
@@ -60898,8 +60909,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                395,
-                405
+                398,
+                408
               ],
               "sha256": "22434931d5877f7a9583c9f4ba3922a369c22e94fd7717c307624bd3eabe4a36",
               "metrics": {
@@ -60921,7 +60932,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 395,
+                  "line": 398,
                   "suppressed": false
                 },
                 {
@@ -60932,7 +60943,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 395,
+                  "line": 398,
                   "suppressed": false
                 }
               ],
@@ -60948,8 +60959,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                407,
-                421
+                410,
+                424
               ],
               "sha256": "918c0919a4c756056375e2bd56db3465e7d4e3f350a299795837622de7a80fc6",
               "metrics": {
@@ -60975,8 +60986,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                424,
-                440
+                427,
+                443
               ],
               "sha256": "b58512da8360817e949ceb8adf70816b1ed22bf1d1bb86043d714cec06e1f929",
               "metrics": {
@@ -60998,7 +61009,7 @@
                   "value": 3,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 424,
+                  "line": 427,
                   "suppressed": false
                 }
               ],
@@ -61014,8 +61025,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                442,
-                445
+                445,
+                448
               ],
               "sha256": "3d422dda6478b4819acfd7e24002cac22142a575ae5b7e00eae3dc34b1a7e905",
               "metrics": {
@@ -61041,8 +61052,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                447,
-                452
+                450,
+                455
               ],
               "sha256": "a03d104c978f20703b0fdbd3a60a04facb36475109a2e67399bbca75de7e83c2",
               "metrics": {
@@ -61068,8 +61079,8 @@
               "path": "astdyn/src/catalog/gaia/concurrent_multifile_catalog_v2.cpp",
               "language": "cpp",
               "lines": [
-                454,
-                459
+                457,
+                462
               ],
               "sha256": "3ca0924f04d3b44c411ccbf275d9a478d9c8fb0539872f8da4e6477303c167ff",
               "metrics": {
@@ -61091,7 +61102,7 @@
                   "value": 1,
                   "threshold": 0,
                   "operator": "==",
-                  "line": 454,
+                  "line": 457,
                   "suppressed": false
                 }
               ],
@@ -122896,5 +122907,5 @@
       "children": []
     }
   ],
-  "certificate_id": "A6E4-5CE5-19D3-D65B"
+  "certificate_id": "8804-54FE-AF5D-9F39"
 }
