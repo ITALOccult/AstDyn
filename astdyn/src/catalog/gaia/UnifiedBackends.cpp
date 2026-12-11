@@ -39,7 +39,12 @@ std::string home_expanded(const std::string& path) {
 bool open_compressed_v1(CatalogBackends& backends, const std::string& path) {
     backends.compressed_v1 =
         std::make_unique<ioc_gaialib::GaiaMag18Catalog>(path);
-    if (!backends.compressed_v1->isLoaded()) return false;
+    if (!backends.compressed_v1->isLoaded()) {
+        std::cerr << "Failed to initialize compressed catalog: " << path
+                  << " is neither a V2 nor a V1 catalog" << std::endl;
+        backends.compressed_v1.reset();
+        return false;
+    }
     std::cout << "Loaded Gaia Compressed V1 catalog (no proper motions)"
               << std::endl;
     return true;
@@ -61,8 +66,10 @@ bool open_multifile(CatalogBackends& backends,
 
 bool open_compressed(CatalogBackends& backends, const std::string& path) {
     try {
-        auto catalog = std::make_unique<Mag18CatalogV2>(path);
-        if (catalog->getTotalStars() == 0)
+        // open() instead of the throwing constructor: a file that is not
+        // V2 (other magic) must reach the V1 reader.
+        auto catalog = std::make_unique<Mag18CatalogV2>();
+        if (!catalog->open(path) || catalog->getTotalStars() == 0)
             return open_compressed_v1(backends, path);
         backends.compressed_v2 = std::move(catalog);
         std::cout << "Loaded Gaia Compressed V2 catalog: " << path

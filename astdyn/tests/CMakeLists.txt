@@ -50,6 +50,7 @@ add_executable(astdyn_unit_tests
     test_gaia_tap_timeout.cpp
     test_chebyshev_ra_seam.cpp
     test_unified_corridor_seam.cpp
+    test_unified_compressed_v1.cpp
     test_residual_deflection.cpp
     test_moid.cpp
     test_close_approach.cpp
