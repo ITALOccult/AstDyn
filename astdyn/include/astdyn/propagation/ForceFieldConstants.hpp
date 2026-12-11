@@ -37,6 +37,17 @@ inline constexpr int PLANET_AND_MOON_COUNT = 9;
 inline constexpr double J2_SPECTRAL_FACTOR = 15.0;
 inline constexpr double HALF = 0.5;
 
+/// Central differences of the minor terms (Earth J2, non-gravitational):
+/// steps relative to |r| and |v|. Truncation ~step^2 and rounding
+/// ~1e-16/step of a term already ~1e-8 of the Kepler gradient.
+inline constexpr double JACOBIAN_RELATIVE_STEP = 1e-6;
+
+/// Relativity (PPN, one body): a = mu/(c^2 r^3) (T1 r + T2 v) with
+/// T1 = 2 (beta + gamma) mu / r - gamma v^2 and T2 = 2 (1 + gamma) r.v;
+/// d(1/r^3)/dr = -3 r / r^5.
+inline constexpr double PPN_FACTOR = 2.0;
+inline constexpr double INVERSE_CUBE_DERIVATIVE = 3.0;
+
 }  // namespace astdyn::propagation::force_field
 
 #endif  // ASTDYN_PROPAGATION_FORCE_FIELD_CONSTANTS_HPP

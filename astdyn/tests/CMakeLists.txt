@@ -22,6 +22,7 @@ add_executable(astdyn_unit_tests
     test_stt.cpp
     test_nbody_frame.cpp
     test_force_field_gradient.cpp
+    test_force_field_jacobian.cpp
     test_frame_types.cpp
     test_external_validation.cpp
     test_light_deflection.cpp

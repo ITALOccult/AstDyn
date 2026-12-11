@@ -62,6 +62,18 @@ void add_perturber_pull(Eigen::Vector3d& total_acc_au_d2,
     total_acc_au_d2 -= gm_au_d2 * perturber_au / (r_ast * r_ast * r_ast);
 }
 
+/// dA/dr of the direct pull of one perturber: the target sits at -delta.
+void add_perturber_gradient(Eigen::Matrix3d& gradient,
+                            const Eigen::Vector3d& delta, double gm_au_d2) {
+    const double d_norm = delta.norm();
+    if (d_norm < MIN_PERTURBER_DISTANCE_AU) return;
+    const double d3 = d_norm * d_norm * d_norm;
+    const double d5 = d3 * d_norm * d_norm;
+    gradient += (-gm_au_d2 / d3) * Eigen::Matrix3d::Identity() +
+                (POINT_MASS_GRADIENT_FACTOR * gm_au_d2 / d5) *
+                    (delta * delta.transpose());
+}
+
 }  // namespace
 
 AsteroidPerturbations::AsteroidPerturbations() = default;
@@ -159,6 +171,23 @@ Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
                            asteroids_[i].gm.to_au3_d2());
     }
     return total_acc_au_d2;
+}
+
+Eigen::Matrix3d AsteroidPerturbations::perturbationGradientRaw(
+    const Eigen::Vector3d& pos_au, double mjd, bool in_ecliptic) const {
+    Eigen::Matrix3d gradient = Eigen::Matrix3d::Zero();
+    refreshPositionCache(mjd);
+    for (size_t i = 0; i < asteroids_.size(); ++i) {
+        if (!enabled_flags_[i]) continue;
+        Eigen::Vector3d ast_pos_frame_au = pos_cache_ecl_au_[i];
+        if (!in_ecliptic)
+            ast_pos_frame_au =
+                coordinates::ReferenceFrame::ecliptic_to_j2000() *
+                ast_pos_frame_au;
+        add_perturber_gradient(gradient, ast_pos_frame_au - pos_au,
+                               asteroids_[i].gm.to_au3_d2());
+    }
+    return gradient;
 }
 
 void AsteroidPerturbations::setAsteroidEnabled(int number, bool enabled) {

@@ -20,6 +20,21 @@ struct PlanetPosition;
 }  // namespace force_field
 
 /**
+ * @brief Partial derivatives of the acceleration: the lower half of the
+ *        Jacobian of the equations of motion.
+ */
+struct AccelerationJacobian {
+    Eigen::Matrix3d d_position;  ///< dA_i/dr_j [1/day^2]
+    Eigen::Matrix3d d_velocity;  ///< dA_i/dv_j [1/day]
+};
+
+/// Position and velocity of the integrated body, working frame.
+struct PhaseSpacePoint {
+    Eigen::Vector3d pos_au;
+    Eigen::Vector3d vel_au_d;
+};
+
+/**
  * @brief Base interface for force model components (CTFYH Standard)
  */
 class ForceModel {
@@ -148,6 +163,20 @@ public:
     [[nodiscard]] double gradient_spectral_radius(
         time::EpochTDB t, const Eigen::Vector3d& pos_au) const override;
 
+    /**
+     * @brief Jacobian of total_acceleration(), term by term with the same
+     *        switches, so that a covariance sees exactly the forces of the
+     *        trajectory.
+     *
+     * Unlike acceleration_gradient() (Kepler, solar J2, planets: what the
+     * state transition tensor was validated with), this one also carries the
+     * asteroid perturbers, relativity (with dA/dv), the Earth's J2 and the
+     * non-gravitational terms.
+     */
+    [[nodiscard]] AccelerationJacobian acceleration_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const;
+
     const PropagatorSettings& settings() const { return settings_; }
     /// The asteroid perturbers in use (nullptr when include_asteroids is off).
     const ephemeris::AsteroidPerturbations* asteroid_perturbations() const {
@@ -181,6 +210,23 @@ private:
     void add_earth_j2(time::EpochTDB t, const Eigen::Vector3d& pos_au,
                       Eigen::Vector3d& acc_j2) const;
     Eigen::Vector3d earth_position_au(time::EpochTDB t) const;
+
+    /// Analytic dA/dr of the central body, the planets and the solar J2.
+    Eigen::Matrix3d gravity_position_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
+    /// Analytic dA/dr of the planets, as n_body_perturbation() sums them.
+    Eigen::Matrix3d planets_position_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
+    /// Adds relativity, the Earth's J2 and the non-gravitational terms.
+    void add_small_terms_jacobian(time::EpochTDB t,
+                                  const PhaseSpacePoint& point,
+                                  AccelerationJacobian& jacobian) const;
+    /// dA/dr of the Earth's J2, by central differences.
+    Eigen::Matrix3d earth_j2_jacobian(time::EpochTDB t,
+                                      const Eigen::Vector3d& pos_au) const;
+    /// Yarkovsky and radiation pressure, by central differences.
+    AccelerationJacobian nongravitational_jacobian(
+        time::EpochTDB t, const PhaseSpacePoint& point) const;
 
     struct HeliocentricState {
         Eigen::Vector3d pos_au;

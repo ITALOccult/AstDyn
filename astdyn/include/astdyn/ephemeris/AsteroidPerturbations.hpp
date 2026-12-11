@@ -108,6 +108,15 @@ public:
         const Eigen::Vector3d& sun_pos_bary_au, bool in_ecliptic) const;
 
     /**
+     * @brief dA/dr [1/day^2] of computePerturbationRaw(): the direct pulls
+     *        only (the indirect term does not depend on the position), with
+     *        the same bodies, frame and minimum distance.
+     */
+    Eigen::Matrix3d perturbationGradientRaw(const Eigen::Vector3d& pos_au,
+                                            double mjd,
+                                            bool in_ecliptic) const;
+
+    /**
      * @brief Get list of included asteroids
      */
     const std::vector<AsteroidData>& getAsteroids() const { return asteroids_; }

@@ -265,6 +265,7 @@ astdyn/tests/test_dut1.cpp
 astdyn/tests/test_eq1_parser.cpp
 astdyn/tests/test_external_validation.cpp
 astdyn/tests/test_force_field_gradient.cpp
+astdyn/tests/test_force_field_jacobian.cpp
 astdyn/tests/test_frame_types.cpp
 astdyn/tests/test_gaia_to_johnson.cpp
 astdyn/tests/test_horizons_client.cpp
@@ -724,6 +725,7 @@ astdyn/src/propagation/ExplicitRungeKutta.hpp
 astdyn/src/propagation/ForceFieldFrames.cpp
 astdyn/src/propagation/ForceFieldFrames.hpp
 astdyn/src/propagation/ForceFieldGradient.cpp
+astdyn/src/propagation/ForceFieldJacobian.cpp
 astdyn/src/propagation/ForceFieldNonGravitational.cpp
 astdyn/src/propagation/ForceFieldPerturbations.cpp
 astdyn/src/propagation/GRKNStep.cpp
