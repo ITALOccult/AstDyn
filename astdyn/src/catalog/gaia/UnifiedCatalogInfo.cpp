@@ -58,9 +58,7 @@ CatalogStats catalog_statistics(const UnifiedQueryCounters& counters) {
         stats.average_query_time_ms =
             counters.total_query_time_ms.load() / stats.total_queries;
     }
-    stats.cache_hit_rate = PLACEHOLDER_CACHE_HIT_RATE;
-    stats.memory_used_mb = PLACEHOLDER_MEMORY_MB;
-    stats.disk_cache_used_mb = 0;
+    // The backends do not measure cache hits or memory: these stay 0.
     return stats;
 }
 

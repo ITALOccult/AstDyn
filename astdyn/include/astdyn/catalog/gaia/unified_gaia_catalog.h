@@ -76,6 +76,8 @@ struct CatalogStats {
     size_t total_queries = 0;
     double average_query_time_ms = 0.0;
     size_t total_stars_returned = 0;
+    /// Cache and memory figures: 0 means not measured (no backend
+    /// reports them yet).
     double cache_hit_rate = 0.0;
     size_t memory_used_mb = 0;
     size_t disk_cache_used_mb = 0;

@@ -37,10 +37,6 @@ inline constexpr double COMPRESSED_FILTER_LIMIT_G = 21.0;
 inline constexpr double FAINT_LIMIT_G = 21.0;
 inline constexpr double COMPRESSED_LIMIT_G = 18.0;
 
-/// Not measured: the backends do not report them.
-inline constexpr double PLACEHOLDER_CACHE_HIT_RATE = 85.0;
-inline constexpr std::size_t PLACEHOLDER_MEMORY_MB = 512;
-
 inline constexpr int PROGRESS_START = 0;
 inline constexpr int PROGRESS_DONE = 100;
 
