@@ -4,6 +4,8 @@
  */
 #include "GRKNTrip.hpp"
 
+#include <algorithm>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 
@@ -19,7 +21,38 @@ bool is_reached(double checkpoint, double t, double h) {
     return (h > 0 && checkpoint <= t) || (h < 0 && checkpoint >= t);
 }
 
+/// Indices of the targets on one side, sorted away from the start.
+std::vector<std::size_t> side_indices(double t0,
+                                      const std::vector<double>& targets,
+                                      double direction) {
+    std::vector<std::size_t> all(targets.size());
+    std::iota(all.begin(), all.end(), std::size_t{0});
+    std::vector<std::size_t> side;
+    std::copy_if(all.begin(), all.end(), std::back_inserter(side),
+                 [&](std::size_t i) {
+                     return direction > 0 ? targets[i] >= t0 : targets[i] < t0;
+                 });
+    std::stable_sort(side.begin(), side.end(), [&](std::size_t a,
+                                                   std::size_t b) {
+        return direction * targets[a] < direction * targets[b];
+    });
+    return side;
+}
+
 }  // namespace
+
+std::vector<TargetSide> sides_of(double t0,
+                                 const std::vector<double>& targets) {
+    std::vector<TargetSide> sides;
+    for (const double direction : {-1.0, 1.0}) {
+        TargetSide side{{}, side_indices(t0, targets, direction)};
+        if (side.indices.empty()) continue;
+        for (const std::size_t i : side.indices)
+            side.times.push_back(targets[i]);
+        sides.push_back(std::move(side));
+    }
+    return sides;
+}
 
 double toward_end(const Trip& trip, const Orbit& orbit) {
     return (trip.t_end > orbit.t) ? 1.0 : -1.0;

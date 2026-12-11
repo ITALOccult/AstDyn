@@ -9,6 +9,17 @@
 
 namespace astdyn::propagation::grkn {
 
+/// Targets on one side of the start, in the order of travel, with their
+/// positions in the caller's list.
+struct TargetSide {
+    std::vector<double> times;
+    std::vector<std::size_t> indices;
+};
+
+/// The targets before the start (latest first), then those at or after it
+/// (earliest first); empty sides are left out.
+std::vector<TargetSide> sides_of(double t0, const std::vector<double>& targets);
+
 /// +1 if the end lies ahead of the orbit time, else -1.
 double toward_end(const Trip& trip, const Orbit& orbit);
 

@@ -220,6 +220,7 @@ TEST(StmIntegrators, FitWithPropagatorIntegratorLandsOnTheSameOrbit) {
         GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH, ASTDYN_OBSCODES or fixtures";
     expect_same_fit(IntegratorType::RKF78);
     expect_same_fit(IntegratorType::AAS);
+    expect_same_fit(IntegratorType::GRKN64);
 }
 
 TEST(StmIntegrators, FitRefusesAnIntegratorThatCannotCarryTheStm) {

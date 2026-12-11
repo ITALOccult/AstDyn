@@ -28,7 +28,7 @@
       "gold": 648
     },
     "function": {
-      "gold": 3437
+      "gold": 3439
     }
   },
   "failures": {},
@@ -108148,11 +108148,11 @@
       "language": "cpp",
       "lines": [
         1,
-        142
+        149
       ],
-      "sha256": "1d899c3c6e2483b5a94e8572e904c0ae2f46d51f1b0509c208ff33683b6c1d2d",
+      "sha256": "260126ff5f0a7793c83f4271fb7ff379d5f3dbfec245c076fec57a444b94a9a8",
       "metrics": {
-        "length_lines": 142,
+        "length_lines": 149,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -108161,7 +108161,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "EA6E-B93F-EB96-8E26",
+      "stamp": "A9B3-9C46-0FB5-1A58",
       "children": [
         {
           "kind": "class",
@@ -108170,19 +108170,19 @@
           "language": "cpp",
           "lines": [
             19,
-            140
+            147
           ],
-          "sha256": "de8f6e0520c1f308685b5b252a89c9cfec17ec41f30842c4f83a2b652fa2ccbe",
+          "sha256": "2206e9fd9f5d827c41085b86b5cc60656b64a3efe82542223bdfc32371e66061",
           "metrics": {
             "method_count": 10,
-            "weighted_complexity": 24,
-            "length_lines": 122
+            "weighted_complexity": 25,
+            "length_lines": 129
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "3CFF-E396-851C-10D5",
+          "stamp": "A837-21EB-29FC-A493",
           "children": [
             {
               "kind": "function",
@@ -108295,15 +108295,15 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                46,
-                57
+                50,
+                64
               ],
-              "sha256": "53c6b756c3864486f2d798fc147150fb56c83b0eed5569e7b469aa1f28a25811",
+              "sha256": "215c8436b116c664d4f6a6c44732b14eab24be8598e30c5308f2c081782b6f3f",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 12,
-                "max_line_width": 73,
+                "length_lines": 15,
+                "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -108318,14 +108318,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 46,
+                  "line": 50,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "D24A-8771-051F-5585",
+              "stamp": "B90B-397F-4635-39CD",
               "children": []
             },
             {
@@ -108334,8 +108334,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                59,
-                66
+                66,
+                73
               ],
               "sha256": "e0296a2e0787d7701c23421119edeee769c2c4fe7028b1d6758f8e29ab2820ac",
               "metrics": {
@@ -108361,8 +108361,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                70,
-                90
+                77,
+                97
               ],
               "sha256": "40740ce6810c9ba1d01382fbb3001ce5089676839619e47e4a5451ed1c410aaa",
               "metrics": {
@@ -108388,8 +108388,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                92,
-                112
+                99,
+                119
               ],
               "sha256": "b59ee9716b8883ebf957cd0c8c44057cc9c1ee76af2f4923d36ffff844a4b71c",
               "metrics": {
@@ -108415,8 +108415,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                116,
-                122
+                123,
+                129
               ],
               "sha256": "33155473e541cf222e206b30ff612a7dd54eeb3efb42afe63644b575eb1477c1",
               "metrics": {
@@ -108442,8 +108442,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                124,
-                132
+                131,
+                139
               ],
               "sha256": "50d1ba7cf705514626128bfef8cbe73266ebd034c676f8da2593415e6f7dec2d",
               "metrics": {
@@ -108469,8 +108469,8 @@
               "path": "astdyn/src/propagation/GRKNIntegrator.cpp",
               "language": "cpp",
               "lines": [
-                134,
-                140
+                141,
+                147
               ],
               "sha256": "d93309c2e5305aa0929acbaa60b5a9a0b435ab0278e98649e9a108ade90afcc4",
               "metrics": {
@@ -108772,12 +108772,12 @@
       "language": "cpp",
       "lines": [
         1,
-        63
+        96
       ],
-      "sha256": "fc0f3dc0c3b919d3d2c5f8ef4e30b0bef822b681f52f77dceb6df8e4d6961637",
+      "sha256": "2d9985e90979891d7278da47241fbde4ee240545c68bca53a2a9e855da5f3ff2",
       "metrics": {
-        "length_lines": 63,
-        "max_line_width": 77,
+        "length_lines": 96,
+        "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -108785,7 +108785,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "0FB3-5121-019B-3E8D",
+      "stamp": "E4AF-2DEF-D64E-B2E3",
       "children": [
         {
           "kind": "class",
@@ -108793,20 +108793,20 @@
           "path": "astdyn/src/propagation/GRKNTrip.cpp",
           "language": "cpp",
           "lines": [
-            14,
-            61
+            16,
+            94
           ],
-          "sha256": "09f5613d52e0df62eb905c9e588c06dcdb8ec6407c29faa2ae4587ca1392b645",
+          "sha256": "ec89ee674a232d9d63d68ede0c4fc0e739d0c8695ccaa031ad477efe22b64304",
           "metrics": {
-            "method_count": 9,
-            "weighted_complexity": 19,
-            "length_lines": 48
+            "method_count": 11,
+            "weighted_complexity": 25,
+            "length_lines": 79
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "A914-54DF-C73B-57A4",
+          "stamp": "B536-D3EF-8F01-51B8",
           "children": [
             {
               "kind": "function",
@@ -108814,8 +108814,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                14,
-                16
+                16,
+                18
               ],
               "sha256": "56c04812d4a4a3e2347b09a9dc6feb5ba51e07d448df7c3bfa483f67906cb53b",
               "metrics": {
@@ -108841,8 +108841,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                18,
-                20
+                20,
+                22
               ],
               "sha256": "0c676f0fae9cd920837198f9230632ff6caf3b78cae01347135e2215f6034802",
               "metrics": {
@@ -108864,12 +108864,66 @@
             },
             {
               "kind": "function",
+              "name": "astdyn::propagation::grkn::side_indices",
+              "path": "astdyn/src/propagation/GRKNTrip.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                40
+              ],
+              "sha256": "bda90da1beb939c1763d8f116dabdd667a07d6e9bad9080a02375d518bfb8d7a",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 16,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6A59-AEFF-C4A4-2357",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::propagation::grkn::sides_of",
+              "path": "astdyn/src/propagation/GRKNTrip.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                55
+              ],
+              "sha256": "7c0e88309a9f2e8c98636463fbbc9e5231e7f853e9a72606e8f43e0603b935a8",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7DE9-C47F-DB5E-4A21",
+              "children": []
+            },
+            {
+              "kind": "function",
               "name": "astdyn::propagation::grkn::toward_end",
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                24,
-                26
+                57,
+                59
               ],
               "sha256": "1e2fafa489722112d27fae66de215e6568431a9feada1565702f1836034437f2",
               "metrics": {
@@ -108895,8 +108949,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                28,
-                31
+                61,
+                64
               ],
               "sha256": "de1ecf46572d324ad31a38e9f41fc88945191eab5c82ef5053fbbc68c82a46bf",
               "metrics": {
@@ -108922,8 +108976,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                33,
-                37
+                66,
+                70
               ],
               "sha256": "1b04eca6f98eb024be3fb4b868cec01c40c5c090b879e53d0ba89127cffe1063",
               "metrics": {
@@ -108949,8 +109003,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                43
+                72,
+                76
               ],
               "sha256": "00d83e83d0d423b4f86acd3f3dfa6a5fc1c4e89e3e05afac358f30d0c5728534",
               "metrics": {
@@ -108976,8 +109030,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                45,
-                48
+                78,
+                81
               ],
               "sha256": "dbaa15f75b21354ebcf56282586f3d65ff829b774b55a3429c195f1e5d6f6336",
               "metrics": {
@@ -109003,8 +109057,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                50,
-                57
+                83,
+                90
               ],
               "sha256": "16d30a58e242b56a900c3db333486e94f90c14dc3d5f1efa5f24cb263ed24b16",
               "metrics": {
@@ -109030,8 +109084,8 @@
               "path": "astdyn/src/propagation/GRKNTrip.cpp",
               "language": "cpp",
               "lines": [
-                59,
-                61
+                92,
+                94
               ],
               "sha256": "d58872673f6c641563991c37046f88976115eaf31b827366bdf91774d3ec7a63",
               "metrics": {
@@ -109062,12 +109116,12 @@
       "language": "cpp",
       "lines": [
         1,
-        38
+        49
       ],
-      "sha256": "a9af38b21eab9d86c01a6c343de2aa525155b8bcb938f9887b669ce197ac2784",
+      "sha256": "d3e5fc73de1564f3bc2df1b223eade194adf608e95cb3f257e667c05dba7469c",
       "metrics": {
-        "length_lines": 38,
-        "max_line_width": 77,
+        "length_lines": 49,
+        "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -109075,7 +109129,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "ED73-2E6F-3AC1-B24E",
+      "stamp": "8F96-6143-DCFB-A249",
       "children": []
     },
     {
@@ -127992,5 +128046,5 @@
       "children": []
     }
   ],
-  "certificate_id": "164B-3369-433C-27E8"
+  "certificate_id": "0D7B-43B0-DED1-DBA6"
 }
