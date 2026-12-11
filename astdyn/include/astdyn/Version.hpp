@@ -3,8 +3,8 @@
 
 #define ASTDYN_VERSION_MAJOR 4
 #define ASTDYN_VERSION_MINOR 2
-#define ASTDYN_VERSION_PATCH 0
-#define ASTDYN_VERSION_STRING "4.2.0"
+#define ASTDYN_VERSION_PATCH 1
+#define ASTDYN_VERSION_STRING "4.2.1"
 
 namespace astdyn {
 

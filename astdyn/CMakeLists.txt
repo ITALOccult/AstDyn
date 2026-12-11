@@ -5,7 +5,7 @@ if(POLICY CMP0167)
 endif()
 
 project(OrbFit
-    VERSION 4.2.0
+    VERSION 4.2.1
     DESCRIPTION "High-precision Asteroid Dynamics Library"
     HOMEPAGE_URL "https://github.com/ITALOccult/AstDyn"
     LANGUAGES CXX C

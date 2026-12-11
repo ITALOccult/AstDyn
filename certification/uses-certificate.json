@@ -811,7 +811,7 @@
         1,
         20
       ],
-      "sha256": "3015e8c21dc5b12fd0da8b575f0234694d93f6d96c1e81fe8075f5d9fc6ac1ce",
+      "sha256": "2be8e33bd82c95bdbcf14ebceda861a22be39f66179e16bf4d60e034a02031d1",
       "metrics": {
         "length_lines": 20,
         "max_line_width": 64,
@@ -822,7 +822,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "70F1-80E7-5750-DF72",
+      "stamp": "0819-B525-BDBC-E9A2",
       "children": []
     },
     {
@@ -128844,5 +128844,5 @@
       "children": []
     }
   ],
-  "certificate_id": "8561-CBD3-22BB-F315"
+  "certificate_id": "6CCB-4EF8-CE72-101D"
 }
