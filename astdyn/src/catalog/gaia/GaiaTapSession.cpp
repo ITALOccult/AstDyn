@@ -9,14 +9,17 @@
 namespace ioc::gaia {
 
 TapRateLimiter::TapRateLimiter(int queries_per_minute)
-    : queries_per_minute_(queries_per_minute),
-      last_query_time_(std::chrono::steady_clock::now()) {}
+    : queries_per_minute_(queries_per_minute) {}
 
 void TapRateLimiter::wait_for_turn() {
     using std::chrono::milliseconds;
-    if (queries_per_minute_ <= 0) return;
+    // The first query has nobody to wait for.
+    if (queries_per_minute_ <= 0 || !last_query_time_) {
+        last_query_time_ = std::chrono::steady_clock::now();
+        return;
+    }
     auto elapsed_ms = std::chrono::duration_cast<milliseconds>(
-                          std::chrono::steady_clock::now() - last_query_time_)
+                          std::chrono::steady_clock::now() - *last_query_time_)
                           .count();
     long min_interval_ms = tap::MILLISECONDS_PER_MINUTE / queries_per_minute_;
     if (elapsed_ms < min_interval_ms) {

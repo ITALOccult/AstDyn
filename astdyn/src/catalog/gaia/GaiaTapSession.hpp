@@ -4,6 +4,7 @@
 #include <astdyn/catalog/gaia/types.h>
 
 #include <chrono>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -22,7 +23,7 @@ public:
 
 private:
     int queries_per_minute_;
-    std::chrono::steady_clock::time_point last_query_time_;
+    std::optional<std::chrono::steady_clock::time_point> last_query_time_;
 };
 
 /// One release of the Gaia archive with its query settings.

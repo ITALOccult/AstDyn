@@ -59198,11 +59198,11 @@
       "language": "cpp",
       "lines": [
         1,
-        62
+        65
       ],
-      "sha256": "2d765e783754646fcd3c7bbee8c64df4f90170fcb2ffe43cc1d828c30660ff98",
+      "sha256": "04b910ad280aa630dfccaebfc520925c3eb84086f22fffda5813b15721bfef42",
       "metrics": {
-        "length_lines": 62,
+        "length_lines": 65,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -59211,7 +59211,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "21A6-E3CD-C811-83FE",
+      "stamp": "27B0-4F87-7461-44F1",
       "children": [
         {
           "kind": "class",
@@ -59220,19 +59220,19 @@
           "language": "cpp",
           "lines": [
             11,
-            30
+            33
           ],
-          "sha256": "07e5f99ccc617c9e7d9fa50826e9cbc8424133c231f923bdd22df0d98ee5c071",
+          "sha256": "2b867cbc3db0642b212fa79a5c970637a505c246d0aea79fb1aefe8a716de70a",
           "metrics": {
             "method_count": 3,
-            "weighted_complexity": 5,
-            "length_lines": 20
+            "weighted_complexity": 6,
+            "length_lines": 23
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "0F24-4776-D888-C1B2",
+          "stamp": "9BFA-CDD4-82B7-1666",
           "children": [
             {
               "kind": "function",
@@ -59241,14 +59241,14 @@
               "language": "cpp",
               "lines": [
                 11,
-                13
+                12
               ],
-              "sha256": "cac6366ceb30cf606a9938c330caf8ddc0381d0a8c4c80d3509962abb5038b16",
+              "sha256": "c8f0c4fe47503085cc9f43c36665c1ef3f6d5f4c21896cfc42376f99e0251f90",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
-                "length_lines": 3,
-                "max_line_width": 59,
+                "length_lines": 2,
+                "max_line_width": 54,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -59258,7 +59258,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "143B-F650-91A3-6132",
+              "stamp": "84C4-C10B-7A3C-EC76",
               "children": []
             },
             {
@@ -59267,14 +59267,14 @@
               "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
               "language": "cpp",
               "lines": [
-                15,
-                26
+                14,
+                29
               ],
-              "sha256": "dbe42326b0c2e7b85fcc735512a93ffa7451150d5463b4c4ea37176a9b86220e",
+              "sha256": "b5b83cc01c054278fc908ac16395043e443115fdebda74f0445a65c7bcbe6dfd",
               "metrics": {
-                "cyclomatic_complexity": 3,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 0,
-                "length_lines": 12,
+                "length_lines": 16,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -59285,7 +59285,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8A73-357A-98E1-21DC",
+              "stamp": "6474-3397-CCF7-A4AA",
               "children": []
             },
             {
@@ -59294,8 +59294,8 @@
               "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
               "language": "cpp",
               "lines": [
-                28,
-                30
+                31,
+                33
               ],
               "sha256": "dca3afbb8c0274fc6688b60ac1408aede4b80fe48d3aaafbb848ff7566cd98a5",
               "metrics": {
@@ -59323,8 +59323,8 @@
           "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
           "language": "cpp",
           "lines": [
-            32,
-            60
+            35,
+            63
           ],
           "sha256": "60b0799edf9b97450fa5586bae25710330764a6b507674874958ebcf88b92d42",
           "metrics": {
@@ -59344,8 +59344,8 @@
               "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
               "language": "cpp",
               "lines": [
-                32,
-                37
+                35,
+                40
               ],
               "sha256": "ad1b906995375b63e8d7b306cac9a78a193fc7cccd8149d2181e705c86b61be2",
               "metrics": {
@@ -59371,8 +59371,8 @@
               "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                52
+                42,
+                55
               ],
               "sha256": "2f3cac0f231ab42597a726c79eacc34e0d6cb50784542bd914a03a829357d1fd",
               "metrics": {
@@ -59398,8 +59398,8 @@
               "path": "astdyn/src/catalog/gaia/GaiaTapSession.cpp",
               "language": "cpp",
               "lines": [
-                54,
-                60
+                57,
+                63
               ],
               "sha256": "46b4169e6243fbec6f04a0055eeb045c36bd81deb8c78fcbb72e62a076d0df04",
               "metrics": {
@@ -59430,12 +59430,12 @@
       "language": "cpp",
       "lines": [
         1,
-        47
+        48
       ],
-      "sha256": "7fb109d66c2e84dcae88e8cc9d74cccbc1fe94ea170c65b333938b0c2e067f3d",
+      "sha256": "3aeade7fe6986dcba748c3ac9c7d52647fa92476314b3e38240d09e6f8d01dba",
       "metrics": {
-        "length_lines": 47,
-        "max_line_width": 73,
+        "length_lines": 48,
+        "max_line_width": 74,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -59443,7 +59443,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "9058-C0E5-2DFD-7782",
+      "stamp": "349A-338E-BE39-6BB8",
       "children": []
     },
     {
@@ -126863,5 +126863,5 @@
       "children": []
     }
   ],
-  "certificate_id": "8E54-860D-7B0C-9D4C"
+  "certificate_id": "C480-D52B-E6CE-0744"
 }
