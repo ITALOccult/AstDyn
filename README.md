@@ -169,6 +169,28 @@ The complete examples are in [`astdyn/examples/basic/`](astdyn/examples/basic/RE
 - the astrometric position, as given by Horizons;
 - the orbit fit to AstDyS observations.
 
+## Covariance and fit partials
+
+Since version 4.2.0 the orbit uncertainty follows the same dynamics as the orbit. The state
+transition matrix Φ, used for the partial derivatives of the fit and for the covariance of a
+prediction, is integrated with the integrator chosen for the propagation and with the Jacobian
+of every enabled force (Sun, planets and Moon, solar and Earth J2, asteroid perturbers,
+relativity with its velocity partials, Yarkovsky and radiation pressure). Three keys of the
+engine configuration (`AstDynConfig::stm`, or the `stm` section of the configuration file)
+choose how:
+
+| Key | Default (4.2.0) | Other values |
+|---|---|---|
+| `stm.integrator` | `auto`: the propagation's integrator (RKF78, AAS with one central body, GRKN64), or a dedicated RKF78 when that integrator cannot carry the variational equations (RK4, SABA4, Gauss, Radau) | `propagator`: that integrator or an error; `dedicated`: always the RKF78 at 1e-11 |
+| `stm.jacobian` | `force_field`: `ForceField::acceleration_jacobian()`, every enabled force | `gravity`: Sun and planets as point masses; `numerical`: central differences of the whole derivative |
+| `stm.transport` | `integrator`: Φ and the state at closest approach from `AstDynEngine::transition_matrix()`; the second-order tensor Ψ still gives bias, skewness and the nonlinearity index | `tensor`: Φ from the state transition tensor's own AAS kernel |
+
+`stm.integrator: dedicated`, `stm.jacobian: gravity` and `stm.transport: tensor` give back the
+behaviour of versions up to 4.1.0. With the new defaults the fitted orbits do not change (the
+partials only steer the iterations: (203) Pompeja lands within 1e-12 AU, same RMS, same
+iterations) and the path uncertainty of the OWC events of 2026-12-25 changes by about 1e-7 in
+relative terms (see the 4.2.0 release notes).
+
 ## Searching for occultations
 
 ```bash

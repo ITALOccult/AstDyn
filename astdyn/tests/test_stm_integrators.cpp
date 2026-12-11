@@ -142,7 +142,7 @@ TEST(StmIntegrators, PropagatorIntegratorAndForceFieldJacobianMatchPhi) {
     numerical.use_force_field_jacobian = false;
     numerical.use_numerical_jacobian = true;
     STMSettings legacy;
-    legacy.use_propagator_integrator = true;
+    select_stm_jacobian(legacy, "gravity");
     const Matrix6d phi = stm_phi(propagator, coherent);
     // Central differences of the whole derivative at every step: every
     // term, with no analytic formula in common with the ForceField one.
@@ -180,6 +180,23 @@ TEST(StmIntegrators, RefusesIntegratorsWithoutVariationalEquations) {
         stm.set_integrator(std::make_shared<RKF78Integrator>(0.1, 1e-12)));
 }
 
+// Since 4.2.0 the defaults follow the propagation (Michele, 2026-12-11).
+TEST(StmIntegrators, DefaultsAreCoherentWithThePropagation) {
+    const STMSettings s;
+    EXPECT_TRUE(s.use_force_field_jacobian);
+    EXPECT_FALSE(s.use_numerical_jacobian);
+    EXPECT_TRUE(s.use_propagator_integrator);
+    EXPECT_TRUE(s.is_dedicated_fallback_allowed);
+    EXPECT_TRUE(s.is_transport_with_integrator);
+    const auto rk4 = std::make_shared<RK4Integrator>(0.1);
+    const auto rkf = std::make_shared<RKF78Integrator>(0.1, kTolerance);
+    EXPECT_FALSE(is_integrator_used_for_stm(s, rk4.get()));
+    EXPECT_TRUE(is_integrator_used_for_stm(s, rkf.get()));
+    STMSettings strict = s;
+    select_stm_integrator(strict, "propagator");
+    EXPECT_TRUE(is_integrator_used_for_stm(strict, rk4.get()));
+}
+
 TEST(StmIntegrators, ConfigurationNamesAreChecked) {
     STMSettings s;
     select_stm_jacobian(s, "force_field");
@@ -192,7 +209,11 @@ TEST(StmIntegrators, ConfigurationNamesAreChecked) {
     EXPECT_TRUE(s.use_propagator_integrator);
     EXPECT_THROW(select_stm_jacobian(s, "analitica"), std::invalid_argument);
     EXPECT_THROW(select_stm_integrator(s, "rkf78"), std::invalid_argument);
-    EXPECT_FALSE(s.is_transport_with_integrator);
+    select_stm_integrator(s, "auto");
+    EXPECT_TRUE(s.use_propagator_integrator);
+    EXPECT_TRUE(s.is_dedicated_fallback_allowed);
+    select_stm_integrator(s, "dedicated");
+    EXPECT_FALSE(s.use_propagator_integrator);
     select_stm_transport(s, "integrator");
     EXPECT_TRUE(s.is_transport_with_integrator);
     select_stm_transport(s, "tensor");
@@ -203,10 +224,11 @@ TEST(StmIntegrators, ConfigurationNamesAreChecked) {
 // The partials only steer the iterations: the converged orbit is set by the
 // residuals, so the coherent STM must land on the same solution.
 void expect_same_fit(IntegratorType type) {
-    const AstDynConfig legacy = pompeja_config(type);
-    AstDynConfig coherent = legacy;
+    AstDynConfig legacy = pompeja_config(type);
+    select_stm_integrator(legacy.stm, "dedicated");
+    select_stm_jacobian(legacy.stm, "gravity");
+    AstDynConfig coherent = pompeja_config(type);
     select_stm_integrator(coherent.stm, "propagator");
-    select_stm_jacobian(coherent.stm, "force_field");
     const auto a = fit_pompeja(legacy);
     const auto b = fit_pompeja(coherent);
     ASSERT_TRUE(a.converged);
@@ -270,16 +292,16 @@ TEST(StmIntegrators, AasAndGrknFollowTheForceFieldJacobian) {
 
 namespace {
 
-AstDynEngine covariance_engine(const char* spk) {
+AstDynEngine covariance_engine(const char* spk,
+                               IntegratorType type = IntegratorType::RKF78) {
     AstDynEngine engine;
     AstDynConfig config = engine.config();
     config.verbose = false;
     config.ephemeris_type = EphemerisType::DE441;
     config.ephemeris_file = env_file("ASTDYN_EPHEMERIS_PATH");
-    config.integrator_type = IntegratorType::RKF78;
+    config.integrator_type = type;
     config.tolerance = kTolerance;
     config.propagator_settings = full_forces(spk);
-    select_stm_transport(config.stm, "integrator");
     engine.set_config(config);
     return engine;
 }
@@ -309,4 +331,26 @@ TEST(StmIntegrators, EngineTransitionMatrixAgreesWithTheTensor) {
               << ", posizione " << err_pos << " AU\n";
     EXPECT_LT(err_phi, 1e-5);
     EXPECT_LT(err_pos, 1e-8);
+}
+
+// RK4 (the engine's default integrator) cannot carry the STM: with the
+// default "auto" the dedicated RKF78 takes over, "propagator" refuses it.
+TEST(StmIntegrators, EngineFallsBackToTheDedicatedRkf78) {
+    const char* spk = env_file("ASTDYN_ASTEROID_SPK");
+    if (!env_file("ASTDYN_EPHEMERIS_PATH") || !spk)
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH or ASTDYN_ASTEROID_SPK not set";
+    AstDynEngine engine = covariance_engine(spk, IntegratorType::RK4);
+    const auto x0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_au_aud(
+        time::EpochTDB::from_mjd(kT0), initial_state());
+    const auto t1 = time::EpochTDB::from_mjd(kT0 + kSpanDays);
+    const auto fallback = engine.transition_matrix(x0, t1);
+    AstDynEngine reference = covariance_engine(spk);
+    const double err =
+        relative_error(fallback.phi, reference.transition_matrix(x0, t1).phi);
+    std::cout << "Phi con RK4 configurato (RKF78 dedicato): " << err << "\n";
+    EXPECT_LT(err, 1e-6);
+    AstDynConfig strict = engine.config();
+    select_stm_integrator(strict.stm, "propagator");
+    engine.set_config(strict);
+    EXPECT_THROW(engine.transition_matrix(x0, t1), std::invalid_argument);
 }

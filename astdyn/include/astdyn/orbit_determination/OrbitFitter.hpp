@@ -42,15 +42,15 @@ public:
      * @brief How the partial derivatives are integrated.
      *
      * @param integrator Integrator of the STM when
-     *        settings.use_propagator_integrator is set (normally a new
-     *        instance of the propagation's one); ignored otherwise, and the
-     *        dedicated RKF78 stays.
-     * @throws std::invalid_argument when that integrator cannot carry the STM.
+     *        is_integrator_used_for_stm() says so (normally a new instance
+     *        of the propagation's one); otherwise the dedicated RKF78 stays.
+     * @throws std::invalid_argument when stm.integrator is "propagator" and
+     *         that integrator cannot carry the STM.
      */
     void configure_stm(const STMSettings& settings,
                        std::shared_ptr<propagation::Integrator> integrator) {
         stm_->apply_settings(settings);
-        if (settings.use_propagator_integrator)
+        if (is_integrator_used_for_stm(settings, integrator.get()))
             stm_->set_integrator(std::move(integrator));
     }
 

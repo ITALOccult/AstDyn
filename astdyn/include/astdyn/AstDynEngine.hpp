@@ -116,12 +116,12 @@ public:
 
     /**
      * @brief Phi(t, t0) and the state at @p t from @p x0, with a new
-     *        instance of the configured integrator and the Jacobian of
-     *        covariance_forces() (or the numerical one when
-     *        stm.jacobian = numerical). Map a covariance with
-     *        STMResult::map_covariance.
-     * @throws std::invalid_argument for integrators that cannot carry the
-     *         matrix (SABA4).
+     *        instance of the configured integrator (stm.integrator decides,
+     *        as in the fit) and the Jacobian of covariance_forces() (or the
+     *        numerical one when stm.jacobian = numerical). Map a covariance
+     *        with STMResult::map_covariance.
+     * @throws std::invalid_argument with stm.integrator = propagator and an
+     *         integrator that cannot carry the matrix (RK4, SABA4).
      */
     orbit_determination::STMResult<core::ECLIPJ2000> transition_matrix(
         const physics::CartesianStateTyped<core::ECLIPJ2000>& x0,

@@ -32,7 +32,9 @@ AstDynEngine::transition_matrix(
     orbit_determination::StateTransitionMatrix<core::ECLIPJ2000> stm(
         propagator, ephemeris_);
     stm.apply_settings(settings);
-    stm.set_integrator(integrator);
+    if (orbit_determination::is_integrator_used_for_stm(settings,
+                                                        integrator.get()))
+        stm.set_integrator(integrator);
     return stm.compute(x0, t);
 }
 
