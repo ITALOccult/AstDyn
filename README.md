@@ -46,23 +46,81 @@ the default force model omits them. That explains the larger Bennu values.
 The unit tests that need external data skip with a message when it is missing; with the data
 installed, all of them pass on the three platforms below.
 
-## Supported platforms
+## Building on macOS, Linux and Windows
 
-AstDyn and `ioccultcalc` build and pass the same checks on Linux, macOS and Windows. All
-platforms use the same floating-point settings (`-ffp-contract=off`), so they give the same
-numbers: for the two OWC events of 2026-12-25 the occelmnt XML written on Windows and on
-Linux is identical byte for byte apart from the computation date in `<ID>`, and the JSON differs
-only by rounding (1e-11 to 1e-15 relative).
+AstDyn and its programs build from the same sources on the three platforms, with CMake and a
+C++23 compiler (GCC 13+ or Clang 16+). All of them use the same floating-point settings
+(`-ffp-contract=off`), so they give the same numbers.
 
-| Platform | Compiler | Checked on | Result |
-|---|---|---|---|
-| macOS 14+ (arm64) | Apple Clang (Xcode) | MacBook Air M-series | all unit tests; validation 166/166 PASS |
-| Linux (x86-64) | GCC 13.3, CMake 3.28 | Ubuntu 24.04.4 | 275/275 unit tests; validation 166/166 PASS; off-line OWC run with no network access |
-| Windows 11 (x86-64) | MSYS2 UCRT64, GCC 16.2 | laptop, 2026-12-10 | 322/322 `ctest`; validation 166/166 PASS; off-line OWC run identical to Linux |
+**macOS** (Apple Clang from Xcode, Homebrew libraries):
 
-**Visual Studio (MSVC) is not supported yet.** It needs Visual Studio 2022 17.3 or later
-(`<expected>`), and the code still uses `constexpr` math functions that MSVC rejects. On Windows,
-use MSYS2/MinGW-w64 GCC as described in [`docs/INSTALL.md`](docs/INSTALL.md).
+```bash
+brew install cmake boost eigen nlohmann-json sqlite libxml2 libomp
+git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
+cmake --build build -j
+```
+
+**Linux** (Debian or Ubuntu; other distributions need the same libraries):
+
+```bash
+sudo apt install build-essential cmake libboost-program-options-dev libcurl4-openssl-dev \
+    libxml2-dev zlib1g-dev libsqlite3-dev libeigen3-dev nlohmann-json3-dev
+git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
+cmake --build build -j
+```
+
+On a machine with little memory (3 GB), add `-DASTDYN_BUILD_SHARED=OFF` and build with `-j2`.
+If Boost or CURL are in a private prefix, pass it with `-DCMAKE_PREFIX_PATH=<prefix>`.
+
+**Windows** (MSYS2, in the **UCRT64** shell; the package list is in
+[`docs/INSTALL.md`](docs/INSTALL.md)): the same `git clone`, `cmake` and `cmake --build`
+commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile where
+`ioccultcalc_setup.py` installs the data: set `ASTDYN_EPHEMERIS_DIR` (and the variables of
+[`docs/INSTALL.md`](docs/INSTALL.md) §4) to that folder before running `ctest`.
+**Visual Studio (MSVC) is not supported yet**: it rejects some `constexpr` math functions.
+
+Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
+external data and `ctest --test-dir build` runs the tests.
+
+### Checked on version 4.0.0
+
+Release build from scratch with tests, examples and validation, then `ctest` with the external
+data installed and the frozen validation (`astdyn/validation/run_validation.py`):
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25 |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 382/382, none skipped | 166/166 PASS | (9091) +0.087 km, (420248) +0.176 km vs OWC |
+| Linux (x86-64), Ubuntu | GCC 15.2, CMake 3.31 | 382/382, none skipped | 166/166 PASS | same values as macOS |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2, CMake 4.5 | 382/382; one test skipped (it needs POSIX sockets) | 166/166 PASS | same values as macOS |
+
+The four `event` results of the validation (time of closest approach, impact parameter, shadow
+speed, 1σ for (9091) and (420248), JPL and AstDyS orbits) are identical on the three platforms
+to the printed digits, except one impact parameter that differs by 0.1 m between Linux and the
+other two (847.3991 vs 847.3992 km).
+
+## Code certification
+
+Every method, class and source file of the library, of the distributed programs
+(`ioccultcalc`, `bsp_info`, `satellite_band`, `ioccultcalc_setup.py`,
+`scarica_gaia_satelliti.py`), of the validation and of the basic examples is certified
+**Gold** with [uses-certifier](https://github.com/manvalan/uses-certifier) against the rules of
+[uses-rules](https://github.com/manvalan/uses-rules): 712 files out of 712. Gold means, among
+other rules: methods of at most 24 lines, cyclomatic complexity at most 7, at most 4
+parameters, nesting at most 3; classes of at most 12 methods and 7 fields; lines of at most 80
+characters; no magic numbers outside constants files; documentation on public functions and
+classes. The certificate, `certification/uses-certificate.json`, holds the code of every
+element and is committed with the sources; `uses-certifier check` verifies that it still
+matches the code:
+
+```bash
+pip install git+https://github.com/manvalan/uses-certifier
+uses-certifier fetch-rules
+uses-certifier check      # prints "Certification check OK"
+```
+
+How to keep the code Gold when changing it is in [`AGENTS.md`](AGENTS.md).
 
 ## Quick start
 
@@ -94,7 +152,8 @@ config.propagator_settings.include_relativity = true;
 
 // (9091), AstDyS orbit at MJD 61200: a [AU], e, i, node, argument of perihelion, M [deg]
 auto orbit = astdyn::physics::KeplerianStateTyped<astdyn::core::ECLIPJ2000>::from_traditional(
-    astdyn::time::EpochTDB::from_mjd(61200.0), 2.442200601, 0.205027150, 2.411258, 180.319004, 141.382167, 72.676114);
+    astdyn::time::EpochTDB::from_mjd(61200.0),
+    {2.442200601, 0.205027150, 2.411258, 180.319004, 141.382167, 72.676114});
 
 astdyn::AstDynEngine engine(config);
 engine.set_initial_orbit(orbit);
