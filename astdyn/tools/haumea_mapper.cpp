@@ -49,7 +49,7 @@ int main() {
         double mu = constants::GM_SUN * 1e9;
         
         auto epoch0 = time::EpochTDB::from_jd(2461164.5);
-        auto cart0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(epoch0, dX*1000.0, dY*1000.0, dZ*1000.0, dVX*1000.0, dVY*1000.0, dVZ*1000.0, mu);
+        auto cart0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(epoch0, {dX*1000.0, dY*1000.0, dZ*1000.0, dVX*1000.0, dVY*1000.0, dVZ*1000.0}, physics::GravitationalParameter::from_si(mu));
         engine.set_initial_orbit(propagation::cartesian_to_keplerian(cart0));
         
         // 3. Target Star (Equatorial ICRF)

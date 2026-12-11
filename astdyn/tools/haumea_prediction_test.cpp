@@ -41,8 +41,9 @@ int main() {
         
         auto epoch0 = time::EpochTDB::from_jd(2461164.5);
         auto cart0_ecl = physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
-            epoch0, dX * km_to_m, dY * km_to_m, dZ * km_to_m,
-            dVX * km_to_m, dVY * km_to_m, dVZ * km_to_m, constants::GM_SUN * 1e9
+            epoch0, {dX * km_to_m, dY * km_to_m, dZ * km_to_m,
+            dVX * km_to_m, dVY * km_to_m, dVZ * km_to_m},
+            physics::GravitationalParameter::from_si(constants::GM_SUN * 1e9)
         );
         engine.set_initial_orbit(propagation::cartesian_to_keplerian(cart0_ecl));
         
