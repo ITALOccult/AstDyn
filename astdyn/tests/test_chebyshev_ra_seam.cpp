@@ -8,6 +8,7 @@
  * noon. Stars near the path that day were never found.
  */
 #include <astdyn/catalog/CatalogIntegration.hpp>
+#include <astdyn/io/NetworkPolicy.hpp>
 #include <astdyn/pipeline/Pipeline.hpp>
 #include <gtest/gtest.h>
 
@@ -24,11 +25,23 @@ double wrapped_difference_deg(double a_deg, double b_deg) {
     return std::remainder(a_deg - b_deg, 360.0);
 }
 
+/// The session turns the process-wide offline mode on: later tests in the
+/// same process must find it as it was.
+class OfflineModeRestorer {
+public:
+    OfflineModeRestorer() : was_offline_(io::is_offline_mode()) {}
+    ~OfflineModeRestorer() { io::set_offline_mode(was_offline_); }
+
+private:
+    bool was_offline_;
+};
+
 }  // namespace
 
 TEST(ChebyshevRaSeam, DayCrossingZeroHoursFitsContinuousRa) {
     const char* ephemeris = std::getenv("ASTDYN_EPHEMERIS_PATH");
     if (!ephemeris) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH not set";
+    const OfflineModeRestorer restore_offline_mode;
     pipeline::SessionOptions options;
     options.planetary_ephemeris_file = ephemeris;
     options.is_offline = true;

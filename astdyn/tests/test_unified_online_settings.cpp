@@ -4,6 +4,7 @@
 #include "../src/catalog/gaia/UnifiedCatalogState.hpp"
 
 #include <astdyn/catalog/gaia/gaia_client.h>
+#include <astdyn/io/NetworkPolicy.hpp>
 #include <gtest/gtest.h>
 
 #include <chrono>
@@ -74,6 +75,9 @@ private:
 }  // namespace
 
 TEST(UnifiedOnlineSettings, TimeoutBoundsTheWaitForASilentServer) {
+    // The client must reach the network even if an earlier test in this
+    // process left offline mode on.
+    astdyn::io::set_offline_mode(false);
     SilentServer server;
     ioc::gaia::UnifiedCatalogState state;
     Fields fields = online_fields(server.url(), "1");
