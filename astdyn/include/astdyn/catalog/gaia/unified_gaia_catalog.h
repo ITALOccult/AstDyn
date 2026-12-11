@@ -49,8 +49,9 @@ struct GaiaCatalogConfig {
     std::string compressed_file_path;  // Required for COMPRESSED_V2
 
     // Online configuration
-    std::string server_url;    // Custom server URL (optional)
-    int timeout_seconds = 30;  // Network timeout
+    // TAP sync URL (optional; empty = ESA Gaia Archive)
+    std::string server_url;
+    int timeout_seconds = 30;  // Network timeout of each request
     std::string api_key;       // API key if required
 
     // Performance settings
@@ -226,6 +227,7 @@ public:
      * {
      *   "catalog_type": "online_esa",
      *   "timeout_seconds": 30,
+     *   "server_url": "https://gea.esac.esa.int/tap-server/tap/sync",
      *   "log_level": "info"
      * }
      */

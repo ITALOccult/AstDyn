@@ -94,9 +94,12 @@ bool open_sqlite(CatalogBackends& backends, const std::string& db_path) {
     }
 }
 
-bool open_online(CatalogBackends& backends) {
+bool open_online(CatalogBackends& backends, const GaiaCatalogConfig& config) {
     try {
         backends.online = std::make_unique<GaiaClient>();
+        backends.online->setTimeout(config.timeout_seconds);
+        if (!config.server_url.empty())
+            backends.online->setTapUrl(config.server_url);
         return true;
     } catch (const std::exception& error) {
         report_failure("online client", error);

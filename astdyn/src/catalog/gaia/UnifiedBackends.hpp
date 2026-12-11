@@ -39,7 +39,9 @@ struct CatalogBackends {
 bool open_multifile(CatalogBackends& backends, const GaiaCatalogConfig& config);
 bool open_compressed(CatalogBackends& backends, const std::string& path);
 bool open_sqlite(CatalogBackends& backends, const std::string& path);
-bool open_online(CatalogBackends& backends);
+/// The online client uses the configured timeout and, when given, the
+/// configured server URL.
+bool open_online(CatalogBackends& backends, const GaiaCatalogConfig& config);
 
 /// Stars of the cone from the catalogue of `type`, before the common
 /// magnitude and parallax filters. Throws for VizieR (not implemented).

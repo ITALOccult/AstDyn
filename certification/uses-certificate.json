@@ -28,7 +28,7 @@
       "gold": 649
     },
     "function": {
-      "gold": 3444
+      "gold": 3445
     }
   },
   "failures": {},
@@ -5341,11 +5341,11 @@
       "language": "cpp",
       "lines": [
         1,
-        160
+        167
       ],
-      "sha256": "42443408ac2fb15e514f1afa53b9701492e366af17d285be37a0d86bb6ce56c6",
+      "sha256": "816d449afa279c296f883aa9464481b10893c083ee4e4ae69133ae3eee544125",
       "metrics": {
-        "length_lines": 160,
+        "length_lines": 167,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -5354,7 +5354,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "102A-62D7-3CA2-37E3",
+      "stamp": "369F-10D8-D4CA-5725",
       "children": []
     },
     {
@@ -6801,11 +6801,11 @@
       "language": "cpp",
       "lines": [
         1,
-        349
+        351
       ],
-      "sha256": "e3b8621f1b43f758ae07c60bdaeba133a84b382b8bb3061292ff9436f4ef50c7",
+      "sha256": "4c4eab6a7b519777e60f5fbdf1d0bf8a611de62823a240348e08baa669b561b3",
       "metrics": {
-        "length_lines": 349,
+        "length_lines": 351,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -6814,7 +6814,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "04C9-BEFB-6DDA-8F32",
+      "stamp": "A683-3CEA-6BCD-B0C1",
       "children": []
     },
     {
@@ -63280,12 +63280,12 @@
       "language": "cpp",
       "lines": [
         1,
-        111
+        114
       ],
-      "sha256": "44ef44e7e32de326678840f7208f93a623b83d8def825bf1dba1b7a85ebdf8ea",
+      "sha256": "556c3184e517d77404a26464751563e0d1d16a60c20761943ebb1ea28cfeba02",
       "metrics": {
-        "length_lines": 111,
-        "max_line_width": 77,
+        "length_lines": 114,
+        "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -63293,7 +63293,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "E570-7893-8557-62C0",
+      "stamp": "C532-0B5E-A43B-0FC5",
       "children": [
         {
           "kind": "class",
@@ -63302,19 +63302,19 @@
           "language": "cpp",
           "lines": [
             27,
-            105
+            108
           ],
-          "sha256": "ae9bae675f0f20b0add1c7da049beb15d732b7cc20a63311f71f426d8de5835b",
+          "sha256": "e39095bfa3a344c549dbf5064a29b86188d9dd245d8494ad46e086fcf9724f6e",
           "metrics": {
             "method_count": 7,
-            "weighted_complexity": 18,
-            "length_lines": 79
+            "weighted_complexity": 19,
+            "length_lines": 82
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "E19E-4D92-4734-985C",
+          "stamp": "DEEB-EDD6-F7A9-C04D",
           "children": [
             {
               "kind": "function",
@@ -63485,14 +63485,14 @@
               "language": "cpp",
               "lines": [
                 97,
-                105
+                108
               ],
-              "sha256": "a1d213693cb98256ab658121c7f07b69d8417c040736d2ba9f73a840a45671b8",
+              "sha256": "6f6d1d8f90f9b8442bc61b0a57660e72a7027e489dd0d9ddfac5ccec73af8c3a",
               "metrics": {
-                "cyclomatic_complexity": 2,
-                "parameter_count": 1,
-                "length_lines": 9,
-                "max_line_width": 57,
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 78,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -63502,7 +63502,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0652-D3F0-CFF2-4C08",
+              "stamp": "F297-DE06-63F8-D6BB",
               "children": []
             }
           ]
@@ -63516,11 +63516,11 @@
       "language": "cpp",
       "lines": [
         1,
-        59
+        61
       ],
-      "sha256": "b4cbf3832928a2eb771211f4d6c0e15a6dea28cd43b18449c021c79ecaab37ab",
+      "sha256": "9dc7b27aa7c79c4816e8d192ce9c3e8845be7e57f5f624f7cc0797df6c4ad178",
       "metrics": {
-        "length_lines": 59,
+        "length_lines": 61,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -63529,7 +63529,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "114D-8F5E-AACF-022C",
+      "stamp": "13BD-B2CB-3D0B-BBA0",
       "children": []
     },
     {
@@ -63964,11 +63964,11 @@
       "language": "cpp",
       "lines": [
         1,
-        71
+        73
       ],
-      "sha256": "3a92a3b07fabc82a2644ee389db10de299a13ca01cd7b45751afaab961e4a2a9",
+      "sha256": "1af623d1a09cca3f9f7544dc7e59a7e3af5097f6dc94ae9a317d0609d8b0736f",
       "metrics": {
-        "length_lines": 71,
+        "length_lines": 73,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
@@ -63977,7 +63977,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "DB16-5FEC-6C6D-FD42",
+      "stamp": "2530-C9F1-9317-6704",
       "children": [
         {
           "kind": "class",
@@ -63986,19 +63986,19 @@
           "language": "cpp",
           "lines": [
             12,
-            44
+            46
           ],
-          "sha256": "e1728e0132b80516451874e1858fd49bb349af295ec257b02e9b864b4a489148",
+          "sha256": "4c8c34233f6278cc5bef435d522bc7cf1a431a6051847ba270da510dfdc3112d",
           "metrics": {
             "method_count": 5,
-            "weighted_complexity": 7,
-            "length_lines": 33
+            "weighted_complexity": 8,
+            "length_lines": 35
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "4744-F647-CE1F-CBE6",
+          "stamp": "E00A-90B4-8075-BAB4",
           "children": [
             {
               "kind": "function",
@@ -64088,13 +64088,13 @@
               "language": "cpp",
               "lines": [
                 32,
-                37
+                39
               ],
-              "sha256": "573a1b95f16fc284c544b73b24c71e985c38d2ad6db13168b2b09d8c98b3032c",
+              "sha256": "c62ebc656fd9bc135025a161954c0cf5f85a397f1fec38ff81706aac3be91ca2",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 2,
-                "length_lines": 6,
+                "length_lines": 8,
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -64105,7 +64105,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "629C-D3EA-4A7D-1D21",
+              "stamp": "E9CE-5D9A-081D-33CF",
               "children": []
             },
             {
@@ -64114,8 +64114,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedConfigure.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                44
+                41,
+                46
               ],
               "sha256": "a15428b8ca9a16f6f41b3d42060b3ea11a9003ce1d1ad36e5c4f33809da33d8e",
               "metrics": {
@@ -64143,8 +64143,8 @@
           "path": "astdyn/src/catalog/gaia/UnifiedConfigure.cpp",
           "language": "cpp",
           "lines": [
-            62,
-            69
+            64,
+            71
           ],
           "sha256": "34d933b97a10a15e0b13574d3d3b1fc909420ac300dc90c1dd35400c34da2870",
           "metrics": {
@@ -64164,8 +64164,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedConfigure.cpp",
               "language": "cpp",
               "lines": [
-                62,
-                69
+                64,
+                71
               ],
               "sha256": "53b9ec55bc1b2701dfa7301b337847f91fe744db3d3052ca40833db03bb79bb2",
               "metrics": {
@@ -67302,11 +67302,11 @@
       "language": "cpp",
       "lines": [
         1,
-        101
+        105
       ],
-      "sha256": "c26885dadbdb57ec2d7c81c7b69c99d896639710baa081f73a560adf273cfcb8",
+      "sha256": "064073dbe24324906e7b2276408a8b7ef3cd61724d5b2c3e27c7d99bb0d49aec",
       "metrics": {
-        "length_lines": 101,
+        "length_lines": 105,
         "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
@@ -67315,7 +67315,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2AB9-07F6-9B2D-BEE6",
+      "stamp": "C5C8-5FA0-80BB-7ABD",
       "children": [
         {
           "kind": "class",
@@ -67374,19 +67374,19 @@
           "language": "cpp",
           "lines": [
             22,
-            60
+            64
           ],
-          "sha256": "b373ba3e0907ddef48ba587422b123c2f5132aa22868818905137ccd18730e4e",
+          "sha256": "e27982369f895f3a810a1623a56ef16db4c1726cf5c981017f68853b43952e9c",
           "metrics": {
-            "method_count": 8,
-            "weighted_complexity": 8,
-            "length_lines": 39
+            "method_count": 9,
+            "weighted_complexity": 9,
+            "length_lines": 43
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "7518-0C74-CCCB-8911",
+          "stamp": "CD5A-3130-50A6-6BCC",
           "children": [
             {
               "kind": "function",
@@ -67471,12 +67471,39 @@
             },
             {
               "kind": "function",
-              "name": "ioc::gaia::GaiaClientSettings::setMaxRetries",
+              "name": "ioc::gaia::GaiaClientSettings::setTapUrl",
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
                 41,
                 43
+              ],
+              "sha256": "525188678f4275129e74972924207d642cd76727c4cabb043a45cb35daf94336",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 60,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "FC1F-4945-9FF5-1BEB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "ioc::gaia::GaiaClientSettings::setMaxRetries",
+              "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                47
               ],
               "sha256": "f4b5ec3ba042dc4c115006ed387358dea95a3e921e99cdc109d3b70dc743887d",
               "metrics": {
@@ -67502,8 +67529,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                45,
-                47
+                49,
+                51
               ],
               "sha256": "4a7f09bcff7c7fa0091082e37ca11686ccd1343671d207e3226ac7e6464fc018",
               "metrics": {
@@ -67529,8 +67556,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                49,
-                51
+                53,
+                55
               ],
               "sha256": "03a5e1a842b63b57555e5295fcb1e621e137561da2f3bfd5028675782225128e",
               "metrics": {
@@ -67556,8 +67583,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                53,
-                55
+                57,
+                59
               ],
               "sha256": "9acbe7e8c8dd7cb8ce2370d4a1d237c05d3f64763ccfc88f659c49f5f92ebefa",
               "metrics": {
@@ -67583,8 +67610,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                57,
-                60
+                61,
+                64
               ],
               "sha256": "c09d4c0c1f9e327007b9070aa733c78dbb1177415318d4f8870025cc4baf388c",
               "metrics": {
@@ -67612,8 +67639,8 @@
           "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
           "language": "cpp",
           "lines": [
-            62,
-            98
+            66,
+            102
           ],
           "sha256": "7e51138110577f482b5466bd35b5cfa64cac5ec1603c946882ad6c18b3356f86",
           "metrics": {
@@ -67633,8 +67660,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                62,
-                62
+                66,
+                66
               ],
               "sha256": "64f5167a8217a50797b38b32a91d19319dc35ed23350d90490c8dbae2c4a8c60",
               "metrics": {
@@ -67660,8 +67687,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                64,
-                73
+                68,
+                77
               ],
               "sha256": "4d9ac07831b0fd24498ada36cb01495f0a257fa4020ca78bd5aad2cb15a44ed5",
               "metrics": {
@@ -67683,7 +67710,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 64,
+                  "line": 68,
                   "suppressed": false
                 }
               ],
@@ -67699,8 +67726,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                75,
-                79
+                79,
+                83
               ],
               "sha256": "97b6810978598b0f0a8a41573360aca546bbcb54d850730ef89b9b85d7578f15",
               "metrics": {
@@ -67726,8 +67753,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                81,
-                83
+                85,
+                87
               ],
               "sha256": "4785e8251674f66a40f1b6e49db0b1189fedf9117869c1f68fc6966b70bdd60b",
               "metrics": {
@@ -67753,8 +67780,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                85,
-                89
+                89,
+                93
               ],
               "sha256": "7090a5c3f0cd45ea3248fd856e4414725d80f023717b9e2a1f233b85b6cbf712",
               "metrics": {
@@ -67780,8 +67807,8 @@
               "path": "astdyn/src/catalog/gaia/gaia_client.cpp",
               "language": "cpp",
               "lines": [
-                91,
-                98
+                95,
+                102
               ],
               "sha256": "0aee2a6363d99d8c5522ca3cf4ac6ef78b28d415b022970e5baba8e7155e09d1",
               "metrics": {
@@ -128228,5 +128255,5 @@
       "children": []
     }
   ],
-  "certificate_id": "52FB-711E-F1AF-7FAD"
+  "certificate_id": "21BD-4B90-F94B-1A33"
 }

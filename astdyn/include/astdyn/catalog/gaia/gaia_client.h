@@ -35,6 +35,13 @@ public:
     void setTimeout(int seconds);
 
     /**
+     * Set the TAP synchronous endpoint (default: the ESA Gaia Archive)
+     *
+     * @param url Full URL of the TAP "sync" service
+     */
+    void setTapUrl(const std::string& url);
+
+    /**
      * Set maximum number of retry attempts
      * Default: 3 retries
      *

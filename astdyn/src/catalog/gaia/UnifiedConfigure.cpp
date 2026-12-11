@@ -33,7 +33,9 @@ bool configure_online(UnifiedCatalogState& state, Fields& fields) {
     state.config.catalog_type = CatalogType::ONLINE_ESA;
     if (has_field(fields, "timeout_seconds"))
         state.config.timeout_seconds = std::stoi(fields["timeout_seconds"]);
-    return unified::open_online(state.backends);
+    if (has_field(fields, "server_url"))
+        state.config.server_url = fields["server_url"];
+    return unified::open_online(state.backends, state.config);
 }
 
 bool configure_sqlite(UnifiedCatalogState& state, Fields& fields) {

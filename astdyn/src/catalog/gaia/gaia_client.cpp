@@ -38,6 +38,10 @@ void GaiaClientSettings::setTimeout(int seconds) {
     session_->timeout_seconds = seconds;
 }
 
+void GaiaClientSettings::setTapUrl(const std::string& url) {
+    session_->tap_url = url;
+}
+
 void GaiaClientSettings::setMaxRetries(int max_retries) {
     session_->max_retries = max_retries;
 }
