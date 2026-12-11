@@ -63327,11 +63327,11 @@
       "language": "cpp",
       "lines": [
         1,
-        46
+        47
       ],
-      "sha256": "c71c71ae3fed05c3c9614352d04d17fccaea729dfe52ee30d3a7e5104f528608",
+      "sha256": "40debf18fa6d0fea9928c48f93f36e1ea7531366a3bf316d902039f031669eb6",
       "metrics": {
-        "length_lines": 46,
+        "length_lines": 47,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -63340,7 +63340,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "BED1-584E-2834-65E8",
+      "stamp": "4831-A5DC-3524-CF0B",
       "children": []
     },
     {
@@ -63984,11 +63984,11 @@
       "language": "cpp",
       "lines": [
         1,
-        135
+        138
       ],
-      "sha256": "b4d8f62b19e32e459d863b0baaaa0a4bfaa38a2f5dbc3a869815ce4b50c08827",
+      "sha256": "c87c5a6b0f8daf473a4819dedee1b87d206af5bb136ed45aae11457a4fa8446d",
       "metrics": {
-        "length_lines": 135,
+        "length_lines": 138,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -63997,7 +63997,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "7F50-C6D1-4B2D-1C3E",
+      "stamp": "FAAB-3E13-645C-21FC",
       "children": [
         {
           "kind": "class",
@@ -64005,20 +64005,20 @@
           "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
           "language": "cpp",
           "lines": [
-            24,
-            57
+            25,
+            60
           ],
-          "sha256": "3acf7bed168cfdac8be8af50407accb081aa2021be776ad82eabe4ebdaeffeb6",
+          "sha256": "1eba7d55730f479abb93646d6b4dcbfd839899b36dfd7c581f0a836ea8a56bb9",
           "metrics": {
             "method_count": 4,
             "weighted_complexity": 10,
-            "length_lines": 34
+            "length_lines": 36
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "E0DE-8E89-2383-6E83",
+          "stamp": "8E7A-7A38-1E51-33A1",
           "children": [
             {
               "kind": "function",
@@ -64026,8 +64026,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                24,
-                25
+                25,
+                26
               ],
               "sha256": "95b7c7fcd552440c395500a7226a2f2ab26f8af00ca01012cba190229993b89f",
               "metrics": {
@@ -64053,8 +64053,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                27,
-                36
+                28,
+                37
               ],
               "sha256": "1b21fb55e96a3417e3ae3d56817ea08de9e3b4f51039837d873ec90146968cd5",
               "metrics": {
@@ -64080,8 +64080,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                39,
-                44
+                40,
+                45
               ],
               "sha256": "0bd5aabd9e89d7e2587362830bd5389f89b5b0c303eef7e2a6c8c6199c3988df",
               "metrics": {
@@ -64107,14 +64107,14 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                47,
-                57
+                48,
+                60
               ],
-              "sha256": "b0b3fb02e7407af3b4e83d09be4c4f4c4fe6d0c99ee5ffcea36753c5f396c98b",
+              "sha256": "492ddbb7b9b6ce5deb75240d4c0bafc223614e28d53be6028c481bf1ccb90143",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 2,
-                "length_lines": 11,
+                "length_lines": 13,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -64125,7 +64125,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AFBA-CFC3-3392-EE5D",
+              "stamp": "D1C2-B361-1C52-ADD6",
               "children": []
             }
           ]
@@ -64136,8 +64136,8 @@
           "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
           "language": "cpp",
           "lines": [
-            64,
-            133
+            67,
+            136
           ],
           "sha256": "db8421450767a8b0476035282e5506ceb8d3cf10b5c171cfa34800f81bd300b0",
           "metrics": {
@@ -64157,8 +64157,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                64,
-                67
+                67,
+                70
               ],
               "sha256": "8db1c82ccb1bbbde99bfde98d66abba648ae37880a502d9abbb0003440de26d8",
               "metrics": {
@@ -64184,8 +64184,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                70,
-                83
+                73,
+                86
               ],
               "sha256": "ee6f257893076d55c8b79de54b76db66d6a9d4ed16fd9f58d1703bec19bad5c1",
               "metrics": {
@@ -64211,8 +64211,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                85,
-                94
+                88,
+                97
               ],
               "sha256": "dd48a4741c04a832a85e0b54ffcf0b9f7937cefb54b6c68be5a74f4139592c1e",
               "metrics": {
@@ -64238,8 +64238,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                120,
-                133
+                123,
+                136
               ],
               "sha256": "5585d1b0d1a96f961e8e22fdc6ebeb102ad378a93e22d5cabe1624b36409e2dc",
               "metrics": {
@@ -64267,8 +64267,8 @@
           "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
           "language": "cpp",
           "lines": [
-            102,
-            115
+            105,
+            118
           ],
           "sha256": "e766a063ddc005bff20a21b0bee4b51f2c3f383dade12e843a219fb6cbf8b726",
           "metrics": {
@@ -64288,8 +64288,8 @@
               "path": "astdyn/src/catalog/gaia/UnifiedCorridor.cpp",
               "language": "cpp",
               "lines": [
-                102,
-                115
+                105,
+                118
               ],
               "sha256": "718f7cd01e509071c5acd99fe1364f54f66002e53df8d7bfff5f97ad7d636d5b",
               "metrics": {
@@ -126863,5 +126863,5 @@
       "children": []
     }
   ],
-  "certificate_id": "EE8B-E4A8-77F8-933B"
+  "certificate_id": "7833-89B2-DB68-5378"
 }

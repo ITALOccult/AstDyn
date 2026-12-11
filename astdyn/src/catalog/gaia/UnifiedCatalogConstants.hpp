@@ -7,6 +7,7 @@
 namespace ioc::gaia::unified {
 
 inline constexpr double DEG_TO_RAD = M_PI / 180.0;
+inline constexpr double FULL_TURN_DEG = 360.0;
 
 /// Corridor covering: cone radius >= 0.35 deg, scaled with the width. Small
 /// cones are cheaper than wide ones: a query costs the square of its radius.
