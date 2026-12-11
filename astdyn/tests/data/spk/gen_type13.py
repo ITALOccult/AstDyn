@@ -1,10 +1,10 @@
-# Usage: python3 gen_type13.py type13_de440s.bsp type13_de440s_ref.txt (needs spiceypy)
+# Usage: python3 gen_type13.py type13_de440s.bsp type13_de440s_ref.txt de440s.bsp
+# (needs spiceypy)
 # Test fixture: SPK type 13 segments of real DE440s states (Mars and Jupiter
 # barycentres w.r.t. the SSB, daily, 110 states so the epoch directory is
 # present), written with SPICE spkw13; reference states from SPICE spkezr.
 import spiceypy as s, os, sys
-de = '/home/claude/data/ephemerides/de440s.bsp'
-out = sys.argv[1]; ref = sys.argv[2]
+out = sys.argv[1]; ref = sys.argv[2]; de = sys.argv[3]
 s.furnsh(de)
 t0 = (2461041.5 - 2451545.0) * 86400.0  # 2026-01-01 0h TDB
 n = 110; step = 86400.0

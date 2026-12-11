@@ -208,6 +208,10 @@ astdyn/src/io/OccultationJSONIO.cpp
 astdyn/src/io/OccultationXMLIO.cpp
 astdyn/src/io/ParserFactory.cpp
 astdyn/src/io/SPKReader.cpp
+astdyn/src/io/SpkDifferenceLines.cpp
+astdyn/src/io/SpkDifferenceLines.hpp
+astdyn/src/io/SpkEpochs.cpp
+astdyn/src/io/SpkEpochs.hpp
 astdyn/src/math/LambertSolver.cpp
 astdyn/src/math/LinearAlgebra.cpp
 astdyn/src/math/MathUtils.cpp
@@ -256,6 +260,12 @@ astdyn/tests/data/820987.rwo
 astdyn/tests/data/app_config_bennu.yaml
 astdyn/tests/data/finals2000A_extract.all
 astdyn/tests/data/pompeja_203_recent100.rwo
+astdyn/tests/data/spk/gen_type13.py
+astdyn/tests/data/spk/gen_type21.py
+astdyn/tests/data/spk/type13_de440s.bsp
+astdyn/tests/data/spk/type13_de440s_ref.txt
+astdyn/tests/data/spk/type21_spice.bsp
+astdyn/tests/data/spk/type21_spice_ref.txt
 astdyn/tests/test_astdyn_engine.cpp
 astdyn/tests/test_asteroid_perturbations.cpp
 astdyn/tests/test_celestial_to_terrestrial_erfa.cpp
@@ -267,6 +277,7 @@ astdyn/tests/test_eq1_parser.cpp
 astdyn/tests/test_external_validation.cpp
 astdyn/tests/test_force_field_gradient.cpp
 astdyn/tests/test_force_field_jacobian.cpp
+astdyn/tests/test_spk_types_13_21.cpp
 astdyn/tests/test_stm_integrators.cpp
 astdyn/tests/test_frame_types.cpp
 astdyn/tests/test_gaia_to_johnson.cpp
@@ -289,6 +300,7 @@ astdyn/tests/test_rwo_parser.cpp
 astdyn/tests/test_stt.cpp
 astdyn/tests/test_time.cpp
 astdyn/tests/test_types.cpp
+astdyn/tests/test_unified_online_settings.cpp
 astdyn/tests/test_utils.cpp
 
 ## Tools: ioccultcalc, bsp_info and the data installer
