@@ -622,6 +622,7 @@ astdyn/src/engine/AstDynEngineFit.cpp
 astdyn/src/engine/AstDynEngineOrbit.cpp
 astdyn/src/engine/AstDynEngineQueries.cpp
 astdyn/src/engine/AstDynEngineReport.cpp
+astdyn/src/engine/AstDynEngineCovariance.cpp
 astdyn/src/ephemeris/AsteroidElementTables.hpp
 astdyn/src/ephemeris/AsteroidPerturbationConstants.hpp
 astdyn/src/ephemeris/AsteroidPerturberSets.cpp

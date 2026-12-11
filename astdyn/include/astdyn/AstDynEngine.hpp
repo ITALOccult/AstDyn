@@ -108,6 +108,25 @@ public:
         return ephemeris_;
     }
 
+    /**
+     * @brief Forces of the covariance transport: the configured ones, in the
+     *        heliocentric ecliptic frame the variational equations use.
+     */
+    propagation::PropagatorSettings covariance_forces() const;
+
+    /**
+     * @brief Phi(t, t0) and the state at @p t from @p x0, with a new
+     *        instance of the configured integrator and the Jacobian of
+     *        covariance_forces() (or the numerical one when
+     *        stm.jacobian = numerical). Map a covariance with
+     *        STMResult::map_covariance.
+     * @throws std::invalid_argument for integrators that cannot carry the
+     *         matrix (SABA4).
+     */
+    orbit_determination::STMResult<core::ECLIPJ2000> transition_matrix(
+        const physics::CartesianStateTyped<core::ECLIPJ2000>& x0,
+        time::EpochTDB t);
+
     double shadow_hamiltonian_drift() const;
     long total_force_evaluations() const;
     const OrbitDeterminationResult& last_result() const { return last_result_; }

@@ -203,6 +203,9 @@ orbit_determination::STMSettings Configurator::parseSTMSettings(const json& j) {
         if (stm.contains("integrator"))
             orbit_determination::select_stm_integrator(
                 s, stm["integrator"].get<std::string>());
+        if (stm.contains("transport"))
+            orbit_determination::select_stm_transport(
+                s, stm["transport"].get<std::string>());
     }
     return s;
 }

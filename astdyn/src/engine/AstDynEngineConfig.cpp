@@ -88,6 +88,9 @@ void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {
     if (ioc.has("stm.integrator"))
         orbit_determination::select_stm_integrator(
             config_.stm, ioc.get<std::string>("stm.integrator", ""));
+    if (ioc.has("stm.transport"))
+        orbit_determination::select_stm_transport(
+            config_.stm, ioc.get<std::string>("stm.transport", ""));
 }
 
 void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {

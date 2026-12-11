@@ -19,6 +19,7 @@
 #include "astdyn/propagation/GRKNIntegrator.hpp"
 #include "astdyn/propagation/saba4_integrator.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
+#include "astdyn/propagation/StateTransitionTensor.hpp"
 
 using namespace astdyn;
 using namespace astdyn::propagation;
@@ -191,6 +192,12 @@ TEST(StmIntegrators, ConfigurationNamesAreChecked) {
     EXPECT_TRUE(s.use_propagator_integrator);
     EXPECT_THROW(select_stm_jacobian(s, "analitica"), std::invalid_argument);
     EXPECT_THROW(select_stm_integrator(s, "rkf78"), std::invalid_argument);
+    EXPECT_FALSE(s.is_transport_with_integrator);
+    select_stm_transport(s, "integrator");
+    EXPECT_TRUE(s.is_transport_with_integrator);
+    select_stm_transport(s, "tensor");
+    EXPECT_FALSE(s.is_transport_with_integrator);
+    EXPECT_THROW(select_stm_transport(s, "aas"), std::invalid_argument);
 }
 
 // The partials only steer the iterations: the converged orbit is set by the
@@ -259,4 +266,47 @@ TEST(StmIntegrators, AasAndGrknFollowTheForceFieldJacobian) {
               << err_grkn << "\n";
     EXPECT_LT(err_aas, 1e-6);
     EXPECT_LT(err_grkn, 1e-6);
+}
+
+namespace {
+
+AstDynEngine covariance_engine(const char* spk) {
+    AstDynEngine engine;
+    AstDynConfig config = engine.config();
+    config.verbose = false;
+    config.ephemeris_type = EphemerisType::DE441;
+    config.ephemeris_file = env_file("ASTDYN_EPHEMERIS_PATH");
+    config.integrator_type = IntegratorType::RKF78;
+    config.tolerance = kTolerance;
+    config.propagator_settings = full_forces(spk);
+    select_stm_transport(config.stm, "integrator");
+    engine.set_config(config);
+    return engine;
+}
+
+}  // namespace
+
+// The covariance of the normal propagation: Phi from the configured
+// integrator and forces must agree with the tensor's own (same forces,
+// independent kernel), and so must the nominal state.
+TEST(StmIntegrators, EngineTransitionMatrixAgreesWithTheTensor) {
+    const char* spk = env_file("ASTDYN_ASTEROID_SPK");
+    if (!env_file("ASTDYN_EPHEMERIS_PATH") || !spk)
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH or ASTDYN_ASTEROID_SPK not set";
+    AstDynEngine engine = covariance_engine(spk);
+    const auto x0 = physics::CartesianStateTyped<core::ECLIPJ2000>::from_au_aud(
+        time::EpochTDB::from_mjd(kT0), initial_state());
+    const auto t1 = time::EpochTDB::from_mjd(kT0 + kSpanDays);
+    const auto linear = engine.transition_matrix(x0, t1);
+    auto force = std::make_shared<ForceField>(engine.covariance_forces(),
+                                              engine.getEphemeris());
+    const auto tensor = StateTransitionTensor(force, 1e-5).propagate(x0, t1);
+    const double err_phi = relative_error(linear.phi, tensor.phi);
+    const double err_pos =
+        (linear.final_state.to_eigen_au_aud() -
+         tensor.final_state.to_eigen_au_aud()).head<3>().norm();
+    std::cout << "Phi 400 d integratore contro tensore: " << err_phi
+              << ", posizione " << err_pos << " AU\n";
+    EXPECT_LT(err_phi, 1e-5);
+    EXPECT_LT(err_pos, 1e-8);
 }
