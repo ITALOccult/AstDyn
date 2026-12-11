@@ -1,116 +1,73 @@
-# AsteroidFitter – JSON Configuration
+# Fitting an orbit to AstDyS files
 
-## Introduction
-The new **AsteroidFitter** supports configuration via a JSON file, allowing flexible specification of:
-- Local paths or URLs for OrbFit files (`.eq1` and `.rwo`).
-- Optional engine configuration (`.oop`).
-- Orbital elements and observation epochs **in‑memory** when no files are provided.
+Up to version 3 this chapter described `AsteroidFitter::fitFromConfig`, a
+JSON-driven fitter. That class had no users and was removed in AstDyn 4.0.0.
+The header `astdyn/ephemeris/AsteroidFitConfig.hpp` is still installed: it
+only parses the JSON described there into the `AsteroidFitConfig` structure,
+and no class in the library consumes that structure any more.
 
-This documentation describes the JSON schema, loading function, and usage of the `fitFromConfig` API.
+To fit an orbit to the files that AstDyS publishes for an asteroid (`.eq1`
+for the orbit, `.rwo` for the observations), use
+`astdyn::io::AstDysOrbitFitter`.
 
----
-
-## JSON Schema
-The configuration file is a JSON object with the following fields (all optional, except those required for the chosen use case):
-
-```json
-{
-  "eq1_file": "path/to/file.eq1",          // Local path (string, optional)
-  "rwo_file": "path/to/file.rwo",          // Local path (string, optional)
-  "oop_file": "path/to/config.oop",        // AstDyn configuration (optional)
-  "eq1_url": "https://example.com/file.eq1", // URL to download (string, optional)
-  "rwo_url": "https://example.com/file.rwo", // URL to download (string, optional)
-  "orbit": {                                 // Orbital elements (required if no files are used)
-    "a": 2.5,                               // Semi‑major axis (AU)
-    "e": 0.1,                               // Eccentricity
-    "i": 0.05,                              // Inclination (rad)
-    "Omega": 1.0,                           // Longitude of ascending node (rad)
-    "omega": 0.5,                           // Argument of periapsis (rad)
-    "M": 0.0                                 // Mean anomaly (rad)
-  },
-  "mjd_observations": [61000.0, 61001.5, 61003.2], // Observation epochs (MJD, UTC)
-  "outputEquatorial": true                 // true = Equatorial J2000, false = Ecliptic J2000
-}
-```
-
-- **eq1_file / rwo_file**: If provided, fitting is performed using the local files.
-- **eq1_url / rwo_url**: If the local paths are empty, the file is downloaded to a temporary location using `curl`.
-- **orbit + mjd_observations**: Used when no files are supplied; `fitFromConfig` calls `computeFromMemory` directly.
-- **outputEquatorial**: Determines the output reference frame for the propagated positions.
-
----
-
-## Loading Function
-`AsteroidFitConfig.hpp` provides the helper:
+## Example
 
 ```cpp
-astdyn::ephemeris::AsteroidFitConfig
-loadAsteroidFitConfig(const std::string& json_path);
-```
-It parses the JSON file, fills the `AsteroidFitConfig` structure, and applies sensible defaults (empty strings, `outputEquatorial = true`).
+#include <astdyn/io/AstDysOrbitFitter.hpp>
+#include <astdyn/observations/ObservatoryDatabase.hpp>
+#include <cstdlib>
+#include <iostream>
 
----
-
-## Using the `fitFromConfig` API
-```cpp
-#include "astdyn/ephemeris/AsteroidFitConfig.hpp"
-#include "astdyn/ephemeris/AsteroidFitter.hpp"
-
-int main(){
-    // 1. Load the JSON configuration
-    auto cfg = astdyn::ephemeris::loadAsteroidFitConfig("config.json");
-
-    // 2. Run the fitting (file, URL or in‑memory)
-    auto result = astdyn::ephemeris::AsteroidFitter::fitFromConfig(cfg);
-
-    // 3. Check the result
-    if(result.success){
-        std::cout << "Fit completed successfully!" << std::endl;
-        // Access result.fitted_positions, result.fitted_orbit, etc.
-    } else {
-        std::cerr << "Fit failed: " << result.message << std::endl;
+int main(int argc, char** argv) {
+    const char* codes = std::getenv("ASTDYN_OBSCODES");  // MPC ObsCodes.txt
+    if (argc < 3 || !codes) {
+        std::cerr << "usage: ASTDYN_OBSCODES=ObsCodes.txt fit X.eq1 X.rwo\n";
+        return 2;
     }
-    return 0;
+    astdyn::observations::ObservatoryDatabase::getInstance().loadFromMPCFile(
+        codes);
+    astdyn::io::AstDysOrbitFitter fitter;
+    fitter.set_elements_file(argv[1]);      // AstDyS .eq1: starting orbit
+    fitter.set_observations_file(argv[2]);  // AstDyS .rwo: observations
+    const astdyn::io::AstDysFitResult result = fitter.fit();
+
+    std::cout << "converged:    " << result.converged << "\n"
+              << "iterations:   " << result.num_iterations << "\n"
+              << "observations: " << result.num_observations_used << " of "
+              << result.num_observations_loaded << " ("
+              << result.num_outliers << " rejected)\n"
+              << "RMS RA, Dec:  " << result.rms_ra << ", " << result.rms_dec
+              << " arcsec\n";
+    return result.converged ? 0 : 1;
 }
 ```
-The method automatically:
-1. **Downloads** files when URLs are supplied.
-2. **Falls back** to in‑memory computation when no files are present.
-3. **Propagates** positions using `PositionCalculator`.
-4. **Returns** an `AsteroidFitResult` containing positions, RMS values, and status messages.
 
----
+The observatory catalogue must be loaded first: a fit with observatory
+codes that are not in the catalogue stops with an error that lists them.
 
-## Download Details
-- Performed with `curl -L -s -o <temp_path> <url>`.
-- The temporary file is created in `std::filesystem::temp_directory_path()` with a unique name derived from a hash of the URL.
-- If `curl` returns a non‑zero exit code, a `std::runtime_error` is thrown and the result contains `success = false` with an explanatory message.
+Run on the AstDyS files of (420248) shipped with the validation
+(`astdyn/validation/data/astdys/420248.eq1` and `420248.rwo`), AstDyn 4.2.1
+prints:
 
----
-
-## Error Handling
-- **Missing files / download failure**: `AsteroidFitResult.success = false` and `message` explains the problem.
-- **Malformed JSON**: `loadAsteroidFitConfig` throws `std::runtime_error` with details.
-- **No input data**: If neither files nor orbital elements are provided, the result is failed with the message “No input data provided”.
-
----
-
-## Recommended Tests
-1. **Local files** – Provide valid `eq1_file` and `rwo_file` and verify that `fitFromConfig` invokes the file‑based `fit`.
-2. **URL download** – Set `eq1_url` and/or `rwo_url` to reachable resources and confirm that the download occurs and fitting proceeds.
-3. **In‑memory** – Omit all file fields, supply `orbit` and `mjd_observations`, and check that positions are computed via `computeFromMemory`.
-4. **Error cases** – Use unreachable URLs or malformed JSON and verify that clear error messages are returned.
-
----
-
-## Integration into the Project Manual
-Place this file under `astdyn/docs/manual/en/` and reference it in the English main LaTeX file (`main_en.tex`):
-
-```tex
-\include{24_asteroid_fitter_json}
+```
+converged:    1
+iterations:   2
+observations: 289 of 289 (0 rejected)
+RMS RA, Dec:  0.38273, 0.339154 arcsec
 ```
 
----
+## Other inputs
 
-## Conclusion
-The documentation above provides all the information needed to use the new JSON‑based configuration API for `AsteroidFitter`, offering flexibility in data input and simplifying integration into user workflows.
+- `set_observations(...)` and `set_elements(...)` take observations and a
+  Keplerian orbit already in memory instead of files.
+- `set_config(AstDynConfig)` or `set_config_file(path)` choose the force
+  model, the integrator and the ephemeris files of the fit.
+- `set_reference_orbit(...)` fills `delta_a_km`, `delta_e` and
+  `delta_i_arcsec` of the result with the differences from a reference
+  orbit.
+- `AstDysOrbitFitter::fit_from_astdys(name, dir)` downloads the orbit
+  (`.oel`) and the observations (`.rwo`) of a numbered asteroid from AstDyS
+  into `dir` and fits them.
+
+For a whole prediction (orbit, star search, occultation parameters) use the
+`astdyn::pipeline` API described in `docs/API_PIPELINE.md`.
