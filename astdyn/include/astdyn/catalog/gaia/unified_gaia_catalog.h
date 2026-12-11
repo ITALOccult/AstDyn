@@ -99,6 +99,93 @@ struct CatalogInfo {
 using ProgressCallback =
     std::function<void(int percent_complete, const std::string& status)>;
 
+class UnifiedCatalogState;
+
+/**
+ * @brief Description, statistics and cache of the configured catalogue;
+ * base of UnifiedGaiaCatalog.
+ */
+class UnifiedCatalogAccess {
+public:
+    /**
+     * @brief Check if catalog is properly initialized
+     */
+    bool isInitialized() const;
+    /**
+     * @brief Get catalog information
+     */
+    CatalogInfo getCatalogInfo() const;
+    /**
+     * @brief Get performance statistics
+     */
+    CatalogStats getStatistics() const;
+    /**
+     * @brief Clear all caches
+     */
+    void clearCache();
+
+protected:
+    UnifiedCatalogAccess();
+    ~UnifiedCatalogAccess();
+    UnifiedCatalogAccess(const UnifiedCatalogAccess&) = delete;
+    UnifiedCatalogAccess& operator=(const UnifiedCatalogAccess&) = delete;
+
+    /// The configured state; throws when the catalogue is not initialized.
+    UnifiedCatalogState& state() const;
+
+    std::unique_ptr<UnifiedCatalogState> pimpl_;
+};
+
+/**
+ * @brief Single-star lookups by source id, designation or name; base of
+ * UnifiedGaiaCatalog.
+ */
+class UnifiedCatalogLookups : public UnifiedCatalogAccess {
+public:
+    /**
+     * @brief Query star by source ID
+     * @param source_id Gaia source identifier
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryBySourceId(uint64_t source_id) const;
+    /**
+     * @brief Query star by SAO designation
+     * @param sao_number SAO catalog number (e.g., "123456")
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryBySAO(const std::string& sao_number) const;
+    /**
+     * @brief Query star by Tycho-2 designation
+     * @param tycho2_designation Tycho-2 designation (e.g., "1234-567-1")
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryByTycho2(
+        const std::string& tycho2_designation) const;
+    /**
+     * @brief Query star by HD designation
+     * @param hd_number Henry Draper catalog number (e.g., "12345")
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryByHD(const std::string& hd_number) const;
+    /**
+     * @brief Query star by Hipparcos designation
+     * @param hip_number Hipparcos catalog number (e.g., "12345")
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryByHipparcos(
+        const std::string& hip_number) const;
+    /**
+     * @brief Query star by common name
+     * @param common_name Star common name (e.g., "Sirius", "Polaris")
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryByName(const std::string& common_name) const;
+
+protected:
+    UnifiedCatalogLookups() = default;
+    ~UnifiedCatalogLookups() = default;
+};
+
 /**
  * @brief Unified Gaia catalog interface
  *
@@ -109,7 +196,7 @@ using ProgressCallback =
  * - Unified interface for all catalog types
  * - Built-in caching and performance monitoring
  */
-class UnifiedGaiaCatalog {
+class UnifiedGaiaCatalog : public UnifiedCatalogLookups {
 public:
     /**
      * @brief Initialize the catalog with JSON configuration
@@ -141,34 +228,26 @@ public:
      * }
      */
     static bool initialize(const std::string& json_config);
-
     /**
      * @brief Get singleton instance (must call initialize first)
      */
     static UnifiedGaiaCatalog& getInstance();
-
     /**
      * @brief Shutdown and cleanup catalog
      */
     static void shutdown();
-
     /**
-     * @brief Check if catalog is properly initialized
+     * @brief Reconfigure catalog (requires reinitialization)
+     * @param json_config New configuration
+     * @return true if reconfiguration successful
      */
-    bool isInitialized() const;
-
-    /**
-     * @brief Get catalog information
-     */
-    CatalogInfo getCatalogInfo() const;
-
+    bool reconfigure(const std::string& json_config);
     /**
      * @brief Perform cone search query
      * @param params Query parameters
      * @return Vector of found stars
      */
     std::vector<GaiaStar> queryCone(const QueryParams& params) const;
-
     /**
      * @brief Asynchronous cone search
      * @param params Query parameters
@@ -178,7 +257,6 @@ public:
     std::future<std::vector<GaiaStar>> queryAsync(
         const QueryParams& params,
         ProgressCallback progress_callback = nullptr) const;
-
     /**
      * @brief Batch query multiple regions
      * @param param_list List of query parameters
@@ -186,51 +264,6 @@ public:
      */
     std::vector<std::vector<GaiaStar>> batchQuery(
         const std::vector<QueryParams>& param_list) const;
-
-    /**
-     * @brief Query star by source ID
-     * @param source_id Gaia source identifier
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryBySourceId(uint64_t source_id) const;
-
-    /**
-     * @brief Query star by SAO designation
-     * @param sao_number SAO catalog number (e.g., "123456")
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryBySAO(const std::string& sao_number) const;
-
-    /**
-     * @brief Query star by Tycho-2 designation
-     * @param tycho2_designation Tycho-2 designation (e.g., "1234-567-1")
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryByTycho2(
-        const std::string& tycho2_designation) const;
-
-    /**
-     * @brief Query star by HD designation
-     * @param hd_number Henry Draper catalog number (e.g., "12345")
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryByHD(const std::string& hd_number) const;
-
-    /**
-     * @brief Query star by Hipparcos designation
-     * @param hip_number Hipparcos catalog number (e.g., "12345")
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryByHipparcos(
-        const std::string& hip_number) const;
-
-    /**
-     * @brief Query star by common name
-     * @param common_name Star common name (e.g., "Sirius", "Polaris")
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryByName(const std::string& common_name) const;
-
     /**
      * @brief Query stars along a corridor/path
      *
@@ -255,7 +288,6 @@ public:
      */
     std::vector<GaiaStar> queryCorridor(
         const CorridorQueryParams& params) const;
-
     /**
      * @brief Query stars along a corridor using JSON configuration
      * @param json_config JSON string with corridor parameters
@@ -263,7 +295,6 @@ public:
      */
     std::vector<GaiaStar> queryCorridorJSON(
         const std::string& json_config) const;
-
     /**
      * @brief Asynchronous corridor query
      * @param params Corridor query parameters
@@ -273,7 +304,6 @@ public:
     std::future<std::vector<GaiaStar>> queryCorridorAsync(
         const CorridorQueryParams& params,
         ProgressCallback progress_callback = nullptr) const;
-
     /**
      * @brief Query stars along an orbit interpolated by Chebyshev polynomials
      *
@@ -287,32 +317,9 @@ public:
      */
     std::vector<GaiaStar> queryOrbit(const OrbitQueryParams& params) const;
 
-    /**
-     * @brief Get performance statistics
-     */
-    CatalogStats getStatistics() const;
-
-    /**
-     * @brief Clear all caches
-     */
-    void clearCache();
-
-    /**
-     * @brief Reconfigure catalog (requires reinitialization)
-     * @param json_config New configuration
-     * @return true if reconfiguration successful
-     */
-    bool reconfigure(const std::string& json_config);
-
 private:
     // Singleton pattern
     UnifiedGaiaCatalog() = default;
-    UnifiedGaiaCatalog(const UnifiedGaiaCatalog&) = delete;
-    UnifiedGaiaCatalog& operator=(const UnifiedGaiaCatalog&) = delete;
-
-    // Private implementation pattern
-    class Impl;
-    std::unique_ptr<Impl> pimpl_;
 
     // Static members for singleton
     static std::unique_ptr<UnifiedGaiaCatalog> instance_;
