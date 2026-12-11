@@ -56,17 +56,4 @@ StateVector type2_state(const std::vector<double>& record, int rsize,
     return state;
 }
 
-StateVector type21_state(const std::vector<double>& record, double et) {
-    const int n = static_cast<int>(record[2]);
-    const double x = (et - record[0]) / record[1];
-    const ChebyshevValues chebyshev = chebyshev_values(x, n);
-    StateVector state = StateVector::Zero();
-    for (int i = 0; i < AXES; ++i) {
-        const int position = TYPE21_RECORD_HEADER + i * n;
-        state[i] = series(record, position, chebyshev.value);
-        state[i + AXES] = series(record, position + AXES * n, chebyshev.value);
-    }
-    return state;
-}
-
 }  // namespace astdyn::io::spk

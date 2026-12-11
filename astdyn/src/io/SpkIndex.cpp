@@ -7,7 +7,6 @@
 
 #include <array>
 #include <cmath>
-#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -50,19 +49,6 @@ void set_type2_layout(const IndexSource& source, Segment& segment) {
     segment.n_comp = AXES;
 }
 
-void set_type21_layout(const IndexSource& source, Segment& segment) {
-    // The record size comes from N in the first record (midpoint, radius, N).
-    std::vector<double> header(TYPE21_RECORD_HEADER);
-    daf::read_doubles(source.file, segment.start_addr - 1, header,
-                      source.order);
-    segment.init_sec = header[0] - header[1];
-    segment.intlen = header[1] * 2.0;
-    const int n = static_cast<int>(header[2]);
-    segment.rsize = TYPE21_RECORD_HEADER + AXES * n + AXES * n;
-    std::cout << "[SPK] Type 21 Init: Body=" << segment.body_id << " N=" << n
-              << " rsize=" << segment.rsize << " Mid=" << header[0] << "\n";
-}
-
 Segment segment_of(const char* summary, daf::ByteOrder order) {
     Segment segment;
     segment.start_et = daf::value_at<double>(summary, order);
@@ -82,7 +68,6 @@ void add_segment(const IndexSource& source, const char* summary,
                  std::multimap<int, Segment>& segments) {
     Segment segment = segment_of(summary, source.order);
     if (segment.type == TYPE_CHEBYSHEV) set_type2_layout(source, segment);
-    if (segment.type == TYPE_EXTENDED) set_type21_layout(source, segment);
     segments.insert({segment.body_id, segment});
 }
 

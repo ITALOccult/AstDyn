@@ -12,6 +12,7 @@
 #include "DafFile.hpp"
 #include "SpkChebyshev.hpp"
 #include "SpkConstants.hpp"
+#include "SpkDifferenceLines.hpp"
 #include "SpkHermite.hpp"
 #include "SpkIndex.hpp"
 #include "astdyn/io/PathUtils.hpp"
@@ -98,7 +99,7 @@ std::vector<SPKReader::SPKSegment> SPKReader::getSegments() const {
 
 spk::StateVector SPKReader::evaluateType21(const SPKSegment& seg, double et) {
     std::lock_guard<std::mutex> lock(file_mutex_);
-    return spk::type21_state(record_at(seg, et), et);
+    return spk::type21_state(file_, seg, et, {is_swapped_});
 }
 
 spk::StateVector SPKReader::state_in(const SPKSegment& seg, double et) {

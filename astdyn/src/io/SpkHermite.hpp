@@ -1,7 +1,9 @@
 #pragma once
-/// States from SPK type 13 segments (cubic Hermite between two states).
+/// States from SPK type 13 segments: Hermite interpolation of the window
+/// of states around the requested time, as SPICE does.
 
 #include <astdyn/io/SPKReader.hpp>
+
 #include <istream>
 
 #include "DafFile.hpp"

@@ -1,117 +1,110 @@
 /**
  * @file SpkHermite.cpp
- * @brief SPK type 13: cubic Hermite interpolation of the two states around
- *        the requested time.
+ * @brief SPK type 13: Hermite interpolation of the window of states (with
+ *        the window size of the segment) around the requested time.
  */
 
 #include "SpkHermite.hpp"
 
 #include <algorithm>
 #include <iterator>
-#include <stdexcept>
-#include <string>
 #include <vector>
+
+#include "SpkEpochs.hpp"
 
 namespace astdyn::io::spk {
 namespace {
 
-/// Layout of a type 13 segment: N records of rsize doubles, then N epochs.
-struct HermiteLayout {
-    int count;
-    int rsize;
+/// Epochs, values and slopes of the window for one coordinate.
+struct HermiteSamples {
+    std::vector<double> epochs;
+    std::vector<double> values;
+    std::vector<double> slopes;
 };
 
-/// Two consecutive states and their epochs.
-struct HermiteNodes {
-    double t1;
-    double t2;
-    Eigen::Vector3d p1, v1, p2, v2;
+/// Value and first derivative of an interpolating polynomial.
+struct ValueAndSlope {
+    double value;
+    double slope;
 };
 
-HermiteLayout layout_of(std::istream& file, const SPKReader::SPKSegment& seg,
-                        daf::ByteOrder order) {
-    // Trailer: window size, N (last).
-    std::vector<double> trailer(TYPE13_TRAILER);
-    daf::read_doubles(file, seg.end_addr - TYPE13_TRAILER, trailer, order);
-    const int count = static_cast<int>(trailer[1]);
-    if (count <= 0)
-        throw std::runtime_error("Invalid Type 13 N: " + std::to_string(count));
-    const int total_doubles = seg.end_addr - seg.start_addr + 1;
-    const int data_doubles = total_doubles - count - TYPE13_TRAILER;
-    return {count, data_doubles / count};
-}
-
-/// Index of the epoch at or before @p et, kept inside [0, N-2].
-int interval_of(const std::vector<double>& epochs, double et) {
+// An odd window is centred on the nearest epoch; an even one on the
+// interval that holds et (SPICE spkr13).
+int first_of_window(const std::vector<double>& epochs, double et,
+                    int window) {
     const auto after = std::upper_bound(epochs.begin(), epochs.end(), et);
-    int index = std::distance(epochs.begin(), after) - 1;
+    int low = static_cast<int>(std::distance(epochs.begin(), after)) - 1;
     const int count = static_cast<int>(epochs.size());
-    if (index < 0) index = 0;
-    if (index >= count - 1) index = count - 2;
-    return index;
+    int first = low - window / 2 + 1;
+    if (window % 2 == 1) {
+        const bool is_next_nearer =
+            low + 1 < count &&
+            (low < 0 || epochs[low + 1] - et < et - epochs[low]);
+        first = (is_next_nearer ? low + 1 : low) - window / 2;
+    }
+    return std::clamp(first, 0, count - window);
 }
 
-HermiteNodes nodes_of(const std::vector<double>& states, int rsize) {
-    HermiteNodes nodes;
-    nodes.p1 = Eigen::Vector3d(states[0], states[1], states[2]);
-    nodes.v1 =
-        Eigen::Vector3d(states[AXES], states[AXES + 1], states[AXES + 2]);
-    nodes.p2 =
-        Eigen::Vector3d(states[rsize], states[rsize + 1], states[rsize + 2]);
-    nodes.v2 = Eigen::Vector3d(states[rsize + AXES], states[rsize + AXES + 1],
-                               states[rsize + AXES + 2]);
-    return nodes;
+// Newton divided differences on the nodes taken twice (value and slope).
+std::vector<double> hermite_coefficients(const HermiteSamples& samples,
+                                         const std::vector<double>& nodes) {
+    const int size = static_cast<int>(nodes.size());
+    std::vector<double> c(size);
+    for (int k = 0; k < size; ++k) c[k] = samples.values[k / 2];
+    for (int order = 1; order < size; ++order) {
+        for (int k = size - 1; k >= order; --k) {
+            const double span = nodes[k] - nodes[k - order];
+            c[k] = (span == 0.0) ? samples.slopes[k / 2]
+                                 : (c[k] - c[k - 1]) / span;
+        }
+    }
+    return c;
 }
 
-HermiteNodes read_nodes(std::istream& file, const SPKReader::SPKSegment& seg,
-                        double et, daf::ByteOrder order) {
-    const HermiteLayout layout = layout_of(file, seg, order);
-    std::vector<double> epochs(layout.count);
-    daf::read_doubles(file, seg.end_addr - TYPE13_TRAILER - layout.count,
-                      epochs, order);
-    const int index = interval_of(epochs, et);
-    std::vector<double> states(2 * layout.rsize);
-    daf::read_doubles(file, seg.start_addr + index * layout.rsize - 1, states,
-                      order);
-    HermiteNodes nodes = nodes_of(states, layout.rsize);
-    nodes.t1 = epochs[index];
-    nodes.t2 = epochs[index + 1];
-    return nodes;
+ValueAndSlope hermite_at(const HermiteSamples& samples, double et) {
+    std::vector<double> nodes;
+    for (double epoch : samples.epochs) nodes.insert(nodes.end(), 2, epoch);
+    const std::vector<double> c = hermite_coefficients(samples, nodes);
+    ValueAndSlope result{c.back(), 0.0};
+    for (int k = static_cast<int>(nodes.size()) - 2; k >= 0; --k) {
+        result.slope = result.slope * (et - nodes[k]) + result.value;
+        result.value = result.value * (et - nodes[k]) + c[k];
+    }
+    return result;
 }
 
-Eigen::Vector3d hermite_position(const HermiteNodes& nodes, double tau,
-                                 double dt) {
-    const double tau2 = tau * tau;
-    const double tau3 = tau2 * tau;
-    const double h00 = 2 * tau3 - HERMITE_SQUARE * tau2 + 1;
-    const double h10 = tau3 - 2 * tau2 + tau;
-    const double h01 = -2 * tau3 + HERMITE_SQUARE * tau2;
-    const double h11 = tau3 - tau2;
-    return h00 * nodes.p1 + h10 * dt * nodes.v1 + h01 * nodes.p2 +
-           h11 * dt * nodes.v2;
-}
-
-Eigen::Vector3d hermite_velocity(const HermiteNodes& nodes, double tau,
-                                 double dt) {
-    const double tau2 = tau * tau;
-    const double dh00 = HERMITE_SLOPE * tau2 - HERMITE_SLOPE * tau;
-    const double dh10 = HERMITE_SQUARE * tau2 - HERMITE_H10_SLOPE * tau + 1;
-    const double dh01 = -HERMITE_SLOPE * tau2 + HERMITE_SLOPE * tau;
-    const double dh11 = HERMITE_SQUARE * tau2 - 2 * tau;
-    return (dh00 * nodes.p1 + dh10 * dt * nodes.v1 + dh01 * nodes.p2 +
-            dh11 * dt * nodes.v2) /
-           dt;
+HermiteSamples samples_of(const std::vector<double>& states,
+                          std::vector<double> epochs, int axis) {
+    HermiteSamples samples{std::move(epochs), {}, {}};
+    for (std::size_t k = 0; k < samples.epochs.size(); ++k) {
+        samples.values.push_back(states[k * TYPE13_RECORD_SIZE + axis]);
+        samples.slopes.push_back(
+            states[k * TYPE13_RECORD_SIZE + AXES + axis]);
+    }
+    return samples;
 }
 
 }  // namespace
 
 StateVector type13_state(std::istream& file, const SPKReader::SPKSegment& seg,
                          double et, daf::ByteOrder order) {
-    const HermiteNodes nodes = read_nodes(file, seg, et, order);
-    const double dt = nodes.t2 - nodes.t1;
-    const double tau = (et - nodes.t1) / dt;
+    const EpochTrailer trailer = trailer_of(file, seg, order);
+    const EpochLayout layout{TYPE13_RECORD_SIZE, trailer.count};
+    const std::vector<double> epochs = epochs_of(file, seg, layout, order);
+    const int window = std::min(trailer.size + 1, trailer.count);
+    const int first = first_of_window(epochs, et, window);
+    std::vector<double> states(window * TYPE13_RECORD_SIZE);
+    daf::read_doubles(file, seg.start_addr - 1 + first * TYPE13_RECORD_SIZE,
+                      states, order);
+    const std::vector<double> window_epochs(epochs.begin() + first,
+                                            epochs.begin() + first + window);
     StateVector state;
-    state << hermite_position(nodes, tau, dt), hermite_velocity(nodes, tau, dt);
+    for (int axis = 0; axis < AXES; ++axis) {
+        const ValueAndSlope fit =
+            hermite_at(samples_of(states, window_epochs, axis), et);
+        state[axis] = fit.value;
+        state[axis + AXES] = fit.slope;
+    }
     return state;
 }
 

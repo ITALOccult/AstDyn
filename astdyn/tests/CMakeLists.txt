@@ -55,6 +55,7 @@ add_executable(astdyn_unit_tests
     test_unified_compressed_v1.cpp
     test_unified_statistics.cpp
     test_unified_online_settings.cpp
+    test_spk_types_13_21.cpp
     test_gaia_rate_limiter.cpp
     test_residual_deflection.cpp
     test_moid.cpp

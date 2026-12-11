@@ -42,18 +42,23 @@ inline constexpr int TYPE2_RECORD_HEADER = 2;
 inline constexpr double TYPE2_MIN_RSIZE = 2.0;
 inline constexpr double TYPE2_MAX_RSIZE = 1e6;
 
-/// Type 21 as SPKReader reads it: MID, RADIUS, N, then 3N position and 3N
-/// velocity Chebyshev coefficients.
-inline constexpr int TYPE21_RECORD_HEADER = 3;
+/// Types 13 and 21 store N epochs after the records, then every 100th
+/// epoch as a directory, then a trailer of two numbers ending with N.
+inline constexpr int EPOCH_TRAILER = 2;
+inline constexpr int EPOCH_DIRECTORY_STEP = 100;
 
-/// Type 13 trailer: window size, N.
-inline constexpr int TYPE13_TRAILER = 2;
+/// Type 13 trailer: window size minus one, N. Records are states.
+inline constexpr int TYPE13_RECORD_SIZE = STATE_SIZE;
 
-/// Cubic Hermite basis: H00 = 2t^3 - 3t^2 + 1, H10 = t^3 - 2t^2 + t,
-/// H01 = -2t^3 + 3t^2, H11 = t^3 - t^2, and their derivatives
-/// 6t^2 - 6t, 3t^2 - 4t + 1, -6t^2 + 6t, 3t^2 - 2t.
-inline constexpr double HERMITE_SQUARE = 3.0;
-inline constexpr double HERMITE_SLOPE = 6.0;
-inline constexpr double HERMITE_H10_SLOPE = 4.0;
+/// Type 21 trailer: MAXDIM, N. A record (difference line) holds TL, the
+/// MAXDIM step sizes G, the reference position and velocity interleaved
+/// (x, vx, y, vy, z, vz), the MAXDIM x 3 difference table DT (column by
+/// column), KQMAX1 and the three integration orders KQ: 4 MAXDIM + 11.
+inline constexpr int TYPE21_DT_COLUMNS = 3;
+inline constexpr int TYPE21_TABLES = 4;
+inline constexpr int TYPE21_FIXED_SIZE = 11;
+inline constexpr int TYPE21_STEPS_OFFSET = 1;
+inline constexpr int TYPE21_REFERENCE_OFFSET = 1;
+inline constexpr int TYPE21_TABLE_OFFSET = 7;
 
 }  // namespace astdyn::io::spk
