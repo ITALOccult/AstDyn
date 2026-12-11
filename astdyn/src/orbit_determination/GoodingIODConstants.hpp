@@ -2,6 +2,8 @@
 /// Fixed choices of the Gooding initial orbit determination and of its
 /// universal-variable Kepler propagator.
 
+#include <array>
+
 #include "astdyn/core/Constants.hpp"
 
 namespace astdyn::orbit_determination::gooding_iod {
@@ -45,5 +47,12 @@ inline constexpr double MAX_STEP_FRACTION = 0.5;
 /// Slant ranges are kept in [1e-4, 100] AU.
 inline constexpr double MIN_RANGE_AU = 1e-4;
 inline constexpr double MAX_RANGE_AU = 100.0;
+
+/// Equal slant ranges [AU] tried, nearest to the caller's guess first,
+/// when the Newton iteration from the guess does not converge: far from
+/// the solution it wanders along a path that rounding changes, so the
+/// same start converged on one platform and not on another.
+inline constexpr std::array<double, 8> FALLBACK_RANGES_AU = {
+    0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0};
 
 }  // namespace astdyn::orbit_determination::gooding_iod

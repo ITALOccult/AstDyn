@@ -28,7 +28,7 @@
       "gold": 649
     },
     "function": {
-      "gold": 3442
+      "gold": 3444
     }
   },
   "failures": {},
@@ -94901,11 +94901,11 @@
       "language": "cpp",
       "lines": [
         1,
-        86
+        113
       ],
-      "sha256": "f63347e266a626b93c66f9cea411bc6df320b3eae543481a3d5faac65cea42c5",
+      "sha256": "06b00d19dd2f7e71c2b18f2cfa787ff6eff5fef164b5dd3b4f91687b08af45fe",
       "metrics": {
-        "length_lines": 86,
+        "length_lines": 113,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -94914,7 +94914,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "1984-AEB0-952B-D2F2",
+      "stamp": "B391-16F4-24C3-8A19",
       "children": [
         {
           "kind": "class",
@@ -94922,20 +94922,20 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            22,
-            60
+            24,
+            86
           ],
-          "sha256": "7fdfde14c02a5d7152ac05e4542957017c4fe0016f486bc31f0ee85e6dc9b660",
+          "sha256": "2ef20372e50b8fb8a92b684c70293153b7e9aed438b5ef0854d29df64dac10b4",
           "metrics": {
-            "method_count": 3,
-            "weighted_complexity": 6,
-            "length_lines": 39
+            "method_count": 5,
+            "weighted_complexity": 12,
+            "length_lines": 63
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "F302-6541-A1B9-AA3D",
+          "stamp": "2762-CBA0-F8F7-AA91",
           "children": [
             {
               "kind": "function",
@@ -94943,8 +94943,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                22,
-                34
+                24,
+                36
               ],
               "sha256": "19223486e053b7f19d59343404a291f69ca139346847ca3cacf22b43371db7e1",
               "metrics": {
@@ -94970,8 +94970,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                36,
-                47
+                38,
+                49
               ],
               "sha256": "122b85b5ff34c129630838f0e88e1948b3bec1208cce1f6ee01d80e56f76b211",
               "metrics": {
@@ -94997,8 +94997,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                49,
-                60
+                51,
+                62
               ],
               "sha256": "773ec4e08dda2a2aa77386342f304c3ae32b837ba6e11bff23445849be69d188",
               "metrics": {
@@ -95017,6 +95017,60 @@
               "certified": true,
               "stamp": "C3C9-06C6-2580-6F43",
               "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::fallback_starts",
+              "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                65,
+                77
+              ],
+              "sha256": "dbe455609408f7197cddd716a03c836b246f930a64ef4d30e535f08ba4a1bb9e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3E59-F335-6E1A-C785",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::converged_ranges",
+              "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
+              "language": "cpp",
+              "lines": [
+                80,
+                86
+              ],
+              "sha256": "6b160ddfeed00f4e324810fa4feafce49f6da2ca6b11146829d9f489f047b8d0",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2221-138F-DDF5-0C03",
+              "children": []
             }
           ]
         },
@@ -95026,20 +95080,20 @@
           "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
           "language": "cpp",
           "lines": [
-            64,
-            84
+            90,
+            111
           ],
-          "sha256": "043a0266e17615a2127cc0f51946847ef9ee54fe33cc033ccf920a0d4155d1ac",
+          "sha256": "1d9d98b778d86e496e3aaf61cac6a1827d42e917d0c569aacaf5b909cf055beb",
           "metrics": {
             "method_count": 2,
             "weighted_complexity": 4,
-            "length_lines": 21
+            "length_lines": 22
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "33B4-28DE-BD65-84AB",
+          "stamp": "38FF-5307-EDDF-806B",
           "children": [
             {
               "kind": "function",
@@ -95047,8 +95101,8 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                64,
-                66
+                90,
+                92
               ],
               "sha256": "defc40cb18c5124004a68b730d1b313a7dea833daabfbaef8da8f884ba255740",
               "metrics": {
@@ -95074,15 +95128,15 @@
               "path": "astdyn/src/orbit_determination/GoodingIOD.cpp",
               "language": "cpp",
               "lines": [
-                68,
-                84
+                94,
+                111
               ],
-              "sha256": "61a5e04a778452cea9286bb313b5485cf1ac8edbb8e66f15391a5eea4ccff641",
+              "sha256": "94deeaa41a862f55a62519c9547ddd12bd67e473f757556a524bad46c034d763",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 4,
-                "length_lines": 17,
-                "max_line_width": 80,
+                "length_lines": 18,
+                "max_line_width": 75,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -95097,14 +95151,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 68,
+                  "line": 94,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "8C4E-BB04-93DF-0CE8",
+              "stamp": "C463-B0BB-0B54-354F",
               "children": []
             }
           ]
@@ -95118,12 +95172,12 @@
       "language": "cpp",
       "lines": [
         1,
-        49
+        58
       ],
-      "sha256": "8d25ae97a885311310c3547cdb18b008d7872be601acd1e45b9da35e7521e4f0",
+      "sha256": "bc5e30b7ac8cc03273311eb88c8e59b87bfbd45e5a6635b1561b8319f7e2e43d",
       "metrics": {
-        "length_lines": 49,
-        "max_line_width": 71,
+        "length_lines": 58,
+        "max_line_width": 72,
         "todo_count": 0,
         "magic_numbers": 0
       },
@@ -95131,7 +95185,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5DC5-DBD6-B28D-20A1",
+      "stamp": "AE97-5F74-690A-6388",
       "children": []
     },
     {
@@ -128174,5 +128228,5 @@
       "children": []
     }
   ],
-  "certificate_id": "256C-D5E0-64D5-44D3"
+  "certificate_id": "52FB-711E-F1AF-7FAD"
 }

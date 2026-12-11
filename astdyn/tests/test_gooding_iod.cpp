@@ -81,3 +81,40 @@ TEST(GoodingIod, PompejaOrbitIsPhysical) {
     EXPECT_GT(std::abs(again.rho1.to_au() - 2.6), 0.1);
 }
 
+
+// Starts at 2 and 3 AU wander for 50-80 Newton steps (see above). With the
+// iterations capped at 30 the wandering path never converges: the solver
+// must restart from its fixed ladder of equal ranges and land on the same
+// solution as a near start. Before 4.2.1 it failed.
+TEST(GoodingIod, FarStartsFallBackToTheSameSolution) {
+    const char* path = std::getenv("ASTDYN_EPHEMERIS_PATH");
+    if (!path || !std::ifstream(path).good())
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH not set";
+    const char* codes = std::getenv("ASTDYN_OBSCODES");
+    if (!codes || !std::ifstream(codes).good())
+        GTEST_SKIP() << "ASTDYN_OBSCODES not set";
+    observations::ObservatoryDatabase::getInstance().loadFromMPCFile(codes);
+    auto ephemeris = std::make_shared<ephemeris::PlanetaryEphemeris>(
+        std::make_shared<ephemeris::DE441Provider>(path));
+    const auto all = observations::RWOReader::readFile(
+        std::string(ASTDYN_TEST_DATA_DIR) + "/pompeja_203_recent100.rwo");
+    ASSERT_GT(all.size(), 10u);
+
+    orbit_determination::GoodingIOD::Settings settings;
+    settings.max_iterations = 30;
+    orbit_determination::GoodingIOD iod(ephemeris, settings);
+    const auto near = physics::Distance::from_au(2.3);
+    const auto reference =
+        iod.compute(all[0], all[6], all[10], {near, near});
+    ASSERT_TRUE(reference.success) << reference.error_message;
+    for (double start_au : {2.0, 3.0}) {
+        const auto start = physics::Distance::from_au(start_au);
+        const auto result =
+            iod.compute(all[0], all[6], all[10], {start, start});
+        ASSERT_TRUE(result.success) << start_au << " AU";
+        EXPECT_NEAR(result.solutions[0].rho1.to_au(),
+                    reference.solutions[0].rho1.to_au(), 0.01);
+        EXPECT_NEAR(result.solutions[0].rho3.to_au(),
+                    reference.solutions[0].rho3.to_au(), 0.01);
+    }
+}

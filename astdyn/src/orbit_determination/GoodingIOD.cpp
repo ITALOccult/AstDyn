@@ -5,6 +5,8 @@
 
 #include "astdyn/orbit_determination/GoodingIOD.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 
 #include "GoodingIODConstants.hpp"
@@ -59,6 +61,30 @@ GoodingIODResult::Solution solution_of(const gooding_iod::GoodingSolver& solver,
     return sol;
 }
 
+// Equal-range starts ordered by distance from the mean of the guess.
+std::vector<gooding_iod::RangePair> fallback_starts(
+    gooding_iod::RangePair guess) {
+    const double mean_au = (guess.rho1_au + guess.rho3_au) / 2.0;
+    std::vector<double> ranges(gooding_iod::FALLBACK_RANGES_AU.begin(),
+                               gooding_iod::FALLBACK_RANGES_AU.end());
+    std::stable_sort(ranges.begin(), ranges.end(), [mean_au](double a,
+                                                             double b) {
+        return std::abs(a - mean_au) < std::abs(b - mean_au);
+    });
+    std::vector<gooding_iod::RangePair> starts;
+    for (double range_au : ranges) starts.push_back({range_au, range_au});
+    return starts;
+}
+
+// The guess first, then the fallback starts until one converges.
+std::optional<gooding_iod::RangePair> converged_ranges(
+    const gooding_iod::GoodingSolver& solver, gooding_iod::RangePair guess) {
+    if (const auto rho = solver.converged(guess)) return rho;
+    for (const auto start : fallback_starts(guess))
+        if (const auto rho = solver.converged(start)) return rho;
+    return std::nullopt;
+}
+
 }  // namespace
 
 GoodingIOD::GoodingIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem,
@@ -73,7 +99,8 @@ GoodingIODResult GoodingIOD::compute(const Observation& obs1,
     const auto geometry = geometry_of(*ephem_, {&obs1, &obs2, &obs3});
     if (settings_.verbose) print_geometry(geometry);
     const gooding_iod::GoodingSolver solver(geometry, settings_);
-    const auto rho = solver.converged({guess.rho1.to_au(), guess.rho3.to_au()});
+    const auto rho =
+        converged_ranges(solver, {guess.rho1.to_au(), guess.rho3.to_au()});
     if (!rho) {
         result.error_message = "Gooding method failed to converge.";
         return result;
