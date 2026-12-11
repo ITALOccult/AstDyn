@@ -47,6 +47,7 @@ add_executable(astdyn_unit_tests
     test_gaia_sqlite_catalog.cpp
     test_mag18_catalog_v2.cpp
     test_multifile_catalog_v2.cpp
+    test_gaia_tap_timeout.cpp
     test_residual_deflection.cpp
     test_moid.cpp
     test_close_approach.cpp

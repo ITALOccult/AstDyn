@@ -55,8 +55,7 @@ std::vector<GaiaStar> GaiaTapSession::stars_of_one_attempt(
     const std::string& adql) {
     rate_limiter.wait_for_turn();
     std::string form = tap::QUERY_FORM_PREFIX + tap::url_encoded(adql);
-    // The configured timeout is not applied yet: v3.1.1 always waits 60 s.
-    tap::HttpEndpoint endpoint{tap_url, tap::DEFAULT_TIMEOUT_SECONDS};
+    tap::HttpEndpoint endpoint{tap_url, timeout_seconds};
     return tap::stars_from_csv(tap::post_form(endpoint, form));
 }
 
