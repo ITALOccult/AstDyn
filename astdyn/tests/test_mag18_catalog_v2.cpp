@@ -63,7 +63,7 @@ std::string tiny_catalogue() {
 
     const auto path = std::filesystem::temp_directory_path() /
                       "astdyn_tiny.mag18v2";
-    FILE* out = std::fopen(path.c_str(), "wb");
+    FILE* out = std::fopen(path.string().c_str(), "wb");
     std::fwrite(&header, sizeof(header), 1, out);
     std::fwrite(&pixel, sizeof(pixel), 1, out);
     std::fwrite(&chunk, sizeof(chunk), 1, out);

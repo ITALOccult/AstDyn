@@ -32,7 +32,7 @@ std::string one_star_v1_catalog() {
     const ioc_gaialib::Mag18Record record{kSourceId, kRaDeg, kDecDeg,
                                           kGMag,     13.0,   12.0,
                                           1.5F};
-    gzFile file = gzopen(path.c_str(), "wb");
+    gzFile file = gzopen(path.string().c_str(), "wb");
     gzwrite(file, &header, sizeof(header));
     gzwrite(file, &record, sizeof(record));
     gzclose(file);

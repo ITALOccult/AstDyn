@@ -16,7 +16,7 @@ std::string empty_catalog() {
         std::filesystem::temp_directory_path() / "astdyn_unified_stats.db";
     std::filesystem::remove(path);
     sqlite3* db = nullptr;
-    sqlite3_open(path.c_str(), &db);
+    sqlite3_open(path.string().c_str(), &db);
     sqlite3_exec(db,
                  "CREATE TABLE stars (sid INTEGER PRIMARY KEY, ra REAL, dec "
                  "REAL, pmra REAL, pmdec REAL, plx REAL, mag REAL, ruwe REAL, "
