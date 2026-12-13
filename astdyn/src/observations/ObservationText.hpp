@@ -25,10 +25,10 @@ CalendarDay read_calendar_day(const std::string& date_str);
 /// UTC epoch of a calendar day with fraction.
 time::EpochUTC utc_of(const CalendarDay& date);
 
-/// "HH MM SS.sss" (seconds may be missing); throws without HH MM.
+/// "HH MM SS.sss" or, without seconds, "HH MM.mm"; throws without HH MM.
 astrometry::RightAscension right_ascension_of(const std::string& ra_str);
 
-/// "sDD MM SS.ss" (seconds may be missing); throws without DD MM.
+/// "sDD MM SS.ss" or, without seconds, "sDD MM.mm"; throws without DD MM.
 astrometry::Declination declination_of(const std::string& dec_str);
 
 /// Observation sets by designation, each sorted by time.

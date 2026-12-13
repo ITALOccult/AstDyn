@@ -17,6 +17,7 @@
 #include "ObservationReaderConstants.hpp"
 #include "ObservationText.hpp"
 #include "RWOFields.hpp"
+#include "RWOObserverLine.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/utils/StringUtils.hpp"
 
@@ -30,49 +31,16 @@ namespace {
 /// Diagnostica opzionale: ASTDYN_RWO_DEBUG=1 nelle variabili d'ambiente.
 const bool g_debug = std::getenv("ASTDYN_RWO_DEBUG") != nullptr;
 
-bool has_satellite_mark(const std::string& line, char mark) {
-    return line.size() > RWO_SATELLITE_FLAG_COLUMN &&
-           line[RWO_TYPE_COLUMN] == 'S' &&
-           line[RWO_SATELLITE_FLAG_COLUMN] == mark;
-}
-
-bool is_satellite_line(const std::string& line) {
-    return has_satellite_mark(line, 'S');
-}
-
-bool is_satellite_position_line(const std::string& line) {
-    return has_satellite_mark(line, 's');
-}
-
 /// Optical ('O') and satellite ('S') records; radar ('R') is not read.
 bool is_optical_record(const std::string& line) {
-    return line[RWO_TYPE_COLUMN] == 'O' || is_satellite_line(line);
+    return line[RWO_TYPE_COLUMN] == 'O' ||
+           rwo_observer::is_satellite_line(line);
 }
 
 bool is_header_or_comment(const std::string& line) {
     if (line.empty() || line[0] == '#' || line[0] == '!') return true;
     return line.find(":") != std::string::npos ||
            line.find("END_OF_HEADER") != std::string::npos;
-}
-
-/// Second line of a satellite observation: geocentric equatorial position of
-/// the observer, flag 1 = km, 2 = AU (MPC convention), read by COLUMN.
-///
-/// Splitting on blanks broke on the optional note in column 15: the TESS lines
-/// of 2023 carry it ("S s 0 2023 ..."), those of 2021 do not, and every field
-/// slid by one -- the date read as the unit flag, "1" as the x coordinate.
-/// (316) Goberta's 836 observations of late 2023 came out 50" off.
-std::optional<math::Vector3<core::GCRF, physics::Distance>>
-parse_space_observer(const std::string& line) {
-    if (line.size() <= RWO_SPACE_UNIT_COLUMN) return std::nullopt;
-    std::istringstream in(line.substr(RWO_SPACE_UNIT_COLUMN + 1));
-    double x = 0.0, y = 0.0, z = 0.0;
-    if (!(in >> x >> y >> z)) return std::nullopt;
-    const double unit_m = (line[RWO_SPACE_UNIT_COLUMN] == RWO_SPACE_UNIT_AU)
-                              ? constants::AU * M_PER_KM
-                              : M_PER_KM;
-    return math::Vector3<core::GCRF, physics::Distance>::from_si(
-        x * unit_m, y * unit_m, z * unit_m);
 }
 
 /// Date, place, station and weights of an optical record (FORMAT 110, 120,
@@ -96,21 +64,23 @@ OpticalObservation optical_record(const std::string& line) {
     return obs;
 }
 
-/// Observations read so far, and a satellite record awaiting its position.
+/// Observations read so far, and a satellite or roving record awaiting the
+/// observer's place.
 struct RwoStream {
     std::vector<OpticalObservation> observations;
-    std::optional<OpticalObservation> pending_satellite;
+    std::optional<OpticalObservation> pending;
     int line_num = 0;
 };
 
-void attach_satellite_position(RwoStream& stream, const std::string& line) {
-    if (stream.pending_satellite) {
-        stream.pending_satellite->space_observer_gcrf =
-            parse_space_observer(line);
-        if (stream.pending_satellite->space_observer_gcrf)
-            stream.observations.push_back(*stream.pending_satellite);
+void attach_observer(RwoStream& stream, const std::string& line) {
+    if (stream.pending) {
+        auto& observation = *stream.pending;
+        observation.space_observer_gcrf =
+            rwo_observer::position(line, observation.time);
+        if (observation.space_observer_gcrf)
+            stream.observations.push_back(observation);
     }
-    stream.pending_satellite.reset();
+    stream.pending.reset();
 }
 
 bool looks_like_observation(const std::string& line) {
@@ -127,8 +97,8 @@ bool is_too_short_or_comment(const std::string& line) {
 // Only lines that look like observations ('O' or 'R') are reported.
 void accept_record(RwoStream& stream, const std::string& line) {
     auto obs = RWOReader::parseLine(line);
-    if (obs && is_satellite_line(line)) {
-        stream.pending_satellite = obs;
+    if (obs && rwo_observer::is_needed_by(line)) {
+        stream.pending = obs;
     } else if (obs) {
         stream.observations.push_back(*obs);
     } else if (g_debug && looks_like_observation(line)) {
@@ -139,18 +109,19 @@ void accept_record(RwoStream& stream, const std::string& line) {
 
 }  // namespace
 
-// An S line without its s line is unusable: any other line drops it.
+// An S or V line without its s or v line is unusable: any other line drops
+// it.
 std::vector<OpticalObservation> RWOReader::readStream(std::istream& stream) {
     RwoStream rwo;
     std::string line;
     while (std::getline(stream, line)) {
         rwo.line_num++;
         if (is_header_or_comment(line)) continue;
-        if (is_satellite_position_line(line)) {
-            attach_satellite_position(rwo, line);
+        if (rwo_observer::is_observer_line(line)) {
+            attach_observer(rwo, line);
             continue;
         }
-        rwo.pending_satellite.reset();
+        rwo.pending.reset();
         accept_record(rwo, line);
     }
     if (g_debug) {

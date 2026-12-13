@@ -21,6 +21,10 @@ inline constexpr double MAS_PER_DEGREE = 3600000.0;
 /// Zoom of the map drawn for each single event.
 inline constexpr double SINGLE_EVENT_ZOOM = 4.0;
 
+/// Where the observatory codes are looked for, and updated by default.
+inline constexpr const char* OBSERVATORIES_FILE =
+    "~/.ioccultcalc/observatories/ObsCodes.txt";
+
 /// Exit codes: 0 done, 1 error, 3 refused network access in off-line mode.
 inline constexpr int EXIT_ERROR = 1;
 inline constexpr int EXIT_OFFLINE_REFUSED = 3;

@@ -77,8 +77,9 @@ struct OpticalObservation {
     bool is_discovery;  ///< Discovery observation flag
     bool is_offset;     ///< Offset observation (from nearby reference)
 
-    /// Geocentric position of a space-based observer (TESS, WISE, ...), GCRF.
-    /// Absent for ground sites, whose position comes from the MPC catalogue.
+    /// Geocentric position, GCRF, of a space-based observer (TESS, WISE, ...)
+    /// or of a roving one (codes 247 and 270). Absent for the stations with
+    /// coordinates in the MPC catalogue.
     /// TESS orbits out to ~375 000 km: reducing it from the geocentre would
     /// cost up to 0.5" on a main-belt asteroid.
     std::optional<math::Vector3<core::GCRF, physics::Distance>>

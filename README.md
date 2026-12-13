@@ -223,6 +223,10 @@ ioccultcalc --off-line-mode \
 - `--asteroid-info`: a CSV with `number,name,diameter,diameter_error` (km); the diameter error is written into the occelmnt `<Object>` record.
 - `--off-line-mode`: any attempt to reach JPL Horizons, the Gaia archive, AstDyS or the MPC stops the program (exit code 3); a missing `.eq1`, diameter or `MAG` record is an error, never a silent fall-back to a Horizons orbit.
 
+Before going off line, the MPC observations newer than the AstDyS orbit and the observatory
+codes can be downloaded with `--download-observations <dir>` and `--update-observatories`; an
+orbit refined with them is labelled `ITALOccult` in the output (manual §8.5).
+
 For the two OWC events of 2026-12-25, run this way from the AstDyS orbits, the impact
 parameter falls within 1σ of the OWC (JPL) prediction: +0.08σ for (9091) and −0.34σ for
 (420248). Formats: [`docs/FORMATS.md`](docs/FORMATS.md) §5–6; details: `IOCCULTCALC_MANUAL.md` §3bis.

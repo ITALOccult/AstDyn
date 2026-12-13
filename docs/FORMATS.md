@@ -88,6 +88,7 @@ How AstDyn uses these fields:
 
 - **Weight.** The a priori RMS gives each observation's weight, w = 1/RMS². An RMS of 999 means a weight of practically zero for AstDyS. It is kept as is: until 2026-12-05 it was replaced by 1″, which gave those observations full weight.
 - **Fit as AstDyS** (`AstDynConfig::fit_use_rwo_selection`, the application default). The fit keeps only the observations with A = 1, uses the weights above, and applies no outlier rejection of its own. The flag is read into `OpticalObservation::astdys_selected`.
+- **Observer's place.** Spacecraft (`S` line followed by its `s` line) and roving observers (codes 247 and 270, `O … V` line followed by `O … v`) are reduced from the place given in the second line. The same holds for the MPC 80-column records (`S`/`s`, `V`/`v`).
 - **Observatory codes.** An observation whose station is unknown to the MPC `ObsCodes` file stops the fit with an error. Without the file, observations would be reduced from the geocentre. Observations with RMS ≥ 100″ (weight negligible) are exempt.
 
 ---

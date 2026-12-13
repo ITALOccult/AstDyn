@@ -12,11 +12,24 @@ using namespace reader;
 
 namespace {
 
-// Reduced-precision positions omit the seconds: "+07 41" is 7 deg 41'.
-double optional_seconds(std::istream& in) {
+/// Three sexagesimal fields: hours or degrees, minutes, seconds.
+struct Sexagesimal {
+    double units = 0.0;
+    double minutes = 0.0;
     double seconds = 0.0;
-    if (!(in >> seconds)) return 0.0;
-    return seconds;
+};
+
+// Reduced-precision positions stop at the minutes, whole ("+07 41" is
+// 7 deg 41') or with decimals ("14 18.5" is 14h 18m 30s): reading whole
+// minutes took the decimals for seconds, up to 13.5' of right ascension.
+Sexagesimal read_sexagesimal(const std::string& text, const char* what) {
+    std::istringstream in(text);
+    Sexagesimal value;
+    if (!(in >> value.units >> value.minutes))
+        throw std::runtime_error(std::string("Unreadable ") + what + ": '" +
+                                 text + "'");
+    if (!(in >> value.seconds)) value.seconds = 0.0;
+    return value;
 }
 
 }  // namespace
@@ -38,27 +51,18 @@ time::EpochUTC utc_of(const CalendarDay& date) {
 }
 
 astrometry::RightAscension right_ascension_of(const std::string& ra_str) {
-    std::istringstream iss(ra_str);
-    int hours, minutes;
-    if (!(iss >> hours >> minutes))
-        throw std::runtime_error("Unreadable right ascension: '" + ra_str +
-                                 "'");
-    const double seconds = optional_seconds(iss);
-    double ra_deg = hours * DEG_PER_HOUR + minutes * DEG_PER_TIME_MINUTE +
-                    seconds * DEG_PER_TIME_SECOND;
+    const Sexagesimal ra = read_sexagesimal(ra_str, "right ascension");
+    const double ra_deg = ra.units * DEG_PER_HOUR +
+                          ra.minutes * DEG_PER_TIME_MINUTE +
+                          ra.seconds * DEG_PER_TIME_SECOND;
     return astrometry::RightAscension(astrometry::Angle::from_deg(ra_deg));
 }
 
 astrometry::Declination declination_of(const std::string& dec_str) {
-    char sign = dec_str[0];
-    std::istringstream iss(dec_str.substr(1));
-    int degrees, minutes;
-    if (!(iss >> degrees >> minutes))
-        throw std::runtime_error("Unreadable declination: '" + dec_str + "'");
-    const double seconds = optional_seconds(iss);
-    double dec_deg =
-        degrees + minutes / ARCMIN_PER_DEG + seconds / ARCSEC_PER_DEG;
-    if (sign == '-') dec_deg = -dec_deg;
+    const Sexagesimal dec = read_sexagesimal(dec_str.substr(1), "declination");
+    double dec_deg = dec.units + dec.minutes / ARCMIN_PER_DEG +
+                     dec.seconds / ARCSEC_PER_DEG;
+    if (dec_str[0] == '-') dec_deg = -dec_deg;
     return astrometry::Declination(astrometry::Angle::from_deg(dec_deg));
 }
 

@@ -7,8 +7,16 @@
 
 namespace astdyn::io {
 
-/// Timeout of a request to JPL Horizons or to the Minor Planet Center [s].
+/// Timeout of a request to JPL Horizons [s].
 inline constexpr int DEFAULT_REQUEST_TIMEOUT_SECONDS = 30;
+
+/// Minor Planet Center: observations and observatory codes. An object with
+/// tens of thousands of observations takes longer than Horizons does.
+inline constexpr const char* MPC_OBSERVATIONS_URL =
+    "https://data.minorplanetcenter.net/api/get-obs";
+inline constexpr const char* MPC_OBSERVATORIES_URL =
+    "https://data.minorplanetcenter.net/api/obscodes";
+inline constexpr long MPC_TIMEOUT_SECONDS = 300;
 
 }  // namespace astdyn::io
 

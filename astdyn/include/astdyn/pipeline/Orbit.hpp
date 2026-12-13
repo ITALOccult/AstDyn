@@ -30,6 +30,12 @@ namespace astdyn::pipeline {
 /// Heliocentric ecliptic J2000 Keplerian elements.
 using KeplerianElements = physics::KeplerianStateTyped<core::ECLIPJ2000>;
 
+/// Source written in the occelmnt, XML and JSON outputs: an orbit used as it
+/// was given or refitted to its own .rwo, and an AstDyS orbit refitted with
+/// MPC observations that AstDyS did not have yet (refine_orbit()).
+inline constexpr const char* DEFAULT_ORBIT_SOURCE = "AstDyn";
+inline constexpr const char* ITALOCCULT_ORBIT_SOURCE = "ITALOccult";
+
 /// Orbit of one asteroid and what came with it.
 struct LoadedOrbit {
     KeplerianElements elements;
@@ -37,6 +43,7 @@ struct LoadedOrbit {
     std::optional<astdyn::Matrix6d> covariance_au_day;
     /// H and G from the .eq1 MAG record.
     std::optional<std::pair<double, double>> h_and_g;
+    std::string source = DEFAULT_ORBIT_SOURCE;
 };
 
 /**
@@ -100,7 +107,12 @@ struct OrbitFiles {
  * @brief Refines @p orbit by least squares on its observations.
  *
  * Reads @p rwo_file (AstDyS/MPC .rwo) and, when present next to it,
- * <stem>_gaia_fpr.csv with the Gaia FPR astrometry. The refined orbit and the
+ * <stem>_gaia_fpr.csv with the Gaia FPR astrometry and <stem>.mpc with the MPC
+ * 80-column records (io::MPCClient::save_observations()). Of the latter only
+ * those later than the last observation of the .rwo are used: the others are
+ * already there, with the weights of AstDyS. When there are any, the refined
+ * orbit is no longer the AstDyS one and its source is
+ * ITALOCCULT_ORBIT_SOURCE. The refined orbit and the
  * fit covariance replace the input only when the fit converges: a failed fit
  * must not spoil a good orbit.
  *

@@ -103,6 +103,20 @@ void add_offline_data_options(po::options_description& desc) {
         "is an error, and so is a missing or unreadable .eq1");
 }
 
+void add_mpc_options(po::options_description& desc) {
+    desc.add_options()(
+        "download-observations", po::value<std::string>(),
+        "download the MPC observations of every --asteroid to "
+        "<directory>/<id>.mpc (80 columns) and stop")(
+        "observations-since", po::value<std::string>(),
+        "with --download-observations: only those made since this date "
+        "(YYYY-MM-DD)")(
+        "update-observatories",
+        po::value<std::string>()->implicit_value(OBSERVATORIES_FILE),
+        "download the MPC observatory codes to this file (default "
+        "~/.ioccultcalc/observatories/ObsCodes.txt) and stop");
+}
+
 }  // namespace
 
 po::options_description cli_options() {
@@ -116,6 +130,7 @@ po::options_description cli_options() {
     add_uncertainty_and_map_options(desc);
     add_catalog_options(desc);
     add_offline_data_options(desc);
+    add_mpc_options(desc);
     return desc;
 }
 

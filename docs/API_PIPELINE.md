@@ -117,7 +117,10 @@ needs it, to reduce observations from the observatory rather than the geocentre.
   `is_offline` or `single_eq1` set, a missing `.eq1` is an error rather than a
   fallback.
 - `refine_orbit(orbit, "dir/9091.rwo", config)`: differential correction on the
-  observations of the `.rwo`, plus `dir/9091_gaia_fpr.csv` when present. It returns
+  observations of the `.rwo`, plus those of `dir/9091.mpc` made after the last one
+  of the `.rwo` and `dir/9091_gaia_fpr.csv`, when present. With newer MPC
+  observations `LoadedOrbit::source` becomes `ITALOccult`; `io::MPCClient`
+  (`io/MPCClient.hpp`) downloads them and updates the observatory codes. It returns
   nothing when the fit is impossible or does not converge, and then the input orbit
   stays in use.
 

@@ -39,15 +39,55 @@ inline constexpr int MPC_MONTH_WIDTH = 2;
 inline constexpr int MPC_DAY_WIDTH = 8;
 inline constexpr int MPC_DAY_DIGITS = 5;
 
-/// Packed numbers: 00001-99999, A0000-Z9999 (from 100000), a0000-z9999
-/// (from 360000).
-inline constexpr int FIRST_UPPER_LETTER_NUMBER = 100000;
-inline constexpr int FIRST_LOWER_LETTER_NUMBER = 360000;
+/// Packed numbers: 00001-99999, A0000-z9999 (100000-619999, the letter is a
+/// base-62 digit) and ~0000-~zzzz (from 620000, four base-62 digits).
+inline constexpr std::size_t PACKED_NUMBER_LENGTH = 5;
 inline constexpr int NUMBERS_PER_LETTER = 10000;
-inline constexpr Column PACKED_NUMBER_DIGITS{1, 4};
-/// Packed provisional designation "K14A00A": century, year, the rest.
+inline constexpr char TILDE_NUMBER_MARK = '~';
+inline constexpr int FIRST_TILDE_NUMBER = 620000;
+inline constexpr int BASE_62 = 62;
+inline constexpr int DECIMAL_DIGITS = 10;
+inline constexpr int LETTERS = 26;
+/// Comets: number in columns 1-4, orbit type in column 5.
+inline constexpr std::size_t COMET_TYPE_COLUMN = 4;
+inline constexpr const char* COMET_TYPES = "CPDXAI";
+/// Packed provisional designation "K07Tf8A": century, year, half month,
+/// order (base-62 tens and units), second letter (or comet fragment).
 inline constexpr std::size_t PACKED_PROVISIONAL_LENGTH = 7;
-inline constexpr std::size_t PACKED_PROVISIONAL_SUFFIX = 3;
+inline constexpr std::size_t PACKED_HALF_MONTH = 3;
+inline constexpr std::size_t PACKED_ORDER_TENS = 4;
+inline constexpr std::size_t PACKED_ORDER_UNITS = 5;
+inline constexpr std::size_t PACKED_LAST = 6;
+inline constexpr char WHOLE_COMET = '0';
+/// Survey designations: "PLS2040" is 2040 P-L.
+struct SurveyCode {
+    const char* packed;
+    const char* name;
+};
+inline constexpr SurveyCode SURVEY_CODES[] = {
+    {"PLS", "P-L"}, {"T1S", "T-1"}, {"T2S", "T-2"}, {"T3S", "T-3"}};
+inline constexpr std::size_t SURVEY_CODE_LENGTH = 3;
+
+/// Note 2 of observations made of two records: the second one, with the
+/// observer's place, has the same letter in lower case.
+inline constexpr const char* MPC_SATELLITE_NOTES = "ST";
+inline constexpr const char* MPC_ROVING_NOTES = "VW";
+inline constexpr const char* MPC_SECOND_RECORD_NOTES = "stvwrq";
+/// Replaced discovery observations (X, x: the MPC keeps them for the record
+/// only) and radar (R, Q) are not optical observations to fit.
+inline constexpr const char* MPC_IGNORED_NOTES = "XxRQ";
+/// 'T' alone is a transit circle; followed by 't' it is a satellite.
+inline constexpr char MPC_TRANSIT_NOTE = 'T';
+/// Second record: unit flag (1 = km, 2 = AU), then X, Y, Z of a satellite,
+/// or longitude, latitude [deg] and altitude [m] of a roving observer.
+inline constexpr std::size_t MPC_SPACE_UNIT_COLUMN = 32;
+inline constexpr Column MPC_SPACE_X{34, 11};
+inline constexpr Column MPC_SPACE_Y{46, 11};
+inline constexpr Column MPC_SPACE_Z{58, 11};
+inline constexpr Column MPC_ROVING_SITE{33, 28};
+/// Unit flag of both formats, and the kilometre.
+inline constexpr char SPACE_UNIT_AU = '2';
+inline constexpr double M_PER_KM = 1000.0;
 
 /// OrbFit .rwo records (Fortran FORMAT 110, 120, 521).
 inline constexpr std::size_t RWO_MIN_RECORD_LENGTH = 150;
@@ -86,8 +126,8 @@ inline constexpr double RWO_MAX_MAGNITUDE = 30.0;
 
 /// Satellite position line: unit flag (1 = km, 2 = AU) and coordinates.
 inline constexpr std::size_t RWO_SPACE_UNIT_COLUMN = 34;
-inline constexpr char RWO_SPACE_UNIT_AU = '2';
-inline constexpr double M_PER_KM = 1000.0;
+/// Roving observer line: longitude, latitude [deg], altitude [m].
+inline constexpr Column RWO_ROVING_SITE{34, 30};
 
 /// Selection flags "... Chi A M": A is the second-to-last field.
 inline constexpr std::size_t RWO_MIN_FLAG_FIELDS = 3;

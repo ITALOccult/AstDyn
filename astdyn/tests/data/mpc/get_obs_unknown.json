@@ -1,0 +1,4 @@
+{
+  "error": "general_error",
+  "message": "get-obs failed with Bad Label from designation identifier: DesignationResult(found=0, object_type=None, orbfit_name=None, name=None, citation=None, iau_designation=None, permid=None, packed_permid=None, packed_primary_provisional_designation=None, packed_secondary_provisional_designations=None, new_style_packed_permid=None, new_style_packed_primary_provisional_designation=None, new_style_packed_secondary_provisional_designations=None, unpacked_primary_provisional_designation=None, unpacked_secondary_provisional_designations=None, dual_status_info=None, disambiguation_list=None).                 Should have been caught by the designation identifier."
+}

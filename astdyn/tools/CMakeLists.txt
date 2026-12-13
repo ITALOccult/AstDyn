@@ -30,7 +30,8 @@ foreach(tool_name IN ITEMS ioccultcalc bsp_info satellite_band)
 endforeach()
 
 target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
-    ioccultcalc_requests.cpp ioccultcalc_bodies.cpp ioccultcalc_system.cpp
+    ioccultcalc_requests.cpp ioccultcalc_mpc.cpp ioccultcalc_bodies.cpp
+    ioccultcalc_system.cpp
     ioccultcalc_outputs.cpp ioccultcalc_uncertainty.cpp)
 target_sources(satellite_band PRIVATE satellite_band_event.cpp
     satellite_band_bands.cpp)
@@ -66,6 +67,10 @@ if(ASTDYN_BUILD_TESTS)
              COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_star_without_colour.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/offline_star_without_colour)
+    add_test(NAME ioccultcalc_offline_mpc_downloads
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_mpc_downloads.sh
+                     $<TARGET_FILE:ioccultcalc>
+                     ${CMAKE_CURRENT_BINARY_DIR}/offline_mpc_downloads)
     set_tests_properties(ioccultcalc_json_output_alone ioccultcalc_offline_star_without_colour
                          PROPERTIES SKIP_RETURN_CODE 77)
 endif()

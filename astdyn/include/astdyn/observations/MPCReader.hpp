@@ -22,6 +22,11 @@
  *  66-70: Magnitude
  *  71:    Band
  *  78-80: Observatory code
+ *
+ * Observations from a spacecraft (note 2 'S') or a roving observer ('V') take
+ * two lines; the observer's place in the second one goes to
+ * OpticalObservation::space_observer_gcrf. Replaced discovery observations
+ * ('X', 'x') and radar are skipped: they are not positions to fit.
  */
 
 #include "astdyn/time/epoch.hpp"
@@ -69,7 +74,9 @@ public:
     /**
      * @brief Parse a single MPC observation line
      * @param line 80-column MPC observation line
-     * @return OpticalObservation, or nullopt if parsing fails
+     * @return OpticalObservation, or nullopt if parsing fails. The first
+     *         line of a two-line observation comes without the observer's
+     *         place: use readStream() for those.
      */
     static std::optional<OpticalObservation> parseLine(const std::string& line);
 

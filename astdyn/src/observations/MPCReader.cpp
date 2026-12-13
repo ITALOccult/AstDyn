@@ -11,6 +11,7 @@
 #include "MPCFields.hpp"
 #include "ObservationReaderConstants.hpp"
 #include "ObservationText.hpp"
+#include "ObserverPosition.hpp"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -25,16 +26,68 @@ using io::mpc80::DESIGNATION;
 using io::mpc80::LINE_LENGTH;
 using io::mpc80::OBSERVATORY;
 
-std::vector<OpticalObservation> MPCReader::readStream(std::istream& stream) {
-    std::vector<OpticalObservation> result;
-    std::string line;
-    while (std::getline(stream, line)) {
-        if (line.length() >= LINE_LENGTH) {
-            auto obs = parseLine(line);
-            if (obs) result.push_back(*obs);
-        }
+namespace {
+
+bool has_note(const std::string& line, const std::string& notes) {
+    return notes.find(line[MPC_NOTE2_COLUMN]) != std::string::npos;
+}
+
+/// First record of an observation made from a spacecraft or a temporary site.
+bool needs_second_record(const std::string& line) {
+    return has_note(line, MPC_SATELLITE_NOTES) ||
+           has_note(line, MPC_ROVING_NOTES);
+}
+
+/// Observations read so far, and a first record awaiting the observer's
+/// place.
+struct MpcStream {
+    std::vector<OpticalObservation> observations;
+    std::optional<OpticalObservation> pending;
+};
+
+/// A first record without its second is unusable (its station code has no
+/// coordinates), except a transit circle, which shares the letter T.
+void drop_pending(MpcStream& stream) {
+    if (stream.pending &&
+        stream.pending->note2 == std::string(1, MPC_TRANSIT_NOTE))
+        stream.observations.push_back(*stream.pending);
+    stream.pending.reset();
+}
+
+void attach_observer(MpcStream& stream, const std::string& line) {
+    if (!stream.pending) return;
+    auto& observation = *stream.pending;
+    observation.space_observer_gcrf =
+        observer_position::in_mpc_record(line, observation.time);
+    if (observation.space_observer_gcrf)
+        stream.observations.push_back(observation);
+    stream.pending.reset();
+}
+
+void accept_record(MpcStream& stream, const std::string& line) {
+    if (has_note(line, MPC_SECOND_RECORD_NOTES)) {
+        attach_observer(stream, line);
+        return;
     }
-    return result;
+    drop_pending(stream);
+    if (has_note(line, MPC_IGNORED_NOTES)) return;
+    const auto observation = MPCReader::parseLine(line);
+    if (!observation) return;
+    if (needs_second_record(line))
+        stream.pending = observation;
+    else
+        stream.observations.push_back(*observation);
+}
+
+}  // namespace
+
+std::vector<OpticalObservation> MPCReader::readStream(std::istream& stream) {
+    MpcStream records;
+    std::string line;
+    while (std::getline(stream, line))
+        if (line.length() >= LINE_LENGTH) accept_record(records, line);
+    drop_pending(records);
+    return records.observations;
 }
 
 std::vector<OpticalObservation> MPCReader::parseString(
@@ -48,10 +101,12 @@ std::vector<OpticalObservation> MPCReader::readFile(
     return text::read_file<MPCReader>(filepath);
 }
 
-// Lines shorter than 80 columns or with unreadable numbers give nothing.
+// Lines shorter than 80 columns or with unreadable numbers give nothing, and
+// so does a second record: it holds the observer's place, not a position.
 std::optional<OpticalObservation> MPCReader::parseLine(
     const std::string& line) {
     if (line.length() < LINE_LENGTH) return std::nullopt;
+    if (has_note(line, MPC_SECOND_RECORD_NOTES)) return std::nullopt;
     try {
         return mpc_fields::observation(line);
     } catch (const std::exception& e) {

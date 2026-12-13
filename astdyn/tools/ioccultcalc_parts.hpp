@@ -83,6 +83,13 @@ SearchSettings requested_search_settings(const CommandLine& cli,
                                          double mag_limit);
 OutputFiles requested_outputs(const CommandLine& cli);
 
+// --- ioccultcalc_mpc.cpp ---
+/// Whether the command line asks for MPC downloads instead of a prediction.
+bool has_mpc_request(const CommandLine& cli);
+/// Runs them. @return the exit code of the program.
+/// @throws io::OfflineModeError in off-line mode.
+int mpc_download_exit_code(const CommandLine& cli);
+
 // --- ioccultcalc_bodies.cpp ---
 /// Phases 3-5: asteroids, SPK bodies and configured satellites.
 void load_bodies(const Prediction& prediction);

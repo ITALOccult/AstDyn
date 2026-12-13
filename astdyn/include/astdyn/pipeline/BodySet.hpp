@@ -45,6 +45,7 @@ struct PreparedBody {
         initial_state;  ///< state at the elements' epoch
     std::optional<astdyn::Matrix6d>
         covariance_au_day;  ///< at initial_state's epoch
+    std::string orbit_source = DEFAULT_ORBIT_SOURCE;  ///< named in the outputs
 };
 
 /**

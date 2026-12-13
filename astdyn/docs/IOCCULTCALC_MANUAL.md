@@ -97,6 +97,17 @@ Downloads go to a temporary file, are verified, and only then installed — a
 previous copy is kept as `.bak`. An interrupted download never damages data in
 use.
 
+The observatory codes can also be updated by `ioccultcalc` itself, from the MPC
+Observatory Codes API:
+
+```bash
+ioccultcalc --update-observatories               # ~/.ioccultcalc/observatories/ObsCodes.txt
+ioccultcalc --update-observatories=ObsCodes.txt  # another file
+```
+
+The new list replaces the old one (kept as `.bak`) only when it is complete: at
+least 2000 stations, the well-known ones included.
+
 ### 2.3 The datasets
 
 | dataset | location | size | source |
@@ -208,6 +219,9 @@ ioccultcalc --conf vesta.yaml
 | `--ephemeris <file>` | planetary ephemeris (`ephemeris.file`) |
 | `--asteroid-ephemeris <file>` | SPK of the perturbing asteroids (`ephemeris.asteroid_file`) |
 | `--off-line-mode` | never go online (§3bis) |
+| `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc` and stop (§8.5) |
+| `--observations-since <date>` | with `--download-observations`: only those made since this date (YYYY-MM-DD, UTC) |
+| `--update-observatories[=<file>]` | update the MPC observatory codes and stop (§2.2) |
 
 Where a setting exists in both places, the configuration file takes precedence
 over the command line, which in turn takes precedence over the legacy flat keys.
@@ -682,6 +696,36 @@ Some codes carry no catalogue coordinates. Spacecraft (`C51` WISE, `C57` TESS,
 `250` HST …) give their geocentric position in the second line of the record and
 are reduced from it. Roving observers such as `270` (Unistellar Network) still
 fall back to the geocentre. On 433 Eros they account for 832 of 16 324 observations.
+
+### 8.5 Newer observations: the ITALOccult orbit
+
+When AstDyS is behind, its orbit can be refined with the observations that the
+MPC has published in the meantime:
+
+```bash
+ioccultcalc --asteroid 9091 --download-observations ~/campaigns/obs \
+            --observations-since 2026-01-21     # -> ~/campaigns/obs/9091.mpc
+```
+
+With `9091.rwo` and `9091.mpc` in `observations_dir`, the fit starts from the
+AstDyS orbit and uses the whole `.rwo`, with its weights and debiasing, plus the
+MPC observations made **after the last one of the `.rwo`**; earlier ones are
+ignored, so the whole MPC file can be downloaded without counting anything twice.
+The refined orbit is called **ITALOccult**: this is the source written in the
+occelmnt `<Elements>` record and in the JSON `source`. Every other orbit keeps the
+label `AstDyn`, also a fit on the `.rwo` alone.
+
+The downloads need the network and are a separate run; with `--off-line-mode` they
+are refused (exit code 3). The fit itself works off line.
+
+Limits:
+
+- the MPC does not publish weights: the new observations enter with σ = 0.5″, then
+  corrected by §8.3 and §8.3ter, and without catalogue debiasing;
+- with `fit_use_rwo_selection` the outlier rejection is off, for the new
+  observations too, which have no AstDyS selection flag;
+- an observation made before the last one of the `.rwo` but published later is not
+  added.
 
 ---
 

@@ -158,6 +158,7 @@ int command_line_exit_code(int argc, char** argv) {
         return 0;
     }
     if (cli.vm.count("conf")) cli.config.load(cli.vm["conf"].as<std::string>());
+    if (has_mpc_request(cli)) return mpc_download_exit_code(cli);
     return predicted_exit_code(cli, options);
 }
 

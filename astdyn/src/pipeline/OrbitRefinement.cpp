@@ -2,6 +2,7 @@
  * @file OrbitRefinement.cpp
  * @brief Phase 3b of the pipeline: refit of the orbit to the observations.
  */
+#include "OrbitRefinementConstants.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
@@ -11,6 +12,7 @@
 #include "astdyn/io/CovarianceIO.hpp"
 #include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/GaiaSSOReader.hpp"
+#include "astdyn/observations/MPCReader.hpp"
 #include "astdyn/observations/RWOReader.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
@@ -25,20 +27,61 @@ namespace astdyn::pipeline {
 
 namespace {
 
-std::vector<observations::OpticalObservation> read_fit_observations(
-    const std::string& rwo_file) {
-    auto observations = observations::RWOReader::readFile(rwo_file);
+using Observations = std::vector<observations::OpticalObservation>;
+
+/// What the orbit is fitted to.
+struct FitObservations {
+    Observations all;
+    std::size_t newer_than_rwo_count = 0;
+};
+
+/// <folder>/<stem><suffix>, next to the .rwo file.
+std::string companion_file(const std::string& rwo_file,
+                           const std::string& suffix) {
+    const std::filesystem::path path(rwo_file);
+    return (path.parent_path() / (path.stem().string() + suffix)).string();
+}
+
+/// MPC observations made after the last one of the .rwo.
+Observations read_newer_observations(const std::string& mpc_file,
+                                     const Observations& rwo) {
+    double last_mjd = 0.0;
+    for (const auto& observation : rwo)
+        last_mjd = std::max(last_mjd, observation.time.mjd());
+    auto newer = observations::MPCReader::readFile(mpc_file);
+    std::erase_if(newer, [last_mjd](const auto& observation) {
+        return observation.time.mjd() <= last_mjd + SAME_OBSERVATION_DAYS;
+    });
+    return newer;
+}
+
+void append(const Observations& more, Observations& all) {
+    all.insert(all.end(), more.begin(), more.end());
+}
+
+void report_added(const std::string& file, std::size_t count,
+                  const std::string& what) {
+    std::cout << "[fit] " << std::filesystem::path(file).stem().string() << ": "
+              << count << " osservazioni " << what << " da " << file << "\n";
+}
+
+FitObservations read_fit_observations(const std::string& rwo_file) {
+    FitObservations observations{
+        observations::RWOReader::readFile(rwo_file)};
+    const std::string mpc_file = companion_file(rwo_file, ".mpc");
+    if (std::filesystem::exists(mpc_file)) {
+        const auto newer = read_newer_observations(mpc_file, observations.all);
+        report_added(mpc_file, newer.size(), "MPC successive al .rwo");
+        observations.newer_than_rwo_count = newer.size();
+        append(newer, observations.all);
+    }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
-    const std::filesystem::path rwo_path(rwo_file);
-    const auto gaia_csv =
-        (rwo_path.parent_path() / (rwo_path.stem().string() + "_gaia_fpr.csv"))
-            .string();
+    const std::string gaia_csv = companion_file(rwo_file, "_gaia_fpr.csv");
     if (std::filesystem::exists(gaia_csv)) {
-        auto gaia = observations::read_gaia_sso_csv(gaia_csv);
-        std::cout << "[fit] " << rwo_path.stem().string() << ": " << gaia.size()
-                  << " osservazioni Gaia FPR da " << gaia_csv << "\n";
-        observations.insert(observations.end(), gaia.begin(), gaia.end());
+        const auto gaia = observations::read_gaia_sso_csv(gaia_csv);
+        report_added(gaia_csv, gaia.size(), "Gaia FPR");
+        append(gaia, observations.all);
     }
     return observations;
 }
@@ -75,14 +118,14 @@ std::nullopt_t keep_astdys_orbit(const std::string& name,
 }
 
 OrbitDeterminationResult fit_to_observations(
-    const LoadedOrbit& orbit, const std::string& rwo_file,
+    const LoadedOrbit& orbit, const Observations& observations,
     const AstDynConfig& engine_config) {
     AstDynEngine fitter;
     AstDynConfig config = engine_config;
     config.verbose = false;
     fitter.set_config(config);
     fitter.set_initial_orbit(orbit.elements);
-    for (const auto& observation : read_fit_observations(rwo_file))
+    for (const auto& observation : observations)
         fitter.add_observation(observation);
     return fitter.fit_orbit();
 }
@@ -91,7 +134,8 @@ OrbitDeterminationResult fit_to_observations(
 /// in use; without one the starting covariance is kept.
 LoadedOrbit paired_with_covariance(const OrbitDeterminationResult& outcome,
                                    const LoadedOrbit& orbit) {
-    LoadedOrbit refined{outcome.orbit, fit_covariance(outcome), orbit.h_and_g};
+    LoadedOrbit refined{outcome.orbit, fit_covariance(outcome), orbit.h_and_g,
+                        orbit.source};
     if (!refined.covariance_au_day)
         refined.covariance_au_day = orbit.covariance_au_day;
     return refined;
@@ -106,13 +150,18 @@ std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
     if (!std::ifstream(rwo_file).good())
         return keep_astdys_orbit(name, "osservazioni assenti", rwo_file);
     try {
+        const auto observations = read_fit_observations(rwo_file);
         const auto outcome =
-            fit_to_observations(orbit, rwo_file, engine_config);
+            fit_to_observations(orbit, observations.all, engine_config);
         if (!outcome.converged)
             return keep_astdys_orbit(name, "NON convergente",
                                      outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
-        return paired_with_covariance(outcome, orbit);
+        LoadedOrbit refined = paired_with_covariance(outcome, orbit);
+        refined.source = observations.newer_than_rwo_count > 0
+                             ? ITALOCCULT_ORBIT_SOURCE
+                             : orbit.source;
+        return refined;
     } catch (const std::exception& e) {
         return keep_astdys_orbit(name, "errore", e.what());
     }

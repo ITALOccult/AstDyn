@@ -204,6 +204,9 @@ astdyn/src/io/AstDysOrbitFitter.cpp
 astdyn/src/io/HorizonsClient.cpp
 astdyn/src/io/MPCClient.cpp
 astdyn/src/io/MPCParser.cpp
+astdyn/src/io/MPCResponse.cpp
+astdyn/src/io/MPCResponse.hpp
+astdyn/src/io/MPCResponseConstants.hpp
 astdyn/src/io/OccultationJSONIO.cpp
 astdyn/src/io/OccultationXMLIO.cpp
 astdyn/src/io/ParserFactory.cpp
@@ -675,11 +678,17 @@ astdyn/src/math/LinearAlgebraOps.cpp
 astdyn/src/math/MathNumerics.cpp
 astdyn/src/observations/MPCFields.cpp
 astdyn/src/observations/MPCFields.hpp
+astdyn/src/observations/ObserverPosition.cpp
+astdyn/src/observations/ObserverPosition.hpp
+astdyn/src/observations/PackedDesignation.cpp
+astdyn/src/observations/PackedDesignation.hpp
 astdyn/src/observations/ObservationReaderConstants.hpp
 astdyn/src/observations/ObservationText.cpp
 astdyn/src/observations/ObservationText.hpp
 astdyn/src/observations/RWOFields.cpp
 astdyn/src/observations/RWOFields.hpp
+astdyn/src/observations/RWOObserverLine.cpp
+astdyn/src/observations/RWOObserverLine.hpp
 astdyn/src/orbit_determination/GaussIODConstants.hpp
 astdyn/src/orbit_determination/GaussIODGeometry.cpp
 astdyn/src/orbit_determination/GaussIODGeometry.hpp
@@ -724,6 +733,7 @@ astdyn/src/pipeline/Inputs.cpp
 astdyn/src/pipeline/InputsEpoch.cpp
 astdyn/src/pipeline/Orbit.cpp
 astdyn/src/pipeline/OrbitRefinement.cpp
+astdyn/src/pipeline/OrbitRefinementConstants.hpp
 astdyn/src/pipeline/Search.cpp
 astdyn/src/pipeline/SearchUncertainty.cpp
 astdyn/src/pipeline/Session.cpp
@@ -799,6 +809,7 @@ astdyn/tools/ioccultcalc_constants.hpp
 astdyn/tools/ioccultcalc_options.cpp
 astdyn/tools/ioccultcalc_outputs.cpp
 astdyn/tools/ioccultcalc_parts.hpp
+astdyn/tools/ioccultcalc_mpc.cpp
 astdyn/tools/ioccultcalc_requests.cpp
 astdyn/tools/ioccultcalc_setup_costanti.py
 astdyn/tools/ioccultcalc_setup_dati.py
@@ -816,6 +827,7 @@ astdyn/tools/scarica_gaia_satelliti.py
 ## Tests
 astdyn/data/17030.eq1
 astdyn/tests/cli/json_output_alone.sh
+astdyn/tests/cli/offline_mpc_downloads.sh
 astdyn/tests/cli/offline_star_without_colour.sh
 astdyn/tests/data/ceres.opt
 astdyn/tests/data/ceres_mean.oef
@@ -824,6 +836,7 @@ astdyn/tests/data/cli/stars_9091.csv
 astdyn/tests/data/cli/stars_9091_senza_colore.csv
 astdyn/tests/data/gaia_dr4_satellite_4337.csv
 astdyn/tests/data/pompeja_203.rwo
+astdyn/tests/data/mpc/**
 astdyn/tests/data/test_observations.mpc
 astdyn/tests/test_offline_inputs.cpp
 astdyn/tests/test_path_visibility.cpp
@@ -842,7 +855,9 @@ astdyn/tests/test_gauss_iod.cpp
 astdyn/tests/test_gooding_iod.cpp
 astdyn/tests/test_mag18_catalog_v2.cpp
 astdyn/tests/test_moid.cpp
+astdyn/tests/test_mpc_client.cpp
 astdyn/tests/test_mpc_reader.cpp
+astdyn/tests/test_mpc_records.cpp
 astdyn/tests/test_multibody_propagator.cpp
 astdyn/tests/test_multifile_catalog_v2.cpp
 astdyn/tests/test_occultation_naming.cpp

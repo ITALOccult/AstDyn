@@ -13,6 +13,7 @@ struct PredictedEvent {
     AsteroidPhysics physics;
     KeplerianElements elements;
     ShadowPath path;
+    std::string orbit_source = DEFAULT_ORBIT_SOURCE;
 };
 
 PredictedEvent predicted_event(const Candidate& candidate,
@@ -22,6 +23,7 @@ PredictedEvent predicted_event(const Candidate& candidate,
     event.physics.diameter_km = kDefaultAsteroidDiameterKm;
     if (const PreparedBody* body = bodies.find(candidate.asteroid_id)) {
         event.physics = body->physics;
+        event.orbit_source = body->orbit_source;
         if (body->elements) event.elements = *body->elements;
     } else if (session.engine().has_orbit()) {
         event.elements = session.engine().orbit();
@@ -37,9 +39,11 @@ std::vector<OccultationEvent> occult_records(
     for (const auto& event : events) candidates.push_back(event.candidate);
     prefetch_star_photometry(candidates);
     std::vector<OccultationEvent> records;
-    for (const auto& event : events)
+    for (const auto& event : events) {
         records.push_back(
             to_occult_event(event.candidate, event.elements, event.physics));
+        records.back().elements_source = event.orbit_source;
+    }
     return records;
 }
 
