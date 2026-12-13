@@ -97,7 +97,8 @@ struct AstDynConfig {
     bool compute_ephemeris = true;  ///< Compute ephemeris
 
     // Time settings
-    std::string eop_file = "";  ///< Path to IERS EOP file (finals.all)
+    /// IERS file loaded from the key earth_orientation.file; empty: default.
+    std::string eop_file = "";
 
     // Catalog Settings
     std::string preferred_catalog =

@@ -5,6 +5,7 @@
 
 #include "EopFile.hpp"
 
+#include <astdyn/io/PathUtils.hpp>
 #include <astdyn/utils/StringUtils.hpp>
 #include <cmath>
 #include <cstdlib>
@@ -98,10 +99,9 @@ EopTables read_eop_tables(std::istream& file) {
 }
 
 std::string default_eop_file() {
-    if (const char* path = std::getenv("ASTDYN_EOP_FILE")) return path;
-    if (const char* home = std::getenv("HOME"))
-        return std::string(home) + "/.ioccultcalc/iers/finals2000A.all";
-    return {};
+    const char* path = std::getenv("ASTDYN_EOP_FILE");
+    if (path != nullptr && *path != '\0') return path;
+    return io::expand_home("~/.ioccultcalc/iers/finals2000A.all");
 }
 
 }  // namespace astdyn::time::eop

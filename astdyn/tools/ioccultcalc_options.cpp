@@ -99,8 +99,8 @@ void add_offline_data_options(po::options_description& desc) {
         "SPK of the perturbing asteroids (e.g. sb441-n16.bsp)")(
         "off-line-mode", po::bool_switch()->default_value(false),
         "never go online: any access to Horizons, the Gaia archive, AstDyS or "
-        "MPC "
-        "is an error, and so is a missing or unreadable .eq1");
+        "MPC is an error, and so is a missing or unreadable .eq1 or Earth "
+        "orientation file (ASTDYN_EOP_FILE)");
 }
 
 }  // namespace

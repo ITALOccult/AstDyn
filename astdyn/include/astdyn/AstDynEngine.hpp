@@ -149,6 +149,7 @@ private:
     std::shared_ptr<propagation::Integrator> stm_integrator();
     void load_occultation_settings(const core::IOCConfig& ioc);
     void load_occultation_limits(const core::IOCConfig& ioc);
+    void load_earth_orientation(const core::IOCConfig& ioc);
     template <typename Frame>
     OrbitDeterminationResult run_fit_in_frame();
     orbit_determination::DifferentialCorrectorSettings fit_settings() const;

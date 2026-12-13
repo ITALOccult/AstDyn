@@ -12,6 +12,7 @@ for file in de440s.bsp sb441-n16.bsp; do
 done
 rm -rf "$WORK_DIR" && mkdir -p "$WORK_DIR" && cd "$WORK_DIR" || exit 1
 DATA_DIR="$SOURCE_DIR/tests/data/cli"
+export ASTDYN_EOP_FILE="$SOURCE_DIR/validation/data/iers/finals2000A_2025-2027.all"
 # La finestra (JD 2461399.4-2461399.6) contiene il solo evento, alle 00:10 TDB circa.
 "$IOCCULTCALC" --off-line-mode --asteroid 9091 --eq1 "$SOURCE_DIR/validation/data/astdys/9091.eq1" \
     --asteroid-info "$DATA_DIR/asteroid_9091.csv" --star "$DATA_DIR/stars_9091.csv" \

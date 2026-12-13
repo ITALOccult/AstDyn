@@ -21,7 +21,8 @@ struct EopTables {
 /// Tables of an IERS finals2000A.all file or of "MJD UT1-UTC" lines.
 EopTables read_eop_tables(std::istream& file);
 
-/// $ASTDYN_EOP_FILE, else ~/.ioccultcalc/iers/finals2000A.all, else empty.
+/// $ASTDYN_EOP_FILE, else ~/.ioccultcalc/iers/finals2000A.all, where ~ is
+/// HOME or, when HOME is unset (Windows), USERPROFILE.
 std::string default_eop_file();
 
 /// Value of a table at a date and whether the date is outside the table.

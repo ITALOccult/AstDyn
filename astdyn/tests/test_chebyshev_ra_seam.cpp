@@ -10,6 +10,7 @@
 #include <astdyn/catalog/CatalogIntegration.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
 #include <astdyn/pipeline/Pipeline.hpp>
+#include <astdyn/time/TimeScale.hpp>
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -25,12 +26,15 @@ double wrapped_difference_deg(double a_deg, double b_deg) {
     return std::remainder(a_deg - b_deg, 360.0);
 }
 
-/// The session turns the process-wide offline mode on: later tests in the
-/// same process must find it as it was.
+/// The session turns the process-wide offline mode on and needs an IERS file:
+/// later tests in the same process must find the mode and the tables as before.
 class OfflineModeRestorer {
 public:
     OfflineModeRestorer() : was_offline_(io::is_offline_mode()) {}
-    ~OfflineModeRestorer() { io::set_offline_mode(was_offline_); }
+    ~OfflineModeRestorer() {
+        io::set_offline_mode(was_offline_);
+        time::load_dut1_data("");
+    }
 
 private:
     bool was_offline_;
@@ -45,6 +49,9 @@ TEST(ChebyshevRaSeam, DayCrossingZeroHoursFitsContinuousRa) {
     pipeline::SessionOptions options;
     options.planetary_ephemeris_file = ephemeris;
     options.is_offline = true;
+    // Off line the session refuses to run without an IERS file.
+    ASSERT_TRUE(time::load_dut1_data(
+        astdyn::testing::test_data_file("finals2000A_extract.all")));
     pipeline::Session session(options);
     const auto orbit =
         pipeline::load_orbit_eq1(astdyn::testing::test_data_file("9091.eq1"));

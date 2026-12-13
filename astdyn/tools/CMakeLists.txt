@@ -66,6 +66,10 @@ if(ASTDYN_BUILD_TESTS)
              COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_star_without_colour.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/offline_star_without_colour)
+    add_test(NAME ioccultcalc_offline_eop_file
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/offline_eop_file.sh
+                     $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
+                     ${CMAKE_CURRENT_BINARY_DIR}/offline_eop_file)
     set_tests_properties(ioccultcalc_json_output_alone ioccultcalc_offline_star_without_colour
                          PROPERTIES SKIP_RETURN_CODE 77)
 endif()

@@ -11,6 +11,7 @@ for file in de440s.bsp sb441-n16.bsp; do
 done
 rm -rf "$WORK_DIR" && mkdir -p "$WORK_DIR" && cd "$WORK_DIR" || exit 1
 DATA_DIR="$SOURCE_DIR/tests/data/cli"
+export ASTDYN_EOP_FILE="$SOURCE_DIR/validation/data/iers/finals2000A_2025-2027.all"
 "$IOCCULTCALC" --off-line-mode --asteroid 9091 --eq1 "$SOURCE_DIR/validation/data/astdys/9091.eq1" \
     --asteroid-info "$DATA_DIR/asteroid_9091.csv" --star "$DATA_DIR/stars_9091_senza_colore.csv" \
     --ephemeris "$EPHEMERIS_DIR/de440s.bsp" --asteroid-ephemeris "$EPHEMERIS_DIR/sb441-n16.bsp" \
