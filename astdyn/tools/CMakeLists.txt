@@ -25,7 +25,8 @@ function(astdyn_add_tool tool_name)
     set_target_properties(${tool_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 endfunction()
 
-foreach(tool_name IN ITEMS ioccultcalc bsp_info satellite_band)
+foreach(tool_name IN ITEMS ioccultcalc bsp_info satellite_band
+        astdyn_weight_table)
     astdyn_add_tool(${tool_name})
 endforeach()
 
@@ -36,7 +37,7 @@ target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
 target_sources(satellite_band PRIVATE satellite_band_event.cpp
     satellite_band_bands.cpp)
 
-install(TARGETS ioccultcalc bsp_info satellite_band RUNTIME DESTINATION bin)
+install(TARGETS ioccultcalc bsp_info satellite_band astdyn_weight_table RUNTIME DESTINATION bin)
 install(PROGRAMS ioccultcalc_setup.py scarica_gaia_satelliti.py DESTINATION bin)
 install(FILES gaia_satelliti_costanti.py ioccultcalc_setup_costanti.py
     ioccultcalc_setup_rete.py ioccultcalc_setup_dati.py

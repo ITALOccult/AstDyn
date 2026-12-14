@@ -75,6 +75,9 @@ public:
     physics::KeplerianStateTyped<core::ECLIPJ2000>
     initial_orbit_determination();
     OrbitDeterminationResult fit_orbit();
+    /// O - C of the loaded observations for the current orbit, computed as
+    /// the fit computes them; the orbit does not change.
+    std::vector<orbit_determination::ObservationResidual> orbit_residuals();
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& orbit() const {
         return current_orbit_;
     }
@@ -145,12 +148,16 @@ private:
     void load_physics_settings(const core::IOCConfig& ioc);
     void load_fitting_settings(const core::IOCConfig& ioc);
     void load_fit_options(const core::IOCConfig& ioc);
+    void load_observation_weight_options(const core::IOCConfig& ioc);
     void load_stm_options(const core::IOCConfig& ioc);
     std::shared_ptr<propagation::Integrator> stm_integrator();
     void load_occultation_settings(const core::IOCConfig& ioc);
     void load_occultation_limits(const core::IOCConfig& ioc);
     template <typename Frame>
     OrbitDeterminationResult run_fit_in_frame();
+    template <typename Frame>
+    std::vector<orbit_determination::ObservationResidual>
+    residuals_in_frame();
     orbit_determination::DifferentialCorrectorSettings fit_settings() const;
     std::vector<observations::OpticalObservation> observations_in_window()
         const;

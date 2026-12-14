@@ -78,10 +78,18 @@ void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
         ioc.get<bool>("diffcorr.station_weights", c.fit_station_weights);
     c.fit_use_rwo_selection =
         ioc.get<bool>("diffcorr.use_rwo_selection", c.fit_use_rwo_selection);
+    load_observation_weight_options(ioc);
+    load_stm_options(ioc);
+}
+
+void AstDynEngine::load_observation_weight_options(
+    const core::IOCConfig& ioc) {
+    auto& c = config_;
     c.fit_use_reported_uncertainties =
         ioc.get<bool>("diffcorr.reported_uncertainties",
                       c.fit_use_reported_uncertainties);
-    load_stm_options(ioc);
+    c.fit_station_weight_table = ioc.get<std::string>(
+        "diffcorr.station_weight_table", c.fit_station_weight_table);
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {

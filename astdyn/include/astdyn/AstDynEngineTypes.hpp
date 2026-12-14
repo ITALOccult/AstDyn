@@ -79,6 +79,9 @@ struct AstDynConfig {
     /// the .rms file next to the .mpc (at least 0.2"), instead of 0.5". Off:
     /// on 24 OWC events the track moved from 25 to 33 km from JPL's (median).
     bool fit_use_reported_uncertainties = false;
+    /// Station weight table (observations::StationWeightTable) that gives
+    /// the sigmas of the newer MPC observations; empty: 0.5".
+    std::string fit_station_weight_table;
     /// Partial derivatives of the fit: integrator and Jacobian of the STM
     /// (keys stm.integrator, stm.jacobian). Defaults: dedicated RKF78 and
     /// gravity Jacobian, as in every release up to 3.x.

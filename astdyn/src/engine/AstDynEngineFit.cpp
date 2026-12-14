@@ -6,6 +6,7 @@
 #include "astdyn/AstDynEngine.hpp"
 
 #include "astdyn/AstDynEngineDefaults.hpp"
+#include "FrameStates.hpp"
 #include "astdyn/core/Dimensions.hpp"
 
 #include <set>
@@ -47,21 +48,6 @@ void verify_fit_observations(const std::vector<OpticalObservation>& obs) {
             "i sei elementi orbitali");
 }
 
-template <typename Frame>
-physics::CartesianStateTyped<Frame> state_in_frame(
-    const physics::CartesianStateTyped<core::ECLIPJ2000>& s) {
-    if constexpr (std::is_same_v<Frame, core::ECLIPJ2000>) {
-        return s;
-    } else {
-        using coordinates::ReferenceFrame;
-        auto pos_f = ReferenceFrame::transform_pos<core::ECLIPJ2000, Frame>(
-            s.position, s.epoch);
-        auto vel_f = ReferenceFrame::transform_vel<core::ECLIPJ2000, Frame>(
-            s.position, s.velocity, s.epoch);
-        return physics::CartesianStateTyped<Frame>(s.epoch, pos_f, vel_f,
-                                                   s.gm);
-    }
-}
 
 template <typename Frame>
 physics::CartesianStateTyped<core::ECLIPJ2000> state_in_ecliptic(

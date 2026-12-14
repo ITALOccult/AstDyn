@@ -115,6 +115,7 @@ astdyn/include/astdyn/observations/ObservatoryDatabase.hpp
 astdyn/include/astdyn/observations/OpticalObservation.hpp
 astdyn/include/astdyn/observations/RWOReader.hpp
 astdyn/include/astdyn/observations/ReportedUncertainties.hpp
+astdyn/include/astdyn/observations/StationWeightTable.hpp
 astdyn/include/astdyn/orbfit/constants.h
 astdyn/include/astdyn/orbfit/integrator.h
 astdyn/include/astdyn/orbfit/iod.h
@@ -229,6 +230,9 @@ astdyn/src/observations/ObservatoryDatabase.cpp
 astdyn/src/observations/RWOReader.cpp
 astdyn/src/observations/ReportedUncertainties.cpp
 astdyn/src/observations/ReportedUncertaintiesConstants.hpp
+astdyn/src/observations/StationWeightTable.cpp
+astdyn/src/observations/StationWeightTableConstants.hpp
+astdyn/src/observations/StationWeightTableFile.cpp
 astdyn/src/orbit_determination/DifferentialCorrector.cpp
 astdyn/src/orbit_determination/ExtendedKalmanFilter.cpp
 astdyn/src/orbit_determination/GaussIOD.cpp
@@ -315,6 +319,7 @@ astdyn/data/manifest.json
 astdyn/tools/CMakeLists.txt
 astdyn/tools/bsp_info.cpp
 astdyn/tools/ioccultcalc.cpp
+astdyn/tools/astdyn_weight_table.cpp
 astdyn/tools/ioccultcalc_setup.py
 astdyn/tools/update_asteroids.py
 
@@ -430,6 +435,7 @@ astdyn/include/astdyn/pipeline/Orbit.hpp
 astdyn/include/astdyn/pipeline/Pipeline.hpp
 astdyn/include/astdyn/pipeline/Search.hpp
 astdyn/include/astdyn/pipeline/Session.hpp
+astdyn/include/astdyn/pipeline/WeightTableUpdate.hpp
 astdyn/include/astdyn/propagation/AASCoefficients.hpp
 astdyn/include/astdyn/propagation/ForceFieldConstants.hpp
 astdyn/include/astdyn/propagation/GRKNCoefficients.hpp
@@ -641,6 +647,8 @@ astdyn/src/engine/AstDynEngineFit.cpp
 astdyn/src/engine/AstDynEngineOrbit.cpp
 astdyn/src/engine/AstDynEngineQueries.cpp
 astdyn/src/engine/AstDynEngineReport.cpp
+astdyn/src/engine/AstDynEngineResiduals.cpp
+astdyn/src/engine/FrameStates.hpp
 astdyn/src/engine/AstDynEngineCovariance.cpp
 astdyn/src/ephemeris/AsteroidElementTables.hpp
 astdyn/src/ephemeris/AsteroidPerturbationConstants.hpp
@@ -735,12 +743,15 @@ astdyn/src/pipeline/ExportSections.hpp
 astdyn/src/pipeline/ExportStarDesignation.cpp
 astdyn/src/pipeline/Inputs.cpp
 astdyn/src/pipeline/InputsEpoch.cpp
+astdyn/src/pipeline/NewerObservations.cpp
+astdyn/src/pipeline/NewerObservations.hpp
 astdyn/src/pipeline/Orbit.cpp
 astdyn/src/pipeline/OrbitRefinement.cpp
 astdyn/src/pipeline/OrbitRefinementConstants.hpp
 astdyn/src/pipeline/Search.cpp
 astdyn/src/pipeline/SearchUncertainty.cpp
 astdyn/src/pipeline/Session.cpp
+astdyn/src/pipeline/WeightTableUpdate.cpp
 astdyn/src/propagation/AASComposition.cpp
 astdyn/src/propagation/AASComposition.hpp
 astdyn/src/propagation/AASField.cpp
@@ -863,6 +874,7 @@ astdyn/tests/test_mpc_client.cpp
 astdyn/tests/test_mpc_reader.cpp
 astdyn/tests/test_mpc_records.cpp
 astdyn/tests/test_reported_uncertainties.cpp
+astdyn/tests/test_station_weight_table.cpp
 astdyn/tests/test_multibody_propagator.cpp
 astdyn/tests/test_multifile_catalog_v2.cpp
 astdyn/tests/test_occultation_naming.cpp

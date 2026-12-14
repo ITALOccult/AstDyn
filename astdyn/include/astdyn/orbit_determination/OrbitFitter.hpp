@@ -61,6 +61,14 @@ public:
         return corrector_->fit(obs, initial_state, settings);
     }
 
+    /// O - C of @p obs for @p state, with the corrections of the fit.
+    std::vector<ObservationResidual> residuals(
+        const std::vector<observations::OpticalObservation>& obs,
+        const physics::CartesianStateTyped<Frame>& state) const {
+        return corrector_->get_residual_calculator()->compute_residuals(obs,
+                                                                        state);
+    }
+
 private:
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     std::shared_ptr<propagation::Propagator> propagator_;

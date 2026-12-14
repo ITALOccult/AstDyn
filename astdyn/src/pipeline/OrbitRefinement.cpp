@@ -2,6 +2,7 @@
  * @file OrbitRefinement.cpp
  * @brief Phase 3b of the pipeline: refit of the orbit to the observations.
  */
+#include "NewerObservations.hpp"
 #include "OrbitRefinementConstants.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
 
@@ -14,7 +15,6 @@
 #include "astdyn/observations/GaiaSSOReader.hpp"
 #include "astdyn/observations/MPCReader.hpp"
 #include "astdyn/observations/RWOReader.hpp"
-#include "astdyn/observations/ReportedUncertainties.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
 #include <array>
@@ -43,34 +43,6 @@ std::string companion_file(const std::string& rwo_file,
     return (path.parent_path() / (path.stem().string() + suffix)).string();
 }
 
-/// The sigmas that observers reported in ADES, where the .rms file next to
-/// the .mpc has them; the others keep the MPC default.
-Observations with_reported_uncertainties(const std::string& mpc_file,
-                                         Observations observations) {
-    const auto uncertainties = observations::read_reported_uncertainties(
-        observations::reported_uncertainties_path(mpc_file));
-    if (uncertainties.empty()) return observations;
-    const auto applied = observations::apply_reported_uncertainties(
-        observations, uncertainties);
-    std::cout << "[fit] " << std::filesystem::path(mpc_file).stem().string()
-              << ": incertezze ADES per " << applied << " di "
-              << observations.size() << " osservazioni MPC\n";
-    return observations;
-}
-
-/// MPC observations made after the last one of the .rwo.
-Observations read_newer_observations(const std::string& mpc_file,
-                                     const Observations& rwo) {
-    double last_mjd = 0.0;
-    for (const auto& observation : rwo)
-        last_mjd = std::max(last_mjd, observation.time.mjd());
-    auto newer = observations::MPCReader::readFile(mpc_file);
-    std::erase_if(newer, [last_mjd](const auto& observation) {
-        return observation.time.mjd() <= last_mjd + SAME_OBSERVATION_DAYS;
-    });
-    return newer;
-}
-
 void append(const Observations& more, Observations& all) {
     all.insert(all.end(), more.begin(), more.end());
 }
@@ -82,14 +54,13 @@ void report_added(const std::string& file, std::size_t count,
 }
 
 FitObservations read_fit_observations(const std::string& rwo_file,
-                                      bool should_use_reported_sigmas) {
+                                      const AstDynConfig& config) {
     FitObservations observations{
         observations::RWOReader::readFile(rwo_file)};
     const std::string mpc_file = companion_file(rwo_file, ".mpc");
     if (std::filesystem::exists(mpc_file)) {
-        auto newer = read_newer_observations(mpc_file, observations.all);
-        if (should_use_reported_sigmas)
-            newer = with_reported_uncertainties(mpc_file, std::move(newer));
+        const auto newer =
+            weighted_newer_observations(mpc_file, observations.all, config);
         report_added(mpc_file, newer.size(), "MPC successive al .rwo");
         observations.newer_than_rwo_count = newer.size();
         append(newer, observations.all);
@@ -169,8 +140,8 @@ std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
     if (!std::ifstream(rwo_file).good())
         return keep_astdys_orbit(name, "osservazioni assenti", rwo_file);
     try {
-        const auto observations = read_fit_observations(
-            rwo_file, engine_config.fit_use_reported_uncertainties);
+        const auto observations =
+            read_fit_observations(rwo_file, engine_config);
         const auto outcome =
             fit_to_observations(orbit, observations.all, engine_config);
         if (!outcome.converged)

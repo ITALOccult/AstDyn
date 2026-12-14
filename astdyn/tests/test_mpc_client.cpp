@@ -13,6 +13,7 @@
 #include <astdyn/observations/ObservatoryDatabase.hpp>
 #include <astdyn/observations/ReportedUncertainties.hpp>
 #include <astdyn/pipeline/Orbit.hpp>
+#include <astdyn/pipeline/WeightTableUpdate.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -203,4 +204,22 @@ TEST_F(MpcClientTest, OrbitRefinedWithNewObservationsIsItaloccult) {
     EXPECT_EQ(orbit.source, "AstDyn");
     EXPECT_EQ(on_rwo_only->source, "AstDyn");
     EXPECT_EQ(on_both->source, "ITALOccult");
+}
+
+// Residuals of the 138 MPC observations of (820987) for its AstDyS orbit,
+// counted in a station weight table; the same file again adds nothing.
+TEST_F(MpcClientTest, WeightTableCountsEveryObservationOnce) {
+    observations::ObservatoryDatabase::getInstance().loadFromMPCFile(
+        fixture("ObsCodes.txt"));
+    const std::string mpc = (folder / "820987.mpc").string();
+    ASSERT_TRUE(client_with("get_obs_820987.json")
+                    .save_observations("820987", mpc)
+                    .has_value());
+    const auto orbit = pipeline::load_orbit_eq1(fixture("820987.eq1"));
+    observations::StationWeightTable table;
+    const pipeline::WeightTableSource source{"820987", mpc};
+    EXPECT_EQ(pipeline::add_to_weight_table(table, source, orbit, {}),
+              kObservationCount);
+    EXPECT_GT(table.residual_count(), kObservationCount / 2);
+    EXPECT_EQ(pipeline::add_to_weight_table(table, source, orbit, {}), 0u);
 }

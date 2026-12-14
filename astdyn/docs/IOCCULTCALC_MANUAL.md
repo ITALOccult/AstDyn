@@ -753,6 +753,34 @@ On the five events where AstDyS is farthest from JPL (Hristo Pavlov's list) the
 reported sigmas did help: median 48 km with 0.5″, 34 km with the 0.2″ floor,
 17 km without it. 95% of the newer observations of those 29 objects had a report.
 
+**Station weight table.** A table of the astrometric sigma of each observatory and
+year, measured on the residuals of many well-determined orbits, can replace the
+0.5″. `astdyn_weight_table` builds it and keeps it up to date:
+
+```bash
+astdyn_weight_table --table weights.txt --elements-dir eq1 --observations-dir obs \
+    --since 2020-01-01 --conf fit.json --obscodes ObsCodes.txt 97499 174018 ...
+```
+
+For every id it reads `eq1/<id>.eq1` and `obs/<id>.mpc` and adds the residuals of
+the observations for that orbit, computed as the fit computes them, to the sums of
+their station and year; residuals above 3″ are left out. The file keeps the sums and,
+for every object, the time of the last observation counted: running it again after
+new downloads adds only the newer observations, so the table grows with the data.
+A station-year with fewer than 20 residuals uses the station's all-years value, a
+station with fewer than 20 in all keeps 0.5″. With
+`diffcorr.station_weight_table: weights.txt` the fit gives each newer MPC observation
+the sigmas of its station and year. The library API is
+`observations::StationWeightTable` and `pipeline::add_to_weight_table`.
+
+It is off by default. A first table, from 300 numbered asteroids (95 313 residuals
+since 2020, 35 stations with at least 20), made the newer observations weigh too
+much: Pan-STARRS (F51, F52) came out at 0.10″, Catalina (G96) at 0.25″, and on the
+24 OWC events the median track went from 25.2 to 34.7 km from JPL's, with 42% within
+1σ. The residuals of an orbit fitted to the same observations underestimate the
+error, and they do not show what a night or a catalogue zone shares; the table still
+needs a calibration factor before it is used.
+
 ---
 
 ## 8bis. Binary asteroids and their satellites
@@ -1108,6 +1136,7 @@ and a courtesy delay between requests.
 | `obs_years` | double | 0 | limit to the last N years (0 = all) |
 | `tolerance` | double | 0 | integrator tolerance during the fit (0 = unchanged) |
 | `compute_covariance` | bool | true | derive the ellipse from the fit |
+| `station_weight_table` | string | — | station weight table for the sigmas of the newer MPC observations (§8.5) |
 | `reported_uncertainties` | bool | false | sigmas of the newer MPC observations from the `.rms` ADES file, at least 0.2″ (§8.5) |
 | `max_iter` | int | 10 | maximum iterations |
 | `convergence` | double | 1e-6 | threshold in AU on the state |

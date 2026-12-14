@@ -123,7 +123,13 @@ needs it, to reduce observations from the observatory rather than the geocentre.
   (`io/MPCClient.hpp`) downloads them, with the ADES uncertainties in
   `dir/9091.rms`, and updates the observatory codes. Those uncertainties are used
   only with `AstDynConfig::fit_use_reported_uncertainties`
-  (`observations/ReportedUncertainties.hpp`). It returns
+  (`observations/ReportedUncertainties.hpp`).
+- `add_to_weight_table(table, {id, "dir/9091.mpc", since}, orbit, config)`
+  (`pipeline/WeightTableUpdate.hpp`): adds to an `observations::StationWeightTable`
+  the residuals, for a well-determined orbit, of the observations not counted yet;
+  `AstDynEngine::orbit_residuals()` computes them as the fit does. The table file
+  (`StationWeightTable::read/write`) keeps the sums, so it is updated rather than
+  rebuilt; `AstDynConfig::fit_station_weight_table` makes the fit use it. It returns
   nothing when the fit is impossible or does not converge, and then the input orbit
   stays in use.
 
