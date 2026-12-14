@@ -611,9 +611,16 @@ away from JPL's. With the batches deweighted the gap falls to 68–85 km on all
 With `diffcorr.station_weights` (on by default) the fit runs twice: after the
 first pass the sigmas of each observatory with at least 20 observations are
 scaled so that its normalised residuals have unit spread — a robust variance
-component, median(z²)/0.455, clipped to [0.5, 10]. This is what a station table
+component, median(z²)/0.455, clipped to [1, 10]. This is what a station table
 such as Vereš et al. (2017) encodes, measured on the object's own data. Gaia
 observations keep their own covariance.
+
+The factor never goes below 1: the residuals can only widen a station's sigmas.
+Up to 4.2.1 the floor was 0.5. Most stations of a `.rwo` fit better than their
+a priori sigmas, so they were halved and the ellipse came out about half as
+wide as AstDyS's on the same observations. On Hristo Pavlov's OWC events only
+54% of the tracks fell within 1σ of JPL's; with the floor at 1, 75% did (24
+events with newer MPC observations).
 
 On (316) Goberta it moves the orbit 2 mas towards JPL's (16 → 14 mas at the
 July 2026 event); on (3930) it changes nothing measurable. The rest of the

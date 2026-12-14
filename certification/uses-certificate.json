@@ -33661,11 +33661,11 @@
       "language": "cpp",
       "lines": [
         1,
-        44
+        48
       ],
-      "sha256": "7126266de1418c9ff7613e13f17c1765cf5ea883c3a143c9a17941ad0006153a",
+      "sha256": "87208ff1803d0908148eed156af1ffe7d07f84ce436eeb6bdbb35634075d7399",
       "metrics": {
-        "length_lines": 44,
+        "length_lines": 48,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -33674,7 +33674,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "41F9-01A8-C820-1407",
+      "stamp": "A76F-ACC2-3E41-369E",
       "children": []
     },
     {
@@ -130034,5 +130034,5 @@
       "children": []
     }
   ],
-  "certificate_id": "4322-A64A-F481-0A14"
+  "certificate_id": "D9C3-B934-6B50-33E5"
 }

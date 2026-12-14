@@ -363,7 +363,7 @@ Radar Doppler & -- & 1 mm/s \\
 In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.cpp}); \texttt{.rwo} files carry their own $\sigma$. Two corrections are then applied:
 \begin{itemize}
     \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightlyDeweighting.cpp}): when a station has $N > 4$ observations in the same night, its $\sigma$ are multiplied by $\sqrt{N/4}$.
-    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[0.5, 10]$, for stations with at least 20 observations (\texttt{StationWeights.hpp}).
+    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[1, 10]$ (never narrowed: up to 4.2.1 the floor was 0.5, which halved the ellipse), for stations with at least 20 observations (\texttt{StationWeights.hpp}).
 \end{itemize}
 
 \subsection{Downweighting Outliers}
