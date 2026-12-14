@@ -9,7 +9,9 @@
 
 #include <astdyn/io/MPCClient.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
+#include <astdyn/observations/MPCReader.hpp>
 #include <astdyn/observations/ObservatoryDatabase.hpp>
+#include <astdyn/observations/ReportedUncertainties.hpp>
 #include <astdyn/pipeline/Orbit.hpp>
 #include <filesystem>
 #include <fstream>
@@ -27,6 +29,9 @@ namespace {
 /// grep.
 constexpr std::size_t kObservationCount = 138;
 constexpr std::size_t kObservatoryCount = 2745;
+/// (841783), saved with its ADES fields (only those the fit reads kept):
+/// 107 observations, 33 of them with both rmsRA and rmsDec.
+constexpr std::size_t kReportedCount = 33;
 
 std::string fixture(const std::string& name) {
     return astdyn::testing::test_data_file("mpc/" + name);
@@ -80,6 +85,27 @@ TEST_F(MpcClientTest, SavesTheObservationsOfAnObject) {
     ASSERT_TRUE(count.has_value());
     EXPECT_EQ(*count, kObservationCount);
     EXPECT_TRUE(content_of(path).starts_with("~0qHj"));
+}
+
+TEST_F(MpcClientTest, SavesTheReportedUncertaintiesNextToTheObservations) {
+    const fs::path path = folder / "obs" / "841783.mpc";
+    ASSERT_TRUE(client_with("get_obs_841783_ades.json")
+                    .save_observations("841783", path.string())
+                    .has_value());
+    const auto reports = observations::read_reported_uncertainties(
+        (folder / "obs" / "841783.rms").string());
+    EXPECT_EQ(reports.size(), kReportedCount);
+    auto saved = observations::MPCReader::readFile(path.string());
+    EXPECT_EQ(observations::apply_reported_uncertainties(saved, reports),
+              kReportedCount);
+}
+
+TEST_F(MpcClientTest, AnswerWithoutAdesFieldsWritesNoUncertainties) {
+    const fs::path path = folder / "820987.mpc";
+    ASSERT_TRUE(client_with("get_obs_820987.json")
+                    .save_observations("820987", path.string())
+                    .has_value());
+    EXPECT_FALSE(fs::exists(folder / "820987.rms"));
 }
 
 TEST_F(MpcClientTest, KeepsOnlyTheObservationsSinceADate) {

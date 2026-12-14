@@ -219,7 +219,7 @@ ioccultcalc --conf vesta.yaml
 | `--ephemeris <file>` | planetary ephemeris (`ephemeris.file`) |
 | `--asteroid-ephemeris <file>` | SPK of the perturbing asteroids (`ephemeris.asteroid_file`) |
 | `--off-line-mode` | never go online (§3bis) |
-| `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc` and stop (§8.5) |
+| `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc`, their ADES uncertainties in `<dir>/<id>.rms`, and stop (§8.5) |
 | `--observations-since <date>` | with `--download-observations`: only those made since this date (YYYY-MM-DD, UTC) |
 | `--update-observatories[=<file>]` | update the MPC observatory codes and stop (§2.2) |
 
@@ -727,12 +727,31 @@ are refused (exit code 3). The fit itself works off line.
 
 Limits:
 
-- the MPC does not publish weights: the new observations enter with σ = 0.5″, then
-  corrected by §8.3 and §8.3ter, and without catalogue debiasing;
+- the new observations enter with σ = 0.5″, then corrected by §8.3 and §8.3ter, and
+  without catalogue debiasing (almost all are reduced with Gaia DR2/DR3, which
+  needs none);
 - with `fit_use_rwo_selection` the outlier rejection is off, for the new
   observations too, which have no AstDyS selection flag;
 - an observation made before the last one of the `.rwo` but published later is not
   added.
+
+**Reported uncertainties.** The download also asks for the ADES fields and
+writes, next to `9091.mpc`, `9091.rms`: one line per observation whose observer
+reported both rmsRA and rmsDec — MJD UTC, station, rmsRA (of α·cos δ), rmsDec, in
+arcseconds. With `diffcorr.reported_uncertainties: true` the fit gives each newer
+MPC observation its reported sigmas (same station, nearest time within 2·10⁻⁵ day),
+raised to at least 0.2″; the others keep 0.5″. It is off by default because on the
+OWC events it did not bring the tracks closer to JPL's:
+
+| 24 events with newer observations | median track − JPL | 90% | within 1σ / 2σ |
+|---|---|---|---|
+| σ = 0.5″ (default) | 25.2 km | 47.6 km | 75 / 96 % |
+| reported σ | 31.8 km | 60.6 km | 42 / 83 % |
+| reported σ, at least 0.2″ | 32.6 km | 62.3 km | 50 / 92 % |
+
+On the five events where AstDyS is farthest from JPL (Hristo Pavlov's list) the
+reported sigmas did help: median 48 km with 0.5″, 34 km with the 0.2″ floor,
+17 km without it. 95% of the newer observations of those 29 objects had a report.
 
 ---
 
@@ -1089,6 +1108,7 @@ and a courtesy delay between requests.
 | `obs_years` | double | 0 | limit to the last N years (0 = all) |
 | `tolerance` | double | 0 | integrator tolerance during the fit (0 = unchanged) |
 | `compute_covariance` | bool | true | derive the ellipse from the fit |
+| `reported_uncertainties` | bool | false | sigmas of the newer MPC observations from the `.rms` ADES file, at least 0.2″ (§8.5) |
 | `max_iter` | int | 10 | maximum iterations |
 | `convergence` | double | 1e-6 | threshold in AU on the state |
 | `outlier_sigma` | double | 3.0 | rejection threshold |

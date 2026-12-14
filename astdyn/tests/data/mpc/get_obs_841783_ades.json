@@ -1,0 +1,865 @@
+[
+{
+"ADES_DF": [
+{
+"permid": "841783",
+"obstime": "2005-09-29T08:36:51.552Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2005-09-29T09:01:56.640Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2005-09-29T09:27:01.728Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2005-10-08T08:13:57.792Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2005-10-08T08:38:57.696Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2005-10-08T09:03:58.464Z",
+"stn": "691",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "USNOA2"
+},
+{
+"permid": "841783",
+"obstime": "2012-12-09T05:03:53.856Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "UCAC2"
+},
+{
+"permid": "841783",
+"obstime": "2012-12-09T05:07:24.672Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "UCAC2"
+},
+{
+"permid": "841783",
+"obstime": "2012-12-09T05:10:57.216Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "UCAC2"
+},
+{
+"permid": "841783",
+"obstime": "2012-12-09T05:14:21.984Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "UCAC2"
+},
+{
+"permid": "841783",
+"obstime": "2015-07-18T12:07:37.920Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-07-18T12:23:44.736Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-07-18T12:39:44.640Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-07-18T12:55:51.456Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-11T07:57:06.912Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-11T08:12:55.584Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-11T08:28:44.256Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-11T08:44:31.200Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-12T10:08:13.632Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-12T10:24:05.760Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-12T10:39:57.024Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-12T10:55:48.288Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-14T06:16:05.952Z",
+"stn": "G45",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "SSTRC4"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-14T06:23:19.680Z",
+"stn": "G45",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "SSTRC4"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-14T06:38:37.248Z",
+"stn": "G45",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "SSTRC4"
+},
+{
+"permid": "841783",
+"obstime": "2015-08-14T06:44:55.680Z",
+"stn": "G45",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "SSTRC4"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-03T05:28:33.888Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-03T05:44:24.288Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-03T06:00:12.960Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-03T06:16:05.088Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T05:28:48.576Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T05:44:37.248Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T06:00:27.648Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T06:16:18.912Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T06:46:20.352Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T07:18:41.760Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2015-10-08T07:34:47.712Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "2MASS"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-20T12:20:12.8Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-20T12:34:08.2Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-20T12:48:13.0Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-20T13:02:14.2Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-29T13:31:54.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-29T13:50:51.1Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-29T14:09:58.5Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-08-29T14:29:09.2Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-04T17:48:41.933Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-04T18:19:14.736Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-04T18:49:47.453Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T09:51:41.336Z",
+"stn": "G96",
+"rmsra": "0.150",
+"rmsdec": "0.168",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T09:59:04.379Z",
+"stn": "G96",
+"rmsra": "0.213",
+"rmsdec": "0.226",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T10:07:20.493Z",
+"stn": "G96",
+"rmsra": "0.222",
+"rmsdec": "0.240",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T10:14:43.108Z",
+"stn": "G96",
+"rmsra": "0.146",
+"rmsdec": "0.169",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T13:20:20.3Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T13:37:48.3Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T13:55:21.4Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-16T14:12:48.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-26T08:46:03.677Z",
+"stn": "G96",
+"rmsra": "0.149",
+"rmsdec": "0.159",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-26T08:53:32.679Z",
+"stn": "G96",
+"rmsra": "0.125",
+"rmsdec": "0.148",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-09-26T09:08:32.657Z",
+"stn": "G96",
+"rmsra": "0.112",
+"rmsdec": "0.137",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-02T14:03:16.704Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-02T14:23:38.486Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-02T14:52:42.470Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T07:29:22.373Z",
+"stn": "G96",
+"rmsra": "0.146",
+"rmsdec": "0.165",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T07:37:25.330Z",
+"stn": "G96",
+"rmsra": "0.164",
+"rmsdec": "0.179",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T07:45:28.695Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T07:53:32.512Z",
+"stn": "G96",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T13:39:11.837Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T14:04:39.130Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-18T14:30:06.422Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-20T08:06:49.7Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-20T08:24:47.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-20T08:42:45.1Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-20T09:00:43.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-28T07:55:52.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-28T08:10:56.1Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-28T08:26:10.8Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-28T08:41:46.7Z",
+"stn": "F51",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia1"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T04:57:51.979Z",
+"stn": "G96",
+"rmsra": "0.180",
+"rmsdec": "0.197",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T05:05:19.962Z",
+"stn": "G96",
+"rmsra": "0.147",
+"rmsdec": "0.163",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T05:12:47.954Z",
+"stn": "G96",
+"rmsra": "0.177",
+"rmsdec": "0.198",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T05:20:15.806Z",
+"stn": "G96",
+"rmsra": "0.162",
+"rmsdec": "0.178",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T14:51:14.947Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-10-29T15:31:58.598Z",
+"stn": "D29",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-11-19T03:56:35.299Z",
+"stn": "G96",
+"rmsra": "0.197",
+"rmsdec": "0.207",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-11-19T04:04:00.541Z",
+"stn": "G96",
+"rmsra": "0.296",
+"rmsdec": "0.302",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-11-19T04:11:26.739Z",
+"stn": "G96",
+"rmsra": "0.322",
+"rmsdec": "0.334",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2022-11-19T04:18:53.177Z",
+"stn": "G96",
+"rmsra": "0.343",
+"rmsdec": "0.357",
+"astcat": "Gaia2"
+},
+{
+"permid": "841783",
+"obstime": "2025-06-22T02:05:09.038Z",
+"stn": "X05",
+"rmsra": "0.0263",
+"rmsdec": "0.0253",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-06-22T02:05:49.688Z",
+"stn": "X05",
+"rmsra": "0.0190",
+"rmsdec": "0.0177",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-06-25T00:56:37.055Z",
+"stn": "X05",
+"rmsra": "0.0252",
+"rmsdec": "0.0233",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-06-25T01:06:20.858Z",
+"stn": "X05",
+"rmsra": "0.0152",
+"rmsdec": "0.0141",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-02T04:06:36.093Z",
+"stn": "X05",
+"rmsra": "0.0573",
+"rmsdec": "0.0645",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-02T04:07:17.011Z",
+"stn": "X05",
+"rmsra": "0.0564",
+"rmsdec": "0.0591",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-03T04:24:36.057Z",
+"stn": "X05",
+"rmsra": "0.0793",
+"rmsdec": "0.0819",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-03T04:25:15.655Z",
+"stn": "X05",
+"rmsra": "0.0478",
+"rmsdec": "0.0794",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-11T23:30:14.372Z",
+"stn": "X05",
+"rmsra": "0.0273",
+"rmsdec": "0.0267",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-12T00:11:24.018Z",
+"stn": "X05",
+"rmsra": "0.0403",
+"rmsdec": "0.0365",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-12T04:52:27.596Z",
+"stn": "X05",
+"rmsra": "0.0523",
+"rmsdec": "0.0601",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-13T23:29:00.884Z",
+"stn": "X05",
+"rmsra": "0.0390",
+"rmsdec": "0.0353",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-13T23:45:29.348Z",
+"stn": "X05",
+"rmsra": "0.0346",
+"rmsdec": "0.0368",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-19T23:55:39.599Z",
+"stn": "X05",
+"rmsra": "0.0262",
+"rmsdec": "0.0253",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T03:03:50.576Z",
+"stn": "X05",
+"rmsra": "0.0497",
+"rmsdec": "0.0389",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T03:05:25.318Z",
+"stn": "X05",
+"rmsra": "0.0397",
+"rmsdec": "0.0403",
+"astcat": "Gaia3"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T07:37:13.1Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia3E"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T07:48:10.4Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia3E"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T07:59:13.1Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia3E"
+},
+{
+"permid": "841783",
+"obstime": "2025-07-20T08:10:13.9Z",
+"stn": "F52",
+"rmsra": null,
+"rmsdec": null,
+"astcat": "Gaia3E"
+}
+],
+"OBS80": "~0vh9K15PQ2V  C2005 09 29.35893 02 01 48.74 +06 47 20.8          20.6 Vc~3FbW691\n~0vh9K15PQ2V  C2005 09 29.37635 02 01 48.02 +06 47 16.3          20.7 Vc~3FbW691\n~0vh9K15PQ2V  C2005 09 29.39377 02 01 47.34 +06 47 12.4          20.5 Vc~3FbW691\n~0vh9K15PQ2V  C2005 10 08.34303 01 55 18.86 +06 07 34.2          20.2 Vc~3FbW691\n~0vh9K15PQ2V  C2005 10 08.36039 01 55 17.94 +06 07 29.4          20.3 Vc~3FbW691\n~0vh9K15PQ2V  C2005 10 08.37776 01 55 17.01 +06 07 24.5          20.4 Vc~3FbW691\n~0vh9K15PQ2V  C2012 12 09.21104 04 12 58.50 +18 49 59.8          20.9 Vr~4qUiG96\n~0vh9K15PQ2V  C2012 12 09.21348 04 12 58.32 +18 49 59.4          21.4 Vr~4qUiG96\n~0vh9K15PQ2V  C2012 12 09.21594 04 12 58.21 +18 49 59.7          21.1 Vr~4qUiG96\n~0vh9K15PQ2V  C2012 12 09.21831 04 12 58.03 +18 49 59.5          21.1 Vr~4qUiG96\n~0vh9K15PQ2V  C2015 07 18.50530 21 08 47.328-18 36 57.62         20.4 wL~3FbWF51\n~0vh9K15PQ2V  C2015 07 18.51649 21 08 46.915-18 37 01.18         20.4 wL~3FbWF51\n~0vh9K15PQ2V  C2015 07 18.52760 21 08 46.499-18 37 04.78         20.5 wL~3FbWF51\n~0vh9K15PQ2V  C2015 07 18.53879 21 08 46.075-18 37 08.15         20.2 wL~3FbWF51\n~0vh9K15PQ2V* C2015 08 11.33133 20 50 41.945-20 54 52.06         20.1 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 11.34231 20 50 41.357-20 54 55.73         20.0 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 11.35329 20 50 40.764-20 54 59.36         20.1 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 11.36425 20 50 40.174-20 55 02.93         20.0 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 12.42238 20 49 47.759-21 00 39.58         20.0 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 12.43340 20 49 47.169-21 00 43.00         20.0 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 12.44441 20 49 46.577-21 00 46.48         20.1 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 12.45542 20 49 45.988-21 00 49.85         20.0 wL~1VzmF51\n~0vh9K15PQ2V  C2015 08 14.26118 20 48 19.03 -21 10 05.5          20.5 rR~1YfpG45\n~0vh9K15PQ2V  C2015 08 14.26620 20 48 18.77 -21 10 06.5          19.6 rR~1YfpG45\n~0vh9K15PQ2V  C2015 08 14.27682 20 48 18.27 -21 10 10.5          20.3 rR~1YfpG45\n~0vh9K15PQ2V  C2015 08 14.28120 20 48 18.06 -21 10 11.7          19.7 rR~1YfpG45\n~0vh9K15PQ2V  C2015 10 03.22817 20 49 20.727-21 29 03.16         21.3 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 03.23917 20 49 21.326-21 29 00.41         21.3 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 03.25015 20 49 21.922-21 28 57.49         21.3 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 03.26117 20 49 22.527-21 28 54.58         21.5 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.22834 20 54 32.290-21 05 30.31         21.7 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.23932 20 54 32.988-21 05 26.98         21.5 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.25032 20 54 33.697-21 05 23.63         21.3 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.26133 20 54 34.393-21 05 20.29         21.5 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.28218 20 54 35.722-21 05 13.75         21.4 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.30465 20 54 37.152-21 05 06.84         21.5 wL~3FbWF51\n~0vh9K15PQ2V  C2015 10 08.31583 20 54 37.869-21 05 03.05         21.8 wL~3FbWF51\n~0vh9K15PQ2V  C2022 08 20.51403701 01 09.602+01 40 43.79         20.95wU~5kcOF52\n~0vh9K15PQ2V  C2022 08 20.52370601 01 09.804+01 40 43.57         20.95wU~5kcOF52\n~0vh9K15PQ2V  C2022 08 20.53348401 01 10.007+01 40 43.26         20.81wU~5kcOF52\n~0vh9K15PQ2V  C2022 08 20.54322001 01 10.201+01 40 43.10         20.96wU~5kcOF52\n~0vh9K15PQ2V  C2022 08 29.56382901 03 17.254+01 28 08.75         20.73wU~6hSsF51\n~0vh9K15PQ2V  C2022 08 29.57698001 03 17.258+01 28 07.06         20.56wU~6hSsF51\n~0vh9K15PQ2V  C2022 08 29.59026001 03 17.236+01 28 04.92         20.78wU~6hSsF51\n~0vh9K15PQ2V  C2022 08 29.60357901 03 17.241+01 28 03.17         20.67wU~6hSsF51\n~0vh9K15PQ2V  C2022 09 04.74215201 02 57.39 +01 09 53.8          21.2 RV~5nJND29\n~0vh9K15PQ2V  C2022 09 04.76336501 02 57.07 +01 09 50.7          20.3 RV~5nJND29\n~0vh9K15PQ2V  C2022 09 04.78457701 02 56.83 +01 09 47.3          20.4 RV~5nJND29\n~0vh9K15PQ2V  C2022 09 16.41089500 58 37.621+00 18 58.82         19.76GV~5oLYG96\n~0vh9K15PQ2V  C2022 09 16.41602300 58 37.470+00 18 57.53         19.65GV~5oLYG96\n~0vh9K15PQ2V  C2022 09 16.42176500 58 37.232+00 18 55.80         19.87GV~5oLYG96\n~0vh9K15PQ2V  C2022 09 16.42688800 58 37.038+00 18 54.29         20.15GV~5oLYG96\n~0vh9K15PQ2V  C2022 09 16.55579100 58 32.678+00 18 17.31         19.80iU~5oLYF51\n~0vh9K15PQ2V  C2022 09 16.56792000 58 32.205+00 18 13.69         19.95iU~5oLYF51\n~0vh9K15PQ2V  C2022 09 16.58010900 58 31.764+00 18 09.59         19.76iU~5oLYF51\n~0vh9K15PQ2V  C2022 09 16.59223100 58 31.306+00 18 06.12         19.93iU~5oLYF51\n~0vh9K15PQ2V  C2022 09 26.36532000 51 54.382-00 33 45.43         20.04GV~5r2qG96\n~0vh9K15PQ2V  C2022 09 26.37051700 51 54.101-00 33 47.34         19.83GV~5r2qG96\n~0vh9K15PQ2V  C2022 09 26.38093400 51 53.582-00 33 50.87         19.90GV~5r2qG96\n~0vh9K15PQ2V  C2022 10 02.58561000 46 57.11 -01 05 55.6          20.1 RV~5r2qD29\n~0vh9K15PQ2V  C2022 10 02.59975100 46 56.35 -01 05 59.6          20.1 RV~5r2qD29\n~0vh9K15PQ2V  C2022 10 02.61993600 46 55.27 -01 06 05.7          19.8 RV~5r2qD29\n~0vh9K15PQ2V  C2022 10 18.31206500 35 03.962-02 03 45.76         20.17GV~5tUwG96\n~0vh9K15PQ2V  C2022 10 18.31765400 35 03.714-02 03 46.55         20.18GV~5tUwG96\n~0vh9K15PQ2V  C2022 10 18.32324900 35 03.491-02 03 46.91               V~5tUwG96\n~0vh9K15PQ2V  C2022 10 18.32884900 35 03.224-02 03 47.09               V~5tUwG96\n~0vh9K15PQ2V  C2022 10 18.56888700 34 54.65 -02 04 18.0          20.5 RV~5tUwD29\n~0vh9K15PQ2V  C2022 10 18.58656400 34 53.91 -02 04 19.9          20.6 RV~5tUwD29\n~0vh9K15PQ2V  C2022 10 18.60424100 34 53.19 -02 04 22.7          20.9 RV~5tUwD29\n~0vh9K15PQ2V  C2022 10 20.33807500 33 50.483-02 07 33.25         20.59wU~5tUwF51\n~0vh9K15PQ2V  C2022 10 20.35055300 33 49.998-02 07 34.50         20.50wU~5tUwF51\n~0vh9K15PQ2V  C2022 10 20.36302200 33 49.511-02 07 35.80         20.45wU~5tUwF51\n~0vh9K15PQ2V  C2022 10 20.37550700 33 49.022-02 07 37.05         20.51wU~5tUwF51\n~0vh9K15PQ2V  C2022 10 28.33047200 30 05.218-02 12 51.12         20.75wU~679vF51\n~0vh9K15PQ2V  C2022 10 28.34092700 30 04.950-02 12 50.68         20.78wU~679vF51\n~0vh9K15PQ2V  C2022 10 28.35151400 30 04.691-02 12 50.50         20.68wU~679vF51\n~0vh9K15PQ2V  C2022 10 28.36234600 30 04.424-02 12 50.29         20.84wU~679vF51\n~0vh9K15PQ2V  C2022 10 29.20685200 29 47.670-02 12 28.84         20.80GV~5z6FG96\n~0vh9K15PQ2V  C2022 10 29.21203700 29 47.551-02 12 28.69         20.84GV~5z6FG96\n~0vh9K15PQ2V  C2022 10 29.21722200 29 47.422-02 12 28.37         20.86GV~5z6FG96\n~0vh9K15PQ2V  C2022 10 29.22240500 29 47.310-02 12 28.12         20.68GV~5z6FG96\n~0vh9K15PQ2V  C2022 10 29.61892300 29 39.75 -02 12 13.4          20.6 RV~5z6FD29\n~0vh9K15PQ2V  C2022 10 29.64720600 29 39.16 -02 12 12.8          20.8 RV~5z6FD29\n~0vh9K15PQ2V 1C2022 11 19.16429700 30 31.381-01 07 55.27         21.22GV~63ezG96\n~0vh9K15PQ2V 1C2022 11 19.16945100 30 31.464-01 07 53.69         21.20GV~63ezG96\n~0vh9K15PQ2V 1C2022 11 19.17461500 30 31.576-01 07 51.96         21.12GV~63ezG96\n~0vh9K15PQ2V 1C2022 11 19.17978200 30 31.648-01 07 50.27         21.43GV~63ezG96\n~0vh9        0C2025 06 22.08691016 51 19.272-20 59 52.57         21.08iW     X05\n~0vh9        0C2025 06 22.08738116 51 19.243-20 59 52.57         21.09iW     X05\n~0vh9        0C2025 06 25.03931816 48 16.273-20 59 44.70         21.95gW     X05\n~0vh9        0C2025 06 25.04607516 48 15.847-20 59 44.76         21.39rW     X05\n~0vh9        0C2025 07 02.17125116 41 43.124-21 00 39.04         21.24zW     X05\n~0vh9        0C2025 07 02.17172516 41 43.100-21 00 39.17         21.33zW     X05\n~0vh9        0C2025 07 03.18375116 40 54.213-21 00 57.37         22.50iW     X05\n~0vh9        0C2025 07 03.18420916 40 54.149-21 00 57.21         22.26iW     X05\n~0vh9        0C2025 07 11.97933316 35 15.552-21 05 58.39         21.43iW     X05\n~0vh9        0C2025 07 12.00791716 35 14.645-21 06 00.02         21.62rW     X05\n~0vh9        0C2025 07 12.20309716 35 08.442-21 06 09.47         21.46iW     X05\n~0vh9        0C2025 07 13.97848216 34 21.461-21 07 46.73         21.53rW     X05\n~0vh9        0C2025 07 13.98992316 34 21.143-21 07 47.42         21.25iW     X05\n~0vh9        0C2025 07 19.99698616 32 33.403-21 14 51.57         22.37gW     X05\n~0vh9        0C2025 07 20.12766916 32 31.621-21 15 02.37         22.70gW     X05\n~0vh9        0C2025 07 20.12876516 32 31.608-21 15 02.48         22.76gW     X05\n~0vh9K15PQ2V  C2025 07 20.31751316 32 29.754-21 15 24.55         21.80wX~91VpF52\n~0vh9K15PQ2V  C2025 07 20.32512016 32 29.663-21 15 25.41         21.59wX~91VpF52\n~0vh9K15PQ2V  C2025 07 20.33279116 32 29.569-21 15 25.75         21.60wX~91VpF52\n~0vh9K15PQ2V  C2025 07 20.34043916 32 29.474-21 15 26.52         21.82wX~91VpF52\n",
+"OBS_DF": null,
+"XML": null
+}
+]

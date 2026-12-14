@@ -120,7 +120,10 @@ needs it, to reduce observations from the observatory rather than the geocentre.
   observations of the `.rwo`, plus those of `dir/9091.mpc` made after the last one
   of the `.rwo` and `dir/9091_gaia_fpr.csv`, when present. With newer MPC
   observations `LoadedOrbit::source` becomes `ITALOccult`; `io::MPCClient`
-  (`io/MPCClient.hpp`) downloads them and updates the observatory codes. It returns
+  (`io/MPCClient.hpp`) downloads them, with the ADES uncertainties in
+  `dir/9091.rms`, and updates the observatory codes. Those uncertainties are used
+  only with `AstDynConfig::fit_use_reported_uncertainties`
+  (`observations/ReportedUncertainties.hpp`). It returns
   nothing when the fit is impossible or does not converge, and then the input orbit
   stays in use.
 

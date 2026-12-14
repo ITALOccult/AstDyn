@@ -5,8 +5,10 @@
 #include <cstddef>
 #include <expected>
 #include <string>
+#include <vector>
 
 #include "astdyn/io/MPCClient.hpp"
+#include "astdyn/observations/ReportedUncertainties.hpp"
 
 namespace astdyn::io::mpc_response {
 
@@ -18,6 +20,11 @@ std::string observatories_request();
 
 /// 80-column records in the answer of the observations service.
 std::expected<std::string, MPCError> records_in(const std::string& answer);
+
+/// The uncertainties that observers reported in ADES, for the observations
+/// that have both rmsRA and rmsDec. An answer without ADES fields gives none.
+std::vector<observations::ReportedUncertainty> uncertainties_in(
+    const std::string& answer);
 
 /// The records made at @p since or later. The second record of a satellite or
 /// roving observation follows the first one.

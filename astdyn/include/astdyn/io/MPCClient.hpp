@@ -81,7 +81,8 @@ public:
      *
      * The folder is created when missing; a previous file is kept as
      * "<path>.bak". An object without observations since the given date gives
-     * an empty file.
+     * an empty file. The uncertainties that observers reported in ADES go
+     * next to it, in observations::reported_uncertainties_path(@p path).
      * @return number of optical observations saved.
      */
     [[nodiscard]] Result<std::size_t> save_observations(
@@ -100,6 +101,10 @@ public:
         const std::string& path) const;
 
 private:
+    /// The service's whole answer: 80-column records and ADES fields.
+    [[nodiscard]] Result<std::string> fetch_answer(
+        const std::string& target) const;
+
     MPCServices services_;
 };
 

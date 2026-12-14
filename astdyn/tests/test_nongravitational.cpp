@@ -181,3 +181,16 @@ TEST(ConfigKeys, FitWindowDaysIsCanonicalObsYearsStillRead) {
     EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  obs_years: 3.0\n"), 3.0);
     EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  obs_years: 3.0\n  window_days: 730.5\n"), 2.0);
 }
+
+// ADES uncertainties of the newer MPC observations: off unless asked.
+TEST(ConfigKeys, ReportedUncertaintiesAreOffByDefault) {
+    const auto path = (std::filesystem::temp_directory_path() /
+                       "astdyn_reported_uncertainties_test.yaml")
+                          .string();
+    AstDynEngine engine;
+    EXPECT_FALSE(engine.config().fit_use_reported_uncertainties);
+    { std::ofstream(path) << "verbose: false\ndiffcorr:\n  reported_uncertainties: true\n"; }
+    engine.load_config(path);
+    std::remove(path.c_str());
+    EXPECT_TRUE(engine.config().fit_use_reported_uncertainties);
+}

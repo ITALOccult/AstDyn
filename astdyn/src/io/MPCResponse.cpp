@@ -40,7 +40,8 @@ bool is_made_since(const std::string& line, time::EpochUTC since) {
 }  // namespace
 
 std::string observations_request(const std::string& target) {
-    return json{{"desigs", {target}}, {"output_format", {RECORDS_FORMAT}}}
+    return json{{"desigs", {target}},
+                {"output_format", {RECORDS_FORMAT, ADES_FORMAT}}}
         .dump();
 }
 

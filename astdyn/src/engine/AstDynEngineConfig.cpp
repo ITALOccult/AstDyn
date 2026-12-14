@@ -78,6 +78,9 @@ void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
         ioc.get<bool>("diffcorr.station_weights", c.fit_station_weights);
     c.fit_use_rwo_selection =
         ioc.get<bool>("diffcorr.use_rwo_selection", c.fit_use_rwo_selection);
+    c.fit_use_reported_uncertainties =
+        ioc.get<bool>("diffcorr.reported_uncertainties",
+                      c.fit_use_reported_uncertainties);
     load_stm_options(ioc);
 }
 

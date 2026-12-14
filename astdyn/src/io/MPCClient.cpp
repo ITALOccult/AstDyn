@@ -10,6 +10,7 @@
 #include "MPCResponse.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/observations/ReportedUncertainties.hpp"
 
 namespace astdyn::io {
 
@@ -99,11 +100,16 @@ MPCClient::MPCClient(const MPCServices& services) : services_(services) {
     std::call_once(mpc_curl_init_flag, global_mpc_curl_init);
 }
 
+MPCClient::Result<std::string> MPCClient::fetch_answer(
+    const std::string& target) const {
+    const std::string request = mpc_response::observations_request(target);
+    return answer_to(
+        {services_.observations_url, request, services_.timeout_seconds});
+}
+
 MPCClient::Result<std::string> MPCClient::fetch_records(
     const std::string& target, const Since& since) const {
-    const std::string request = mpc_response::observations_request(target);
-    const auto answer = answer_to(
-        {services_.observations_url, request, services_.timeout_seconds});
+    const auto answer = fetch_answer(target);
     if (!answer) return std::unexpected(answer.error());
     const auto records = mpc_response::records_in(*answer);
     if (!records || !since) return records;
@@ -121,10 +127,19 @@ MPCClient::fetch_observations(const std::string& target,
 MPCClient::Result<std::size_t> MPCClient::save_observations(
     const std::string& target, const std::string& path,
     const Since& since) const {
-    const auto records = fetch_records(target, since);
+    const auto answer = fetch_answer(target);
+    if (!answer) return std::unexpected(answer.error());
+    auto records = mpc_response::records_in(*answer);
     if (!records) return std::unexpected(records.error());
-    if (!replace_file(path, *records))
-        return std::unexpected(MPCError::FileError);
+    if (since) records = mpc_response::records_since(*records, *since);
+    const auto uncertainties = mpc_response::uncertainties_in(*answer);
+    const bool is_saved =
+        replace_file(path, *records) &&
+        (uncertainties.empty() ||
+         replace_file(observations::reported_uncertainties_path(path),
+                      observations::format_reported_uncertainties(
+                          uncertainties)));
+    if (!is_saved) return std::unexpected(MPCError::FileError);
     return observations::MPCReader::parseString(*records).size();
 }
 

@@ -114,6 +114,7 @@ astdyn/include/astdyn/observations/ObservationManager.hpp
 astdyn/include/astdyn/observations/ObservatoryDatabase.hpp
 astdyn/include/astdyn/observations/OpticalObservation.hpp
 astdyn/include/astdyn/observations/RWOReader.hpp
+astdyn/include/astdyn/observations/ReportedUncertainties.hpp
 astdyn/include/astdyn/orbfit/constants.h
 astdyn/include/astdyn/orbfit/integrator.h
 astdyn/include/astdyn/orbfit/iod.h
@@ -206,6 +207,7 @@ astdyn/src/io/MPCClient.cpp
 astdyn/src/io/MPCParser.cpp
 astdyn/src/io/MPCResponse.cpp
 astdyn/src/io/MPCResponse.hpp
+astdyn/src/io/MPCResponseAdes.cpp
 astdyn/src/io/MPCResponseConstants.hpp
 astdyn/src/io/OccultationJSONIO.cpp
 astdyn/src/io/OccultationXMLIO.cpp
@@ -225,6 +227,8 @@ astdyn/src/observations/Observation.cpp
 astdyn/src/observations/ObservationManager.cpp
 astdyn/src/observations/ObservatoryDatabase.cpp
 astdyn/src/observations/RWOReader.cpp
+astdyn/src/observations/ReportedUncertainties.cpp
+astdyn/src/observations/ReportedUncertaintiesConstants.hpp
 astdyn/src/orbit_determination/DifferentialCorrector.cpp
 astdyn/src/orbit_determination/ExtendedKalmanFilter.cpp
 astdyn/src/orbit_determination/GaussIOD.cpp
@@ -858,6 +862,7 @@ astdyn/tests/test_moid.cpp
 astdyn/tests/test_mpc_client.cpp
 astdyn/tests/test_mpc_reader.cpp
 astdyn/tests/test_mpc_records.cpp
+astdyn/tests/test_reported_uncertainties.cpp
 astdyn/tests/test_multibody_propagator.cpp
 astdyn/tests/test_multifile_catalog_v2.cpp
 astdyn/tests/test_occultation_naming.cpp
