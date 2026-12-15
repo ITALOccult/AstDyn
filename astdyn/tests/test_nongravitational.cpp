@@ -194,3 +194,22 @@ TEST(ConfigKeys, ReportedUncertaintiesAreOffByDefault) {
     std::remove(path.c_str());
     EXPECT_TRUE(engine.config().fit_use_reported_uncertainties);
 }
+
+// The station weight table is off by default; its factor defaults to 3.
+TEST(ConfigKeys, StationWeightTableIsOffWithFactorThree) {
+    const auto path = (std::filesystem::temp_directory_path() /
+                       "astdyn_station_table_test.yaml")
+                          .string();
+    AstDynEngine engine;
+    EXPECT_TRUE(engine.config().fit_station_weight_table.empty());
+    EXPECT_EQ(engine.config().fit_station_weight_table_factor, 3.0);
+    {
+        std::ofstream(path) << "verbose: false\ndiffcorr:\n"
+                               "  station_weight_table: w.txt\n"
+                               "  station_weight_table_factor: 2.5\n";
+    }
+    engine.load_config(path);
+    std::remove(path.c_str());
+    EXPECT_EQ(engine.config().fit_station_weight_table, "w.txt");
+    EXPECT_EQ(engine.config().fit_station_weight_table_factor, 2.5);
+}

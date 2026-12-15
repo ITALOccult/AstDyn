@@ -68,15 +68,17 @@ std::optional<StationSigmas> StationWeightTable::sigmas(
 }
 
 std::size_t StationWeightTable::apply(
-    std::vector<OpticalObservation>& observations) const {
+    std::vector<OpticalObservation>& observations, double sigma_factor) const {
     std::size_t applied = 0;
     for (auto& obs : observations) {
         if (obs.radec_covariance_arcsec2) continue;
         const auto found =
             sigmas(obs.observatory_code, year_of(obs.time.mjd()));
         if (!found) continue;
-        obs.sigma_ra = astrometry::Angle::from_arcsec(found->ra_arcsec);
-        obs.sigma_dec = astrometry::Angle::from_arcsec(found->dec_arcsec);
+        obs.sigma_ra = astrometry::Angle::from_arcsec(sigma_factor *
+                                                   found->ra_arcsec);
+        obs.sigma_dec = astrometry::Angle::from_arcsec(sigma_factor *
+                                                    found->dec_arcsec);
         ++applied;
     }
     return applied;

@@ -90,6 +90,9 @@ void AstDynEngine::load_observation_weight_options(
                       c.fit_use_reported_uncertainties);
     c.fit_station_weight_table = ioc.get<std::string>(
         "diffcorr.station_weight_table", c.fit_station_weight_table);
+    c.fit_station_weight_table_factor =
+        ioc.get<double>("diffcorr.station_weight_table_factor",
+                        c.fit_station_weight_table_factor);
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {

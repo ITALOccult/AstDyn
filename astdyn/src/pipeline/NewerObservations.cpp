@@ -34,12 +34,14 @@ Observations with_reported_uncertainties(const std::string& mpc_file,
     return observations;
 }
 
-/// The sigmas of the station weight table at @p table_file.
-Observations with_weight_table(const std::string& table_file,
+/// The sigmas of the configured station weight table.
+Observations with_weight_table(const AstDynConfig& config,
                                const std::string& mpc_file,
                                Observations observations) {
-    const auto table = observations::StationWeightTable::read(table_file);
-    const auto applied = table.apply(observations);
+    const auto table =
+        observations::StationWeightTable::read(config.fit_station_weight_table);
+    const auto applied =
+        table.apply(observations, config.fit_station_weight_table_factor);
     std::cout << "[fit] " << std::filesystem::path(mpc_file).stem().string()
               << ": pesi dalla tabella per " << applied << " di "
               << observations.size() << " osservazioni MPC\n";
@@ -68,8 +70,7 @@ Observations weighted_newer_observations(const std::string& mpc_file,
     if (config.fit_use_reported_uncertainties)
         newer = with_reported_uncertainties(mpc_file, std::move(newer));
     if (!config.fit_station_weight_table.empty())
-        newer = with_weight_table(config.fit_station_weight_table, mpc_file,
-                                  std::move(newer));
+        newer = with_weight_table(config, mpc_file, std::move(newer));
     return newer;
 }
 

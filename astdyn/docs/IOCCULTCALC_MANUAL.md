@@ -773,13 +773,24 @@ station with fewer than 20 in all keeps 0.5″. With
 the sigmas of its station and year. The library API is
 `observations::StationWeightTable` and `pipeline::add_to_weight_table`.
 
-It is off by default. A first table, from 300 numbered asteroids (95 313 residuals
-since 2020, 35 stations with at least 20), made the newer observations weigh too
-much: Pan-STARRS (F51, F52) came out at 0.10″, Catalina (G96) at 0.25″, and on the
-24 OWC events the median track went from 25.2 to 34.7 km from JPL's, with 42% within
-1σ. The residuals of an orbit fitted to the same observations underestimate the
-error, and they do not show what a night or a catalogue zone shares; the table still
-needs a calibration factor before it is used.
+The fit uses the table's RMS times `diffcorr.station_weight_table_factor`
+(default 3). The residuals of one night share errors (catalogue zone, timing,
+reduction) that the RMS of single residuals does not show: a table from 300 numbered
+asteroids (95 313 residuals since 2020, 35 stations with at least 20) gives 0.10″ for
+Pan-STARRS (F51, F52) and 0.25″ for Catalina (G96), and the residuals of observations
+the orbit was not fitted to are only 10–15% larger. On 24 OWC events, track distance
+from JPL's (median) and share within 1σ:
+
+| Sigmas of the newer observations | Median | Within 1σ |
+|---|---|---|
+| 0.5″ (default) | 25.2 km | 75% |
+| table × 1 | 34.7 km | 42% |
+| table × 2 | 29.4 km | 62% |
+| table × 3 | 21.4 km | 79% |
+
+On the 5 events where the AstDyS orbit is farthest from JPL's (median 239 km) the
+table × 3 gives 65 km, the 0.5″ default 48 km. The table stays off by default until it
+is measured on all the OWC events.
 
 ---
 
@@ -1137,6 +1148,7 @@ and a courtesy delay between requests.
 | `tolerance` | double | 0 | integrator tolerance during the fit (0 = unchanged) |
 | `compute_covariance` | bool | true | derive the ellipse from the fit |
 | `station_weight_table` | string | — | station weight table for the sigmas of the newer MPC observations (§8.5) |
+| `station_weight_table_factor` | double | 3 | the table's RMS times this are the sigmas used |
 | `reported_uncertainties` | bool | false | sigmas of the newer MPC observations from the `.rms` ADES file, at least 0.2″ (§8.5) |
 | `max_iter` | int | 10 | maximum iterations |
 | `convergence` | double | 1e-6 | threshold in AU on the state |

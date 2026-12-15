@@ -89,8 +89,8 @@ TEST(StationWeightTable, ObservationsTakeTheSigmasOfTheirStationAndYear) {
     observations[0].time = time::EpochUTC::from_mjd(60800.0);  // 2025-05
     observations[1].observatory_code = "J95";
     observations[1].time = observations[0].time;
-    EXPECT_EQ(table.apply(observations), 1u);
-    EXPECT_NEAR(observations[0].sigma_ra.to_arcsec(), 0.3, 1e-12);
+    EXPECT_EQ(table.apply(observations, 2.0), 1u);
+    EXPECT_NEAR(observations[0].sigma_ra.to_arcsec(), 0.6, 1e-12);
     EXPECT_NEAR(observations[1].sigma_ra.to_arcsec(),
                 observations::OpticalObservation().sigma_ra.to_arcsec(), 0.0);
 }

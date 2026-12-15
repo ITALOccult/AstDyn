@@ -24,6 +24,12 @@ inline constexpr std::size_t STATION_TABLE_MIN_RESIDUALS = 20;
 /// station's error: they are left out of the sums.
 inline constexpr double STATION_TABLE_MAX_RESIDUAL_ARCSEC = 3.0;
 
+/// The table's RMS times this gives the sigmas the fit uses. The residuals
+/// of one night share errors (catalogue zone, timing, reduction) that the
+/// RMS of single residuals does not show; 3 was measured on 24 OWC events
+/// (track 21 km from JPL's, 79% within 1 sigma; 35 km and 42% with 1).
+inline constexpr double STATION_TABLE_DEFAULT_SIGMA_FACTOR = 3.0;
+
 /// The time of an observation read back from the table may differ from the
 /// one of its record in the last digits: within this, it was counted.
 inline constexpr double STATION_TABLE_SAME_TIME_DAYS = 1.0e-7;
@@ -71,8 +77,9 @@ public:
     [[nodiscard]] std::optional<StationSigmas> sigmas(
         const std::string& station, int year) const;
     /// Gives each observation without its own covariance the sigmas of its
-    /// station and year; returns how many changed.
-    std::size_t apply(std::vector<OpticalObservation>& observations) const;
+    /// station and year times @p sigma_factor; returns how many changed.
+    std::size_t apply(std::vector<OpticalObservation>& observations,
+                      double sigma_factor) const;
     [[nodiscard]] std::size_t residual_count() const;
 
 private:

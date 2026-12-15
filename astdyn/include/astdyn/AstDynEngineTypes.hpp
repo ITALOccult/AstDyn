@@ -5,6 +5,7 @@
 #ifndef ASTDYN_ASTDYN_ENGINE_TYPES_HPP
 #define ASTDYN_ASTDYN_ENGINE_TYPES_HPP
 
+#include "astdyn/observations/StationWeightTable.hpp"
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/close_approach/CloseApproach.hpp"
 #include "astdyn/core/Enums.hpp"
@@ -82,6 +83,9 @@ struct AstDynConfig {
     /// Station weight table (observations::StationWeightTable) that gives
     /// the sigmas of the newer MPC observations; empty: 0.5".
     std::string fit_station_weight_table;
+    /// The table's RMS times this are the sigmas used.
+    double fit_station_weight_table_factor =
+        observations::STATION_TABLE_DEFAULT_SIGMA_FACTOR;
     /// Partial derivatives of the fit: integrator and Jacobian of the STM
     /// (keys stm.integrator, stm.jacobian). Defaults: dedicated RKF78 and
     /// gravity Jacobian, as in every release up to 3.x.
