@@ -93,6 +93,9 @@ void AstDynEngine::load_observation_weight_options(
     c.fit_station_weight_table_factor =
         ioc.get<double>("diffcorr.station_weight_table_factor",
                         c.fit_station_weight_table_factor);
+    if (ioc.has("diffcorr.night_weighting"))
+        c.fit_night_weighting = observations::night_weighting_model_named(
+            ioc.get<std::string>("diffcorr.night_weighting", ""));
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {

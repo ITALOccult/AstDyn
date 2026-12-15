@@ -8,7 +8,9 @@
 #include "astdyn/AstDynEngineDefaults.hpp"
 #include "FrameStates.hpp"
 #include "astdyn/core/Dimensions.hpp"
+#include "astdyn/observations/AstDysNightSigmas.hpp"
 
+#include <optional>
 #include <set>
 #include <stdexcept>
 
@@ -129,6 +131,39 @@ OrbitDeterminationResult fit_summary(
     return result;
 }
 
+bool uses_station_sigmas(const AstDynConfig& config) {
+    return config.fit_batch_deweighting &&
+           config.fit_night_weighting !=
+               observations::NightWeightingModel::VERES_ON_INPUT;
+}
+
+/// The observations with the station sigmas a night model starts from:
+/// AstDyS's night factor is taken out of the .rwo ones, counting the nights
+/// of the whole .rwo as AstDyS did.
+std::vector<OpticalObservation> with_station_sigmas(
+    std::vector<OpticalObservation> observations, const AstDynConfig& config) {
+    if (!uses_station_sigmas(config)) return observations;
+    const int divided =
+        observations::remove_astdys_night_factor(observations);
+    if (config.verbose)
+        std::cout << "Sigma per stazione dal .rwo: " << divided
+                  << " osservazioni senza il fattore per notte di AstDyS\n";
+    return observations;
+}
+
+/// The weight table with the measured night correlations, for the
+/// correlated model; without one every station takes the default.
+std::optional<observations::StationWeightTable> night_correlations(
+    const AstDynConfig& config) {
+    const bool is_correlated =
+        config.fit_night_weighting ==
+        observations::NightWeightingModel::CORRELATED;
+    if (!is_correlated || config.fit_station_weight_table.empty())
+        return std::nullopt;
+    return observations::StationWeightTable::read(
+        config.fit_station_weight_table);
+}
+
 }  // namespace
 
 std::string unknown_observatory_codes(
@@ -163,7 +198,7 @@ AstDynEngine::fit_settings() const {
 // With fit_obs_years > 0 only the last N years before the orbit epoch are
 // used: a shorter arc fits faster but constrains the orbit less.
 std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
-    const auto& all = obs_context_.observations();
+    const auto all = with_station_sigmas(obs_context_.observations(), config_);
     if (!(config_.fit_obs_years > 0.0)) return all;
     const double mjd_min = current_orbit_.epoch.mjd() -
                            config_.fit_obs_years * constants::DAYS_PER_YEAR;
@@ -185,9 +220,11 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
         });
     }
     if (config_.fit_batch_deweighting) {
-        const int inflated = observations::deweight_nightly_batches(used);
+        const auto table = night_correlations(config_);
+        const int inflated = observations::apply_night_weighting(
+            used, {config_.fit_night_weighting, table ? &*table : nullptr});
         if (config_.verbose)
-            std::cout << "Pesi per notte (Veres 2017): " << inflated
+            std::cout << "Pesi per notte: " << inflated
                       << " osservazioni deweighted\n";
     }
     verify_fit_observations(used);

@@ -5,8 +5,10 @@
 #include "astdyn/pipeline/WeightTableUpdate.hpp"
 
 #include <algorithm>
+#include <map>
 
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/observations/ObservingNight.hpp"
 
 namespace astdyn::pipeline {
 
@@ -41,6 +43,30 @@ std::vector<orbit_determination::ObservationResidual> residuals_of(
     return engine.orbit_residuals();
 }
 
+/// The residuals of one station in one night, and the year they count in.
+struct NightResiduals {
+    int year = 0;
+    std::vector<observations::ResidualArcsec> residuals;
+};
+
+/// Residuals grouped by station and local night, so that the table also
+/// measures how much the errors of one night are shared.
+std::map<observations::NightKey, NightResiduals> by_night(
+    const std::vector<orbit_determination::ObservationResidual>& residuals) {
+    std::map<observations::NightKey, NightResiduals> nights;
+    for (const auto& r : residuals) {
+        const double mjd_utc = r.time.mjd();
+        auto& night = nights[observations::night_of(
+            {r.observatory_code, mjd_utc},
+            observations::NightClock::LOCAL_NIGHT)];
+        if (night.residuals.empty())
+            night.year = observations::year_of(mjd_utc);
+        night.residuals.push_back(
+            {r.residual_ra.to_arcsec(), r.residual_dec.to_arcsec()});
+    }
+    return nights;
+}
+
 }  // namespace
 
 std::size_t add_to_weight_table(observations::StationWeightTable& table,
@@ -49,11 +75,9 @@ std::size_t add_to_weight_table(observations::StationWeightTable& table,
                                 const AstDynConfig& config) {
     const auto observations = uncounted_observations(table, source);
     if (observations.empty()) return 0;
-    for (const auto& residual : residuals_of(observations, orbit, config))
-        table.add_residual(residual.observatory_code,
-                           observations::year_of(residual.time.mjd()),
-                           residual.residual_ra.to_arcsec(),
-                           residual.residual_dec.to_arcsec());
+    const auto nights = by_night(residuals_of(observations, orbit, config));
+    for (const auto& [key, night] : nights)
+        table.add_night(key.first, night.year, night.residuals);
     const auto latest = std::ranges::max(
         observations, {}, [](const auto& o) { return o.time.mjd(); });
     table.set_last_counted_mjd(source.id, latest.time.mjd());

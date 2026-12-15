@@ -4,18 +4,48 @@
  */
 #include "astdyn/observations/StationWeightTable.hpp"
 
+#include <algorithm>
 #include <cmath>
 
+#include "astdyn/observations/NightWeightingConstants.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
 namespace astdyn::observations {
 
 namespace {
 
+using Cells = std::map<std::pair<std::string, int>, ResidualSums>;
+
 void accumulate(ResidualSums& total, const ResidualSums& more) {
     total.count += more.count;
     total.ra_arcsec2 += more.ra_arcsec2;
     total.dec_arcsec2 += more.dec_arcsec2;
+    total.pair_count += more.pair_count;
+    total.ra_pairs_arcsec2 += more.ra_pairs_arcsec2;
+    total.dec_pairs_arcsec2 += more.dec_pairs_arcsec2;
+}
+
+bool is_outlier(const ResidualArcsec& residual) {
+    return std::abs(residual.ra) > STATION_TABLE_MAX_RESIDUAL_ARCSEC ||
+           std::abs(residual.dec) > STATION_TABLE_MAX_RESIDUAL_ARCSEC;
+}
+
+/// Squares and pair products of one night: sum over i != j of r_i r_j is
+/// (sum r)^2 - sum r^2.
+ResidualSums night_sums(const std::vector<ResidualArcsec>& residuals) {
+    ResidualSums sums;
+    ResidualArcsec total;
+    for (const auto& residual : residuals) {
+        if (is_outlier(residual)) continue;
+        accumulate(sums, {1, residual.ra * residual.ra,
+                          residual.dec * residual.dec});
+        total.ra += residual.ra;
+        total.dec += residual.dec;
+    }
+    sums.pair_count = sums.count == 0 ? 0 : sums.count * (sums.count - 1);
+    sums.ra_pairs_arcsec2 = total.ra * total.ra - sums.ra_arcsec2;
+    sums.dec_pairs_arcsec2 = total.dec * total.dec - sums.dec_arcsec2;
+    return sums;
 }
 
 std::optional<StationSigmas> sigmas_of(const ResidualSums& sums) {
@@ -23,6 +53,36 @@ std::optional<StationSigmas> sigmas_of(const ResidualSums& sums) {
     const double count = static_cast<double>(sums.count);
     return StationSigmas{std::sqrt(sums.ra_arcsec2 / count),
                          std::sqrt(sums.dec_arcsec2 / count)};
+}
+
+double correlation_of(double pairs_sum, double squares_sum,
+                      const ResidualSums& sums) {
+    const double variance = squares_sum / static_cast<double>(sums.count);
+    if (!(variance > 0.0)) return 0.0;
+    const double covariance =
+        pairs_sum / static_cast<double>(sums.pair_count);
+    return std::clamp(covariance / variance, 0.0, 1.0);
+}
+
+std::optional<StationCorrelations> correlations_of(const ResidualSums& sums) {
+    if (sums.pair_count < night_weighting::MIN_PAIRS) return std::nullopt;
+    return StationCorrelations{
+        correlation_of(sums.ra_pairs_arcsec2, sums.ra_arcsec2, sums),
+        correlation_of(sums.dec_pairs_arcsec2, sums.dec_arcsec2, sums)};
+}
+
+/// @p estimate of the station's year, or of all its years when the year
+/// gives none.
+template <typename Estimate>
+auto of_year_or_all(const Cells& cells, const std::string& station, int year,
+                    Estimate estimate) {
+    const auto cell = cells.find({station, year});
+    if (cell != cells.end())
+        if (const auto of_year = estimate(cell->second)) return of_year;
+    ResidualSums all_years;
+    for (const auto& [key, sums] : cells)
+        if (key.first == station) accumulate(all_years, sums);
+    return estimate(all_years);
 }
 
 }  // namespace
@@ -33,12 +93,15 @@ int year_of(double mjd_utc) {
 
 void StationWeightTable::add_residual(const std::string& station, int year,
                                       double ra_arcsec, double dec_arcsec) {
-    const bool is_outlier =
-        std::abs(ra_arcsec) > STATION_TABLE_MAX_RESIDUAL_ARCSEC ||
-        std::abs(dec_arcsec) > STATION_TABLE_MAX_RESIDUAL_ARCSEC;
-    if (is_outlier) return;
+    if (is_outlier({ra_arcsec, dec_arcsec})) return;
     accumulate(cells_[{station, year}],
                {1, ra_arcsec * ra_arcsec, dec_arcsec * dec_arcsec});
+}
+
+void StationWeightTable::add_night(
+    const std::string& station, int year,
+    const std::vector<ResidualArcsec>& residuals) {
+    accumulate(cells_[{station, year}], night_sums(residuals));
 }
 
 void StationWeightTable::add_sums(const std::string& station, int year,
@@ -58,13 +121,12 @@ void StationWeightTable::set_last_counted_mjd(const std::string& object,
 
 std::optional<StationSigmas> StationWeightTable::sigmas(
     const std::string& station, int year) const {
-    const auto cell = cells_.find({station, year});
-    if (cell != cells_.end())
-        if (const auto of_year = sigmas_of(cell->second)) return of_year;
-    ResidualSums all_years;
-    for (const auto& [key, sums] : cells_)
-        if (key.first == station) accumulate(all_years, sums);
-    return sigmas_of(all_years);
+    return of_year_or_all(cells_, station, year, sigmas_of);
+}
+
+std::optional<StationCorrelations> StationWeightTable::correlations(
+    const std::string& station, int year) const {
+    return of_year_or_all(cells_, station, year, correlations_of);
 }
 
 std::size_t StationWeightTable::apply(

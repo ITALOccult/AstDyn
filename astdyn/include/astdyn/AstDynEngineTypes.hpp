@@ -5,6 +5,7 @@
 #ifndef ASTDYN_ASTDYN_ENGINE_TYPES_HPP
 #define ASTDYN_ASTDYN_ENGINE_TYPES_HPP
 
+#include "astdyn/observations/NightWeighting.hpp"
 #include "astdyn/observations/StationWeightTable.hpp"
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/close_approach/CloseApproach.hpp"
@@ -70,6 +71,11 @@ struct AstDynConfig {
                                  ///< (0 = usa quella corrente)
     bool fit_batch_deweighting = true;  ///< sigma * sqrt(N/4) per N > 4
                                         ///< osservazioni per notte (Veres 2017)
+    /// Errors shared by the observations of one night (diffcorr.
+    /// night_weighting: veres, jpl, astdys, correlated). Only with
+    /// fit_batch_deweighting on. The default keeps the results of 4.2.
+    observations::NightWeightingModel fit_night_weighting =
+        observations::NightWeightingModel::VERES_ON_INPUT;
     bool fit_station_weights =
         true;  ///< secondo passaggio con pesi per stazione dai residui
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e

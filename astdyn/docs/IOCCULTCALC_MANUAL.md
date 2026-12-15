@@ -606,6 +606,29 @@ the orbit fitted on them, like AstDyS's own, ran 180–265 km on the shadow plan
 away from JPL's. With the batches deweighted the gap falls to 68–85 km on all
 7177 observations; it is 45–68 km if TESS is dropped altogether.
 
+**Night models.** The sigmas of an AstDyS `.rwo` already contain AstDyS's own
+night factor: each is the station's sigma times √N, N being the `.rwo`
+observations of that station on the same UTC date (on `pompeja_203.rwo` and
+`820987.rwo` this holds for 4740 of 4786 observations; T05, 0.6″, is written
+1.039″ with 3 observations a night and 1.200″ with 4). The √(N/4) above then
+counts those nights twice, while the newer MPC observations are counted once.
+`diffcorr.night_weighting` chooses the model:
+
+| value | sigmas it starts from | night factor |
+|---|---|---|
+| `veres` (default) | as read, `.rwo` night factor included | √(N/4) for N > 4, UTC day |
+| `jpl` | `.rwo` divided by √N | √(N/4) for N > 4, local night (JPL, Vereš 2017) |
+| `astdys` | `.rwo` divided by √N | √N, UTC day: every night worth one observation |
+| `correlated` | `.rwo` divided by √N | √(1 + (N − 1) ρ), local night |
+
+A local night runs from noon to noon in the observatory's solar time, so an
+evening in Europe and the morning after are one night. In `correlated`, ρ is
+the correlation of the residuals of one night of the station and year, measured
+by the station weight table (§8.5); without a table, or with fewer than 50
+same-night pairs, ρ = 0.25: a night is then worth at most four observations, the
+limit of the √(N/4) rule. The default keeps the results of AstDyn 4.2 until the
+other models are checked on the OWC events.
+
 ### 8.3ter Weights per observatory
 
 With `diffcorr.station_weights` (on by default) the fit runs twice: after the
@@ -772,6 +795,12 @@ station with fewer than 20 in all keeps 0.5″. With
 `diffcorr.station_weight_table: weights.txt` the fit gives each newer MPC observation
 the sigmas of its station and year. The library API is
 `observations::StationWeightTable` and `pipeline::add_to_weight_table`.
+
+The table also keeps, per station and year, the products of the residuals of
+the same local night, from which `StationWeightTable::correlations` gives ρ for
+`diffcorr.night_weighting: correlated`. Tables written before this have no such
+sums: rebuild them from scratch to measure ρ (adding the same files again adds
+only newer observations).
 
 The fit uses the table's RMS times `diffcorr.station_weight_table_factor`
 (default 3). The residuals of one night share errors (catalogue zone, timing,
@@ -1158,6 +1187,7 @@ and a courtesy delay between requests.
 | `outlier_ramp_steps` | int | 3 | iterations over which it tightens |
 | `light_time` | bool | true | light-time delay |
 | `batch_deweighting` | bool | true | σ·√(N/4) for N > 4 observations per night and site (§8.3) |
+| `night_weighting` | string | veres | night model: `veres`, `jpl`, `astdys`, `correlated` (§8.3) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |

@@ -34,11 +34,27 @@ inline constexpr double STATION_TABLE_DEFAULT_SIGMA_FACTOR = 3.0;
 /// one of its record in the last digits: within this, it was counted.
 inline constexpr double STATION_TABLE_SAME_TIME_DAYS = 1.0e-7;
 
-/// Sums of the squared residuals of one station in one year.
+/// Sums of the squared residuals of one station in one year, and of the
+/// products of the residuals of the same night (each pair counted twice).
 struct ResidualSums {
     std::size_t count = 0;
     double ra_arcsec2 = 0.0;  ///< of alpha*cos(delta)
     double dec_arcsec2 = 0.0;
+    std::size_t pair_count = 0;
+    double ra_pairs_arcsec2 = 0.0;
+    double dec_pairs_arcsec2 = 0.0;
+};
+
+/// One O - C residual, arcseconds.
+struct ResidualArcsec {
+    double ra = 0.0;  ///< of alpha*cos(delta)
+    double dec = 0.0;
+};
+
+/// Correlation of the residuals of one night, between 0 and 1.
+struct StationCorrelations {
+    double ra = 0.0;
+    double dec = 0.0;
 };
 
 /// RMS of the residuals of a station, arcseconds.
@@ -65,6 +81,10 @@ public:
     /// Counts one residual of @p station in @p year (O - C, arcseconds).
     void add_residual(const std::string& station, int year, double ra_arcsec,
                       double dec_arcsec);
+    /// Counts the residuals of one night of @p station: their squares and
+    /// the products of every pair, from which correlations() comes.
+    void add_night(const std::string& station, int year,
+                   const std::vector<ResidualArcsec>& residuals);
     /// Adds sums counted elsewhere (another table, or a file).
     void add_sums(const std::string& station, int year,
                   const ResidualSums& sums);
@@ -75,6 +95,10 @@ public:
     /// The station's sigmas for @p year, or for all years when that year has
     /// too few residuals; nothing when the station has too few.
     [[nodiscard]] std::optional<StationSigmas> sigmas(
+        const std::string& station, int year) const;
+    /// Correlation of the residuals of one night of the station, for @p year
+    /// or all years as sigmas(); nothing with too few pairs.
+    [[nodiscard]] std::optional<StationCorrelations> correlations(
         const std::string& station, int year) const;
     /// Gives each observation without its own covariance the sigmas of its
     /// station and year times @p sigma_factor; returns how many changed.

@@ -39,6 +39,7 @@ add_executable(astdyn_unit_tests
     test_mpc_client.cpp
     test_reported_uncertainties.cpp
     test_station_weight_table.cpp
+    test_night_weighting.cpp
     test_astdys_orbit_fitter.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp

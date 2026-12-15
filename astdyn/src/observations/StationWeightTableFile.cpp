@@ -34,6 +34,14 @@ void read_cell(std::istringstream& fields, StationWeightTable& table) {
     if (!(fields >> station >> year >> sums.count >> sums.ra_arcsec2 >>
           sums.dec_arcsec2))
         return;
+    // Tables written before the night pairs end here: pairs stay zero.
+    ResidualSums pairs;
+    if (fields >> pairs.pair_count >> pairs.ra_pairs_arcsec2 >>
+        pairs.dec_pairs_arcsec2) {
+        sums.pair_count = pairs.pair_count;
+        sums.ra_pairs_arcsec2 = pairs.ra_pairs_arcsec2;
+        sums.dec_pairs_arcsec2 = pairs.dec_pairs_arcsec2;
+    }
     table.add_sums(station, year, sums);
 }
 
@@ -66,13 +74,16 @@ bool StationWeightTable::write(const std::string& path) const {
     std::ofstream file(temporary);
     file << FILE_KIND << ' ' << FILE_VERSION << '\n'
          << COMMENT << " cell <station> <year> <count> <sum (O-C RA*cos Dec)^2>"
-         << " <sum (O-C Dec)^2>, arcsec^2\n"
+         << " <sum (O-C Dec)^2> <same-night pairs> <sum of their RA"
+         << " products> <sum of their Dec products>, arcsec^2\n"
          << COMMENT << " object <id> <MJD UTC of the last one counted>\n"
          << std::fixed;
     for (const auto& [key, sums] : cells_)
         file << CELL_TAG << ' ' << key.first << ' ' << key.second << ' '
              << sums.count << ' ' << std::setprecision(SUM_DECIMALS)
-             << sums.ra_arcsec2 << ' ' << sums.dec_arcsec2 << '\n';
+             << sums.ra_arcsec2 << ' ' << sums.dec_arcsec2 << ' '
+             << sums.pair_count << ' ' << sums.ra_pairs_arcsec2 << ' '
+             << sums.dec_pairs_arcsec2 << '\n';
     for (const auto& [object, mjd_utc] : last_counted_mjd_)
         file << OBJECT_TAG << ' ' << object << ' '
              << std::setprecision(MJD_DECIMALS) << mjd_utc << '\n';
