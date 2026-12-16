@@ -4,6 +4,7 @@
  */
 #include "astdyn/observations/NightWeighting.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <stdexcept>
@@ -75,6 +76,22 @@ bool inflate(OpticalObservation& obs, const SigmaFactors& factors) {
     return true;
 }
 
+bool raise_to_floor(OpticalObservation& obs,
+                    const StationWeightTable* floors) {
+    if (floors == nullptr) return false;
+    const auto scatter =
+        floors->sigmas(obs.observatory_code, year_of(obs.time.mjd()));
+    if (!scatter) return false;
+    if (obs.sigma_ra.to_arcsec() >= scatter->ra_arcsec &&
+        obs.sigma_dec.to_arcsec() >= scatter->dec_arcsec)
+        return false;
+    obs.sigma_ra = astrometry::Angle::from_arcsec(
+        std::max(obs.sigma_ra.to_arcsec(), scatter->ra_arcsec));
+    obs.sigma_dec = astrometry::Angle::from_arcsec(
+        std::max(obs.sigma_dec.to_arcsec(), scatter->dec_arcsec));
+    return true;
+}
+
 }  // namespace
 
 NightWeightingModel night_weighting_model_named(const std::string& name) {
@@ -101,7 +118,10 @@ int apply_night_weighting(std::vector<OpticalObservation>& observations,
     for (auto& obs : observations) {
         const int count = per_night.at(
             night_of({obs.observatory_code, obs.time.mjd()}, clock));
-        if (inflate(obs, factors_of(obs, count, weighting))) ++inflated;
+        const bool is_raised = raise_to_floor(obs, weighting.floors);
+        const bool is_inflated =
+            inflate(obs, factors_of(obs, count, weighting));
+        if (is_raised || is_inflated) ++inflated;
     }
     return inflated;
 }

@@ -212,7 +212,22 @@ std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
     return used;
 }
 
-std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
+// Scatter of the residuals of each station for the starting orbit: the floor
+// of the sigmas when a model removes AstDyS's night factor. Empty for veres,
+// which keeps the .rwo sigmas.
+observations::StationWeightTable AstDynEngine::station_scatter() {
+    observations::StationWeightTable scatter;
+    if (!uses_station_sigmas(config_)) return scatter;
+    for (const auto& r : orbit_residuals())
+        scatter.add_residual(r.observatory_code,
+                             observations::year_of(r.time.mjd()),
+                             r.residual_ra.to_arcsec(),
+                             r.residual_dec.to_arcsec());
+    return scatter;
+}
+
+std::vector<OpticalObservation> AstDynEngine::fit_observations(
+    const observations::StationWeightTable& floors) const {
     std::vector<OpticalObservation> used = observations_in_window();
     if (config_.fit_use_rwo_selection) {
         std::erase_if(used, [](const auto& o) {
@@ -222,7 +237,8 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations() const {
     if (config_.fit_batch_deweighting) {
         const auto table = night_correlations(config_);
         const int inflated = observations::apply_night_weighting(
-            used, {config_.fit_night_weighting, table ? &*table : nullptr});
+            used, {config_.fit_night_weighting, table ? &*table : nullptr,
+                   &floors});
         if (config_.verbose)
             std::cout << "Pesi per notte: " << inflated
                       << " osservazioni deweighted\n";
@@ -259,7 +275,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
                              config_.verbose};
     const auto initial_state = state_in_frame<Frame>(
         propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_));
-    std::vector<OpticalObservation> used = fit_observations();
+    std::vector<OpticalObservation> used = fit_observations(station_scatter());
     const auto result_dc =
         fit_with_station_weights(fitter, used, initial_state, options);
     current_orbit_ = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(

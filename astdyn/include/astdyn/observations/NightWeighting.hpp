@@ -43,10 +43,19 @@ NightWeightingModel night_weighting_model_named(const std::string& name);
 struct NightWeighting {
     NightWeightingModel model = NightWeightingModel::VERES_ON_INPUT;
     const StationWeightTable* correlations = nullptr;
+    /// Scatter of the residuals of each station, below which no sigma may
+    /// go (none: no floor).
+    const StationWeightTable* floors = nullptr;
 };
 
 /**
- * @brief Inflates the sigma of each observation by its night's factor.
+ * @brief Raises each sigma to the scatter of its station in
+ *        weighting.floors, then inflates it by its night's factor.
+ *
+ * The floor is there because, once AstDyS's night factor is removed, the
+ * TESS points (C57) keep about 0.55 arcsec against a real scatter of 1-3:
+ * the 3-sigma rejection then dropped 120-150 of them on (89776) and (33272)
+ * and moved the orbit by 80-120 km.
  * @return number of observations whose sigma changed
  */
 int apply_night_weighting(std::vector<OpticalObservation>& observations,

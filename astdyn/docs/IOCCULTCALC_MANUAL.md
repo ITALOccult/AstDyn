@@ -626,8 +626,18 @@ evening in Europe and the morning after are one night. In `correlated`, ρ is
 the correlation of the residuals of one night of the station and year, measured
 by the station weight table (§8.5); without a table, or with fewer than 50
 same-night pairs, ρ = 0.25: a night is then worth at most four observations, the
-limit of the √(N/4) rule. The default keeps the results of AstDyn 4.2 until the
-other models are checked on the OWC events.
+limit of the √(N/4) rule.
+
+In `jpl`, `astdys` and `correlated` no sigma goes below the scatter of the
+residuals of its station for the starting orbit (per year with at least 20
+residuals, otherwise all years together). Without this floor, once AstDyS's
+night factor is removed the TESS points (C57) keep about 0.55″ against a real
+scatter of 1–3″: on (89776) and (33272) the 3-sigma rejection then dropped
+120–150 of them and moved the orbit by 80–120 km. With `veres` the scatter is
+not computed and the results do not change.
+
+The default keeps the results of AstDyn 4.2 until the other models are checked
+on the OWC events.
 
 ### 8.3ter Weights per observatory
 

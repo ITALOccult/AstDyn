@@ -114,6 +114,20 @@ TEST(NightWeighting, VeresOnInputKeepsTheOldRule) {
     EXPECT_NEAR(sigma_ra_arcsec(eight), 0.5 * std::sqrt(2.0), 1e-12);
 }
 
+TEST(NightWeighting, NoSigmaGoesBelowTheStationsScatter) {
+    StationWeightTable scatter;
+    for (int k = 0; k < 30; ++k) {
+        const double sign = (k % 2 == 0) ? 1.0 : -1.0;
+        scatter.add_residual("Z98", 2025, 1.2 * sign, -0.3 * sign);
+    }
+    auto four = one_night(4);
+    NightWeighting weighting{NightWeightingModel::JPL};
+    weighting.floors = &scatter;
+    EXPECT_EQ(apply_night_weighting(four, weighting), 4);
+    EXPECT_NEAR(sigma_ra_arcsec(four), 1.2, 1e-12);
+    EXPECT_NEAR(four.front().sigma_dec.to_arcsec(), 0.5, 1e-12);
+}
+
 TEST(NightWeighting, ModelsAreNamedInTheConfiguration) {
     EXPECT_EQ(night_weighting_model_named("jpl"), NightWeightingModel::JPL);
     EXPECT_EQ(night_weighting_model_named("correlated"),

@@ -161,7 +161,9 @@ private:
     orbit_determination::DifferentialCorrectorSettings fit_settings() const;
     std::vector<observations::OpticalObservation> observations_in_window()
         const;
-    std::vector<observations::OpticalObservation> fit_observations() const;
+    std::vector<observations::OpticalObservation> fit_observations(
+        const observations::StationWeightTable& floors) const;
+    observations::StationWeightTable station_scatter();
 
     AstDynConfig config_;
     observations::ObservationManager obs_context_;
