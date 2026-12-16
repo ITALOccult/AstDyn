@@ -108,6 +108,14 @@ NightWeightingModel night_weighting_model_named(const std::string& name) {
     return found->second;
 }
 
+int raise_to_station_floors(std::vector<OpticalObservation>& observations,
+                            const StationWeightTable& floors) {
+    int raised = 0;
+    for (auto& obs : observations)
+        if (raise_to_floor(obs, &floors)) ++raised;
+    return raised;
+}
+
 int apply_night_weighting(std::vector<OpticalObservation>& observations,
                           const NightWeighting& weighting) {
     if (weighting.model == NightWeightingModel::VERES_ON_INPUT)

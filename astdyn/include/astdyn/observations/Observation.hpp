@@ -95,6 +95,13 @@ struct OpticalObservation {
     /// used by AstDyS's own fit, false = rejected). Absent for other formats.
     std::optional<bool> astdys_selected;
 
+    /// Block of the group weighting whose errors share one variance
+    /// (DifferentialCorrectorSettings::block_variances); -1: none.
+    int correlation_block = -1;
+
+    /// TESS sector whose (RA, Dec) bias the fit estimates; -1: none.
+    int bias_group = -1;
+
     /**
      * @brief Default constructor
      */

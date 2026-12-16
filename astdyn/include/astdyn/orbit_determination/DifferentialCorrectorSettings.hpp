@@ -9,7 +9,15 @@
 #include "astdyn/core/IOCConfig.hpp"
 #include "astdyn/core/physics_types.hpp"
 
+#include <vector>
+
 namespace astdyn::orbit_determination {
+
+/// Variance shared by the errors of one block of observations [rad^2].
+struct BlockVariance {
+    double ra_rad2 = 0.0;
+    double dec_rad2 = 0.0;
+};
 
 /// Iteration limits, outlier rejection and line search of a fit.
 struct DifferentialCorrectorSettings {
@@ -36,6 +44,14 @@ struct DifferentialCorrectorSettings {
     double rms_tolerance_arcsec = 0.001;
     bool check_energy_barrier = true;
     double energy_barrier_fraction = 0.5;
+    /// Shared variance of each correlation_block of the observations:
+    /// covariance sigma^2 I + b^2 1 1^T inside a block (group weighting).
+    std::vector<BlockVariance> block_variances;
+    /// TESS sectors with an (RA, Dec) bias fitted with the orbit.
+    int bias_groups = 0;
+    /// Rejection on the chi-square of each observation, with recovery
+    /// (Carpino et al. 2003), in place of the ramp.
+    bool carpino_rejection = false;
 
     /// The defaults overridden by the diffcorr.* keys of @p cfg.
     static DifferentialCorrectorSettings from_config(

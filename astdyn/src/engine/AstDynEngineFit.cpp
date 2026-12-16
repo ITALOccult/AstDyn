@@ -7,6 +7,7 @@
 
 #include "astdyn/AstDynEngineDefaults.hpp"
 #include "FrameStates.hpp"
+#include "GroupRefit.hpp"
 #include "astdyn/core/Dimensions.hpp"
 #include "astdyn/observations/AstDysNightSigmas.hpp"
 
@@ -226,14 +227,34 @@ observations::StationWeightTable AstDynEngine::station_scatter() {
     return scatter;
 }
 
-std::vector<OpticalObservation> AstDynEngine::fit_observations(
-    const observations::StationWeightTable& floors) const {
+std::vector<OpticalObservation> AstDynEngine::selected_observations() const {
     std::vector<OpticalObservation> used = observations_in_window();
     if (config_.fit_use_rwo_selection) {
         std::erase_if(used, [](const auto& o) {
             return o.astdys_selected && !*o.astdys_selected;
         });
     }
+    return used;
+}
+
+// The block modes measure the error shared inside a night, so they start
+// from the station sigmas with the floor but without the night factor that
+// assumed it; the K mode corrects the sigmas of the first fit.
+std::vector<OpticalObservation> AstDynEngine::group_base_observations(
+    const std::vector<OpticalObservation>& fitted,
+    const observations::StationWeightTable& floors) const {
+    using orbit_determination::GroupWeightingMode;
+    if (config_.fit_group_weighting == GroupWeightingMode::OFF) return {};
+    if (config_.fit_group_weighting == GroupWeightingMode::K) return fitted;
+    std::vector<OpticalObservation> base = selected_observations();
+    observations::raise_to_station_floors(base, floors);
+    verify_fit_observations(base);
+    return base;
+}
+
+std::vector<OpticalObservation> AstDynEngine::fit_observations(
+    const observations::StationWeightTable& floors) const {
+    std::vector<OpticalObservation> used = selected_observations();
     if (config_.fit_batch_deweighting) {
         const auto table = night_correlations(config_);
         const int inflated = observations::apply_night_weighting(
@@ -268,16 +289,18 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
         config_.fit_tolerance);
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
     fitter.configure_stm(config_.stm, stm_integrator());
-    // No annual aberration on the computed position of an astrometric
-    // observation, whatever diffcorr.aberration says (~20" on every residual).
+    // Astrometric positions: no annual aberration (~20" on every residual).
     fitter.set_corrections(false, config_.light_time_correction);
     const FitOptions options{fit_settings(), config_.fit_station_weights,
                              config_.verbose};
     const auto initial_state = state_in_frame<Frame>(
         propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_));
-    std::vector<OpticalObservation> used = fit_observations(station_scatter());
-    const auto result_dc =
-        fit_with_station_weights(fitter, used, initial_state, options);
+    const auto floors = station_scatter();
+    std::vector<OpticalObservation> used = fit_observations(floors);
+    const auto result_dc = group_refit::with_group_pass(
+        fitter, fit_with_station_weights(fitter, used, initial_state, options),
+        {group_base_observations(used, floors), options.dc,
+         config_.fit_group_weighting});
     current_orbit_ = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(
         state_in_ecliptic<Frame>(result_dc.final_state));
     return fit_summary<Frame>(result_dc, current_orbit_);

@@ -11,6 +11,7 @@
 #include "astdyn/close_approach/CloseApproach.hpp"
 #include "astdyn/core/Enums.hpp"
 #include "astdyn/core/physics_state.hpp"
+#include "astdyn/orbit_determination/GroupWeighting.hpp"
 #include "astdyn/orbit_determination/STMSettings.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
 
@@ -76,6 +77,10 @@ struct AstDynConfig {
     /// fit_batch_deweighting on. The default keeps the results of 4.2.
     observations::NightWeightingModel fit_night_weighting =
         observations::NightWeightingModel::VERES_ON_INPUT;
+    /// Second pass with weights measured on groups of observations
+    /// (diffcorr.group_weighting: off, k, k_block, k_block_bias).
+    orbit_determination::GroupWeightingMode fit_group_weighting =
+        orbit_determination::GroupWeightingMode::OFF;
     bool fit_station_weights =
         true;  ///< secondo passaggio con pesi per stazione dai residui
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e

@@ -34,6 +34,9 @@ struct DifferentialCorrectorResult {
     std::vector<double> rms_history;
     std::vector<double> correction_norm;
     astdyn::Matrix6d covariance = astdyn::Matrix6d::Zero();
+    /// RA and Dec bias of each fitted sector, and their sigmas [rad].
+    Eigen::VectorXd bias;
+    Eigen::VectorXd bias_sigma;
     std::string rejection_reason;
 
     /// Status, iterations and final RMS on standard output.
@@ -63,6 +66,8 @@ struct FitRun {
     double outlier_sigma;
     double previous_rms_arcsec;
     DifferentialCorrectorResult<Frame> result;
+    /// RA and Dec bias of each sector in settings.bias_groups [rad].
+    Eigen::VectorXd bias = Eigen::VectorXd();
 };
 
 /// The observations in time order.

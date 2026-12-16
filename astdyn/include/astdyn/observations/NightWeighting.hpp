@@ -61,6 +61,15 @@ struct NightWeighting {
 int apply_night_weighting(std::vector<OpticalObservation>& observations,
                           const NightWeighting& weighting);
 
+/**
+ * @brief Raises each sigma to the scatter of its station in @p floors,
+ *        without any night factor: the start of the group weighting, which
+ *        measures the error shared inside a night instead of assuming it.
+ * @return number of observations whose sigma changed
+ */
+int raise_to_station_floors(std::vector<OpticalObservation>& observations,
+                            const StationWeightTable& floors);
+
 }  // namespace astdyn::observations
 
 #endif  // ASTDYN_OBSERVATIONS_NIGHT_WEIGHTING_HPP

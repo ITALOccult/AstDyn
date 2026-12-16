@@ -164,6 +164,11 @@ private:
     std::vector<observations::OpticalObservation> fit_observations(
         const observations::StationWeightTable& floors) const;
     observations::StationWeightTable station_scatter();
+    std::vector<observations::OpticalObservation> selected_observations()
+        const;
+    std::vector<observations::OpticalObservation> group_base_observations(
+        const std::vector<observations::OpticalObservation>& fitted,
+        const observations::StationWeightTable& floors) const;
 
     AstDynConfig config_;
     observations::ObservationManager obs_context_;

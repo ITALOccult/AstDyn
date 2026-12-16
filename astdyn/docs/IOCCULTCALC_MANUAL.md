@@ -660,6 +660,44 @@ July 2026 event); on (3930) it changes nothing measurable. The rest of the
 Goberta difference is the catalogue debiasing: AstDyS supplies FCCT14, JPL uses
 Eggl et al. (2020).
 
+### 8.3quater Weights per group
+
+`diffcorr.group_weighting` adds one more pass after the fit, with weights
+measured on its residuals (Vavilov et al. 2026: one pass, no iteration). The
+groups are a station and a year; for TESS (C57) a sector, that is a run of
+observations without a pause longer than 5 days. A group with fewer than 30
+accepted residuals joins its station's other years, and keeps its sigmas if it
+is still short.
+
+| value | what the second pass changes |
+|---|---|
+| `off` (default) | nothing: no second pass |
+| `k` | each sigma of the first fit times K of its group, when K > 1 |
+| `k_block` | the station sigmas (floor of §8.3, no night factor) times K, plus an error b shared by the observations of one night (TESS: one sector) |
+| `k_block_bias` | as `k_block`; a TESS sector whose mean residual is more than 3 standard errors from zero gets an RA and a Dec bias fitted with the orbit, in place of b |
+
+K² is the mean of the squared normalised residuals of the group, less the
+shared part, over 1 − m/n, with the m = 6 elements spread over all n equations.
+K only raises a sigma: with the night models only 62% of the OWC tracks fell
+within 1σ of JPL's, so the sigmas were too tight, not too wide. b² is the mean
+of the products rᵢrⱼ of the residuals of different observations of the same
+night, over all the nights of the group, set to zero when negative. Inside a
+night the covariance is σ²I + b²11ᵀ, so the night mean is worth N b² + σ²/N
+(Desmars et al. 2015) and never less than b²; the normal equations take it
+exactly, one rank-one update per night (Sherman–Morrison).
+
+The bias is there because the TESS residuals of some sectors are offset as a
+whole: on (519), 0.25–0.30″ along and across the motion in both sectors, more
+than 30 standard errors, and not a common clock error (the time shift that
+would explain the along-track part is −30 s on (519) and between −18 and +13 s
+on the other asteroids). The covariance of the elements includes the
+uncertainty of the fitted biases.
+
+The second pass rejects as Carpino et al. (2003): an observation with χ² over
+8 is set aside, one set aside comes back under 7. The first fit stays when the
+second does not converge. The log lists K and b of each group (`[gruppi]`
+lines) and each fitted bias with its sigma.
+
 ### 8.3bis Gaia astrometry
 
 Gaia's asteroid astrometry (Focused Product Release, table
@@ -1199,6 +1237,7 @@ and a courtesy delay between requests.
 | `batch_deweighting` | bool | true | σ·√(N/4) for N > 4 observations per night and site (§8.3) |
 | `night_weighting` | string | veres | night model: `veres`, `jpl`, `astdys`, `correlated` (§8.3) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
+| `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 

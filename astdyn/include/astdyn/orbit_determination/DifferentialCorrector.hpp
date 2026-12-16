@@ -21,6 +21,7 @@
 #include "astdyn/core/physics_types.hpp"
 #include "astdyn/math/frame_algebra.hpp"
 #include "astdyn/observations/Observation.hpp"
+#include "astdyn/orbit_determination/BlockNormalEquations.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorDesign.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSettings.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSteps.hpp"
@@ -51,14 +52,18 @@ public:
             sorted_by_time(observations), settings, initial_state,
             std::max(settings.outlier_sigma, settings.outlier_max_sigma),
             INITIAL_PREVIOUS_RMS_ARCSEC};
+        run.bias =
+            Eigen::VectorXd::Zero(parameter_count(settings) - STATE_SIZE);
         for (int i = 0; i < settings.max_iterations; ++i) {
             run.result.iterations = i + 1;
             if (should_stop_after_iteration(run, i)) break;
         }
         run.result.final_state = run.state;
+        run.result.bias = run.bias;
         if (settings.compute_covariance)
-            run.result.covariance = compute_covariance_internal(
-                run.observations, run.state, run.result.residuals);
+            store_covariance(run, compute_covariance_internal(
+                                      run.observations, run.state,
+                                      run.result.residuals, settings));
         return run.result;
     }
 
@@ -84,20 +89,22 @@ private:
         using namespace differential_correction;
         auto residuals =
             residual_calc_->compute_residuals(run.observations, run.state);
+        remove_sector_biases(residuals, run.observations, run.bias);
         apply_outlier_ramp(run, iteration, residuals);
-        const auto dm =
-            build_design_matrix(run.observations, run.state, residuals);
+        const auto dm = build_design_matrix(run.observations, run.state,
+                                            residuals, run.settings);
         if (dm.valid_indices.empty()) {
             run.result.rejection_reason = "No valid observations remaining";
             return true;
         }
-        const Eigen::VectorXd corr = solve_normal_equations(dm);
+        const auto normal = normal_system(dm, run.settings.block_variances);
+        const Eigen::VectorXd corr = normal.matrix.ldlt().solve(normal.rhs);
         record_statistics(run.result, residuals);
         if (!has_moved(run, corr)) {
             stop_without_step(run.result, iteration);
             return true;
         }
-        return is_converged_after_step(run, corr);
+        return is_converged_after_step(run, corr.head(STATE_SIZE));
     }
 
     /// From the second iteration on, flag the residuals beyond the
@@ -106,6 +113,10 @@ private:
                             std::vector<ObservationResidual>& residuals) {
         using namespace differential_correction;
         if (!run.settings.reject_outliers) return;
+        if (run.settings.carpino_rejection) {
+            flag_carpino_outliers(residuals, run.result.residuals);
+            return;
+        }
         auto stats = ResidualCalculator<Frame>::compute_statistics(residuals,
                                                                    STATE_SIZE);
         if (iteration > 0 &&
@@ -120,8 +131,9 @@ private:
     /// false when no step improves the fit.
     bool has_moved(Run& run, const Eigen::VectorXd& corr) {
         if (run.settings.use_line_search) return perform_line_search(run, corr);
-        run.state =
-            differential_correction::apply_correction(run.state, corr, 1.0);
+        run.state = differential_correction::apply_correction(
+            run.state, corr.head(STATE_SIZE), 1.0);
+        run.bias += corr.tail(run.bias.size());
         return true;
     }
 
@@ -140,9 +152,13 @@ private:
         for (int attempt = 0; alpha >= run.settings.line_search_min_alpha &&
                               attempt < run.settings.max_line_search_steps;
              ++attempt) {
-            auto trial = apply_correction(run.state, correction, alpha);
-            if (trial_metric(run, trial) < current_metric) {
+            auto trial =
+                apply_correction(run.state, correction.head(STATE_SIZE), alpha);
+            const Eigen::VectorXd trial_bias =
+                run.bias + alpha * correction.tail(run.bias.size());
+            if (trial_metric(run, trial, trial_bias) < current_metric) {
                 run.state = trial;
+                run.bias = trial_bias;
                 return true;
             }
             alpha /= 2.0;
@@ -151,9 +167,12 @@ private:
     }
 
     /// Fit metric of a trial state, with the current outlier flags.
-    double trial_metric(const Run& run, const State& trial) {
+    double trial_metric(const Run& run, const State& trial,
+                        const Eigen::VectorXd& trial_bias) {
         auto trial_res =
             residual_calc_->compute_residuals(run.observations, trial);
+        differential_correction::remove_sector_biases(
+            trial_res, run.observations, trial_bias);
         for (size_t i = 0; i < run.result.residuals.size(); ++i)
             trial_res[i].outlier = run.result.residuals[i].outlier;
         return differential_correction::fit_metric(
@@ -174,28 +193,48 @@ private:
 
     DesignMatrix build_design_matrix(
         const Observations& obs, const State& s,
-        const std::vector<ObservationResidual>& res) {
+        const std::vector<ObservationResidual>& res,
+        const DifferentialCorrectorSettings& settings) {
         using namespace differential_correction;
         DesignMatrix dm;
         dm.valid_indices = valid_indices_of(res);
         if (dm.valid_indices.empty()) return dm;
-        resize_design(dm);
+        resize_design(dm, parameter_count(settings));
         const auto inputs = batch_inputs(obs, dm.valid_indices);
         auto batch =
             stm_computer_->compute_batch(s, inputs.times, inputs.positions);
         for (int i = 0; i < static_cast<int>(dm.valid_indices.size()); ++i) {
             const size_t k = dm.valid_indices[i];
             place_rows(dm, i, design_rows(batch[i], res[k], obs[k]));
+            place_bias_columns(dm, i, obs[k]);
+            dm.blocks.push_back(obs[k].correlation_block);
         }
         return dm;
     }
 
-    astdyn::Matrix6d compute_covariance_internal(
+    // With sector biases the covariance of the elements is the 6x6 corner
+    // of the full inverse: the biases' uncertainty is carried into it.
+    static void store_covariance(Run& run, const Eigen::MatrixXd& inverse) {
+        if (inverse.size() == 0) return;
+        run.result.covariance =
+            inverse.topLeftCorner<STATE_SIZE, STATE_SIZE>();
+        const int biases = inverse.rows() - STATE_SIZE;
+        run.result.bias_sigma =
+            inverse.diagonal().tail(biases).cwiseSqrt();
+    }
+
+    /// Inverse of the normal matrix, elements first then the biases
+    /// (empty without accepted observations).
+    Eigen::MatrixXd compute_covariance_internal(
         const Observations& obs, const State& s,
-        const std::vector<ObservationResidual>& res) {
-        auto dm = build_design_matrix(obs, s, res);
-        if (dm.valid_indices.empty()) return astdyn::Matrix6d::Zero();
-        return differential_correction::normal_covariance(dm);
+        const std::vector<ObservationResidual>& res,
+        const DifferentialCorrectorSettings& settings) {
+        auto dm = build_design_matrix(obs, s, res, settings);
+        if (dm.valid_indices.empty())
+            return Eigen::MatrixXd::Zero(STATE_SIZE, STATE_SIZE);
+        const auto normal = differential_correction::normal_system(
+            dm, settings.block_variances);
+        return normal.matrix.inverse();
     }
 
     std::shared_ptr<ResidualCalculator<Frame>> residual_calc_;

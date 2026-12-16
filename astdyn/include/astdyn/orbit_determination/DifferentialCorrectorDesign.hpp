@@ -23,6 +23,8 @@ struct DesignMatrix {
     Eigen::VectorXd b;
     Eigen::VectorXd weights;
     std::vector<size_t> valid_indices;
+    /// correlation_block of each accepted observation (-1: none).
+    std::vector<int> blocks;
 };
 
 /// RA and Dec rows of one observation, whitened when it has a covariance.
@@ -41,10 +43,10 @@ inline std::vector<size_t> valid_indices_of(
     return indices;
 }
 
-/// Two rows per accepted observation.
-inline void resize_design(DesignMatrix& dm) {
+/// Two rows per accepted observation, one column per fitted parameter.
+inline void resize_design(DesignMatrix& dm, int parameters = STATE_SIZE) {
     const int n = dm.valid_indices.size();
-    dm.A.resize(2 * n, STATE_SIZE);
+    dm.A.setZero(2 * n, parameters);
     dm.b.resize(2 * n);
     dm.weights.resize(2 * n);
 }

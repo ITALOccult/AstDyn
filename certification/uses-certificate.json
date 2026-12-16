@@ -22,13 +22,13 @@
   "level": "gold",
   "summary": {
     "module": {
-      "gold": 749
+      "gold": 758
     },
     "class": {
-      "gold": 668
+      "gold": 674
     },
     "function": {
-      "gold": 3556
+      "gold": 3605
     }
   },
   "failures": {},
@@ -269,11 +269,11 @@
       "language": "cpp",
       "lines": [
         1,
-        237
+        242
       ],
-      "sha256": "e609c98506a7927e877c43d038868346393296c45d51ff43484312db2f0e9923",
+      "sha256": "6eed9c7221d329502f7582df7284b729651f9b6beca6566bd69ffd295464ff01",
       "metrics": {
-        "length_lines": 237,
+        "length_lines": 242,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -282,7 +282,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "ECE8-BED8-4D1D-102A",
+      "stamp": "0896-865B-50D3-315F",
       "children": [
         {
           "kind": "class",
@@ -610,8 +610,8 @@
           "path": "astdyn/include/astdyn/AstDynEngine.hpp",
           "language": "cpp",
           "lines": [
-            188,
-            199
+            193,
+            204
           ],
           "sha256": "30b9a61680a54c30a0b32bc56ca031e403cb6222fc094010b71fd97270a0d161",
           "metrics": {
@@ -631,8 +631,8 @@
               "path": "astdyn/include/astdyn/AstDynEngine.hpp",
               "language": "cpp",
               "lines": [
-                188,
-                196
+                193,
+                201
               ],
               "sha256": "fe231c1b2a9997d5511375ed9b11293daa6a3d58cedef8a6f5f4dc4109022faf",
               "metrics": {
@@ -658,8 +658,8 @@
               "path": "astdyn/include/astdyn/AstDynEngine.hpp",
               "language": "cpp",
               "lines": [
-                197,
-                199
+                202,
+                204
               ],
               "sha256": "864cc111b0002a7318a70fb83aca3d919d065736e1fb3fdb4a9c590e6ef8ed52",
               "metrics": {
@@ -687,8 +687,8 @@
           "path": "astdyn/include/astdyn/AstDynEngine.hpp",
           "language": "cpp",
           "lines": [
-            218,
-            233
+            223,
+            238
           ],
           "sha256": "666281e07098f263a13a3199674ecee823c06fd4bda087799348cf38f4a664c3",
           "metrics": {
@@ -708,8 +708,8 @@
               "path": "astdyn/include/astdyn/AstDynEngine.hpp",
               "language": "cpp",
               "lines": [
-                218,
-                233
+                223,
+                238
               ],
               "sha256": "507ccebbe5f6ddf3c7925662639b1d3d152ca9df2ea06b574f6c26f5ef671936",
               "metrics": {
@@ -763,11 +763,11 @@
       "language": "cpp",
       "lines": [
         1,
-        166
+        171
       ],
-      "sha256": "851d55929ddae8cf1096a1333dbc225b17ae358c1e26fc4dc60abce4e8684c0d",
+      "sha256": "f5a958ed4bb4a95741c96ab088228fa17e54d7cf3a9cec334f40239ab53b8ad8",
       "metrics": {
-        "length_lines": 166,
+        "length_lines": 171,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -776,7 +776,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5C2E-8CC7-EB94-E60D",
+      "stamp": "DD32-4AC1-1C65-F000",
       "children": []
     },
     {
@@ -24781,11 +24781,11 @@
       "language": "cpp",
       "lines": [
         1,
-        66
+        75
       ],
-      "sha256": "ca0973add6e6deb51c84e8f4a38e7ff4dbc197db002aaedd280e072945ffd83a",
+      "sha256": "8ed9153986561dd076f1134b65145c78d5f571b8e80c08f789e184a3e86c4381",
       "metrics": {
-        "length_lines": 66,
+        "length_lines": 75,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -24794,7 +24794,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "5E4B-A694-B2C9-7F65",
+      "stamp": "2A21-C90E-A8A4-DEEE",
       "children": []
     },
     {
@@ -24850,11 +24850,11 @@
       "language": "cpp",
       "lines": [
         1,
-        339
+        346
       ],
-      "sha256": "5edc41338d6b49a41b04c40bf627a0e0d5e840e1499e3577a275b601d5a3a4a0",
+      "sha256": "d6803f5a6bb159e11595650510e17e042ad3c2110d51a85312280ac55312470c",
       "metrics": {
-        "length_lines": 339,
+        "length_lines": 346,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -24863,7 +24863,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "B9DD-AFCC-C719-7411",
+      "stamp": "D7C1-DCBE-6D92-87FD",
       "children": [
         {
           "kind": "class",
@@ -24871,8 +24871,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            101,
-            109
+            108,
+            116
           ],
           "sha256": "4510fba4bba7f48d41a780f7afd0d3511d9617330d4ff35605a141ec2d412463",
           "metrics": {
@@ -24892,8 +24892,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                101,
-                109
+                108,
+                116
               ],
               "sha256": "0999336626572d35c7364b89cdc9522354acc888448990ac0e0123c20bdea916",
               "metrics": {
@@ -24921,8 +24921,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            150,
-            153
+            157,
+            160
           ],
           "sha256": "edf5a627b58cfb37e894958c4480b55f95329d60ddc0e8ede791af705a5a994e",
           "metrics": {
@@ -24942,8 +24942,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                150,
-                153
+                157,
+                160
               ],
               "sha256": "f893a90e827a7248b0769b5ba4d7b6b83c00f57cda6409b0ce0522cad0a79bf0",
               "metrics": {
@@ -24971,8 +24971,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            182,
-            186
+            189,
+            193
           ],
           "sha256": "c939b528c5d66d7eb4ff225debac22ae64cb8fa1b2fe2f8255578e4b853ce736",
           "metrics": {
@@ -24992,8 +24992,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                182,
-                186
+                189,
+                193
               ],
               "sha256": "6abf63226917c818df3d5df641324c56f74ceeb1e7e309f0de0f3fc1e25ea75c",
               "metrics": {
@@ -25021,8 +25021,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            217,
-            225
+            224,
+            232
           ],
           "sha256": "933724c2374cd8a9751085eb75452402eb26875767a3e8aedfd713be53057142",
           "metrics": {
@@ -25042,8 +25042,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                217,
-                225
+                224,
+                232
               ],
               "sha256": "ffc88ef03d7e51ad64bea85c3added07d103ddcd7f82786c0040ebdb7685e481",
               "metrics": {
@@ -25071,8 +25071,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            247,
-            280
+            254,
+            287
           ],
           "sha256": "b983c731d7ee98f311530ba0a3c879a16c37d38458f432a521ef354411977d90",
           "metrics": {
@@ -25092,8 +25092,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                247,
-                250
+                254,
+                257
               ],
               "sha256": "b61223c46334768fd57fc1a532f726116684c80706d7a6c839366c24ae1fbec4",
               "metrics": {
@@ -25119,8 +25119,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                256,
-                259
+                263,
+                266
               ],
               "sha256": "cdcd0717080af446cae7e417db274edc3c3bcaf3ae0be64b6a84030e26044a6d",
               "metrics": {
@@ -25146,8 +25146,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                264,
-                270
+                271,
+                277
               ],
               "sha256": "ece14221e99e3e6aa5e88890a0fee19c1ba96556e1c7c29ac716c8fd4aaf50b9",
               "metrics": {
@@ -25173,8 +25173,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                275,
-                280
+                282,
+                287
               ],
               "sha256": "1df47fc83dba3a699b8d1fe861f1b029a68a03e1a446dc75598624ca36f5ef8f",
               "metrics": {
@@ -25202,8 +25202,8 @@
           "path": "astdyn/include/astdyn/observations/Observation.hpp",
           "language": "cpp",
           "lines": [
-            293,
-            298
+            300,
+            305
           ],
           "sha256": "dad2a198aa2ed16e949cafe1a664d9d46a8d3ad52111c20f871a6d0793aa3253",
           "metrics": {
@@ -25223,8 +25223,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                293,
-                293
+                300,
+                300
               ],
               "sha256": "d7a2f20694eadf7d2cc4537e5a3c5e21b168da4d1fe2f65e472adfea1954fcc9",
               "metrics": {
@@ -25250,8 +25250,8 @@
               "path": "astdyn/include/astdyn/observations/Observation.hpp",
               "language": "cpp",
               "lines": [
-                298,
-                298
+                305,
+                305
               ],
               "sha256": "3c2e8f8d94890bbb7016d9701461754532e68c50a75e9ec10929e430d8865537",
               "metrics": {
@@ -31430,6 +31430,269 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+      "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        142
+      ],
+      "sha256": "5d7a28d97dca9e7d6c188d199988a34e904c56c9aced324493e6be3e54e87f4b",
+      "metrics": {
+        "length_lines": 142,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D37E-A55D-A01B-3673",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::differential_correction",
+          "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+          "language": "cpp",
+          "lines": [
+            37,
+            138
+          ],
+          "sha256": "90468466a72156077681558cd2c0a3ed17b74669528853d457332c20a11c1bf9",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 23,
+            "length_lines": 102
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2917-B23D-E58B-B0F6",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::parameter_count",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                40
+              ],
+              "sha256": "2c582edafebd1463632756f1737469a019dbba37262cab87f2a080fd991b48c2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B2B-DB15-7406-E0BF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::place_bias_columns",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                51
+              ],
+              "sha256": "a10ab9df76187e195fef2ebbf99ca17d4c78aebe22a4826f160602d0ac7c7a89",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0128-317D-C7A6-D30A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::block_sums",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                68
+              ],
+              "sha256": "520f48a84cc6f2a2749ad1db60e8ff4d840d69ce7115b8d285a85d9697490790",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "873A-43E2-43D7-928C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::remove_shared_error",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                72,
+                79
+              ],
+              "sha256": "db06214125d6eb14f0ef70d592490ecd903b7b73f20e94f0f513694226833c63",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "796F-198D-1441-8E35",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::normal_system",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                82,
+                92
+              ],
+              "sha256": "b7a13f51eb671c65666e877e2bdd7b11584aab8b0a2c022bf3a41231fcab1b24",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "019C-1379-F98F-813D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::remove_bias",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                97,
+                109
+              ],
+              "sha256": "54a0a21ec6f7ef98fda4b0eebc216091b0f8f8cd427133f7a76f45e869035188",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2C42-E4EF-2EB9-1ED7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::remove_sector_biases",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                112,
+                122
+              ],
+              "sha256": "b26d37c919de84f6e318fd093fa2abebe450ad5d8fe03f40bf5f9cd58a5d4597",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 11,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "81CC-168F-0FB0-9C2D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::differential_correction::flag_carpino_outliers",
+              "path": "astdyn/include/astdyn/orbit_determination/BlockNormalEquations.hpp",
+              "language": "cpp",
+              "lines": [
+                127,
+                138
+              ],
+              "sha256": "f5148bdb411bf1deea40ee55d4fc5651494f1f7c37079b6845eb2c921d4c4063",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4AE7-DDD4-F777-8E2F",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/orbit_determination/CommonTypes.hpp",
       "path": "astdyn/include/astdyn/orbit_determination/CommonTypes.hpp",
       "language": "cpp",
@@ -31667,11 +31930,11 @@
       "language": "cpp",
       "lines": [
         1,
-        207
+        246
       ],
-      "sha256": "8eadef1dc00871f554d4709cbf7041cb2f04e41c494f232287ddd5720d3b0557",
+      "sha256": "d32ac464f34c9cf500624c04f69b1e235ecbd93de27b5d93e24889bd9d115cf2",
       "metrics": {
-        "length_lines": 207,
+        "length_lines": 246,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -31680,7 +31943,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "9B69-C3FD-768D-4F45",
+      "stamp": "B0B4-21AC-05CA-5507",
       "children": [
         {
           "kind": "class",
@@ -31688,20 +31951,20 @@
           "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
           "language": "cpp",
           "lines": [
-            41,
-            199
+            42,
+            238
           ],
-          "sha256": "876342097b64da1420c53ff5aa5f73614495140ae74d57a428c5355a1d8aeb30",
+          "sha256": "26e70a1555cbee0b36be28a214d97454a61fd7972f81d9e4423cebb81e5cd923",
           "metrics": {
-            "method_count": 11,
-            "weighted_complexity": 29,
-            "length_lines": 159
+            "method_count": 12,
+            "weighted_complexity": 32,
+            "length_lines": 197
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "E050-25C0-CCC3-2F81",
+          "stamp": "931C-9567-D075-7D6E",
           "children": [
             {
               "kind": "function",
@@ -31709,8 +31972,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                41,
-                43
+                42,
+                44
               ],
               "sha256": "939ef3a843c7a2386af9fa52194749a2ee0189bf4c186ce435d7a6a65c4c0b0d",
               "metrics": {
@@ -31736,15 +31999,15 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                46,
-                63
+                47,
+                68
               ],
-              "sha256": "51c3f9e22c528c96bb2e6d112605d8ff263c4a4be95eed5681c4eb53e7e7e3b8",
+              "sha256": "dd179cb106cb63355721c7a44b28ee31b8f4d03d070980e13beb6b46a7235a89",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 3,
-                "length_lines": 18,
-                "max_line_width": 73,
+                "length_lines": 22,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -31754,7 +32017,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "8654-961D-5D6C-ED5F",
+              "stamp": "BFB2-FA88-FB8D-CE5F",
               "children": []
             },
             {
@@ -31763,8 +32026,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                66,
-                68
+                71,
+                73
               ],
               "sha256": "455f80d1dc4a7e18a004979c6c5e8b829fbdc24597f0443a6a1d667539c99c7c",
               "metrics": {
@@ -31790,14 +32053,14 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                83,
-                101
+                88,
+                108
               ],
-              "sha256": "b7b738eeaab9efb48d9284f7262ea6700d70389e7b36971c7da34d83243817a7",
+              "sha256": "d1c001263238292fc2d07ad5f15440af4a6b900584a86460c1329188b7e01e02",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 2,
-                "length_lines": 19,
+                "length_lines": 21,
                 "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -31808,7 +32071,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "F773-891F-E73F-15C7",
+              "stamp": "492C-E302-F1FD-410B",
               "children": []
             },
             {
@@ -31817,14 +32080,14 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                105,
-                117
+                112,
+                128
               ],
-              "sha256": "bc77a6afff3ef705e2898ea9b62b0cccca4ab9a897a713b2b8c89ceebe07456d",
+              "sha256": "25d27b665e6954088ad2a5f7dc863001c12a953eb0ef4596fd02cc9482b58627",
               "metrics": {
-                "cyclomatic_complexity": 4,
+                "cyclomatic_complexity": 5,
                 "parameter_count": 3,
-                "length_lines": 13,
+                "length_lines": 17,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -31835,7 +32098,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "87E6-BAC8-8A14-13C6",
+              "stamp": "2692-5151-AB9A-9DEF",
               "children": []
             },
             {
@@ -31844,14 +32107,14 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                121,
-                126
+                132,
+                138
               ],
-              "sha256": "31851e70ad1cd613750fef516c7571ffeae154c1a34fec223f0b94a2b2c9e7cc",
+              "sha256": "732df52a5342d7f1ca47798167ba50ecd56e3a743475cd547b1e65fa1fc86da1",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 2,
-                "length_lines": 6,
+                "length_lines": 7,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -31862,7 +32125,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "DB75-BF84-0796-4411",
+              "stamp": "EB16-A3E2-225E-FAAF",
               "children": []
             },
             {
@@ -31871,15 +32134,15 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                136,
-                151
+                148,
+                167
               ],
-              "sha256": "a72db9729460874a3334d5efcfeeb87e1de500f1344393b93038b9e38efc3b98",
+              "sha256": "e84a47521740c5c57fd3f0f2d01e8f34c304bd35c6eb4b772ed9f42d68f5a76f",
               "metrics": {
                 "cyclomatic_complexity": 4,
                 "parameter_count": 2,
-                "length_lines": 16,
-                "max_line_width": 76,
+                "length_lines": 20,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -31889,7 +32152,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "B664-E16B-FA2E-1977",
+              "stamp": "9727-D1A6-6EA9-5AD9",
               "children": []
             },
             {
@@ -31898,14 +32161,14 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                154,
-                162
+                170,
+                181
               ],
-              "sha256": "c2ddda60c69d132be08fdb02e76f88d257438edd8541b2fdc1e999d27b9c515b",
+              "sha256": "dbfca519306651979d8e2fd1adf509ca79c240b1a822c6361907e25c78b88476",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 2,
-                "length_lines": 9,
+                "parameter_count": 3,
+                "length_lines": 12,
                 "max_line_width": 71,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -31916,7 +32179,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "C7CE-492D-5ECD-9623",
+              "stamp": "A81D-C9AE-89DD-5623",
               "children": []
             },
             {
@@ -31925,8 +32188,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                164,
-                173
+                183,
+                192
               ],
               "sha256": "4d254605ea89eef20343640309a6b21856836fd897584c8f2fd6c9172846d5bd",
               "metrics": {
@@ -31952,15 +32215,54 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                175,
-                191
+                194,
+                213
               ],
-              "sha256": "0de4be19ec6d9c6ef0cdf6f2321f693b043dd7cb4f306780495df08279fc11a9",
+              "sha256": "21e160e603007184fdbd84014eaf4e1485d4ed6ea15254e8b47f05cd72ce60e6",
               "metrics": {
                 "cyclomatic_complexity": 3,
-                "parameter_count": 3,
-                "length_lines": 17,
+                "parameter_count": 4,
+                "length_lines": 20,
                 "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 194,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4653-D7E6-187D-7C5E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::DifferentialCorrector::store_covariance",
+              "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
+              "language": "cpp",
+              "lines": [
+                217,
+                224
+              ],
+              "sha256": "f441aeb19ee9ca91ed6171f4b86d306b061a47ea55dffdd60cdb87b937ed0b90",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 76,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -31970,7 +32272,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "0A3A-9537-5C5E-A3D4",
+              "stamp": "7956-19CC-B1CD-828D",
               "children": []
             },
             {
@@ -31979,25 +32281,37 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrector.hpp",
               "language": "cpp",
               "lines": [
-                193,
-                199
+                228,
+                238
               ],
-              "sha256": "1e0f4b92fec6e853d80a16b2ae8f44fee16baddf90d98c9c590750c4ba3762d6",
+              "sha256": "14cb23d27d0be58088dde6394008f6c7cb7241ad9375ec91279354102371c822",
               "metrics": {
                 "cyclomatic_complexity": 2,
-                "parameter_count": 3,
-                "length_lines": 7,
-                "max_line_width": 70,
+                "parameter_count": 4,
+                "length_lines": 11,
+                "max_line_width": 67,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
                 "duplicate_count": 0
               },
-              "violations": [],
-              "score": 100,
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 228,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "42D3-7942-D8BA-7D6F",
+              "stamp": "FAB8-BA98-9076-9201",
               "children": []
             }
           ]
@@ -32034,11 +32348,11 @@
       "language": "cpp",
       "lines": [
         1,
-        89
+        91
       ],
-      "sha256": "ff53dee329c55dea639713dbc854d9478a36bcd291338ef68d7a5f43e018cec2",
+      "sha256": "80a54599837171378da870415acd8e0906062793792bf723aec13f0b0a18e87e",
       "metrics": {
-        "length_lines": 89,
+        "length_lines": 91,
         "max_line_width": 78,
         "todo_count": 0,
         "magic_numbers": 0
@@ -32047,7 +32361,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "EAB2-53F1-4DDF-97D4",
+      "stamp": "0AFC-4271-FE46-3953",
       "children": [
         {
           "kind": "class",
@@ -32055,10 +32369,10 @@
           "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
           "language": "cpp",
           "lines": [
-            36,
-            85
+            38,
+            87
           ],
-          "sha256": "9901c4699369a20eb3365bdaf55311533968d26b9b70faf892250c8c98f60420",
+          "sha256": "7b52d44f1f78783c0931d84541ba4cda82ad7aa2073b1daf155300da9d1c9d04",
           "metrics": {
             "method_count": 6,
             "weighted_complexity": 9,
@@ -32068,7 +32382,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "4A21-DBA0-EBB1-D240",
+          "stamp": "5DA6-C6BE-7E65-E3E8",
           "children": [
             {
               "kind": "function",
@@ -32076,8 +32390,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                36,
-                42
+                38,
+                44
               ],
               "sha256": "7361dee8246166eb2046d2e7ad4548d299f9ebc738fe14635aa0a096e6830b34",
               "metrics": {
@@ -32103,15 +32417,15 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                45,
-                50
+                47,
+                52
               ],
-              "sha256": "f49a5b795b83e698467f587a3634128e1ec3a0c44b47bf8089d4a273dcef9c92",
+              "sha256": "fb5870684ea1a955c5b7276522406e64b4ac33f4871906640c2acc9e48a5faa9",
               "metrics": {
                 "cyclomatic_complexity": 1,
-                "parameter_count": 1,
+                "parameter_count": 2,
                 "length_lines": 6,
-                "max_line_width": 45,
+                "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -32121,7 +32435,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6F33-202A-2256-379F",
+              "stamp": "73CB-7F0F-F70F-5A1A",
               "children": []
             },
             {
@@ -32130,8 +32444,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                54,
-                66
+                56,
+                68
               ],
               "sha256": "912a3e1f93edb6a32bb980bec78d032009f86aafc565118c28b3de59a61bcb98",
               "metrics": {
@@ -32157,8 +32471,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                69,
-                73
+                71,
+                75
               ],
               "sha256": "369d19024ee5fee246f9e8f528f61979b6719b76da6dea5769c0ecae8b5b631f",
               "metrics": {
@@ -32184,8 +32498,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                76,
-                79
+                78,
+                81
               ],
               "sha256": "afa58af0527e007e5063c9ad89fd44decd52af40f52242424ddb541ad66fe58a",
               "metrics": {
@@ -32211,8 +32525,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorDesign.hpp",
               "language": "cpp",
               "lines": [
-                82,
-                85
+                84,
+                87
               ],
               "sha256": "4fdb78c2304a38c1c5f09300b7487f1d45b5062c9c3b7e0e5d9a3f2606a6f25c",
               "metrics": {
@@ -32243,11 +32557,11 @@
       "language": "cpp",
       "lines": [
         1,
-        47
+        63
       ],
-      "sha256": "c27d67b8c4aad61ab852a80590433bc4f544c35894d65702c31bb2f82724be2c",
+      "sha256": "e79ca8f10179cedaf0d5caff72c5b994939cea05ee30504f5291ae840db535a9",
       "metrics": {
-        "length_lines": 47,
+        "length_lines": 63,
         "max_line_width": 79,
         "todo_count": 0,
         "magic_numbers": 0
@@ -32256,7 +32570,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2E53-D562-3DAA-4BA8",
+      "stamp": "CCCE-BDCA-360D-8174",
       "children": []
     },
     {
@@ -32266,11 +32580,11 @@
       "language": "cpp",
       "lines": [
         1,
-        168
+        173
       ],
-      "sha256": "8f3037ea785342bd2a64a2be4b3af4460916377e3857896fabe432f849de74a4",
+      "sha256": "81754dde6c0e6e2871c7b562ba85d80d679daed360ec4bd6c7201fb435c4b8a0",
       "metrics": {
-        "length_lines": 168,
+        "length_lines": 173,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -32279,7 +32593,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "A4C9-7B41-0D07-81C4",
+      "stamp": "2121-237B-8288-A73C",
       "children": [
         {
           "kind": "class",
@@ -32287,8 +32601,8 @@
           "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
           "language": "cpp",
           "lines": [
-            40,
-            50
+            43,
+            53
           ],
           "sha256": "9ff50a967ac5e401cbd9dc4687e7bf9c3c9174a218ebd5f7cf10b0784cf8e5bf",
           "metrics": {
@@ -32308,8 +32622,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                40,
-                50
+                43,
+                53
               ],
               "sha256": "3e8999206e9415ec37ada53d8be7724a8b73a8a06e40b049f2e695a233519a15",
               "metrics": {
@@ -32337,8 +32651,8 @@
           "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
           "language": "cpp",
           "lines": [
-            69,
-            163
+            74,
+            168
           ],
           "sha256": "4f7682087b7fa9dacda861ea5a49679fa81058073f905ef3ad8e0a6e917e8aa9",
           "metrics": {
@@ -32358,8 +32672,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                69,
-                74
+                74,
+                79
               ],
               "sha256": "f93ac67ac1eef25a3d3a8434d135c6c514ae42551d40ec108e22cbb70a6eaa62",
               "metrics": {
@@ -32385,8 +32699,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                78,
-                81
+                83,
+                86
               ],
               "sha256": "5b8e71cb86b1c7436c66c7064634ce2862ceb1c2206821335ca59ae36c99eceb",
               "metrics": {
@@ -32412,8 +32726,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                85,
-                94
+                90,
+                99
               ],
               "sha256": "9d23dfc7adade046718112580bc043fe046167a27f20b3ad9c3f79d62f29b362",
               "metrics": {
@@ -32439,8 +32753,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                97,
-                101
+                102,
+                106
               ],
               "sha256": "1481b10c7a42f864eef63a36edad6797ecb8e394c87eb3dfdd49837415599d46",
               "metrics": {
@@ -32462,7 +32776,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 97,
+                  "line": 102,
                   "suppressed": false
                 }
               ],
@@ -32478,8 +32792,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                105,
-                111
+                110,
+                116
               ],
               "sha256": "e2f412532b3334299c4fd008fe08ef95021f82a2d6268de39cee2c1e7dff3895",
               "metrics": {
@@ -32505,8 +32819,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                115,
-                133
+                120,
+                138
               ],
               "sha256": "f612a640508cdc865cdc6004bb8d40b68d46078800ad5078a3bbf91f35819c2a",
               "metrics": {
@@ -32532,8 +32846,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                142,
-                147
+                147,
+                152
               ],
               "sha256": "c78ea0e790db5fd9eacb95a97e511d609061f23133f41ab10d1acb3ef9ccd94e",
               "metrics": {
@@ -32559,8 +32873,8 @@
               "path": "astdyn/include/astdyn/orbit_determination/DifferentialCorrectorSteps.hpp",
               "language": "cpp",
               "lines": [
-                151,
-                163
+                156,
+                168
               ],
               "sha256": "8130ea3da9a104003a462d2ab88e5d0d431e85b77e7e25ed4363efcae0fc814e",
               "metrics": {
@@ -32832,6 +33146,52 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/orbit_determination/GroupWeighting.hpp",
+      "path": "astdyn/include/astdyn/orbit_determination/GroupWeighting.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        88
+      ],
+      "sha256": "2a7dccb86650106a2cea39dadd83db9adead335497073e2025f390ccd5b37eaa",
+      "metrics": {
+        "length_lines": 88,
+        "max_line_width": 77,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1523-C57A-0BBD-6B81",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/orbit_determination/GroupWeightingConstants.hpp",
+      "path": "astdyn/include/astdyn/orbit_determination/GroupWeightingConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        33
+      ],
+      "sha256": "1e0aa21fef6611f4e2790733be482657828768564000a02adc716188a8b435d1",
+      "metrics": {
+        "length_lines": 33,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CEF3-620C-2490-918C",
+      "children": []
     },
     {
       "kind": "module",
@@ -77092,11 +77452,11 @@
       "language": "cpp",
       "lines": [
         1,
-        161
+        164
       ],
-      "sha256": "33480112bc773b953cee7898b1d6ff61e71b04ad65a093991a5575d4f218d215",
+      "sha256": "f171730781d17c3e19642e79b88fbfdfe8784f849261d380bce9adfbfd89b444",
       "metrics": {
-        "length_lines": 161,
+        "length_lines": 164,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -77105,7 +77465,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "1DCA-71B0-E099-CAF7",
+      "stamp": "30C4-F0F2-672C-2500",
       "children": [
         {
           "kind": "class",
@@ -77114,19 +77474,19 @@
           "language": "cpp",
           "lines": [
             15,
-            159
+            162
           ],
-          "sha256": "78ab1453855ed8738d401b9912a09cee15e4e039df0e45c2bcba5bea69af2338",
+          "sha256": "79496a29b529b220e384508e61f8604350e119476f3a728f99efa2906fe438ed",
           "metrics": {
             "method_count": 9,
-            "weighted_complexity": 16,
-            "length_lines": 145
+            "weighted_complexity": 17,
+            "length_lines": 148
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "06BB-8881-4DE0-C42C",
+          "stamp": "1311-3833-2905-9AE0",
           "children": [
             {
               "kind": "function",
@@ -77243,14 +77603,14 @@
               "language": "cpp",
               "lines": [
                 85,
-                99
+                102
               ],
-              "sha256": "b646dfed926472525697123927d6ab80fc7dec7bc8d1ee3871cbb39ccaf14554",
+              "sha256": "b00b298eabdf1775142d90042a0929d3bb5edb809899d528690f584235b765a9",
               "metrics": {
-                "cyclomatic_complexity": 2,
+                "cyclomatic_complexity": 3,
                 "parameter_count": 1,
-                "length_lines": 15,
-                "max_line_width": 74,
+                "length_lines": 18,
+                "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
                 "magic_numbers": 0,
@@ -77260,7 +77620,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "C252-1E63-F7D3-F5BF",
+              "stamp": "3606-7346-9052-8B2D",
               "children": []
             },
             {
@@ -77269,8 +77629,8 @@
               "path": "astdyn/src/engine/AstDynEngineConfig.cpp",
               "language": "cpp",
               "lines": [
-                101,
-                111
+                104,
+                114
               ],
               "sha256": "c313eeace8b84838b0690d4c5f1c540fc1d38ce98b5246b45468749d448bab9b",
               "metrics": {
@@ -77296,8 +77656,8 @@
               "path": "astdyn/src/engine/AstDynEngineConfig.cpp",
               "language": "cpp",
               "lines": [
-                113,
-                132
+                116,
+                135
               ],
               "sha256": "da6f5631c3ac008ab0af98ff761e79b9ff918639c69d885db09a6ab1fdd05b58",
               "metrics": {
@@ -77323,8 +77683,8 @@
               "path": "astdyn/src/engine/AstDynEngineConfig.cpp",
               "language": "cpp",
               "lines": [
-                134,
-                146
+                137,
+                149
               ],
               "sha256": "69d42229df593a9dd6c1bdc8f422a3a411d3d3397e1ccfca071f0b06a3d34bc3",
               "metrics": {
@@ -77350,8 +77710,8 @@
               "path": "astdyn/src/engine/AstDynEngineConfig.cpp",
               "language": "cpp",
               "lines": [
-                148,
-                159
+                151,
+                162
               ],
               "sha256": "0fdac21eb960912befa8857e48b23019f753b233a5718905bba27b73b7a5207c",
               "metrics": {
@@ -77483,11 +77843,11 @@
       "language": "cpp",
       "lines": [
         1,
-        298
+        321
       ],
-      "sha256": "ac2bd0f58dd16e732c694bfa4e6c4f20c7028e38a5ca4ff4c39fa138c45cce6d",
+      "sha256": "db88e2b1dc6842e2853734c4b0bbfdf939feab2d4ea11b9666ee08e86463ab18",
       "metrics": {
-        "length_lines": 298,
+        "length_lines": 321,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -77496,7 +77856,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "A860-3BE7-B249-C056",
+      "stamp": "4C92-F2A9-EDB5-24EB",
       "children": [
         {
           "kind": "class",
@@ -77504,8 +77864,8 @@
           "path": "astdyn/src/engine/AstDynEngineFit.cpp",
           "language": "cpp",
           "lines": [
-            30,
-            181
+            31,
+            182
           ],
           "sha256": "29ea0d0abaf2fbad7f1737c0b4517c6a428ceb024003ba77c6f94fc49cb947eb",
           "metrics": {
@@ -77525,8 +77885,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                30,
-                35
+                31,
+                36
               ],
               "sha256": "1a55421991b3a5f53d1b96c3b8d6b51e7201a2dfed0c9ed1519bd97fb985562e",
               "metrics": {
@@ -77552,8 +77912,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                38,
-                51
+                39,
+                52
               ],
               "sha256": "17a5cb3da617b7e4201ccf2f0ff9304cb082174c50529fe5efbcdde6deb4a6d0",
               "metrics": {
@@ -77579,8 +77939,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                55,
-                68
+                56,
+                69
               ],
               "sha256": "fb894491c3ba50d6a518a5f946b3c67d6c3078c07445e1a04e0e891dcf2bb1af",
               "metrics": {
@@ -77606,8 +77966,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                73,
-                89
+                74,
+                90
               ],
               "sha256": "65cacedcdc71a56209bb00e80a8f441127cde6bcc6ced02c96b58a2712bfba31",
               "metrics": {
@@ -77629,7 +77989,7 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 73,
+                  "line": 74,
                   "suppressed": false
                 }
               ],
@@ -77645,8 +78005,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                93,
-                110
+                94,
+                111
               ],
               "sha256": "c9b49a9db33655084722615210449d3010e60a8a6011b75f1beeeaf136304a04",
               "metrics": {
@@ -77672,8 +78032,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                114,
-                120
+                115,
+                121
               ],
               "sha256": "7182b29bfe575063daa3ad39ede5bd2fdd8d95d7faf32782b615d57f725a190e",
               "metrics": {
@@ -77699,8 +78059,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                124,
-                132
+                125,
+                133
               ],
               "sha256": "85bcd917f37452fae48e98195fb3dd55f37fede066b6c5761464971a6860b680",
               "metrics": {
@@ -77726,8 +78086,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                134,
-                138
+                135,
+                139
               ],
               "sha256": "be0ab0e321cb829fc376d34cc0edd901b96803a6cb2669cfc957958a3e27e14a",
               "metrics": {
@@ -77753,8 +78113,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                143,
-                152
+                144,
+                153
               ],
               "sha256": "ba4055184d75a56b0004d9bba6f858f10c1192a25cb9ec9716fb0fbaefe6e6d2",
               "metrics": {
@@ -77780,8 +78140,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                156,
-                165
+                157,
+                166
               ],
               "sha256": "7ceaabc60257c70c945035b60a1100ad1d756e7ccfe1d00fa6feb2846c4039e6",
               "metrics": {
@@ -77807,8 +78167,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                169,
-                181
+                170,
+                182
               ],
               "sha256": "b25a4df74cdd96447798c2087a92efbb57b6a94c118ee953c73b89e13c5f46dc",
               "metrics": {
@@ -77836,20 +78196,20 @@
           "path": "astdyn/src/engine/AstDynEngineFit.cpp",
           "language": "cpp",
           "lines": [
-            184,
-            296
+            185,
+            319
           ],
-          "sha256": "5dcb074ec522c985c29d7c3aae37c97338482cae5bfdb88c6f017ec2176eeb3a",
+          "sha256": "e937b30cc78605d102a98722ffadec53a9bfa7b007ff7fa427ea249e6b93e913",
           "metrics": {
-            "method_count": 7,
-            "weighted_complexity": 26,
-            "length_lines": 113
+            "method_count": 9,
+            "weighted_complexity": 30,
+            "length_lines": 135
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "34DE-E59F-F0D4-BD26",
+          "stamp": "0910-1606-6DF3-A9DA",
           "children": [
             {
               "kind": "function",
@@ -77857,8 +78217,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                184,
-                196
+                185,
+                197
               ],
               "sha256": "011e238ec330f8055f950c1ce0e1ce1b918767aeaa954ae8282ab19c12145f61",
               "metrics": {
@@ -77884,8 +78244,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                200,
-                213
+                201,
+                214
               ],
               "sha256": "8ef680c2d8585d9e048125822489b697ab902da98abdd2ce069ea96ff70ce7de",
               "metrics": {
@@ -77911,8 +78271,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                218,
-                227
+                219,
+                228
               ],
               "sha256": "8c5b36641457912a9272386f0e2c5749bfa1b8fdd0eaffe89dd9d864a5ee090b",
               "metrics": {
@@ -77934,18 +78294,72 @@
             },
             {
               "kind": "function",
+              "name": "astdyn::AstDynEngine::selected_observations",
+              "path": "astdyn/src/engine/AstDynEngineFit.cpp",
+              "language": "cpp",
+              "lines": [
+                230,
+                238
+              ],
+              "sha256": "7aa6efa38c39bf1045a9c393d710d8ec4a04ee8759615915866ed538668f736e",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 9,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1DB1-5DB1-2740-AF59",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::AstDynEngine::group_base_observations",
+              "path": "astdyn/src/engine/AstDynEngineFit.cpp",
+              "language": "cpp",
+              "lines": [
+                243,
+                253
+              ],
+              "sha256": "5b14e5166ddd7692a6e7c719ad5adbb86bd2ce08f34c9f02ed078be0adc6285a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D655-4153-3AA0-9FE4",
+              "children": []
+            },
+            {
+              "kind": "function",
               "name": "astdyn::AstDynEngine::fit_observations",
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                229,
-                248
+                255,
+                269
               ],
-              "sha256": "58fe42a3538955ea126660736426b4cf9dce7371ee9fdc40968b19c343c7d86b",
+              "sha256": "0e686d46e47c47a9ce70cd295b752d3d746b03f1c9ebf86483c66e89d387f6db",
               "metrics": {
-                "cyclomatic_complexity": 6,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 1,
-                "length_lines": 20,
+                "length_lines": 15,
                 "max_line_width": 74,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -77956,7 +78370,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "6033-6FD7-FE34-6355",
+              "stamp": "DB33-DB5D-DF76-0655",
               "children": []
             },
             {
@@ -77965,8 +78379,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                253,
-                260
+                274,
+                281
               ],
               "sha256": "514eab7ff9438ab48f2d5476c33a89e624bc8bd35ff8ef881c89d104a58f067c",
               "metrics": {
@@ -77992,14 +78406,14 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                263,
-                284
+                284,
+                307
               ],
-              "sha256": "c8ec1ecae7cae4e0373943f1226da20ef745dbf7af47389e9eb92e3dcebe00cd",
+              "sha256": "d249d2f1cf3d5312cac9c5e773855ba53d00e21a899f4c5efa9c97aeb3dbcb77",
               "metrics": {
                 "cyclomatic_complexity": 2,
                 "parameter_count": 0,
-                "length_lines": 22,
+                "length_lines": 24,
                 "max_line_width": 79,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -78010,7 +78424,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "809E-D8CB-042D-AF0D",
+              "stamp": "99E2-A048-A5B7-B0F9",
               "children": []
             },
             {
@@ -78019,8 +78433,8 @@
               "path": "astdyn/src/engine/AstDynEngineFit.cpp",
               "language": "cpp",
               "lines": [
-                286,
-                296
+                309,
+                319
               ],
               "sha256": "89bc1f633469334929eebbd6bbf433004d0943e01926161862bed0901c2de48a",
               "metrics": {
@@ -78990,6 +79404,161 @@
               "level": "gold",
               "certified": true,
               "stamp": "1160-0487-FD24-BDC2",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/engine/GroupRefit.hpp",
+      "path": "astdyn/src/engine/GroupRefit.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        78
+      ],
+      "sha256": "1f040a686fab0801bcc67f4f019c1763d2b907564789e03292d41f5699a7ce7b",
+      "metrics": {
+        "length_lines": 78,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "BD3E-8653-531F-DD68",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::group_refit",
+          "path": "astdyn/src/engine/GroupRefit.hpp",
+          "language": "cpp",
+          "lines": [
+            27,
+            74
+          ],
+          "sha256": "a58a425128be127406397ef8048f72c73bc2555ed925ac45d0dc17801fe82726",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 11,
+            "length_lines": 48
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "4E77-36F2-E4B5-4577",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::group_refit::print_group_plan",
+              "path": "astdyn/src/engine/GroupRefit.hpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                35
+              ],
+              "sha256": "daa219665bede6eae054f341f7a8c70f260101725b99cccdc7e2448922e6478c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CEC7-555B-BB95-E8EE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::group_refit::arcsec_at",
+              "path": "astdyn/src/engine/GroupRefit.hpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                40
+              ],
+              "sha256": "33434351b90cde17e51c8c928a33ef594b00472b4aed8864b9196df25e0fec4c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "79E5-70CD-D5FF-0E82",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::group_refit::print_sector_biases",
+              "path": "astdyn/src/engine/GroupRefit.hpp",
+              "language": "cpp",
+              "lines": [
+                43,
+                55
+              ],
+              "sha256": "e63b70869481e150332da51d9fedb154f1122ee27b8d53008493b5f1afddcaff",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "546C-0AC8-9704-7A38",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::group_refit::with_group_pass",
+              "path": "astdyn/src/engine/GroupRefit.hpp",
+              "language": "cpp",
+              "lines": [
+                61,
+                74
+              ],
+              "sha256": "f945c3190dbd6722866485eae6b25cdf60c87a96f84df1d148eea696c5d213f2",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B1CA-1E52-CA42-D968",
               "children": []
             }
           ]
@@ -92910,11 +93479,11 @@
       "language": "cpp",
       "lines": [
         1,
-        129
+        137
       ],
-      "sha256": "f1de62070e596cc4e7ef00f2dd085de49d84e2e9c2bcc97e1462329657ccc80b",
+      "sha256": "ff3947d85b4b055b3b1eda606e7dbec2e3a1419c2ca0af3564a026107c5cb981",
       "metrics": {
-        "length_lines": 129,
+        "length_lines": 137,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -92923,7 +93492,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "94E1-7288-33A8-7AC3",
+      "stamp": "01A1-7649-2E9B-408B",
       "children": [
         {
           "kind": "class",
@@ -92932,19 +93501,19 @@
           "language": "cpp",
           "lines": [
             26,
-            127
+            135
           ],
-          "sha256": "85a5f3eea60ef79925160625af8ebe686eee0e5258515597bfd56a80673790cb",
+          "sha256": "26d37f4e2cdd5dc084ec5abaf458ee63ab3fae856283b54df330a11864ae0fbf",
           "metrics": {
-            "method_count": 9,
-            "weighted_complexity": 26,
-            "length_lines": 102
+            "method_count": 10,
+            "weighted_complexity": 29,
+            "length_lines": 110
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "029B-A5BF-080D-5EF4",
+          "stamp": "7BCB-0EFD-024E-F9F4",
           "children": [
             {
               "kind": "function",
@@ -93164,12 +93733,39 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::observations::apply_night_weighting",
+              "name": "astdyn::observations::raise_to_station_floors",
               "path": "astdyn/src/observations/NightWeighting.cpp",
               "language": "cpp",
               "lines": [
                 111,
-                127
+                117
+              ],
+              "sha256": "9bab54a237e128bb11b3fcec76a6f24f601fab89f7a731d099004f543611626b",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A047-0BA4-80F8-E6C3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::observations::apply_night_weighting",
+              "path": "astdyn/src/observations/NightWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                119,
+                135
               ],
               "sha256": "f76c8a11356bdb0bce2df39be4a5b3beacea03b524f5dd23a030350dc6e4afe0",
               "metrics": {
@@ -99281,6 +99877,1144 @@
       "level": "gold",
       "certified": true,
       "stamp": "9787-1119-632F-302A",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GroupKeys.cpp",
+      "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        90
+      ],
+      "sha256": "d743e9d2897759b82c8488b913ac8242da688aefddd150d9e99e636d800a6bb2",
+      "metrics": {
+        "length_lines": 90,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E72C-2138-2BD4-475B",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::group_weighting",
+          "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            88
+          ],
+          "sha256": "cd38cebb31d283018d7bc2284f098058a213ba0c74cb83b541b16e5b15acc221",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 15,
+            "length_lines": 69
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7695-6996-49FB-D858",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::is_tess",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                22
+              ],
+              "sha256": "06205fd810e97c4c7eff9cf02a8d0213be22d59bc64d207bf047857096b5c388",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 48,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4DF0-DA62-DBB6-D7EC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::tess_in_time_order",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                24,
+                32
+              ],
+              "sha256": "f2ba06d1bf46448ca4199d57d658fc33f2fb70f686fd34005a9e85fbfefcb59c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8058-3373-38D8-0E67",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::tess_sectors",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                36,
+                46
+              ],
+              "sha256": "7b5043f5495ca0bd2ed5fce64046de6ef2989c9d5b7c53427682c4e00f872728",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 11,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6057-A38E-0BC8-F170",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::keys_of",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                59
+              ],
+              "sha256": "6c94288d1b3a1215e3878dca36b0f226805c67c1f9cc263f3b2f81c35be208af",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C487-3CF1-65F9-FE74",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::keys_of_all",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                63,
+                69
+              ],
+              "sha256": "42a1479740dc66fd1d1e5a943582e7844ef6c1977cd8e92f67398424b203e72d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4288-99E3-0225-7283",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::matched_residuals",
+              "path": "astdyn/src/orbit_determination/GroupKeys.cpp",
+              "language": "cpp",
+              "lines": [
+                71,
+                88
+              ],
+              "sha256": "7e5e3e9b2ee4a7cc521b9b2d7ed7bfdf468347cec5944ab2fc1b607eb9ac4b95",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 18,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "506F-D1F4-5432-FFB6",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+      "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        80
+      ],
+      "sha256": "187d329eaf395a6460923a144ab55ceeac3408f5c50d9b0bb8332ddafcdf013b",
+      "metrics": {
+        "length_lines": 80,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "498D-5EEB-70D4-0432",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::group_weighting",
+          "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+          "language": "cpp",
+          "lines": [
+            16,
+            78
+          ],
+          "sha256": "dbdd7ad94640cbefcc3a9a86c657b989b0c19ac1fe19b7ef8506802f0ebb8965",
+          "metrics": {
+            "method_count": 8,
+            "weighted_complexity": 17,
+            "length_lines": 63
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "F1EA-BA65-6ECE-3401",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::shared_variance",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                16,
+                20
+              ],
+              "sha256": "080bbb87990162289b78b8ae533612620e48f93f81c6c052bd247c89f6f024a5",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98B0-7020-D5DA-FE57",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::mean_significance",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                29
+              ],
+              "sha256": "f69e709b606d009489bb1406244b9d6051eda5a4faf7a8931e0c023c2956e7fa",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "15C6-C671-154C-6173",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::has_bias",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                31,
+                34
+              ],
+              "sha256": "4b98e8198631698d33d77d0318cd5166c5344280765fb170431a59e8194b920e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5AD6-69C8-7498-E244",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::unshared_chi",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                40
+              ],
+              "sha256": "a0d2421737e4e0ad35be83134845a10934ccaeb6e1fed42eb883eff6825feb34",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4428-743C-ECE3-2F3B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::sigma_factor",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                52
+              ],
+              "sha256": "830742725b2f3f080e6ae27c27336c37412119f891489921f76cda4e38fa9798",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8CD0-C53B-203C-34D3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::is_sector_group",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                56
+              ],
+              "sha256": "d2df0edb0647c2994f6a103ff71a5978e7a8ba19a9ed932c57bdf810e05b4e61",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D5B1-26FA-E1F3-10E4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::weights_of",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                68
+              ],
+              "sha256": "d36929c3443648537efc6a9ec9826f8037746c6d6747bba7e053490777f8888c",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 4,
+                "length_lines": 11,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 58,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8B54-48F4-E534-6640",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::measured_weights",
+              "path": "astdyn/src/orbit_determination/GroupMeasures.cpp",
+              "language": "cpp",
+              "lines": [
+                72,
+                78
+              ],
+              "sha256": "40997a70474056e8b1992324eafca466df66b618e3c986bdf7fe628091dd0836",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B3A6-490A-16CB-01E5",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GroupSums.cpp",
+      "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        89
+      ],
+      "sha256": "1aea97c0ee926df31d07122df864fcd170a3a9734812ef469af6f36545055244",
+      "metrics": {
+        "length_lines": 89,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "C60B-9297-B409-8EA1",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination::group_weighting",
+          "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+          "language": "cpp",
+          "lines": [
+            22,
+            87
+          ],
+          "sha256": "92adfab3ca0a2c76a36aa7901acb1901014c53ed8c059eb7acda11b75db171e0",
+          "metrics": {
+            "method_count": 7,
+            "weighted_complexity": 11,
+            "length_lines": 66
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2284-6075-BE51-FCFD",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::measured",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                22,
+                27
+              ],
+              "sha256": "e49b91add0db8f359ddd224b9285e268debb8bc9d4abde3244c4412fec21c3db",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3BBA-1B58-0ABD-E4F1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::add_coordinate",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                29,
+                35
+              ],
+              "sha256": "47d39830998fbff3316abfb3e153070f616cabcf80b40fb03a0700967f5e90a7",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CA63-D357-F35A-F975",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::add_to_group",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                41
+              ],
+              "sha256": "26bee0e138d40d4dd56f7f925e2911f071047ee2f5a0188a361af2981155c52f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 58,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BF19-FD9A-B816-D84A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::add_to_block",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                43,
+                52
+              ],
+              "sha256": "67eb327d65ca3358b2f785125c02f1b62397367b8f2fe3e39064645ba071ae3e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 10,
+                "max_line_width": 54,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B265-6C86-3343-A524",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::add_block_pairs",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                60
+              ],
+              "sha256": "4245b6f52043de2b9c887f7c0fe6f61365101a64138fc967389f7c8fbc9c9c30",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8F70-6A8A-3475-EFD1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::add_measured",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                62,
+                68
+              ],
+              "sha256": "5c5bd34dcd0f9ed2e877cde5fd9e5c951761c4ea64b814b1d20af269bc500fe5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 55,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C1C4-7B60-E0B4-1238",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting::accumulated",
+              "path": "astdyn/src/orbit_determination/GroupSums.cpp",
+              "language": "cpp",
+              "lines": [
+                72,
+                87
+              ],
+              "sha256": "6125114d4fb0d82a6cd44e45a24f409cfe391e8896fd2206bed7b3f2413ccce9",
+              "metrics": {
+                "cyclomatic_complexity": 5,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C6BA-4735-FDBB-8B50",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+      "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        163
+      ],
+      "sha256": "b5f53c1ea59e7e67fce3be6d446a2affbe512af3b47fe3e4595771f3357bc79e",
+      "metrics": {
+        "length_lines": 163,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0E5E-7C90-738D-F3FF",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::orbit_determination",
+          "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+          "language": "cpp",
+          "lines": [
+            33,
+            161
+          ],
+          "sha256": "c71da2ff3ad656357d7ef42c141ab5a307de9424cccaee0148d3fd7efd9b5ee3",
+          "metrics": {
+            "method_count": 12,
+            "weighted_complexity": 27,
+            "length_lines": 129
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "0392-74D3-9E06-B6C9",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::chosen_group",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                33,
+                42
+              ],
+              "sha256": "49037eb5968555922d242ecb0963ae8dd198fb9a4e58d0bb8df8331ebc0c287d",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2C94-BA2D-44ED-18B1",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::id_of",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                47
+              ],
+              "sha256": "7885d82a03bc6e9638ef027001885c59ea735b2cbdd8a9067cbd2e49f8c6111c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 3,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7821-31F3-C7B9-E54D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::add_block",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                55
+              ],
+              "sha256": "61e868887b4829068bfb37a1abd1310075a93b090a0ab3eb9130b728c7f477b5",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 4,
+                "length_lines": 7,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 49,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4F85-DE56-C730-F565",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::plan_observation",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                66
+              ],
+              "sha256": "8ab2fb2e33457c403fed382200a77c1cffac779b8459d41c025ea7a41c2ed5e5",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 4,
+                "length_lines": 10,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 57,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E0C0-A5F8-A88D-9CA9",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::report_of",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                68,
+                73
+              ],
+              "sha256": "6b482300412a329d19d608c081a2de88e0a0a3fa460d5e18240c375dec0c6b3c",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C63E-B04A-BF4B-A41E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::reports_of",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                76,
+                87
+              ],
+              "sha256": "e2e6f623a0ebb45b59e72b1568750296c51fcd69841d1918516f5ffc8bf6df55",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 59,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3DB9-2EE2-E169-B906",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::empty_builder",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                89,
+                95
+              ],
+              "sha256": "75d1cb2a371c6626b38e4f323358dfad2928d9c5dd89b022e6925fa090ff761b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 50,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1D3A-7358-9E1E-53ED",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::weights_for",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                99,
+                104
+              ],
+              "sha256": "b153ec702801b00b5a58bb2bdd68fb9b7e4ff0c20a31d5017271bb95f867e5f3",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3205-ECF0-D12C-D494",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::finish_plan",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                106,
+                114
+              ],
+              "sha256": "83d445363e3f141a18e622e97a93a701c84e036cf3e4b2259fd66340de726806",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "99DD-607B-9CB5-69FF",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::group_weighting_mode_named",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                130
+              ],
+              "sha256": "4828c52e52cefc412e3f17d361fc559a4e8fec6c67767442449ccd47544f0eb3",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "19A9-C632-E3E0-EE4C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::plan_group_weighting",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                132,
+                147
+              ],
+              "sha256": "43e64b5bc2f51cb7efa39bd3b3816432f8db75d5546bc6af57b18439632950ab",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3298-16C4-3EE4-CFD5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::orbit_determination::apply_group_plan",
+              "path": "astdyn/src/orbit_determination/GroupWeighting.cpp",
+              "language": "cpp",
+              "lines": [
+                149,
+                161
+              ],
+              "sha256": "5bc3e181ea5dfa0c84e614e9165cd6c607f88894cca76a65e2bbcb0058e19b7c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 68,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B3A-16D2-9217-1BB0",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/orbit_determination/GroupWeightingParts.hpp",
+      "path": "astdyn/src/orbit_determination/GroupWeightingParts.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        86
+      ],
+      "sha256": "99f692683a82cbcaf81562b1c506e672ccfc44f3ec6442d200a80778b577d1ae",
+      "metrics": {
+        "length_lines": 86,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "34E5-FC01-934A-093D",
       "children": []
     },
     {
@@ -132618,5 +134352,5 @@
       "children": []
     }
   ],
-  "certificate_id": "2078-CF84-F9B1-30FB"
+  "certificate_id": "8BFF-18EB-F9EC-5A1B"
 }
