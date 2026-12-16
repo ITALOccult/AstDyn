@@ -10,6 +10,7 @@
 #include "GroupRefit.hpp"
 #include "astdyn/core/Dimensions.hpp"
 #include "astdyn/observations/AstDysNightSigmas.hpp"
+#include "astdyn/observations/TessSectorBias.hpp"
 
 #include <optional>
 #include <set>
@@ -152,6 +153,21 @@ std::vector<OpticalObservation> with_station_sigmas(
     return observations;
 }
 
+/// The observations without the bias of their TESS sector, when a table
+/// of them is configured.
+std::vector<OpticalObservation> without_tess_sector_bias(
+    std::vector<OpticalObservation> observations, const AstDynConfig& config) {
+    if (config.fit_tess_sector_bias_file.empty()) return observations;
+    const int corrected =
+        observations::TessSectorBiasTable::read(
+            config.fit_tess_sector_bias_file)
+            .remove_from(observations);
+    if (config.verbose)
+        std::cout << "Bias dei settori TESS tolto da " << corrected
+                  << " osservazioni\n";
+    return observations;
+}
+
 /// The weight table with the measured night correlations, for the
 /// correlated model; without one every station takes the default.
 std::optional<observations::StationWeightTable> night_correlations(
@@ -200,7 +216,8 @@ AstDynEngine::fit_settings() const {
 // With fit_obs_years > 0 only the last N years before the orbit epoch are
 // used: a shorter arc fits faster but constrains the orbit less.
 std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
-    const auto all = with_station_sigmas(obs_context_.observations(), config_);
+    const auto all = without_tess_sector_bias(
+        with_station_sigmas(obs_context_.observations(), config_), config_);
     if (!(config_.fit_obs_years > 0.0)) return all;
     const double mjd_min = current_orbit_.epoch.mjd() -
                            config_.fit_obs_years * constants::DAYS_PER_YEAR;

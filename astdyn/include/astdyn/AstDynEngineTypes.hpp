@@ -84,6 +84,9 @@ struct AstDynConfig {
     /// Covariance of the fit from the jackknife over groups of observations
     /// instead of the formal one (diffcorr.covariance: formal, jackknife).
     bool fit_jackknife_covariance = false;
+    /// Table of the TESS sector biases removed from the C57 observations
+    /// before the fit (diffcorr.tess_sector_bias); empty: none.
+    std::string fit_tess_sector_bias_file;
     bool fit_station_weights =
         true;  ///< secondo passaggio con pesi per stazione dai residui
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e

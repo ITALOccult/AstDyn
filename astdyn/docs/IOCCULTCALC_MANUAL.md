@@ -716,6 +716,17 @@ than 10 groups the spread cannot fill the six dimensions of the state and
 the covariance stays the formal one. `formal` (default) keeps the inverse of
 the normal matrix.
 
+### 8.3sexies TESS sector bias
+
+`diffcorr.tess_sector_bias` names a CSV table (sector, start and end MJD
+UTC, bias RA·cos Dec and Dec in arcsec, ...) whose bias is subtracted from
+every TESS (C57) observation of that sector before the fit. The biases are
+the mean O-C, against AstDyS orbits, of the asteroids observed in the
+sector: some sectors share 0.15-0.35", mostly in declination. Only the bias
+common to the sector is removed; each asteroid has a larger one of its own,
+which the weights (§8.3quater) and the jackknife covariance (§8.3quinquies)
+deal with. Empty (default): no correction.
+
 ### 8.3bis Gaia astrometry
 
 Gaia's asteroid astrometry (Focused Product Release, table
@@ -1257,6 +1268,7 @@ and a courtesy delay between requests.
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
 | `covariance` | string | formal | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
+| `tess_sector_bias` | string | (empty) | CSV table of TESS sector biases removed before the fit (§8.3sexies) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 
