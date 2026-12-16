@@ -11,6 +11,7 @@
 #include <map>
 #include <vector>
 
+#include "astdyn/core/Constants.hpp"
 #include "astdyn/core/Dimensions.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorDesign.hpp"
@@ -89,6 +90,20 @@ inline NormalSystem normal_system(
     for (const auto& [block, sums] : block_sums(dm, 1))
         remove_shared_error(normal, sums, variances.at(block).dec_rad2);
     return normal;
+}
+
+/// Zero-mean prior of sigma BIAS_PRIOR_SIGMA_ARCSEC on every sector bias.
+/// The fit solves for the step from the current bias @p bias_rad, so the
+/// prior pulls the step towards -bias.
+inline void add_bias_prior(NormalSystem& normal,
+                           const Eigen::VectorXd& bias_rad) {
+    const double sigma_rad =
+        group_weighting::BIAS_PRIOR_SIGMA_ARCSEC * constants::ARCSEC_TO_RAD;
+    const double weight = 1.0 / (sigma_rad * sigma_rad);
+    for (int k = 0; k < bias_rad.size(); ++k) {
+        normal.matrix(STATE_SIZE + k, STATE_SIZE + k) += weight;
+        normal.rhs(STATE_SIZE + k) -= weight * bias_rad(k);
+    }
 }
 
 /// The residual with the bias of its sector taken out [rad]. The sector

@@ -23,6 +23,11 @@ inline constexpr double CARPINO_REJECT_CHI2 = 8.0;
 inline constexpr double CARPINO_RECOVER_CHI2 = 7.0;
 /// Each observation gives two equations, RA and Dec.
 inline constexpr int EQUATIONS_PER_OBSERVATION = 2;
+/// Prior on the bias of a TESS sector [arcsec]: a bias passes only where
+/// the data ask for it. Without it, on (89776) the two sector biases took
+/// +0.5" and moved the track from 8 to 33 km from JPL's, absorbing an
+/// error of the orbit rather than of TESS.
+inline constexpr double BIAS_PRIOR_SIGMA_ARCSEC = 0.2;
 /// Significant digits of K and b in the log.
 inline constexpr int LOG_DIGITS = 3;
 /// Bias parameters of a sector: RA and Dec.

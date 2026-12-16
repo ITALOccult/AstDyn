@@ -177,3 +177,19 @@ TEST(GroupWeighting, CarpinoRejectsOverEightAndTakesBackUnderSeven) {
     EXPECT_TRUE(current[1].outlier);
     EXPECT_FALSE(current[2].outlier);
 }
+
+// Data as strong as the prior on a bias: the fitted bias is half way to
+// the data's value; the elements are untouched.
+TEST(GroupWeighting, PriorPullsTheSectorBiasTowardsZero) {
+    const double sigma_rad = group_weighting::BIAS_PRIOR_SIGMA_ARCSEC *
+                             constants::ARCSEC_TO_RAD;
+    const double weight = 1.0 / (sigma_rad * sigma_rad);
+    differential_correction::NormalSystem normal{
+        weight * Eigen::MatrixXd::Identity(8, 8),
+        weight * Eigen::VectorXd::Constant(8, 1e-6)};
+    differential_correction::add_bias_prior(normal, Eigen::VectorXd::Zero(2));
+    const Eigen::VectorXd fitted = normal.matrix.ldlt().solve(normal.rhs);
+    EXPECT_NEAR(fitted(0), 1e-6, 1e-18);
+    EXPECT_NEAR(fitted(6), 0.5e-6, 1e-18);
+    EXPECT_NEAR(fitted(7), 0.5e-6, 1e-18);
+}

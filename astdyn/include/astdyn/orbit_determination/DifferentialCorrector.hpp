@@ -97,7 +97,8 @@ private:
             run.result.rejection_reason = "No valid observations remaining";
             return true;
         }
-        const auto normal = normal_system(dm, run.settings.block_variances);
+        auto normal = normal_system(dm, run.settings.block_variances);
+        add_bias_prior(normal, run.bias);
         const Eigen::VectorXd corr = normal.matrix.ldlt().solve(normal.rhs);
         record_statistics(run.result, residuals);
         if (!has_moved(run, corr)) {
@@ -232,8 +233,10 @@ private:
         auto dm = build_design_matrix(obs, s, res, settings);
         if (dm.valid_indices.empty())
             return Eigen::MatrixXd::Zero(STATE_SIZE, STATE_SIZE);
-        const auto normal = differential_correction::normal_system(
+        auto normal = differential_correction::normal_system(
             dm, settings.block_variances);
+        differential_correction::add_bias_prior(
+            normal, Eigen::VectorXd::Zero(normal.rhs.size() - STATE_SIZE));
         return normal.matrix.inverse();
     }
 

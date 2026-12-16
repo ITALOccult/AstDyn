@@ -691,7 +691,10 @@ whole: on (519), 0.25–0.30″ along and across the motion in both sectors, mor
 than 30 standard errors, and not a common clock error (the time shift that
 would explain the along-track part is −30 s on (519) and between −18 and +13 s
 on the other asteroids). The covariance of the elements includes the
-uncertainty of the fitted biases.
+uncertainty of the fitted biases. Each bias has a zero-mean prior of
+0.2″: without it, on (89776) the two sector biases took +0.5″ and moved the
+track from 8 to 33 km from JPL's, absorbing an error of the orbit rather than
+of TESS.
 
 The second pass rejects as Carpino et al. (2003): an observation with χ² over
 8 is set aside, one set aside comes back under 7. The first fit stays when the
