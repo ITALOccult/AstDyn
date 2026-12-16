@@ -25,6 +25,8 @@ struct DesignMatrix {
     std::vector<size_t> valid_indices;
     /// correlation_block of each accepted observation (-1: none).
     std::vector<int> blocks;
+    /// jackknife_group of each accepted observation (-1: none).
+    std::vector<int> groups;
 };
 
 /// RA and Dec rows of one observation, whitened when it has a covariance.

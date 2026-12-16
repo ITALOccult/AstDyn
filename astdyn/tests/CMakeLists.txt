@@ -41,6 +41,7 @@ add_executable(astdyn_unit_tests
     test_station_weight_table.cpp
     test_night_weighting.cpp
     test_group_weighting.cpp
+    test_jackknife_covariance.cpp
     test_astdys_orbit_fitter.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp

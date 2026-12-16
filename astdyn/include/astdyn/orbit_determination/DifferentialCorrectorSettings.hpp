@@ -52,6 +52,10 @@ struct DifferentialCorrectorSettings {
     /// Rejection on the chi-square of each observation, with recovery
     /// (Carpino et al. 2003), in place of the ramp.
     bool carpino_rejection = false;
+    /// Covariance from the spread of the solutions without each
+    /// jackknife_group of the observations, in place of the inverse of
+    /// the normal matrix.
+    bool jackknife_covariance = false;
 
     /// The defaults overridden by the diffcorr.* keys of @p cfg.
     static DifferentialCorrectorSettings from_config(

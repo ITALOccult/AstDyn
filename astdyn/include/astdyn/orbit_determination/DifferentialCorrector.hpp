@@ -25,6 +25,7 @@
 #include "astdyn/orbit_determination/DifferentialCorrectorDesign.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSettings.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSteps.hpp"
+#include "astdyn/orbit_determination/JackknifeCovariance.hpp"
 #include "astdyn/orbit_determination/Residuals.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -209,6 +210,7 @@ private:
             place_rows(dm, i, design_rows(batch[i], res[k], obs[k]));
             place_bias_columns(dm, i, obs[k]);
             dm.blocks.push_back(obs[k].correlation_block);
+            dm.groups.push_back(obs[k].jackknife_group);
         }
         return dm;
     }
@@ -233,11 +235,16 @@ private:
         auto dm = build_design_matrix(obs, s, res, settings);
         if (dm.valid_indices.empty())
             return Eigen::MatrixXd::Zero(STATE_SIZE, STATE_SIZE);
-        auto normal = differential_correction::normal_system(
-            dm, settings.block_variances);
-        differential_correction::add_bias_prior(
-            normal, Eigen::VectorXd::Zero(normal.rhs.size() - STATE_SIZE));
-        return normal.matrix.inverse();
+        const auto normal_of = [&settings](const DesignMatrix& rows) {
+            auto normal = differential_correction::normal_system(
+                rows, settings.block_variances);
+            differential_correction::add_bias_prior(
+                normal, Eigen::VectorXd::Zero(normal.rhs.size() - STATE_SIZE));
+            return normal;
+        };
+        if (settings.jackknife_covariance)
+            return differential_correction::jackknife_covariance(dm, normal_of);
+        return normal_of(dm).matrix.inverse();
     }
 
     std::shared_ptr<ResidualCalculator<Frame>> residual_calc_;

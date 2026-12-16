@@ -192,6 +192,7 @@ AstDynEngine::fit_settings() const {
     dc.outlier_min_sigma = config_.outlier_min_sigma;
     // The .rwo selection replaces our own outlier rejection, as in AstDyS.
     dc.reject_outliers = !config_.fit_use_rwo_selection;
+    dc.jackknife_covariance = config_.fit_jackknife_covariance;
     dc.verbose = config_.verbose;
     return dc;
 }
@@ -248,6 +249,8 @@ std::vector<OpticalObservation> AstDynEngine::group_base_observations(
     if (config_.fit_group_weighting == GroupWeightingMode::K) return fitted;
     std::vector<OpticalObservation> base = selected_observations();
     observations::raise_to_station_floors(base, floors);
+    if (config_.fit_jackknife_covariance)
+        orbit_determination::assign_jackknife_groups(base);
     verify_fit_observations(base);
     return base;
 }
@@ -264,6 +267,8 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations(
             std::cout << "Pesi per notte: " << inflated
                       << " osservazioni deweighted\n";
     }
+    if (config_.fit_jackknife_covariance)
+        orbit_determination::assign_jackknife_groups(used);
     verify_fit_observations(used);
     return used;
 }

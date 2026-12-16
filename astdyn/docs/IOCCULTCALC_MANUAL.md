@@ -701,6 +701,21 @@ The second pass rejects as Carpino et al. (2003): an observation with χ² over
 second does not converge. The log lists K and b of each group (`[gruppi]`
 lines) and each fitted bias with its sigma.
 
+### 8.3quinquies Jackknife covariance
+
+With `diffcorr.covariance: jackknife` the covariance of the fit, and with it
+every sigma of the track, comes from the spread of the solutions obtained by
+leaving out one group of observations at a time: a station in one year (its
+other years together when a year has fewer than 30 observations), a TESS
+sector. Each solution uses the normal equations of the other groups around
+the converged orbit, so no refit is needed. The formal covariance
+(A^T W A)^-1 assumes independent errors with the stated sigmas; errors
+shared by a station or a sector make it too small, and the jackknife
+measures how much the orbit really depends on any one source. With fewer
+than 10 groups the spread cannot fill the six dimensions of the state and
+the covariance stays the formal one. `formal` (default) keeps the inverse of
+the normal matrix.
+
 ### 8.3bis Gaia astrometry
 
 Gaia's asteroid astrometry (Focused Product Release, table
@@ -1241,6 +1256,7 @@ and a courtesy delay between requests.
 | `night_weighting` | string | veres | night model: `veres`, `jpl`, `astdys`, `correlated` (§8.3) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
+| `covariance` | string | formal | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 

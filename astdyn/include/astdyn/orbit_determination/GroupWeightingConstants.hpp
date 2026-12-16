@@ -24,14 +24,15 @@ inline constexpr double CARPINO_RECOVER_CHI2 = 7.0;
 /// Each observation gives two equations, RA and Dec.
 inline constexpr int EQUATIONS_PER_OBSERVATION = 2;
 /// Prior on the bias of a TESS sector [arcsec]: a bias passes only where
-/// the data ask for it. Without it, on (89776) the two sector biases took
-/// +0.5" and moved the track from 8 to 33 km from JPL's, absorbing an
-/// error of the orbit rather than of TESS.
+/// the data ask for it, and cannot take up an error of the orbit.
 inline constexpr double BIAS_PRIOR_SIGMA_ARCSEC = 0.2;
 /// Significant digits of K and b in the log.
 inline constexpr int LOG_DIGITS = 3;
 /// Bias parameters of a sector: RA and Dec.
 inline constexpr int BIAS_PARAMETERS_PER_GROUP = 2;
+/// With fewer groups the spread of the jackknife solutions does not fill
+/// the six dimensions of the state: the covariance stays the formal one.
+inline constexpr int MIN_JACKKNIFE_GROUPS = 10;
 
 }  // namespace astdyn::orbit_determination::group_weighting
 

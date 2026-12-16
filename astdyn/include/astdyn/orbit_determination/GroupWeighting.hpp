@@ -36,6 +36,16 @@ enum class GroupWeightingMode {
 /// @throws std::invalid_argument for any other name.
 GroupWeightingMode group_weighting_mode_named(const std::string& name);
 
+/// Sets the jackknife_group of every observation: its station and year
+/// when that has MIN_GROUP_OBSERVATIONS, else its station; TESS always by
+/// sector.
+/// @return the number of groups.
+int assign_jackknife_groups(std::vector<observations::OpticalObservation>& obs);
+
+/// True for "jackknife", false for "formal" (diffcorr.covariance).
+/// @throws std::invalid_argument for any other name.
+bool is_jackknife_covariance_named(const std::string& name);
+
 /// Measured weights of one group, for the log.
 struct GroupReport {
     std::string group;

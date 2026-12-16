@@ -102,6 +102,10 @@ struct OpticalObservation {
     /// TESS sector whose (RA, Dec) bias the fit estimates; -1: none.
     int bias_group = -1;
 
+    /// Group left out together in the jackknife covariance (station and
+    /// year, TESS by sector); -1: always kept.
+    int jackknife_group = -1;
+
     /**
      * @brief Default constructor
      */

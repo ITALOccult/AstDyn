@@ -99,6 +99,10 @@ void AstDynEngine::load_observation_weight_options(
     if (ioc.has("diffcorr.group_weighting"))
         c.fit_group_weighting = orbit_determination::group_weighting_mode_named(
             ioc.get<std::string>("diffcorr.group_weighting", ""));
+    if (ioc.has("diffcorr.covariance"))
+        c.fit_jackknife_covariance =
+            orbit_determination::is_jackknife_covariance_named(
+                ioc.get<std::string>("diffcorr.covariance", ""));
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {
