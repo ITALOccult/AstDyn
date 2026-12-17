@@ -10,6 +10,7 @@
 #include <astdyn/io/MPCClient.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
 #include <astdyn/observations/MPCReader.hpp>
+#include <astdyn/observations/RWOReader.hpp>
 #include <astdyn/observations/ObservatoryDatabase.hpp>
 #include <astdyn/observations/ReportedUncertainties.hpp>
 #include <astdyn/pipeline/Orbit.hpp>
@@ -202,6 +203,8 @@ TEST_F(MpcClientTest, OrbitRefinedWithNewObservationsIsItaloccult) {
                                        (folder / "820987.mpc").string())
                     .has_value());
     const auto on_both = pipeline::refine_orbit(orbit, rwo, config);
+    const auto fitted = pipeline::fit_observations(rwo, config);
+    EXPECT_GT(fitted.size(), observations::RWOReader::readFile(rwo).size());
     ASSERT_TRUE(on_rwo_only.has_value());
     ASSERT_TRUE(on_both.has_value());
     EXPECT_EQ(orbit.source, "AstDyn");

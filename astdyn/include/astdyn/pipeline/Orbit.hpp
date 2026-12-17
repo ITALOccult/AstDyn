@@ -24,6 +24,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace astdyn::pipeline {
 
@@ -122,5 +123,16 @@ struct OrbitFiles {
 [[nodiscard]] std::optional<LoadedOrbit> refine_orbit(
     const LoadedOrbit& orbit, const std::string& rwo_file,
     const AstDynConfig& engine_config);
+
+/**
+ * @brief The observations refine_orbit() fits: those of @p rwo_file, the
+ *        newer ones of <stem>.mpc and the Gaia FPR astrometry that
+ *        engine_config.fit_gaia_fpr asks for, without duplicates.
+ *
+ * For a program that runs the fit itself (the app's bridge): the same list
+ * gives the same orbit as refine_orbit().
+ */
+[[nodiscard]] std::vector<observations::OpticalObservation> fit_observations(
+    const std::string& rwo_file, const AstDynConfig& engine_config);
 
 }  // namespace astdyn::pipeline

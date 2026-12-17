@@ -175,4 +175,9 @@ std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
     }
 }
 
+std::vector<observations::OpticalObservation> fit_observations(
+    const std::string& rwo_file, const AstDynConfig& engine_config) {
+    return read_fit_observations(rwo_file, engine_config).all;
+}
+
 }  // namespace astdyn::pipeline
