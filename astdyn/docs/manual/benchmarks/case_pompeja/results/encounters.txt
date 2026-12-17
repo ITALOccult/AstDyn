@@ -1,0 +1,5 @@
+Closest approach of (203) Pompeja (AstDyS orbit, 1870-2025, 0.5 d steps)
+Davida min 0.01444 AU at MJD 44448.0
+Ceres min 0.01634 AU at MJD 32785.5
+Vesta min 0.16792 AU at MJD 4712.5
+Pallas min 0.45166 AU at MJD 20788.5

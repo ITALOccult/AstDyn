@@ -1,0 +1,31 @@
+AstDyS orbit, median AstDyn - AstDyS (.rwo) residual by decade, by asteroid perturber set (run 2026-12-17)
+== Ceres
+1870 8 dRA med 4.959  dDec med 2.390
+1880 9 dRA med 3.611  dDec med -1.354
+1890 4 dRA med 3.046  dDec med -1.484
+1900 6 dRA med 2.915  dDec med 0.259
+1910 8 dRA med 2.182  dDec med -0.994
+== Ceres,Vesta
+1870 8 dRA med 0.195  dDec med 0.093
+1880 9 dRA med 0.160  dDec med -0.064
+1890 4 dRA med 0.143  dDec med -0.067
+1900 6 dRA med 0.114  dDec med 0.013
+1910 8 dRA med 0.084  dDec med -0.036
+== Ceres,Vesta,Pallas
+1870 8 dRA med 0.562  dDec med 0.273
+1880 9 dRA med 0.415  dDec med -0.161
+1890 4 dRA med 0.365  dDec med -0.179
+1900 6 dRA med 0.359  dDec med 0.032
+1910 8 dRA med 0.277  dDec med -0.127
+== Ceres,Vesta,Davida
+1870 8 dRA med 4.062  dDec med 1.965
+1880 9 dRA med 3.077  dDec med -1.133
+1890 4 dRA med 2.754  dDec med -1.350
+1900 6 dRA med 2.934  dDec med 0.233
+1910 8 dRA med 2.265  dDec med -1.040
+== sb441-n16
+1870 8 dRA med 4.897  dDec med 2.378
+1880 9 dRA med 3.653  dDec med -1.351
+1890 4 dRA med 3.250  dDec med -1.599
+1900 6 dRA med 3.466  dDec med 0.283
+1910 8 dRA med 2.646  dDec med -1.220

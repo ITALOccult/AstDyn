@@ -401,12 +401,12 @@ RKF78 & 8(7) & Explicit & 13 & 46 & $3.5\times10^{-14}$ & General purpose (defau
 Radau & 5 & Implicit & $3\times$Newton & 310 & $2.5\times10^{-14}$ & Stiff problems \\
 Gauss & 6 & Implicit, symplectic & $3\times$iterations & 652 & $1.1\times10^{-14}$ & Long-term \\
 AAS & 6 (or 4) & Splitting; symplectic only with fixed or time-symmetric step & 9 (or 3) kicks & 219 & $9.8\times10^{-15}$ & Long arcs with energy control \\
-SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & (8.5)$^*$ & $8.9\times10^{-15}$ & Long arcs, bound orbits \\
+SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & 39 & $8.9	imes10^{-15}$ & Long arcs, bound orbits \\
 GRKN & 6(4) & Nystr\"om & 6 & 39 & $4.3\times10^{-14}$ & 2nd-order systems \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Comparison of numerical integrators in AstDyn. Orders and evaluations from the code; time of a 10-year propagation of (203) Pompeja with the full force model and the default settings (RKF78 at $10^{-14}$); relative energy error after 100 years of the two-body problem. Measured 2026-12-17, Chapter~\ref{ch:performance}. $^*$SABA4 with its default tolerance is not accurate on the full model (11{,}500~km after 10 years).}
+\caption{Comparison of numerical integrators in AstDyn. Orders and evaluations from the code; time of a 10-year propagation of (203) Pompeja with the full force model and the default settings (RKF78 at $10^{-14}$); relative energy error after 100 years of the two-body problem. Measured 2026-12-17, Chapter~\ref{ch:performance}. SABA4 with its default tolerance $10^{-10}$ (11{,}500~km after 10 years with the old default $10^{-6}$).}
 \label{tab:integrator_comparison}
 \end{table}
 
@@ -520,7 +520,7 @@ auto y_final = aas.integrate(derivative, y0, t0, tf);
 
 \subsubsection{SABA4 (Symplectic Adaptive)}
 
-SABA4 is selected with \texttt{IntegratorType::\allowbreak{}SABA4}; it uses \texttt{initial\_step\_size} and \texttt{tolerance} (absolute, on the SABA4--SABA2 difference in AU).
+SABA4 is selected with \texttt{IntegratorType::\allowbreak{}SABA4}; it uses \texttt{initial\_step\_size} and \texttt{tolerance} (absolute, on the SABA4--SABA2 difference in AU; default $10^{-10}$, which was $10^{-6}$ up to version 4.2.1, see Chapter~\ref{ch:performance}).
 
 \section{Summary}
 

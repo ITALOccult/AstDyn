@@ -102,9 +102,9 @@ RKF78, $10^{-15}$ & 0.0067 & 36 & 7.3 & 0.854 & 327 & 4719 & 58.4 \\
 RK4, 0.5 d & 0.0069 & 731 & 16.4 & 0.809 & 7306 & 29224 & 178 \\
 Gauss--Legendre & 0.0069 & 400 & 62.2 & 0.807 & 4033 & 72846 & 652 \\
 Radau IIA & 0.0069 & 44 & 30.8 & 0.805 & 422 & 23862 & 310 \\
-GRKN 6(4) & 0.0069 & 75 & 3.8 & 0.820 & 740 & n/a & 38.6 \\
+GRKN 6(4) & 0.0069 & 75 & 3.8 & 0.820 & 740 & 4440 & 38.2 \\
 AAS & 0.0068 & 192 & 20.7 & 0.805 & 1959 & 35262 & 219 \\
-SABA4 & 219.5 & 7 & 0.7 & 11530 & 45 & 306 & 8.5 \\
+SABA4 & 0.0101 & 36 & 4.2 & 0.815 & 339 & 2898 & 39.2 \\
 \bottomrule
 \end{tabular}%
 }
@@ -112,9 +112,8 @@ SABA4 & 219.5 & 7 & 0.7 & 11530 & 45 & 306 & 8.5 \\
 
 \begin{itemize}
     \item RKF78 is the fastest integrator for a given accuracy on this problem, which is why it is the default.
-    \item GRKN is almost as fast and as accurate (its statistics do not count the force evaluations, hence ``n/a'').
+    \item GRKN and SABA4 are almost as fast and as accurate. Their rows were measured again after the corrections of 2026-12-17: up to version 4.2.1 GRKN did not count its force evaluations, and SABA4 with its old default tolerance $10^{-6}$ was 219.5~km off after one year and 11{,}530~km after ten.
     \item Gauss--Legendre and Radau IIA are accurate but cost 7--14 times more: they are meant for long integrations where symplecticity or stiffness matter, not for routine propagation.
-    \item SABA4 with its default local tolerance ($10^{-6}$) takes very long steps and is not usable with the full force model; it is designed for near-Keplerian problems (see the next section).
 \end{itemize}
 
 \subsection{Long-Term Energy Conservation}

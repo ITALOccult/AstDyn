@@ -91,7 +91,7 @@ Accurate N-body modeling requires high-precision planetary positions. Common sou
     \item \textbf{SPICE}: NASA's toolkit for spacecraft and planetary geometry
 \end{itemize}
 
-AstDyn reads JPL binary SPK files (DE440/DE441) with its own reader, without the CSPICE toolkit (\path{src/io/SPKReader.cpp}, \path{src/ephemeris/DE441Provider.cpp}). The planetary perturbers are Mercury to Neptune (system barycenters) and, optionally, the Moon (\path{src/propagation/ForceField.cpp}); Pluto is part of the asteroid set.\footnote{Known code issue (checked again 2026-12-17): in \path{include/astdyn/propagation/PropagatorSettings.hpp} the flags \texttt{perturb\_mercury}\ldots\texttt{perturb\_neptune} are ignored by \texttt{ForceField} (all eight planets are always used) but used by the state transition matrix.}
+AstDyn reads JPL binary SPK files (DE440/DE441) with its own reader, without the CSPICE toolkit (\path{src/io/SPKReader.cpp}, \path{src/ephemeris/DE441Provider.cpp}). The planetary perturbers are Mercury to Neptune (system barycenters) and, optionally, the Moon (\path{src/propagation/ForceField.cpp}); Pluto is part of the asteroid set. Each planet can be switched off with the flags \texttt{perturb\_mercury}\ldots\texttt{perturb\_neptune} of \path{include/astdyn/propagation/PropagatorSettings.hpp}, which apply to the propagation and to the state transition matrix alike.\footnote{Up to version 4.2.1 \texttt{ForceField} ignored these flags and always used all eight planets, while the state transition matrix followed them; corrected on 2026-12-17 (test \texttt{test\_planet\_switches.cpp}).}
 
 \subsection{Asteroid Perturbations}
 

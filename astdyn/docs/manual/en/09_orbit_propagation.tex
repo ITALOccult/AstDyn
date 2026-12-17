@@ -252,7 +252,7 @@ Propagating asteroid (203) Pompeja for one year with the full force model is Exa
 
 \subsection{Example 2: Close Approach Analysis}
 
-Detecting the minimum distance between an asteroid and Earth. Close approaches are computed by \texttt{CloseApproachDetector} (used by \texttt{AstDynEngine::\allowbreak{}find\_\allowbreak{}close\_\allowbreak{}approaches}).
+Detecting the minimum distance between an asteroid and Earth. Close approaches are computed by \texttt{CloseApproachDetector} (used by \texttt{AstDynEngine::\allowbreak{}find\_\allowbreak{}close\_\allowbreak{}approaches}). The detector steps one day at a time and records an approach when the distance from a body, decreasing until the previous step, starts to grow while below the detection distance (0.05~AU by default); the time of the minimum is then refined by a golden-section search over the last two steps.\footnote{Up to version 4.2.1 the decreasing part was not required, so every day after a minimum with the distance still below 0.05~AU was recorded again (18 entries for one flyby of the Earth at 0.01~AU and 5~km/s), and the refinement searched only the last step. Corrected on 2026-12-17 (test \texttt{CloseApproach.\allowbreak{}FlybyIsRecordedOnceAtTheMinimum}).}
 
 \section{Performance Optimization}
 

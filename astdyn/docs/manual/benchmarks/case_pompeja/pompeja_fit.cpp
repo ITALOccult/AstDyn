@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Case study (203) Pompeja of the manual (chapter Case Studies): orbit fit
 // with the engine under several weighting choices.
 // Usage: pompeja_fit <203.eq1> <203.rwo> <ObsCodes.txt> <mode>
@@ -17,6 +18,16 @@ int main(int argc, char** argv) {
     observations::ObservatoryDatabase::getInstance().loadFromMPCFile(argv[3]);
     AstDynConfig config = examples::full_force_model();
     const std::string mode = argv[4];
+    // ASTLIST=1,4,...: these asteroid perturbers instead of sb441-n16.
+    if (const char* l = std::getenv("ASTLIST")) {
+        auto& list = config.propagator_settings.include_asteroids_list;
+        for (const char* p = l; *p;) {
+            list.push_back(std::atoi(p));
+            while (*p && *p != ',') ++p;
+            if (*p) ++p;
+        }
+        config.propagator_settings.use_default_asteroid_set = false;
+    }
     if (mode == "astdys") config.fit_use_rwo_selection = true;
     if (mode == "default_nofpr") config.fit_gaia_fpr = GaiaFprSource::OFF;
     if (mode == "astdys_recent") { config.fit_use_rwo_selection = true; config.fit_obs_years = 30.0; }

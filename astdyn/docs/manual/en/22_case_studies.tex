@@ -39,7 +39,24 @@ Before fitting, \texttt{AstDynEngine::\allowbreak{}orbit\_residuals()} computes 
 \end{tabular}
 \end{table}
 
-Since 2010 the two computations agree within 0.01$''$: observation reduction, observatory positions, TESS positions, light time and frames are the same. Going back in time the difference grows to about 5$''$ in right ascension in the 1870s, which is the signature of a different dynamical model integrated over a century and a half. How sensitive the old observations are to the model is shown by removing the 16 asteroid perturbers from the AstDyn model: the computed right ascension of the 1870s observations moves by 79$''$, that of the 1960s by 1.5$''$, that of the 2010s by 0.03$''$. We have not verified which perturbers and masses AstDyS uses; a difference of a few per cent in the asteroid perturbations is enough to explain Table~\ref{tab:pompeja_decades}.
+Since 2010 the two computations agree within 0.01$''$: observation reduction, observatory positions, TESS positions, light time and frames are the same. Going back in time the difference grows to about 5$''$ in right ascension in the 1870s, which is the signature of a different dynamical model integrated over a century and a half. How sensitive the old observations are to the model is shown by removing the 16 asteroid perturbers from the AstDyn model: the computed right ascension of the 1870s observations moves by 79$''$, that of the 1960s by 1.5$''$, that of the 2010s by 0.03$''$. The body that makes the difference is (511) Davida: Pompeja passed 0.0144~AU from it in August 1980 (MJD 44448; AstDyn propagation of the AstDyS orbit against the \texttt{sb441-n16} positions of Davida; the closest approaches to Ceres, Vesta and Pallas in 1870--2025 are 0.016, 0.17 and 0.45~AU). With different sets of asteroid perturbers (Pluto always included) the median difference in right ascension of the 1870s becomes:
+
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Asteroid perturbers} & \textbf{1870s, AstDyn $-$ AstDyS [$''$]} \\
+\midrule
+Ceres & 4.96 \\
+Ceres, Vesta & 0.20 \\
+Ceres, Vesta, Pallas & 0.56 \\
+Ceres, Vesta, Davida & 4.06 \\
+16 of \texttt{sb441-n16} (default) & 4.90 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The AstDyS residuals are reproduced within 0.2$''$ over 146 years when Davida is left out, and are 4--5$''$ away whenever it is in. AstDyS thus appears not to model Davida, while the JPL set \texttt{sb441-n16} used by AstDyn (and by JPL for its own orbits) does. This is an inference from the residuals: the force model of AstDyS is not stated in the files used here.
 
 \section{Step 2: The Fits}
 
@@ -81,7 +98,7 @@ All fits converge in two or three iterations. The times include reading the obse
 
 The AstDyS covariance gives $\sigma \approx 23$~km along the track at the epoch (its RMS of the mean longitude is $3.2\times10^{-6}$~deg); our fits give 20--60~km. The 300--600~km between the solutions is therefore not a matter of statistics. Two causes are visible in the data.
 
-\paragraph{The dynamical model.} Restricting the fit to the last 30 years, where the two models agree within 0.08$''$ (Table~\ref{tab:pompeja_decades}), still leaves 515~km. The old observations are not the main cause.
+\paragraph{The dynamical model.} Restricting the fit to the last 30 years, where the two models agree within 0.08$''$ (Table~\ref{tab:pompeja_decades}), still leaves 515~km, and the fit with the a~priori weights and only Ceres and Vesta as perturbers (the model closest to AstDyS) ends 263~km from AstDyS instead of 306~km. The model accounts for about 40~km; the old observations are not the main cause.
 
 \paragraph{The weight of TESS against the ground.} After the default fit the residuals of each station are:
 

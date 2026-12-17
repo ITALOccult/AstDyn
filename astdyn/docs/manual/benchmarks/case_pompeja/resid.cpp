@@ -12,6 +12,16 @@ int main(int argc, char** argv) {
     config.fit_use_rwo_selection = std::getenv("DEFAULTFIT") == nullptr;
     if (std::getenv("NOAST")) config.propagator_settings.include_asteroids = false;
     if (std::getenv("NOREL")) config.propagator_settings.include_relativity = false;
+    // ASTCOUNT=N: the N most massive DE441 perturbers instead of sb441-n16.
+    if (const char* n = std::getenv("ASTCOUNT")) {
+        config.propagator_settings.asteroid_count = std::atoi(n);
+        config.propagator_settings.use_default_asteroid_set = false;
+    }
+    if (const char* l = std::getenv("ASTLIST")) {
+        config.propagator_settings.include_asteroids_list.clear();
+        for (const char* p = l; *p;) { config.propagator_settings.include_asteroids_list.push_back(std::atoi(p)); while (*p && *p != ',') ++p; if (*p) ++p; }
+        config.propagator_settings.use_default_asteroid_set = false;
+    }
     AstDynEngine engine(config);
     engine.set_initial_orbit(examples::read_astdys_orbit(argv[1]));
     engine.load_observations(argv[2]);

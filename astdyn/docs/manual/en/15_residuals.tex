@@ -280,7 +280,7 @@ If $|r_{\parallel}| \gg |r_{\perp}|$, suspect timing error.
 
 \section{Example Analysis}
 
-Residual statistics of a fit are returned by \texttt{ResidualCalculator<Frame>::\allowbreak{}compute\_\allowbreak{}statistics} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}); a text report is produced by \texttt{ResidualAnalysis::\allowbreak{}analyze\_\allowbreak{}orbit} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}).\footnote{Known code issue (checked again 2026-12-17): in \texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}, \texttt{analyze\_\allowbreak{}orbit} computes residuals from the geometric direction without light-time correction, so they differ from the residuals of the fit.}
+Residual statistics of a fit are returned by \texttt{ResidualCalculator<Frame>::\allowbreak{}compute\_\allowbreak{}statistics} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}); a text report is produced by \texttt{ResidualAnalysis::\allowbreak{}analyze\_\allowbreak{}orbit} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}); its residuals are those of \texttt{ResidualCalculator}, with light time, the same as the fit.\footnote{Up to version 4.2.1 \texttt{analyze\_\allowbreak{}orbit} used the geometric direction without light time: on 90 observations of (820987) 2015 BK290 its RMS in RA was 12.3$''$ instead of 0.27$''$. Corrected on 2026-12-17 (test \texttt{test\_residual\_analysis.cpp}).}
 
 \subsection{Example: Residuals by Station}
 
