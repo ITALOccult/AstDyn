@@ -84,6 +84,7 @@ void GRKNIntegrator::advance(const DerivativeFunction& f, grkn::Orbit& orbit,
         return;
     }
     const auto pair = step_pair(f, orbit, trip.h);
+    stats_.num_function_evals += grkn::STAGES;
     if (!pair.high.r.allFinite() || !pair.high.v.allFinite()) {
         stats_.num_rejected_steps++;
         trip.h *= grkn::STEP_HALVING;
@@ -104,7 +105,7 @@ void GRKNIntegrator::settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
         if (orbit.has_stm) advance_orbit_matrix(orbit, pair, trip.h);
         orbit.phase = pair.high;
         orbit.t += trip.h;
-        stats_.num_steps++;
+        grkn::count_accepted_step(stats_, trip.h);
         err_prev_ = err;
         grkn::record_passed(trip, orbit, trip.h);
         grkn::record_step(trip, orbit);

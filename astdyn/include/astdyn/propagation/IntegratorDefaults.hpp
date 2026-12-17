@@ -32,9 +32,14 @@ inline constexpr int RADAU_DEFAULT_NEWTON_ITERATIONS = 7;
 /// GRKN: mixed absolute and relative tolerance.
 inline constexpr double GRKN_DEFAULT_TOLERANCE = 1e-12;
 
-/// SABA4: first step and step limits [days], local error tolerance.
+/// SABA4: first step and step limits [days], local error tolerance. The
+/// tolerance bounds the SABA4 - SABA2 difference of one step, which is
+/// the error of SABA2: up to 4.2.1 it was 1e-6 and (203) Pompeja, full
+/// model, ended 219 km off after one year and 11500 km after ten. With
+/// 1e-10 it is 0.010 and 0.815 km from RKF78 at 1e-14, within 0.01 km of
+/// the other integrators at their defaults (measured 2026-12-17).
 inline constexpr double SABA4_DEFAULT_INITIAL_STEP_DAYS = 1.0;
-inline constexpr double SABA4_DEFAULT_TOLERANCE = 1e-6;
+inline constexpr double SABA4_DEFAULT_TOLERANCE = 1e-10;
 inline constexpr double SABA4_DEFAULT_MIN_STEP_DAYS = 1e-6;
 
 /// AAS: precision parameter.

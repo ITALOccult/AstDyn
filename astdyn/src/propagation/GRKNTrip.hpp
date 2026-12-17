@@ -41,6 +41,10 @@ void record_current(Trip& trip, const Orbit& orbit);
 void check_step_limit(const IntegrationStatistics& stats, const Orbit& orbit,
                       const Trip& trip);
 
+/// Counts an accepted step of size h [days]: number of steps and the
+/// smallest and largest step size.
+void count_accepted_step(IntegrationStatistics& stats, double h);
+
 /// Records the state for the checkpoints left at the end.
 void record_remaining(Trip& trip, const Orbit& orbit);
 

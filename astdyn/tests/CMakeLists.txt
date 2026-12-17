@@ -30,6 +30,9 @@ add_executable(astdyn_unit_tests
     test_horizons_client.cpp
     test_eq1_parser.cpp
     test_perturber_selection.cpp
+    test_planet_switches.cpp
+    test_saba4_default.cpp
+    test_residual_analysis.cpp
     test_occultation_filters.cpp
     test_path_visibility.cpp
     test_dut1.cpp

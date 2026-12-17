@@ -205,16 +205,26 @@ private:
 
     using GcrfState = physics::CartesianStateTyped<core::GCRF>;
 
-    /// One search step: from t_prev_mjd (prev_state) to t_next.
+    /// One search step: from t_prev_mjd (prev_state) to t_next. A minimum
+    /// found at the end of the step can lie in the step before it, so the
+    /// refinement searches from t_bracket_mjd (one step back, not before the
+    /// start of the search).
     struct ScanStep {
+        double t_bracket_mjd;
         double t_prev_mjd;
         time::EpochTDB t_next;
         const GcrfState& prev_state;
         const GcrfState& current_state;
     };
 
-    /// Distance from each body at the previous step [m].
-    using BodyDistances = std::map<BodyType, double>;
+    /// Distance from a body at the previous step [m] and whether it was
+    /// decreasing there: a minimum is the turn from decreasing to growing.
+    struct BodyTrend {
+        double distance_m;
+        bool is_approaching;
+    };
+
+    using BodyDistances = std::map<BodyType, BodyTrend>;
 
     /// Distance from each body [m] at time t.
     BodyDistances distances_at(time::EpochTDB t, const GcrfState& state,
@@ -233,7 +243,8 @@ private:
     double compute_distance(time::EpochTDB t, const GcrfState& state,
                             BodyType body) const;
 
-    /// Golden-section search of the minimum distance inside the step.
+    /// Golden-section search of the minimum distance inside the bracket of
+    /// the step.
     time::EpochTDB detect_approach_time(const ScanStep& step,
                                         BodyType body) const;
 

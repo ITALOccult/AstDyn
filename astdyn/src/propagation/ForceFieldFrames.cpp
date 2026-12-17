@@ -16,6 +16,17 @@ const CelestialBody PERTURBERS[] = {
     CelestialBody::MERCURY, CelestialBody::VENUS,   CelestialBody::EARTH,
     CelestialBody::MARS,    CelestialBody::JUPITER, CelestialBody::SATURN,
     CelestialBody::URANUS,  CelestialBody::NEPTUNE, CelestialBody::MOON};
+
+/// Switch of each planet in PERTURBERS, same order; the Moon has none.
+constexpr bool PropagatorSettings::*const PLANET_SWITCHES[] = {
+    &PropagatorSettings::perturb_mercury, &PropagatorSettings::perturb_venus,
+    &PropagatorSettings::perturb_earth,   &PropagatorSettings::perturb_mars,
+    &PropagatorSettings::perturb_jupiter, &PropagatorSettings::perturb_saturn,
+    &PropagatorSettings::perturb_uranus,  &PropagatorSettings::perturb_neptune};
+
+bool is_perturber_enabled(const PropagatorSettings& settings, int index) {
+    return index >= PLANET_COUNT || settings.*PLANET_SWITCHES[index];
+}
 }  // namespace
 
 Eigen::Matrix3d work_rotation(const PropagatorSettings& settings,
@@ -39,6 +50,7 @@ std::vector<PlanetPosition> planet_positions(
         settings.include_moon ? PLANET_AND_MOON_COUNT : PLANET_COUNT;
     std::vector<PlanetPosition> planets;
     for (int i = 0; i < count; ++i) {
+        if (!is_perturber_enabled(settings, i)) continue;
         const double gm =
             ephemeris::PlanetaryEphemeris::planet_gm(PERTURBERS[i]);
         const Eigen::Vector3d p_ssb =

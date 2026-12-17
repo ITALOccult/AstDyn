@@ -8,7 +8,6 @@
 #include "astdyn/time/TimeScale.hpp"
 #include "ResidualAnalysisFormat.hpp"
 #include <iomanip>
-#include <optional>
 #include <sstream>
 #include <cmath>
 
@@ -24,44 +23,9 @@ struct ArcsecResidual {
     double dec;
 };
 
-/// Line of sight from the observer @p observer_m to the asteroid at
-/// @p asteroid_m, and its residual against the observed position.
-ArcsecResidual residual_arcsec(const observations::OpticalObservation& o,
-                               const Eigen::Vector3d& asteroid_m,
-                               const Eigen::Vector3d& observer_m) {
-    Eigen::Vector3d rho_vec = asteroid_m - observer_m;
-
-    double rho = rho_vec.norm();
-    double ra_calc = std::atan2(rho_vec.y(), rho_vec.x());
-    double dec_calc =
-        std::asin(std::max(-1.0, std::min(1.0, rho_vec.z() / rho)));
-
-    double d_ra = o.ra.to_rad() - ra_calc;
-    while (d_ra > constants::PI) d_ra -= constants::TWO_PI;
-    while (d_ra < -constants::PI) d_ra += constants::TWO_PI;
-    double d_dec = o.dec.to_rad() - dec_calc;
-
-    return {d_ra * std::cos(dec_calc) * constants::RAD_TO_ARCSEC,
-            d_dec * constants::RAD_TO_ARCSEC};
-}
-
-/// The engines that compute a residual.
-struct ResidualEngines {
-    propagation::Propagator& propagator;
-    ResidualCalculator<core::GCRF>& calculator;
-};
-
-/// Residual of observation @p o at @p t_obs, or nothing without the observer
-/// position.
-std::optional<ArcsecResidual> observation_residual(
-    const physics::CartesianStateTyped<core::GCRF>& state,
-    const observations::OpticalObservation& o, time::EpochTDB t_obs,
-    const ResidualEngines& engines) {
-    auto state_at_t = engines.propagator.propagate_cartesian(state, t_obs);
-    auto obs_pos_opt = engines.calculator.get_observer_position(o);
-    if (!obs_pos_opt) return std::nullopt;
-    return residual_arcsec(o, state_at_t.position.to_eigen_si(),
-                           obs_pos_opt->to_eigen_si());
+ArcsecResidual arcsec_of(const ObservationResidual& residual) {
+    return {residual.residual_ra.to_arcsec(),
+            residual.residual_dec.to_arcsec()};
 }
 
 void write_row(std::stringstream& ss, std::size_t index, double mjd,
@@ -90,6 +54,12 @@ void write_footer(std::stringstream& ss, const OrbitValidationSummary& s) {
 OrbitValidationSummary rms_summary(double sum_sq_ra, double sum_sq_dec,
                                    std::size_t count) {
     OrbitValidationSummary summary;
+    summary.num_observations = static_cast<int>(count);
+    summary.mean_pos_error_km = NO_TRUTH_KM;
+    if (count == 0) {
+        summary.rms_ra = summary.rms_dec = summary.rms_total = 0.0;
+        return summary;
+    }
     summary.rms_ra = std::sqrt(sum_sq_ra / count);
     summary.rms_dec = std::sqrt(sum_sq_dec / count);
     summary.rms_total = std::sqrt((sum_sq_ra + sum_sq_dec) / (2.0 * count));
@@ -97,36 +67,35 @@ OrbitValidationSummary rms_summary(double sum_sq_ra, double sum_sq_dec,
 }
 
 OrbitValidationSummary empty_summary() {
-    OrbitValidationSummary summary;
-    summary.rms_ra = 0.0;
-    summary.rms_dec = 0.0;
-    summary.rms_total = 0.0;
+    OrbitValidationSummary summary = rms_summary(0.0, 0.0, 0);
     summary.report_text = "No observations to analyze.";
     return summary;
 }
 
 }  // namespace
 
+// The residuals are those of the fit (ResidualCalculator, with light
+// time). Up to 4.2.1 this report used the geometric direction at the
+// observation epoch: RMS 12.3" instead of 0.27" in RA on 90 observations
+// of (820987) 2015 BK290.
 OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     const physics::CartesianStateTyped<core::GCRF>& state,
     const std::vector<observations::OpticalObservation>& obs,
     std::shared_ptr<propagation::Propagator> propagator) {
     if (obs.empty()) return empty_summary();
     std::stringstream ss = report_header();
+    const ResidualCalculator<core::GCRF> calculator(
+        propagator->get_ephemeris(), propagator);
+    const auto residuals = calculator.compute_residuals(obs, state);
     double sum_sq_ra = 0.0, sum_sq_dec = 0.0;
-    ResidualCalculator<core::GCRF> residual_calc(propagator->get_ephemeris(),
-                                                 propagator);
-    for (size_t i = 0; i < obs.size(); ++i) {
-        time::EpochTDB t_obs = time::to_tdb(obs[i].time);
-        const auto r = observation_residual(state, obs[i], t_obs,
-                                            {*propagator, residual_calc});
-        if (!r) continue;
-        write_row(ss, i, t_obs.mjd(), *r);
-        sum_sq_ra += r->ra * r->ra;
-        sum_sq_dec += r->dec * r->dec;
+    for (std::size_t i = 0; i < residuals.size(); ++i) {
+        const ArcsecResidual r = arcsec_of(residuals[i]);
+        write_row(ss, i, time::to_tdb(residuals[i].time).mjd(), r);
+        sum_sq_ra += r.ra * r.ra;
+        sum_sq_dec += r.dec * r.dec;
     }
     OrbitValidationSummary summary =
-        rms_summary(sum_sq_ra, sum_sq_dec, obs.size());
+        rms_summary(sum_sq_ra, sum_sq_dec, residuals.size());
     write_footer(ss, summary);
     summary.report_text = ss.str();
     return summary;

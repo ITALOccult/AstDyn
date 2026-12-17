@@ -52,3 +52,46 @@ TEST(CloseApproach, BodyNearTheEarthIsDetectedWithDefaults) {
         has_earth = has_earth || ca.body == BodyType::EARTH;
     EXPECT_TRUE(has_earth) << found.size() << " approaches";
 }
+
+// A flyby of the Earth at 0.01 AU and 5 km/s is one approach, at the time
+// of the minimum. Up to 4.2.1 every day after the minimum with the distance
+// still below 0.05 AU was recorded again (17 entries for this flyby), and
+// a minimum in the step before the growing one was pinned to the step edge.
+TEST(CloseApproach, FlybyIsRecordedOnceAtTheMinimum) {
+    const char* path = std::getenv("ASTDYN_EPHEMERIS_PATH");
+    if (!path || !std::ifstream(path).good())
+        GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH not set";
+    auto ephemeris = std::make_shared<ephemeris::PlanetaryEphemeris>(
+        std::make_shared<ephemeris::DE441Provider>(path));
+    auto propagator = std::make_shared<propagation::Propagator>(
+        std::make_shared<propagation::RKF78Integrator>(0.1, 1e-12), ephemeris,
+        propagation::PropagatorSettings{});
+    const auto t_ca = time::EpochTDB::from_mjd(61010.3);
+    const auto earth =
+        ephemeris->getState(ephemeris::CelestialBody::EARTH, t_ca);
+    const Eigen::Vector3d r = earth.position.to_eigen_si();
+    const Eigen::Vector3d v = earth.velocity.to_eigen_si();
+    const Eigen::Vector3d out = r.normalized();
+    const Eigen::Vector3d along = v.cross(r).cross(out).normalized();
+    const Eigen::Vector3d p = r + out * 0.01 * 1.495978707e11;
+    const Eigen::Vector3d u = v + along * 5000.0;
+    const physics::CartesianStateTyped<core::GCRF> at_minimum(
+        t_ca, math::Vector3<core::GCRF, physics::Distance>::from_si(
+                  p.x(), p.y(), p.z()),
+        math::Vector3<core::GCRF, physics::Velocity>::from_si(
+            u.x(), u.y(), u.z()),
+        physics::GravitationalParameter::sun());
+    const auto t0 = time::EpochTDB::from_mjd(61000.0);
+    const auto start = propagator->propagate_cartesian(at_minimum, t0);
+
+    close_approach::CloseApproachSettings settings;
+    settings.bodies_to_check = {BodyType::EARTH};
+    close_approach::CloseApproachDetector detector(propagator, ephemeris,
+                                                   settings);
+    const auto found =
+        detector.detect(start, t0, time::EpochTDB::from_mjd(61030.0));
+
+    ASSERT_EQ(found.size(), 1u);
+    EXPECT_NEAR(found[0].time.mjd(), t_ca.mjd(), 0.01);
+    EXPECT_NEAR(found[0].distance, 0.01 * 1.495978707e11, 0.0005e11);
+}

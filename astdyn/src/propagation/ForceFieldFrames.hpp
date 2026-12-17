@@ -28,8 +28,8 @@ Eigen::Matrix3d work_rotation(const PropagatorSettings& settings,
 Eigen::Vector3d sun_barycentric_au(
     const ephemeris::PlanetaryEphemeris& ephemeris, time::EpochTDB t);
 
-/// Barycentric positions of the planets (and of the Moon when included),
-/// rotated by R_work into the working frame.
+/// Barycentric positions of the planets switched on by the perturb_* flags
+/// (and of the Moon when included), rotated by R_work into the working frame.
 std::vector<PlanetPosition> planet_positions(
     const PropagatorSettings& settings,
     ephemeris::EphemerisProvider& provider, time::EpochTDB t,

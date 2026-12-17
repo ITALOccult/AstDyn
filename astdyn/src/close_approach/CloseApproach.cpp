@@ -73,6 +73,11 @@ std::shared_ptr<PlanetaryEphemeris> ephemeris_or_default(
     return ephemeris ? ephemeris : std::make_shared<PlanetaryEphemeris>();
 }
 
+void require_forward_window(time::EpochTDB t_start, time::EpochTDB t_end) {
+    if (t_end.mjd() <= t_start.mjd())
+        throw std::invalid_argument("t_end must be > t_start");
+}
+
 BPlaneCoordinates zero_b_plane() {
     BPlaneCoordinates b_plane;
     b_plane.xi = 0.0;
@@ -109,7 +114,7 @@ CloseApproachDetector::BodyDistances CloseApproachDetector::distances_at(
     time::EpochTDB t, const GcrfState& state,
     const std::vector<BodyType>& bodies) const {
     BodyDistances distances;
-    for (auto b : bodies) distances[b] = compute_distance(t, state, b);
+    for (auto b : bodies) distances[b] = {compute_distance(t, state, b), true};
     return distances;
 }
 
@@ -117,9 +122,8 @@ CloseApproachDetector::BodyDistances CloseApproachDetector::distances_at(
 std::vector<CloseApproach> CloseApproachDetector::detect(
     const GcrfState& initial_state, time::EpochTDB t_start,
     time::EpochTDB t_end) {
+    require_forward_window(t_start, t_end);
     std::vector<CloseApproach> approaches;
-    if (t_end.mjd() <= t_start.mjd())
-        throw std::invalid_argument("t_end must be > t_start");
     const std::vector<BodyType> bodies = bodies_to_scan(settings_);
     double t = t_start.mjd();
     GcrfState prev_state = initial_state;
@@ -129,7 +133,8 @@ std::vector<CloseApproach> CloseApproachDetector::detect(
         time::EpochTDB t_next = time::EpochTDB::from_mjd(t_next_val);
         auto current_state =
             propagator_->propagate_cartesian(prev_state, t_next);
-        const ScanStep step{t, t_next, prev_state, current_state};
+        const ScanStep step{std::max(t - SEARCH_STEP_DAYS, t_start.mjd()), t,
+                            t_next, prev_state, current_state};
         for (auto b : bodies)
             check_body_approaches(b, step, prev_distances, approaches);
         t = t_next_val;
@@ -139,18 +144,22 @@ std::vector<CloseApproach> CloseApproachDetector::detect(
     return approaches;
 }
 
-// A local minimum: the distance grows again after being inside the
-// detection distance.
+// A local minimum: the distance, decreasing until the previous step, grows
+// again while inside the detection distance. Up to 4.2.1 the decreasing
+// part was not required, so every day after a minimum was recorded again.
 void CloseApproachDetector::check_body_approaches(
     BodyType body, const ScanStep& step, BodyDistances& prev_distances,
     std::vector<CloseApproach>& approaches) {
     if (!settings_.should_check_body(body)) return;
-    double d_curr = compute_distance(step.t_next, step.current_state, body);
-    double d_prev = prev_distances[body];
-    if (d_curr > d_prev && d_prev < settings_.detection_distance) {
+    const double d_curr =
+        compute_distance(step.t_next, step.current_state, body);
+    const BodyTrend previous = prev_distances[body];
+    const bool is_growing = d_curr > previous.distance_m;
+    if (is_growing && previous.is_approaching &&
+        previous.distance_m < settings_.detection_distance) {
         if (auto ca = approach_in(step, body)) approaches.push_back(*ca);
     }
-    prev_distances[body] = d_curr;
+    prev_distances[body] = {d_curr, !is_growing};
 }
 
 std::optional<CloseApproach> CloseApproachDetector::approach_in(
@@ -195,7 +204,7 @@ time::EpochTDB CloseApproachDetector::detect_approach_time(
             t, propagator_->propagate_cartesian(step.prev_state, t), body);
     };
     return time::EpochTDB::from_mjd(golden_section_minimum(
-        f, {step.t_prev_mjd, step.t_next.mjd()}, settings_.time_tolerance,
+        f, {step.t_bracket_mjd, step.t_next.mjd()}, settings_.time_tolerance,
         settings_.max_refinement_iter));
 }
 

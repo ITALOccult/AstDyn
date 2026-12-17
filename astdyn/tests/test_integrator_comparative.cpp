@@ -322,6 +322,30 @@ TEST(IntegratorComparative, GRKNIntegrateAtHitsTheEpochs) {
     }
 }
 
+// GRKN64 counts its force evaluations (six per attempted step) and its step
+// sizes; up to 4.2.1 num_function_evals and the step sizes stayed at zero.
+TEST(IntegratorComparative, GRKNCountsForceEvaluations) {
+    auto integrator = std::make_shared<propagation::GRKNIntegrator>(propagation::GRKNSettings{1e-13, 1.0});
+    int calls = 0;
+    const propagation::DerivativeFunction two_body = [&calls](double, const Eigen::VectorXd& y) {
+        ++calls;
+        Eigen::VectorXd dy(6);
+        const Eigen::Vector3d r = y.head<3>();
+        dy.head<3>() = y.tail<3>();
+        dy.tail<3>() = -0.0002959122082855911 * r / std::pow(r.norm(), 3);
+        return dy;
+    };
+    Eigen::VectorXd y0(6);
+    y0 << 2.5, 0.0, 0.0, 0.0, 0.0108, 0.001;
+    integrator->integrate(two_body, y0, 0.0, 400.0);
+    const auto& stats = integrator->statistics();
+    EXPECT_GT(stats.num_steps, 0);
+    EXPECT_EQ(stats.num_function_evals, calls);
+    EXPECT_EQ(stats.num_function_evals, 6 * (stats.num_steps + stats.num_rejected_steps));
+    EXPECT_GT(stats.min_step_size, 0.0);
+    EXPECT_GE(stats.max_step_size, stats.min_step_size);
+}
+
 // Gauss must not return an earlier state silently when it cannot go on.
 TEST(IntegratorComparative, GaussRefusesToStopEarlySilently) {
     propagation::PropagatorSettings s;

@@ -5,6 +5,7 @@
 #include "GRKNTrip.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <stdexcept>
 #include <string>
@@ -87,6 +88,15 @@ void check_step_limit(const IntegrationStatistics& stats, const Orbit& orbit,
             "GRKNIntegrator: more than 1e6 steps at t = " +
             std::to_string(orbit.t) + " before t = " +
             std::to_string(trip.t_end));
+}
+
+void count_accepted_step(IntegrationStatistics& stats, double h) {
+    const double size = std::abs(h);
+    stats.min_step_size = (stats.num_steps == 0)
+                              ? size
+                              : std::min(stats.min_step_size, size);
+    stats.max_step_size = std::max(stats.max_step_size, size);
+    stats.num_steps++;
 }
 
 void record_remaining(Trip& trip, const Orbit& orbit) {
