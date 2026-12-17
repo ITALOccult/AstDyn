@@ -376,6 +376,12 @@ struct DifferentialCorrectorSettings {
     bool compute_covariance = true;
     bool verbose = false;
     // line search and outlier-ramp parameters ...
+    std::vector<BlockVariance> block_variances;  // group weighting
+    int bias_groups = 0;                 // fitted TESS sector biases
+    bool carpino_rejection = false;      // engine default: true
+    bool carpino_keeps_gaia_fpr = false; // engine default: true
+    bool jackknife_covariance = false;   // engine default: true
+    int jackknife_min_groups = 10;
 };
 
 template <typename Frame>
@@ -391,7 +397,32 @@ struct DifferentialCorrectorResult {
 };
 \end{lstlisting}
 
-Defined in \texttt{orbit\_determination/DifferentialCorrector.hpp}. A complete, compiled setup is Example 3 in Chapter~\ref{ch:examples}. Initial orbit determination: \texttt{GaussIOD(ephem, settings).compute(observations)} (\texttt{orbit\_determination/GaussIOD.hpp}).
+Defined in \texttt{orbit\_determination/DifferentialCorrector.hpp} and \texttt{DifferentialCorrectorSettings.hpp}. The defaults of \texttt{DifferentialCorrectorSettings} are those of release 4.2.1 (ramp rejection, formal covariance); the engine and the pipeline fill them from the fit profile (Chapter~\ref{ch:weighting}). The result also holds \texttt{bias} and \texttt{bias\_sigma}, the fitted TESS sector biases and their sigmas (rad). A complete, compiled setup is Example 3 in Chapter~\ref{ch:examples}. Initial orbit determination: \texttt{GaussIOD(ephem, settings).compute(observations)} (\texttt{orbit\_determination/GaussIOD.hpp}).
+
+\subsection{astdyn::pipeline::FitOptions}
+
+Every choice of the orbit fit as one struct (\texttt{pipeline/FitOptions.hpp}); the defaults are the profile \texttt{italoccult}, \texttt{FitOptions::of(FitProfile::LEGACY)} gives the fit of release 4.2.1:
+
+\begin{lstlisting}[language=C++]
+struct FitOptions {
+    FitProfile profile = FitProfile::ITALOCCULT;
+    GaiaFprOptions gaia_fpr;        // source = ARCHIVE, cache_dir
+    WeightOptions weights;          // night_weighting = JPL,
+                                    // has_station_floor = true,
+                                    // group_weighting = OFF,
+                                    // station_weight_min = 1.0
+    DebiasingOptions debiasing;     // catalog = EGGL2020, eggl2020_table
+    CovarianceOptions covariance;   // is_jackknife = true,
+                                    // jackknife_min_groups = 10
+    RejectionOptions rejection;     // is_carpino = true,
+                                    // keeps_gaia_fpr = true
+    static FitOptions of(FitProfile profile);
+};
+FitOptions fit_options_of(const AstDynConfig& config);
+void apply_fit_options(const FitOptions& options, AstDynConfig& config);
+// Session::set_fit_options(const FitOptions&)
+// fit_observations(rwo_file, config): the observations refine_orbit fits
+\end{lstlisting}
 
 \section{High-Level Algorithms}
 

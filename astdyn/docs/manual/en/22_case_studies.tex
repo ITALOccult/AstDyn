@@ -71,7 +71,7 @@ orbit_determination::DifferentialCorrectorSettings settings;
 settings.max_iterations = 20;
 settings.convergence_tolerance = physics::Distance::from_au(1e-8); // default 1e-6 AU
 settings.reject_outliers = true;
-settings.outlier_sigma = 3.0; // Carpentry rejection
+settings.carpino_rejection = true; // as the engine (default: ramp)
 \end{lstlisting}
 
 \subsection{Iteration History}

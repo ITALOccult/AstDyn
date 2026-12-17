@@ -149,7 +149,7 @@ To ensure stability even when starting from poor initial orbit guesses (e.g., RM
 \begin{description}
     \item[Line Search (Step Limiting)] The correction is applied as $\mathbf{y}_0 + \alpha\Delta\mathbf{y}_0$, starting with $\alpha = 1$ and halving $\alpha$ (at most 5 times, never below $10^{-4}$) until the weighted RMS $\sqrt{\chi^2_{\text{red}}}$ decreases. If no step improves the fit at the first iteration the fit is declared not started and the initial orbit is kept; at later iterations it is taken as the minimum. This prevents "overshooting" into physically invalid regions due to linearity breakdown.
     
-    \item[Outlier Safety] Outlier rejection is disabled at the first iteration and while the RMS is very high ($\geq 1000$ arcsec); the rejection threshold then decreases from $10\sigma$ to $3\sigma$ over three iterations. This prevents the algorithm from discarding valid observations when the model is still far from convergence, allowing it to "walk" towards the solution first.
+    \item[Outlier Safety] With the ramp rejection (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings}) outlier rejection is disabled at the first iteration and while the RMS is very high ($\geq 1000$ arcsec); the rejection threshold then decreases from $10\sigma$ to $3\sigma$ over three iterations. This prevents the algorithm from discarding valid observations when the model is still far from convergence, allowing it to "walk" towards the solution first. The default of the engine is the rejection of Carpino et al.\ (2003), on the $\chi^2$ of each observation with a recovery threshold (Chapter~\ref{ch:weighting}).
 \end{description}
 
 \section{Algorithm}
@@ -174,7 +174,7 @@ The differential correction algorithm implemented in AstDyn is detailed below.
     \STATE Compute new RMS $\sigma_{post}$; flag outliers with the current threshold
     \STATE $k \leftarrow k+1$
 \UNTIL{Converged ($\|\Delta \mathbf{y}_0\| < 10^{-12}$ or $|\Delta\,\text{RMS}| < 0.001''$) OR $k \ge k_{max}$}
-\RETURN $\mathbf{y}_0^{(k)}$, Covariance $\mathbf{C} = \mathbf{N}^{-1}$
+\RETURN $\mathbf{y}_0^{(k)}$, Covariance $\mathbf{C} = \mathbf{N}^{-1}$ (formal) or the jackknife covariance
 \end{algorithmic}
 \end{algorithm}
 
@@ -206,7 +206,7 @@ The default maximum is 20 iterations (\texttt{DifferentialCorrectorSettings::\al
 
 \subsection{Empirical Weights}
 
-For RA/Dec observations:
+The weights AstDyn actually uses (station sigmas, night factors, station floors and factors, Gaia FPR covariances, catalogue debiasing) and the fit profiles that select them are described in Chapter~\ref{ch:weighting}. For RA/Dec observations:
 
 \begin{equation}
     w_{\alpha,i} = \frac{1}{\sigma_{\alpha,i}^2}, \quad w_{\delta,i} = \frac{1}{\sigma_{\delta,i}^2}
@@ -246,7 +246,7 @@ Diagonal elements: $\sigma_i = \sqrt{C_{ii}}$
 
 \textbf{Example} (asteroid with 100 observations over 30 days): \textit{[value not reproducible, removed 2026-12-05]}.
 
-In AstDyn the covariance is the unscaled $(\mathbf{H}^T \mathbf{W} \mathbf{H})^{-1}$ computed at the final state, in Cartesian coordinates of the fit frame.
+With \texttt{diffcorr.covariance: formal} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings}) the covariance is the unscaled $(\mathbf{H}^T \mathbf{W} \mathbf{H})^{-1}$ computed at the final state, in Cartesian coordinates of the fit frame. The default of the engine is the jackknife covariance over groups of observations (station and year, TESS sector), also unscaled, which falls back to the formal one with fewer than 10 groups (Chapter~\ref{ch:weighting}): the formal covariance assumes independent errors with the stated sigmas, and errors shared by a station or a sector make it too small.
 
 \subsection{Correlation}
 
@@ -346,10 +346,10 @@ Key points about differential correction:
     \item \textbf{Observation partials} computed via chain rule with STM
     \item \textbf{Geometric partials} relate RA/Dec to topocentric position
     \item \textbf{Convergence} when the correction or the RMS change becomes negligible (at most 20 iterations by default)
-    \item \textbf{Covariance matrix} $\mathbf{C} = \mathbf{N}^{-1}$ gives formal uncertainty
+    \item \textbf{Covariance matrix} $\mathbf{C} = \mathbf{N}^{-1}$ gives formal uncertainty; the engine uses by default a jackknife over groups of observations
     \item \textbf{RMS} indicates fit quality; target $<$1" for modern CCD
-    \item \textbf{Outlier rejection} with a threshold decreasing from $10\sigma$ to $3\sigma$, and a line search on each correction
+    \item \textbf{Outlier rejection} as Carpino et al.\ (2003) by default, or with a threshold decreasing from $10\sigma$ to $3\sigma$ (\texttt{legacy}), and a line search on each correction
 \end{enumerate}
 
-Next chapter covers residual analysis for quality assessment and outlier detection.
+The next chapter covers residual analysis for quality assessment and outlier detection; Chapter~\ref{ch:weighting} covers the weights, the rejection and the covariance used by the engine.
 

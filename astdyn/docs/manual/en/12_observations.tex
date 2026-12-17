@@ -360,15 +360,17 @@ Radar Doppler & -- & 1 mm/s \\
 \label{tab:obs_uncertainties}
 \end{table}
 
-In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.cpp}); \texttt{.rwo} files carry their own $\sigma$. Two corrections are then applied:
+In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.cpp}); \texttt{.rwo} files carry their own $\sigma$, which already include a night factor of AstDyS; Gaia FPR observations carry their full $(\alpha\cos\delta,\delta)$ covariance. With the default fit profile (\texttt{italoccult}) the engine then:
 \begin{itemize}
-    \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightlyDeweighting.cpp}): when a station has $N > 4$ observations in the same night, its $\sigma$ are multiplied by $\sqrt{N/4}$.
-    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[1, 10]$ (never narrowed: up to 4.2.1 the floor was 0.5, which halved the ellipse), for stations with at least 20 observations (\texttt{StationWeights.hpp}).
+    \item removes the AstDyS night factor from the \texttt{.rwo} sigmas and raises each sigma to the scatter of the residuals of its station (\emph{station floor});
+    \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightWeighting.cpp}): when a station has $N > 4$ observations in the same local night, its $\sigma$ are multiplied by $\sqrt{N/4}$ (the JPL rule; models \texttt{veres}, \texttt{astdys} and \texttt{correlated} are also available);
+    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): after a first fit, $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[1, 10]$ (never narrowed: up to 4.2.1 the floor was 0.5, which halved the ellipse; the \texttt{legacy} profile keeps 0.5), for stations with at least 20 observations (\texttt{StationWeights.hpp}).
 \end{itemize}
+The formulas, the catalogue debiasing of Eggl et al.\ (2020), the treatment of the Gaia FPR astrometry and the release-4.2.1 behaviour (\texttt{fit.profile: legacy}) are in Chapter~\ref{ch:weighting}.
 
 \subsection{Downweighting Outliers}
 
-AstDyn does not downweight outliers: it rejects them. At each iteration an observation is flagged if its normalized residual in RA or in Dec exceeds a threshold $k$, and flagged observations are excluded from the normal equations. The threshold starts at $k = 10$ and decreases linearly to $k = 3$ over three iterations (\texttt{DifferentialCorrector.hpp}, \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps}). Rejection is suspended while the RMS exceeds 1000 arcsec. Flags are recomputed at every iteration, so a rejected observation can be readmitted.
+AstDyn does not downweight outliers: it rejects them. By default (Chapter~\ref{ch:weighting}) the rejection follows Carpino et al.\ (2003): at every iteration an observation with $\chi^2 = \zeta_\alpha^2 + \zeta_\delta^2 > 8$ is excluded from the normal equations and a rejected one is readmitted when $\chi^2 < 7$; the Gaia FPR observations (code 258) are never rejected (\texttt{diffcorr.carpino\_keeps\_gaia}). With \texttt{diffcorr.outlier\_rejection: ramp} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings} for programs that call the corrector directly) an observation is flagged if its normalized residual in RA or in Dec exceeds a threshold $k$ that starts at $k = 10$ and decreases linearly to $k = 3$ over three iterations (\texttt{DifferentialCorrector.hpp}, \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps}); this rejection is suspended at the first iteration and while the RMS exceeds 1000 arcsec. In both cases flags are recomputed at every iteration, so a rejected observation can be readmitted.
 
 \section{Observation Partials}
 

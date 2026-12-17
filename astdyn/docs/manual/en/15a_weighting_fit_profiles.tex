@@ -1,0 +1,547 @@
+\chapter{Observation Weighting and Fit Profiles}
+\label{ch:weighting}
+\sloppy
+
+\section{Introduction}
+
+The orbit of an asteroid is only as good as the weights of its observations. Chapter~\ref{ch:differential_correction} describes the least-squares machinery; this chapter describes what is done to the observations before and during the fit: where their sigmas come from, how the errors shared by the observations of one night or one station are taken into account, how the star catalogue biases are removed, which observations are rejected, and how the covariance of the result is estimated. It ends with the validation of the default choices against occultations that were actually observed (Section~\ref{sec:weighting_validation}).
+
+Every choice is a configuration key of its own (\texttt{diffcorr.*}) and a field of \texttt{astdyn::\allowbreak{}pipeline::\allowbreak{}FitOptions}. The key \texttt{fit.profile} sets all of them at once (Section~\ref{sec:fit_profiles}); a single key, when given, overrides the profile. The values quoted in this chapter are the defaults found in the source code: \texttt{include/\allowbreak{}astdyn/\allowbreak{}AstDynEngineTypes.hpp} (\texttt{AstDynConfig}), \texttt{include/\allowbreak{}astdyn/\allowbreak{}pipeline/\allowbreak{}FitOptions.hpp}, \texttt{src/\allowbreak{}engine/\allowbreak{}FitProfile.cpp} and the files named in each section.
+
+The defaults described here apply to the engine (\texttt{AstDynEngine}), to the pipeline (\texttt{astdyn::\allowbreak{}pipeline::\allowbreak{}Session}, \texttt{refine\_orbit}) and to \texttt{ioccultcalc}. A program that calls \texttt{DifferentialCorrector} directly gets the defaults of \texttt{DifferentialCorrectorSettings}, which are those of release 4.2.1: ramp rejection and formal covariance (\texttt{carpino\_\allowbreak{}rejection = false}, \texttt{jackknife\_\allowbreak{}covariance = false}).
+
+\section{The Path of an Observation Through the Fit}
+\label{sec:weighting_path}
+
+In the order in which the code applies them (\texttt{src/\allowbreak{}pipeline/\allowbreak{}OrbitRefinement.cpp}, \texttt{src/\allowbreak{}engine/\allowbreak{}ObservationTreatment.cpp}, \texttt{src/\allowbreak{}engine/\allowbreak{}AstDynEngineFit.cpp}):
+
+\begin{enumerate}
+    \item \textbf{Reading.} The AstDyS \texttt{.rwo} file gives positions with the FCCT14 catalogue bias already subtracted and sigmas that include AstDyS's own night factor (Section~\ref{sec:weighting_station_sigmas}). The newer observations of the MPC file \texttt{<stem>.mpc} receive $\sigma = 0.5''$ (\texttt{MPC\_\allowbreak{}DEFAULT\_\allowbreak{}SIGMA\_\allowbreak{}ARCSEC}) unless a station weight table or the ADES uncertainties are configured. The Gaia FPR astrometry is added with its full covariance (Section~\ref{sec:weighting_gaia}); Gaia records of the \texttt{.rwo} or \texttt{.mpc} at the epoch of an FPR record are replaced by it.
+    \item \textbf{Station sigmas.} With a night model other than \texttt{veres}, the AstDyS night factor is removed from the \texttt{.rwo} sigmas, or (\texttt{diffcorr.station\_\allowbreak{}sigmas: veres2017}) every sigma is replaced by the value of Vere\v{s} et al.\ (2017).
+    \item \textbf{Catalogue debiasing}: FCCT14 kept, replaced by Eggl et al.\ (2020), or removed (Section~\ref{sec:weighting_debiasing}).
+    \item \textbf{TESS sector bias} subtracted, when a table is configured (Section~\ref{sec:weighting_tess}).
+    \item \textbf{Arc}: only the observations of the last \texttt{diffcorr.obs\_\allowbreak{}years} years (or \texttt{window\_days}) before the epoch of the orbit, when set.
+    \item \textbf{Station floor}: the scatter of the residuals of each station for the starting orbit, below which no sigma may go (Section~\ref{sec:weighting_floor}).
+    \item \textbf{Night factor} (Section~\ref{sec:weighting_night}).
+    \item \textbf{Jackknife groups} assigned, when the jackknife covariance is on (Section~\ref{sec:weighting_jackknife}).
+    \item \textbf{First fit}, with Carpino's rejection or the ramp (Section~\ref{sec:weighting_rejection}).
+    \item \textbf{Second fit} with per-station factors measured on the residuals of the first (Section~\ref{sec:weighting_station_factors}); optionally a third pass with group weights (Section~\ref{sec:weighting_groups}).
+    \item \textbf{Covariance}: jackknife over groups of observations, or formal.
+\end{enumerate}
+
+The fitted orbit replaces the starting one only if the fit converges; the covariance of the same fit then replaces the covariance imported from the \texttt{.eq1} file.
+
+\section{Fit Profiles}
+\label{sec:fit_profiles}
+
+\texttt{fit.profile} (command line \texttt{-{}-fit-profile}) is \texttt{italoccult} (default) or \texttt{legacy}. \texttt{legacy} gives the fit of release 4.2.1 bit for bit: this was checked on (9091) and (420248) against the build of the 4.2.1 code (commit \texttt{0add16c}), where only the time of the computation in the output changed. \texttt{italoccult} is the treatment chosen on the observed conjunctions of Occult4 (Section~\ref{sec:weighting_validation}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Key (\texttt{diffcorr.})} & \textbf{\texttt{italoccult}} & \textbf{\texttt{legacy}} \\
+\midrule
+\texttt{gaia\_fpr} & \texttt{archive} & \texttt{companion} \\
+\texttt{night\_\allowbreak{}weighting} & \texttt{jpl} & \texttt{veres} \\
+\texttt{station\_\allowbreak{}floor} & \texttt{true} & \texttt{true} (no effect) \\
+\texttt{station\_\allowbreak{}weight\_\allowbreak{}min} & 1 & 0.5 \\
+\texttt{catalog\_\allowbreak{}debiasing} & \texttt{eggl2020} & \texttt{fcct14} \\
+\texttt{covariance} & \texttt{jackknife} & \texttt{formal} \\
+\texttt{outlier\_\allowbreak{}rejection} & \texttt{carpino} & \texttt{ramp} \\
+\texttt{carpino\_\allowbreak{}keeps\_\allowbreak{}gaia} & \texttt{true} & \texttt{false} (no effect) \\
+\texttt{group\_\allowbreak{}weighting} & \texttt{off} & \texttt{off} \\
+\bottomrule
+\end{tabular}
+\caption{The choices set by \texttt{fit.profile} (\texttt{src/\allowbreak{}engine/\allowbreak{}FitProfile.cpp}).}
+\label{tab:fit_profiles}
+\end{table}
+
+The profile does not set the other keys of the fit, whose defaults are the same in both profiles:
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+\textbf{Key (\texttt{diffcorr.})} & \textbf{Default} & \textbf{Meaning} \\
+\midrule
+\texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}cache} & \texttt{\textasciitilde/\allowbreak{}.ioccultcalc/\allowbreak{}gaia\_\allowbreak{}fpr} & cache of the Gaia FPR files \\
+\texttt{jackknife\_\allowbreak{}min\_\allowbreak{}groups} & 10 & below it, formal covariance \\
+\texttt{tess\_\allowbreak{}sector\_\allowbreak{}bias} & empty & table of TESS sector biases \\
+\texttt{station\_\allowbreak{}sigmas} & \texttt{astdys} & or \texttt{veres2017} \\
+\texttt{batch\_\allowbreak{}deweighting} & \texttt{true} & night factor on or off \\
+\texttt{station\_\allowbreak{}weights} & \texttt{true} & second pass with station factors \\
+\texttt{use\_\allowbreak{}rwo\_\allowbreak{}selection} & \texttt{false} & fit like AstDyS \\
+\texttt{reported\_\allowbreak{}uncertainties} & \texttt{false} & ADES sigmas of the newer MPC data \\
+\bottomrule
+\end{tabular}
+\caption{Keys of the fit not set by the profile.}
+\label{tab:fit_other_keys}
+\end{table}
+
+On the command line each key has its option: \texttt{-{}-gaia-fpr}, \texttt{-{}-gaia-fpr-cache}, \texttt{-{}-night-weighting}, \texttt{-{}-station-floor on|off}, \texttt{-{}-station-weight-min}, \texttt{-{}-catalog-debiasing}, \texttt{-{}-fit-covariance}, \texttt{-{}-jackknife-min-groups}, \texttt{-{}-outlier-rejection}, \texttt{-{}-carpino-keeps-gaia on|off}, \texttt{-{}-group-weighting}. A key set in the configuration file wins over the command line.
+
+In C++ the same choices are one struct:
+
+\begin{lstlisting}[language=C++]
+using namespace astdyn::pipeline;
+Session session(options);              // configuration file, if any
+FitOptions fit = fit_options_of(session.config());
+fit.covariance.is_jackknife = false;   // one choice changed
+session.set_fit_options(fit);
+// the fit of release 4.2.1:
+FitOptions old = FitOptions::of(astdyn::FitProfile::LEGACY);
+\end{lstlisting}
+
+\texttt{FitOptions} groups the choices as \texttt{gaia\_fpr} (source, cache), \texttt{weights} (night model, floor, group weighting, smallest station factor), \texttt{debiasing}, \texttt{covariance} (jackknife, minimum groups) and \texttt{rejection} (Carpino, Gaia exempt). The Python module exposes the same struct (\texttt{FitOptions}, \texttt{AstDynEngine.fit\_\allowbreak{}options}). A program that runs the fit itself can take from \texttt{astdyn::\allowbreak{}pipeline::\allowbreak{}fit\_\allowbreak{}observations(rwo\_\allowbreak{}file, config)} the same list of observations that \texttt{refine\_orbit} fits: the \texttt{.rwo}, the newer MPC observations and the Gaia FPR astrometry, without duplicates.
+
+\section{Station Sigmas}
+\label{sec:weighting_station_sigmas}
+
+\subsection{The AstDyS night factor}
+
+AstDyS writes in the \texttt{.rwo} the sigma of the station multiplied by $\sqrt{N}$, where $N$ is the number of observations of that station on the same UTC date (\texttt{AstDysNightSigmas.hpp}): on \texttt{pompeja\_\allowbreak{}203.rwo} and \texttt{820987.rwo}, 4740 of 4786 sigmas are the station value times $\sqrt{N}$ counted that way (station T05: $0.6''$ is written $1.039''$ with 3 observations a night and $1.200''$ with 4). A night model applied on top would count the same correlation twice. Every model except \texttt{veres} therefore starts from
+\begin{equation}
+    \sigma_i^{\text{station}} = \frac{\sigma_i^{\text{rwo}}}{\sqrt{N_d}}, \qquad N_d \ge 2,
+\end{equation}
+where $N_d$ counts all the \texttt{.rwo} observations of the station on that UTC date, selected or not, as AstDyS does. Only observations read from a \texttt{.rwo} and without a full covariance are changed.
+
+\subsection{The sigmas of Vere\v{s} et al.\ (2017)}
+
+With \texttt{diffcorr.station\_\allowbreak{}sigmas: veres2017} every observation receives instead the a~priori sigma that JPL uses, from Tables 2--5 of Vere\v{s} et al.\ (2017) (\texttt{VeresWeights.cpp}, \texttt{VeresWeightsTables.hpp}): the station values of the major surveys and follow-up observers (for some stations depending on epoch and star catalogue), $1.0''$ for other CCD observations reduced with a star catalogue and $1.5''$ without one, and the values of the observing technique (MPC note~2) for the rest. Photographic observations get $10''$ before 1890, $5''$ to 1950 and $2.5''$ after. The same value is used for $\alpha\cos\delta$ and $\delta$. Two kinds of observation keep their own sigma: those whose source gives them no weight ($\sigma \ge 100''$, the ``999'' of the \texttt{.rwo}) and the Gaia FPR observations (code 258), which keep their sigmas and their RA--Dec correlation. With \texttt{veres2017} the station floor is not computed; the night factor still applies. The default is \texttt{astdys}.
+
+\section{Station Floor}
+\label{sec:weighting_floor}
+
+With \texttt{diffcorr.station\_\allowbreak{}floor: true} (default) and a night model other than \texttt{veres}, the residuals of the starting orbit give the scatter of each station $k$ in each calendar year $y$ (\texttt{StationWeightTable}, \texttt{AstDynEngine::\allowbreak{}station\_\allowbreak{}scatter}):
+\begin{equation}
+    s_{k,y}^{\alpha} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (\Delta\alpha_i\cos\delta_i)^2}, \qquad
+    s_{k,y}^{\delta} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} \Delta\delta_i^2},
+\end{equation}
+over the residuals with $|\Delta\alpha\cos\delta| \le 3''$ and $|\Delta\delta| \le 3''$. A year with fewer than 20 such residuals takes the value of all the years of the station; a station with fewer than 20 in all has no floor. Each sigma is then raised to the floor,
+\begin{equation}
+    \sigma_i \leftarrow \max\left(\sigma_i,\ s_{k(i),y(i)}\right),
+\end{equation}
+coordinate by coordinate, before the night factor. The floor exists because, once the AstDyS night factor is removed, the TESS points (C57) keep about $0.55''$ against a real scatter of $1$--$3''$: on (89776) and (33272) the 3-sigma rejection then dropped 120--150 of them and moved the orbit by 80--120~km (\texttt{NightWeighting.hpp}).
+
+\section{Night Weighting}
+\label{sec:weighting_night}
+
+Observations taken by one station in one night share errors (catalogue zone, timing, reduction), so $N$ of them do not carry $N$ independent pieces of information. With \texttt{diffcorr.batch\_\allowbreak{}deweighting: true} (default) both sigmas of each observation are multiplied by a factor $f(N)$, $N$ being the number of observations of its station in its night (\texttt{NightWeighting.cpp}, \texttt{NightlyDeweighting.cpp}):
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{\texttt{night\_\allowbreak{}weighting}} & \textbf{starting sigmas} & \textbf{night} & \textbf{factor $f(N)$} \\
+\midrule
+\texttt{veres} (\texttt{legacy}) & as read & UTC day & $\sqrt{N/4}$ for $N>4$ \\
+\texttt{jpl} (default) & station & local night & $\sqrt{N/4}$ for $N>4$ \\
+\texttt{astdys} & station & UTC day & $\sqrt{N}$ \\
+\texttt{correlated} & station & local night & $\sqrt{1+(N-1)\rho}$ \\
+\bottomrule
+\end{tabular}
+\caption{Night models.}
+\label{tab:night_models}
+\end{table}
+
+The rule $\sigma\sqrt{N/4}$ for $N > 4$ is the one of Vere\v{s} et al.\ (2017) used by JPL; the code applies it exactly in this form, with $N$ the count of the night and the factor 1 for $N \le 4$. In \texttt{veres} it is applied to the sigmas as read, AstDyS night factor included (AstDyn up to release 4.2.1).
+
+A \emph{local night} runs from noon to noon in the local solar time of the observatory:
+\begin{equation}
+    n = \left\lfloor \text{MJD}_{\text{UTC}} + \frac{\lambda}{2\pi} - \frac{1}{2} \right\rfloor,
+\end{equation}
+with $\lambda$ the east longitude of the station, so that an evening in Europe and the morning after are one night. A station without coordinates in the observatory catalogue (a spacecraft, or an unknown code) falls back to the UTC day $\lfloor \text{MJD}_{\text{UTC}}\rfloor$.
+
+In \texttt{correlated}, $\rho$ is the correlation of the residuals of one night of the station and year, measured by the station weight table \texttt{diffcorr.station\_\allowbreak{}weight\_\allowbreak{}table},
+\begin{equation}
+    \rho = \frac{\sum_{\text{nights}}\sum_{i \ne j} r_i r_j \,/\, \sum_{\text{nights}} N(N-1)}{\sum r_i^2 / n},
+\end{equation}
+clamped to $[0, 1]$, separately in $\alpha\cos\delta$ and $\delta$. With fewer than 50 same-night pairs, or without a table, $\rho = 0.25$: a night is then worth at most $1/\rho = 4$ observations, the limit of the $\sqrt{N/4}$ rule. The night mean of $N$ observations with errors of variance $\sigma^2$ and correlation $\rho$ has variance $\sigma^2(1+(N-1)\rho)/N$, which is what the factor gives to each of them.
+
+The Gaia FPR observations enter the normal equations through their own covariance matrix (Section~\ref{sec:weighting_gaia}); the night factor and the floor, which act on the scalar sigmas, do not change their weight.
+
+\section{Station Factors}
+\label{sec:weighting_station_factors}
+
+With \texttt{diffcorr.station\_\allowbreak{}weights: true} (default) the fit is run twice (\texttt{StationWeights.cpp}). After the first fit, for each station with at least 20 accepted observations (40 normalised residuals, $\alpha$ and $\delta$ together), the factor
+\begin{equation}
+    f_k = \operatorname{clamp}\left(\sqrt{\frac{\operatorname{median}_i\, z_i^2}{0.4549}},\ f_{\min},\ 10\right)
+\end{equation}
+is applied to its sigmas, where $z_i$ are the normalised residuals and $0.4549$ is the median of a $\chi^2$ distribution with one degree of freedom: a robust variance component, insensitive to a few outliers. $f_{\min}$ is \texttt{diffcorr.station\_\allowbreak{}weight\_\allowbreak{}min}: 1 in \texttt{italoccult}, so that the residuals can only widen the sigmas of a station; 0.5 in \texttt{legacy}. With 0.5 the a~priori sigmas of most stations were halved and the uncertainty ellipse came out about half as wide as AstDyS's on the same observations; on 24 OWC events only 54\% of the tracks fell within $1\sigma$ of JPL's, 75\% with the minimum at 1 (\texttt{StationWeights.hpp}). Observations with a full covariance (Gaia) are not rescaled. The second fit starts from the solution of the first and replaces it only if it converges.
+
+\section{Catalogue Debiasing}
+\label{sec:weighting_debiasing}
+
+Observations reduced against older star catalogues carry the zonal errors of the catalogue. The \texttt{.rwo} of AstDyS gives positions already corrected with the FCCT14 tables (Farnocchia et al.\ 2015), and the correction in its ``Bias'' columns. \texttt{diffcorr.catalog\_\allowbreak{}debiasing} chooses (\texttt{CatalogDebiasing.cpp}, \texttt{ObservationTreatment.cpp}):
+
+\begin{itemize}
+    \item \texttt{eggl2020} (default): the FCCT14 correction of the \texttt{.rwo} is added back and the one of Eggl et al.\ (2020), used by JPL, is subtracted. The table is \texttt{bias.dat} from \texttt{ssd.jpl.nasa.gov/\allowbreak{}ftp/\allowbreak{}ssd/\allowbreak{}debias/\allowbreak{}debias\_\allowbreak{}2018.tgz} (by default \texttt{\textasciitilde/\allowbreak{}.ioccultcalc/\allowbreak{}debias/\allowbreak{}bias.dat}, installed by \texttt{ioccultcalc\_\allowbreak{}setup.py -{}-debias}); a path given instead of the name selects \texttt{eggl2020} with that file. When the file is missing the fit keeps FCCT14 and says so once.
+    \item \texttt{fcct14} (\texttt{legacy}): the positions of the \texttt{.rwo} as they are.
+    \item \texttt{none}: the FCCT14 correction added back, no debiasing.
+\end{itemize}
+
+The table of Eggl et al.\ (2020) gives, for each star catalogue (MPC letter) and each pixel of a HEALPix grid (G\'orski et al.\ 2005) in RING ordering, the offsets $(A_\alpha, A_\delta)$ of the catalogue from Gaia DR2 at J2000.0 in arcsec ($A_\alpha$ includes the $\cos\delta$ factor) and their drifts $(\mu_\alpha, \mu_\delta)$ in mas/yr. The file read by the code (header of \texttt{bias.dat}, version 3.0 of 21 September 2018) has $N_{\text{side}} = 64$ and 26 catalogues. For an observation at time $t$ in the pixel that contains its position,
+\begin{align}
+    \Delta_\alpha &= A_\alpha + \frac{t - \text{J2000.0}}{365.25\ \text{d}}\,\frac{\mu_\alpha}{1000}, &
+    \Delta_\delta &= A_\delta + \frac{t - \text{J2000.0}}{365.25\ \text{d}}\,\frac{\mu_\delta}{1000}, \\
+    \alpha &\leftarrow \alpha - \frac{\Delta_\alpha}{\cos\delta}, &
+    \delta &\leftarrow \delta - \Delta_\delta .
+\end{align}
+Observations whose catalogue is not in the table, or whose catalogue letter is blank (Gaia FPR among them), are not changed. The FCCT14 tables of Farnocchia et al.\ (2015) succeed the debiasing of Chesley, Baer \& Monet (2010).
+
+\section{TESS Sector Bias}
+\label{sec:weighting_tess}
+
+The astrometry of TESS (station C57) has, in some sectors, a bias common to all the asteroids observed in it: $0.15$--$0.35''$, mostly in declination (\texttt{TessSectorBias.hpp}). \texttt{diffcorr.tess\_\allowbreak{}sector\_\allowbreak{}bias} names a CSV table with one line per sector (sector, start and end MJD UTC, bias in $\alpha\cos\delta$ and $\delta$ in arcsec, one header line). For every C57 observation within a sector,
+\begin{equation}
+    \alpha \leftarrow \alpha - \frac{b_\alpha}{\cos\delta}, \qquad \delta \leftarrow \delta - b_\delta .
+\end{equation}
+The table holds the bias of the sector, zero where it is not beyond three standard errors; the larger bias of each asteroid of its own is left to the weights. The default is empty: no correction.
+
+\section{Gaia FPR Astrometry}
+\label{sec:weighting_gaia}
+
+The Gaia Focused Product Release (Gaia Collaboration, David et al.\ 2023) extends the asteroid astrometry of Gaia DR3 (Gaia Collaboration, Tanga et al.\ 2023) over a longer time span (table \texttt{gaiafpr.sso\_\allowbreak{}observation}). Neither the MPC nor AstDyS distribute it, and JPL uses it.
+
+\subsection{Source and cache}
+
+\texttt{diffcorr.gaia\_\allowbreak{}fpr} chooses the source (\texttt{GaiaFprObservations.cpp}, \texttt{GaiaFprArchive.cpp}):
+\begin{itemize}
+    \item \texttt{archive} (default; \texttt{on} is a synonym): the file \texttt{<stem>\_\allowbreak{}gaia\_\allowbreak{}fpr.csv} beside the \texttt{.rwo} when it exists; else, for a numbered asteroid, the cache file \texttt{<cache>/\allowbreak{}<number>\_\allowbreak{}gaia\_\allowbreak{}fpr.csv} (cache \texttt{diffcorr.gaia\_\allowbreak{}fpr\_\allowbreak{}cache}, default \texttt{\textasciitilde/\allowbreak{}.ioccultcalc/\allowbreak{}gaia\_\allowbreak{}fpr}); else the file is downloaded into the cache from the synchronous TAP service of the ESA Gaia archive (\texttt{https:/\allowbreak{}/\allowbreak{}gea.esac.esa.int/\allowbreak{}tap-server/\allowbreak{}tap/\allowbreak{}sync}) with the ADQL query
+\begin{verbatim}
+SELECT * FROM gaiafpr.sso_observation
+WHERE number_mp=<number> ORDER BY epoch_utc
+\end{verbatim}
+    (timeout 300~s). A reply is accepted only if it is a CSV of the archive (first column \texttt{solution\_id}); it is written beside the cache file and renamed, so an interrupted download never leaves a truncated file. The FPR is a closed release: a cached file is never downloaded again, and an asteroid without FPR observations is cached as a header-only table.
+    \item \texttt{companion} (\texttt{legacy}): only the file beside the \texttt{.rwo}.
+    \item \texttt{off}: no Gaia FPR.
+\end{itemize}
+In off-line mode, or when the archive cannot be reached, an asteroid that is not in the cache is fitted without Gaia, and the program says so. Unnumbered asteroids are never downloaded. Gaia records (code 258) already in the \texttt{.rwo} or \texttt{.mpc} at the epoch of an FPR record, to $10^{-6}$~d, are replaced by the FPR record. The file can also be downloaded by hand with \texttt{tools/\allowbreak{}scarica\_\allowbreak{}gaia\_\allowbreak{}sso.py}.
+
+\subsection{Covariance of a Gaia observation}
+
+Records flagged \texttt{is\_rejected} are skipped (\texttt{GaiaSSOReader.cpp}). Each observation is reduced from the geocentric position of Gaia given in the record, with the full covariance of $(\alpha\cos\delta, \delta)$:
+\begin{equation}
+    \mathbf{C} = N_t\,\mathbf{C}_{\text{sys}} + \mathbf{C}_{\text{rand}}, \qquad
+    \mathbf{C}_x = \begin{pmatrix} \sigma_{\alpha,x}^2 & \rho_x\sigma_{\alpha,x}\sigma_{\delta,x} \\ \rho_x\sigma_{\alpha,x}\sigma_{\delta,x} & \sigma_{\delta,x}^2 \end{pmatrix},
+\end{equation}
+from the columns \texttt{ra\_error\_}$x$, \texttt{dec\_error\_}$x$ (mas) and \texttt{ra\_\allowbreak{}dec\_\allowbreak{}correlation\_\allowbreak{}}$x$, $x \in \{\text{random}, \text{systematic}\}$. $N_t$ is the number of accepted records of the same transit (\texttt{transit\_id}): the systematic error is common to the CCD observations of one transit, and multiplying it by $N_t$ counts it once per transit, as the night factor does for a night. A transit measures to about 2~mas along the scan and about 500~mas across it, a correlation of about $-0.99999$ in $(\alpha, \delta)$ that independent sigmas would discard (\texttt{Observation.hpp}).
+
+The covariance enters the least squares exactly: the residual pair and the two rows of the design matrix are multiplied by $\mathbf{L}^{-1}$, with $\mathbf{C} = \mathbf{L}\mathbf{L}^T$ (Cholesky), so that $\mathbf{r}^T\mathbf{C}^{-1}\mathbf{r}$ becomes a plain sum of squares (\texttt{whitening\_\allowbreak{}matrix}, \texttt{Residuals.hpp}). The normalised residuals and the $\chi^2$ of a Gaia observation are those of the whitened pair.
+
+\subsection{Effect}
+
+On the same 8 Occult4 events, with the JPL night model and the station floor, the median cross-track error of the prediction against the observed conjunction went from 19.1~km without Gaia FPR to 1.0~km with it, the along-track one from 36.5 to 8.1~km (\texttt{GaiaFprArchive.hpp} and the bench summary of 17 December 2026). All the weighting benches run before that date had been run without Gaia FPR, because the \texttt{.rwo} of AstDyS and the MPC data do not contain it.
+
+\section{Outlier Rejection}
+\label{sec:weighting_rejection}
+
+\subsection{Carpino et al.\ (2003)}
+
+With \texttt{diffcorr.outlier\_\allowbreak{}rejection: carpino} (default) the rejection follows Carpino, Milani \& Chesley (2003), as JPL and AstDyS do (\texttt{BlockNormalEquations.hpp}). At every iteration, from the first, each observation has
+\begin{equation}
+    \chi_i^2 = z_{\alpha,i}^2 + z_{\delta,i}^2 ,
+\end{equation}
+with $z$ the residuals normalised by the a~priori sigmas (whitened for Gaia). An accepted observation is rejected when $\chi_i^2 > 8$; a rejected one comes back when $\chi_i^2 < 7$. The gap between the two thresholds keeps an observation from flipping at every iteration. Carpino et al.\ compute $\chi^2$ with the covariance of the residual, which includes the uncertainty of the fitted orbit; AstDyn uses the a~priori covariance of the observation alone.
+
+With \texttt{diffcorr.carpino\_\allowbreak{}keeps\_\allowbreak{}gaia: true} (default) the Gaia FPR observations (code 258) are never rejected. Their sigmas of a few mas put their $\chi^2$ over the threshold as soon as the rest of the orbit is a few mas off: on (316) Goberta the rejection set aside about 430 Gaia observations and the track moved 53~km from the chords (Table~\ref{tab:goberta}).
+
+\subsection{Ramp (legacy)}
+
+With \texttt{ramp} (profile \texttt{legacy}) an observation is rejected when $|z_\alpha| > k$ or $|z_\delta| > k$, from the second iteration on and only while the RMS is below $1000''$. The threshold decreases linearly over \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps} = 3 iterations from \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma} = 10 to \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma} = 3:
+\begin{equation}
+    k(i) = k_{\max} + \min\left(1, \frac{i}{3}\right)(k_{\min} - k_{\max}),
+\end{equation}
+with $i$ the iteration index starting at 0. The flags are recomputed at every iteration.
+
+\section{Jackknife Covariance}
+\label{sec:weighting_jackknife}
+
+The formal covariance $(\mathbf{A}^T\mathbf{W}\mathbf{A})^{-1}$ holds when the errors are independent with the stated sigmas. Errors shared by a station in a year, or by a TESS sector, make it too small: on (519) the track moves by 27~km without the 2017 observations of T05, with a formal sigma of 16~km (\texttt{JackknifeCovariance.hpp}). With \texttt{diffcorr.covariance: jackknife} (default) the covariance comes from the spread of the solutions that leave out one group of observations at a time, the delete-a-group jackknife (Efron 1982).
+
+\paragraph{Groups} (\texttt{JackknifeGroups.cpp}). An observation belongs to the group of its station and calendar year when that station-year has at least 30 observations, otherwise to the group of its station (all years together). TESS (C57) observations are grouped by sector: a pause longer than 5~days between consecutive C57 observations starts a new sector.
+
+\paragraph{Estimate.} Let $\mathbf{N} = \mathbf{A}^T\mathbf{W}\mathbf{A}$ and $\mathbf{g} = \mathbf{A}^T\mathbf{W}\mathbf{b}$ be the normal matrix and right-hand side at the converged orbit, over the accepted observations, and $\mathbf{N}_{(j)}$, $\mathbf{g}_{(j)}$ the same with zero weight on the rows of group $j$ (including, when present, the shared-error blocks and the bias prior of Section~\ref{sec:weighting_groups}). The solution is linear around the converged one, so no refit is needed:
+\begin{align}
+    \mathbf{s}_j &= \mathbf{N}_{(j)}^{-1}\mathbf{g}_{(j)} - \mathbf{N}^{-1}\mathbf{g}, \qquad j = 1,\dots,M, \\
+    \bar{\mathbf{s}} &= \frac{1}{M}\sum_{j}\mathbf{s}_j, \qquad
+    \mathbf{C}_{\text{jk}} = \frac{M-1}{M}\sum_{j=1}^{M}(\mathbf{s}_j - \bar{\mathbf{s}})(\mathbf{s}_j - \bar{\mathbf{s}})^T .
+\end{align}
+With fewer than $M_{\min}$ groups (\texttt{diffcorr.jackknife\_\allowbreak{}min\_\allowbreak{}groups}, default 10) the spread cannot fill the six dimensions of the state and the covariance stays the formal $\mathbf{N}^{-1}$. The covariance is not scaled by $\chi^2$. With \texttt{formal} (\texttt{legacy}) it is always $\mathbf{N}^{-1}$.
+
+\section{Group Weights}
+\label{sec:weighting_groups}
+
+\texttt{diffcorr.group\_\allowbreak{}weighting} (default \texttt{off}) adds one more pass after the fit, with weights measured on its residuals (one pass, no iteration; \texttt{GroupWeighting.cpp}, \texttt{GroupMeasures.cpp}, \texttt{GroupSums.cpp}). The groups are a station and a year, or a TESS sector; a group with fewer than 30 accepted residuals is replaced by its station (all years), and an observation whose station is still short keeps its sigmas. Inside a group, the \emph{blocks} are the local nights; for TESS the block is the sector.
+
+For a group $G$ with $n_G$ accepted observations out of $n$ in the whole fit, residuals $r$ and sigmas $\sigma$ (in $\alpha\cos\delta$ and $\delta$), the shared variance of one coordinate is the mean product of the residuals of different observations of the same block,
+\begin{equation}
+    b_G^2 = \max\left(0,\ \frac{\sum_{B \subset G}\sum_{i \ne j \in B} r_i r_j}{\sum_{B \subset G} n_B(n_B - 1)}\right),
+\end{equation}
+and the factor $K_G$ is
+\begin{equation}
+    K_G^2 = \frac{\max\left(0,\ \sum_{i\in G}\left(\frac{r_{\alpha,i}^2}{\sigma_{\alpha,i}^2} + \frac{r_{\delta,i}^2}{\sigma_{\delta,i}^2}\right) - b_{G,\alpha}^2\sum_{i\in G}\frac{1}{\sigma_{\alpha,i}^2} - b_{G,\delta}^2\sum_{i\in G}\frac{1}{\sigma_{\delta,i}^2}\right)}{2\,n_G\left(1 - \dfrac{6}{2n}\right)},
+\end{equation}
+the mean squared normalised residual less the shared part, over the fraction of the $2n$ equations not used by the six elements. Each sigma is multiplied by $\max(1, K_G)$: the factor only raises a sigma.
+
+\begin{itemize}
+    \item \texttt{k}: $K_G$ applied to the sigmas of the first fit (night factor included); no shared variance ($b = 0$).
+    \item \texttt{k\_block}: the second pass starts from the station sigmas with the floor and without the night factor, multiplied by $K_G$; inside each block the covariance of one coordinate is $\mathbf{D} + b_G^2\,\mathbf{1}\mathbf{1}^T$, so the mean of the $N$ observations of a night has variance $b^2 + \sigma^2/N$ and never less than $b^2$.
+    \item \texttt{k\_\allowbreak{}block\_\allowbreak{}bias}: as \texttt{k\_block}; in addition, a TESS sector whose mean residual is more than 3 standard errors from zero in either coordinate gets a bias in $\alpha\cos\delta$ and $\delta$ fitted with the orbit, in place of $b$. Each bias has a zero-mean Gaussian prior of $0.2''$, so that it cannot take up an error of the orbit; the covariance of the elements is the $6\times6$ corner of the full inverse and includes the uncertainty of the biases.
+\end{itemize}
+
+The block covariance enters the normal equations exactly, with one rank-one update per block and coordinate (Sherman--Morrison). With $w_i = 1/\sigma_i^2$, rows $\mathbf{a}_i$ and residuals $r_i$ of the block,
+\begin{equation}
+    \mathbf{N} \leftarrow \mathbf{N} - c\,\mathbf{u}\mathbf{u}^T, \quad
+    \mathbf{g} \leftarrow \mathbf{g} - c\,\mathbf{u}\sum_i w_i r_i, \quad
+    \mathbf{u} = \sum_i w_i\mathbf{a}_i, \quad
+    c = \frac{b^2}{1 + b^2\sum_i w_i}.
+\end{equation}
+Gaia observations, whose correlated pairs are whitened row by row, are left out of the blocks. The pass always uses Carpino's rejection. The first fit is kept when the second does not converge.
+
+\section{Validation Against Observed Occultations}
+\label{sec:weighting_validation}
+
+\subsection{Method}
+
+The default profile was chosen, and is verified, on occultations whose geocentric conjunction was measured from the chords. The sample is drawn from the Occult4 archive of observed events (\texttt{Asteroid\textasciitilde Observations.xml}, copy of 16 December 2026): events of 2026 of numbered asteroids with at least two positive chords from different sites, a Gaia DR3 star with RUWE $< 1.4$, no double star or satellite, and a conjunction in the archive. For each event the inputs are the AstDyS \texttt{.eq1} and the observations (\texttt{.rwo}, \texttt{.mpc}) up to the day \emph{before} the event, so that the astrometry derived from the occultation itself is excluded; the Gaia FPR file is placed beside the \texttt{.rwo}. \texttt{ioccultcalc} then runs with the defaults (\texttt{diffcorr.enabled: true}, no other fit key) in off-line mode.
+
+From the Besselian elements of each prediction the geocentric conjunction is computed: the instant $t_{\text{pred}}$ at which the shadow axis passes closest to the origin of the fundamental plane, the separation $s_{\text{pred}}$ (arcsec), its position angle $P_{\text{pred}}$ and the speed $v$ of the shadow on the plane (km/s). With the observed values $t_{\text{obs}}$, $s_{\text{obs}}$, $P_{\text{obs}}$ of Occult4 and the geocentric distance $\Delta$ of the asteroid (km),
+\begin{align}
+    dt &= t_{\text{pred}} - t_{\text{obs}}, \qquad
+    d_{\text{along}} = v\,dt, \\
+    d_{\text{cross}} &= \left(s_{\text{pred}}\cos(P_{\text{pred}} - P_{\text{obs}}) - s_{\text{obs}}\right)\frac{\Delta}{206264.806} .
+\end{align}
+Our $1\sigma$ uncertainties $\sigma^{\text{ours}}_{\text{cross}}$, $\sigma^{\text{ours}}_{\text{along}}$ come from the $1\sigma$ ellipse of the prediction (semi-axes $a$, $b$, orientation $P_e$) projected on the direction of motion of the shadow, at angle $\theta$ from the major axis:
+\begin{equation}
+    \sigma_{\text{along}} = \sqrt{a^2\cos^2\theta + b^2\sin^2\theta}, \qquad
+    \sigma_{\text{cross}} = \sqrt{a^2\sin^2\theta + b^2\cos^2\theta},
+\end{equation}
+scaled by $\Delta/206264.806$. Occult4 gives the uncertainty of the observed conjunction along and across the track ($\sigma^{\text{Occult}}$, mas). The normalised errors are
+\begin{equation}
+    z_{\text{cross}} = \frac{d_{\text{cross}}}{\sqrt{(\sigma^{\text{ours}}_{\text{cross}})^2 + (\sigma^{\text{Occult}}_{\text{cross}})^2}}, \qquad
+    z_{\text{along}} = \frac{d_{\text{along}}}{\sqrt{(\sigma^{\text{ours}}_{\text{along}})^2 + (\sigma^{\text{Occult}}_{\text{along}})^2}} .
+\end{equation}
+The numbers below were measured with the script \texttt{strumenti/\allowbreak{}analisi.py} of the bench (\texttt{\textasciitilde/\allowbreak{}claude/\allowbreak{}corde/\allowbreak{}occult4}). As a check of the chain, the predictions computed with the current JPL orbits (Horizons) fall 0.1--4.4~km from the observed conjunctions on the 20 events of Table~\ref{tab:occult4_treatments}.
+
+\subsection{The default profile on 41 events}
+
+With the \texttt{italoccult} defaults (branch \texttt{default\_gaia}, 17 December 2026) on 41 events of 2026, all with Gaia FPR (148 to 633 FPR observations per asteroid, median 369):
+
+\begin{itemize}
+    \item median $|d_{\text{cross}}|$ 2.3~km (90th percentile 8.3~km); median $|d_{\text{along}}|$ 8.3~km (90th percentile 28.9~km); median $|dt|$ 0.69~s;
+    \item 80\% of the events within $1\sigma$ and 98\% within $2\sigma$ across the track; 80\% and 95\% along it;
+    \item no event beyond $3\sigma$ (largest $|z_{\text{cross}}| = 2.78$, largest $|z_{\text{along}}| = 2.20$);
+    \item median $\sigma^{\text{ours}}$ 5.5~km across and 21.1~km along the track.
+\end{itemize}
+
+The largest error is (3451) on 15 November 2026: 268.4~km across and $-212.9$~km along the track, with $\sigma^{\text{ours}}$ of 152.8 and 117.4~km, so that $z$ stays within $2\sigma$. Table~\ref{tab:occult4_41} lists every event.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrrrrr}
+\caption{Default profile against the observed geocentric conjunctions of Occult4 (41 events of 2026). $D$: diameter (Occult4); $d_c$, $d_a$: cross- and along-track error; $\sigma_c$, $\sigma_a$: our $1\sigma$; $z$: normalised errors.}
+\label{tab:occult4_41} \\
+\toprule
+\textbf{Event} & \textbf{$D$ km} & \textbf{$d_c$ km} & \textbf{$d_a$ km} & \textbf{$dt$ s} & \textbf{$\sigma_c$ km} & \textbf{$\sigma_a$ km} & \textbf{$z_c$} & \textbf{$z_a$} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Event} & \textbf{$D$ km} & \textbf{$d_c$ km} & \textbf{$d_a$ km} & \textbf{$dt$ s} & \textbf{$\sigma_c$ km} & \textbf{$\sigma_a$ km} & \textbf{$z_c$} & \textbf{$z_a$} \\
+\midrule
+\endhead
+(11044) 2026-01-28 & 10.0 & $-10.1$ & $-20.8$ & $-3.36$ & 8.2 & 17.9 & $-1.20$ & $-1.16$ \\
+(116) 2026-05-26 & 73.9 & $+13.3$ & $-29.5$ & $-3.93$ & 3.7 & 13.1 & $+2.78$ & $-2.20$ \\
+(13448) 2026-02-26 & 4.7 & $+0.7$ & $-3.0$ & $-0.14$ & 1.0 & 10.1 & $+0.66$ & $-0.29$ \\
+(161463) 2026-01-05 & 8.4 & $+7.0$ & $+12.2$ & $+1.11$ & 5.5 & 5.8 & $+1.27$ & $+2.11$ \\
+(16246) 2026-05-14 & 7.2 & $-1.5$ & $-5.7$ & $-0.80$ & 4.8 & 32.8 & $-0.30$ & $-0.17$ \\
+(170725) 2026-04-08 & 3.6 & $-1.6$ & $+5.4$ & $+0.32$ & 0.8 & 13.8 & $-1.32$ & $+0.39$ \\
+(17189) 2026-02-25 & 4.5 & $+0.2$ & $+2.1$ & $+0.27$ & 3.1 & 8.4 & $+0.05$ & $+0.25$ \\
+(173720) 2026-02-28 & 5.9 & $+0.3$ & $+23.9$ & $+1.49$ & 1.2 & 24.8 & $+0.19$ & $+0.97$ \\
+(194) 2026-01-02 & 170.6 & $+5.4$ & $-5.6$ & $-0.37$ & 1.9 & 14.3 & $+0.62$ & $-0.31$ \\
+(194) 2026-03-28 & 170.6 & $-8.3$ & $+12.9$ & $+0.86$ & 11.4 & 9.3 & $-0.40$ & $+0.44$ \\
+(194) 2026-04-06 & 170.6 & $-3.9$ & $+6.4$ & $+0.36$ & 10.0 & 11.0 & $-0.30$ & $+0.46$ \\
+(2105) 2026-09-05 & 21.9 & $+8.3$ & $+4.5$ & $+0.28$ & 8.7 & 9.8 & $+0.92$ & $+0.41$ \\
+(2239) 2026-03-22 & 38.3 & $-2.0$ & $+6.5$ & $+0.69$ & 24.6 & 30.6 & $-0.08$ & $+0.21$ \\
+(2426) 2026-10-07 & 27.2 & $+0.7$ & $+7.0$ & $+0.32$ & 5.5 & 25.1 & $+0.12$ & $+0.28$ \\
+(247) 2026-04-26 & 141.7 & $+6.7$ & $+15.7$ & $+1.11$ & 22.8 & 28.9 & $+0.24$ & $+0.47$ \\
+(26239) 2026-01-01 & 4.3 & $-0.5$ & $-0.0$ & $-0.00$ & 5.7 & 22.9 & $-0.08$ & $-0.00$ \\
+(27803) 2026-04-22 & 9.3 & $-1.0$ & $+8.3$ & $+0.22$ & 1.1 & 20.5 & $-0.42$ & $+0.40$ \\
+(28336) 2026-09-12 & 12.8 & $-2.5$ & $+5.7$ & $+0.44$ & 27.7 & 55.6 & $-0.09$ & $+0.10$ \\
+(28835) 2026-02-28 & 9.6 & $+1.8$ & $-1.3$ & $-0.14$ & 3.5 & 26.2 & $+0.45$ & $-0.05$ \\
+(28861) 2026-01-05 & 20.4 & $+2.7$ & $-4.8$ & $-0.32$ & 5.8 & 13.2 & $+0.41$ & $-0.36$ \\
+(32018) 2026-07-02 & 2.8 & $-0.2$ & $-2.3$ & $-0.27$ & 5.1 & 19.4 & $-0.04$ & $-0.12$ \\
+(3451) 2026-11-15 & 122.0 & $+268.4$ & $-212.9$ & $-19.69$ & 152.8 & 117.4 & $+1.75$ & $-1.78$ \\
+(3930) 2026-10-05 & 17.2 & $-4.1$ & $+28.9$ & $+2.35$ & 5.0 & 61.7 & $-0.48$ & $+0.47$ \\
+(40417) 2026-07-21 & 10.3 & $-0.8$ & $+11.4$ & $+1.79$ & 9.3 & 7.6 & $-0.08$ & $+1.49$ \\
+(4332) 2026-03-23 & 11.5 & $-4.5$ & $-6.5$ & $-0.39$ & 8.6 & 14.6 & $-0.50$ & $-0.44$ \\
+(44804) 2026-01-20 & 9.4 & $+2.4$ & $+4.0$ & $+0.50$ & 11.1 & 8.7 & $+0.21$ & $+0.46$ \\
+(471) 2026-03-03 & 127.0 & $+0.0$ & $-13.0$ & $-0.48$ & 13.4 & 207.3 & $+0.00$ & $-0.06$ \\
+(49491) 2026-03-14 & 11.9 & $-0.8$ & $+4.6$ & $+0.34$ & 3.7 & 9.0 & $-0.20$ & $+0.50$ \\
+(5368) 2026-03-12 & 35.5 & $+5.8$ & $+41.9$ & $+2.26$ & 6.6 & 38.8 & $+0.73$ & $+1.07$ \\
+(5417) 2026-09-30 & 6.0 & $-1.5$ & $-12.6$ & $-0.91$ & 0.5 & 21.1 & $-1.16$ & $-0.60$ \\
+(60) 2026-08-10 & 51.7 & $+0.6$ & $+9.3$ & $+1.06$ & 18.2 & 121.6 & $+0.03$ & $+0.08$ \\
+(67257) 2026-08-21 & 5.9 & $-3.4$ & $-14.7$ & $-1.30$ & 3.4 & 8.4 & $-0.96$ & $-1.73$ \\
+(712) 2026-09-08 & 117.8 & $-4.7$ & $+6.5$ & $+0.19$ & 1.2 & 17.8 & $-0.79$ & $+0.35$ \\
+(76683) 2026-05-24 & 6.3 & $-0.8$ & $+3.2$ & $+0.08$ & 8.1 & 47.2 & $-0.10$ & $+0.07$ \\
+(80088) 2026-03-25 & 9.5 & $-5.3$ & $+10.9$ & $+1.38$ & 1.8 & 5.3 & $-1.97$ & $+1.98$ \\
+(8906) 2026-04-12 & 13.4 & $-2.1$ & $+24.0$ & $+1.62$ & 4.6 & 40.9 & $-0.43$ & $+0.58$ \\
+(9033) 2026-06-30 & 16.0 & $-10.3$ & $-19.3$ & $-1.30$ & 36.4 & 56.4 & $-0.28$ & $-0.34$ \\
+(940) 2026-09-11 & 85.9 & $-1.5$ & $+37.2$ & $+2.96$ & 1.5 & 38.5 & $-0.17$ & $+0.89$ \\
+(9410) 2026-09-28 & 14.5 & $+2.3$ & $+19.5$ & $+1.27$ & 1.2 & 34.7 & $+1.33$ & $+0.56$ \\
+(954) 2026-06-06 & 51.9 & $+1.9$ & $-8.9$ & $-0.83$ & 0.7 & 28.5 & $+0.37$ & $-0.31$ \\
+(972) 2026-03-06 & 79.6 & $-5.0$ & $+0.3$ & $+0.06$ & 40.9 & 55.1 & $-0.12$ & $+0.01$ \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{The default profile without Gaia FPR}
+
+To measure what the Gaia FPR astrometry contributes, the same events are being run with the default profile and \texttt{-{}-gaia-fpr off} (same observations, same code). When this manual was compiled 3 of the 41 runs were complete; the statistics below are over that subset only (too small for percentiles to mean much; the rest of the runs is not yet measured), with the same events taken from Table~\ref{tab:occult4_41} for the comparison.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrcccc}
+\toprule
+\textbf{3 events} & \multicolumn{2}{c}{\textbf{$|d_c|$ km}} & \multicolumn{2}{c}{\textbf{$|d_a|$ km}} & \textbf{$|dt|$ s} & \textbf{$z_c$} & \textbf{$z_a$} & \multicolumn{2}{c}{\textbf{med.\ $\sigma$ km}} \\
+ & med & p90 & med & p90 & med & $<1$/$<2$ & $<1$/$<2$ & cross & along \\
+\midrule
+with Gaia FPR & 7.0 & 10.1 & 12.2 & 20.8 & 1.11 & 33/100\% & 33/67\% & 5.5 & 10.1 \\
+without Gaia FPR & 24.6 & 32.6 & 4.2 & 7.9 & 0.67 & 0/67\% & 100/100\% & 15.3 & 20.3 \\
+\bottomrule
+\end{tabular}
+\caption{Default profile with and without Gaia FPR on the 3 events whose run without Gaia was complete (17 December 2026, 18:57).}
+\label{tab:occult4_nogaia}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{with Gaia}} & \multicolumn{6}{c}{\textbf{without Gaia}} \\
+\textbf{Event} & \textbf{$d_c$} & \textbf{$d_a$} & \textbf{$d_c$} & \textbf{$d_a$} & \textbf{$\sigma_c$} & \textbf{$\sigma_a$} & \textbf{$z_c$} & \textbf{$z_a$} \\
+\midrule
+(11044) 2026-01-28 & $-10.1$ & $-20.8$ & $+32.6$ & $+4.2$ & 13.3 & 22.0 & $+2.43$ & $+0.19$ \\
+(13448) 2026-02-26 & $+0.7$ & $-3.0$ & $+19.1$ & $+1.4$ & 18.6 & 11.5 & $+1.03$ & $+0.12$ \\
+(161463) 2026-01-05 & $+7.0$ & $+12.2$ & $+24.6$ & $+7.9$ & 15.3 & 20.3 & $+1.61$ & $+0.39$ \\
+\bottomrule
+\end{tabular}
+\caption{Per event, with and without Gaia FPR (km).}
+\label{tab:occult4_nogaia_events}
+\end{table}
+
+On 8 earlier events of the same sample, with the JPL night model and the station floor (formal covariance), the median cross-track error was 19.1~km without Gaia FPR and 1.0~km with it, the along-track one 36.5 and 8.1~km (Section~\ref{sec:weighting_gaia}).
+
+
+\subsection{Choice of the treatment: 20 events}
+
+Before the default was fixed, the treatments were compared on the first 20 events of the sample, all with Gaia FPR, with the code of the branch that introduced the Eggl debiasing (commit \texttt{50905b8}):
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrcccc}
+\toprule
+\textbf{Treatment} & \multicolumn{2}{c}{\textbf{$|d_c|$ km}} & \multicolumn{2}{c}{\textbf{$|d_a|$ km}} & \textbf{$|dt|$ s} & \textbf{$z_c$} & \textbf{$z_a$} & \multicolumn{2}{c}{\textbf{med.\ $\sigma$ km}} \\
+ & med & p90 & med & p90 & med & $<1$/$<2$ & $<1$/$<2$ & cross & along \\
+\midrule
+jpl + floor & 1.7 & 5.5 & 6.9 & 20.4 & 0.42 & 60/95\% & 20/65\% & 1.2 & 3.8 \\
++ Eggl & 1.6 & 5.0 & 6.4 & 20.6 & 0.41 & 55/95\% & 25/70\% & 1.2 & 3.8 \\
+Eggl + Vere\v{s} + Carpino + TESS & 1.5 & 4.7 & 6.4 & 17.2 & 0.42 & 60/95\% & 35/65\% & 1.2 & 4.2 \\
+jpl + floor + jackknife & 1.6 & 5.4 & 6.7 & 19.6 & 0.46 & 80/95\% & 70/95\% & 4.0 & 13.5 \\
+\bottomrule
+\end{tabular}
+\caption{Treatments on 20 Occult4 events with Gaia FPR.}
+\label{tab:occult4_treatments}
+\end{table}
+
+With Gaia FPR the treatments differ little in the centre of the track; only the jackknife covariance describes the errors, with 80\% of the events within $1\sigma$ across the track and 70\% along it, against 20--35\% along the track with the formal covariance.
+
+\subsection{(316) Goberta, 13 July 2026}
+
+Two chords (SODIS reports 14414 and 14415, observers Harman and Garcia) give the true axis, with the diameter left free (51.0~km from the chords), 3.3~km from the axis of the JPL\#90 orbit. Fits on the observations up to the day before:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{without Gaia FPR}} & \multicolumn{2}{c}{\textbf{with Gaia FPR}} \\
+\textbf{Treatment} & \textbf{cross km} & \textbf{$dt$ H/G s} & \textbf{cross km} & \textbf{$dt$ H/G s} \\
+\midrule
+JPL\#90 & $-3.3$ & $-0.2$/$+0.1$ & & \\
+veres & $-88$ & $-0.6$/$-0.3$ & & \\
+jpl + floor & $-72$ & $-1.4$/$-1.2$ & $-0.8$ & $-2.0$/$-1.7$ \\
++ Eggl & $-51$ & $-0.1$/$+0.2$ & $-0.9$ & $-1.9$/$-1.6$ \\
+Eggl + Vere\v{s} + Carpino & $-51$ & $-2.7$/$-2.4$ & & \\
+complete (Gaia rejected) & $-57$ & $-2.5$/$-2.2$ & $-53$ & $-2.5$/$-2.2$ \\
+jpl + floor + jackknife & $-72$ & $-1.4$/$-1.2$ & $+0.4$ & $-3.0$/$-2.7$ \\
+\texttt{italoccult} default & & & $-3.3$ & $-0.3$/$-0.0$ \\
+\bottomrule
+\end{tabular}
+\caption{(316) Goberta: offset of the predicted axis from the axis given by the chords, and time error at the two sites (Harman/Garcia).}
+\label{tab:goberta}
+\end{table}
+
+In the ``complete'' treatment the Carpino rejection discarded 675 observations against 243 (the Gaia FPR ones among them) and the result fell back to the one without Gaia; this is why \texttt{carpino\_\allowbreak{}keeps\_\allowbreak{}gaia} is on by default. The default profile reproduces the axis of JPL\#90 ($-3.3$~km) and the times of both chords within 0.3~s.
+
+\subsection{(3930) Vasilev, 5 October 2026}
+
+One chord (P.~Fini, SODIS 15683; disappearance 00:21:20.56, reappearance 00:21:21.44~UT, GPS-timed video). Without Gaia FPR, distances from the Occult4 conjunction:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Treatment} & \textbf{cross km} & \textbf{along km} & \textbf{$dt$ s} \\
+\midrule
+JPL\#64 & $-3.9$ & $+37.3$ & $+3.0$ \\
+veres & $+33.5$ & $+16.4$ & $+1.3$ \\
+jpl + floor & $+20.5$ & $+23.0$ & $+1.9$ \\
+jpl + floor + jackknife & $+32.3$ & $+27.0$ & $+2.2$ \\
++ Eggl & $+10.1$ & $-0.3$ & $0.0$ \\
+Eggl + Vere\v{s} + Carpino, complete & $-13.7$ & $+2.5$ & $+0.2$ \\
+\bottomrule
+\end{tabular}
+\caption{(3930) Vasilev without Gaia FPR.}
+\label{tab:vasilev}
+\end{table}
+
+With the default profile and Gaia FPR the event is in Table~\ref{tab:occult4_41}: $-4.1$~km across and $+28.9$~km along the track, $dt = +2.35$~s, within $0.5\sigma$ in both directions. The comparison with the chord itself, with Gaia FPR, has not yet been measured.
+
+\subsection{Benches against JPL tracks (without Gaia FPR)}
+
+The night models and the group weights were first compared on OWC events, measuring the distance of each track from the track computed by AstDyn on the JPL orbit. These benches ran without Gaia FPR (see above), and the JPL orbits are not the truth: they are often older than the newest MPC observations. Median / 90th percentile / maximum distance, median cross-track $\sigma$, and fraction of events within $1\sigma$/$2\sigma$:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{24 events}} & \multicolumn{2}{c}{\textbf{5 events (Pavlov)}} \\
+\textbf{Model} & \textbf{km} & \textbf{$1\sigma$/$2\sigma$} & \textbf{km} & \textbf{$1\sigma$/$2\sigma$} \\
+\midrule
+veres & 25.2/47.6/265.8 & 75/96\% & 48.4/63.1/67.3 & 0/80\% \\
+jpl + floor & 18.6/48.9/235.3 & 62/83\% & 26.3/31.0/63.6 & 20/80\% \\
+jpl + floor + jackknife & 18.6/48.9/235.3 & 75/96\% & 26.3/31.0/63.6 & 60/100\% \\
+k & 19.9/49.5/150.8 & 67/88\% & 21.1/22.4/63.8 & 40/80\% \\
+k\_block & 19.4/48.3/105.5 & 67/92\% & 24.9/31.0/63.6 & 20/80\% \\
+k\_block\_bias & 19.4/48.3/105.5 & 67/92\% & 14.7/32.6/42.1 & 60/80\% \\
+\bottomrule
+\end{tabular}
+\caption{Distance from the track on the JPL orbit, without Gaia FPR. The jackknife changes only the covariance, not the track.}
+\label{tab:owc_bench}
+\end{table}
+
+A hold-out test on the same weights fitted each of 26 asteroids on the observations up to 30 June 2026 and compared the prediction with the 553 later nights of MPC observations: the along-track residual (median / 90th percentile) was $0.072''$/$0.231''$ with \texttt{veres}, $0.059''$/$0.204''$ with \texttt{jpl} and the floor, $0.063''$/$0.222''$ adding the jackknife (built from a different branch, so the orbits are not identical), against $0.091''$/$0.342''$ for the AstDyS orbits; 93--95\% of the nights within $1\sigma$ along the track.
+
+\fussy

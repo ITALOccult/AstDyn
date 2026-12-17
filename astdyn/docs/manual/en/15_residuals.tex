@@ -182,7 +182,7 @@ Flag observation if:
 
 Typical $k = 3$ (3-sigma rule) or $k = 2.5$ (more aggressive).
 
-AstDyn flags an observation when the normalized residual in RA or in Dec exceeds $k$; $k$ decreases from 10 to 3 over the first three iterations of the differential correction (Chapter~\ref{ch:differential_correction}).
+With the ramp rejection (profile \texttt{legacy}) AstDyn flags an observation when the normalized residual in RA or in Dec exceeds $k$; $k$ decreases from 10 to 3 over the first three iterations of the differential correction (Chapter~\ref{ch:differential_correction}). By default the engine rejects as Carpino et al.\ (2003): $\chi^2 = \zeta_\alpha^2 + \zeta_\delta^2 > 8$ to reject, $< 7$ to readmit, Gaia FPR observations never rejected (Chapter~\ref{ch:weighting}).
 
 \subsection{Chauvenet's Criterion}
 

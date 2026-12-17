@@ -90,24 +90,23 @@ All giant planets are included by default (\texttt{perturb\_jupiter} \ldots\ \te
 
 \subsection{Weighting Strategy}
 
-Use inverse-variance weighting. Observation uncertainties are carried in \texttt{OpticalObservation::sigma\_ra} and \texttt{sigma\_dec}. \texttt{AstDynConfig} (\texttt{AstDynEngine.hpp}) adds:
-\begin{itemize}
-    \item \texttt{fit\_batch\_deweighting} (default true): $\sigma \sqrt{N/4}$ for more than 4 observations per night (Veres 2017);
-    \item \texttt{fit\_station\_weights} (default true): second pass with per-station weights from the residuals.
-\end{itemize}
+Use inverse-variance weighting. Observation uncertainties are carried in \texttt{OpticalObservation::sigma\_ra} and \texttt{sigma\_dec}; Gaia FPR observations carry their full RA--Dec covariance (\texttt{radec\_covariance\_arcsec2}). The engine and the pipeline treat the observations according to \texttt{fit.profile} (Chapter~\ref{ch:weighting}). The default, \texttt{italoccult}, adds the Gaia FPR astrometry, removes the night factor that AstDyS writes in the \texttt{.rwo} sigmas, raises each sigma to the scatter of its station, applies the JPL night factor $\sqrt{N/4}$ for $N > 4$ observations per station and local night (Vere\v{s} et al.\ 2017), debiases with Eggl et al.\ (2020), runs a second pass with per-station factors (never below 1), rejects as Carpino et al.\ (2003) without touching the Gaia observations, and takes the covariance from a jackknife over groups of observations. \texttt{legacy} gives the fit of release 4.2.1. Each choice has its own \texttt{diffcorr.*} key and a field in \texttt{astdyn::pipeline::FitOptions}.
 
 \subsection{Outlier Detection}
 
-Outlier rejection is built into \texttt{DifferentialCorrector}:
+Outlier rejection is built into \texttt{DifferentialCorrector}. The engine uses Carpino's rejection by default; a program that calls the corrector directly gets the ramp unless it asks for Carpino:
 
 \begin{lstlisting}[language=C++]
 orbit_determination::DifferentialCorrectorSettings settings;
-settings.reject_outliers = true;     // default
-settings.outlier_max_sigma = 10.0;   // start threshold (default)
-settings.outlier_min_sigma = 3.0;    // end threshold (default)
+settings.reject_outliers = true;        // default
+settings.carpino_rejection = true;      // default false: ramp 10 -> 3 sigma
+settings.carpino_keeps_gaia_fpr = true; // never reject Gaia FPR (code 258)
+settings.jackknife_covariance = true;   // default false: formal covariance
 
 auto result = dc.fit(observations, initial_guess, settings);
 \end{lstlisting}
+
+The jackknife needs the \texttt{jackknife\_group} of each observation (\texttt{orbit\_determination::assign\_jackknife\_groups}); without groups the covariance stays the formal one.
 
 \subsection{Arc Length Selection}
 
@@ -319,3 +318,25 @@ Key recommendations:
 \end{enumerate}
 
 Following these practices ensures reliable, efficient orbit determination.
+
+\begin{thebibliography}{99}
+
+\bibitem{carpino2003} Carpino, M., Milani, A., Chesley, S. R. (2003). Error statistics of asteroid optical astrometric observations. \emph{Icarus}, 166, 248.
+
+\bibitem{chesley2010} Chesley, S. R., Baer, J., Monet, D. G. (2010). Treatment of star catalog biases in asteroid astrometric observations. \emph{Icarus}, 210, 158.
+
+\bibitem{efron1982} Efron, B. (1982). \emph{The Jackknife, the Bootstrap and Other Resampling Plans}. CBMS-NSF Regional Conference Series in Applied Mathematics 38. Philadelphia: SIAM.
+
+\bibitem{eggl2020} Eggl, S., Farnocchia, D., Chamberlin, A. B., Chesley, S. R. (2020). Star catalog position and proper motion corrections in asteroid astrometry II: The Gaia era. \emph{Icarus}, 339, 113596.
+
+\bibitem{farnocchia2015} Farnocchia, D., Chesley, S. R., Chamberlin, A. B., Tholen, D. J. (2015). Star catalog position and proper motion corrections in asteroid astrometry. \emph{Icarus}, 245, 94. (The FCCT14 debiasing.)
+
+\bibitem{gaiafpr2023} Gaia Collaboration, David, P., et al. (2023). Gaia Focused Product Release: Asteroid orbital solution. Properties and assessment. \emph{Astronomy \& Astrophysics}, 680, A37.
+
+\bibitem{gaiadr3sso2023} Gaia Collaboration, Tanga, P., et al. (2023). Gaia Data Release 3: The Solar System survey. \emph{Astronomy \& Astrophysics}, 674, A12.
+
+\bibitem{gorski2005} G\'orski, K. M., Hivon, E., Banday, A. J., Wandelt, B. D., Hansen, F. K., Reinecke, M., Bartelmann, M. (2005). HEALPix: a framework for high-resolution discretization and fast analysis of data distributed on the sphere. \emph{The Astrophysical Journal}, 622, 759.
+
+\bibitem{veres2017} Vere\v{s}, P., Farnocchia, D., Chesley, S. R., Chamberlin, A. B. (2017). Statistical analysis of astrometric errors for the most productive asteroid surveys. \emph{Icarus}, 296, 139.
+
+\end{thebibliography}

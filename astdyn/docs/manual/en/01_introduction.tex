@@ -75,7 +75,7 @@ The library provides:
     \item \textbf{Force models}: N-body gravitation, asteroid perturbations, relativistic effects
     \item \textbf{Orbit propagation}: Forward/backward integration with state transition matrix
     \item \textbf{Initial orbit determination}: Gauss's method for three observations (Gooding's method is also available)
-    \item \textbf{Differential correction}: Least-squares orbit fitting to astrometric observations
+    \item \textbf{Differential correction}: Least-squares orbit fitting to astrometric observations, with selectable fit profiles (Chapter~\ref{ch:weighting})
     \item \textbf{Ephemeris}: Planetary positions using VSOP87 and JPL DE441 (SPK)
     \item \textbf{Data I/O}: Parsers for OrbFit (.eq1, .rwo), MPC, and custom formats
 \end{itemize}
@@ -246,11 +246,11 @@ The remainder of this manual is organized as follows:
 
 \textbf{Chapters 8-11} (Part II) describe numerical methods: integration algorithms, propagation, state transition matrices, and ephemeris computation.
 
-\textbf{Chapters 12-15} (Part III) cover orbit determination: observation models, initial orbit determination, differential correction, and residual analysis.
+\textbf{Chapters 12-16} (Part III) cover orbit determination: observation models, initial orbit determination, differential correction, residual analysis, and the observation weighting and fit profiles with their validation on observed occultations.
 
-\textbf{Chapters 16-21} (Part IV) document the library implementation: architecture, core modules, library types, parsers, API reference, and examples.
+\textbf{Chapters 17-22} (Part IV) document the library implementation: architecture, core modules, library types, parsers, API reference, and examples.
 
-\textbf{Chapters 22-26} (Part V) present validation studies, real-world applications, performance benchmarks, and a high-precision workflow.
+\textbf{Chapters 23-27} (Part V) present validation studies, real-world applications, performance benchmarks, and a high-precision workflow.
 
 \textbf{Chapter 27} (Part VI) outlines future developments.
 
