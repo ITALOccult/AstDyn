@@ -74,29 +74,10 @@ UTC is the civil time standard, defined by atomic clocks but kept within 0.9 sec
 
 Leap seconds are announced by the International Earth Rotation Service (IERS) and typically occur on June 30 or December 31.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-    \begin{axis}[
-        width=12cm,
-        height=6cm,
-        xlabel={Year},
-        ylabel={TAI - UTC (seconds)},
-        xmin=1972,
-        xmax=2024,
-        ymin=0,
-        ymax=40,
-        grid=major,
-        legend pos=north west
-    ]
-    \addplot[blue, thick, mark=*] coordinates {
-        (1972,10) (1981,20) (1990,25) (1999,32)
-        (2009,34) (2012,35) (2015,36) (2017,37)
-    };
-    \legend{Leap seconds}
-    \end{axis}
-\end{tikzpicture}
-\caption{Accumulation of leap seconds since 1972}
+\input{figures/fig_leap_seconds}
+\caption{TAI$-$UTC since 1972 (IERS Bulletin C; the same 28 steps are the built-in table of AstDyn in \texttt{src/\allowbreak{}time/\allowbreak{}TimeScaleConstants.hpp}).}
 \label{fig:leapseconds}
 \end{figure}
 
@@ -146,27 +127,10 @@ The difference is bounded by about 1.7~ms and does not accumulate. Over MJD 4000
 
 Figure~\ref{fig:timescales} illustrates the relationships between time scales:
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[
-    node distance=2.5cm,
-    box/.style={rectangle, draw, fill=blue!10, text width=2cm, align=center, minimum height=1cm},
-    arrow/.style={->, >=stealth, thick}
-]
-    \node[box] (utc) {UTC};
-    \node[box, right=of utc] (tai) {TAI};
-    \node[box, right=of tai] (tt) {TT};
-    \node[box, right=of tt] (tdb) {TDB};
-    \node[box, below=of utc] (ut1) {UT1};
-    
-    \draw[arrow] (utc) -- node[above] {\small $+\Delta AT$} (tai);
-    \draw[arrow] (tai) -- node[above] {\small $+32.184$ s} (tt);
-    \draw[arrow] (tt) -- node[above] {\small $+\Delta T_{rel}$} (tdb);
-    \draw[arrow] (utc) -- node[left] {\small $+\Delta UT$} (ut1);
-\end{tikzpicture}%
-}
-\caption{Relationships between major time scales}
+\input{figures/fig_timescales}
+\caption{Relations between the time scales used by AstDyn.}
 \label{fig:timescales}
 \end{figure}
 

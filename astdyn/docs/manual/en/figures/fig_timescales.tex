@@ -1,0 +1,21 @@
+% Relations between the time scales used by AstDyn (chapter 2).
+\begin{tikzpicture}[fig,
+  scale box/.style={draw=figblue, fill=figfill, minimum width=1.3cm,
+                    minimum height=0.8cm, font=\small\bfseries},
+  rel/.style={->, thick},
+  note/.style={font=\scriptsize, color=figgray, align=center},
+]
+\node[scale box] (utc) at (0,0) {UTC};
+\node[scale box] (tai) at (4.0,0) {TAI};
+\node[scale box] (tt)  at (8.0,0) {TT};
+\node[scale box] (tdb) at (8.0,-2.4) {TDB};
+\node[scale box] (ut1) at (0,-2.4) {UT1};
+\draw[rel] (utc) -- node[above] {$+\Delta AT$}
+  node[below, note] {leap seconds\\(37 s since 2017)} (tai);
+\draw[rel] (tai) -- node[above] {$+32.184$ s}
+  node[below, note] {exact,\\by definition} (tt);
+\draw[rel] (tt) -- node[left, align=right] {$+(\mathrm{TDB}-\mathrm{TT})$\\
+  {\scriptsize\color{figgray}periodic, $<2$ ms}} (tdb);
+\draw[rel] (utc) -- node[right, align=left] {$+\Delta UT$\\
+  {\scriptsize\color{figgray}from IERS, $|\Delta UT|<0.9$ s}} (ut1);
+\end{tikzpicture}

@@ -1,0 +1,25 @@
+% Families of the integrators of AstDyn (IntegratorType, core/Enums.hpp).
+\begin{forest}
+for tree={
+  font=\small, draw=figblue!70, fill=figfill, rounded corners=2pt,
+  align=center, inner sep=3pt, grow'=0, parent anchor=east,
+  child anchor=west, anchor=west, l sep=5mm, s sep=1.4mm,
+  edge={figgray, thick},
+  edge path'={(!u.parent anchor) -- ++(2.5mm,0) |- (.child anchor)},
+},
+where level=3{fill=white, font=\footnotesize, draw=figgray}{},
+[{Numerical\\integrators}
+  [{One-step\\Runge--Kutta}
+    [Explicit
+      [{RK4 (fixed step)}]
+      [{RKF78 (adaptive)}]]
+    [Implicit
+      [{Radau IIA (stiff)}]
+      [{Gauss--Legendre\\(order 6, symplectic)}]]]
+  [Specialized
+    [{Symplectic\\splitting}
+      [{SABA4}]
+      [{AAS (adaptive)}]]
+    [{Nystr\"om\\(2nd order)}
+      [{GRKN 6(4)}]]]]
+\end{forest}

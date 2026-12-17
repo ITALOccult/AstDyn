@@ -1,0 +1,20 @@
+% Common style of the manual figures (A4 and 6x9 editions).
+% Every figure is drawn at its final size, at most 10.5 cm wide, so that it
+% fits the 6x9 text block (11.4 cm) without being scaled: the lettering keeps
+% the size of the text. Colours are paired with line styles and direct
+% labels, so the figures stay readable when printed in grey scale.
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\usepackage{forest}
+\definecolor{figblue}{HTML}{1F5FAD}
+\definecolor{figred}{HTML}{B8322A}
+\definecolor{figgreen}{HTML}{2E7D32}
+\definecolor{figorange}{HTML}{C76A10}
+\definecolor{figpurple}{HTML}{6A3D9A}
+\definecolor{figgray}{HTML}{6B6B6B}
+\definecolor{figfill}{HTML}{EEF2F8}
+\tikzset{
+  fig/.style={font=\small, >={Stealth[length=2.2mm]}, line cap=round},
+  figaxis/.style={->, thick, black},
+  figangle/.style={->, thin},
+  figback/.style={dashed, thin},
+}

@@ -33,34 +33,8 @@ The following tree (Figure~\ref{fig:integrator_tree}) illustrates the relationsh
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[
-  level 1/.style={sibling distance=6cm},
-  level 2/.style={sibling distance=3cm},
-  level 3/.style={sibling distance=2cm},
-  every node/.style={draw, rounded corners, fill=blue!10, font=\small, align=center}
-]
-\node {Numerical Integrators}
-  child {node {One-Step (Iterative)}
-    child {node {Explicit}
-      child {node {RK4}}
-      child {node {RKF78}}
-    }
-    child {node {Implicit}
-      child {node {Radau IIA (Stiff)}}
-      child {node {Gauss-Legendre\\(Symplectic)}}
-    }
-  }
-  child {node {Specialized}
-    child {node {Symplectic (Explicit)}
-      child {node {SABA4}}
-      child {node {AAS}}
-    }
-    child {node {Nyström (2nd Order)}
-      child {node {GRKN}}
-    }
-  };
-\end{tikzpicture}
-\caption{Phylogenetic tree of numerical integrators in AstDyn.}
+\input{figures/fig_integrator_tree}
+\caption{Families of the numerical integrators of AstDyn (\texttt{IntegratorType} in \texttt{core/\allowbreak{}Enums.hpp}).}
 \label{fig:integrator_tree}
 \end{figure}
 

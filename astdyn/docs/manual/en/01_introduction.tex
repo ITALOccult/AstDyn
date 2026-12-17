@@ -84,44 +84,10 @@ The library provides:
 
 Figure~\ref{fig:architecture} illustrates the high-level architecture:
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[
-    node distance=1.5cm,
-    box/.style={rectangle, draw, fill=blue!10, text width=3cm, align=center, rounded corners, minimum height=1cm},
-    arrow/.style={->, >=stealth, thick}
-]
-    % Top layer
-    \node[box] (engine) {AstDynEngine\\{\small High-level API}};
-    
-    % Second layer
-    \node[box, below left=of engine] (prop) {Propagation};
-    \node[box, below right=of engine] (od) {Orbit\\Determination};
-    
-    % Third layer
-    \node[box, below=of prop] (integrator) {Numerical\\Integration};
-    \node[box, below=of od] (obs) {Observations\\\& Residuals};
-    
-    % Fourth layer
-    \node[box, below=of integrator] (coord) {Coordinates\\\& Time};
-    \node[box, below=of obs] (io) {Data I/O\\Parsers};
-    
-    % Bottom layer
-    \node[box, below=2cm of coord] (math) {Math \& Linear Algebra\\{\small Eigen3}};
-    
-    % Arrows
-    \draw[arrow] (engine) -- (prop);
-    \draw[arrow] (engine) -- (od);
-    \draw[arrow] (prop) -- (integrator);
-    \draw[arrow] (od) -- (obs);
-    \draw[arrow] (integrator) -- (coord);
-    \draw[arrow] (obs) -- (io);
-    \draw[arrow] (prop) -- (coord);
-    \draw[arrow] (od) -- (coord);
-    \draw[arrow] (integrator) -- (math);
-    \draw[arrow] (obs) -- (math);
-\end{tikzpicture}
-\caption{AstDyn library architecture showing layered design}
+\input{figures/fig_architecture}
+\caption{Layered design of AstDyn: each layer builds on the layers below it. The boxes name the groups of modules described in the text.}
 \label{fig:architecture}
 \end{figure}
 

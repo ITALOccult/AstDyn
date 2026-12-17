@@ -52,7 +52,7 @@
 % GLOBAL TIKZ SCALING FOR 6x9
 % ============================================================================
 % Force all figures to fit within narrow margins
-\tikzset{every picture/.style={scale=0.70, transform shape}}
+% Figures are drawn at their final size (figures/figstyle.tex): no global scaling.
 \pgfplotsset{compat=1.16, width=8cm} % Fit plots too
 
 % ============================================================================
@@ -126,6 +126,7 @@
 % TIKZ
 % ============================================================================
 \usetikzlibrary{shapes,arrows,positioning,calc,decorations.markings}
+\input{figures/figstyle}
 \pgfplotsset{compat=1.16}
 
 % ============================================================================
