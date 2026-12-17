@@ -57,7 +57,9 @@ struct KeplerBracket {
 }
 
 /// Newton step from E that also shrinks the bracket: f(E) > 0 means E is
-/// past the root. A step leaving the bracket is replaced by bisection.
+/// past the root. A step leaving the bracket is replaced by bisection. A step
+/// that rounds to zero means E is the root: E is then an end of the bracket,
+/// and before 2026-12-17 it was bisected away, 40 more steps for half the M.
 [[nodiscard]] constexpr double bracketed_newton(
     double E_val, double M_val, double e_val, KeplerBracket& bracket) noexcept {
     const double f_val = E_val - e_val * std::sin(E_val) - M_val;
@@ -67,7 +69,8 @@ struct KeplerBracket {
         bracket.lo = E_val;
     const double f_prime = 1.0 - e_val * std::cos(E_val);
     const double next = E_val - f_val / f_prime;
-    return bracket.contains(next) ? next : bracket.midpoint();
+    const bool is_root = next == E_val;
+    return is_root || bracket.contains(next) ? next : bracket.midpoint();
 }
 
 /// One last Newton step: quadratic convergence takes the residual from

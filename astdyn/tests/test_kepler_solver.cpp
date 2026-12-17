@@ -69,6 +69,38 @@ TEST(KeplerEllipticTest, MatchesIndependentBisection) {
     }
 }
 
+// Regression: at the root the Newton step is zero, E is an end of the
+// bracket, and the step was replaced by bisection; for e = 0.01 the solver
+// then took 45 steps at M = 183.34 deg and more than 10 for 21480 of 36000 M.
+TEST(KeplerEllipticTest, NewtonStepAtTheRootStaysThere) {
+    const double e = 0.01;
+    const double M = 183.34 * M_PI / 180.0;
+    const auto root = solve_kepler_elliptic(Radian(M), KeplerSolverOptions{e});
+    ASSERT_TRUE(root.has_value());
+    KeplerBracket bracket{0.0, 2.0 * M_PI};
+    const double next = bracketed_newton(root->value, M, e, bracket);
+    EXPECT_NEAR(next, root->value, 1e-12);
+}
+
+TEST(KeplerEllipticTest, FewNewtonStepsForEveryMeanAnomaly) {
+    for (double e : {0.01, 0.1, 0.3, 0.6, 0.9}) {
+        int worst = 0;
+        for (int k = 0; k < 36000; ++k) {
+            const double M = 2.0 * M_PI * k / 36000.0;
+            KeplerBracket bracket{0.0, 2.0 * M_PI};
+            double E = danby_start(M, e, bracket);
+            int steps = 1;
+            for (;; ++steps) {
+                const double next = bracketed_newton(E, M, e, bracket);
+                if (std::abs(next - E) < 1e-12 || bracket.hi - bracket.lo < 1e-12) break;
+                E = next;
+            }
+            worst = std::max(worst, steps);
+        }
+        EXPECT_LE(worst, 15) << "e = " << e;
+    }
+}
+
 TEST(KeplerEllipticTest, RejectsHyperbolicEccentricity) {
     KeplerSolverOptions opts{1.5};
     auto E = solve_kepler_elliptic(Radian(1.0), opts);

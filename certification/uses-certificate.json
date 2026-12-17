@@ -24286,11 +24286,11 @@
       "language": "cpp",
       "lines": [
         1,
-        162
+        165
       ],
-      "sha256": "b81124c6e713ba2a646bffedfecf765bf4bbb48e963928cd043cb837b8192599",
+      "sha256": "cebd641a8445f840e61b544335ec7ae55b486a4cda09a5e448344d2154da25c8",
       "metrics": {
-        "length_lines": 162,
+        "length_lines": 165,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -24299,7 +24299,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "B9B4-FFB7-C76C-7AAA",
+      "stamp": "5014-E91B-0E0E-7EA1",
       "children": [
         {
           "kind": "class",
@@ -24308,19 +24308,19 @@
           "language": "cpp",
           "lines": [
             30,
-            158
+            161
           ],
-          "sha256": "af3596a7695e9ad4b50b189575ec82c5ec4761eff81ce9dd3d8f0ff4850e68f1",
+          "sha256": "be2af25057d24593769c5b421266c012e9b7161b9e30a21b0522dc06372b24bc",
           "metrics": {
             "method_count": 7,
-            "weighted_complexity": 22,
-            "length_lines": 129
+            "weighted_complexity": 23,
+            "length_lines": 132
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "C278-90EB-A490-722C",
+          "stamp": "3E93-ED1F-7A1F-4463",
           "children": [
             {
               "kind": "function",
@@ -24382,14 +24382,14 @@
               "path": "astdyn/include/astdyn/math/kepler_solver.hpp",
               "language": "cpp",
               "lines": [
-                61,
-                71
+                63,
+                74
               ],
-              "sha256": "622cbffce2ff8f739679932d96a7dbcd0f6f6aa2e7eb9c95b2bc93e12362385b",
+              "sha256": "d5dad5b97b29ba350e427cfa1fa78800a78a5da80a1e23050ba34c85da8bed44",
               "metrics": {
-                "cyclomatic_complexity": 3,
+                "cyclomatic_complexity": 4,
                 "parameter_count": 4,
-                "length_lines": 11,
+                "length_lines": 12,
                 "max_line_width": 80,
                 "generic_name": false,
                 "swallowed_errors": 0,
@@ -24405,14 +24405,14 @@
                   "value": 4,
                   "threshold": 3,
                   "operator": "<=",
-                  "line": 61,
+                  "line": 63,
                   "suppressed": false
                 }
               ],
               "score": 98,
               "level": "gold",
               "certified": true,
-              "stamp": "EB21-9D31-7876-6B20",
+              "stamp": "1A12-39D2-FBD8-A2A8",
               "children": []
             },
             {
@@ -24421,8 +24421,8 @@
               "path": "astdyn/include/astdyn/math/kepler_solver.hpp",
               "language": "cpp",
               "lines": [
-                76,
-                80
+                79,
+                83
               ],
               "sha256": "efe67a4505038fccf5e210b6cef4947d6a923d946c188c7226d57becbb1cb3a2",
               "metrics": {
@@ -24448,8 +24448,8 @@
               "path": "astdyn/include/astdyn/math/kepler_solver.hpp",
               "language": "cpp",
               "lines": [
-                96,
-                117
+                99,
+                120
               ],
               "sha256": "7a78ed2fcd12ef4a1066f121f55c8b05c65065ed141f778cf6cec93660edbf33",
               "metrics": {
@@ -24475,8 +24475,8 @@
               "path": "astdyn/include/astdyn/math/kepler_solver.hpp",
               "language": "cpp",
               "lines": [
-                121,
-                125
+                124,
+                128
               ],
               "sha256": "e4be2947b13dba9aa173e6529ee1818a5c41094016e1459b98c20d6f620c019b",
               "metrics": {
@@ -24502,8 +24502,8 @@
               "path": "astdyn/include/astdyn/math/kepler_solver.hpp",
               "language": "cpp",
               "lines": [
-                140,
-                158
+                143,
+                161
               ],
               "sha256": "2071a219eb3aa657fca6e1668c74d2ddd7d7dd560626a94be62f88ec44de0179",
               "metrics": {
@@ -138275,5 +138275,5 @@
       "children": []
     }
   ],
-  "certificate_id": "4999-9FAA-D7A8-E71F"
+  "certificate_id": "AC8D-8745-4A93-0A1C"
 }
