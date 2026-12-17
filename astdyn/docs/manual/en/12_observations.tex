@@ -135,7 +135,7 @@ where $\mathbf{v}_{\text{Earth}}$ is Earth's velocity.
 
 Maximum effect: $\pm 20.5$ arcsec (annual aberration).
 
-AstDyn applies the full relativistic form of this correction (as in ERFA \texttt{eraAb}, \texttt{AstrometricCorrections.cpp}). In orbit determination it is switched off, because astrometric observations are compared with astrometric (not apparent) positions (\texttt{AstDynEngine.hpp}, \texttt{run\_\allowbreak{}fit\_\allowbreak{}in\_\allowbreak{}frame}).
+AstDyn applies the full relativistic form of this correction (as in ERFA \texttt{eraAb}, \texttt{AstrometricCorrections.\allowbreak{}cpp}). In orbit determination it is switched off, because astrometric observations are compared with astrometric (not apparent) positions (\texttt{AstDynEngine.\allowbreak{}hpp}, \texttt{run\_\allowbreak{}fit\_\allowbreak{}in\_\allowbreak{}frame}).
 
 \subsection{Atmospheric Refraction}
 
@@ -177,12 +177,12 @@ The International Terrestrial Reference Frame (ITRF) provides precise coordinate
     \item G96: Mt. Lemmon Survey (Arizona)
 \end{itemize}
 
-Example entry for observatory 703 (values of the built-in table in \texttt{ObservatoryDatabase.cpp}):
+Example entry for observatory 703 (values of the built-in table in \texttt{ObservatoryDatabase.\allowbreak{}cpp}):
 \begin{verbatim}
 703 249.20611 0.77071 +0.63098 Catalina Sky Survey
 \end{verbatim}
 
-Format (MPC \texttt{ObsCodes}, as parsed by \texttt{ObservatoryDatabase.cpp}): code (columns 1--3), east longitude in degrees (5--13), $\rho \cos\phi'$ (14--21), $\rho \sin\phi'$ (22--30), name (from column 31). $\rho$ is in units of the Earth's equatorial radius.
+Format (MPC \texttt{ObsCodes}, as parsed by \texttt{ObservatoryDatabase.\allowbreak{}cpp}): code (columns 1--3), east longitude in degrees (5--13), $\rho \cos\phi'$ (14--21), $\rho \sin\phi'$ (22--30), name (from column 31). $\rho$ is in units of the Earth's equatorial radius.
 
 \subsection{Geocentric Observatory Position}
 
@@ -237,7 +237,7 @@ with the TIO locator $s' = -47~\mu\text{as}\times t$ ($t$ in Julian centuries TT
 
 Amplitude: $\sim$0.3 arcsec ($\sim$10 meters at surface).
 
-AstDyn reads $x_p$ and $y_p$ (Bulletin A, columns 19--27 and 38--46) from the same IERS \texttt{finals2000A.all} file as UT1$-$UTC (\texttt{time::get\_polar\_motion}) and interpolates the daily values linearly. Beyond the end of the file the last value is held, with a warning; without IERS pole coordinates $x_p = y_p = 0$, with a warning. For future events the values are IERS predictions: for 2026-12-25 the file of 2026-12-03 gives $x_p = 0.0844''$, $y_p = 0.3537''$ with an uncertainty of about 3.8~mas. Until 2026-12-06 polar motion was not applied: on the events of (9091) and (420248) of 2026-12-25 adding it (with the other changes of the seventh round) moves the shadow path on the ground by 6.4--8.2~m on average and 12.0~m at most; impact parameter and time of closest approach do not change (quality-control report, seventh round).
+AstDyn reads $x_p$ and $y_p$ (Bulletin A, columns 19--27 and 38--46) from the same IERS \texttt{finals2000A.all} file as UT1$-$UTC (\texttt{time::\allowbreak{}get\_polar\_motion}) and interpolates the daily values linearly. Beyond the end of the file the last value is held, with a warning; without IERS pole coordinates $x_p = y_p = 0$, with a warning. For future events the values are IERS predictions: for 2026-12-25 the file of 2026-12-03 gives $x_p = 0.0844''$, $y_p = 0.3537''$ with an uncertainty of about 3.8~mas. Until 2026-12-06 polar motion was not applied: on the events of (9091) and (420248) of 2026-12-25 adding it (with the other changes of the seventh round) moves the shadow path on the ground by 6.4--8.2~m on average and 12.0~m at most; impact parameter and time of closest approach do not change (quality-control report, seventh round).
 
 \subsection{UT1-UTC}
 
@@ -259,7 +259,7 @@ Earth's rotation axis precesses (26,000 year period) and nutates (18.6 year main
 
 \textbf{IAU 2006 precession} + \textbf{IAU 2000A nutation} = high-precision model.
 
-AstDyn applies the IAU 2006/2000A bias-precession-nutation matrix, with the full nutation series (\texttt{src/coordinates/Nutation.cpp}, coefficients copied from ERFA), when rotating observatory positions to GCRF (\texttt{ObservatoryDatabase.cpp}, \texttt{getPositionGCRF}) and when projecting the shadow on the ground. The truncated 20-term IAU 2000B series used until 2026-12-06 was 1.0--6.7~mas from ERFA in 2025--2026.
+AstDyn applies the IAU 2006/2000A bias-precession-nutation matrix, with the full nutation series (\texttt{src/\allowbreak{}coordinates/\allowbreak{}Nutation.\allowbreak{}cpp}, coefficients copied from ERFA), when rotating observatory positions to GCRF (\texttt{ObservatoryDatabase.\allowbreak{}cpp}, \texttt{getPositionGCRF}) and when projecting the shadow on the ground. The truncated 20-term IAU 2000B series used until 2026-12-06 was 1.0--6.7~mas from ERFA in 2025--2026.
 
 \section{MPC Observation Format}
 
@@ -360,17 +360,17 @@ Radar Doppler & -- & 1 mm/s \\
 \label{tab:obs_uncertainties}
 \end{table}
 
-In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.cpp}); \texttt{.rwo} files carry their own $\sigma$, which already include a night factor of AstDyS; Gaia FPR observations carry their full $(\alpha\cos\delta,\delta)$ covariance. With the default fit profile (\texttt{italoccult}) the engine then:
+In AstDyn, MPC 80-column records receive a default $\sigma = 0.5''$ in both coordinates (\texttt{MPCReader.\allowbreak{}cpp}); \texttt{.rwo} files carry their own $\sigma$, which already include a night factor of AstDyS; Gaia FPR observations carry their full $(\alpha\cos\delta,\delta)$ covariance. With the default fit profile (\texttt{italoccult}) the engine then:
 \begin{itemize}
     \item removes the AstDyS night factor from the \texttt{.rwo} sigmas and raises each sigma to the scatter of the residuals of its station (\emph{station floor});
-    \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightWeighting.cpp}): when a station has $N > 4$ observations in the same local night, its $\sigma$ are multiplied by $\sqrt{N/4}$ (the JPL rule; models \texttt{veres}, \texttt{astdys} and \texttt{correlated} are also available);
-    \item \textbf{Station factors} (\texttt{StationWeights.cpp}): after a first fit, $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[1, 10]$ (never narrowed: up to 4.2.1 the floor was 0.5, which halved the ellipse; the \texttt{legacy} profile keeps 0.5), for stations with at least 20 observations (\texttt{StationWeights.hpp}).
+    \item \textbf{Nightly deweighting} (Vere\v{s} et al.\ 2017, \texttt{NightWeighting.\allowbreak{}cpp}): when a station has $N > 4$ observations in the same local night, its $\sigma$ are multiplied by $\sqrt{N/4}$ (the JPL rule; models \texttt{veres}, \texttt{astdys} and \texttt{correlated} are also available);
+    \item \textbf{Station factors} (\texttt{StationWeights.\allowbreak{}cpp}): after a first fit, $\sigma$ of each station is scaled by $\sqrt{\text{median}(\zeta^2)/0.4549}$ (0.4549 is the median of $\chi^2_1$), clamped to $[1, 10]$ (never narrowed: up to 4.2.1 the floor was 0.5, which halved the ellipse; the \texttt{legacy} profile keeps 0.5), for stations with at least 20 observations (\texttt{StationWeights.\allowbreak{}hpp}).
 \end{itemize}
-The formulas, the catalogue debiasing of Eggl et al.\ (2020), the treatment of the Gaia FPR astrometry and the release-4.2.1 behaviour (\texttt{fit.profile: legacy}) are in Chapter~\ref{ch:weighting}.
+The formulas, the catalogue debiasing of Eggl et al.\ (2020), the treatment of the Gaia FPR astrometry and the release-4.2.1 behaviour (\texttt{fit.\allowbreak{}profile: legacy}) are in Chapter~\ref{ch:weighting}.
 
 \subsection{Downweighting Outliers}
 
-AstDyn does not downweight outliers: it rejects them. By default (Chapter~\ref{ch:weighting}) the rejection follows Carpino et al.\ (2003): at every iteration an observation with $\chi^2 = \zeta_\alpha^2 + \zeta_\delta^2 > 8$ is excluded from the normal equations and a rejected one is readmitted when $\chi^2 < 7$; the Gaia FPR observations (code 258) are never rejected (\texttt{diffcorr.carpino\_keeps\_gaia}). With \texttt{diffcorr.outlier\_rejection: ramp} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings} for programs that call the corrector directly) an observation is flagged if its normalized residual in RA or in Dec exceeds a threshold $k$ that starts at $k = 10$ and decreases linearly to $k = 3$ over three iterations (\texttt{DifferentialCorrector.hpp}, \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps}); this rejection is suspended at the first iteration and while the RMS exceeds 1000 arcsec. In both cases flags are recomputed at every iteration, so a rejected observation can be readmitted.
+AstDyn does not downweight outliers: it rejects them. By default (Chapter~\ref{ch:weighting}) the rejection follows Carpino et al.\ (2003): at every iteration an observation with $\chi^2 = \zeta_\alpha^2 + \zeta_\delta^2 > 8$ is excluded from the normal equations and a rejected one is readmitted when $\chi^2 < 7$; the Gaia FPR observations (code 258) are never rejected (\texttt{diffcorr.\allowbreak{}carpino\_keeps\_gaia}). With \texttt{diffcorr.\allowbreak{}outlier\_rejection: ramp} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings} for programs that call the corrector directly) an observation is flagged if its normalized residual in RA or in Dec exceeds a threshold $k$ that starts at $k = 10$ and decreases linearly to $k = 3$ over three iterations (\texttt{DifferentialCorrector.\allowbreak{}hpp}, \texttt{outlier\_\allowbreak{}max\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}min\_\allowbreak{}sigma}, \texttt{outlier\_\allowbreak{}ramp\_\allowbreak{}steps}); this rejection is suspended at the first iteration and while the RMS exceeds 1000 arcsec. In both cases flags are recomputed at every iteration, so a rejected observation can be readmitted.
 
 \section{Observation Partials}
 
@@ -416,7 +416,7 @@ For topocentric position $\mathbf{r} = (x, y, z)$ in equatorial frame:
 
 \subsection{Implementation}
 
-AstDyn computes these partials in \texttt{StateTransitionMatrix.cpp} (\texttt{compute\_\allowbreak{}observation\_\allowbreak{}partials}) in GCRF, with two differences from the formulas above: the RA row is the partial of $\alpha\cos\delta$ (it is multiplied by $\cos\delta$, consistently with the residuals), and it is rotated to the integration frame and multiplied by the STM; light-time is neglected in the partials.
+AstDyn computes these partials in \texttt{StateTransitionMatrix.\allowbreak{}cpp} (\texttt{compute\_\allowbreak{}observation\_\allowbreak{}partials}) in GCRF, with two differences from the formulas above: the RA row is the partial of $\alpha\cos\delta$ (it is multiplied by $\cos\delta$, consistently with the residuals), and it is rotated to the integration frame and multiplied by the STM; light-time is neglected in the partials.
 
 \section{Data Quality}
 
@@ -465,11 +465,34 @@ MPC maintains quality flags, but user must validate data.
 
 \subsection{Loading MPC Observations}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} MPC files are read with \texttt{MPCReader} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/\allowbreak{}MPCReader.hpp}).
+AstDyS \texttt{.rwo} files are read with \texttt{RWOReader}, MPC 80-column files with \texttt{MPCReader} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/}); both return a vector of \texttt{OpticalObservation}:
+
+\begin{lstlisting}[language=C++,caption={Reading observations}]
+const auto rwo = observations::RWOReader::readFile("203.rwo");
+std::printf("%zu observations, first at MJD %.5f from %s\n", rwo.size(),
+            rwo.front().time.mjd(), rwo.front().observatory_code.c_str());
+// 8313 observations, first at MJD 7618.32637 from 789
+\end{lstlisting}
+
+The observatory positions come from the MPC list, loaded once with \texttt{ObservatoryDatabase::\allowbreak{}getInstance().\allowbreak{}loadFromMPCFile("ObsCodes.txt")}.
 
 \subsection{Computing Predicted Observations}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Computed observations and residuals are produced by \texttt{ResidualCalculator} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}).
+Computed observations and residuals are produced by \texttt{ResidualCalculator} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}). Through the engine, the O$-$C of every loaded observation for the current orbit is one call:
+
+\begin{lstlisting}[language=C++,caption={Residuals of an orbit}]
+AstDynEngine engine(config);            // force model and ephemerides
+engine.set_initial_orbit(orbit);        // e.g. read from an AstDyS .eq1
+engine.load_observations("203.rwo");
+const auto residuals = engine.orbit_residuals();
+const auto& last = residuals.back();
+std::printf("last: %s  O-C RA %.3f\"  Dec %.3f\"\n",
+            last.observatory_code.c_str(), last.residual_ra.to_arcsec(),
+            last.residual_dec.to_arcsec());
+// last: T05  O-C RA -0.168"  Dec 0.122"   (AstDyS: -0.162", 0.120")
+\end{lstlisting}
+
+Chapter~\ref{ch:case_studies} uses this call to compare the AstDyn and AstDyS computations observation by observation.
 
 \section{Summary}
 

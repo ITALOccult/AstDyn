@@ -1,0 +1,9 @@
+AstDyn commit a602831, Linux Xeon 2.10 GHz, 2026-12-17
+rwo 8313 obs 39.34 ms
+rwo 8313 obs 38.65 ms
+rwo 8313 obs 37.36 ms
+rwo 8313 obs 37.61 ms
+open 0.081 ms first 0.0084 ms 1000 queries 0.320 ms
+open 0.016 ms first 0.0021 ms 1000 queries 0.252 ms
+open 0.011 ms first 0.0015 ms 1000 queries 0.252 ms
+open 0.011 ms first 0.0015 ms 1000 queries 0.279 ms

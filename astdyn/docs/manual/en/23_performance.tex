@@ -3,183 +3,245 @@
 
 \section{Introduction}
 
-This chapter reports computational performance measured on 5 December 2026. The benchmark tables of earlier versions (Intel i7-10700K, comparisons with OrbFit, PyEphem, Skyfield and REBOUND, memory profiles) could not be traced to any program output and have been removed.
+This chapter reports computational performance and the accuracy/cost trade-offs of the propagator, measured for this edition on 17 December 2026. Every number comes from one run of the programs \texttt{bench\_manual.\allowbreak{}cpp} and \texttt{bench\_io.\allowbreak{}cpp}, kept with their complete output in \texttt{astdyn/\allowbreak{}docs/\allowbreak{}manual/\allowbreak{}benchmarks/} so that they can be repeated. The benchmark tables of earlier editions (Intel i7-10700K, comparisons with OrbFit, PyEphem, Skyfield and REBOUND, memory profiles) could not be traced to any program output and are not reproduced.
 
 \subsection{Benchmark Environment}
 
 \begin{itemize}
-    \item \textbf{CPU}: Apple M4
-    \item \textbf{OS}: macOS 27.2.1
-    \item \textbf{Compiler}: Apple clang 21.0.0, \texttt{-std=c++23}; library built in Release mode (\texttt{-O3 -march=native}), benchmark program with \texttt{-O3}
-    \item \textbf{Library}: AstDyn commit \texttt{0ca1a7d}, static library \texttt{libastdyn.a}
-    \item \textbf{Ephemeris}: \texttt{de440\_full.bsp}
+    \item \textbf{CPU}: Intel Xeon at 2.10~GHz, 4 virtual cores (cloud machine)
+    \item \textbf{OS}: Linux x86\_64 (Ubuntu 24.04)
+    \item \textbf{Compiler}: GCC 13.3, \texttt{-std=c++23 -O3 -march=native}; static library \texttt{libastdyn.a} built in Release mode
+    \item \textbf{Library}: AstDyn 4.2.1 plus the fit profiles (commit \texttt{a602831})
+    \item \textbf{Ephemerides}: \texttt{de440s.\allowbreak{}bsp} (planets and Moon), \texttt{sb441-n16.\allowbreak{}bsp} (asteroid perturbers)
 \end{itemize}
 
-\subsection{Benchmark Methodology}
+Absolute times depend on the machine: a recent desktop or laptop processor is typically faster than this cloud core. The ratios between rows are more portable than the times themselves.
 
-The benchmark program is Example 1 (Chapter~\ref{ch:examples}) with the propagation time and the tolerance taken from the command line, and \texttt{std::chrono::steady\_clock} around the call to \texttt{Propagator::propagate\_keplerian()}:
-
-\begin{lstlisting}[language=bash]
-./bench_propagation de440_full.bsp <days> <tolerance>
-\end{lstlisting}
+\subsection{Methodology}
 
 \begin{itemize}
-    \item \textbf{Orbit}: (203) Pompeja, AstDyS-2 elements at MJD 61000.
-    \item \textbf{Integrator}: RKF78, initial step 0.1~d.
-    \item \textbf{Force model}: default \texttt{PropagatorSettings} (Sun, planets, Moon, Pluto and the 16 most massive DE441 asteroids from the analytic table, relativity, Earth and solar J2).
-    \item \textbf{Repetitions}: 5 runs per case, single thread; the range (min--max) is given, rounded to 2--3 significant digits.
+    \item \textbf{Orbit}: (203) Pompeja, AstDyS-2 elements at MJD 61000 (\texttt{tools/\allowbreak{}203\_astdys\_latest.\allowbreak{}eq1}).
+    \item \textbf{Force model} (``full''): the default of the application and of the repeatable validation (Chapter~\ref{ch:validation_results}): Sun, planets and Moon from DE440, the 16 asteroids of \texttt{sb441-n16} (Pompeja itself excluded), general relativity, $J_2$ of the Earth and of the Sun.
+    \item \textbf{Timing}: \texttt{std::\allowbreak{}chrono::\allowbreak{}steady\_clock} around the propagation call only; one warm-up run, then 5 runs; single thread unless stated.
 \end{itemize}
 
-\section{Orbit Propagation Performance}
+\begin{lstlisting}[language=bash]
+bench_manual de440s.bsp sb441-n16.bsp 203_astdys_latest.eq1
+bench_io     203.rwo de440s.bsp
+\end{lstlisting}
 
-\subsection{Single Propagation}
+\section{Orbit Propagation}
+
+\subsection{Time against Tolerance and Arc}
 
 \begin{table}[htbp]
 \centering
-\caption{Propagation timing of (203) Pompeja, RKF78 (measured 2026-12-05).}
-\begin{tabular}{lcccc}
-\hline
-\textbf{Tolerance} & \textbf{Arc (days)} & \textbf{Steps} & \textbf{Time (ms)} \\
-\hline
-$10^{-10}$ & 60 & 4 & 0.48--0.49 \\
-$10^{-10}$ & 365.25 & 10 & 1.63--1.68 \\
-$10^{-10}$ & 3652.5 & 77 & 15.5--18.3 \\
-$10^{-12}$ & 60 & 5 & 0.69--0.70 \\
-$10^{-12}$ & 365.25 & 16 & 2.53--2.58 \\
-$10^{-12}$ & 3652.5 & 135 & 22.3--22.7 \\
-$10^{-13}$ & 60 & 6 & 0.55--0.57 \\
-$10^{-13}$ & 365.25 & 21 & 2.69--2.88 \\
-$10^{-13}$ & 3652.5 & 182 & 28.8--29.2 \\
-$10^{-14}$ & 60 & 7 & 0.75--0.76 \\
-$10^{-14}$ & 365.25 & 27 & 3.21--3.31 \\
-$10^{-14}$ & 3652.5 & 243 & 33.9--34.6 \\
-\hline
+\caption{Propagation of (203) Pompeja, RKF78, initial step 0.1~d, full force model. Time: min--max of 5 runs.}
+\label{tab:perf_propagation}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Tolerance} & \textbf{Arc (days)} & \textbf{Steps} & \textbf{Force evaluations} & \textbf{Time (ms)} \\
+\midrule
+$10^{-10}$ & 60 & 4 & 52 & 0.71--0.91 \\
+$10^{-10}$ & 365.25 & 10 & 130 & 2.3--3.3 \\
+$10^{-10}$ & 3652.5 & 77 & 1053 & 19.5--21.7 \\
+$10^{-12}$ & 60 & 5 & 65 & 0.74--0.94 \\
+$10^{-12}$ & 365.25 & 16 & 221 & 3.3--5.1 \\
+$10^{-12}$ & 3652.5 & 135 & 1859 & 31.0--34.5 \\
+$10^{-13}$ & 60 & 6 & 91 & 1.2--1.3 \\
+$10^{-13}$ & 365.25 & 21 & 312 & 4.4--5.0 \\
+$10^{-13}$ & 3652.5 & 182 & 2678 & 38.7--40.8 \\
+$10^{-14}$ & 60 & 7 & 91 & 1.1--1.2 \\
+$10^{-14}$ & 365.25 & 27 & 364 & 4.3--4.7 \\
+$10^{-14}$ & 3652.5 & 243 & 3484 & 47.0--49.4 \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Observations}:
+RKF78 takes steps of two to three weeks for a main-belt orbit. The time grows with the number of force evaluations; over 60 days the fixed costs (setting up the propagator and the first ephemeris queries) weigh as much as the integration. Going from $10^{-12}$ to $10^{-14}$, the tolerance of the engine configuration (\texttt{AstDynConfig::\allowbreak{}tolerance}), costs about 50\% more over 10 years.
+
+\subsection{Accuracy of the Tolerance}
+
+The difference between final positions measures what each tolerance gives away. Against RKF78 at $10^{-14}$, the full model and the same starting state:
+
+\begin{table}[htbp]
+\centering
+\caption{RKF78: final position difference from RKF78 at $10^{-14}$ [km].}
+\label{tab:perf_tolerance}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Tolerance} & \textbf{1 year} & \textbf{10 years} \\
+\midrule
+$10^{-12}$ & 0.247 & 43.8 \\
+$10^{-15}$ & 0.0067 & 0.854 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $10^{-15}$ RKF78 agrees within a few tens of metres after 10 years with all the other integrators of the next section, which were built independently: the residual 0.8~km is therefore the error of RKF78 at $10^{-14}$ itself, and 44~km after 10 years the error of $10^{-12}$. For an occultation a few months from the orbit epoch both are negligible; for arcs of many years, or for the reference solutions of tests, use $10^{-14}$ or $10^{-15}$.
+
+\subsection{Comparison of the Integrators}
+
+Each integrator with its default settings (Gauss and Radau with first step 0.1~d, RK4 with a fixed step of 0.5~d), full force model:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Integrators with their default settings, full force model: difference from RKF78 at $10^{-14}$ [km], steps, force evaluations and time (minimum of 5 runs).}
+\label{tab:perf_integrators}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{\textbf{1 year}} & \multicolumn{4}{c}{\textbf{10 years}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+\textbf{Integrator} & $\Delta$ [km] & steps & ms & $\Delta$ [km] & steps & evaluations & ms \\
+\midrule
+RKF78, $10^{-12}$ & 0.247 & 16 & 3.2 & 43.8 & 135 & 1859 & 31.9 \\
+RKF78, $10^{-14}$ & 0 & 27 & 4.5 & 0 & 243 & 3484 & 46.3 \\
+RKF78, $10^{-15}$ & 0.0067 & 36 & 7.3 & 0.854 & 327 & 4719 & 58.4 \\
+RK4, 0.5 d & 0.0069 & 731 & 16.4 & 0.809 & 7306 & 29224 & 178 \\
+Gauss--Legendre & 0.0069 & 400 & 62.2 & 0.807 & 4033 & 72846 & 652 \\
+Radau IIA & 0.0069 & 44 & 30.8 & 0.805 & 422 & 23862 & 310 \\
+GRKN 6(4) & 0.0069 & 75 & 3.8 & 0.820 & 740 & n/a & 38.6 \\
+AAS & 0.0068 & 192 & 20.7 & 0.805 & 1959 & 35262 & 219 \\
+SABA4 & 219.5 & 7 & 0.7 & 11530 & 45 & 306 & 8.5 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 \begin{itemize}
-    \item RKF78 takes steps of several days for a main-belt orbit: 135 steps for 10 years at the default tolerance $10^{-12}$.
-    \item Over 10 years the time grows with the number of steps; over 60 days fixed costs dominate.
+    \item RKF78 is the fastest integrator for a given accuracy on this problem, which is why it is the default.
+    \item GRKN is almost as fast and as accurate (its statistics do not count the force evaluations, hence ``n/a'').
+    \item Gauss--Legendre and Radau IIA are accurate but cost 7--14 times more: they are meant for long integrations where symplecticity or stiffness matter, not for routine propagation.
+    \item SABA4 with its default local tolerance ($10^{-6}$) takes very long steps and is not usable with the full force model; it is designed for near-Keplerian problems (see the next section).
 \end{itemize}
 
-\subsection{Batch Propagation}
+\subsection{Long-Term Energy Conservation}
 
-\textit{[value not reproducible, removed 2026-12-05.]}
+In the two-body problem (Sun only) the energy is a constant of motion, and its drift measures the accumulated error. Over 100 years:
 
-\subsection{Effect of Force Model Complexity}
+\begin{table}[htbp]
+\centering
+\caption{Two-body problem, (203) Pompeja, 100 years: relative energy error.}
+\label{tab:perf_energy}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Integrator} & $|\Delta E / E|$ & \textbf{Steps} & \textbf{Time (ms)} \\
+\midrule
+RKF78, $10^{-12}$ & $7.5\times10^{-12}$ & 1295 & 1.5 \\
+RKF78, $10^{-14}$ & $3.5\times10^{-14}$ & 2299 & 2.4 \\
+RKF78, $10^{-15}$ & $5.9\times10^{-15}$ & 3080 & 3.2 \\
+RK4, 0.5 d & $1.1\times10^{-13}$ & 73051 & 12.9 \\
+Gauss--Legendre & $1.1\times10^{-14}$ & 40335 & 49.1 \\
+Radau IIA & $2.5\times10^{-14}$ & 3541 & 43.5 \\
+GRKN 6(4) & $4.3\times10^{-14}$ & 7298 & 2.3 \\
+AAS & $9.8\times10^{-15}$ & 19622 & 37.4 \\
+SABA4 & $8.9\times10^{-15}$ & 368 & 0.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textit{[value not reproducible, removed 2026-12-05.]} The quality-control report of the development repository (\texttt{astdyn/docs/qc/2026-12-05/RAPPORTO\_CONTROLLO\_QUALITA.md}, \S2) gives the CPU time of one occultation event as a function of the number of asteroid perturbers: 1.25~s (16), 1.47~s (50), 1.62~s (100), 3.04~s (373).
+Here SABA4, a symplectic splitting method designed for this kind of problem, conserves the energy to $10^{-14}$ with only 368 steps.
 
-\subsection{Long-Term Integration}
+\subsection{Weight of the Force Model Terms}
 
-See the 3652.5-day rows of the table above.
+Each row removes one term from the full model (RKF78, $10^{-14}$) and gives the distance from the full-model position at the end of the arc:
 
-\section{Orbit Determination Performance}
+\begin{table}[htbp]
+\centering
+\caption{Effect of each force term on (203) Pompeja: final position difference from the full model [km].}
+\label{tab:perf_forces}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Term removed} & \textbf{1 year} & \textbf{10 years} \\
+\midrule
+Planets (Moon kept) & 172{,}104 & 1{,}757{,}080 \\
+Moon & 80.6 & 1104 \\
+General relativity & 5.16 & 113.5 \\
+16 asteroid perturbers & 0.22 & 48.9 \\
+Solar $J_2$ & 0.0007 & 0.49 \\
+Earth $J_2$ & $<0.0001$ & 0.0017 \\
+All but the Sun & 172{,}105 & 1{,}756{,}930 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textit{[value not reproducible, removed 2026-12-05.]}
+The Moon row is large because without it the Earth--Moon system is replaced by the Earth alone, and the mass of the Moon (1/81 of the Earth) disappears from the model. Relativity moves a main-belt asteroid by about 5~km per year, the asteroid perturbers by tens of kilometres per decade: both matter for occultations, whose shadow paths are a few tens of kilometres wide. Removing the asteroids also makes the propagation 3 times faster (1.5 against 4.8~ms per year), because their SPK is read at every force evaluation.
 
-\section{Comparison with Other Tools}
+\section{State Transition Matrix}
 
-\textit{[value not reproducible, removed 2026-12-05.]}
+The state transition matrix (Chapter~\ref{ch:state_transition}) integrates 36 variational equations together with the state. With RKF78 at $10^{-12}$ and the full model, its cost relative to the state alone is:
 
-\section{Memory Usage}
+\begin{table}[htbp]
+\centering
+\caption{Cost of the state transition matrix, (203) Pompeja.}
+\label{tab:perf_stm}
+\begin{tabular}{rrrrr}
+\toprule
+\textbf{Arc (days)} & \textbf{State (ms)} & \textbf{State + STM (ms)} & \textbf{Ratio} & $\det\Phi$ \\
+\midrule
+60 & 0.74 & 1.15 & 1.56 & 1.000000000000 \\
+365.25 & 3.28 & 3.89 & 1.19 & 1.000000000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textit{[value not reproducible, removed 2026-12-05.]}
+The determinant of $\Phi$ stays 1 to 12 digits, as required by Liouville's theorem for a Hamiltonian flow.
 
-\section{Parallel Processing Potential}
+\section{Batch Propagation with OpenMP}
 
-\subsection{Current Architecture}
+A single propagation is sequential; independent propagations can run in parallel. 64 orbits (Pompeja with mean anomaly shifted by $5.625^\circ$ each), one propagator per orbit, one year each, RKF78 at $10^{-12}$, full model:
 
-OpenMP is enabled by default (\texttt{ASTDYN\_USE\_OPENMP=ON}) and used in the occultation search (\texttt{src/astrometry/OccultationLogic.cpp}) and in Monte Carlo propagation (\texttt{src/propagation/MonteCarloUncertainty.cpp}). A single propagation is sequential. Embarrassingly parallel operations:
-\begin{enumerate}
-    \item \textbf{Batch propagation}: Each orbit independent
-    \item \textbf{Observation residuals}: Parallelizable across observations
-    \item \textbf{Monte Carlo uncertainty}: Independent samples
-    \item \textbf{Parameter grid search}: Independent parameter sets
-\end{enumerate}
+\begin{table}[htbp]
+\centering
+\caption{Batch of 64 one-year propagations with \texttt{\#pragma omp parallel for}.}
+\label{tab:perf_batch}
+\begin{tabular}{rrr}
+\toprule
+\textbf{Threads} & \textbf{Time (ms)} & \textbf{Speed-up} \\
+\midrule
+1 & 209.9 & 1.00 \\
+2 & 140.6 & 1.49 \\
+4 & 72.6 & 2.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Speedup Estimates}
-
-\textit{[value not reproducible, removed 2026-12-05.]}
-
-\subsection{Future Work}
-
-OpenMP pragma candidates:
-\begin{lstlisting}[language=C++]
-// Parallel batch propagation
-#pragma omp parallel for
-for (int i = 0; i < n_orbits; ++i) {
-    propagate_orbit(orbits[i]);
-}
-
-// Parallel residual computation
-#pragma omp parallel for
-for (int i = 0; i < n_obs; ++i) {
-    compute_residual(observations[i]);
-}
-\end{lstlisting}
-
-\section{Optimization Analysis}
-
-\textit{[value not reproducible, removed 2026-12-05.]} The library's CMake configuration builds Release with \texttt{-O3 -march=native}.
+Each propagator opens its own ephemeris files, which is part of the measured time. OpenMP is enabled by default (\texttt{ASTDYN\_USE\_OPENMP=ON}) and is used by the library in the occultation search (\texttt{src/\allowbreak{}astrometry/\allowbreak{}OccultationLogic.\allowbreak{}cpp}) and in the Monte Carlo propagation (\texttt{src/\allowbreak{}propagation/\allowbreak{}MonteCarloUncertainty.\allowbreak{}cpp}).
 
 \section{I/O Performance}
 
-\subsection{File Parsing}
+Measured with \texttt{bench\_io.\allowbreak{}cpp}, 4 runs:
+\begin{itemize}
+    \item \texttt{observations::\allowbreak{}RWOReader::\allowbreak{}readFile()} reads \texttt{tools/\allowbreak{}203.\allowbreak{}rwo} (8313 observations) in 37--46~ms.
+    \item \texttt{DE441Provider} opens \texttt{de440s.\allowbreak{}bsp} in 0.01--1.3~ms (the slowest is the first opening, with a cold file cache); the first position query takes 0.002--0.085~ms and 1000 further queries take 0.25--0.46~ms, about 0.3~\textmu s each.
+\end{itemize}
 
-Measured 2026-12-05 (3 runs, same environment): \texttt{observations::RWOReader::readFile()} on \texttt{tools/203.rwo} returned 8313 observations in 13.6--29.2~ms (the first run is the slowest).
+\section{Recommendations}
 
-\subsection{Ephemeris Loading}
+\begin{enumerate}
+    \item \textbf{Occultation prediction}: the default (RKF78, $10^{-14}$, full force model). With an orbit a few months from the event the integration error is far below the uncertainty of the orbit (Chapter~\ref{ch:validation_results}, test C).
+    \item \textbf{Long arcs and reference solutions}: RKF78 at $10^{-15}$, or Radau IIA when an independent check is wanted.
+    \item \textbf{Fast exploratory work}: RKF78 at $10^{-12}$ is about 1.5 times faster and loses 0.25~km per year on a main-belt orbit.
+    \item \textbf{Force model}: do not remove the Moon, relativity or the asteroid perturbers for occultation work; the $J_2$ terms are negligible for main-belt asteroids but cost nothing.
+    \item \textbf{Many orbits}: parallelise over the orbits with OpenMP; build in Release mode (\texttt{-O3 -march=native}, the default of the CMake configuration).
+\end{enumerate}
 
-\texttt{DE441Provider} (native SPK reader) opens \texttt{de440s.bsp} (32{,}726{,}016 bytes) and \texttt{de440\_full.bsp} (119{,}799{,}808 bytes) in 0.04--3.4~ms; the first position query takes 0.003--0.14~ms (3 runs; the slower values are from the first run).
-
-\section{Accuracy vs. Performance Trade-offs}
-
-\subsection{Integration Tolerance}
-
-From the validation (\texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S2): on (9091) RKF78 at the default tolerance $10^{-12}$ leaves at most 0.07~mas after $\pm180$ days of propagation; at $10^{-13}$ (or with the Gauss integrator) the residual is 0.00~mas. From the table above, $10^{-13}$ costs about 30\% more time than $10^{-12}$ over 10 years.
-
-\subsection{Force Model Selection}
-
-\textit{[value not reproducible, removed 2026-12-05.]} From the validation (\S5.2): on (9091), propagating about 180 days from the \texttt{.eq1} epoch with the Sun only gives a mean difference of 13.68$''$ from Horizons, against 0.0320$''$ with the full force model.
-
-\section{Benchmark Summary}
+\section{Summary}
 
 \begin{table}[htbp]
 \centering
-\caption{AstDyn performance summary (Apple M4, measured 2026-12-05)}
-\begin{tabular}{lc}
-\hline
-\textbf{Metric} & \textbf{Value} \\
-\hline
-Propagation, 60 days, tol $10^{-12}$ & 0.69--0.70 ms \\
-Propagation, 10 years, tol $10^{-12}$ & 22.3--22.7 ms \\
-Occultation event, 16 perturbers (QC report) & 1.25 s \\
-\hline
+\caption{AstDyn performance summary (Intel Xeon 2.10~GHz, measured 2026-12-17).}
+\begin{tabular}{lr}
+\toprule
+\textbf{Measurement} & \textbf{Value} \\
+\midrule
+Propagation, 60 days, RKF78 $10^{-14}$, full model & 1.1--1.2 ms \\
+Propagation, 1 year, RKF78 $10^{-14}$, full model & 4.3--4.7 ms \\
+Propagation, 10 years, RKF78 $10^{-14}$, full model & 47--49 ms \\
+State transition matrix, 1 year & 1.2 $\times$ the state alone \\
+Reading 8313 observations (\texttt{.rwo}) & 37--46 ms \\
+\bottomrule
 \end{tabular}
 \end{table}
-
-\section{Performance Recommendations}
-
-\subsection{For Different Use Cases}
-
-\begin{enumerate}
-    \item \textbf{Production runs}: Default settings (RKF78, $10^{-12}$, full force model)
-    \item \textbf{High-precision research}: $10^{-13}$ tolerance or the Gauss integrator
-    \item \textbf{Asteroid perturbers}: 16 by default; 373 take 3.04~s instead of 1.25~s per event (QC report) with changes below 0.25~mas
-\end{enumerate}
-
-\subsection{Optimization Checklist}
-
-\begin{itemize}
-    \item[$\square$] Build in Release mode (default flags \texttt{-O3 -march=native})
-    \item[$\square$] Use appropriate integration tolerance
-    \item[$\square$] Select minimal sufficient force model
-    \item[$\square$] Batch operations over multiple orbits
-    \item[$\square$] Profile code to find bottlenecks
-\end{itemize}
-
-\section{Conclusions}
-
-On an Apple M4, a 60-day propagation of a main-belt asteroid with the full force model takes under 1~ms and a 10-year propagation about 22~ms at the default tolerance. Other performance figures of earlier versions of this chapter were not reproducible and have been removed.

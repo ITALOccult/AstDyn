@@ -137,7 +137,7 @@ For velocity:
     \frac{\partial\mathbf{a}_{\text{GR}}}{\partial\mathbf{v}} = \frac{\mu}{c^2 r^3}\left[-2\mathbf{r}\mathbf{v}^T + 4\mathbf{v}\mathbf{r}^T + 4(\mathbf{r} \cdot \mathbf{v})\mathbf{I}\right]
 \end{equation}
 
-In AstDyn the default analytical Jacobian (\texttt{StateTransitionMatrix.cpp}, \texttt{compute\_\allowbreak{}jacobian}) contains only the two-body and direct planetary terms: the relativistic partials are omitted and $\partial\mathbf{a}/\partial\mathbf{v} = \mathbf{0}$. A full Jacobian, including these terms, is obtained with the numerical option (\texttt{use\_\allowbreak{}numerical\_\allowbreak{}jacobian}, central finite differences of the complete force model; default off).
+In AstDyn the default analytical Jacobian (\texttt{StateTransitionMatrix.\allowbreak{}cpp}, \texttt{compute\_\allowbreak{}jacobian}) contains only the two-body and direct planetary terms: the relativistic partials are omitted and $\partial\mathbf{a}/\partial\mathbf{v} = \mathbf{0}$. A full Jacobian, including these terms, is obtained with the numerical option (\texttt{use\_\allowbreak{}numerical\_\allowbreak{}jacobian}, central finite differences of the complete force model; default off).
 
 \subsection{Solar Radiation Pressure}
 
@@ -163,7 +163,7 @@ To compute the STM numerically, augment the state vector:
     \tilde{\mathbf{y}} = \begin{bmatrix} \mathbf{y} \\ \text{vec}(\Phi) \end{bmatrix} \in \mathbb{R}^{42}
 \end{equation}
 
-where $\text{vec}(\Phi)$ stacks the 36 elements of $\Phi$. In \texttt{StateTransitionMatrix.cpp} the storage is row-wise, $\tilde{y}_{6+6i+j} = \Phi_{ij}$; \texttt{GRKNIntegrator} maps the same 36 elements column-wise (Eigen default).
+where $\text{vec}(\Phi)$ stacks the 36 elements of $\Phi$. In \texttt{StateTransitionMatrix.\allowbreak{}cpp} the storage is row-wise, $\tilde{y}_{6+6i+j} = \Phi_{ij}$; \texttt{GRKNIntegrator} maps the same 36 elements column-wise (Eigen default).
 
 \subsection{Augmented Dynamics}
 
@@ -229,11 +229,12 @@ STM computation increases computational cost:
 \textbf{Computation} & \textbf{State Equations} & \textbf{CPU Time Factor} \\
 \midrule
 State only & 6 & 1.0$\times$ \\
-State + STM & 42 & \textit{[removed]} \\
-State + STM + sensitivity & 42 + 6$N_p$ & \textit{[removed]} \\
+State + STM, 60 days & 42 & 1.56$\times$ \\
+State + STM, 1 year & 42 & 1.19$\times$ \\
+State + STM + sensitivity & 42 + 6$N_p$ & not measured \\
 \bottomrule
 \end{tabular}
-\caption{Computational cost of STM propagation. $N_p$ is number of parameters. CPU factors: \textit{[value not reproducible, removed 2026-12-05]}.}
+\caption{Computational cost of STM propagation, (203) Pompeja, RKF78 at $10^{-12}$, full force model, measured 2026-12-17 (Table~\ref{tab:perf_stm}). $N_p$ is the number of parameters.}
 \label{tab:stm_cost}
 \end{table}
 
@@ -326,7 +327,7 @@ Advantages:
 Disadvantages:
 \begin{itemize}
     \item Numerical error accumulation
-    \item Slower than state-only propagation (factor \textit{[value not reproducible, removed 2026-12-05]})
+    \item Slower than state-only propagation (1.2--1.6 times in Table~\ref{tab:stm_cost})
     \item Ill-conditioning for long arcs
 \end{itemize}
 
@@ -390,13 +391,21 @@ Use regularized coordinates (Kustaanheimo-Stiefel, Sperling-Burdet) that are bet
 
 Track uncertainty in asteroid position for impact assessment:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The STM is obtained with \texttt{StateTransitionMatrix<Frame>::\allowbreak{}propagate\_\allowbreak{}with\_\allowbreak{}stm(initial, target)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}StateTransitionMatrix.hpp}); covariance propagation is shown in Section~\ref{sec:linear_cov_example}.
+\begin{lstlisting}[language=C++,caption={Mapping a covariance with the STM}]
+using orbit_determination::StateTransitionMatrix;
+StateTransitionMatrix<core::ECLIPJ2000> stm(propagator, ephemeris);
+const auto result = stm.compute(initial_state, target_epoch);
+const astdyn::Matrix6d covariance_at_target =
+    result.map_covariance(covariance_at_epoch);   // Phi P Phi^T
+\end{lstlisting}
+
+The STM is obtained with \texttt{StateTransitionMatrix<Frame>::\allowbreak{}compute(initial, target)} or \texttt{propagate\_\allowbreak{}with\_\allowbreak{}stm(initial, target)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}StateTransitionMatrix.hpp}); covariance propagation is shown in Section~\ref{sec:linear_cov_example}.
 
 \subsection{Observation Planning}
 
 Determine optimal observation times to reduce uncertainty:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Note that sky-plane uncertainties require the square roots of the variances and the topocentric observation partials of Chapter~\ref{ch:observations}, not the heliocentric position.
+Note that sky-plane uncertainties require the square roots of the variances and the topocentric observation partials of Chapter~\ref{ch:observations}, not the heliocentric position.
 
 \section{Parameter Sensitivity}
 

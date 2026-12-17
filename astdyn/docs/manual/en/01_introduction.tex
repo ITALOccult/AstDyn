@@ -47,7 +47,7 @@ Unlike the two-body problem, the N-body problem has no general analytical soluti
     \item \textbf{Special solutions}: Analytical results for restricted cases (e.g., Lagrange points)
 \end{enumerate}
 
-The AstDyn library relies mainly on high-accuracy numerical integration; analytical perturbation terms are used only in auxiliary models (e.g.\ \texttt{PlanetaryPeriodicPerturbations.cpp}).
+The AstDyn library relies mainly on high-accuracy numerical integration; analytical perturbation terms are used only in auxiliary models (e.g.\ \texttt{PlanetaryPeriodicPerturbations.\allowbreak{}cpp}).
 
 \section{Overview of the AstDyn Library}
 
@@ -131,7 +131,7 @@ Given astrometric observations (right ascension and declination) of an asteroid 
     \item Understanding asteroid populations and dynamics
 \end{itemize}
 
-Example: Chapter~\ref{ch:case_studies} presents a complete analysis of asteroid 203 Pompeja \textit{[value not reproducible, removed 2026-12-05]}.
+Example: Chapter~\ref{ch:case_studies} follows a complete orbit fit of asteroid (203) Pompeja, 8313 observations from 1879 to 2025, and compares it with the AstDyS-2 solution.
 
 \subsection{Spacecraft Trajectory Analysis}
 
@@ -173,12 +173,13 @@ The library serves as an educational resource for students learning:
 A key strength of AstDyn is rigorous validation against established software:
 
 \begin{itemize}
-    \item \textbf{OrbFit}: Comparison of orbit determination results for asteroid 203 Pompeja \textit{[value not reproducible, removed 2026-12-05]}
-    \item \textbf{JPL Horizons}: starting from JPL osculating elements, AstDyn reproduces the Horizons astrometric positions of six asteroids to 0.00--0.32~mas over $\pm 180$ days (Bennu up to 1.9~mas), see \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}
+    \item \textbf{JPL Horizons}: starting from the JPL state, AstDyn reproduces the Horizons positions of six asteroids within 0.046~mas over $\pm 180$ days (Bennu, whose reference includes non-gravitational forces, within 1.86~mas); 166 comparisons out of 166 within tolerance in the repeatable validation \texttt{astdyn/\allowbreak{}validation/}
+    \item \textbf{OccultWatcher Cloud}: with the same orbit and star, two occultations of 2026-12-25 are reproduced within 0.18~km and 0.016~s
+    \item \textbf{Observed occultations}: the default orbit fit was checked against 41 occultations observed in 2026 (median cross-track error 2.3~km, 80\% of the events within $1\sigma$)
     \item \textbf{Analytical solutions}: Two-body propagation tested against Keplerian formulas
 \end{itemize}
 
-Detailed validation studies are presented in Chapter~\ref{ch:validation}.
+Detailed validation studies are presented in Chapter~\ref{ch:validation} and Section~\ref{sec:weighting_validation}.
 
 \section{Getting Started}
 
@@ -189,18 +190,17 @@ The library can be built using CMake:
 \begin{lstlisting}[style=cpp,caption={Building AstDyn}]
 git clone https://github.com/ITALOccult/AstDyn.git
 cd AstDyn
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j8
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
+cmake --build build -j
 \end{lstlisting}
 
-This produces the AstDyn library (sizes: \textit{[value not reproducible, removed 2026-12-05]}).
+This produces the AstDyn library (the static \texttt{libastdyn.a} is about 14~MB on Linux x86\_64 with GCC 13), the programs \texttt{ioccultcalc} and \texttt{bsp\_info}, and the tests. The dependencies and the steps for macOS, Linux and Windows are in \texttt{README.md} and \texttt{docs/\allowbreak{}INSTALL.md}.
 
 \subsection{Quick Example}
 
 Propagating an orbit:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The current entry point is \texttt{propagation::Propagator} (\texttt{include/astdyn/propagation/Propagator.hpp}), constructed from an integrator and a planetary ephemeris; its methods \texttt{propagate\_keplerian} and \texttt{propagate\_cartesian} take a strongly-typed state and a target \texttt{time::EpochTDB}.
+The entry point is \texttt{propagation::\allowbreak{}Propagator} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}Propagator.\allowbreak{}hpp}), constructed from an integrator and a planetary ephemeris; its methods \texttt{propagate\_keplerian} and \texttt{propagate\_cartesian} take a strongly-typed state and a target \texttt{time::\allowbreak{}EpochTDB}. The shortest complete programs are in \texttt{examples/\allowbreak{}basic/} (\texttt{propagate\_orbit.\allowbreak{}cpp}, \texttt{astrometric\_position.\allowbreak{}cpp}, \texttt{fit\_orbit.\allowbreak{}cpp}, \texttt{predict\_occultation.\allowbreak{}cpp}).
 
 More comprehensive examples are provided in Chapter~\ref{ch:examples}.
 

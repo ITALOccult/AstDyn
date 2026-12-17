@@ -14,7 +14,7 @@ Instead of using raw \texttt{double} values for all physics quantities, the libr
 
 \section{Core Physics Types}
 
-The core units are defined in \texttt{astdyn::physics}. Each type uses an internal SI representation for maximum precision but provides convenient interfaces for astronomical units.
+The core units are defined in \texttt{astdyn::\allowbreak{}physics}. Each type uses an internal SI representation for maximum precision but provides convenient interfaces for astronomical units.
 
 \subsection{Distance}
 Represents a length. The internal representation is always meters (SI).
@@ -53,7 +53,7 @@ double mu_ast = mu_sun.to_au3_d2();
 
 \section{Angle and Astrometry Types}
 
-The \texttt{astdyn::astrometry} namespace provides types for angular measurements, including specialized types for Right Ascension and Declination.
+The \texttt{astdyn::\allowbreak{}astrometry} namespace provides types for angular measurements, including specialized types for Right Ascension and Declination.
 
 \begin{lstlisting}[style=cpp, caption={Astrometric angle types}]
 using namespace astdyn::astrometry;
@@ -93,13 +93,13 @@ Similarly, Keplerian elements are bound to a frame. This is crucial when loading
 
 \begin{lstlisting}[style=cpp, caption={Frame-safe Keplerian elements}]
 auto k = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
-    epoch, a_au, e, i_deg, node_deg, omega_deg, M_deg);
+    epoch, {a_au, e, i_deg, node_deg, omega_deg, M_deg});
 \end{lstlisting}
 
 \section{Guidelines for Users}
 
 \begin{itemize}
     \item \textbf{Avoid raw doubles}: Use \texttt{Distance}, \texttt{Velocity}, and \texttt{Angle} whenever possible.
-    \item \textbf{Use Factory Methods}: Instead of \texttt{val = 1.0}, use \texttt{Distance::from\_au(1.0)}. This makes the code self-documenting and safe.
+    \item \textbf{Use Factory Methods}: Instead of \texttt{val = 1.0}, use \texttt{Distance::\allowbreak{}from\_au(1.0)}. This makes the code self-documenting and safe.
     \item \textbf{Check Frame Tags}: Always verify that the template parameter of your state matches the data source (e.g., use \texttt{ECLIPJ2000} for OrbFit/AstDyS files).
 \end{itemize}

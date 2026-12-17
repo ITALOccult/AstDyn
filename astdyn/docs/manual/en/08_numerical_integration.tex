@@ -45,7 +45,7 @@ While numerical integrators provide the "engine" for propagation, the equations 
 \begin{enumerate}
     \item \textbf{Cowell's Method}: The most direct approach, where the full equations of motion $\ddot{\mathbf{r}} = \mathbf{a}_{\text{total}}$ are integrated in Cartesian coordinates. It is the default mode in AstDyn due to its flexibility and lack of singularity for any orbit.
     \item \textbf{Encke's Method}: \textit{[Not implemented in the current library (verified 2026-12-05).]}
-    \item \textbf{Multi-Body Integration} (\texttt{MultiBodyPropagator.cpp}): For satellite systems (like Haumea's moons), AstDyn integrates the coupled equations of $N$ bodies simultaneously, accounting for mutual gravitational attraction and barycentric wobble.
+    \item \textbf{Multi-Body Integration} (\texttt{MultiBodyPropagator.\allowbreak{}cpp}): For satellite systems (like Haumea's moons), AstDyn integrates the coupled equations of $N$ bodies simultaneously, accounting for mutual gravitational attraction and barycentric wobble.
 \end{enumerate}
 
 \section{Runge-Kutta Methods}
@@ -148,7 +148,7 @@ where $q = 7$ is the order and safety factor $0.9$ prevents oscillations.
 
 Additional constraints:
 \begin{itemize}
-    \item $h_{\text{min}} \leq h_{\text{new}} \leq h_{\text{max}}$ (bounds; defaults $10^{-6}$ and $100$ days, tolerance $10^{-12}$, \texttt{Integrator.hpp})
+    \item $h_{\text{min}} \leq h_{\text{new}} \leq h_{\text{max}}$ (bounds; defaults $10^{-6}$ and $100$ days, tolerance $10^{-12}$, \texttt{Integrator.\allowbreak{}hpp})
     \item No limit on the ratio $h_{\text{new}}/h_{\text{old}}$ other than the bounds
     \item A step at $h_{\min}$ is accepted even if the error exceeds the tolerance, to avoid an endless rejection loop
     \item When output at many epochs is requested (\texttt{integrate\_\allowbreak{}at}), states are obtained by cubic Hermite interpolation and the step is capped at 2 days
@@ -310,7 +310,7 @@ The variable step used in AstDyn breaks exact symplecticity.
 \begin{itemize}
     \item \textbf{Order}: 6 (3 stages)
     \item \textbf{Symplectic}: Yes at fixed step
-    \item \textbf{Energy conservation}: \textit{[value not reproducible, removed 2026-12-05]}
+    \item \textbf{Energy conservation}: relative energy error $1.1\times10^{-14}$ after 100 years of a two-body orbit at 2.7~AU, default settings (Table~\ref{tab:perf_energy})
     \item \textbf{Function evaluations}: $\approx 3 \times \ell_{\text{iter}}$ per step
 \end{itemize}
 
@@ -325,7 +325,7 @@ The step is chosen from the spectral radius of the potential Hessian:
 \begin{equation}
     \Delta t = \frac{\varepsilon}{\sqrt{\rho_H}}, \quad \rho_H = \max_i \frac{2 GM_i}{r_i^3}\ (+\text{J2 term})
 \end{equation}
-where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-2}$ since 2026-12-05, \texttt{AstDynConfig::aas\_precision}; it was $10^{-4}$ with order 4). By default the value is the harmonic mean of the estimates at the start point and at a predicted end point; it is capped at $T_{\text{local}}/20$ (local Keplerian period), clamped to $[10^{-8}, 100]$ days, and limited to one minute inside $2R_\odot$. Only the Sun enters $\rho_H$: the step does not shrink in close approaches to planets. With \texttt{aas\_time\_symmetric} (configuration key \texttt{integrator.aas\_time\_symmetric}) the step solves $\Delta t = \tfrac12[g(\mathbf q_n) + g(\mathbf q_{n+1})]$ by fixed-point iteration (Hut, Makino \& McMillan 1995), which makes the map time-reversible; \texttt{set\_fixed\_step} gives a constant step. Position, velocity and time are accumulated with compensated (Kahan) summation.
+where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-2}$ since 2026-12-05, \texttt{AstDynConfig::\allowbreak{}aas\_precision}; it was $10^{-4}$ with order 4). By default the value is the harmonic mean of the estimates at the start point and at a predicted end point; it is capped at $T_{\text{local}}/20$ (local Keplerian period), clamped to $[10^{-8}, 100]$ days, and limited to one minute inside $2R_\odot$. Only the Sun enters $\rho_H$: the step does not shrink in close approaches to planets. With \texttt{aas\_time\_symmetric} (configuration key \texttt{integrator.\allowbreak{}aas\_time\_symmetric}) the step solves $\Delta t = \tfrac12[g(\mathbf q_n) + g(\mathbf q_{n+1})]$ by fixed-point iteration (Hut, Makino \& McMillan 1995), which makes the map time-reversible; \texttt{set\_fixed\_step} gives a constant step. Position, velocity and time are accumulated with compensated (Kahan) summation.
 
 \subsubsection{Algorithm}
 
@@ -376,7 +376,7 @@ When the STM is requested, GRKN integrates:
 \begin{equation}
     \dot{\mathbf{\Phi}}(t, t_0) = \mathbf{A}(t) \mathbf{\Phi}(t, t_0)
 \end{equation}
-with $\mathbf{A}$ limited to the central-body (+J2) gravity gradient. The orbit-determination STM (\texttt{StateTransitionMatrix.cpp}) does not use GRKN but a dedicated RKF78 integrator (Chapter~\ref{ch:state_transition}).
+with $\mathbf{A}$ limited to the central-body (+J2) gravity gradient. The orbit-determination STM (\texttt{StateTransitionMatrix.\allowbreak{}cpp}) does not use GRKN but a dedicated RKF78 integrator (Chapter~\ref{ch:state_transition}).
 
 \subsection{Performance Comparison: RKF78 vs AAS}
 \label{subsec:rkf78_vs_aas}
@@ -394,19 +394,19 @@ Table~\ref{tab:integrator_comparison} summarizes the characteristics of all inte
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-\textbf{Method} & \textbf{Order} & \textbf{Type} & \textbf{Evals/step} & \textbf{Speed} & \textbf{Accuracy} & \textbf{Best For} \\
+\textbf{Method} & \textbf{Order} & \textbf{Type} & \textbf{Evals/step} & \textbf{10 yr [ms]} & $|\Delta E/E|$ & \textbf{Best For} \\
 \midrule
-RK4 & 4 & Explicit & 4 & -- & -- & Testing, debug \\
-RKF78 & 8(7) & Explicit & 13 & -- & -- & General purpose (default) \\
-Radau & 5 & Implicit & $3\times$Newton & -- & -- & Stiff problems \\
-Gauss & 6 & Implicit, symplectic & $3\times$iterations & -- & -- & Long-term \\
-AAS & 6 (or 4) & Splitting; symplectic only with fixed or time-symmetric step & 9 (or 3) kicks & -- & -- & Long arcs with energy control \\
-SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & -- & -- & Long arcs, bound orbits \\
-GRKN & 6(4) & Nystr\"om & 6 & -- & -- & 2nd-order systems \\
+RK4 & 4 & Explicit & 4 & 178 & $1.1\times10^{-13}$ & Testing, debug \\
+RKF78 & 8(7) & Explicit & 13 & 46 & $3.5\times10^{-14}$ & General purpose (default) \\
+Radau & 5 & Implicit & $3\times$Newton & 310 & $2.5\times10^{-14}$ & Stiff problems \\
+Gauss & 6 & Implicit, symplectic & $3\times$iterations & 652 & $1.1\times10^{-14}$ & Long-term \\
+AAS & 6 (or 4) & Splitting; symplectic only with fixed or time-symmetric step & 9 (or 3) kicks & 219 & $9.8\times10^{-15}$ & Long arcs with energy control \\
+SABA4 & $\varepsilon h^8 + \varepsilon^2 h^2$ & Symplectic (Kepler drift) & 6 & (8.5)$^*$ & $8.9\times10^{-15}$ & Long arcs, bound orbits \\
+GRKN & 6(4) & Nystr\"om & 6 & 39 & $4.3\times10^{-14}$ & 2nd-order systems \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Comparison of numerical integrators in AstDyn (orders and evaluations from the code; speed and accuracy ratings \textit{[value not reproducible, removed 2026-12-05]}).}
+\caption{Comparison of numerical integrators in AstDyn. Orders and evaluations from the code; time of a 10-year propagation of (203) Pompeja with the full force model and the default settings (RKF78 at $10^{-14}$); relative energy error after 100 years of the two-body problem. Measured 2026-12-17, Chapter~\ref{ch:performance}. $^*$SABA4 with its default tolerance is not accurate on the full model (11{,}500~km after 10 years).}
 \label{tab:integrator_comparison}
 \end{table}
 
@@ -419,7 +419,7 @@ GRKN & 6(4) & Nystr\"om & 6 & -- & -- & 2nd-order systems \\
     \item \textbf{Planetary/Satellite Systems (High Precision)}: AAS
     \item \textbf{Orbit Determination (fitting observations)}: RKF78 (the STM always uses a dedicated RKF78)
     \item \textbf{Ephemeris Generation (1 year)}: RKF78 or AAS
-    \item \textbf{Long-term Evolution (> 100 days)}: Gauss or Radau
+    \item \textbf{Long-term Evolution (years)}: RKF78 at $10^{-15}$; Gauss or Radau as an independent check (same accuracy, 7--14 times slower on this problem)
 \end{itemize}
 
 \subsubsection{By Problem Characteristics}
@@ -428,12 +428,12 @@ GRKN & 6(4) & Nystr\"om & 6 & -- & -- & 2nd-order systems \\
     \item \textbf{Smooth, non-stiff}: RKF78
     \item \textbf{Stiff (close approaches)}: Radau
     \item \textbf{Hamiltonian (conservative)}: Gauss
-    \item \textbf{Speed critical}: RKF78 or RK4
+    \item \textbf{Speed critical}: RKF78 or GRKN (RK4 at a fixed step is 4 times slower for the same accuracy)
 \end{itemize}
 
 \subsection{Benchmark Results}
 
-The benchmark for asteroid 17030 Sierks previously shown here: \textit{[value not reproducible, removed 2026-12-05]}.
+Measured accuracy and cost of every integrator on a main-belt orbit, with the full force model and in the two-body problem, are in Chapter~\ref{ch:performance} (Tables~\ref{tab:perf_integrators} and~\ref{tab:perf_energy}). In short: with their default settings RKF78, RK4, Gauss, Radau, GRKN and AAS agree within 0.007~km after one year; RKF78 is the fastest for a given accuracy; SABA4 conserves energy best in the two-body problem but needs a tighter tolerance with the full force model.
 
 \section{Implementation in AstDyn}
 
@@ -520,7 +520,7 @@ auto y_final = aas.integrate(derivative, y0, t0, tf);
 
 \subsubsection{SABA4 (Symplectic Adaptive)}
 
-SABA4 is selected with \texttt{IntegratorType::SABA4}; it uses \texttt{initial\_step\_size} and \texttt{tolerance} (absolute, on the SABA4--SABA2 difference in AU).
+SABA4 is selected with \texttt{IntegratorType::\allowbreak{}SABA4}; it uses \texttt{initial\_step\_size} and \texttt{tolerance} (absolute, on the SABA4--SABA2 difference in AU).
 
 \section{Summary}
 

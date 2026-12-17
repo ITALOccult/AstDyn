@@ -262,7 +262,7 @@ The angles are:
 
 \section{AstDyn Implementation}
 
-AstDyn provides Keplerian, Cartesian, equinoctial and cometary element sets and their conversions (\path{include/astdyn/propagation/OrbitalElements.hpp}); Delaunay elements are not implemented. The strongly-typed converters are the free functions \texttt{propagation::keplerian\_to\_cartesian} and \texttt{propagation::cartesian\_to\_keplerian<Frame>}:
+AstDyn provides Keplerian, Cartesian, equinoctial and cometary element sets and their conversions (\path{include/astdyn/propagation/OrbitalElements.hpp}); Delaunay elements are not implemented. The strongly-typed converters are the free functions \texttt{propagation::\allowbreak{}keplerian\_to\_cartesian} and \texttt{propagation::\allowbreak{}cartesian\_to\_keplerian<Frame>}:
 
 \begin{lstlisting}[language=C++,caption={Orbital element conversions in AstDyn}]
 #include <astdyn/core/physics_state.hpp>
@@ -277,14 +277,13 @@ using namespace astdyn::time;
 // 1. Create strongly-typed Keplerian state (Ecliptic J2000)
 auto epoch = EpochTDB::from_jd(2460000.0);
 auto kep = KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-    epoch, 
-    2.77,   // a [AU]
-    0.078,  // e
-    10.6,   // i [deg]
-    80.3,   // Omega [deg]
-    73.1,   // omega [deg]
-    15.2    // M [deg]
-);
+    epoch,
+    {2.77,    // a [AU]
+     0.078,   // e
+     10.6,    // i [deg]
+     80.3,    // Omega [deg]
+     73.1,    // omega [deg]
+     15.2});  // M [deg]
 
 // 2. Convert to Cartesian State (Strongly Typed)
 auto sv = propagation::keplerian_to_cartesian(kep);

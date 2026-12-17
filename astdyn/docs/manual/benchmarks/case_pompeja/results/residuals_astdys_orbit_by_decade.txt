@@ -1,0 +1,17 @@
+miss 318
+1870 8 dRA med 4.897  dDec med 2.378
+1880 9 dRA med 3.653  dDec med -1.351
+1890 4 dRA med 3.250  dDec med -1.599
+1900 6 dRA med 3.466  dDec med 0.283
+1910 8 dRA med 2.646  dDec med -1.220
+1920 16 dRA med 2.327  dDec med 0.889
+1930 32 dRA med 1.852  dDec med 0.788
+1940 25 dRA med 1.403  dDec med -0.405
+1950 20 dRA med 1.064  dDec med 0.150
+1960 17 dRA med 0.655  dDec med 0.159
+1970 10 dRA med 0.337  dDec med 0.091
+1980 14 dRA med 0.159  dDec med 0.038
+1990 130 dRA med 0.079  dDec med -0.024
+2000 660 dRA med 0.034  dDec med -0.002
+2010 1610 dRA med 0.009  dDec med 0.002
+2020 5359 dRA med 0.010  dDec med -0.004

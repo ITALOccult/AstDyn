@@ -15,12 +15,12 @@ namespace astdyn::physics {
 // Example: Creating elements from a database (AU, deg) in Ecliptic J2000
 auto elem = KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
     time::EpochTDB::from_mjd(60000.5),
-    2.77,                // semi-major axis [AU]
-    0.075,               // eccentricity
-    10.6,                // inclination [deg]
-    80.3,                // Omega [deg]
-    73.6,                // omega [deg]
-    0.0,                 // Mean anomaly [deg]
+    {2.77,               // semi-major axis [AU]
+     0.075,              // eccentricity
+     10.6,               // inclination [deg]
+     80.3,               // Omega [deg]
+     73.6,               // omega [deg]
+     0.0},               // mean anomaly [deg]
     GravitationalParameter::sun()
 );
 
@@ -34,7 +34,7 @@ auto cart = propagation::keplerian_to_cartesian(elem);
 
 \subsection{CartesianStateTyped}
 
-Position and velocity are represented by the \texttt{CartesianStateTyped<Frame>} template, which uses specialized \texttt{Distance} and \texttt{Velocity} types.
+Position and velocity are represented by the \texttt{Cartesian\allowbreak{}State\allowbreak{}Typed<Frame>} template, which uses specialized \texttt{Distance} and \texttt{Velocity} types.
 
 \begin{lstlisting}[language=C++,caption={CartesianStateTyped usage}]
 using namespace astdyn::physics;
@@ -80,7 +80,7 @@ public:
 
 \subsection{Point Mass Gravity}
 
-There is no separate point-mass force class. The Sun, planets, Moon and asteroid perturbers are all computed inside \texttt{ForceField} (\texttt{propagation/ForceField.hpp}, \texttt{src/propagation/ForceField.cpp}), driven by the flags of \texttt{PropagatorSettings} (\texttt{include\_planets}, \texttt{perturb\_jupiter}, \ldots, \texttt{include\_moon}, \texttt{include\_asteroids}, \texttt{include\_relativity}, \texttt{include\_earth\_j2}, \texttt{include\_sun\_j2}).
+There is no separate point-mass force class. The Sun, planets, Moon and asteroid perturbers are all computed inside \texttt{Force\allowbreak{}Field} (\texttt{propagation/\allowbreak{}Force\allowbreak{}Field.\allowbreak{}hpp}, \texttt{src/\allowbreak{}propagation/\allowbreak{}Force\allowbreak{}Field.\allowbreak{}cpp}), driven by the flags of \texttt{Propagator\allowbreak{}Settings} (\texttt{include\_planets}, \texttt{include\_moon}, \texttt{include\_asteroids}, \texttt{include\_relativity}, \texttt{include\_earth\_j2}, \texttt{include\_sun\_j2}).
 
 \subsection{ForceField Aggregator}
 
@@ -149,7 +149,7 @@ Propagator prop(integrator, ephem, settings);
 auto final_state = prop.propagate_keplerian(initial_state, t_final);
 \end{lstlisting}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05). A complete, compiled propagation example is Example 1 in Chapter~\ref{ch:examples}.]}
+A complete, compiled propagation example is Example 1 in Chapter~\ref{ch:examples}.
 
 \section{Observations}
 
@@ -177,7 +177,7 @@ struct OpticalObservation {
 
 \subsection{MPC Reader}
 
-The \texttt{MPCReader} (\texttt{observations/MPCReader.hpp}) parses the Minor Planet Center 80-column format.
+The \texttt{MPCReader} (\texttt{observations/\allowbreak{}MPCReader.\allowbreak{}hpp}) parses the Minor Planet Center 80-column format.
 
 \begin{lstlisting}[language=C++]
 auto observations = observations::MPCReader::readFile("observations.txt");

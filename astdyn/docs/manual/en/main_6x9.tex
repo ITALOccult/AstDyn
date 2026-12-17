@@ -29,7 +29,8 @@
 \usepackage{float}
 \usepackage{algorithm}
 \usepackage{algorithmic}
-\usepackage{microtype} 
+\usepackage{microtype}
+\usepackage[htt]{hyphenat}
 \usepackage{url}
 
 % Global Table Spacing - reduced for 6x9
@@ -37,7 +38,7 @@
 
 % Aggressive Line Breaking policies for narrow pages to prevent overflows
 \emergencystretch=3em
-\tolerance=2000
+\sloppy\setlength{\emergencystretch}{8em}
 \hfuzz=2pt % Don't complain about tiny overflows
 
 % Fonts
@@ -84,7 +85,8 @@
 % ============================================================================
 \lstset{
     backgroundcolor=\color{codebackground},
-    basicstyle=\ttfamily\tiny\setstretch{1.0}, % Tiny font + single space to prevent overflow
+    basicstyle=\ttfamily\scriptsize\setstretch{1.0}, % readable in print; long lines wrap
+    columns=fixed, basewidth={0.5em,0.45em}, % monospace glyph width: no letter spacing
     keywordstyle=\color{codekeyword}\bfseries,
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestring},
@@ -100,6 +102,7 @@
     tabsize=2,
     captionpos=b,
     breaklines=true,
+    postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
     breakatwhitespace=false, % Allow breaking anywhere to prevent overflow
     escapeinside={\%*}{*)},
     xleftmargin=0.5em,
@@ -113,6 +116,7 @@
     rulecolor=\color{gray!30},
     numbers=none,
     breaklines=true,
+    postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
     breakatwhitespace=false,
     xleftmargin=0pt
 }
@@ -161,6 +165,11 @@
 % ============================================================================
 % DOCUMENT
 % ============================================================================
+% Long identifiers in \texttt: allow line breaks after underscores
+% so that they do not run into the margin.
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\sloppy\setlength{\emergencystretch}{8em}
 \begin{document}
 
 \frontmatter
@@ -213,7 +222,6 @@
 % Part V
 \part{Validation and Applications}
 \include{18_validation_results}
-\include{21_validation}
 \include{22_case_studies}
 \include{23_high_precision_workflow}
 \include{23_performance}

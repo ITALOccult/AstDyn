@@ -86,7 +86,7 @@ For solar system objects:
 \section{Transformation Between Systems}
 
 \subsection{Equatorial to Ecliptic Transformation}
-The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon = 84381.448'' = 23.4392911^\circ$. This is the IAU 1976 value that defines the ECLIPJ2000 frame used by JPL, AstDyS and NEODyS; AstDyn applies it to the ICRF axes without frame bias (\texttt{ReferenceFrame::ecliptic\_to\_j2000}, \texttt{include/astdyn/coordinates/ReferenceFrame.hpp}):
+The transformation involves rotation about the $x$-axis (vernal equinox direction) by the \textit{obliquity} $\varepsilon = 84381.448'' = 23.4392911^\circ$. This is the IAU 1976 value that defines the ECLIPJ2000 frame used by JPL, AstDyS and NEODyS; AstDyn applies it to the ICRF axes without frame bias (\texttt{ReferenceFrame::\allowbreak{}ecliptic\_to\_j2000}, \texttt{include/\allowbreak{}astdyn/\allowbreak{}coordinates/\allowbreak{}ReferenceFrame.\allowbreak{}hpp}):
 
 \begin{equation}
 \begin{bmatrix} x \\ y \\ z \end{bmatrix}_{\text{eq}}
@@ -181,9 +181,9 @@ Eigen::Matrix3d eq_to_ecl = ecl_to_eq.transpose();
 Eigen::Matrix3d icrs_to_j2000 = ReferenceFrame::icrs_to_j2000();
 \end{lstlisting}
 
-AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Corrected 2026-12-06: \texttt{j2000\_to\_icrs()} returned the ICRS$\to$J2000 bias matrix (46~mas from the right one). It now returns its transpose, built as in IERS Conventions 2010 eq.~5.33, and equals ERFA's \texttt{eraBp06} within 0.001~mas (\texttt{tests/test\_reference\_frames.cpp}). No caller in src used it.}
+AstDyn treats the equatorial frame as the ICRF (frame tag \texttt{GCRF}) and, like JPL, does not apply the frame bias between ecliptic and equatorial coordinates.\footnote{Corrected 2026-12-06: \texttt{j2000\_to\_icrs()} returned the ICRS$\to$J2000 bias matrix (46~mas from the right one). It now returns its transpose, built as in IERS Conventions 2010 eq.~5.33, and equals ERFA's \texttt{eraBp06} within 0.001~mas (\texttt{tests/\allowbreak{}test\_reference\_frames.\allowbreak{}cpp}). No caller in src used it.}
 
-The full celestial-to-terrestrial rotation (IAU 2006 precession, IAU 2000A nutation with all 678 luni-solar and 687 planetary terms, CIO locator $s$, Earth Rotation Angle, polar motion) is \texttt{coordinates::gcrf\_to\_itrf} in \texttt{src/coordinates/CelestialToTerrestrial.cpp}. It agrees with ERFA's \texttt{eraC2t06a} within 0.02~$\mu$as (2025--2026, 26 epochs, quality-control report, seventh round).
+The full celestial-to-terrestrial rotation (IAU 2006 precession, IAU 2000A nutation with all 678 luni-solar and 687 planetary terms, CIO locator $s$, Earth Rotation Angle, polar motion) is \texttt{coordinates::\allowbreak{}gcrf\_to\_itrf} in \texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.\allowbreak{}cpp}. It agrees with ERFA's \texttt{eraC2t06a} within 0.02~$\mu$as (2025--2026, 26 epochs, quality-control report, seventh round).
 
 \section{Summary}
 

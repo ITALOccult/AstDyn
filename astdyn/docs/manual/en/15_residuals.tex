@@ -32,7 +32,7 @@ For RA/Dec:
     \Delta\delta_i &= \delta_{\text{obs}} - \delta_{\text{comp}}
 \end{align}
 
-Note: Multiply $\Delta\alpha$ by $\cos\delta$ to get linear separation. AstDyn uses the computed declination, consistently with the observation partials (\texttt{Residuals.cpp}); the RA uncertainty is projected in the same way, so that $\Delta\alpha_i/\sigma_{\alpha}$ is unchanged.
+Note: Multiply $\Delta\alpha$ by $\cos\delta$ to get linear separation. AstDyn uses the computed declination, consistently with the observation partials (\texttt{Residuals.\allowbreak{}cpp}); the RA uncertainty is projected in the same way, so that $\Delta\alpha_i/\sigma_{\alpha}$ is unchanged.
 
 \subsection{Normalized Residuals}
 
@@ -280,11 +280,11 @@ If $|r_{\parallel}| \gg |r_{\perp}|$, suspect timing error.
 
 \section{Example Analysis}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Residual statistics of a fit are returned by \texttt{ResidualCalculator<Frame>::\allowbreak{}compute\_\allowbreak{}statistics} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}); a text report is produced by \texttt{ResidualAnalysis::\allowbreak{}analyze\_\allowbreak{}orbit} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}:52--55, \texttt{analyze\_\allowbreak{}orbit} computes residuals from the geometric direction without light-time correction, so they differ from the residuals of the fit.}
+Residual statistics of a fit are returned by \texttt{ResidualCalculator<Frame>::\allowbreak{}compute\_\allowbreak{}statistics} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}Residuals.cpp}); a text report is produced by \texttt{ResidualAnalysis::\allowbreak{}analyze\_\allowbreak{}orbit} (\texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}).\footnote{Known code issue (checked again 2026-12-17): in \texttt{src/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}ResidualAnalysis.cpp}, \texttt{analyze\_\allowbreak{}orbit} computes residuals from the geometric direction without light-time correction, so they differ from the residuals of the fit.}
 
-\subsection{Example Output}
+\subsection{Example: Residuals by Station}
 
-\textit{[value not reproducible, removed 2026-12-05]}
+Grouping the residuals by station and by period is the quickest way to see systematic errors. For (203) Pompeja after the default fit (Chapter~\ref{ch:case_studies}), the median O$-$C in right ascension since 2010 is within $0.05''$ of zero for every large ground station (ATLAS, Catalina, Mt.\ Lemmon) but $+0.48''$ for the 3367 TESS observations of December 2021: a satellite sector that disagrees with the ground, not random noise. The residuals of the fit (\texttt{AstDynEngine::\allowbreak{}orbit\_residuals()}) carry the station code and the epoch needed for this grouping.
 
 \section{Improving Orbit Quality}
 
@@ -343,7 +343,7 @@ Always report:
 
 \textbf{Formal uncertainty}: From $\mathbf{C} = \mathbf{N}^{-1}$.
 
-\textbf{Realistic uncertainty}: Scale by $\sqrt{\chi^2_{\text{red}}}$ if $\chi^2_{\text{red}} > 1$. AstDyn does not apply this scaling to the covariance; it only rescales the $\sigma$ of individual stations (\texttt{StationWeights.cpp}).
+\textbf{Realistic uncertainty}: Scale by $\sqrt{\chi^2_{\text{red}}}$ if $\chi^2_{\text{red}} > 1$. AstDyn does not apply this scaling to the covariance; it only rescales the $\sigma$ of individual stations (\texttt{StationWeights.\allowbreak{}cpp}).
 
 \subsection{Orbit Arc Assessment}
 

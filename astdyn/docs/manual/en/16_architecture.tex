@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-AstDyn is designed as a modern C++23 library for astrodynamics and orbit determination (\texttt{CMAKE\_CXX\_STANDARD 23}, \texttt{CMakeLists.txt}). The architecture emphasizes:
+AstDyn is designed as a modern C++23 library for astrodynamics and orbit determination (\texttt{CMAKE\_CXX\_STANDARD 23}, \texttt{CMakeLists.\allowbreak{}txt}). The architecture emphasizes:
 
 \begin{itemize}
     \item \textbf{Modularity}: Independent modules with clear interfaces
@@ -67,9 +67,9 @@ public:
 
 \textbf{Header-only} (inline, templates):
 \begin{itemize}
-    \item \texttt{core/Constants.hpp}: Physical constants
-    \item \texttt{core/Types.hpp}: Type aliases, enums
-    \item \texttt{utils/StringUtils.hpp}: String utilities
+    \item \texttt{core/\allowbreak{}Constants.\allowbreak{}hpp}: Physical constants
+    \item \texttt{core/\allowbreak{}Types.\allowbreak{}hpp}: Type aliases, enums
+    \item \texttt{utils/\allowbreak{}StringUtils.\allowbreak{}hpp}: String utilities
 \end{itemize}
 
 \textbf{Compiled} (implementation in .cpp):
@@ -164,7 +164,7 @@ namespace astdyn {
 
 \subsection{Constants and Types}
 
-\textbf{Physical Constants} (\texttt{core/Constants.hpp}):
+\textbf{Physical Constants} (\texttt{core/\allowbreak{}Constants.\allowbreak{}hpp}):
 \begin{itemize}
     \item Gravitational parameters: \texttt{GM\_SUN}, \texttt{GM\_EARTH}, etc. (km$^3$/s$^2$); \texttt{GM\_*\_AU} in AU$^3$/day$^2$
     \item Distances: \texttt{AU} (km), \texttt{R\_EARTH}
@@ -172,7 +172,7 @@ namespace astdyn {
     \item Speed of light, obliquity, etc.
 \end{itemize}
 
-\textbf{Strongly-typed quantities} (\texttt{core/physics\_types.hpp}, \texttt{core/physics\_state.hpp}):
+\textbf{Strongly-typed quantities} (\texttt{core/\allowbreak{}physics\_types.\allowbreak{}hpp}, \texttt{core/\allowbreak{}physics\_state.\allowbreak{}hpp}):
 \begin{lstlisting}[language=C++]
 // Unit classes (physics_types.hpp)
 class Distance;                // internal SI (m)
@@ -189,7 +189,7 @@ struct CartesianStateTyped {
 };
 \end{lstlisting}
 
-\textbf{Enumerations} (\texttt{core/Types.hpp}, \texttt{core/Enums.hpp}):
+\textbf{Enumerations} (\texttt{core/\allowbreak{}Types.\allowbreak{}hpp}, \texttt{core/\allowbreak{}Enums.\allowbreak{}hpp}):
 \begin{lstlisting}[language=C++]
 enum class TimeScale {
     UTC, UT1, TAI, TT, TDB, GPS
@@ -206,7 +206,7 @@ enum class EphemerisType {
 
 \subsection{Version and Configuration}
 
-\textbf{Version} (\texttt{Version.hpp}):
+\textbf{Version} (\texttt{Version.\allowbreak{}hpp}):
 \begin{lstlisting}[language=C++]
 namespace astdyn {
     struct Version {
@@ -218,7 +218,7 @@ namespace astdyn {
 }
 \end{lstlisting}
 
-\textbf{Configuration} (\texttt{Config.hpp}, build options):
+\textbf{Configuration} (\texttt{Config.\allowbreak{}hpp}, build options):
 \begin{lstlisting}[language=C++]
 namespace astdyn {
     struct Config {
@@ -249,7 +249,7 @@ namespace astdyn {
 
 \textbf{Other required libraries}: CURL, SQLite3, LibXml2, ZLIB. \texttt{nlohmann\_json} is fetched automatically if not found. OpenMP is used when available (\texttt{ASTDYN\_USE\_OPENMP}, default ON).
 
-\textbf{SPICE}: not required. Planetary and asteroid SPK files are read by the native reader (\texttt{ephemeris/DE441Provider.hpp}). The CMake option \texttt{ASTDYN\_USE\_SPICE} exists (default OFF) but no CSPICE library is linked.
+\textbf{SPICE}: not required. Planetary and asteroid SPK files are read by the native reader (\texttt{ephemeris/\allowbreak{}DE441Provider.\allowbreak{}hpp}). The CMake option \texttt{ASTDYN\_USE\_SPICE} exists (default OFF) but no CSPICE library is linked.
 
 \textbf{Google Test} (testing only):
 \begin{itemize}
@@ -267,7 +267,7 @@ namespace astdyn {
     \item Version generation
     \item Configuration options
     \item Install targets
-    \item Package export for use in other projects (\texttt{AstDyn::} namespace)
+    \item Package export for use in other projects (\texttt{AstDyn::\allowbreak{}} namespace)
 \end{itemize}
 
 \textbf{Build options} (defaults: tests OFF, examples ON, shared library ON, OpenMP ON):
@@ -292,7 +292,7 @@ if (eccentricity < 0.0 || eccentricity >= 1.0) {
 }
 \end{lstlisting}
 
-\textbf{Optional} for expected failures (e.g. \texttt{math::matrix\_invert} returns \texttt{std::optional<MatrixXd>}):
+\textbf{Optional} for expected failures (e.g. \texttt{math::\allowbreak{}matrix\_invert} returns \texttt{std::\allowbreak{}optional<MatrixXd>}):
 \begin{lstlisting}[language=C++]
 std::optional<Matrix3d> invert_matrix(const Matrix3d& A) {
     if (A.determinant() < 1e-15) {
@@ -315,7 +315,7 @@ bool load_observations(const std::string& filename,
 
 \subsection{Logging}
 
-\texttt{utils::Logger} is a singleton whose methods take a \texttt{std::string}:
+\texttt{utils::\allowbreak{}Logger} is a singleton whose methods take a \texttt{std::\allowbreak{}string}:
 
 \begin{lstlisting}[language=C++]
 #include <astdyn/utils/Logger.hpp>
@@ -360,7 +360,7 @@ std::vector<Observation> load_mpc_observations(const std::string& file) {
 
 For large observation sets (e.g., 10,000+ observations):
 \begin{itemize}
-    \item Use \texttt{std::vector::reserve()} to avoid reallocations
+    \item Use \texttt{std::\allowbreak{}vector::\allowbreak{}reserve()} to avoid reallocations
     \item Stream processing for files too large for RAM
     \item Memory-mapped files for very large datasets (future)
 \end{itemize}
@@ -369,7 +369,7 @@ For large observation sets (e.g., 10,000+ observations):
 
 \subsection{Current State}
 
-OpenMP is enabled by default (\texttt{ASTDYN\_USE\_OPENMP=ON}). Parallel loops are used in the occultation search (\texttt{src/astrometry/OccultationLogic.cpp}), in Monte Carlo uncertainty propagation (\texttt{src/propagation/MonteCarloUncertainty.cpp}) and in the Gaia catalog module. A single orbit propagation is sequential. Further parallelization opportunities:
+OpenMP is enabled by default (\texttt{ASTDYN\_USE\_OPENMP=ON}). Parallel loops are used in the occultation search (\texttt{src/\allowbreak{}astrometry/\allowbreak{}Occultation\allowbreak{}Logic.\allowbreak{}cpp}), in Monte Carlo uncertainty propagation (\texttt{src/\allowbreak{}propagation/\allowbreak{}Monte\allowbreak{}Carlo\allowbreak{}Uncertainty.\allowbreak{}cpp}) and in the Gaia catalog module. A single orbit propagation is sequential. Further parallelization opportunities:
 
 \begin{enumerate}
     \item \textbf{Observation processing}: Compute partials in parallel
@@ -396,7 +396,7 @@ auto result2 = future2.get();
 
 \subsection{Unit Tests}
 
-Google Test framework (26 test files in \texttt{tests/}). Excerpt from \texttt{tests/test\_time.cpp} (time arguments are MJD):
+Google Test framework (71 test files in \texttt{tests/}). Excerpt from \texttt{tests/\allowbreak{}test\_time.\allowbreak{}cpp} (time arguments are MJD):
 
 \begin{lstlisting}[language=C++]
 TEST(TimeScaleTest, UTCToTAI) {
@@ -429,13 +429,13 @@ TEST(TimeScaleTest, TAIToTT) {
 
 \subsection{Performance Benchmarks}
 
-Benchmark programs are in \texttt{examples/} (e.g. \texttt{propagation\_benchmark.cpp}, \texttt{benchmark\_integrators.cpp}); measured timings are in Chapter~\ref{ch:performance}.
+Benchmark programs are in \texttt{examples/} (e.g. \texttt{propagation\_benchmark.\allowbreak{}cpp}, \texttt{benchmark\_integrators.\allowbreak{}cpp}); measured timings are in Chapter~\ref{ch:performance}.
 
 \section{Documentation}
 
 \subsection{Inline Documentation}
 
-Doxygen-style comments (from \texttt{coordinates/KeplerianElements.hpp}):
+Doxygen-style comments (from \texttt{coordinates/\allowbreak{}KeplerianElements.\allowbreak{}hpp}):
 
 \begin{lstlisting}[language=C++]
 /**

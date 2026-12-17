@@ -64,7 +64,7 @@ Define:
     \mathbf{b} &= \mathbf{H}^T \mathbf{W} (\mathbf{o} - \mathbf{c}) \quad \text{(right-hand side)}
 \end{align}
 
-Solution: $\mathbf{N} \Delta\mathbf{y}_0 = \mathbf{b}$ (solved in AstDyn by $LDL^T$ factorisation, \texttt{DifferentialCorrector.hpp})
+Solution: $\mathbf{N} \Delta\mathbf{y}_0 = \mathbf{b}$ (solved in AstDyn by $LDL^T$ factorisation, \texttt{DifferentialCorrector.\allowbreak{}hpp})
 
 Covariance: $\mathbf{C} = \mathbf{N}^{-1}$
 
@@ -244,9 +244,9 @@ From normal matrix:
 
 Diagonal elements: $\sigma_i = \sqrt{C_{ii}}$
 
-\textbf{Example} (asteroid with 100 observations over 30 days): \textit{[value not reproducible, removed 2026-12-05]}.
+\textbf{Example}: for (203) Pompeja fitted to 8245 observations from 1879 to 2025, the $1\sigma$ of the heliocentric position at the epoch is 20.9~km with the formal covariance (profile \texttt{legacy}) and 57.6~km with the jackknife covariance of the default profile (Chapter~\ref{ch:case_studies}).
 
-With \texttt{diffcorr.covariance: formal} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings}) the covariance is the unscaled $(\mathbf{H}^T \mathbf{W} \mathbf{H})^{-1}$ computed at the final state, in Cartesian coordinates of the fit frame. The default of the engine is the jackknife covariance over groups of observations (station and year, TESS sector), also unscaled, which falls back to the formal one with fewer than 10 groups (Chapter~\ref{ch:weighting}): the formal covariance assumes independent errors with the stated sigmas, and errors shared by a station or a sector make it too small.
+With \texttt{diffcorr.\allowbreak{}covariance: formal} (profile \texttt{legacy}, and the default of \texttt{DifferentialCorrectorSettings}) the covariance is the unscaled $(\mathbf{H}^T \mathbf{W} \mathbf{H})^{-1}$ computed at the final state, in Cartesian coordinates of the fit frame. The default of the engine is the jackknife covariance over groups of observations (station and year, TESS sector), also unscaled, which falls back to the formal one with fewer than 10 groups (Chapter~\ref{ch:weighting}): the formal covariance assumes independent errors with the stated sigmas, and errors shared by a station or a sector make it too small.
 
 \subsection{Correlation}
 
@@ -270,27 +270,36 @@ Uncertainty grows with time. For short-arc solutions, $\sigma$ can increase expo
 
 \section{Implementation}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The implementation is \texttt{DifferentialCorrector<Frame>::\allowbreak{}fit(observations, initial\_\allowbreak{}state, settings)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}DifferentialCorrector.hpp}), called by \texttt{AstDynEngine::\allowbreak{}fit\_\allowbreak{}orbit}.
+The implementation is \texttt{DifferentialCorrector<Frame>::\allowbreak{}fit(observations, initial\_\allowbreak{}state, settings)} (\texttt{include/\allowbreak{}astdyn/\allowbreak{}orbit\_\allowbreak{}determination/\allowbreak{}DifferentialCorrector.hpp}), called by \texttt{AstDynEngine::\allowbreak{}fit\_\allowbreak{}orbit}.
 
 \section{Example: Asteroid 203 Pompeja}
 
 \subsection{Problem Setup}
 
 \begin{itemize}
-    \item Object: 203 Pompeja (Main Belt asteroid)
-    \item Observations: 100 RA/Dec measurements
-    \item Time span: 60 days
-    \item Observatory: 500 (geocentric), F51 (Pan-STARRS)
-    \item Initial orbit: From JPL Horizons
+    \item Object: (203) Pompeja (main belt)
+    \item Observations: the AstDyS \texttt{.rwo}, 8313 RA/Dec measurements from 1879 to 2025, 3376 of them from TESS
+    \item Initial orbit: the AstDyS \texttt{.eq1}, epoch MJD 61000
+    \item Force model: the default (Chapter~\ref{ch:performance})
 \end{itemize}
+
+\begin{lstlisting}[language=C++,caption={Differential correction with the engine}]
+observations::ObservatoryDatabase::getInstance().loadFromMPCFile("ObsCodes.txt");
+AstDynEngine engine(config);                 // default fit profile
+engine.set_initial_orbit(orbit_from_eq1);
+engine.load_observations("203.rwo");
+const OrbitDeterminationResult fit = engine.fit_orbit();
+// fit.converged, fit.num_iterations, fit.num_observations, fit.num_rejected,
+// fit.rms_total_arcsec, fit.reduced_chi_squared, fit.orbit, fit.covariance
+\end{lstlisting}
 
 \subsection{Results}
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Results: \textit{[value not reproducible, removed 2026-12-05]}.
+With the default profile the fit converges in 2 iterations on 8313 observations, 99 of which are rejected; the unweighted RMS is $4.31''$ over the whole arc and $0.48''$ over the last 30 years, the reduced $\chi^2$ is 0.150, and it takes 85~s on the machine of Chapter~\ref{ch:performance}.
 
 \subsection{Interpretation}
 
-\textit{[value not reproducible, removed 2026-12-05]}
+The fitted orbit is 533~km from the AstDyS orbit at the epoch, more than the $1\sigma$ of 57.6~km. Chapter~\ref{ch:case_studies} shows why: the AstDyn and AstDyS dynamical models differ on the nineteenth-century observations by a few arcseconds, and the TESS observations of December 2021 disagree with the ground stations by about $0.4''$, so the solution depends on how they are weighted.
 
 \section{Troubleshooting}
 

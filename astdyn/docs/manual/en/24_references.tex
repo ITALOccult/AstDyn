@@ -9,7 +9,7 @@ This chapter provides practical guidelines for using AstDyn effectively, coverin
 
 \subsection{Choosing Tolerance}
 
-Match tolerance to your accuracy requirements. Measured values (validation document \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S2, and Chapter~\ref{ch:performance}):
+Match tolerance to your accuracy requirements. Measured values on (203) Pompeja with the full force model (Chapter~\ref{ch:performance}, Intel Xeon 2.10~GHz):
 
 \begin{table}[h]
 \centering
@@ -17,20 +17,21 @@ Match tolerance to your accuracy requirements. Measured values (validation docum
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lp{7cm}p{4cm}}
 \hline
-\textbf{Tolerance} & \textbf{Accuracy} & \textbf{Time, 10 years (Apple M4)} \\
+\textbf{Tolerance} & \textbf{Position error after 1 / 10 years} & \textbf{Time, 10 years} \\
 \hline
-$10^{-12}$ (default) & up to 0.07~mas after $\pm180$ days on (9091) & 22.3--22.7 ms \\
-$10^{-13}$ & 0.00~mas on (9091) & 28.8--29.2 ms \\
+$10^{-12}$ (\texttt{RKF78Integrator} default) & 0.25 / 44~km & 31--34 ms \\
+$10^{-14}$ (engine default, \texttt{AstDynConfig}) & 0.007 / 0.8~km & 47--49 ms \\
+$10^{-15}$ & below 0.05~km after 10 years & 58 ms \\
 \hline
 \end{tabular}%
 }
 \end{table}
 
-\textbf{Rule of thumb}: Tighter tolerance $\Rightarrow$ more steps $\Rightarrow$ slower but more accurate. The Gauss integrator (step 0.1~d) also gave 0.00~mas.
+\textbf{Rule of thumb}: Tighter tolerance $\Rightarrow$ more steps $\Rightarrow$ slower but more accurate. The errors are estimated from the agreement of RKF78 at $10^{-15}$ with five other integrators (Table~\ref{tab:perf_integrators}). Over the $\pm180$ days of the validation, $10^{-14}$ reproduces Horizons within 0.046~mas (Chapter~\ref{ch:validation_results}).
 
 \subsection{Step Size Limits}
 
-Configure adaptive step size bounds (\texttt{propagation/Integrator.hpp}):
+Configure adaptive step size bounds (\texttt{propagation/\allowbreak{}Integrator.\allowbreak{}hpp}):
 
 \begin{lstlisting}[language=C++]
 auto integrator = std::make_shared<propagation::RKF78Integrator>(
@@ -66,7 +67,7 @@ auto integrator = std::make_shared<propagation::RKF78Integrator>(
 
 \subsection{Main-Belt Asteroids}
 
-The force model is selected with \texttt{PropagatorSettings} (\texttt{propagation/PropagatorSettings.hpp}). The defaults include all planets, the Moon, the asteroid perturbers (Pluto and the 16 most massive DE441 asteroids), relativity, Earth J2 and solar J2; they were used for the validation.
+The force model is selected with \texttt{PropagatorSettings} (\texttt{propagation/\allowbreak{}PropagatorSettings.\allowbreak{}hpp}). The defaults include all planets, the Moon, the asteroid perturbers (Pluto and the 16 most massive DE441 asteroids), relativity, Earth J2 and solar J2; they were used for the validation.
 
 \begin{lstlisting}[language=C++]
 propagation::PropagatorSettings settings;   // full default model
@@ -80,17 +81,17 @@ Keep the default model: Earth, Moon (\texttt{include\_moon}) and Earth J2 (\text
 
 \subsection{Outer Solar System}
 
-All giant planets are included by default (\texttt{perturb\_jupiter} \ldots\ \texttt{perturb\_neptune}).
+All eight planets are included by default (\texttt{include\_planets}); the per-planet flags \texttt{perturb\_*} do not change the propagation in this version (Chapter~\ref{ch:perturbations}).
 
 \subsection{Performance Considerations}
 
-\textit{[value not reproducible, removed 2026-12-05.]} From the validation (\S5.2): on (9091), about 180 days from the \texttt{.eq1} epoch, the Sun-only model differs from Horizons by 13.68$''$ (mean) against 0.0320$''$ with the full model. \textbf{Recommendation}: keep the full default model for production work.
+Measured on (203) Pompeja (Table~\ref{tab:perf_forces}): without the planets the position is wrong by 172{,}000~km after one year; without the Moon by 81~km; without relativity by 5~km; without the 16 asteroid perturbers by 0.22~km (49~km after ten years). Removing the asteroids makes the propagation 3 times faster. \textbf{Recommendation}: keep the full default model for production work.
 
 \section{Observation Handling}
 
 \subsection{Weighting Strategy}
 
-Use inverse-variance weighting. Observation uncertainties are carried in \texttt{OpticalObservation::sigma\_ra} and \texttt{sigma\_dec}; Gaia FPR observations carry their full RA--Dec covariance (\texttt{radec\_covariance\_arcsec2}). The engine and the pipeline treat the observations according to \texttt{fit.profile} (Chapter~\ref{ch:weighting}). The default, \texttt{italoccult}, adds the Gaia FPR astrometry, removes the night factor that AstDyS writes in the \texttt{.rwo} sigmas, raises each sigma to the scatter of its station, applies the JPL night factor $\sqrt{N/4}$ for $N > 4$ observations per station and local night (Vere\v{s} et al.\ 2017), debiases with Eggl et al.\ (2020), runs a second pass with per-station factors (never below 1), rejects as Carpino et al.\ (2003) without touching the Gaia observations, and takes the covariance from a jackknife over groups of observations. \texttt{legacy} gives the fit of release 4.2.1. Each choice has its own \texttt{diffcorr.*} key and a field in \texttt{astdyn::pipeline::FitOptions}.
+Use inverse-variance weighting. Observation uncertainties are carried in \texttt{OpticalObservation::\allowbreak{}sigma\_ra} and \texttt{sigma\_dec}; Gaia FPR observations carry their full RA--Dec covariance (\texttt{radec\_covariance\_arcsec2}). The engine and the pipeline treat the observations according to \texttt{fit.\allowbreak{}profile} (Chapter~\ref{ch:weighting}). The default, \texttt{italoccult}, adds the Gaia FPR astrometry, removes the night factor that AstDyS writes in the \texttt{.rwo} sigmas, raises each sigma to the scatter of its station, applies the JPL night factor $\sqrt{N/4}$ for $N > 4$ observations per station and local night (Vere\v{s} et al.\ 2017), debiases with Eggl et al.\ (2020), runs a second pass with per-station factors (never below 1), rejects as Carpino et al.\ (2003) without touching the Gaia observations, and takes the covariance from a jackknife over groups of observations. \texttt{legacy} gives the fit of release 4.2.1. Each choice has its own \texttt{diffcorr.*} key and a field in \texttt{astdyn::\allowbreak{}pipeline::\allowbreak{}FitOptions}.
 
 \subsection{Outlier Detection}
 
@@ -106,11 +107,9 @@ settings.jackknife_covariance = true;   // default false: formal covariance
 auto result = dc.fit(observations, initial_guess, settings);
 \end{lstlisting}
 
-The jackknife needs the \texttt{jackknife\_group} of each observation (\texttt{orbit\_determination::assign\_jackknife\_groups}); without groups the covariance stays the formal one.
+The jackknife needs the \texttt{jackknife\_group} of each observation (\texttt{orbit\_determination::\allowbreak{}assign\_jackknife\_groups}); without groups the covariance stays the formal one.
 
 \subsection{Arc Length Selection}
-
-\textit{[value not reproducible, removed 2026-12-05.]}
 
 \textbf{Principle}: Longer arcs constrain the orbit better.
 
@@ -167,7 +166,7 @@ Troubleshooting steps:
 
 \subsection{Observation Selection}
 
-The Gauss method requires at least 3 well-separated observations (\texttt{orbit\_determination/GaussIOD.hpp}):
+The Gauss method requires at least 3 well-separated observations (\texttt{orbit\_determination/\allowbreak{}GaussIOD.hpp}):
 
 \begin{lstlisting}[language=C++]
 orbit_determination::GaussIOD gauss(ephem);
@@ -189,7 +188,7 @@ Sanity checks on the result: eccentricity below 1 (otherwise poor observation ge
 
 \subsection{Choosing Ephemeris Provider}
 
-Planetary positions come from JPL DE SPK files read by the native reader \texttt{DE441Provider} (\texttt{ephemeris/DE441Provider.hpp}); no SPICE toolkit is needed. The validation used \texttt{de440\_full.bsp}; the default path of \texttt{AstDynConfig} is \texttt{\textasciitilde/.ioccultcalc/ephemerides/de441.bsp}.
+Planetary positions come from JPL DE SPK files read by the native reader \texttt{DE441Provider} (\texttt{ephemeris/\allowbreak{}DE441Provider.\allowbreak{}hpp}); no SPICE toolkit is needed. The validation used \texttt{de440\_full.\allowbreak{}bsp}; the default path of \texttt{AstDynConfig} is \texttt{\textasciitilde/\allowbreak{}.ioccultcalc/\allowbreak{}ephemerides/\allowbreak{}de441.\allowbreak{}bsp}.
 
 \subsection{SPICE Configuration}
 
@@ -212,7 +211,7 @@ ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440_full.bsp"))
 
 \subsection{Exception Strategy}
 
-AstDyn throws standard exceptions (\texttt{std::runtime\_error}, \texttt{std::invalid\_argument}):
+AstDyn throws standard exceptions (\texttt{std::\allowbreak{}runtime\_error}, \texttt{std::\allowbreak{}invalid\_argument}):
 
 \begin{lstlisting}[language=C++]
 try {
@@ -294,11 +293,11 @@ Before trusting results:
 
 \subsection{Standard Orbit Determination}
 
-See Example 3 in Chapter~\ref{ch:examples} (MPC observations, \texttt{DifferentialCorrector}, compiled 2026-12-05), or \texttt{OrbFitAPI::run\_fit(eq1, rwo)} for OrbFit-format files.
+See Example 3 in Chapter~\ref{ch:examples} (MPC observations, \texttt{Differential\allowbreak{}Corrector}, compiled 2026-12-05), or \texttt{Orb\allowbreak{}FitAPI::\allowbreak{}run\_fit(\{eq1, rwo\})} for OrbFit-format files.
 
 \subsection{Ephemeris Generation}
 
-See Example 2 in Chapter~\ref{ch:examples} (\texttt{Propagator::propagate\_ephemeris()}, compiled and run 2026-12-05).
+See Example 2 in Chapter~\ref{ch:examples} (\texttt{Propagator::\allowbreak{}propagate\_ephemeris()}, compiled and run 2026-12-05).
 
 \section{Troubleshooting Guide}
 
@@ -309,7 +308,7 @@ See Chapter~\ref{ch:troubleshooting} for detailed troubleshooting procedures.
 Key recommendations:
 
 \begin{enumerate}
-    \item \textbf{Integration}: RKF78 with $10^{-12}$ tolerance (or $10^{-13}$ for sub-0.1~mas), full default force model
+    \item \textbf{Integration}: RKF78 with the engine default tolerance $10^{-14}$ ($10^{-12}$ drifts by tens of km over 10 years, Chapter~\ref{ch:performance}), full default force model
     \item \textbf{Observations}: Weight by inverse variance, let the corrector reject outliers
     \item \textbf{Convergence}: Monitor RMS and iterations
     \item \textbf{Validation}: Check residuals, compare with published orbits

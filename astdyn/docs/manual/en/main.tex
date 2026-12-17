@@ -75,6 +75,7 @@
 \lstset{
     backgroundcolor=\color{codebackground},
     basicstyle=\ttfamily\footnotesize\setstretch{1.0},
+    columns=fixed, basewidth={0.5em,0.45em},
     keywordstyle=\color{codekeyword}\bfseries,
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestring},
@@ -170,6 +171,11 @@
 % ============================================================================
 % DOCUMENT
 % ============================================================================
+% Long identifiers in \texttt: allow line breaks after underscores
+% so that they do not run into the margin.
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\sloppy
 \begin{document}
 
 % Front matter
@@ -222,7 +228,6 @@
 % Part V: Validation and Testing
 \part{Validation and Applications}
 \include{18_validation_results}
-\include{21_validation}
 \include{22_case_studies}
 \include{23_performance}
 \include{23_high_precision_workflow}

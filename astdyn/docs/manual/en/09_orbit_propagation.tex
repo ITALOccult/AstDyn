@@ -72,7 +72,7 @@ The dominant term for solar system orbits:
     \mathbf{a}_{\text{Sun}} = -\frac{\mu_\odot}{r^3}\mathbf{r}
 \end{equation}
 
-where AstDyn uses $\mu_\odot = k^2 = 2.959122082855911\times10^{-4}$ AU$^3$/day$^2$, with the Gaussian constant $k = 0.01720209895$ (\texttt{Constants.hpp}, \texttt{GMS}).
+where AstDyn uses $\mu_\odot = k^2 = 2.959122082855911\times10^{-4}$ AU$^3$/day$^2$, with the Gaussian constant $k = 0.01720209895$ (\texttt{Constants.\allowbreak{}hpp}, \texttt{GMS}).
 
 \subsection{Planetary Perturbations}
 
@@ -84,7 +84,7 @@ For each perturbing planet $p$:
 
 The first term is the direct attraction, the second is the indirect effect (Sun's acceleration toward the planet).
 
-AstDyn includes the eight planets and the Moon (\texttt{ForceField.cpp}). Planetary positions $\mathbf{r}_p(t)$ are obtained from the JPL DE441 ephemeris (SPK file). The former VSOP87 analytical models are disabled (\texttt{PlanetaryEphemeris.cpp}); if no ephemeris file is loaded, planetary perturbations are skipped.
+AstDyn includes the eight planets and the Moon (\texttt{ForceField.\allowbreak{}cpp}). Planetary positions $\mathbf{r}_p(t)$ are obtained from the JPL DE441 ephemeris (SPK file). The former VSOP87 analytical models are disabled (\texttt{PlanetaryEphemeris.\allowbreak{}cpp}); if no ephemeris file is loaded, planetary perturbations are skipped.
 
 \subsection{Relativistic Correction (PPN)}
 
@@ -100,7 +100,7 @@ where:
     \item $\gamma$: measure of space curvature (GR: $\gamma=1$)
 \end{itemize}
 
-Default values in AstDyn are $\beta=\gamma=1$ (General Relativity), but can be configured for testing alternative theories. Typical magnitude for asteroids: \textit{[value not reproducible, removed 2026-12-05]}.
+Default values in AstDyn are $\beta=\gamma=1$ (General Relativity), but can be configured for testing alternative theories. Its effect on a main-belt asteroid, measured on (203) Pompeja (Table~\ref{tab:perf_forces}): removing relativity moves the position by 5.2~km after one year and by 113~km after ten.
 
 \subsection{Solar Radiation Pressure}
 
@@ -154,7 +154,7 @@ where $\epsilon = 23.43929111^\circ$ is the obliquity at J2000.0.
 
 AstDyn does not estimate the initial step automatically: it is supplied by the caller (default 0.1 day in the IOccultCalc application) and then adapted by the integrator's error control (Chapter~\ref{ch:numerical_integration}).
 
-Typical step sizes: \textit{[value not reproducible, removed 2026-12-05]}.
+Typical step sizes: for (203) Pompeja with the full force model RKF78 takes 27 steps per year at tolerance $10^{-14}$ (about 13.5 days each) and 16 at $10^{-12}$ (about 23 days); a fixed-step RK4 needs 0.5~d to reach the same accuracy (Table~\ref{tab:perf_integrators}). Near-Earth asteroids during close approaches need steps of hours or less, which the error control chooses by itself.
 
 \subsection{Tolerance Selection}
 
@@ -165,7 +165,7 @@ Position tolerance for orbit determination:
     \item Very high precision: $10^{-14}$ AU ($\sim$1.5 mm)
 \end{itemize}
 
-In RKF78 a single tolerance applies to all six components: the error of each component is divided by $\max(|y_i|, 1)$, so it acts as an absolute tolerance on velocities (AU/day) and on positions below 1 AU, and as a relative one above (\texttt{Integrator.cpp}).
+In RKF78 a single tolerance applies to all six components: the error of each component is divided by $\max(|y_i|, 1)$, so it acts as an absolute tolerance on velocities (AU/day) and on positions below 1 AU, and as a relative one above (\texttt{Integrator.\allowbreak{}cpp}).
 
 \subsection{Output Points}
 
@@ -218,7 +218,7 @@ using namespace astdyn::core;
 // 1. Initial State
 auto initial = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
     time::EpochTDB::from_mjd(60000.0),
-    2.74, 0.07, 10.5, 80.0, 73.0, 0.0,
+    {2.74, 0.07, 10.5, 80.0, 73.0, 0.0},
     GravitationalParameter::sun()
 );
 
@@ -242,21 +242,17 @@ for (const auto& state : ephemeris) {
 
 \section{State Transition Matrix}
 
-The State Transition Matrix (STM) $\Phi(t, t_0)$ is computed alongside the state by including the variational equations in the derivative function. For orbit determination \texttt{StateTransitionMatrix.cpp} uses a dedicated RKF78 integrator (initial step 0.1 day, tolerance $10^{-11}$) on the 42-element augmented state (Chapter~\ref{ch:state_transition}).
+The State Transition Matrix (STM) $\Phi(t, t_0)$ is computed alongside the state by including the variational equations in the derivative function. For orbit determination \texttt{StateTransitionMatrix.\allowbreak{}cpp} uses a dedicated RKF78 integrator (initial step 0.1 day, tolerance $10^{-11}$) on the 42-element augmented state (Chapter~\ref{ch:state_transition}).
 
 \section{Practical Examples}
 
 \subsection{Example 1: Main-Belt Asteroid}
 
-Propagate asteroid 203 Pompeja for 1 year using high-precision asteroid perturbations.
-
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} See \texttt{Propagator::\allowbreak{}propagate\_\allowbreak{}keplerian} in \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}Propagator.hpp}.
+Propagating asteroid (203) Pompeja for one year with the full force model is Example~1 of Chapter~\ref{ch:examples} (compiled and run for this edition); its timing for different tolerances and arcs is in Table~\ref{tab:perf_propagation}.
 
 \subsection{Example 2: Close Approach Analysis}
 
-Detecting the minimum distance between an asteroid and Earth.
-
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Close approaches are computed by \texttt{CloseApproachDetector} (used by \texttt{AstDynEngine::\allowbreak{}find\_\allowbreak{}close\_\allowbreak{}approaches}).
+Detecting the minimum distance between an asteroid and Earth. Close approaches are computed by \texttt{CloseApproachDetector} (used by \texttt{AstDynEngine::\allowbreak{}find\_\allowbreak{}close\_\allowbreak{}approaches}).
 
 \section{Performance Optimization}
 
@@ -301,7 +297,19 @@ Trans-Neptunian object & Sun, Giants & GR \\
 
 For propagating many objects:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} Each thread must own its \texttt{Propagator}; see \texttt{MonteCarloUncertainty.cpp} for an OpenMP example.
+Each thread must own its \texttt{Propagator}: the integrator and the ephemeris keep state between calls. From the benchmark of Chapter~\ref{ch:performance} (compiled, 2.9 times faster on 4 threads):
+
+\begin{lstlisting}[language=C++,caption={Parallel propagation of many orbits}]
+#pragma omp parallel for schedule(dynamic)
+for (int k = 0; k < n; ++k) {
+    Propagator prop(std::make_shared<RKF78Integrator>(0.1, 1e-12),
+                    planets(), settings);       // one per orbit
+    finals[k] = prop.propagate_cartesian(keplerian_to_cartesian(orbits[k]),
+                                         target);
+}
+\end{lstlisting}
+
+\texttt{src/\allowbreak{}propagation/\allowbreak{}MonteCarloUncertainty.\allowbreak{}cpp} uses the same scheme for Monte Carlo clouds.
 
 \section{Accuracy Validation}
 
@@ -321,15 +329,33 @@ double dE = std::abs(Ef - E0);
 std::cout << "Energy error: " << dE / std::abs(E0) * 100 << "%\n";
 \end{lstlisting}
 
-For high-quality integrators: \textit{[value not reproducible, removed 2026-12-05]}
+For the integrators of AstDyn with their default settings the relative energy error after 100 years of a two-body orbit at 2.7~AU is between $6\times10^{-15}$ and $1.1\times10^{-13}$ (RKF78 at $10^{-12}$: $7.5\times10^{-12}$; Table~\ref{tab:perf_energy}).
 
 \subsection{Two-Body Comparison}
 
 Validate against analytical Keplerian solution:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
+\begin{lstlisting}[language=C++,caption={Numerical integration against Kepler's solution}]
+// (203) Pompeja, Sun only: numerical integration against Kepler's solution
+const auto kep0 = examples::read_astdys_orbit("203.eq1");
+PropagatorSettings sun_only;
+sun_only.include_planets = sun_only.include_moon = false;
+sun_only.include_asteroids = sun_only.include_relativity = false;
+sun_only.include_earth_j2 = sun_only.include_sun_j2 = false;
 
-Expected: \textit{[value not reproducible, removed 2026-12-05]}.
+auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();
+ephem->setProvider(std::make_shared<ephemeris::DE441Provider>("de440s.bsp"));
+Propagator prop(std::make_shared<RKF78Integrator>(0.1, 1e-14), ephem, sun_only);
+
+const auto t1 = time::EpochTDB::from_mjd(kep0.epoch.mjd() + 3652.5);
+const auto numerical = prop.propagate_cartesian(keplerian_to_cartesian(kep0), t1);
+const auto analytical = keplerian_to_cartesian(TwoBodyPropagator::propagate(kep0, t1));
+const double diff_km = (numerical.to_eigen_au_aud().head<3>() -
+                        analytical.to_eigen_au_aud().head<3>()).norm() * constants::AU;
+std::printf("10 years, numerical - Kepler: %.3e km\n", diff_km);
+\end{lstlisting}
+
+Output (2026-12-17): \texttt{10 years, numerical - Kepler: 8.507e-05 km}, that is 9~cm after ten years.
 
 \section{Summary}
 

@@ -1,13 +1,13 @@
 \chapter{High-Precision Workflow}
 \label{chap:high_precision}
 
-Achieving sub-arcsecond accuracy in asteroid orbit propagation requires rigorous attention to detail in initialization, physical modeling, and coordinate frame definition. This chapter outlines the workflow used in the December 2026 validation, where, with the same starting orbit, AstDyn reproduced the JPL Horizons astrometric positions within 0.32~mas on five asteroids out of six up to $\pm180$ days (Bennu $\le 1.87$~mas; \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S9).
+Achieving sub-arcsecond accuracy in asteroid orbit propagation requires rigorous attention to detail in initialization, physical modeling, and coordinate frame definition. This chapter outlines the workflow used in the December 2026 validation, where, with the same starting orbit, AstDyn reproduced the JPL Horizons astrometric positions within 0.046~mas on five asteroids out of six up to $\pm180$ days (Bennu 1.86~mas; Chapter~\ref{ch:validation_results}).
 
 \section{Prerequisites}
 To follow this workflow, ensure the following ephemeris files are available to the engine:
 \begin{itemize}
-    \item \textbf{Planetary Ephemeris}: a JPL DE SPK file. \texttt{AstDynConfig} looks for \texttt{\$ASTDYN\_EPHEMERIS\_PATH}, then \texttt{\textasciitilde/.ioccultcalc/ephemerides/de441.bsp} (\texttt{AstDynEngine.hpp}); the validation used \texttt{de440\_full.bsp}.
-    \item \textbf{Asteroid Ephemerides}: SPK for the perturbing asteroids, \texttt{sb441-n16.bsp} (Pluto and the 16 most massive DE441 asteroids) or \texttt{sb441-n373s.bsp} (all 373), set in \texttt{PropagatorSettings::asteroid\_ephemeris\_file}. Without an SPK the perturber positions come from two-body elements, which drift with time.
+    \item \textbf{Planetary Ephemeris}: a JPL DE SPK file. \texttt{Ast\allowbreak{}Dyn\allowbreak{}Config} looks for \texttt{\$ASTDYN\_EPHEMERIS\_PATH}, then \texttt{\textasciitilde/\allowbreak{}.ioccultcalc/\allowbreak{}ephemerides/\allowbreak{}de441.\allowbreak{}bsp} (\texttt{Ast\allowbreak{}Dyn\allowbreak{}Engine.\allowbreak{}hpp}); the validation used \texttt{de440\_full.\allowbreak{}bsp}.
+    \item \textbf{Asteroid Ephemerides}: SPK for the perturbing asteroids, \texttt{sb441-n16.\allowbreak{}bsp} (Pluto and the 16 most massive DE441 asteroids) or \texttt{sb441-n373s.\allowbreak{}bsp} (all 373), set in \texttt{Propagator\allowbreak{}Settings::\allowbreak{}asteroid\_ephemeris\_file}. Without an SPK the perturber positions come from two-body elements, which drift with time.
 \end{itemize}
 
 \section{Precise Initialization}
@@ -66,17 +66,11 @@ std::cout << "Dec: " << place.dec.to_dms() << "\n";
 \section{Multi-Body Propagation: The Haumea System}
 \label{sec:multi_body_propagation}
 
-For complex satellite systems where mutual gravitational attraction is significant, AstDyn provides a dedicated \texttt{RelativeMultiBodyPropagator}. This is essential for sub-milliarcsecond accuracy in predicting occultations by asteroid moons.
+For complex satellite systems where mutual gravitational attraction is significant, AstDyn provides a dedicated \texttt{Relative\allowbreak{}Multi\allowbreak{}Body\allowbreak{}Propagator}. This is essential for sub-milliarcsecond accuracy in predicting occultations by asteroid moons.
 
 \subsection{Dynamics and Interaction}
 
 The \texttt{RelativeMultiBodyPropagator} integrates the coupled equations of motion for $N$ bodies simultaneously using relative vectors to prevent numerical precision loss.
-
-\subsection{Case Study: Namaka Occultation (May 4, 2026)}
-
-A search for occultations by Haumea and its moons Namaka and Hi'iaka on 4 May 2026 was carried out with the research tools \texttt{tools/haumea\_*.cpp} and \texttt{tools/namaka\_mapper.cpp} of the development repository (not part of the public distribution).
-
-\textit{[value not reproducible, removed 2026-12-05: the separations, event times and the comparison with arXiv:2603.15049 have no recorded output in the repository.]}
 
 \subsection{Implementation}
 
@@ -98,7 +92,7 @@ The high-precision workflow in AstDyn is built on three pillars:
 \begin{enumerate}
     \item \textbf{High-fidelity initialization}: Using double-precision heliocentric vectors.
     \item \textbf{Rigorous Force Modeling}: JPL DE ephemerides and the asteroid perturbers (Pluto and the 16 most massive DE441 asteroids by default).
-    \item \textbf{System-wide Analysis}: Leveraging \texttt{RelativeMultiBodyPropagator} for satellite systems.
+    \item \textbf{System-wide Analysis}: Leveraging \texttt{Relative\allowbreak{}Multi\allowbreak{}Body\allowbreak{}Propagator} for satellite systems.
 \end{enumerate}
 
 By following these principles, AstDyn reproduces JPL Horizons at the sub-milliarcsecond level when started from the same orbit (Chapter~\ref{ch:validation_results}); the accuracy of a prediction is then dominated by the starting orbit.

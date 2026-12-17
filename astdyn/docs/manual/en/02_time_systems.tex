@@ -62,7 +62,7 @@ UT1 corrects UT0 for polar motion effects:
 
 where $\Delta\lambda$ accounts for the shift in observer's longitude due to polar motion. UT1 represents the true rotational angle of the Earth.
 
-In AstDyn, $\text{UT1}-\text{UTC}$ is returned by \texttt{time::get\_dut1} (\texttt{src/time/TimeScale.cpp}), which interpolates a table read with \texttt{load\_dut1\_data(path)} from an IERS \texttt{finals2000A.all} file (MJD in columns 8--15, UT1$-$UTC in columns 59--68, final values and predictions). On first use the file named by the environment variable \texttt{ASTDYN\_EOP\_FILE} is loaded, otherwise \path{~/.ioccultcalc/iers/finals2000A.all}; the IOccultCalc app downloads this file from the IERS data centre. Without a file a built-in table of yearly IERS values (2020-01-01 to 2026-12-03) is used and a warning is printed once; outside the loaded range the nearest value is held, also with a warning. \texttt{time::dut1\_source()} reports which source is in use. An error of 0.1~s in UT1$-$UTC is about 46~m of Earth rotation at the equator.
+In AstDyn, $\text{UT1}-\text{UTC}$ is returned by \texttt{time::\allowbreak{}get\_dut1} (\texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.\allowbreak{}cpp}), which interpolates a table read with \texttt{load\_dut1\_data(path)} from an IERS \texttt{finals2000A.all} file (MJD in columns 8--15, UT1$-$UTC in columns 59--68, final values and predictions). On first use the file named by the environment variable \texttt{ASTDYN\_EOP\_FILE} is loaded, otherwise \path{~/.ioccultcalc/iers/finals2000A.all}; the IOccultCalc app downloads this file from the IERS data centre. Without a file a built-in table of yearly IERS values (2020-01-01 to 2026-12-03) is used and a warning is printed once; outside the loaded range the nearest value is held, also with a warning. \texttt{time::\allowbreak{}dut1\_source()} reports which source is in use. An error of 0.1~s in UT1$-$UTC is about 46~m of Earth rotation at the equator.
 
 \subsection{UTC (Coordinated Universal Time)}
 
@@ -109,7 +109,7 @@ The 32.184-second offset was chosen to maintain continuity with the old Ephemeri
 
 Barycentric Dynamical Time is the time scale for calculations at the solar system barycenter (center of mass). Due to general relativistic effects, time flows at different rates in different gravitational potentials.
 
-The relationship between TDB and TT is, to the precision used in AstDyn, purely periodic (Fairhead \& Bretagnon approximation, \texttt{tt\_to\_tdb} in \texttt{src/time/TimeScale.cpp}):
+The relationship between TDB and TT is, to the precision used in AstDyn, purely periodic (Fairhead \& Bretagnon approximation, \texttt{tt\_to\_tdb} in \texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.\allowbreak{}cpp}):
 
 \begin{equation}
 \text{TDB} = \text{TT} + 0.001658 \sin(g) + 0.000014 \sin(2g) \text{ seconds}
@@ -136,7 +136,7 @@ Figure~\ref{fig:timescales} illustrates the relationships between time scales:
 
 \section{Implementation in AstDyn}
  
-The \texttt{astdyn::time} namespace provides strongly-typed epoch and conversion functions:
+The \texttt{astdyn::\allowbreak{}time} namespace provides strongly-typed epoch and conversion functions:
  
 \begin{lstlisting}[style=cpp,caption={Time scale conversions}]
 #include <astdyn/time/TimeScale.hpp>
@@ -162,7 +162,7 @@ double mjd_utc_computed = mjd_ut1 - delta_ut / astdyn::constants::SECONDS_PER_DA
 
 \subsection{Leap Second Table}
 
-AstDyn has a built-in table of all leap seconds from 1972 to 2017 (\texttt{load\_leap\_seconds} in \texttt{src/time/TimeScale.cpp}); further entries can be added at run time from a file with lines ``MJD TAI$-$UTC'' via \texttt{load\_leap\_seconds(path)}:
+AstDyn has a built-in table of all leap seconds from 1972 to 2017 (\texttt{load\_leap\_seconds} in \texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.\allowbreak{}cpp}); further entries can be added at run time from a file with lines ``MJD TAI$-$UTC'' via \texttt{load\_leap\_seconds(path)}:
 
 \begin{table}[H]
 \centering
@@ -181,7 +181,7 @@ AstDyn has a built-in table of all leap seconds from 1972 to 2017 (\texttt{load\
 
 \subsection{Delta T Approximations}
 
-Before 1972 UTC had no integer leap seconds, and AstDyn reconstructs $\text{TAI}-\text{UTC}$ as follows (\texttt{tai\_minus\_utc\_seconds} in \texttt{src/time/TimeScale.cpp}):
+Before 1972 UTC had no integer leap seconds, and AstDyn reconstructs $\text{TAI}-\text{UTC}$ as follows (\texttt{tai\_minus\_utc\_seconds} in \texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.\allowbreak{}cpp}):
 
 \begin{itemize}
     \item \textbf{1961--1971}: from the USNO table of offsets and rates, $\text{TAI}-\text{UTC} = \text{offset} + (\text{MJD} - \text{MJD}_0)\times\text{rate}$ (agrees with ERFA \texttt{eraDat} to $2\times10^{-15}$~s, measured 2026-12-05);
@@ -207,7 +207,7 @@ For typical asteroid orbit determination:
 \begin{itemize}
     \item Position accuracy: $\sim 0.1''$ (arcsecond)
     \item Time accuracy needed: $\sim 0.01$ s
-    \item Effect of 1-second time error: \textit{[value not reproducible, removed 2026-12-05]}
+    \item Effect of a 1-second time error: the motion of the asteroid in that second, about $0.01''$ for a main-belt asteroid near opposition (0.25$^\circ$ per day); along the track of an occultation, as many kilometres as the speed of the shadow in km/s
 \end{itemize}
 
 Therefore, using the correct time scale and accounting for leap seconds is essential.

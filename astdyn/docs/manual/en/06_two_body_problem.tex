@@ -29,7 +29,7 @@ By introducing the relative position $\mathbf{r} = \mathbf{r}_2 - \mathbf{r}_1$ 
     \ddot{\mathbf{r}} = -\frac{\mu}{r^3}\mathbf{r}
 \end{equation}
 
-This is the \textbf{central force equation} with gravitational parameter $\mu$. For the Sun-planet system, $\mu_\odot = 1.327 \times 10^{20}$ m$^3$ s$^{-2}$ (\texttt{constants::GM\_SUN} in \path{include/astdyn/core/Constants.hpp}). AstDyn integrates heliocentric orbits with $\mu = k^2$ in AU$^3$/day$^2$ ($k$ = Gaussian constant, \texttt{constants::GMS}).
+This is the \textbf{central force equation} with gravitational parameter $\mu$. For the Sun-planet system, $\mu_\odot = 1.327 \times 10^{20}$ m$^3$ s$^{-2}$ (\texttt{constants::\allowbreak{}GM\_SUN} in \path{include/astdyn/core/Constants.hpp}). AstDyn integrates heliocentric orbits with $\mu = k^2$ in AU$^3$/day$^2$ ($k$ = Gaussian constant, \texttt{constants::\allowbreak{}GMS}).
 
 \section{Conservation Laws}
 
@@ -208,7 +208,7 @@ Given $M$ and $e$, find $E$ iteratively:
     E_{n+1} &= E_n - \frac{f(E_n)}{f'(E_n)} = E_n - \frac{E_n - e\sin E_n - M}{1 - e\cos E_n}
 \end{align}
 
-Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn (\path{include/astdyn/math/kepler_solver.hpp}) starts from Danby's guess $E_0 = M + 0.85\,e\,\mathrm{sign}(\sin M)$ and safeguards Newton's iteration with bisection on $[0, 2\pi]$, where $f$ is increasing and changes sign; a Newton step that leaves the bracket is replaced by a bisection step. Tolerance $10^{-12}$ rad, at most 100 iterations, then one final Newton step. The solver converges for every $0 \le e < 1$: on 36\,000 values of $M$ at $e = 0.98$, $0.99$, $0.995$ and $0.999$ the largest residual $|E - e\sin E - M|$ is $8.9\times10^{-16}$ (test \texttt{KeplerSolver.ConvergesForNearParabolicOrbits}). For $e \ge 1$ it returns no solution and the conversion to Cartesian gives NaN instead of a wrong state.
+Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn (\path{include/astdyn/math/kepler_solver.hpp}) starts from Danby's guess $E_0 = M + 0.85\,e\,\mathrm{sign}(\sin M)$ and safeguards Newton's iteration with bisection on $[0, 2\pi]$, where $f$ is increasing and changes sign; a Newton step that leaves the bracket is replaced by a bisection step. Tolerance $10^{-12}$ rad, at most 100 iterations, then one final Newton step. The solver converges for every $0 \le e < 1$: on 36\,000 values of $M$ at $e = 0.98$, $0.99$, $0.995$ and $0.999$ the largest residual $|E - e\sin E - M|$ is $8.9\times10^{-16}$ (test \texttt{KeplerSolver.\allowbreak{}ConvergesForNearParabolicOrbits}). For $e \ge 1$ it returns no solution and the conversion to Cartesian gives NaN instead of a wrong state.
 
 Measured with the AstDyn solver (2026-12-05, tolerance $10^{-12}$): at most 3, 4, 5, 6, 8 iterations for $e = 0.01, 0.1, 0.3, 0.6, 0.9$.
 
@@ -340,7 +340,7 @@ This is the \textbf{Lagrange identity}, which ensures conservation of the Wronsk
 
 \section{AstDyn Implementation}
 
-AstDyn provides functions for solving the two-body problem (\path{include/astdyn/propagation/OrbitalElements.hpp}, \path{include/astdyn/propagation/Propagator.hpp}). Lagrange coefficients are not implemented; two-body propagation advances the mean anomaly (\texttt{TwoBodyPropagator::propagate}):
+AstDyn provides functions for solving the two-body problem (\path{include/astdyn/propagation/OrbitalElements.hpp}, \path{include/astdyn/propagation/Propagator.hpp}). Lagrange coefficients are not implemented; two-body propagation advances the mean anomaly (\texttt{TwoBodyPropagator::\allowbreak{}propagate}):
 
 \begin{lstlisting}[language=C++,caption={Two-body problem in AstDyn}]
 #include <astdyn/propagation/OrbitalElements.hpp>
@@ -365,7 +365,7 @@ std::cout << "True anomaly: " << nu * RAD_TO_DEG << " deg\n";
 // Keplerian elements (ecliptic J2000, AU and degrees)
 auto epoch = time::EpochTDB::from_mjd(60000.0);
 auto kep = physics::KeplerianStateTyped<core::ECLIPJ2000>::from_traditional(
-    epoch, 2.5, 0.15, 10.0, 80.0, 70.0, 45.0);
+    epoch, {2.5, 0.15, 10.0, 80.0, 70.0, 45.0});
 
 // Two-body propagation: only the mean anomaly advances
 auto kep_new = TwoBodyPropagator::propagate(kep, time::EpochTDB::from_mjd(60100.0));

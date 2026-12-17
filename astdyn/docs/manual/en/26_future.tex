@@ -3,13 +3,13 @@
 
 \section{Introduction}
 
-This chapter outlines planned enhancements and future research directions for AstDyn. While the current release (4.2.1, \texttt{Version.hpp}) provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
+This chapter outlines planned enhancements and future research directions for AstDyn. While the current release (4.2.1, \texttt{Version.\allowbreak{}hpp}) provides production-grade orbit determination capabilities, several extensions would expand functionality and performance.
 
 \section{Non-Gravitational Forces}
 
 \subsection{Yarkovsky and YORP Effects}
 
-\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.yarkovsky.enabled}, \texttt{physics.yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.radiation\_pressure.enabled}, \texttt{physics.radiation\_pressure.area\_to\_mass}, \texttt{physics.radiation\_pressure.cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models, the comet delay DT (it needs the heliocentric distance at $t - \mathrm{DT}$, i.e.\ the past trajectory inside the integrator), and the non-gravitational terms in the state transition matrix (their gradient is about $2\times10^{-10}$ of the solar one for Bennu's radiation pressure at 1~AU).
+\textbf{Status}: the empirical JPL model with $A_1$, $A_2$, $A_3$ and the full $g(r)$ law, and a radial solar radiation pressure, are implemented (Chapter~7; configuration keys \texttt{physics.\allowbreak{}yarkovsky.\allowbreak{}enabled}, \texttt{physics.\allowbreak{}yarkovsky.a1}\ldots\texttt{a3}, \texttt{physics.\allowbreak{}radiation\_pressure.\allowbreak{}enabled}, \texttt{physics.\allowbreak{}radiation\_pressure.\allowbreak{}area\_to\_mass}, \texttt{physics.\allowbreak{}radiation\_pressure.\allowbreak{}cr}). The IOccultCalc app sets them for each object from JPL SBDB or from manual values. Not implemented: thermophysical Yarkovsky models, the comet delay DT (it needs the heliocentric distance at $t - \mathrm{DT}$, i.e.\ the past trajectory inside the integrator), and the non-gravitational terms in the state transition matrix (their gradient is about $2\times10^{-10}$ of the solar one for Bennu's radiation pressure at 1~AU).
 
 \textbf{Planned}:
 \begin{itemize}
@@ -111,7 +111,7 @@ public:
 
 \subsection{OpenMP and HPC}
 
-\textbf{Status}: Implemented (OpenMP, \texttt{ASTDYN\_USE\_OPENMP=ON} by default) for occultation searches and Monte Carlo propagation (\texttt{src/astrometry/OccultationLogic.cpp}, \texttt{src/propagation/MonteCarloUncertainty.cpp}).
+\textbf{Status}: Implemented (OpenMP, \texttt{ASTDYN\_USE\_OPENMP=ON} by default) for occultation searches and Monte Carlo propagation (\texttt{src/\allowbreak{}astrometry/\allowbreak{}Occultation\allowbreak{}Logic.\allowbreak{}cpp}, \texttt{src/\allowbreak{}propagation/\allowbreak{}Monte\allowbreak{}Carlo\allowbreak{}Uncertainty.\allowbreak{}cpp}).
 
 \textbf{Planned}:
 \begin{itemize}
@@ -140,7 +140,7 @@ public:
 
 \textbf{Motivation}: Energy-conserving for long-term stability studies.
 
-\textbf{Available}: a symplectic SABA4 integrator (\texttt{propagation/saba4\_integrator.hpp}) and the AAS integrator (\texttt{propagation/AASIntegrator.hpp}).
+\textbf{Available}: a symplectic SABA4 integrator (\texttt{propagation/\allowbreak{}saba4\_integrator.\allowbreak{}hpp}) and the AAS integrator (\texttt{propagation/\allowbreak{}AASIntegrator.\allowbreak{}hpp}).
 
 \textbf{Planned}: Wisdom-Holman symplectic map for hierarchical systems.
 
@@ -162,7 +162,7 @@ private:
 
 \subsection{Implicit Methods}
 
-\textbf{Implemented}: Radau IIA (\texttt{propagation/RadauIntegrator.hpp}).
+\textbf{Implemented}: Radau IIA (\texttt{propagation/\allowbreak{}RadauIntegrator.\allowbreak{}hpp}).
 
 \textbf{Advantage}: Unconditional stability, good for tightly-bound systems.
 
@@ -174,7 +174,7 @@ private:
 
 \textbf{Goal}: Seamless Python access to AstDyn.
 
-\textbf{Status}: pybind11 bindings exist in \texttt{src/python/bindings.cpp} (CMake option \texttt{ASTDYN\_BUILD\_PYTHON}, default OFF); the API below is the planned one.
+\textbf{Status}: pybind11 bindings exist in \texttt{src/\allowbreak{}python/\allowbreak{}bindings.\allowbreak{}cpp} (CMake option \texttt{ASTDYN\_BUILD\_PYTHON}, default OFF); the API below is the planned one.
 
 \textbf{Planned API}:
 \begin{lstlisting}[language=Python]
@@ -260,7 +260,7 @@ private:
 
 \subsection{Radar Observations}
 
-\textbf{Status}: Radar observation types exist (\texttt{ObservationType::RADAR\_RANGE}, \texttt{RADAR\_DOPPLER}, \texttt{RADAR\_RANGE\_RATE} in \texttt{observations/Observation.hpp}); their use in the orbit fit is planned.
+\textbf{Status}: Radar observation types exist (\texttt{Observation\allowbreak{}Type::\allowbreak{}RADAR\_RANGE}, \texttt{RADAR\_DOPPLER}, \texttt{RADAR\_RANGE\_RATE} in \texttt{observations/\allowbreak{}Observation.\allowbreak{}hpp}); their use in the orbit fit is planned.
 
 \begin{lstlisting}[language=C++]
 struct RadarObservation {
@@ -284,7 +284,7 @@ struct RadarObservation {
 
 \subsection{Gaia Astrometry}
 
-\textbf{Status}: Gaia asteroid astrometry (DR3/FPR \texttt{sso\_observation} CSV) can be read with \texttt{observations/GaiaSSOReader.hpp}.
+\textbf{Status}: Gaia asteroid astrometry (DR3/FPR \texttt{sso\_observation} CSV) can be read with \texttt{observations/\allowbreak{}GaiaSSOReader.\allowbreak{}hpp}.
 
 \textbf{Planned}: Full native support for Gaia spacecraft observations.
 

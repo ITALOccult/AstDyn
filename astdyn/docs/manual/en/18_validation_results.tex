@@ -1,87 +1,146 @@
-\chapter{Validation and Performance Metrics}
+\chapter{Validation against JPL Horizons and OccultWatcher}
 \label{ch:validation_results}
+\label{ch:validation}
 
-This chapter summarizes the validation of AstDyn against the NASA/JPL Horizons system carried out on 5 December 2026 (AstDyn commit \texttt{0ca1a7d}). All numbers are copied from the validation document \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md} and from the quality-control report \texttt{astdyn/docs/qc/2026-12-05/RAPPORTO\_CONTROLLO\_QUALITA.md} of the development repository, which contain the commands, scripts and raw data needed to reproduce them. In the public distribution the same comparisons can be rerun with the repeatable validation in \texttt{astdyn/validation/} (frozen JPL Horizons, AstDyS, Gaia DR3 and OWC data; see its \texttt{README.md}), and they are summarized in the validation report \texttt{docs/report\_validazione\_astrometrica/report\_validazione\_astrometrica.pdf}. Results published in earlier versions of this chapter could not be traced to any source and have been removed.
+This chapter reports the repeatable validation shipped with the library in \texttt{astdyn/\allowbreak{}validation/}. It compares AstDyn with frozen reference data: JPL Horizons vectors and astrometric positions, AstDyS orbits with covariance, the Gaia DR3 stars of two events and the OccultWatcher Cloud (OWC) records of the same events. The data, their sources and dates are listed in the \texttt{README.md} of that folder; the program \texttt{astdyn\_validation} and the script \texttt{run\_validation.\allowbreak{}py} print every comparison with its tolerance and PASS or FAIL.
 
-\section{Numerical Accuracy}
-
-\subsection{Methodology}
-The chain \emph{orbital elements $\rightarrow$ n-body propagation $\rightarrow$ astrometric position $\rightarrow$ occultation} contains four sources of error, which are isolated separately:
+All numbers in this chapter come from one run made for this edition on 17 December 2026:
 \begin{itemize}
-    \item \textbf{A -- Propagation}: start from the JPL osculating elements, propagate with AstDyn, compare with the osculating elements Horizons publishes at the target date.
-    \item \textbf{B -- Observation model}: same orbit, compare geocentric astrometric positions (J2000, light-time corrected, no annual aberration, no light deflection: Horizons \texttt{QUANTITIES=1}).
-    \item \textbf{C -- Starting orbit}: same AstDyn, starting either from the AstDyS \texttt{.eq1} or from the JPL elements.
-    \item \textbf{D -- Occultation geometry}: compare the event with an independent Python (astropy/erfa) computation and with OccultWatcher Cloud (OWC).
+    \item AstDyn 4.2.1 plus the fit profiles of Chapter~\ref{ch:weighting} (commit \texttt{a602831});
+    \item Linux x86\_64, Intel Xeon at 2.10~GHz, GCC 13.3, \texttt{-O3};
+    \item planetary ephemeris \texttt{de440s.\allowbreak{}bsp}, asteroid perturbers \texttt{sb441-n16.\allowbreak{}bsp}, frozen IERS file.
 \end{itemize}
+Result: \textbf{166 comparisons out of 166 within tolerance}. The same run on Apple Silicon (6 December 2026, recorded in \texttt{validation/\allowbreak{}results/}) differs only in the fourth decimal of three values; \texttt{de440\_full.\allowbreak{}bsp} gives the same values as \texttt{de440s.\allowbreak{}bsp}.
 
-\textbf{Configuration} (validation document, \S2): macOS on Apple Silicon (arm64), clang, C++23; RKF78 with initial step 0.1~d and tolerance 1e-12; forces: Sun, planets, Moon, Earth J2, solar J2, relativity, asteroid perturbers (Pluto and the 16 most massive DE441 asteroids, positions from \texttt{sb441-n16.bsp}, GM from JPL IOM 392R-21-005); planetary ephemeris DE440 (\texttt{de440\_full.bsp}).
+\section{Configuration}
 
-\subsection{Results}
+The force model is the default of the IOccultCalc application: Sun, the eight planets and the Moon from DE440, the 16 most massive asteroids of DE441 (\texttt{sb441-n16}, the target itself excluded), general relativity, $J_2$ of the Earth and of the Sun. The integrator is RKF78 with initial step 0.1~d and relative tolerance $10^{-14}$, the default of the engine configuration (\texttt{AstDynConfig}).
 
-\textbf{Test A (propagation).} $\Delta$pos is the 3D distance between the AstDyn position and the one derived from the Horizons elements, divided by the geocentric distance: an upper bound of the angular error. Values in mas (validation document, \S3.1):
+The six test objects cover main-belt, near-Earth and small asteroids: (1) Ceres, (2) Pallas, (433) Eros, (101955) Bennu, (9091) Ishidatakaki and (420248) 2011~JW2.
+
+\section{The Four Tests}
+
+The chain \emph{orbit $\rightarrow$ propagation $\rightarrow$ astrometric place $\rightarrow$ occultation} contains four sources of error, isolated one at a time:
+\begin{itemize}
+    \item \textbf{A -- Propagation}: the JPL state at MJD 61200 TDB is propagated to $\pm30$, $\pm60$, $\pm90$ and $\pm180$ days and compared with the heliocentric position of Horizons. The 3D distance divided by the geocentric distance is an upper bound of the angular error.
+    \item \textbf{B -- Observation model}: geocentric astrometric RA/Dec from the same JPL state at nine epochs, compared with Horizons \texttt{QUANTITIES=1} (J2000, light time, no aberration, no deflection).
+    \item \textbf{C -- Starting orbit}: the same astrometric place computed from the AstDyS \texttt{.eq1} orbit. This measures the difference between two orbit solutions, not an error of the engine.
+    \item \textbf{D -- Occultation geometry}: the occultations of 2026-12-25 by (9091) and (420248), computed with the JPL orbit, compared with the OWC Besselian elements; the $1\sigma$ cross-track uncertainty propagated from the AstDyS covariance.
+\end{itemize}
+The tolerances are 0.1~mas for tests A and B (3~mas for Bennu), 600~mas for test C, and for test D 0.5~km on the impact parameter, 0.1~s on the time of closest approach (TCA) and 0.01~km/s on the shadow speed.
+
+\section{Results}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Test A: propagation from JPL elements (epoch MJD 61200.0), $\Delta$pos [mas].}
+\caption{Test A: propagation of the JPL state from MJD 61200.0 TDB, angular upper bound [mas]. Run of 2026-12-17.}
 \label{tab:residuals_stats}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
 \textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & $+30$ d & $+60$ d & $+90$ d & $+180$ d \\
 \midrule
-(1) Ceres & 0.08 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.01 & 0.05 \\
-(2) Pallas & 0.10 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.08 & 0.34 \\
-(433) Eros & 0.04 & 0.01 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
-(101955) Bennu & 1.85 & 0.50 & 0.20 & 0.04 & 0.03 & 0.11 & 0.24 & 0.90 \\
-(9091) Ishidatakaki & 0.07 & 0.02 & 0.01 & 0.00 & 0.00 & 0.00 & 0.02 & 0.07 \\
-(420248) 2011 JW2 & 0.14 & 0.01 & 0.01 & 0.00 & 0.00 & 0.00 & 0.07 & 0.55 \\
+(1) Ceres & 0.001 & 0.001 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.002 \\
+(2) Pallas & 0.002 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.001 & 0.003 \\
+(433) Eros & 0.046 & 0.006 & 0.002 & 0.000 & 0.000 & 0.001 & 0.001 & 0.004 \\
+(101955) Bennu & 1.853 & 0.498 & 0.196 & 0.041 & 0.031 & 0.112 & 0.236 & 0.906 \\
+(9091) Ishidatakaki & 0.003 & 0.001 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.002 \\
+(420248) 2011 JW2 & 0.005 & 0.001 & 0.001 & 0.000 & 0.000 & 0.000 & 0.000 & 0.003 \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Five asteroids out of six stay below 0.6~mas up to $\pm180$ days, and below 0.1~mas up to $\pm90$ days. Bennu is the worst case (1.85~mas at $-180$ days); the JPL solution of Bennu includes non-gravitational effects that are not active here (not verified further). With the Gauss integrator (step 0.1~d) the test on (9091) gives 0.00~mas at all epochs; RKF78 at tolerance 1e-13 also gives 0.00~mas.
-
-\textbf{Test B (observation model).} Astrometric position of AstDyn minus Horizons, JPL starting elements, values in mas; last column at the epoch of the elements (validation document, \S4.1):
+In kilometres, the largest difference after 180 days is 5.4~m for Pallas, 13.4~m for Eros and 2.31~km for Bennu. The Horizons ephemeris of Bennu (\texttt{ORX\_merged\_DE424}, from the OSIRIS-REx mission) contains non-gravitational forces that the default force model does not include; this is why its tolerance is wider.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Test B: astrometric position, AstDyn vs Horizons [mas].}
+\caption{Test B: geocentric astrometric position, AstDyn minus Horizons [mas]. Column 0 is the epoch of the JPL state.}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
 \toprule
-\textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & $+30$ d & $+60$ d & $+90$ d & $+180$ d & epoch \\
+\textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & 0 & $+30$ d & $+60$ d & $+90$ d & $+180$ d \\
 \midrule
-(1) Ceres & 0.05 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.02 & 0.01 \\
-(2) Pallas & 0.09 & 0.01 & 0.01 & 0.01 & 0.00 & 0.01 & 0.07 & 0.32 & 0.00 \\
-(433) Eros & 0.03 & 0.00 & 0.00 & 0.01 & 0.01 & 0.01 & 0.00 & 0.00 & 0.01 \\
-(101955) Bennu & 1.87 & 0.63 & 0.32 & 0.16 & 0.14 & 0.12 & 0.06 & 0.54 & 0.14 \\
-(9091) Ishidatakaki & 0.07 & 0.02 & 0.01 & 0.00 & 0.01 & 0.00 & 0.01 & 0.02 & 0.00 \\
-(420248) 2011 JW2 & 0.04 & 0.01 & 0.01 & 0.00 & 0.00 & 0.01 & 0.05 & 0.18 & 0.00 \\
+(1) Ceres & 0.007 & 0.003 & 0.005 & 0.005 & 0.005 & 0.007 & 0.007 & 0.006 & 0.004 \\
+(2) Pallas & 0.005 & 0.005 & 0.004 & 0.005 & 0.004 & 0.004 & 0.003 & 0.004 & 0.003 \\
+(433) Eros & 0.044 & 0.004 & 0.001 & 0.004 & 0.005 & 0.004 & 0.006 & 0.004 & 0.004 \\
+(101955) Bennu & 1.864 & 0.633 & 0.316 & 0.155 & 0.140 & 0.147 & 0.124 & 0.057 & 0.540 \\
+(9091) Ishidatakaki & 0.005 & 0.003 & 0.004 & 0.002 & 0.004 & 0.005 & 0.003 & 0.007 & 0.006 \\
+(420248) 2011 JW2 & 0.004 & 0.007 & 0.005 & 0.002 & 0.002 & 0.004 & 0.004 & 0.007 & 0.004 \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-For five asteroids out of six the difference is below 0.35~mas at every epoch, and $\le 0.01$~mas at the epoch of the elements (no propagation): frames, light time and DE440 vs DE441 leave no residual visible at the 0.01~mas level.
+For five asteroids out of six the astrometric position agrees with Horizons within 0.045~mas at every epoch, and within 0.005~mas at the epoch of the state, where there is no propagation: frames, light time and the DE440/DE441 difference leave no visible residual at this level.
 
-\section{Computational Performance}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Test C: astrometric position from the AstDyS \texttt{.eq1} orbit minus Horizons (JPL orbit) [mas].}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Asteroid} & $-180$ d & $-90$ d & $-60$ d & $-30$ d & 0 & $+30$ d & $+60$ d & $+90$ d & $+180$ d \\
+\midrule
+(1) Ceres & 95.2 & 69.9 & 67.3 & 66.1 & 66.0 & 67.2 & 70.0 & 75.0 & 118.7 \\
+(2) Pallas & 17.6 & 22.3 & 25.1 & 28.9 & 34.1 & 41.3 & 51.3 & 62.7 & 57.1 \\
+(433) Eros & 19.8 & 34.9 & 34.2 & 76.8 & 107.2 & 123.0 & 127.9 & 126.1 & 104.7 \\
+(101955) Bennu & 309.1 & 481.9 & 490.3 & 456.6 & 395.6 & 332.0 & 282.7 & 252.7 & 266.6 \\
+(9091) Ishidatakaki & 9.0 & 2.3 & 5.3 & 8.0 & 10.5 & 12.9 & 15.3 & 18.0 & 31.8 \\
+(420248) 2011 JW2 & 50.4 & 31.7 & 28.7 & 26.8 & 25.5 & 24.8 & 24.8 & 25.5 & 35.4 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-Measured timings of the propagator on this hardware are given in Chapter~\ref{ch:performance}. The quality-control report (\S2) gives the CPU time of one occultation event computation as a function of the number of asteroid perturbers: 1.25~s (16), 1.47~s (50), 1.62~s (100), 3.04~s (373); with 16, 50, 100 or 373 perturbers the Test A values change by less than 0.25~mas.
+Starting from the AstDyS orbit instead of the JPL one changes the position by 2.3 to 490~mas, two to five orders of magnitude more than the engine error of tests A and B. At the epoch of the orbit, with no propagation, the difference is already 10.5 to 395.6~mas: it is the difference between two independent orbit solutions.
 
-\textit{[The STM benchmark figure and its numbers were not reproducible and have been removed 2026-12-05. The file \texttt{benchmark\_plot.pdf} actually shows a work--precision diagram (final position error vs number of force evaluations, AAS vs RK4, $e=0.07$ and $e=0.82$), not an STM benchmark.]}
+\section{Occultations of 2026-12-25}
+\label{sec:validation_occultations}
 
-\section{Orbit Determination Validation}
+Test D computes the two events with the JPL orbit (the same solutions used by OWC, JPL\#67 for (9091) and JPL\#23 for (420248)) and the same Gaia DR3 star, and compares them with the values obtained from the OWC Besselian elements (\texttt{<Elements>} of the OWC record: UT of closest approach, $x$, $y$ in Earth radii and their hourly derivatives). The observing-condition filters (Sun, Moon, daylight) are switched off, because the test compares geometry.
 
-\subsection{Test Case: Asteroid (203) Pompeja}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Occultations of 2026-12-25: AstDyn vs OWC. Impact parameter in km, TCA in UTC.}
+\label{tab:validation_owc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Event} & \textbf{AstDyn, JPL orbit} & \textbf{OWC} & \textbf{Difference} & \textbf{AstDyn, AstDyS orbit} \\
+\midrule
+(9091) impact & 1563.878 & 1563.791 & 0.087 km & 1565.737 \\
+(9091) TCA & 00:09:16.59 & 00:09:16.575 & 0.016 s & 00:09:13.17 \\
+(420248) impact & 847.399 & 847.224 & 0.175 km & 812.305 \\
+(420248) TCA & 00:12:30.73 & 00:12:30.72 & 0.011 s & 00:12:33.80 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-\textit{[value not reproducible, removed 2026-12-05: the dataset size, initial and post-fit RMS and iteration count of the former (203) Pompeja fit have no source in the repository.]}
+The shadow speed agrees within 0.0001~km/s. With the same orbit and the same star AstDyn reproduces OWC within 0.18~km and 0.016~s. The AstDyS orbit moves the shadow by 1.9~km for (9091) and 35~km for (420248): 0.08 and 0.34 of the $1\sigma$ below, so both solutions are consistent.
 
-\subsection{Effect of the Starting Orbit}
+\paragraph{Cross-track uncertainty.} The $1\sigma$ cross-track uncertainty of an event comes by default from the covariance published by AstDyS in the \texttt{.eq1} file (equinoctial elements). It is mapped to Cartesian coordinates, transported with the state transition matrix and tensor (\texttt{OccultationLogic::\allowbreak{}apply\_uncertainty}), projected on the plane of the sky together with the Gaia DR3 covariance of the star, and taken along the normal to the shadow velocity. The transport uses its own fixed integrator, a fourth-order Yoshida drift--kick--drift scheme with the AAS step metric (precision $10^{-4}$, changed only through the environment variable \texttt{ASTDYN\_STT\_PRECISION}), whatever integrator the user chose. The nominal trajectory uses the full force model; the variational equations contain the Sun, the solar $J_2$ and the direct terms of planets and asteroids, without relativity, indirect terms or non-gravitational forces.
 
-Test C keeps AstDyn fixed and changes only the starting orbit (validation document, \S5.1). Starting from the AstDyS \texttt{.eq1} instead of the JPL elements, the difference from Horizons has a per-object maximum from 31.8~mas ((9091)) to 490~mas ((101955) Bennu); at the epoch of the elements, where there is no propagation, it is already 10.5 to 395.6~mas. This is the difference between two independent orbit solutions, not an error of the engine.
+The run of 2026-12-17 gives 23.219~km for (9091) and 102.176~km for (420248). An independent check made on 2026-12-06 with the same transport (quality-control report of the development repository, sections 13.6 and 14) gave, with finite differences along the six eigenvectors of the covariance, 23.216 and 102.176~km; 500 orbits sampled from each covariance landed within 1.1~m and 6.4~m of the linear prediction. OWC gives 1.85~km and 99.9~km: it uses the JPL solutions, whose formal uncertainty in $a$ (JPL SBDB API, 2026-12-06) is $5.4\times10^{-10}$~AU against $5.35\times10^{-9}$~AU in the AstDyS \texttt{.eq1} for (9091), and $3.2\times10^{-8}$ against $4.8\times10^{-8}$~AU for (420248).
 
-\section{Conclusion}
-After the corrections of the December 2026 campaign, with the same starting orbit AstDyn reproduces Horizons within 0.32~mas on five asteroids out of six up to $\pm180$ days (Bennu $\le 1.87$~mas), and reproduces within 0.3~km an independent computation of the occultation by (9091) on 2026-12-25 (impact parameter 1563.9~km vs 1563.6~km, TCA 0.01~s; validation document, \S6.1 and \S9). The choice of the starting orbit weighs two or three orders of magnitude more than the engine.
+\paragraph{Covariance from our own fit.} Instead of the published covariance, the event can use the orbit and covariance of AstDyn's own fit to the observations (\texttt{IOC\_COVARIANCE\_FIT} in the C bridge of the application). Since this edition the fit follows the profile \texttt{italoccult} by default (Gaia FPR astrometry, JPL night weights with the station floor, Eggl debiasing, outlier rejection and jackknife covariance; Chapter~\ref{ch:weighting}). Its validation is not made on these two events but on 41 occultations actually observed, in Section~\ref{sec:weighting_validation}.
+
+\section{Running the Validation}
+
+\begin{lstlisting}[language=bash]
+cmake -S astdyn -B build -DASTDYN_BUILD_VALIDATION=ON
+cmake --build build --target astdyn_validation
+export ASTDYN_EPHEMERIS_PATH=$HOME/.ioccultcalc/ephemerides/de440s.bsp
+export ASTDYN_ASTEROID_SPK=$HOME/.ioccultcalc/ephemerides/sb441-n16.bsp
+python3 astdyn/validation/run_validation.py build
+\end{lstlisting}
+
+The exit code is 0 only when all 166 comparisons are within tolerance. Running \texttt{scripts/\allowbreak{}fetch\_horizons.\allowbreak{}py} again downloads the current Horizons solutions: when JPL publishes a new orbit the frozen values, and the comparison with OWC, change.
+
+\section{Summary}
+With the same starting orbit AstDyn reproduces JPL Horizons within 0.046~mas on five asteroids out of six up to $\pm180$ days (Bennu, whose reference includes non-gravitational forces, within 1.86~mas), and reproduces the OWC geometry of two real events within 0.18~km and 0.016~s. The choice of the starting orbit weighs two to five orders of magnitude more than the engine.

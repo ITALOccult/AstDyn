@@ -10,17 +10,17 @@ AstDyn supports multiple file formats for orbital elements through a configurabl
 \begin{itemize}
     \item \textbf{OrbFit .eq1}: Equinoctial elements from AstDyS/OrbFit
     \item \textbf{OrbFit .rwo}: Observation residuals and weights
-    \item \textbf{MPC}: Astrometric observations in 80-column format (\texttt{observations::MPCReader})
+    \item \textbf{MPC}: Astrometric observations in 80-column format (\texttt{observations::\allowbreak{}MPCReader})
 \end{itemize}
 
-Through \texttt{ParserFactory} only \texttt{.eq1} orbit files are currently supported; \texttt{detect\_format()} also recognizes \texttt{.oel} and \texttt{.mpc}, but no parser is created for them (\texttt{src/io/ParserFactory.cpp}).
+Through \texttt{ParserFactory} only \texttt{.eq1} orbit files are currently supported; \texttt{detect\_format()} also recognizes \texttt{.oel} and \texttt{.mpc}, but no parser is created for them (\texttt{src/\allowbreak{}io/\allowbreak{}ParserFactory.\allowbreak{}cpp}).
 \section{Parser Interfaces}
 
 AstDyn employs separate interfaces for orbital elements and astrometric observations to ensure type safety and clear separation of concerns.
 
 \subsection{IOrbitParser}
 
-Defined in \texttt{astdyn/io/IParser.hpp}, this interface handles the ingestion of initial states.
+Defined in \texttt{astdyn/\allowbreak{}io/\allowbreak{}IParser.\allowbreak{}hpp}, this interface handles the ingestion of initial states.
 
 \begin{lstlisting}[language=C++,caption={IOrbitParser interface}]
 class IOrbitParser {
@@ -82,9 +82,9 @@ public:
 
 \subsection{Format Specification}
 
-OrbFit/AstDyS equinoctial elements file (.eq1, OEF2.0), e.g. \texttt{tools/203\_astdys\_latest.eq1}:
+OrbFit/AstDyS equinoctial elements file (.eq1, OEF2.0), e.g. \texttt{tools/\allowbreak{}203\_astdys\_latest.\allowbreak{}eq1}:
 
-\begin{verbatim}
+\begin{lstlisting}[style=output]
 format  = 'OEF2.0'       ! file format
 rectype = 'ML'           ! record type (1L/ML)
 refsys  = ECLM J2000     ! default reference system
@@ -94,7 +94,7 @@ END_OF_HEADER
  EQU   2.7385249933616391E+00   0.045087089252389   0.041231297793564   -0.005947645824719    0.027042352297741 112.3228065415555
  MJD     61000.000000000 TDT
  MAG   8.958  0.150
-\end{verbatim}
+\end{lstlisting}
 
 The \texttt{EQU} line holds $a$ [AU], $h$, $k$, $p$, $q$ and the mean longitude $\lambda$ in degrees. Equinoctial elements avoid singularities at $e=0$ and $i=0$:
 \begin{align}
@@ -108,7 +108,7 @@ The \texttt{EQU} line holds $a$ [AU], $h$, $k$, $p$, $q$ and the mean longitude 
 
 \subsection{Implementation}
 
-\texttt{io::parsers::OrbFitEQ1Parser} (\texttt{io/parsers/OrbFitEQ1Parser.hpp}) implements \texttt{IOrbitParser}. It reads the designation line after \texttt{END\_OF\_HEADER} (or a \texttt{! Object} line, or the numeric file name), converts the \texttt{EQU} line to Keplerian elements ($e=\sqrt{h^2+k^2}$, $i=2\arctan\sqrt{p^2+q^2}$, $\Omega=\operatorname{atan2}(p,q)$, $\varpi=\operatorname{atan2}(h,k)$, $\omega=\varpi-\Omega$, $M=\lambda-\varpi$ with $\lambda$ converted from degrees), and reads the epoch from \texttt{MJD} and $H$, $G$ from \texttt{MAG}. The file is opened with \texttt{std::ifstream}; a missing file throws \texttt{std::runtime\_error}.
+\texttt{io::\allowbreak{}parsers::\allowbreak{}OrbFitEQ1Parser} (\texttt{io/\allowbreak{}parsers/\allowbreak{}OrbFitEQ1Parser.\allowbreak{}hpp}) implements \texttt{IOrbitParser}. It reads the designation line after \texttt{END\_OF\_HEADER} (or a \texttt{! Object} line, or the numeric file name), converts the \texttt{EQU} line to Keplerian elements ($e=\sqrt{h^2+k^2}$, $i=2\arctan\sqrt{p^2+q^2}$, $\Omega=\operatorname{atan2}(p,q)$, $\varpi=\operatorname{atan2}(h,k)$, $\omega=\varpi-\Omega$, $M=\lambda-\varpi$ with $\lambda$ converted from degrees), and reads the epoch from \texttt{MJD} and $H$, $G$ from \texttt{MAG}. The file is opened with \texttt{std::\allowbreak{}ifstream}; a missing file throws \texttt{std::\allowbreak{}runtime\_error}.
 
 \subsection{Usage}
 
@@ -130,7 +130,7 @@ std::cout << "e = " << elements.eccentricity << "\n";
 
 \subsection{Factory Pattern}
 
-Automatic parser selection based on file extension (\texttt{src/io/ParserFactory.cpp}).
+Automatic parser selection based on file extension (\texttt{src/\allowbreak{}io/\allowbreak{}Parser\allowbreak{}Factory.\allowbreak{}cpp}).
 
 \begin{lstlisting}[language=C++,caption={ParserFactory usage}]
 #include <astdyn/io/IParser.hpp>
@@ -143,11 +143,9 @@ auto elements = orbit_parser->parse("203.eq1");
 std::string format = io::ParserFactory::detect_format("203.eq1");
 \end{lstlisting}
 
-\texttt{create\_observation\_parser()} returns an \texttt{OrbFitRWOParser} for \texttt{.rwo} files; it reads the optical observations with \texttt{observations::\allowbreak{}RWOReader::\allowbreak{}readFile()} and honours \texttt{max\_count}. Unsupported formats throw \texttt{std::runtime\_error}.
+\texttt{create\_observation\_parser()} returns an \texttt{OrbFitRWOParser} for \texttt{.rwo} files; it reads the optical observations with \texttt{observations::\allowbreak{}RWOReader::\allowbreak{}readFile()} and honours \texttt{max\_count}. Unsupported formats throw \texttt{std::\allowbreak{}runtime\_error}.
 
-\subsection{Usage}
-
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05). \texttt{ParserFactory} has no \texttt{create()}, \texttt{register\_parser()} or \texttt{supported\_formats()}; see the listing above.]}
+\texttt{ParserFactory} has no registry: new formats are added in its source (next section).
 
 \section{MPC Observation Parser}
 
@@ -174,7 +172,7 @@ Columns:
 
 \subsection{MPCReader}
 
-The reader is \texttt{observations::MPCReader} (\texttt{observations/MPCReader.hpp}, \texttt{src/observations/MPCReader.cpp}). \texttt{parseLine()} ignores lines shorter than 80 characters and reads designation (columns 1--12), notes (13--15), date (16--32), RA (33--44), Dec (45--56), magnitude (66--70) and observatory code (78--80); it does not filter by observation type.
+The reader is \texttt{observations::\allowbreak{}MPCReader} (\texttt{observations/\allowbreak{}MPCReader.\allowbreak{}hpp}, \texttt{src/\allowbreak{}observations/\allowbreak{}MPCReader.\allowbreak{}cpp}). \texttt{parseLine()} ignores lines shorter than 80 characters and reads designation (columns 1--12), notes (13--15), date (16--32), RA (33--44), Dec (45--56), magnitude (66--70) and observatory code (78--80); it does not filter by observation type.
 
 \begin{lstlisting}[language=C++,caption={MPC observation reader}]
 #include <astdyn/observations/MPCReader.hpp>
@@ -190,22 +188,18 @@ for (const auto& o : obs) {
 \subsection{Steps}
 
 \begin{enumerate}
-    \item Create a class inheriting from \texttt{IOrbitParser} or \texttt{IObservationParser}
+    \item Create a class inheriting from \texttt{IOrbit\allowbreak{}Parser} or \texttt{IObservation\allowbreak{}Parser}
     \item Implement \texttt{parse()}, \texttt{name()}, \texttt{can\_handle()}
-    \item Add the format to \texttt{ParserFactory::detect\_format()} and to the corresponding \texttt{create\_*\_parser()} in \texttt{src/io/ParserFactory.cpp}
+    \item Add the format to \texttt{ParserFactory::\allowbreak{}detect\_format()} and to the corresponding \texttt{create\_*\_parser()} in \texttt{src/\allowbreak{}io/\allowbreak{}ParserFactory.\allowbreak{}cpp}
     \item Add unit tests
     \item Update documentation
 \end{enumerate}
-
-\subsection{Example: JSON Parser}
-
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
 
 \section{Configuration File Parser}
 
 \subsection{AstDynConfig}
 
-The configuration struct shown in earlier versions does not exist. \texttt{io/AstDynConfig.hpp} provides \texttt{OEFFileHandler}, \texttt{RWOFileHandler} and \texttt{config::AstDynConfigManager} (\texttt{loadConfiguration}, \texttt{saveConfiguration}, \texttt{getOsculatingElements}, \texttt{getValidObservations}). The run-time engine configuration is the \texttt{AstDynConfig} struct in \texttt{AstDynEngine.hpp} (integrator, tolerance, ephemeris file, differential-correction and occultation settings), loaded from an OrbFit \texttt{.oop} file with \texttt{AstDynEngine::load\_config()}.
+The configuration struct shown in earlier versions does not exist. \texttt{io/\allowbreak{}Ast\allowbreak{}Dyn\allowbreak{}Config.\allowbreak{}hpp} provides \texttt{OEFFile\allowbreak{}Handler}, \texttt{RWOFile\allowbreak{}Handler} and \texttt{config::\allowbreak{}Ast\allowbreak{}Dyn\allowbreak{}Config\allowbreak{}Manager} (\texttt{load\allowbreak{}Configuration}, \texttt{save\allowbreak{}Configuration}, \texttt{get\allowbreak{}Osculating\allowbreak{}Elements}, \texttt{get\allowbreak{}Valid\allowbreak{}Observations}). The run-time engine configuration is the \texttt{Ast\allowbreak{}Dyn\allowbreak{}Config} struct in \texttt{Ast\allowbreak{}Dyn\allowbreak{}Engine.\allowbreak{}hpp} (integrator, tolerance, ephemeris file, differential-correction and occultation settings), loaded from an OrbFit \texttt{.oop} file with \texttt{Ast\allowbreak{}Dyn\allowbreak{}Engine::\allowbreak{}load\_config()}.
 
 \section{Error Handling}
 
@@ -243,7 +237,7 @@ if (elements.semi_major_axis <= 0) {
 
 \subsection{Unit Tests}
 
-The parser tests are in \texttt{tests/test\_eq1\_parser.cpp}, e.g.:
+The parser tests are in \texttt{tests/\allowbreak{}test\_eq1\_parser.\allowbreak{}cpp}, e.g.:
 
 \begin{lstlisting}[language=C++]
 TEST(Eq1ParserTest, ReadsDesignationLineAfterHeader) {

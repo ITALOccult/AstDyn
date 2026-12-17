@@ -1,134 +1,128 @@
-\chapter{Case Studies}
+\chapter{Case Study: Fitting (203) Pompeja}
 \label{ch:case_studies}
-
-\textit{Note (2026-12-05): the results previously published in this chapter (orbit-determination tables, comparisons with OrbFit, JPL and Occult4, timings) could not be traced to any data, program output or log in the repository, and the orbit used for (203) Pompeja did not match the AstDyS orbit. They have been removed. The measured validation of AstDyn is in Chapters~\ref{ch:validation_results} and~\ref{ch:validation}.}
-
-\section{(203) Pompeja}
 \label{sec:case_pompeja}
 
-\subsection{Introduction}
+This chapter follows a complete orbit fit of the main-belt asteroid (203) Pompeja with the AstDyn engine, and compares it with the published AstDyS-2 solution. All numbers come from one series of runs made for this edition on 17 December 2026 (commit \texttt{a602831}, same machine and ephemerides as Chapter~\ref{ch:performance}). The programs and their complete output are in \texttt{astdyn/\allowbreak{}docs/\allowbreak{}manual/\allowbreak{}benchmarks/\allowbreak{}case\_pompeja/}.
 
-This section describes asteroid (203) Pompeja as a test case for orbit determination with AstDyn. The repository contains its AstDyS-2 orbit (\texttt{tools/203\_astdys\_latest.eq1}) and observation files (\texttt{tools/203.rwo}: 11881 observations, 1879--2025, counted 2026-12-05).
+The result is instructive rather than flattering: on 146 years of observations the orbit fitted by AstDyn and the AstDyS orbit differ by 300--600~km at the epoch, more than the formal uncertainty of either. The sections below show where the difference comes from.
 
-\subsection{Why Pompeja?}
-
-(203) Pompeja is an ideal test case:
+\section{Data}
 
 \begin{itemize}
-    \item \textbf{Main-belt asteroid}: Typical dynamics, well-separated from planets
-    \item \textbf{Well-observed}: A long astrometric record (from 1879)
-    \item \textbf{Published orbit}: Reference solutions available from JPL and AstDyS/OrbFit
-    \item \textbf{Moderate eccentricity}: $e = 0.0611$ (not circular, not extreme)
-    \item \textbf{Low inclination}: $i = 3.17^\circ$
+    \item \textbf{Starting orbit}: AstDyS-2 equinoctial elements with covariance, epoch MJD 61000 TDT (2025-11-21), \texttt{tools/\allowbreak{}203\_astdys\_latest.\allowbreak{}eq1}. In Keplerian form: $a = 2.738525$~AU, $e = 0.061097$, $i = 3.1721^\circ$, $\Omega = 347.5960^\circ$, $\omega = 59.9617^\circ$, $M = 64.7651^\circ$; $H = 8.958$, $G = 0.15$.
+    \item \textbf{Observations}: the AstDyS file \texttt{tools/\allowbreak{}203.\allowbreak{}rwo}, 8313 optical observations from 1879 to 2025, of which AstDyS selected 8245. They include 3376 observations of the TESS satellite (code C57), all taken in one sector between 3 and 30 December 2021, with an a~priori RMS of 0.6$''$.
+    \item \textbf{Force model}: the default (DE440 planets and Moon, the 16 asteroids of \texttt{sb441-n16} without Pompeja, relativity, $J_2$ of Earth and Sun), RKF78 at $10^{-14}$.
 \end{itemize}
 
-\subsection{Objectives}
+\section{Step 1: The AstDyS Orbit in the AstDyn Model}
+
+Before fitting, \texttt{AstDynEngine::\allowbreak{}orbit\_residuals()} computes the O$-$C of every observation for the AstDyS orbit, as the fit computes them. The \texttt{.rwo} file contains the residuals that AstDyS computed for the same orbit, so the two can be compared observation by observation:
+
+\begin{table}[htbp]
+\centering
+\caption{AstDyS orbit: O$-$C computed by AstDyn minus O$-$C written by AstDyS in the \texttt{.rwo}, median by decade [arcsec].}
+\label{tab:pompeja_decades}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Decade} & \textbf{Observations} & \textbf{RA} & \textbf{Dec} \\
+\midrule
+1870s & 8 & 4.897 & 2.378 \\
+1900s & 6 & 3.466 & 0.283 \\
+1930s & 32 & 1.852 & 0.788 \\
+1960s & 17 & 0.655 & 0.159 \\
+1980s & 14 & 0.159 & 0.038 \\
+1990s & 130 & 0.079 & $-0.024$ \\
+2000s & 660 & 0.034 & $-0.002$ \\
+2010s & 1610 & 0.009 & 0.002 \\
+2020s & 5359 & 0.010 & $-0.004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since 2010 the two computations agree within 0.01$''$: observation reduction, observatory positions, TESS positions, light time and frames are the same. Going back in time the difference grows to about 5$''$ in right ascension in the 1870s, which is the signature of a different dynamical model integrated over a century and a half. How sensitive the old observations are to the model is shown by removing the 16 asteroid perturbers from the AstDyn model: the computed right ascension of the 1870s observations moves by 79$''$, that of the 1960s by 1.5$''$, that of the 2010s by 0.03$''$. We have not verified which perturbers and masses AstDyS uses; a difference of a few per cent in the asteroid perturbations is enough to explain Table~\ref{tab:pompeja_decades}.
+
+\section{Step 2: The Fits}
+
+The fit starts from the AstDyS orbit and is repeated with different choices of observations and weights (\texttt{pompeja\_fit.\allowbreak{}cpp}):
+
+\begin{description}
+    \item[default] the engine default, profile \texttt{italoccult} (Chapter~\ref{ch:weighting}). Gaia FPR astrometry was not available on this machine (no access to the Gaia archive); with \texttt{diffcorr.\allowbreak{}gaia\_fpr: off} the result is identical. The Eggl~(2020) table was not installed, so the debiasing stayed FCCT14, as the program reports.
+    \item[rwo selection] the default weights on the 8245 observations selected by AstDyS, without our outlier rejection (\texttt{diffcorr.\allowbreak{}use\_rwo\_selection}).
+    \item[legacy + rwo] the same selection with the 4.2.1 profile \texttt{legacy}.
+    \item[a priori only] the AstDyS selection and its a~priori RMS, with night weighting, station floors and jackknife switched off: the closest to AstDyS's own weighting.
+    \item[last 30 years] rwo selection, only the observations after 1995 (\texttt{fit\_obs\_years = 30}).
+    \item[no TESS] rwo selection, without the 3376 TESS observations.
+\end{description}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Fits of (203) Pompeja. $N$: observations used; rej.: rejected by AstDyn; RMS: unweighted, all used observations; $\sigma$: $1\sigma$ of the heliocentric position at the epoch from the fit covariance; $\Delta$: distance from the AstDyS position at the epoch.}
+\label{tab:pompeja_fits}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Fit} & $N$ & \textbf{rej.} & \textbf{iter.} & \textbf{RMS [$''$]} & $\chi^2_\nu$ & $\sigma$ [km] & $\Delta$ [km] & \textbf{time [s]} \\
+\midrule
+default & 8313 & 99 & 2 & 4.31 & 0.150 & 57.6 & 533 & 85 \\
+rwo selection & 8245 & 0 & 2 & 4.31 & 0.181 & 59.3 & 550 & 94 \\
+legacy + rwo & 8245 & 0 & 2 & 4.31 & 0.299 & 20.9 & 548 & 102 \\
+a priori only & 8245 & 0 & 3 & 4.31 & 0.626 & 19.7 & 306 & 133 \\
+last 30 years & 8009 & 0 & 2 & 0.48 & 0.159 & 60.2 & 515 & 31 \\
+no TESS & 4878 & 0 & 2 & 5.58 & 0.270 & 43.2 & 594 & 117 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+All fits converge in two or three iterations. The times include reading the observations and were measured with other fits running on the same 4 cores, except the default (85~s, alone). The RMS of 4.3$''$ is dominated by the few photographic observations of the nineteenth century; the 8009 observations of the last 30 years have an RMS of 0.48$''$. The default has the largest $\sigma$ because its jackknife covariance (Chapter~\ref{ch:weighting}) measures the scatter between groups of observations, which the formal covariance of the \texttt{legacy} profile ignores.
+
+\section{Step 3: Where the Difference Comes From}
+
+The AstDyS covariance gives $\sigma \approx 23$~km along the track at the epoch (its RMS of the mean longitude is $3.2\times10^{-6}$~deg); our fits give 20--60~km. The 300--600~km between the solutions is therefore not a matter of statistics. Two causes are visible in the data.
+
+\paragraph{The dynamical model.} Restricting the fit to the last 30 years, where the two models agree within 0.08$''$ (Table~\ref{tab:pompeja_decades}), still leaves 515~km. The old observations are not the main cause.
+
+\paragraph{The weight of TESS against the ground.} After the default fit the residuals of each station are:
+
+\begin{table}[htbp]
+\centering
+\caption{Median O$-$C in right ascension of the observations after 2009 [arcsec], AstDyS orbit (from the \texttt{.rwo}) and AstDyn default fit.}
+\label{tab:pompeja_stations}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Station} & \textbf{Observations} & \textbf{AstDyS} & \textbf{AstDyn default} \\
+\midrule
+C57 TESS & 3367 & $+0.167$ & $+0.481$ \\
+T05 ATLAS Haleakal\=a & 841 & $-0.152$ & $-0.018$ \\
+T08 ATLAS Mauna Loa & 835 & $-0.157$ & $-0.018$ \\
+W68 ATLAS Chile & 369 & $-0.243$ & $-0.018$ \\
+M22 ATLAS South Africa & 265 & $-0.216$ & $-0.018$ \\
+703 Catalina & 253 & $-0.256$ & $+0.009$ \\
+G96 Mt.\ Lemmon & 130 & $-0.302$ & $-0.036$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The TESS observations of December 2021 and the ground stations disagree by about 0.4--0.5$''$ in right ascension: since Pompeja never comes closer than 1.57~AU to the Earth, at least 450~km across the sky. The AstDyS orbit is a compromise between them (TESS $+0.17''$, ground $-0.15$ to $-0.30''$). The AstDyn default reduces the weight of the many TESS observations of each night (night weighting, Chapter~\ref{ch:weighting}) and follows the ground stations, whose residuals are centred within 0.04$''$. With the a~priori weights only, the TESS sector weighs much more and the solution moves to 306~km from AstDyS; without TESS it moves to 594~km.
+
+\section{Lessons}
 
 \begin{enumerate}
-    \item Demonstrate complete orbit determination workflow
-    \item Compare results with OrbFit reference solution
-    \item Analyze residuals and solution quality
-    \item Validate numerical accuracy
-    \item Assess computational performance
+    \item \textbf{Check the starting orbit in your model.} Comparing \texttt{orbit\_residuals()} with the residuals of the \texttt{.rwo} separates model differences (Table~\ref{tab:pompeja_decades}) from fit choices.
+    \item \textbf{Systematic errors dominate.} With thousands of observations the formal $\sigma$ becomes small, while one sector of a space telescope can disagree with the ground by half an arcsecond. The jackknife covariance of the default profile is larger for this reason; it still does not cover the full difference between the two solutions.
+    \item \textbf{For occultations}, an along-track difference of 500~km at the orbit epoch becomes a difference in the time of the event; only observed occultations can tell which solution is right. The default profile was chosen on 41 such events (Section~\ref{sec:weighting_validation}); Pompeja is not among them.
 \end{enumerate}
 
-\section{Asteroid (203) Pompeja}
+\section{Reproducing the Case Study}
 
-\subsection{Physical Properties}
-
-\textit{[value not reproducible, removed 2026-12-05.]} The AstDyS file gives the absolute magnitude $H = 8.958$ and slope $G = 0.150$ (\texttt{MAG} line).
-
-\subsection{Orbital Characteristics}
-
-AstDyS-2 osculating elements, ecliptic J2000, epoch MJD 61000 TDT (\texttt{tools/203\_astdys\_latest.eq1}, read with \texttt{OrbFitEQ1Parser}; period and perihelion/aphelion from \texttt{KeplerianStateTyped}):
-
-\begin{itemize}
-    \item \textbf{Semimajor axis}: $a = 2.738525$ AU
-    \item \textbf{Eccentricity}: $e = 0.061097$
-    \item \textbf{Inclination}: $i = 3.1721^\circ$
-    \item \textbf{Longitude of node}: $\Omega = 347.5960^\circ$
-    \item \textbf{Argument of perihelion}: $\omega = 59.9617^\circ$
-    \item \textbf{Mean anomaly}: $M = 64.7651^\circ$
-    \item \textbf{Orbital period}: 1655.29 days
-    \item \textbf{Perihelion}: $q = 2.5712$ AU
-    \item \textbf{Aphelion}: $Q = 2.9058$ AU
-\end{itemize}
-
-\section{Observation Data}
-
-\textit{[value not reproducible, removed 2026-12-05: the 100-observation Pan-STARRS dataset of the former case study is not in the repository.]} Observations of Pompeja are available in \texttt{tools/203.rwo} (AstDyS format, read with \texttt{observations::RWOReader::readFile()}).
-
-\section{Initial Orbit Determination}
-
-\textit{[value not reproducible, removed 2026-12-05.]} Gauss IOD is implemented in \texttt{orbit\_determination/GaussIOD.hpp} (\texttt{GaussIOD::compute(observations)}).
-
-\section{Differential Correction}
-
-\subsection{Configuration}
-
-\begin{lstlisting}[style=cpp, caption={Differential correction settings}]
-orbit_determination::DifferentialCorrectorSettings settings;
-settings.max_iterations = 20;
-settings.convergence_tolerance = physics::Distance::from_au(1e-8); // default 1e-6 AU
-settings.reject_outliers = true;
-settings.carpino_rejection = true; // as the engine (default: ramp)
+\begin{lstlisting}[language=bash]
+cd astdyn/docs/manual/benchmarks/case_pompeja
+../build_bench.sh pompeja_fit.cpp <build>   # see ../README.md
+export ASTDYN_EPHEMERIS_PATH=$HOME/.ioccultcalc/ephemerides/de440s.bsp
+export ASTDYN_ASTEROID_SPK=$HOME/.ioccultcalc/ephemerides/sb441-n16.bsp
+./pompeja_fit ../../../../tools/203_astdys_latest.eq1 \
+    ../../../../tools/203.rwo ObsCodes.txt default
 \end{lstlisting}
 
-\subsection{Iteration History}
-
-\textit{[value not reproducible, removed 2026-12-05.]}
-
-\section{Residual Analysis}
-
-\textit{[value not reproducible, removed 2026-12-05.]}
-
-\section{Comparison with Reference Solution}
-
-\textit{[value not reproducible, removed 2026-12-05.]} The measured comparison of AstDyn with JPL Horizons on six asteroids is in Chapter~\ref{ch:validation_results}.
-
-\section{Covariance and Uncertainties}
-
-\textit{[value not reproducible, removed 2026-12-05.]} Linear covariance propagation is implemented in \texttt{CovariancePropagator} (\texttt{propagation/CovariancePropagator.hpp}) and via \texttt{STMResult::map\_covariance()} ($\mathrm{Cov}(t) = \Phi\,\mathrm{Cov}(t_0)\,\Phi^T$, \texttt{orbit\_determination/StateTransitionMatrix.hpp}).
-
-\section{Sensitivity Analysis}
-
-\textit{[value not reproducible, removed 2026-12-05.]}
-
-\section{Performance Metrics}
-
-\textit{[value not reproducible, removed 2026-12-05.]} Measured propagation timings are in Chapter~\ref{ch:performance}.
-
-\section{Lessons Learned}
-
-\subsection{Best Practices}
-
-\begin{enumerate}
-    \item \textbf{Initial orbit quality matters}: a good starting orbit gives fast convergence
-    \item \textbf{Force model selection}: the default model includes all planets, the Moon, asteroid perturbers and relativity (\texttt{PropagatorSettings})
-    \item \textbf{Integration tolerance}: with RKF78 the default $10^{-12}$ leaves up to 0.07~mas at $\pm180$ days on (9091); $10^{-13}$ gives 0.00~mas (\texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S2)
-    \item \textbf{Starting orbit}: it weighs far more than the engine (Chapter~\ref{ch:validation_results})
-\end{enumerate}
-
-\subsection{Implemented Enhancements}
-
-The following are implemented in AstDyn:
-\begin{itemize}
-    \item \textbf{Covariance propagation}: \texttt{CovariancePropagator} (\texttt{propagation/CovariancePropagator.hpp}).
-    \item \textbf{Monte Carlo Analysis}: OpenMP ensemble propagation (\texttt{propagation/MonteCarloUncertainty.hpp}).
-    \item \textbf{Relativistic Effects}: PPN corrections, on by default (\texttt{include\_relativity = true}).
-    \item \textbf{Asteroid Perturbations}: default set of Pluto and the 16 most massive DE441 asteroids, or the $N$ most massive / an explicit list of the 373 DE441 perturbers.
-\end{itemize}
-
-\section{(234) Barbara}
-\label{sec:case_barbara}
-
-\textit{[value not reproducible, removed 2026-12-05: the former (234) Barbara calibration metrics have no source in the repository.]}
-
-\section{Vesta 2026 Occultation}
-\label{sec:case_vesta_2026}
-
-\textit{[value not reproducible, removed 2026-12-05: the former (4) Vesta vs Occult4 path comparison has no source in the repository.]} Measured comparisons of predicted occultations with an independent computation and with OccultWatcher Cloud are in Chapter~\ref{ch:validation}.
-
-\section{Summary of Case Studies}
-
-\textit{[value not reproducible, removed 2026-12-05.]} See Chapter~\ref{ch:validation_results} for the measured validation.
+The script \texttt{build\_bench.\allowbreak{}sh} of the benchmark folder compiles any of these programs against a built \texttt{libastdyn.a}.

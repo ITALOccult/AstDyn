@@ -150,7 +150,7 @@ At J2000.0, the obliquity is:
     \varepsilon_0 = 23^\circ26'21.448'' = 23.4392911^\circ
 \end{equation}
 
-This is the IAU 1976 value that defines the ECLIPJ2000 frame (\texttt{constants::OBLIQUITY\_ECLIPJ2000}); the IAU 2006 value $84381.406''$ is used only by \texttt{ReferenceFrame::mean\_obliquity()}.
+This is the IAU 1976 value that defines the ECLIPJ2000 frame (\texttt{constants::\allowbreak{}OBLIQUITY\_ECLIPJ2000}); the IAU 2006 value $84381.406''$ is used only by \texttt{ReferenceFrame::\allowbreak{}mean\_obliquity()}.
 
 The inverse transformation is simply a rotation by $-\varepsilon_0$:
 \begin{equation}
@@ -179,7 +179,20 @@ For transformations between different epochs (e.g., J2000.0 to date), precession
 
 In AstDyn, the \texttt{ReferenceFrame} class handles coordinate transformations:
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} The fixed rotations are \texttt{ReferenceFrame::j2000\_to\_ecliptic()} and \texttt{ecliptic\_to\_j2000()} in \texttt{include/astdyn/coordinates/ReferenceFrame.hpp} (or the typed \texttt{transform\_pos<core::GCRF, core::ECLIPJ2000>}, see Chapter~\ref{ch:coordinate_systems}); precession is applied only inside \texttt{coordinates::gcrf\_to\_itrf} (\texttt{src/coordinates/CelestialToTerrestrial.cpp}).
+\begin{lstlisting}[language=C++,caption={Rotation between ecliptic and equatorial J2000}]
+using coordinates::ReferenceFrame;
+const Eigen::Vector3d r_ecl(1.0, 0.0, 0.5);              // AU, ecliptic J2000
+const Eigen::Vector3d r_equ = ReferenceFrame::ecliptic_to_j2000() * r_ecl;
+
+// The same with frame-tagged vectors: the frames are checked by the compiler
+const auto p_ecl = math::Vector3<core::ECLIPJ2000, physics::Distance>::from_si(
+    1.0 * constants::AU * 1000.0, 0.0, 0.5 * constants::AU * 1000.0);
+const auto p_equ =
+    ReferenceFrame::transform_pos<core::ECLIPJ2000, core::GCRF>(p_ecl);
+// both give (1, -0.198889, 0.458741) AU
+\end{lstlisting}
+
+The fixed rotations are \texttt{ReferenceFrame::\allowbreak{}j2000\_to\_ecliptic()} and \texttt{ecliptic\_to\_j2000()} in \texttt{include/\allowbreak{}astdyn/\allowbreak{}coordinates/\allowbreak{}ReferenceFrame.\allowbreak{}hpp} (or the typed \texttt{transform\_pos<core::\allowbreak{}GCRF, core::\allowbreak{}ECLIPJ2000>}, see Chapter~\ref{ch:coordinate_systems}); precession is applied only inside \texttt{coordinates::\allowbreak{}gcrf\_to\_itrf} (\texttt{src/\allowbreak{}coordinates/\allowbreak{}CelestialToTerrestrial.\allowbreak{}cpp}).
 
 \section{Other Important Reference Frames}
 
@@ -225,16 +238,15 @@ For satellite dynamics or close approaches, body-centric frames are used:
 When working with reference frames:
 \begin{itemize}
     \item Use double precision (64-bit) for coordinates in AU
-    \item Accumulated precession errors: \textit{[value not reproducible, removed 2026-12-05]}
-    \item For $\Delta t > 100$ years, include precession corrections
-    \item For $\Delta t > 1000$ years, use full precession/nutation models
+    \item Never mix coordinates of J2000 with coordinates of date: precession moves the equinox by about $50.3''$ per year, nutation adds terms up to about $17''$
+    \item The J2000 frames (ICRF/GCRF and ecliptic J2000) need no precession at any epoch; AstDyn integrates and reports in these frames and applies precession and nutation only when it needs the true equator of date (Earth rotation, topocentric positions)
 \end{itemize}
 
 \subsection{Choice of Frame for Orbit Propagation}
 
 For asteroid orbit propagation in AstDyn:
 \begin{itemize}
-    \item \textbf{Integration frame}: heliocentric mean ecliptic J2000 (ECLIPJ2000), in AU and days (\texttt{Propagator::propagate\_cartesian}, \texttt{include/astdyn/propagation/Propagator.hpp})
+    \item \textbf{Integration frame}: heliocentric mean ecliptic J2000 (ECLIPJ2000), in AU and days (\texttt{Propagator::\allowbreak{}propagate\_cartesian}, \texttt{include/\allowbreak{}astdyn/\allowbreak{}propagation/\allowbreak{}Propagator.\allowbreak{}hpp})
     \item Input and output states may be in any supported frame; they are rotated on entry and exit
     \item \textbf{Rationale}: the orbital elements of AstDyS, NEODyS and JPL refer to this plane
 \end{itemize}
@@ -254,7 +266,7 @@ To use these in orbit determination:
     \item Express in J2000.0 equatorial frame
 \end{enumerate}
 
-In AstDyn the observer positions are computed by \texttt{ObservatoryDatabase} (\texttt{src/observations/ObservatoryDatabase.cpp}), which rotates ITRF station coordinates to GCRF with \texttt{coordinates::gcrf\_to\_itrf} (IAU 2006/2000A, Earth Rotation Angle with DUT1, and polar motion).
+In AstDyn the observer positions are computed by \texttt{ObservatoryDatabase} (\texttt{src/\allowbreak{}observations/\allowbreak{}ObservatoryDatabase.\allowbreak{}cpp}), which rotates ITRF station coordinates to GCRF with \texttt{coordinates::\allowbreak{}gcrf\_to\_itrf} (IAU 2006/2000A, Earth Rotation Angle with DUT1, and polar motion).
 
 \section{Summary}
 

@@ -35,7 +35,7 @@ Asteroids and comets:
 \begin{itemize}
     \item Computed from orbital elements via propagation
     \item Archived in MPC (Minor Planet Center) database
-    \item Precision varies from well-observed to single-opposition objects: \textit{[value not reproducible, removed 2026-12-05]}
+    \item Precision varies from well-observed to single-opposition objects: for the six well-observed asteroids of Chapter~\ref{ch:validation_results} the AstDyS and JPL solutions differ by 2 to 490~mas; an object observed at one opposition only can be uncertain by arcseconds or more
 \end{itemize}
 
 \subsection{Spacecraft Ephemerides}
@@ -153,7 +153,7 @@ where the Lagrange basis polynomials are:
 
 \textbf{Typical choice}: $n = 6$ to 10 (7th to 11th order).
 
-\textbf{Accuracy}: \textit{[value not reproducible, removed 2026-12-05]}.
+\textbf{Accuracy}: it depends on the length of the interval and on the degree, and must be checked against the integrated positions for each use: Chebyshev series converge quickly for smooth motion, so shortening the interval reduces the error by a large factor.
 
 \subsection{Hermite Interpolation}
 
@@ -179,7 +179,7 @@ where $s = (t - t_1)/h$, $h = t_2 - t_1$, and the Hermite basis functions are:
     \item Only requires two points
 \end{itemize}
 
-\textbf{Accuracy}: \textit{[value not reproducible, removed 2026-12-05]}. AstDyn's SPK reader evaluates SPK type 13 segments with this two-point cubic Hermite form (\path{src/io/SPKReader.cpp}).
+\textbf{Accuracy}: it depends on the spacing of the records, chosen by the producer of the file. AstDyn's SPK reader evaluates SPK type 13 segments with this two-point cubic Hermite form (\path{src/io/SPKReader.cpp}).
 
 \subsection{Spline Interpolation}
 
@@ -226,13 +226,13 @@ auto earth_state = ephem.getState(CelestialBody::EARTH, t);
 
 \subsection{Note on Analytical Models (VSOP87)}
 
-Previous versions of AstDyn included internal VSOP87 analytical models. These are now \textbf{deprecated} and disabled for high-precision workflows (occultations, close approaches) because they do not match the accuracy of JPL's DE441 (\textit{[value not reproducible, removed 2026-12-05]}). There is no analytical fallback: without a provider \texttt{PlanetaryEphemeris} throws. For precision work, the \texttt{DE441Provider} (any JPL SPK) must be used.
+Previous versions of AstDyn included internal VSOP87 analytical models. These are now \textbf{deprecated} and disabled for high-precision workflows (occultations, close approaches) because they do not match the accuracy of JPL's DE441. There is no analytical fallback: without a provider \texttt{PlanetaryEphemeris} throws. For precision work, the \texttt{DE441Provider} (any JPL SPK) must be used.
 
 \section{Light-Time Corrections}
 
 Light-time correction is essential for comparing predicted ephemeris positions with optical or radar observations.
 
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]} AstDyn computes the light time for asteroids in \path{src/astrometry/Astrometry.cpp}: 5 fixed iterations, each re-propagating the asteroid to $t_{\text{obs}} - \tau$, adding the motion of the Sun during $\tau$, and setting $\tau = |\boldsymbol{\rho}|/c$ with $c$ = \texttt{constants::C\_LIGHT}.
+AstDyn computes the light time for asteroids in \path{src/astrometry/Astrometry.cpp}: 5 fixed iterations, each re-propagating the asteroid to $t_{\text{obs}} - \tau$, adding the motion of the Sun during $\tau$, and setting $\tau = |\boldsymbol{\rho}|/c$ with $c$ = \texttt{constants::\allowbreak{}C\_LIGHT}.
 
 \subsection{Aberration}
 
@@ -260,23 +260,23 @@ Choose ephemeris parameters based on requirements:
 
 \begin{table}[htbp]
 \centering
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \toprule
-\textbf{Application} & \textbf{Spacing} & \textbf{Interpolation} & \textbf{Accuracy} \\
+\textbf{Application} & \textbf{Spacing} & \textbf{Interpolation} \\
 \midrule
-Visual magnitude & 10 days & Linear & -- \\
-Telescope pointing & 1 day & Hermite & -- \\
-Orbit determination & 1 hour & Lagrange-9 & -- \\
-Close approach & 1 minute & Chebyshev & -- \\
+Visual magnitude & 10 days & Linear \\
+Telescope pointing & 1 day & Hermite \\
+Orbit determination & 1 hour & Lagrange-9 \\
+Close approach & 1 minute & Chebyshev \\
 \bottomrule
 \end{tabular}
-\caption{Ephemeris requirements for different applications. Accuracy: \textit{[value not reproducible, removed 2026-12-05]}}
+\caption{Indicative tabulation choices for different applications; the accuracy of each choice must be checked against the integrated positions.}
 \label{tab:ephemeris_req}
 \end{table}
 
 \subsection{Generation Workflow}
 
-The former \texttt{EphemerisGenerator} interface no longer exists. AstDyn generates asteroid ephemerides with \texttt{astrometry::AsteroidChebyshevEphemeris} (\path{include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp}): it propagates the orbit from Keplerian elements over a time interval with the configured force model, fits one Chebyshev polynomial per day (degree 12 by default), and \texttt{evaluate(epoch)} returns right ascension and declination in degrees and distance in AU.
+The former \texttt{EphemerisGenerator} interface no longer exists. AstDyn generates asteroid ephemerides with \texttt{astrometry::\allowbreak{}AsteroidChebyshevEphemeris} (\path{include/astdyn/astrometry/AsteroidChebyshevEphemeris.hpp}): it propagates the orbit from Keplerian elements over a time interval with the configured force model, fits one Chebyshev polynomial per day (degree 12 by default), and \texttt{evaluate(epoch)} returns right ascension and declination in degrees and distance in AU.
 
 \subsection{Validation}
 
@@ -301,7 +301,7 @@ For large ephemerides, use binary:
     \item Custom binary: Maximum efficiency, requires documentation
 \end{itemize}
 
-\textbf{Example sizes} (1 year, 1-day spacing): \textit{[value not reproducible, removed 2026-12-05]}.
+\textbf{Example sizes} (1 year, 1-day spacing, position and velocity): 366 records of 6 doubles are 17.6~kB in binary; as text with 16 significant digits, about three times more.
 
 AstDyn itself does not write HDF5 or FITS ephemeris files.
 

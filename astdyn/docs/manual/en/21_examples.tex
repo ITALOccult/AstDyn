@@ -47,8 +47,8 @@ int main(int argc, char* argv[]) {
     //    epoch MJD 61000 (tools/203_astdys_latest.eq1)
     auto initial = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
         EpochTDB::from_mjd(61000.0),
-        2.738524993, 0.06109718107, 3.172079174,
-        347.5959599, 59.96170858, 64.7651381,
+        {2.738524993, 0.06109718107, 3.172079174,
+         347.5959599, 59.96170858, 64.7651381},
         GravitationalParameter::sun()
     );
 
@@ -87,11 +87,11 @@ c++ -std=c++23 -O3 example1_propagation.cpp -o example1 \
     -lboost_filesystem -lcurl -lsqlite3 -lxml2 -lz -lomp
 \end{lstlisting}
 
-With CMake, link the exported target \texttt{AstDyn::astdyn} instead (see below).
+With CMake, link the exported target \texttt{AstDyn::\allowbreak{}astdyn} instead (see below).
 
 \subsection{Output}
 
-Output of \texttt{./example1 de440\_full.bsp} (Apple M4, 2026-12-05):
+Output of \texttt{./example1 de440s.\allowbreak{}bsp} (Linux x86\_64, 2026-12-17; the same as on Apple M4 with \texttt{de440\_full.\allowbreak{}bsp} on 2026-12-05):
 
 \begin{lstlisting}[style=output]
 Initial a: 2.73852 AU
@@ -124,8 +124,8 @@ int main(int argc, char* argv[]) {
     // Initial elements: (203) Pompeja, AstDyS-2, ecliptic J2000
     auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
         time::EpochTDB::from_mjd(61000.0),
-        2.738524993, 0.06109718107, 3.172079174,
-        347.5959599, 59.96170858, 64.7651381);
+        {2.738524993, 0.06109718107, 3.172079174,
+         347.5959599, 59.96170858, 64.7651381});
     auto state0 = propagation::keplerian_to_cartesian(kep);
 
     // Setup propagator (default force model)
@@ -157,7 +157,7 @@ int main(int argc, char* argv[]) {
 }
 \end{lstlisting}
 
-Run as \texttt{./example2 de440\_full.bsp}; it prints \texttt{Generated 31 states}.
+Run as \texttt{./example2 de440\_full.\allowbreak{}bsp}; it prints \texttt{Generated 31 states}.
 
 \section{Example 3: Orbit Determination}
 
@@ -211,11 +211,11 @@ int main(int argc, char* argv[]) {
 }
 \end{lstlisting}
 
-Run as \texttt{./example3 observations.txt de440\_full.bsp}. The initial guess must be close enough to the true orbit for the correction to converge (e.g. from \texttt{GaussIOD}).
+Run as \texttt{./example3 observations.\allowbreak{}txt de440\_full.\allowbreak{}bsp}. The initial guess must be close enough to the true orbit for the correction to converge (e.g. from \texttt{GaussIOD}).
 
 \subsection{Expected Output}
 
-\textit{[value not reproducible, removed 2026-12-05.]} \texttt{result.print()} reports convergence status, iterations and residual statistics.
+\texttt{result.\allowbreak{}print()} reports convergence status, iterations and residual statistics. The initial guess in the listing is only a placeholder for the format: with real observations use a preliminary orbit (Chapter~\ref{ch:initial_orbit}) or a published one. A real fit, with its output, is the case study of Chapter~\ref{ch:case_studies}; the shortest complete fit program is \texttt{examples/\allowbreak{}basic/\allowbreak{}fit\_orbit.\allowbreak{}cpp}.
 
 \section{Example 4: Reading MPC Observations}
 
@@ -306,8 +306,8 @@ int main(int argc, char* argv[]) {
     // 2. Initial state: (203) Pompeja, AstDyS-2 elements at MJD 61000
     auto kep = KeplerianStateTyped<ECLIPJ2000>::from_traditional(
         time::EpochTDB::from_mjd(61000.0),
-        2.738524993, 0.06109718107, 3.172079174,
-        347.5959599, 59.96170858, 64.7651381);
+        {2.738524993, 0.06109718107, 3.172079174,
+         347.5959599, 59.96170858, 64.7651381});
     auto initial = propagation::keplerian_to_cartesian(kep);
 
     // 3. Propagate state and STM for 60 days
@@ -320,7 +320,7 @@ int main(int argc, char* argv[]) {
 }
 \end{lstlisting}
 
-Output of \texttt{./example5 de440\_full.bsp} (2026-12-05):
+Output of \texttt{./example5 de440\_full.\allowbreak{}bsp} (2026-12-05; the same on Linux on 2026-12-17):
 
 \begin{lstlisting}[style=output]
 STM determinant: 1
@@ -338,9 +338,7 @@ Implement and use custom force model for radiation pressure.
 
 \subsection{Current Implementation}
 
-The interface \texttt{propagation::ForceModel} (\texttt{propagation/ForceField.hpp}) can be implemented by user classes (\texttt{compute\_acceleration(time::EpochTDB, pos\_au, vel\_au\_d)}, AU/day$^2$), but \texttt{Propagator} always builds its own \texttt{ForceField} from \texttt{PropagatorSettings} and has no method to add an extra force. A new force must therefore be added to \texttt{ForceField} (and to the multi-body dynamics) in the library itself. Solar radiation pressure is not implemented.
-
-\textit{[Example removed: it used API that no longer exists (verified 2026-12-05).]}
+The interface \texttt{propagation::\allowbreak{}Force\allowbreak{}Model} (\texttt{propagation/\allowbreak{}Force\allowbreak{}Field.\allowbreak{}hpp}) can be implemented by user classes (\texttt{compute\_acceleration(\allowbreak{}time::\allowbreak{}EpochTDB, pos\_au, vel\_au\_d)}, AU/day$^2$), but \texttt{Propagator} always builds its own \texttt{Force\allowbreak{}Field} from \texttt{Propagator\allowbreak{}Settings} and has no method to add an extra force. A new force must therefore be added to \texttt{Force\allowbreak{}Field} (and to the multi-body dynamics) in the library itself. Solar radiation pressure is not implemented.
 
 \section{Building and Running Examples}
 
@@ -434,7 +432,7 @@ Output files are written to \texttt{--out-dir} only when requested:
     \item \textbf{Occult XML} (\texttt{--xml-output}): Standard format for observational campaign coordination.
     \item \textbf{JSON} (\texttt{--json-output}).
 \end{itemize}
-The tool is built from \texttt{tools/ioccultcalc.cpp}; the IOccultCalc application does not use it.
+The tool is built from \texttt{tools/\allowbreak{}ioccultcalc.\allowbreak{}cpp}; the IOccultCalc application does not use it.
 
 \section{Summary}
 

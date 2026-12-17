@@ -1,100 +1,79 @@
 \documentclass[11pt]{article}
 
 % ============================================================================
-% DIMENSIONI PERSONALIZZATE (Modifica qui!)
+% KDP PAPERBACK COVER, 6 x 9 in, white paper
 % ============================================================================
-% Esempio per 200 pagine su carta bianca (Dorso = 0.45in)
-% Larghezza totale = 6 (front) + 6 (back) + 0.45 (spine) + 0.25 (bleed) = 12.7in
-\usepackage[paperwidth=12.7in, paperheight=9.25in, margin=0in]{geometry}
+% Set \pagecount to the page count of main_6x9.pdf (pdfinfo main_6x9.pdf).
+% KDP: spine = pages x 0.002252 in (white paper); bleed 0.125 in on each
+% outer edge, so width = 0.125 + 6 + spine + 6 + 0.125 and height = 9.25 in.
+% Edition of 17 December 2026: 379 pages -> spine 0.8535 in, width 13.1035 in.
+% The spine text needs at least 79 pages; keep it 0.0625 in from the folds.
+\newcommand{\pagecount}{379}
 
-% ============================================================================
-% PACKAGES
-% ============================================================================
+\usepackage{calc}
+\newlength{\spinewidth}
+\setlength{\spinewidth}{0.002252in*\pagecount}
+\newlength{\coverwidth}
+\setlength{\coverwidth}{12.25in+\spinewidth}
+\usepackage[paperwidth=\coverwidth, paperheight=9.25in, margin=0in]{geometry}
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{mathpazo} % Mantiene il font Palatino sobrio di AstDyn
+\usepackage{mathpazo}
 \usepackage{tikz}
+\usetikzlibrary{calc}
 
-% Colore tema (usiamo il blu link di AstDyn o nero sobrio)
 \definecolor{themecolor}{rgb}{0.0,0.1,0.4}
-
-% Modifica questo valore con lo spessore reale del tuo dorso
-\newcommand{\spinewidth}{0.45in} 
 
 \begin{document}
 \thispagestyle{empty}
-
 \begin{tikzpicture}[remember picture, overlay]
-    % Sfondo totale (Bianco o crema sobrio)
-    \fill[white] (current page.north west) rectangle (current page.south east);
+    % Origin at the bottom-left corner of the sheet (bleed included).
+    \coordinate (O) at (current page.south west);
+    \coordinate (fold1) at ($(O) + (6.125in, 0)$);          % back | spine
+    \coordinate (fold2) at ($(fold1) + (\spinewidth, 0)$);  % spine | front
 
-    % ------------------------------------------------------------------------
-    % QUARTA DI COPERTINA (Back Cover - Sinistra)
-    % ------------------------------------------------------------------------
-    \node[anchor=north west, minimum width=6in, minimum height=9in, text width=5in, align=left, inner sep=1in] 
-        at (current page.north west) {
-            {\Large\bfseries\color{themecolor} About AstDyn}\\[1ex]
-            \small
-            This manual provides a comprehensive scientific reference for the \textbf{AstDyn} library, 
-            part of the ITALOccult framework. It covers the theoretical foundations of celestial mechanics, 
-            orbit determination algorithms, numerical integration methodologies, and practical implementation details.
-            Designed for researchers, engineers, and astronomy enthusiasts, this guide ensures high-precision dynamics 
-            for asteroid and comet simulations.
-            
-            \vspace{2cm}
-            % Spazio per il codice a barre di Amazon
-            \hfill \fbox{\phantom{\rule{2in}{1.2in}}}
-        };
+    % ---------------------------------------------------------------- back
+    \node[anchor=north west, text width=4.75in, align=justify, inner sep=0pt]
+        at ($(O) + (0.75in, 8.25in)$) {
+        {\Large\bfseries\color{themecolor} About AstDyn}\\[1.5ex]
+        \small
+        This manual provides a comprehensive scientific reference for the
+        \textbf{AstDyn} library, part of the ITALOccult framework. It covers
+        the theoretical foundations of celestial mechanics, orbit
+        determination algorithms, numerical integration methodologies, and
+        practical implementation details.
 
-    % ------------------------------------------------------------------------
-    % DORSO (Spine - Centro)
-    % ------------------------------------------------------------------------
-    % Linea di demarcazione del dorso (opzionale, utile per verifica)
-    \draw[gray!30, dashed] ({6in + 0.125in}, 0) -- ({6in + 0.125in}, -9.25in);
-    \draw[gray!30, dashed] ({6in + 0.125in + \spinewidth}, 0) -- ({6in + 0.125in + \spinewidth}, -9.25in);
+        \medskip
+        Every number in it was measured on the library it describes: AstDyn
+        reproduces JPL Horizons within 0.05~mas over $\pm180$ days on five
+        test asteroids, reproduces the OccultWatcher geometry of two real
+        occultations within 0.2~km, and its default orbit fit was checked
+        against 41 observed occultations. The programs and data needed to
+        repeat every measurement are distributed with the library.
+    };
+    % The lower right of the back (2 x 1.2 in) is left free for the KDP barcode.
 
-    \node[anchor=center, minimum width=\spinewidth, minimum height=9in, rotate=-90] 
-        at ({6in + 0.125in + \spinewidth/2}, -9in/2 - 0.125in) {
-            {\small\fboxsep=2pt\color{themecolor}\bfseries AstDyn: Scientific Reference Manual}
-            \hfill {\small Michele Bigi}
-        };
+    % ---------------------------------------------------------------- spine
+    \fill[themecolor] (fold1) rectangle ($(fold2) + (0, 9.25in)$);
+    \node[rotate=-90, text=white, font=\bfseries]
+        at ($(fold1)!0.5!(fold2) + (0, 4.625in)$)
+        {AstDyn: Scientific Reference Manual\hspace{1.2in}Michele Bigi};
 
-    % ------------------------------------------------------------------------
-    % PRIMA DI COPERTINA (Front Cover - Destra)
-    % ------------------------------------------------------------------------
-    \node[anchor=north east, minimum width=6in, minimum height=9in, inner sep=0pt] 
-        at ({12in + 0.125in}, -0.125in) {
-            \begin{tikzpicture}[remember picture, overlay]
-                % Fascia decorativa (Blu notte)
-                \fill[themecolor] (0,0) rectangle (6in, -2.5in);
-                
-                % Titolo Principale
-                \node[anchor=west, text width=5in, font=\fontsize{36}{40}\selectfont\bfseries\color{white}] 
-                    at (0.5in, -1.25in) {AstDyn};
-                
-                % Sottotitolo
-                \node[anchor=west, text width=5in, font=\fontsize{14}{16}\selectfont\color{white!90}] 
-                    at (0.5in, -2in) {Scientific Reference Manual};
-
-                % Sottotitolo esteso
-                \node[anchor=west, text width=5in, font=\large\scshape\color{themecolor}] 
-                    at (0.5in, -3in) {The ITALOccult Framework for\\ High-Precision Asteroid Dynamics};
-
-                % Grafico o Diagramma (Se ne hai uno PNG/JPG di AstDyn, inseriscilo qui)
-                \node[anchor=center] at (3in, -6in) {
-                    % \includegraphics[width=4in]{tuo_grafico_orbita.png} 
-                    % Rimuovi il commento sopra se hai un'immagine
-                    \fbox{\phantom{\rule{4in}{3in}}} % Segnaposto
-                };
-
-                % Autore
-                \node[anchor=south east, font=\large\bfseries\color{themecolor}] 
-                    at (5.5in, -8.5in) {Michele Bigi};
-            \end{tikzpicture}
-        };
-
+    % ---------------------------------------------------------------- front
+    \fill[themecolor] ($(fold2) + (0, 6.75in)$) rectangle ($(fold2) + (6.125in, 9.25in)$);
+    \node[anchor=west, font=\fontsize{36}{40}\selectfont\bfseries, text=white]
+        at ($(fold2) + (0.5in, 8.1in)$) {AstDyn};
+    \node[anchor=west, font=\fontsize{14}{16}\selectfont, text=white]
+        at ($(fold2) + (0.5in, 7.35in)$) {Scientific Reference Manual};
+    \node[anchor=north west, text width=5in, font=\large\scshape, text=themecolor]
+        at ($(fold2) + (0.5in, 6.35in)$)
+        {The ITALOccult Framework for\\ High-Precision Asteroid Dynamics};
+    \node at ($(fold2) + (3.0625in, 3.4in)$)
+        {\includegraphics[width=4in]{figures/fig_cover.pdf}};
+    \node[anchor=south east, font=\large\bfseries, text=themecolor]
+        at ($(fold2) + (5.5in, 0.75in)$) {Michele Bigi};
 \end{tikzpicture}
-
 \end{document}

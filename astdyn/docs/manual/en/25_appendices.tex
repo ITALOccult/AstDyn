@@ -9,7 +9,7 @@ This chapter provides solutions to common problems encountered when using AstDyn
 
 \subsection{Eigen3 Not Found}
 
-CMake looks for Eigen $\ge 3.4$ and, if it is not found, downloads Eigen 3.4.0 automatically (\texttt{CMakeLists.txt}). A network connection is needed in that case. To use a local copy:
+CMake looks for Eigen $\ge 3.4$ and, if it is not found, downloads Eigen 3.4.0 automatically (\texttt{CMakeLists.\allowbreak{}txt}). A network connection is needed in that case. To use a local copy:
 
 \begin{lstlisting}[language=bash]
 # Ubuntu/Debian
@@ -39,7 +39,7 @@ SPICE is not required: SPK files are read by the native \texttt{DE441Provider}. 
 
 \subsection{C++23 Standard Not Supported}
 
-\textbf{Symptom}: errors on C++20/23 features (concepts, \texttt{std::string::starts\_with}, \ldots).
+\textbf{Symptom}: errors on C++20/23 features (concepts, \texttt{std::\allowbreak{}string::\allowbreak{}starts\_with}, \ldots).
 
 \textbf{Solution}: AstDyn requires C++23 (\texttt{CMAKE\_CXX\_STANDARD 23}); use a recent compiler. It is built with Apple clang 21.0.0 on macOS (Chapter~\ref{ch:performance}).
 
@@ -97,7 +97,7 @@ if (std::abs(elements.e - 1.0) < 1e-10) {
 }
 \end{lstlisting}
 
-3. \textbf{Integration divergence}: \texttt{RKF78Integrator} throws \texttt{std::runtime\_error} with ``RKF78Integrator: Max iterations exceeded'' or ``Too many consecutive rejections'' (\texttt{src/propagation/Integrator.cpp}):
+3. \textbf{Integration divergence}: \texttt{RKF78Integrator} throws \texttt{std::\allowbreak{}runtime\_error} with ``RKF78Integrator: Max iterations exceeded'' or ``Too many consecutive rejections'' (\texttt{src/\allowbreak{}propagation/\allowbreak{}Integrator.\allowbreak{}cpp}):
 \begin{lstlisting}[language=C++]
 try {
     auto state = prop.propagate_keplerian(initial, target_epoch);
@@ -156,7 +156,7 @@ std::cout << "Parsed " << observations.size() << " observations\n";
 
 \textbf{Common issues}:
 \begin{itemize}
-    \item Lines shorter than 80 columns are ignored (\texttt{MPCReader::parseLine})
+    \item Lines shorter than 80 columns are ignored (\texttt{MPCReader::\allowbreak{}parse\allowbreak{}Line})
     \item Columns shifted (the format is fixed-width)
     \item Invalid date format
     \item Missing observatory code
@@ -181,7 +181,7 @@ if (!result.converged) {
 
 \textbf{Solutions}:
 
-1. \textbf{Improve initial guess}: use \texttt{GaussIOD::compute()} on a different set of observations, or a catalog orbit.
+1. \textbf{Improve initial guess}: use \texttt{GaussIOD::\allowbreak{}compute()} on a different set of observations, or a catalog orbit.
 
 2. \textbf{Increase iteration limit}:
 \begin{lstlisting}[language=C++]
@@ -193,7 +193,7 @@ settings.max_iterations = 50;
 settings.convergence_tolerance = physics::Distance::from_au(1e-5);
 \end{lstlisting}
 
-4. \textbf{Filter outliers first}: \texttt{settings.reject\_outliers = true} (default), with thresholds \texttt{outlier\_max\_sigma} $\rightarrow$ \texttt{outlier\_min\_sigma}.
+4. \textbf{Filter outliers first}: \texttt{settings.\allowbreak{}reject\_outliers = true} (default), with thresholds \texttt{outlier\_max\_sigma} $\rightarrow$ \texttt{outlier\_min\_sigma}.
 
 \subsection{Oscillating RMS}
 
@@ -219,7 +219,7 @@ for (auto& obs : observations) {
 
 \subsection{Integration Fails with Small Step Size}
 
-\textbf{Symptom}: \texttt{std::runtime\_error} ``RKF78Integrator: Too many consecutive rejections''.
+\textbf{Symptom}: \texttt{std::\allowbreak{}runtime\_error} ``RKF78Integrator: Too many consecutive rejections''.
 
 \textbf{Causes}:
 \begin{itemize}
@@ -240,7 +240,7 @@ auto integrator = std::make_shared<propagation::RKF78Integrator>(
 );
 \end{lstlisting}
 
-2. \textbf{Use cometary elements for high eccentricity}: \texttt{coordinates::CometaryElements::from\_keplerian()}.
+2. \textbf{Use cometary elements for high eccentricity}: \texttt{coordinates::\allowbreak{}CometaryElements::\allowbreak{}from\_keplerian()}.
 
 \subsection{Energy Not Conserved}
 
@@ -256,7 +256,7 @@ auto compute_energy = [](const Eigen::VectorXd& y) {
 };
 \end{lstlisting}
 
-Apply it to \texttt{state.to\_eigen\_au\_aud()} before and after propagation.
+Apply it to \texttt{state.\allowbreak{}to\_eigen\_au\_aud()} before and after propagation.
 
 \textbf{Solutions}:
 
@@ -299,7 +299,7 @@ grep CMAKE_BUILD_TYPE CMakeCache.txt
 auto integrator = std::make_shared<propagation::RKF78Integrator>(0.1, 1e-10);
 \end{lstlisting}
 
-3. \textbf{Reduce the number of asteroid perturbers}: the default set has 17 bodies; the full DE441 list (373) takes 3.04~s instead of 1.25~s per occultation event (quality-control report, \S2).
+3. \textbf{Reduce the number of asteroid perturbers}: the default set is the 16 bodies of \texttt{sb441-n16.\allowbreak{}bsp}; in the benchmark of Chapter~\ref{ch:performance} they make the propagation about 3 times slower (4.8 against 1.5~ms per simulated year), and a larger list costs more.
 
 \subsection{Memory Usage Grows Over Time}
 
@@ -324,7 +324,7 @@ valgrind --leak-check=full ./astdyn_app
 
 \textbf{Symptom}: RMS residual much larger than expected.
 
-\textbf{Diagnostic}: inspect \texttt{result.residuals} (one \texttt{ObservationResidual} per observation) and \texttt{result.statistics} after \texttt{dc.fit()}.
+\textbf{Diagnostic}: inspect \texttt{result.\allowbreak{}residuals} (one \texttt{ObservationResidual} per observation) and \texttt{result.\allowbreak{}statistics} after \texttt{dc.\allowbreak{}fit()}.
 
 \textbf{Possible causes}:
 \begin{itemize}
@@ -352,13 +352,13 @@ valgrind --leak-check=full ./astdyn_app
 
 \textbf{Symptom}: requested time outside the coverage of the SPK file.
 
-\textbf{Solution}: use a file covering the requested epochs (\texttt{de440s.bsp} has the shortest span; \texttt{de440\_full.bsp} or DE441 cover longer periods), and for asteroid perturbers an SPK covering the propagation arc (\texttt{sb441-n373s.bsp}: 1550--2650, quality-control report \S4).
+\textbf{Solution}: use a file covering the requested epochs (\texttt{de440s.\allowbreak{}bsp} has the shortest span; \texttt{de440\_full.\allowbreak{}bsp} or DE441 cover longer periods), and for asteroid perturbers an SPK covering the propagation arc (\texttt{sb441-n373s.\allowbreak{}bsp}: 1550--2650, quality-control report \S4).
 
 \subsection{Different Results with Different Ephemerides}
 
 \textbf{Symptom}: Positions differ slightly between DE440 and DE441.
 
-\textbf{Explanation}: Normal. In the validation (AstDyn with DE440, Horizons with DE441) the difference at the epoch of the elements was $\le 0.01$~mas (Bennu 0.14~mas; \texttt{VALIDAZIONE\_ASTDYN\_VS\_HORIZONS.md}, \S8).
+\textbf{Explanation}: Normal. In the validation (AstDyn with DE440, Horizons with DE441) the difference at the epoch of the state is at most 0.005~mas (Bennu 0.14~mas; test B of Chapter~\ref{ch:validation_results}, 2026-12-17).
 
 \section{Platform-Specific Issues}
 

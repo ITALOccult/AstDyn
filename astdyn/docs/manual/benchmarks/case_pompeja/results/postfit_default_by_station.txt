@@ -1,0 +1,12 @@
+C57 3367 dRA med 0.319 dDec med -0.077 | theirs RA med 0.167 ours RA med 0.481
+T05 841 dRA med 0.115 dDec med -0.041 | theirs RA med -0.152 ours RA med -0.018
+T08 835 dRA med 0.118 dDec med -0.048 | theirs RA med -0.157 ours RA med -0.018
+W68 369 dRA med 0.212 dDec med -0.034 | theirs RA med -0.243 ours RA med -0.018
+M22 265 dRA med 0.211 dDec med -0.036 | theirs RA med -0.216 ours RA med -0.018
+703 253 dRA med 0.263 dDec med -0.072 | theirs RA med -0.256 ours RA med 0.009
+C51 171 dRA med 0.137 dDec med -0.049 | theirs RA med -0.179 ours RA med -0.047
+D29 159 dRA med 0.078 dDec med -0.055 | theirs RA med -0.221 ours RA med -0.054
+I41 140 dRA med 0.157 dDec med -0.011 | theirs RA med -0.114 ours RA med 0.044
+G96 130 dRA med 0.266 dDec med -0.079 | theirs RA med -0.302 ours RA med -0.036
+G45 81 dRA med -0.007 dDec med -0.083 | theirs RA med -0.254 ours RA med -0.078
+704 62 dRA med 0.050 dDec med 0.037 | theirs RA med -0.052 ours RA med 0.010
