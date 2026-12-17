@@ -4,7 +4,7 @@
  */
 #include "NewerObservations.hpp"
 #include "OrbitRefinementConstants.hpp"
-#include "astdyn/pipeline/GaiaFprObservations.hpp"
+#include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
@@ -61,20 +61,6 @@ void report_added(const std::string& file, std::size_t count,
               << count << " osservazioni " << what << " da " << file << "\n";
 }
 
-void add_gaia_fpr(const std::string& gaia_csv, FitObservations& observations) {
-    if (gaia_csv.empty()) return;
-    const auto gaia = observations::read_gaia_sso_csv(gaia_csv);
-    const std::size_t duplicates =
-        drop_gaia_fpr_duplicates(gaia, observations.all);
-    report_added(gaia_csv, gaia.size(), "Gaia FPR");
-    if (duplicates > 0)
-        std::cout << "[fit] " << duplicates
-                  << " osservazioni Gaia gia' presenti sostituite da quelle "
-                     "FPR\n";
-    append(gaia, observations.all);
-    observations.gaia_fpr_count = gaia.size();
-}
-
 FitObservations read_fit_observations(const std::string& rwo_file,
                                       const AstDynConfig& config) {
     FitObservations observations{
@@ -89,7 +75,8 @@ FitObservations read_fit_observations(const std::string& rwo_file,
     }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
-    add_gaia_fpr(fit_gaia_fpr_file(rwo_file, config), observations);
+    observations.gaia_fpr_count =
+        gaia_fpr::merge(rwo_file, config, observations.all).added_count;
     return observations;
 }
 

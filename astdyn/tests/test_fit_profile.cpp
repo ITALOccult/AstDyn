@@ -13,14 +13,18 @@
 #include <astdyn/orbit_determination/BlockNormalEquations.hpp>
 #include <astdyn/orbit_determination/JackknifeCovariance.hpp>
 #include <astdyn/pipeline/FitOptions.hpp>
+#include <astdyn/observations/RWOReader.hpp>
 #include <astdyn/pipeline/GaiaFprObservations.hpp>
+#include <astdyn/pipeline/Orbit.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <random>
 #include <string>
 
 #include "../src/engine/ObservationTreatment.hpp"
+#include "test_data_path.hpp"
 
 using namespace astdyn;
 using observations::NightWeightingModel;
@@ -331,4 +335,97 @@ TEST(FitOptions, ProfilesRoundTripThroughTheEngineConfiguration) {
     EXPECT_TRUE(same_fit_choices(config, expected));
     pipeline::apply_fit_options(pipeline::FitOptions{}, config);
     EXPECT_TRUE(same_fit_choices(config, AstDynConfig{}));
+}
+
+// ------------------------------------------- Gaia FPR, engine and pipeline
+
+namespace {
+
+/// Two Gaia FPR records of one transit, as the archive writes them.
+constexpr const char* kTwoGaiaFprRecords =
+    "transit_id,epoch_utc,ra,dec,ra_error_systematic,dec_error_systematic,"
+    "ra_dec_correlation_systematic,ra_error_random,dec_error_random,"
+    "ra_dec_correlation_random,x_gaia_geocentric,y_gaia_geocentric,"
+    "z_gaia_geocentric,is_rejected\n"
+    "7,1721.5,119.2,17.0,2.0,1.0,0.0,400.0,300.0,-0.99,0.0092,-0.0023,0.0002,false\n"
+    "7,1721.6,119.2,17.0,2.0,1.0,0.0,400.0,300.0,-0.99,0.0092,-0.0023,0.0002,false\n";
+
+/// (820987).rwo in @p dir and its Gaia FPR file in the cache dir/cache.
+std::string rwo_with_cached_gaia_fpr(const ScratchDir& dir) {
+    const std::string rwo = dir.file("820987.rwo");
+    fs::copy_file(astdyn::testing::test_data_file("820987.rwo"), rwo);
+    fs::create_directories(dir.file("cache"));
+    write(dir.file("cache/820987_gaia_fpr.csv"), kTwoGaiaFprRecords);
+    return rwo;
+}
+
+AstDynConfig archive_config(const ScratchDir& dir) {
+    AstDynConfig config;
+    config.verbose = false;
+    config.fit_gaia_fpr = GaiaFprSource::ARCHIVE;
+    config.fit_gaia_fpr_cache_dir = dir.file("cache");
+    return config;
+}
+
+std::size_t gaia_fpr_count(const std::vector<OpticalObservation>& all) {
+    return static_cast<std::size_t>(std::count_if(
+        all.begin(), all.end(), [](const OpticalObservation& obs) {
+            return obs.radec_covariance_arcsec2.has_value();
+        }));
+}
+
+std::vector<double> sorted_mjd(const std::vector<OpticalObservation>& all) {
+    std::vector<double> mjd;
+    for (const auto& obs : all) mjd.push_back(obs.time.mjd());
+    std::sort(mjd.begin(), mjd.end());
+    return mjd;
+}
+
+}  // namespace
+
+TEST(GaiaFprEngine, EngineFitsTheCachedGaiaFprObservations) {
+    ScratchDir dir("engine_gaia");
+    const std::string rwo = rwo_with_cached_gaia_fpr(dir);
+    const std::size_t rwo_count = observations::RWOReader::readFile(rwo).size();
+    AstDynEngine engine(archive_config(dir));
+    engine.load_observations(rwo);
+    EXPECT_EQ(engine.observations().size(), rwo_count + 2);
+    EXPECT_EQ(gaia_fpr_count(engine.observations()), 2U);
+}
+
+TEST(GaiaFprEngine, EngineWithoutGaiaFprReadsTheRwoOnly) {
+    ScratchDir dir("engine_no_gaia");
+    const std::string rwo = rwo_with_cached_gaia_fpr(dir);
+    AstDynConfig config = archive_config(dir);
+    config.fit_gaia_fpr = GaiaFprSource::OFF;
+    AstDynEngine engine(config);
+    engine.load_observations(rwo);
+    EXPECT_EQ(engine.observations().size(),
+              observations::RWOReader::readFile(rwo).size());
+    EXPECT_EQ(gaia_fpr_count(engine.observations()), 0U);
+}
+
+TEST(GaiaFprEngine, OfflineWithoutCacheTheEngineGoesOnWithoutGaia) {
+    ScratchDir dir("engine_offline");
+    const std::string rwo = rwo_with_cached_gaia_fpr(dir);
+    fs::remove(dir.file("cache/820987_gaia_fpr.csv"));
+    io::set_offline_mode(true);
+    AstDynEngine engine(archive_config(dir));
+    engine.load_observations(rwo);
+    io::set_offline_mode(false);
+    EXPECT_EQ(engine.observations().size(),
+              observations::RWOReader::readFile(rwo).size());
+}
+
+TEST(GaiaFprEngine, EngineAndPipelineFitTheSameObservations) {
+    ScratchDir dir("engine_pipeline");
+    const std::string rwo = rwo_with_cached_gaia_fpr(dir);
+    const AstDynConfig config = archive_config(dir);
+    AstDynEngine engine(config);
+    engine.load_observations(rwo);
+    const auto pipeline_observations = pipeline::fit_observations(rwo, config);
+    EXPECT_EQ(sorted_mjd(engine.observations()),
+              sorted_mjd(pipeline_observations));
+    EXPECT_EQ(gaia_fpr_count(engine.observations()),
+              gaia_fpr_count(pipeline_observations));
 }

@@ -58,10 +58,19 @@ physics::CartesianStateTyped<core::GCRF> equatorial_state(
 }  // namespace
 
 int AstDynEngine::load_observations(const std::string& filename) {
-    int count = looks_like_rwo(filename) ? obs_context_.load_rwo(filename)
-                                         : obs_context_.load_mpc(filename);
+    const int count = looks_like_rwo(filename)
+                          ? obs_context_.load_rwo(filename)
+                          : obs_context_.load_mpc(filename);
+    auto all = obs_context_.observations();
+    const auto gaia =
+        gaia_fpr::merge(filename, config_, all, gaia_fpr_provider_);
+    if (gaia.added_count > 0) {
+        obs_context_.clear();
+        for (const auto& observation : all) obs_context_.add(observation);
+    }
     obs_context_.sort_by_time();
-    return count;
+    return count + static_cast<int>(gaia.added_count) -
+           static_cast<int>(gaia.replaced_count);
 }
 
 void AstDynEngine::add_observation(

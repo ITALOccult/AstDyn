@@ -9,6 +9,7 @@
 #define ASTDYN_ORBFITENGINE_HPP
 
 #include "astdyn/AstDynEngineTypes.hpp"
+#include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/core/Dimensions.hpp"
 #include "astdyn/observations/NightlyDeweighting.hpp"
 #include "astdyn/orbit_determination/StationWeights.hpp"
@@ -26,6 +27,7 @@
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/core/IOCConfig.hpp"
 #include <memory>
+#include <utility>
 #include <vector>
 #include <set>
 #include <string>
@@ -44,7 +46,15 @@ public:
     AstDynEngine();
     explicit AstDynEngine(const AstDynConfig& config);
 
+    /// Reads @p filename (.rwo or MPC) and adds the Gaia FPR astrometry
+    /// that config().fit_gaia_fpr asks for (see GaiaFprMerge.hpp).
+    /// @return how many observations were added.
     int load_observations(const std::string& filename);
+    /// Where the Gaia FPR file of an asteroid comes from (by default the
+    /// Gaia archive behind the local cache); tests give one without network.
+    void set_gaia_fpr_provider(gaia_fpr::Provider provider) {
+        gaia_fpr_provider_ = std::move(provider);
+    }
     void add_observation(const observations::OpticalObservation& obs);
     const std::vector<observations::OpticalObservation>& observations() const {
         return obs_context_.observations();
@@ -172,6 +182,7 @@ private:
 
     AstDynConfig config_;
     observations::ObservationManager obs_context_;
+    gaia_fpr::Provider gaia_fpr_provider_ = gaia_fpr::archive_provider();
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     std::shared_ptr<propagation::Propagator> propagator_;
     std::unique_ptr<close_approach::CloseApproachDetector> ca_detector_;
