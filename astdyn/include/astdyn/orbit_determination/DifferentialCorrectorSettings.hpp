@@ -52,10 +52,16 @@ struct DifferentialCorrectorSettings {
     /// Rejection on the chi-square of each observation, with recovery
     /// (Carpino et al. 2003), in place of the ramp.
     bool carpino_rejection = false;
+    /// The Carpino rejection never flags the Gaia FPR observations (258):
+    /// with sigmas of a few mas their chi-square crosses the threshold on
+    /// orbits that are otherwise fine.
+    bool carpino_keeps_gaia_fpr = false;
     /// Covariance from the spread of the solutions without each
     /// jackknife_group of the observations, in place of the inverse of
     /// the normal matrix.
     bool jackknife_covariance = false;
+    /// With fewer jackknife groups the covariance stays the formal one.
+    int jackknife_min_groups = 10;
 
     /// The defaults overridden by the diffcorr.* keys of @p cfg.
     static DifferentialCorrectorSettings from_config(

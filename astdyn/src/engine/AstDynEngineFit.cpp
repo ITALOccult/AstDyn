@@ -25,6 +25,7 @@ namespace {
 struct FitOptions {
     orbit_determination::DifferentialCorrectorSettings dc;
     bool has_station_weights;
+    double station_weight_min;
     bool is_verbose;
 };
 
@@ -78,7 +79,8 @@ auto fit_with_station_weights(Fitter& fitter,
     auto result_dc = fitter.fit(obs, initial, options.dc);
     if (!options.has_station_weights || !result_dc.converged) return result_dc;
     const auto factors =
-        orbit_determination::station_sigma_factors(result_dc.residuals);
+        orbit_determination::station_sigma_factors(result_dc.residuals,
+                                                   options.station_weight_min);
     const int rescaled =
         orbit_determination::apply_station_factors(obs, factors);
     if (options.is_verbose)
@@ -173,7 +175,9 @@ AstDynEngine::fit_settings() const {
     // The .rwo selection replaces our own outlier rejection, as in AstDyS.
     dc.reject_outliers = !config_.fit_use_rwo_selection;
     dc.jackknife_covariance = config_.fit_jackknife_covariance;
+    dc.jackknife_min_groups = config_.fit_jackknife_min_groups;
     dc.carpino_rejection = config_.fit_carpino_rejection;
+    dc.carpino_keeps_gaia_fpr = config_.fit_carpino_keeps_gaia_fpr;
     dc.verbose = config_.verbose;
     return dc;
 }
@@ -201,7 +205,8 @@ std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
 // which keeps the .rwo sigmas.
 observations::StationWeightTable AstDynEngine::station_scatter() {
     observations::StationWeightTable scatter;
-    if (!observation_treatment::uses_station_sigmas(config_) ||
+    if (!config_.fit_station_floor ||
+        !observation_treatment::uses_station_sigmas(config_) ||
         config_.fit_veres2017_sigmas)
         return scatter;
     for (const auto& r : orbit_residuals())
@@ -281,7 +286,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
     // Astrometric positions: no annual aberration (~20" on every residual).
     fitter.set_corrections(false, config_.light_time_correction);
     const FitOptions options{fit_settings(), config_.fit_station_weights,
-                             config_.verbose};
+                             config_.fit_station_weight_min, config_.verbose};
     const auto initial_state = state_in_frame<Frame>(
         propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_));
     const auto floors = station_scatter();

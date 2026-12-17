@@ -21,8 +21,7 @@ namespace astdyn::observations {
  */
 enum class NightWeightingModel {
     /// sqrt(N/4) for N > 4 per UTC day on the sigmas as read, .rwo night
-    /// factor included (AstDyn up to 4.2): kept as the default so that
-    /// results change only when chosen.
+    /// factor included (AstDyn up to 4.2; the legacy fit profile).
     VERES_ON_INPUT,
     /// JPL (Veres et al. 2017): sqrt(N/4) for N > 4 per local night.
     JPL,

@@ -14,6 +14,9 @@ void bind_propagation(pybind11::module_& m);
 /// Observations, initial orbits, filters, fits and the engine.
 void bind_orbit_determination(pybind11::module_& m);
 
+/// FitProfile, FitOptions and the enums of the fit choices.
+void bind_fit_options(pybind11::module_& m);
+
 /// Occultation geometry: event directions and parameters.
 void bind_occultation(pybind11::module_& m);
 

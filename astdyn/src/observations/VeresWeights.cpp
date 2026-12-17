@@ -10,6 +10,7 @@
 #include <string>
 
 #include "VeresWeightsTables.hpp"
+#include "astdyn/observations/GaiaSSOConstants.hpp"
 
 namespace astdyn::observations {
 

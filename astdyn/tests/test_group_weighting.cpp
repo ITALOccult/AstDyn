@@ -172,7 +172,7 @@ TEST(GroupWeighting, CarpinoRejectsOverEightAndTakesBackUnderSeven) {
     current[0].chi_squared = 7.5;
     current[1].chi_squared = 7.5;
     current[2].chi_squared = 6.5;
-    differential_correction::flag_carpino_outliers(current, previous);
+    differential_correction::flag_carpino_outliers(current, previous, false);
     EXPECT_FALSE(current[0].outlier);
     EXPECT_TRUE(current[1].outlier);
     EXPECT_FALSE(current[2].outlier);

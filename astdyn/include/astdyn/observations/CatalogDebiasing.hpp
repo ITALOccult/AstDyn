@@ -28,6 +28,10 @@ struct CatalogCorrection {
     double dec_arcsec = 0.0;
 };
 
+/// Adds back the catalogue bias the observation's source subtracted (FCCT14
+/// in the .rwo) and clears it: the position as measured.
+void restore_catalog_bias(OpticalObservation& obs);
+
 /// The maps of bias.dat: for each catalogue letter and pixel, offsets at
 /// J2000 [arcsec] and their drift [mas/yr].
 class JplCatalogDebiasing {

@@ -194,6 +194,36 @@ partials only steer the iterations: (203) Pompeja lands within 1e-12 AU, same RM
 iterations) and the path uncertainty of the OWC events of 2026-12-25 changes by about 1e-7 in
 relative terms (see the 4.2.0 release notes).
 
+## Orbit fit: the `italoccult` profile
+
+The orbit fit to the observations (`diffcorr.enabled: true`) has one key that sets every
+choice at once, `fit.profile` (or `--fit-profile`), and one key per choice that overrides it.
+The default, `italoccult`, is the treatment measured on the observed conjunctions of 20 Occult4
+events of 2026, each fitted on the observations up to the day before: median error 1.5-1.7 km
+across the track and 6-7 km along it, with sigmas that contain the errors (jackknife: 80% within
+1σ across the track, 70% along). `legacy` gives back the fit of release 4.2.1, results unchanged.
+
+| Key | `italoccult` (default) | `legacy` | Other values |
+|---|---|---|---|
+| `fit.profile` | `italoccult` | `legacy` | — |
+| `diffcorr.gaia_fpr` | `archive`: Gaia FPR beside the `.rwo`, else cached in `~/.ioccultcalc/gaia_fpr`, else downloaded | `companion`: only beside the `.rwo` | `off` |
+| `diffcorr.night_weighting` | `jpl` | `veres` | `astdys`, `correlated` |
+| `diffcorr.station_floor` | `true` | `true` | `false` |
+| `diffcorr.station_weight_min` | `1` | `0.5` | any factor |
+| `diffcorr.catalog_debiasing` | `eggl2020` (`~/.ioccultcalc/debias/bias.dat`, `ioccultcalc_setup.py --debias`) | `fcct14` | `none`, path of a `bias.dat` |
+| `diffcorr.covariance` | `jackknife` | `formal` | — |
+| `diffcorr.jackknife_min_groups` | `10` | `10` | any integer |
+| `diffcorr.outlier_rejection` | `carpino` | `ramp` | — |
+| `diffcorr.carpino_keeps_gaia` | `true` | `false` | — |
+| `diffcorr.group_weighting` | `off` | `off` | `k`, `k_block`, `k_block_bias` |
+| `diffcorr.gaia_fpr_cache` | `~/.ioccultcalc/gaia_fpr` | same | any directory |
+
+Without the Gaia FPR astrometry, which neither AstDyS nor the MPC distribute and JPL uses, the
+median cross-track error on the same events was 19.1 km instead of 1.0 km. Off line and with
+nothing cached the fit goes on without Gaia and says so. The C++ API holds the same choices in
+`astdyn::pipeline::FitOptions` ([`docs/API_PIPELINE.md`](docs/API_PIPELINE.md)); the manual
+explains each one ([§8.0](astdyn/docs/IOCCULTCALC_MANUAL.md#80-the-fit-profile-italoccult-default-and-legacy)).
+
 ## Searching for occultations
 
 ```bash

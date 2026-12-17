@@ -68,12 +68,12 @@ inline Eigen::MatrixXd jackknife_spread(
 }
 
 /// Jackknife covariance of the parameters; the formal one, the inverse of
-/// the normal matrix, with fewer than MIN_JACKKNIFE_GROUPS groups.
-inline Eigen::MatrixXd jackknife_covariance(const DesignMatrix& dm,
-                                            const NormalOf& normal_of) {
+/// the normal matrix, with fewer than @p min_groups groups.
+inline Eigen::MatrixXd jackknife_covariance(
+    const DesignMatrix& dm, const NormalOf& normal_of,
+    int min_groups = group_weighting::MIN_JACKKNIFE_GROUPS) {
     const auto groups = jackknife_groups_of(dm);
-    if (static_cast<int>(groups.size()) <
-        group_weighting::MIN_JACKKNIFE_GROUPS)
+    if (static_cast<int>(groups.size()) < min_groups)
         return normal_of(dm).matrix.inverse();
     const Eigen::VectorXd all = normal_solution(dm, normal_of);
     std::vector<Eigen::VectorXd> shifts;

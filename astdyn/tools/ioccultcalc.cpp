@@ -112,6 +112,13 @@ SessionOptions offline_aware_session_options(const CommandLine& cli) {
     return session_settings;
 }
 
+/// The fit choices of the command line, over those of the session.
+void apply_requested_fit_options(const CommandLine& cli, Session& session) {
+    const auto fit =
+        requested_fit_options(cli.vm, cli.config, session.config());
+    if (fit) session.set_fit_options(*fit);
+}
+
 bool has_targets(const Targets& targets) {
     return (!targets.asteroid_ids.empty() || !targets.system_ids.empty()) &&
            targets.start_jd != 0.0;
@@ -125,6 +132,7 @@ int predicted_exit_code(const CommandLine& cli,
     const StarSelection stars = parse_star_selection(
         cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
     Session session(session_settings);
+    apply_requested_fit_options(cli, session);
     initialize_stars(stars, cli.config.get<std::string>(
                                 "catalog_config", kDefaultStarCatalogJson));
     const Targets targets = requested_targets(cli);

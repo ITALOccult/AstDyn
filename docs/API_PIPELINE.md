@@ -91,6 +91,51 @@ as the process-wide provider. There should be one per process.
   archive, AstDyS or MPC then throws `io::OfflineModeError`, and a missing
   planetary ephemeris is an error at construction.
 
+- `fit`: the choices of the orbit fit (`std::optional<FitOptions>`); when set
+  they replace those of the configuration file. `Session::set_fit_options()`
+  and `Session::fit_options()` change and read them later.
+
+#### Choices of the orbit fit: `FitOptions` (`pipeline/FitOptions.hpp`)
+
+Every choice of the fit is a field of `FitOptions`, grouped in five small
+structs; the defaults are the `italoccult` profile, `FitOptions::of(FitProfile::LEGACY)`
+the fit of release 4.2.1 (results unchanged). The same choices are the keys
+`fit.profile` and `diffcorr.*` of the configuration and the options of
+`ioccultcalc` (manual §8.0); in the file the single keys override the profile.
+
+| field | key | `italoccult` (default) | `legacy` |
+|---|---|---|---|
+| `profile` | `fit.profile` | `FitProfile::ITALOCCULT` | `FitProfile::LEGACY` |
+| `gaia_fpr.source` | `diffcorr.gaia_fpr` | `GaiaFprSource::ARCHIVE` | `COMPANION` |
+| `gaia_fpr.cache_dir` | `diffcorr.gaia_fpr_cache` | `~/.ioccultcalc/gaia_fpr` | same |
+| `weights.night_weighting` | `diffcorr.night_weighting` | `NightWeightingModel::JPL` | `VERES_ON_INPUT` |
+| `weights.has_station_floor` | `diffcorr.station_floor` | `true` | `true` |
+| `weights.group_weighting` | `diffcorr.group_weighting` | `GroupWeightingMode::OFF` | `OFF` |
+| `weights.station_weight_min` | `diffcorr.station_weight_min` | `1.0` | `0.5` |
+| `debiasing.catalog` | `diffcorr.catalog_debiasing` | `CatalogDebiasing::EGGL2020` | `FCCT14` |
+| `debiasing.eggl2020_table` | (path value of the same key) | `~/.ioccultcalc/debias/bias.dat` | same |
+| `covariance.is_jackknife` | `diffcorr.covariance` | `true` | `false` |
+| `covariance.jackknife_min_groups` | `diffcorr.jackknife_min_groups` | 10 | 10 |
+| `rejection.is_carpino` | `diffcorr.outlier_rejection` | `true` | `false` |
+| `rejection.keeps_gaia_fpr` | `diffcorr.carpino_keeps_gaia` | `true` | `false` |
+
+```cpp
+SessionOptions options;
+options.config_file = "conf.yaml";
+options.fit = FitOptions::of(FitProfile::LEGACY);   // the fit of 4.2.1
+Session session(options);
+
+FitOptions fit = session.fit_options();             // or change one choice
+fit.covariance.is_jackknife = true;
+session.set_fit_options(fit);
+```
+
+`fit_options_of(config)` and `apply_fit_options(options, config)` convert to and
+from `AstDynConfig`; `apply_fit_profile(profile, config)` and
+`read_fit_choices(ioc, config)` (`FitProfile.hpp`) are the engine-level
+equivalents. The Python module exposes the same `FitOptions` and
+`AstDynEngine.fit_options()` / `set_fit_options()`.
+
 `load_observatory_codes()` loads the MPC `ObsCodes.txt`. Only the orbit fit (phase 3)
 needs it, to reduce observations from the observatory rather than the geocentre.
 
@@ -118,7 +163,10 @@ needs it, to reduce observations from the observatory rather than the geocentre.
   fallback.
 - `refine_orbit(orbit, "dir/9091.rwo", config)`: differential correction on the
   observations of the `.rwo`, plus those of `dir/9091.mpc` made after the last one
-  of the `.rwo` and `dir/9091_gaia_fpr.csv`, when present. With newer MPC
+  of the `.rwo`, and the Gaia FPR astrometry: `dir/9091_gaia_fpr.csv` when present,
+  otherwise (default `GaiaFprSource::ARCHIVE`) the cached or downloaded file of
+  `fit_gaia_fpr_file()` (`pipeline/GaiaFprObservations.hpp`); off line and not
+  cached, the fit goes on without Gaia. With newer MPC or Gaia
   observations `LoadedOrbit::source` becomes `ITALOccult`; `io::MPCClient`
   (`io/MPCClient.hpp`) downloads them, with the ADES uncertainties in
   `dir/9091.rms`, and updates the observatory codes. Those uncertainties are used

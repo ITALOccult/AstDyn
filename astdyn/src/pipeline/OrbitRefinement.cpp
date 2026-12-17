@@ -4,6 +4,7 @@
  */
 #include "NewerObservations.hpp"
 #include "OrbitRefinementConstants.hpp"
+#include "astdyn/pipeline/GaiaFprObservations.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
@@ -34,6 +35,12 @@ using Observations = std::vector<observations::OpticalObservation>;
 struct FitObservations {
     Observations all;
     std::size_t newer_than_rwo_count = 0;
+    std::size_t gaia_fpr_count = 0;
+
+    /// Observations AstDyS did not fit: the orbit is then ours.
+    [[nodiscard]] bool has_data_beyond_astdys() const {
+        return newer_than_rwo_count > 0 || gaia_fpr_count > 0;
+    }
 };
 
 /// <folder>/<stem><suffix>, next to the .rwo file.
@@ -47,10 +54,25 @@ void append(const Observations& more, Observations& all) {
     all.insert(all.end(), more.begin(), more.end());
 }
 
+
 void report_added(const std::string& file, std::size_t count,
                   const std::string& what) {
     std::cout << "[fit] " << std::filesystem::path(file).stem().string() << ": "
               << count << " osservazioni " << what << " da " << file << "\n";
+}
+
+void add_gaia_fpr(const std::string& gaia_csv, FitObservations& observations) {
+    if (gaia_csv.empty()) return;
+    const auto gaia = observations::read_gaia_sso_csv(gaia_csv);
+    const std::size_t duplicates =
+        drop_gaia_fpr_duplicates(gaia, observations.all);
+    report_added(gaia_csv, gaia.size(), "Gaia FPR");
+    if (duplicates > 0)
+        std::cout << "[fit] " << duplicates
+                  << " osservazioni Gaia gia' presenti sostituite da quelle "
+                     "FPR\n";
+    append(gaia, observations.all);
+    observations.gaia_fpr_count = gaia.size();
 }
 
 FitObservations read_fit_observations(const std::string& rwo_file,
@@ -67,12 +89,7 @@ FitObservations read_fit_observations(const std::string& rwo_file,
     }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
-    const std::string gaia_csv = companion_file(rwo_file, "_gaia_fpr.csv");
-    if (std::filesystem::exists(gaia_csv)) {
-        const auto gaia = observations::read_gaia_sso_csv(gaia_csv);
-        report_added(gaia_csv, gaia.size(), "Gaia FPR");
-        append(gaia, observations.all);
-    }
+    add_gaia_fpr(fit_gaia_fpr_file(rwo_file, config), observations);
     return observations;
 }
 
@@ -149,7 +166,7 @@ std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
                                      outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
         LoadedOrbit refined = paired_with_covariance(outcome, orbit);
-        refined.source = observations.newer_than_rwo_count > 0
+        refined.source = observations.has_data_beyond_astdys()
                              ? ITALOCCULT_ORBIT_SOURCE
                              : orbit.source;
         return refined;

@@ -4,9 +4,11 @@
  */
 #include "ObservationTreatment.hpp"
 
+#include <filesystem>
 #include <iostream>
 #include <utility>
 
+#include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/AstDysNightSigmas.hpp"
 #include "astdyn/observations/CatalogDebiasing.hpp"
 #include "astdyn/observations/TessSectorBias.hpp"
@@ -43,14 +45,49 @@ std::vector<OpticalObservation> with_station_sigmas(
     return observations;
 }
 
-/// The observations debiased as JPL does, when its table is configured.
-std::vector<OpticalObservation> with_jpl_debiasing(
+/// bias.dat of the eggl2020 debiasing, empty when it is not there: the fit
+/// then keeps FCCT14, and says so once.
+std::string eggl2020_table(const AstDynConfig& config) {
+    const std::string path = io::expand_home(config.fit_catalog_debiasing_file);
+    if (std::filesystem::exists(path)) return path;
+    static bool is_reported = false;
+    if (!is_reported)
+        std::cerr << "[fit] debiasing Eggl 2020: tabella " << path
+                  << " assente, resta FCCT14 (installarla con "
+                     "ioccultcalc_setup.py --debias)\n";
+    is_reported = true;
+    return {};
+}
+
+/// The FCCT14 bias the .rwo subtracted, added back (debiasing "none").
+int without_catalog_debiasing(std::vector<OpticalObservation>& observations) {
+    int restored = 0;
+    for (auto& obs : observations) {
+        if (obs.catalog_bias_ra_arcsec == 0.0 &&
+            obs.catalog_bias_dec_arcsec == 0.0)
+            continue;
+        observations::restore_catalog_bias(obs);
+        ++restored;
+    }
+    return restored;
+}
+
+/// The observations with the catalogue debiasing of the configuration.
+std::vector<OpticalObservation> with_catalog_debiasing(
     std::vector<OpticalObservation> observations, const AstDynConfig& config) {
-    if (config.fit_catalog_debiasing_file.empty()) return observations;
+    if (config.fit_catalog_debiasing == CatalogDebiasing::NONE) {
+        const int restored = without_catalog_debiasing(observations);
+        if (config.verbose)
+            std::cout << "Debiasing FCCT14 tolto da " << restored
+                      << " osservazioni\n";
+        return observations;
+    }
+    if (config.fit_catalog_debiasing != CatalogDebiasing::EGGL2020)
+        return observations;
+    const std::string table = eggl2020_table(config);
+    if (table.empty()) return observations;
     const int debiased =
-        observations::JplCatalogDebiasing::cached(
-            config.fit_catalog_debiasing_file)
-            .debias(observations);
+        observations::JplCatalogDebiasing::cached(table).debias(observations);
     if (config.verbose)
         std::cout << "Debiasing JPL (Eggl 2020) su " << debiased
                   << " osservazioni\n";
@@ -74,10 +111,9 @@ std::vector<OpticalObservation> without_tess_sector_bias(
 
 std::vector<OpticalObservation> treated(
     std::vector<OpticalObservation> observations, const AstDynConfig& config) {
+    auto with_sigmas = with_station_sigmas(std::move(observations), config);
     return without_tess_sector_bias(
-        with_jpl_debiasing(with_station_sigmas(std::move(observations), config),
-                           config),
-        config);
+        with_catalog_debiasing(std::move(with_sigmas), config), config);
 }
 
 }  // namespace astdyn::observation_treatment

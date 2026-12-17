@@ -116,7 +116,8 @@ private:
         using namespace differential_correction;
         if (!run.settings.reject_outliers) return;
         if (run.settings.carpino_rejection) {
-            flag_carpino_outliers(residuals, run.result.residuals);
+            flag_carpino_outliers(residuals, run.result.residuals,
+                                  run.settings.carpino_keeps_gaia_fpr);
             return;
         }
         auto stats = ResidualCalculator<Frame>::compute_statistics(residuals,
@@ -243,7 +244,8 @@ private:
             return normal;
         };
         if (settings.jackknife_covariance)
-            return differential_correction::jackknife_covariance(dm, normal_of);
+            return differential_correction::jackknife_covariance(
+                dm, normal_of, settings.jackknife_min_groups);
         return normal_of(dm).matrix.inverse();
     }
 

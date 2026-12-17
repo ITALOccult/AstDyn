@@ -27,6 +27,7 @@ DEST_OBSCODES = os.path.join(BASE, "observatories", "ObsCodes.txt")
 DEST_DE440S = os.path.join(BASE, "ephemerides", "de440s.bsp")
 DEST_SB441 = os.path.join(BASE, "ephemerides", "sb441-n16.bsp")
 DEST_DB = os.path.join(BASE, "database", "allnum.db")
+DEST_DEBIAS = os.path.join(BASE, "debias")
 CATALOGO_STELLE = os.path.expanduser(
     "~/.catalog/crossreference/gaia_dr3_occult_pro.db")
 
@@ -163,6 +164,27 @@ def fai_perturbers(contesto):
         return False
     installa(tmp, DEST_SB441)
     return True
+
+
+def stato_debias():
+    """(presente, descrizione) della tabella di debiasing Eggl 2020."""
+    bias = os.path.join(DEST_DEBIAS, "bias.dat")
+    if not os.path.exists(bias):
+        return False, ("assente — il fit (profilo italoccult) resta con il "
+                       "debiasing FCCT14 di AstDyS invece di quello di JPL.")
+    return True, umano(os.path.getsize(bias))
+
+
+def fai_debias(contesto):
+    """Scarica e installa bias.dat di Eggl et al. (2020)."""
+    from scarica_debias_jpl import installa as installa_debias
+    if os.path.exists(os.path.join(DEST_DEBIAS, "bias.dat")) \
+            and not contesto.forza:
+        dice("  debiasing Eggl 2020: gia' presente — "
+             "usare --force per riscaricare")
+        return True
+    dice("  debiasing dei cataloghi (JPL, Eggl 2020, ~10 MB compressi)")
+    return installa_debias(DEST_DEBIAS)
 
 
 # ------------------------------------------------------------------ cataloghi

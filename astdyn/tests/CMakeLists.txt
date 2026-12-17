@@ -45,6 +45,7 @@ add_executable(astdyn_unit_tests
     test_tess_sector_bias.cpp
     test_catalog_debiasing.cpp
     test_veres_weights.cpp
+    test_fit_profile.cpp
     test_astdys_orbit_fitter.cpp
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp

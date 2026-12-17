@@ -20,6 +20,8 @@ inline constexpr int STATION_WEIGHT_MIN_OBSERVATIONS = 20;
 /// ellipse came out half as wide as AstDyS's on the same observations; on
 /// the OWC events only 54% fell within 1 sigma of JPL's track (75% with 1).
 inline constexpr double STATION_FACTOR_MIN = 1.0;
+/// The minimum of release 4.2.1 (fit profile legacy).
+inline constexpr double STATION_FACTOR_MIN_LEGACY = 0.5;
 inline constexpr double STATION_FACTOR_MAX = 10.0;
 
 /**
@@ -29,10 +31,11 @@ inline constexpr double STATION_FACTOR_MAX = 10.0;
  * This is what a station-by-station weighting table such as Veres et al. (2017)
  * encodes, measured here on the object's own data. The spread is robust:
  * median(z^2) / 0.4549, the median of a chi-square with one degree of freedom,
- * so a few outliers do not inflate it. Clipped to [1, 10].
+ * so a few outliers do not inflate it. Clipped to [factor_min, 10].
  */
 std::map<std::string, double> station_sigma_factors(
-    const std::vector<ObservationResidual>& residuals);
+    const std::vector<ObservationResidual>& residuals,
+    double factor_min = STATION_FACTOR_MIN);
 
 /**
  * @brief Scale sigma_ra and sigma_dec by the observatory's factor. Observations

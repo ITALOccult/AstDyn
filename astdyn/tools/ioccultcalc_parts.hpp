@@ -2,6 +2,7 @@
 /// The pieces of ioccultcalc: options, bodies to load, outputs to write.
 
 #include <boost/program_options.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -78,6 +79,15 @@ po::options_description cli_options();
 Targets requested_targets(const CommandLine& cli);
 double requested_duration_days(const CommandLine& cli, double start_jd);
 SessionOptions session_options(const po::variables_map& vm);
+
+/// --fit-profile and the options of the single fit choices.
+void add_fit_options(po::options_description& desc);
+/// The fit choices of @p config with the command-line options added where
+/// @p file_config does not set the key (fit.profile first, then the single
+/// keys over it); nullopt when no fit option was given.
+std::optional<FitOptions> requested_fit_options(
+    const po::variables_map& vm, const core::IOCConfig& file_config,
+    const AstDynConfig& config);
 SearchSettings requested_search_settings(const CommandLine& cli,
                                          const SearchSettings& defaults,
                                          double mag_limit);

@@ -5,6 +5,7 @@
 #include "PythonDefaults.hpp"
 #include "PythonModules.hpp"
 #include "astdyn/AstDynEngine.hpp"
+#include "astdyn/pipeline/FitOptions.hpp"
 #include "astdyn/io/MPCParser.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/orbit_determination/CovariancePropagator.hpp"
@@ -101,9 +102,22 @@ void bind_covariance_propagator(py::module_& m) {
         .def("get_stm", &Covariance::get_stm);
 }
 
+void set_engine_fit_options(AstDynEngine& engine,
+                            const pipeline::FitOptions& options) {
+    AstDynConfig config = engine.config();
+    pipeline::apply_fit_options(options, config);
+    engine.set_config(config);
+}
+
 void bind_engine(py::module_& m) {
     py::class_<AstDynEngine>(m, "AstDynEngine")
         .def(py::init<>())
+        .def("load_config", &AstDynEngine::load_config)
+        .def("fit_options",
+             [](const AstDynEngine& engine) {
+                 return pipeline::fit_options_of(engine.config());
+             })
+        .def("set_fit_options", &set_engine_fit_options)
         .def("load_observations", &AstDynEngine::load_observations)
         .def("fit_orbit", &AstDynEngine::fit_orbit)
         .def("compute_ephemeris", &AstDynEngine::compute_ephemeris);

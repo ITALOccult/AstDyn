@@ -22,7 +22,7 @@ double median(std::vector<double> values) {
 }  // namespace
 
 std::map<std::string, double> station_sigma_factors(
-    const std::vector<ObservationResidual>& residuals) {
+    const std::vector<ObservationResidual>& residuals, double factor_min) {
     std::map<std::string, std::vector<double>> z_squared;
     for (const auto& r : residuals) {
         if (r.outlier) continue;
@@ -36,7 +36,7 @@ std::map<std::string, double> station_sigma_factors(
         if (values.size() < 2 * STATION_WEIGHT_MIN_OBSERVATIONS) continue;
         const double factor = std::sqrt(median(values) / CHI2_ONE_DOF_MEDIAN);
         factors[code] =
-            std::clamp(factor, STATION_FACTOR_MIN, STATION_FACTOR_MAX);
+            std::clamp(factor, factor_min, STATION_FACTOR_MAX);
     }
     return factors;
 }

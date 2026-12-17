@@ -7,11 +7,13 @@
 
 #include "astdyn/observations/NightWeighting.hpp"
 #include "astdyn/observations/StationWeightTable.hpp"
+#include "astdyn/orbit_determination/StationWeights.hpp"
 #include "astdyn/astrometry/OccultationLogic.hpp"
 #include "astdyn/close_approach/CloseApproach.hpp"
 #include "astdyn/core/Enums.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/orbit_determination/GroupWeighting.hpp"
+#include "astdyn/orbit_determination/GroupWeightingConstants.hpp"
 #include "astdyn/orbit_determination/STMSettings.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
 
@@ -28,8 +30,45 @@ namespace astdyn {
 /// "de441.bsp"
 std::string resolve_default_ephemeris_path();
 
+/// Preset of every choice of the orbit fit (key fit.profile, option
+/// --fit-profile); the single diffcorr.* keys, when given, override it.
+enum class FitProfile {
+    /// The treatment measured against the observed conjunctions of 20
+    /// Occult4 events of 2026: Gaia FPR astrometry, JPL night weights with
+    /// the station floor, Eggl 2020 debiasing, jackknife covariance, Carpino
+    /// rejection that leaves the Gaia observations alone.
+    ITALOCCULT,
+    /// The fit of release 4.2.1, results unchanged.
+    LEGACY
+};
+
+/// Where the Gaia FPR astrometry of the fit comes from (diffcorr.gaia_fpr).
+enum class GaiaFprSource {
+    OFF,        ///< none
+    COMPANION,  ///< only <stem>_gaia_fpr.csv beside the .rwo (4.2)
+    ARCHIVE     ///< that file, else the cache, else the Gaia archive
+};
+
+/// Star catalogue debiasing of the observations (diffcorr.catalog_debiasing).
+enum class CatalogDebiasing {
+    FCCT14,    ///< AstDyS's, already in the .rwo (Farnocchia et al. 2015)
+    EGGL2020,  ///< JPL's (Eggl et al. 2020), table bias.dat
+    NONE       ///< the FCCT14 bias of the .rwo added back
+};
+
+/// bias.dat of Eggl et al. (2020) unless diffcorr.catalog_debiasing names
+/// another file (ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2018.tgz).
+inline constexpr const char* DEFAULT_EGGL2020_TABLE =
+    "~/.ioccultcalc/debias/bias.dat";
+
+/// Where the downloaded Gaia FPR astrometry is kept (diffcorr.gaia_fpr_cache).
+inline constexpr const char* DEFAULT_GAIA_FPR_CACHE = "~/.ioccultcalc/gaia_fpr";
+
 /**
  * @brief Configuration for OrbFit engine
+ *
+ * The fit_* defaults are those of FitProfile::ITALOCCULT;
+ * apply_fit_profile() (FitProfile.hpp) sets either preset.
  */
 struct AstDynConfig {
     // Propagation settings
@@ -72,34 +111,59 @@ struct AstDynConfig {
                                  ///< (0 = usa quella corrente)
     bool fit_batch_deweighting = true;  ///< sigma * sqrt(N/4) per N > 4
                                         ///< osservazioni per notte (Veres 2017)
+    /// Preset the fit_* choices below came from (fit.profile).
+    FitProfile fit_profile = FitProfile::ITALOCCULT;
+    /// Gaia FPR astrometry added to the .rwo and MPC observations
+    /// (diffcorr.gaia_fpr: off, companion, archive).
+    GaiaFprSource fit_gaia_fpr = GaiaFprSource::ARCHIVE;
+    /// Cache of the downloaded Gaia FPR files (diffcorr.gaia_fpr_cache).
+    std::string fit_gaia_fpr_cache_dir = DEFAULT_GAIA_FPR_CACHE;
     /// Errors shared by the observations of one night (diffcorr.
     /// night_weighting: veres, jpl, astdys, correlated). Only with
-    /// fit_batch_deweighting on. The default keeps the results of 4.2.
+    /// fit_batch_deweighting on.
     observations::NightWeightingModel fit_night_weighting =
-        observations::NightWeightingModel::VERES_ON_INPUT;
+        observations::NightWeightingModel::JPL;
+    /// Sigmas raised to the residual scatter of their station once the
+    /// night model removed AstDyS's night factor (diffcorr.station_floor).
+    bool fit_station_floor = true;
     /// Second pass with weights measured on groups of observations
     /// (diffcorr.group_weighting: off, k, k_block, k_block_bias).
     orbit_determination::GroupWeightingMode fit_group_weighting =
         orbit_determination::GroupWeightingMode::OFF;
     /// Covariance of the fit from the jackknife over groups of observations
     /// instead of the formal one (diffcorr.covariance: formal, jackknife).
-    bool fit_jackknife_covariance = false;
+    bool fit_jackknife_covariance = true;
+    /// Fewer groups than this and the covariance stays the formal one
+    /// (diffcorr.jackknife_min_groups).
+    int fit_jackknife_min_groups =
+        orbit_determination::group_weighting::MIN_JACKKNIFE_GROUPS;
     /// Rejection of Carpino et al. (2003), as JPL and AstDyS, in place of
     /// the ramp (diffcorr.outlier_rejection: ramp, carpino); the group
     /// weighting always uses it.
-    bool fit_carpino_rejection = false;
+    bool fit_carpino_rejection = true;
+    /// The Carpino rejection leaves the Gaia FPR observations in
+    /// (diffcorr.carpino_keeps_gaia): their mas sigmas put ~430 of them over
+    /// the threshold on (316) Goberta, and the track 53 km off.
+    bool fit_carpino_keeps_gaia_fpr = true;
     /// Table of the TESS sector biases removed from the C57 observations
     /// before the fit (diffcorr.tess_sector_bias); empty: none.
     std::string fit_tess_sector_bias_file;
-    /// bias.dat of the JPL catalogue debiasing (Eggl et al. 2020) used in
-    /// place of FCCT14 (diffcorr.catalog_debiasing); empty: FCCT14.
-    std::string fit_catalog_debiasing_file;
+    /// Catalogue debiasing (diffcorr.catalog_debiasing: fcct14, eggl2020,
+    /// none, or the path of a bias.dat, which means eggl2020 with it).
+    CatalogDebiasing fit_catalog_debiasing = CatalogDebiasing::EGGL2020;
+    /// bias.dat of the eggl2020 debiasing; when it is missing the fit keeps
+    /// FCCT14 and says so.
+    std::string fit_catalog_debiasing_file = DEFAULT_EGGL2020_TABLE;
     /// Sigmas of Veres et al. (2017), as JPL, in place of the .rwo ones
     /// and of the station floors (diffcorr.station_sigmas: astdys,
     /// veres2017).
     bool fit_veres2017_sigmas = false;
     bool fit_station_weights =
         true;  ///< secondo passaggio con pesi per stazione dai residui
+    /// Smallest factor of those weights (diffcorr.station_weight_min): 1,
+    /// they only widen the sigmas; 0.5 in release 4.2.1 (profile legacy).
+    double fit_station_weight_min =
+        orbit_determination::STATION_FACTOR_MIN;
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
     /// e fit_station_weights spenti per avere i pesi a priori del .rwo.

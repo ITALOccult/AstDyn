@@ -14,8 +14,6 @@ namespace astdyn::observations {
 
 namespace {
 
-const std::string GAIA_OBSERVATORY_CODE = "258";
-
 using Record = std::map<std::string, std::string>;
 
 std::vector<std::string> split_csv(const std::string& line) {
@@ -55,7 +53,7 @@ math::Vector3<core::GCRF, physics::Distance> gaia_position(const Record& r) {
 OpticalObservation to_observation(const Record& r,
                                   int observations_in_transit) {
     OpticalObservation obs;
-    obs.observatory_code = GAIA_OBSERVATORY_CODE;
+    obs.observatory_code = GAIA_FPR_STATION;
     obs.object_designation =
         r.count("number_mp") ? r.at("number_mp") : std::string();
     obs.time = time::EpochUTC::from_jd(JD_J2010_UTC + number(r, "epoch_utc"));

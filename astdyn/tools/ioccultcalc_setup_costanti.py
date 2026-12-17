@@ -46,7 +46,11 @@ OPZIONI_AZIONE = (
     ("--obscodes", "codici osservatorio MPC"),
     ("--ephemerides", "effemeridi planetarie (31 MB)"),
     ("--perturbers", "perturbatori asteroidali (645 MB)"),
+    ("--debias", "debiasing dei cataloghi di JPL, Eggl 2020 (37 MB)"),
     ("--catalog", "catalogo asteroidi"),
     ("--packages", "pacchetti distribuiti (catalogo stellare)"),
     ("--essential", "il minimo per un sistema funzionante"),
 )
+
+# debias_2018.tgz di JPL e' di 10 MB: su linee lente servono minuti.
+TIMEOUT_DEBIAS_S = 600

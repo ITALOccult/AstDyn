@@ -5,6 +5,7 @@
 #include "astdyn/AstDynEngine.hpp"
 
 #include "astdyn/AstDynEngineDefaults.hpp"
+#include "astdyn/FitProfile.hpp"
 #include "astdyn/observations/VeresWeights.hpp"
 
 #include <iostream>
@@ -85,26 +86,66 @@ void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
 
 namespace {
 
-/// Sigmas, debiasing, rejection and covariance of the fit (diffcorr.*).
-void load_observation_treatment_options(const core::IOCConfig& ioc,
-                                        AstDynConfig& c) {
-    c.fit_veres2017_sigmas = observations::is_veres2017_sigmas_named(
-        ioc.get<std::string>("diffcorr.station_sigmas", "astdys"));
-    c.fit_catalog_debiasing_file = ioc.get<std::string>(
-        "diffcorr.catalog_debiasing", c.fit_catalog_debiasing_file);
-    c.fit_tess_sector_bias_file = ioc.get<std::string>(
-        "diffcorr.tess_sector_bias", c.fit_tess_sector_bias_file);
+/// Source and cache of the Gaia FPR astrometry (diffcorr.gaia_fpr*).
+void load_gaia_fpr_options(const core::IOCConfig& ioc, AstDynConfig& c) {
+    if (ioc.has("diffcorr.gaia_fpr"))
+        c.fit_gaia_fpr = gaia_fpr_source_named(
+            ioc.get<std::string>("diffcorr.gaia_fpr", ""));
+    c.fit_gaia_fpr_cache_dir = ioc.get<std::string>(
+        "diffcorr.gaia_fpr_cache", c.fit_gaia_fpr_cache_dir);
+}
+
+/// Covariance and rejection of the fit (diffcorr.*).
+void load_covariance_and_rejection(const core::IOCConfig& ioc,
+                                   AstDynConfig& c) {
     if (ioc.has("diffcorr.outlier_rejection"))
         c.fit_carpino_rejection =
             orbit_determination::is_carpino_rejection_named(
                 ioc.get<std::string>("diffcorr.outlier_rejection", ""));
+    c.fit_carpino_keeps_gaia_fpr = ioc.get<bool>(
+        "diffcorr.carpino_keeps_gaia", c.fit_carpino_keeps_gaia_fpr);
     if (ioc.has("diffcorr.covariance"))
         c.fit_jackknife_covariance =
             orbit_determination::is_jackknife_covariance_named(
                 ioc.get<std::string>("diffcorr.covariance", ""));
+    c.fit_jackknife_min_groups = ioc.get<int>("diffcorr.jackknife_min_groups",
+                                              c.fit_jackknife_min_groups);
+}
+
+/// Sigmas, debiasing, rejection and covariance of the fit (diffcorr.*).
+void load_observation_treatment_options(const core::IOCConfig& ioc,
+                                        AstDynConfig& c) {
+    if (ioc.has("diffcorr.station_sigmas"))
+        c.fit_veres2017_sigmas = observations::is_veres2017_sigmas_named(
+            ioc.get<std::string>("diffcorr.station_sigmas", ""));
+    if (ioc.has("diffcorr.catalog_debiasing"))
+        select_catalog_debiasing(
+            ioc.get<std::string>("diffcorr.catalog_debiasing", ""), c);
+    c.fit_tess_sector_bias_file = ioc.get<std::string>(
+        "diffcorr.tess_sector_bias", c.fit_tess_sector_bias_file);
+    c.fit_station_floor =
+        ioc.get<bool>("diffcorr.station_floor", c.fit_station_floor);
+    c.fit_station_weight_min = ioc.get<double>("diffcorr.station_weight_min",
+                                               c.fit_station_weight_min);
+    load_gaia_fpr_options(ioc, c);
+    load_covariance_and_rejection(ioc, c);
 }
 
 }  // namespace
+
+void read_fit_choices(const core::IOCConfig& ioc, AstDynConfig& c) {
+    // The preset first: the single keys below override what they name.
+    if (ioc.has("fit.profile"))
+        apply_fit_profile(
+            fit_profile_named(ioc.get<std::string>("fit.profile", "")), c);
+    if (ioc.has("diffcorr.night_weighting"))
+        c.fit_night_weighting = observations::night_weighting_model_named(
+            ioc.get<std::string>("diffcorr.night_weighting", ""));
+    if (ioc.has("diffcorr.group_weighting"))
+        c.fit_group_weighting = orbit_determination::group_weighting_mode_named(
+            ioc.get<std::string>("diffcorr.group_weighting", ""));
+    load_observation_treatment_options(ioc, c);
+}
 
 void AstDynEngine::load_observation_weight_options(
     const core::IOCConfig& ioc) {
@@ -117,13 +158,7 @@ void AstDynEngine::load_observation_weight_options(
     c.fit_station_weight_table_factor =
         ioc.get<double>("diffcorr.station_weight_table_factor",
                         c.fit_station_weight_table_factor);
-    if (ioc.has("diffcorr.night_weighting"))
-        c.fit_night_weighting = observations::night_weighting_model_named(
-            ioc.get<std::string>("diffcorr.night_weighting", ""));
-    if (ioc.has("diffcorr.group_weighting"))
-        c.fit_group_weighting = orbit_determination::group_weighting_mode_named(
-            ioc.get<std::string>("diffcorr.group_weighting", ""));
-    load_observation_treatment_options(ioc, c);
+    read_fit_choices(ioc, c);
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {

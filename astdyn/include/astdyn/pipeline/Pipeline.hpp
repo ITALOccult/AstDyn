@@ -23,6 +23,7 @@
  */
 
 #include "astdyn/pipeline/Session.hpp"
+#include "astdyn/pipeline/FitOptions.hpp"
 #include "astdyn/pipeline/Inputs.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
 #include "astdyn/pipeline/AsteroidPhysics.hpp"

@@ -13,6 +13,7 @@
 
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/core/Dimensions.hpp"
+#include "astdyn/observations/GaiaSSOConstants.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorDesign.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSettings.hpp"
@@ -138,17 +139,21 @@ inline void remove_sector_biases(
 
 /// Carpino et al. (2003): reject over CARPINO_REJECT_CHI2, take back a
 /// rejected observation under CARPINO_RECOVER_CHI2; the gap between the
-/// two keeps an observation from flipping at every iteration.
+/// two keeps an observation from flipping at every iteration. With
+/// @p keeps_gaia_fpr the Gaia FPR observations are never rejected.
 inline void flag_carpino_outliers(
     std::vector<ObservationResidual>& residuals,
-    const std::vector<ObservationResidual>& previous) {
+    const std::vector<ObservationResidual>& previous, bool keeps_gaia_fpr) {
     const bool has_previous = previous.size() == residuals.size();
     for (size_t i = 0; i < residuals.size(); ++i) {
         const bool was_rejected = has_previous && previous[i].outlier;
         const double limit = was_rejected
                                  ? group_weighting::CARPINO_RECOVER_CHI2
                                  : group_weighting::CARPINO_REJECT_CHI2;
-        residuals[i].outlier = residuals[i].chi_squared > limit;
+        const bool is_exempt =
+            keeps_gaia_fpr &&
+            residuals[i].observatory_code == observations::GAIA_FPR_STATION;
+        residuals[i].outlier = !is_exempt && residuals[i].chi_squared > limit;
     }
 }
 

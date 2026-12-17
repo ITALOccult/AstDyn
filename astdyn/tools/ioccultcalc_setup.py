@@ -20,6 +20,7 @@ Uso:
     ioccultcalc_setup.py --ephemerides    # effemeridi planetarie (31 MB)
     ioccultcalc_setup.py --perturbers     # perturbatori asteroidali (645 MB)
     ioccultcalc_setup.py --catalog        # catalogo asteroidi (delega)
+    ioccultcalc_setup.py --debias         # debiasing Eggl 2020 del fit
     ioccultcalc_setup.py --essential      # il minimo per un sistema funzionante
     ioccultcalc_setup.py --force ...      # riscarica anche se presente
 """
@@ -31,10 +32,12 @@ from ioccultcalc_setup_costanti import DESCRIZIONE, OPZIONI_AZIONE
 from ioccultcalc_setup_dati import (
     BASE,
     fai_catalogo,
+    fai_debias,
     fai_ephemerides,
     fai_obscodes,
     fai_perturbers,
     stato_catalogo,
+    stato_debias,
     stato_ephem,
     stato_obscodes,
     stato_perturbers,
@@ -50,6 +53,7 @@ VOCI = (
     ("catalogo asteroidi", stato_catalogo, "--catalog", True),
     ("catalogo stellare", stato_stelle, "--packages", True),
     ("perturbatori asteroidali", stato_perturbers, "--perturbers", False),
+    ("debiasing Eggl 2020", stato_debias, "--debias", False),
 )
 
 
@@ -105,6 +109,7 @@ def operazioni(args):
     richieste = ((args.obscodes, fai_obscodes),
                  (args.ephemerides, fai_ephemerides),
                  (args.perturbers, fai_perturbers),
+                 (args.debias, fai_debias),
                  (args.catalog, fai_catalogo),
                  (args.packages, fai_packages))
     return [operazione for scelta, operazione in richieste if scelta]

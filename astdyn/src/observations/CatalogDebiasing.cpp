@@ -104,12 +104,16 @@ std::optional<CatalogCorrection> JplCatalogDebiasing::correction(
         v[DEC_OFFSET] + years * v[DEC_DRIFT] / MAS_PER_ARCSEC};
 }
 
+void restore_catalog_bias(OpticalObservation& obs) {
+    move(obs, -obs.catalog_bias_ra_arcsec, -obs.catalog_bias_dec_arcsec);
+    obs.catalog_bias_ra_arcsec = obs.catalog_bias_dec_arcsec = 0.0;
+}
+
 int JplCatalogDebiasing::debias(
     std::vector<OpticalObservation>& observations) const {
     int debiased = 0;
     for (auto& obs : observations) {
-        move(obs, -obs.catalog_bias_ra_arcsec, -obs.catalog_bias_dec_arcsec);
-        obs.catalog_bias_ra_arcsec = obs.catalog_bias_dec_arcsec = 0.0;
+        restore_catalog_bias(obs);
         const auto c = correction(obs.catalog_letter, obs.ra.to_rad(),
                                   obs.dec.to_rad(), obs.time.mjd());
         if (!c) continue;

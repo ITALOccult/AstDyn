@@ -131,6 +131,7 @@ po::options_description cli_options() {
     add_catalog_options(desc);
     add_offline_data_options(desc);
     add_mpc_options(desc);
+    add_fit_options(desc);
     return desc;
 }
 

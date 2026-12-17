@@ -21,8 +21,10 @@
 
 #include "astdyn/AstDynEngine.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
+#include "astdyn/pipeline/FitOptions.hpp"
 
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace astdyn::pipeline {
@@ -42,6 +44,9 @@ struct SessionOptions {
     /// Never go on line: every network access becomes io::OfflineModeError.
     bool is_offline = false;
     bool is_verbose = true;
+    /// Choices of the orbit fit; when set they replace those of the
+    /// configuration file (fit.profile and the diffcorr.* keys).
+    std::optional<FitOptions> fit;
 };
 
 /**
@@ -67,6 +72,12 @@ public:
         return planetary_ephemeris_;
     }
     [[nodiscard]] bool is_offline() const { return is_offline_; }
+
+    /// Replaces every choice of the orbit fit (see FitOptions).
+    void set_fit_options(const FitOptions& options);
+    [[nodiscard]] FitOptions fit_options() const {
+        return fit_options_of(engine_.config());
+    }
 
 private:
     AstDynEngine engine_;

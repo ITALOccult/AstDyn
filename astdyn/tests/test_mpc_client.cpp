@@ -193,12 +193,15 @@ TEST_F(MpcClientTest, OrbitRefinedWithNewObservationsIsItaloccult) {
     const std::string rwo = (folder / "820987.rwo").string();
     fs::copy_file(astdys_rwo, rwo);
     const auto orbit = pipeline::load_orbit_eq1(fixture("820987.eq1"));
-    const auto on_rwo_only = pipeline::refine_orbit(orbit, rwo, {});
+    // No Gaia file beside the .rwo, and no archive: the test stays off line.
+    AstDynConfig config;
+    config.fit_gaia_fpr = GaiaFprSource::COMPANION;
+    const auto on_rwo_only = pipeline::refine_orbit(orbit, rwo, config);
     ASSERT_TRUE(client_with("get_obs_820987.json")
                     .save_observations("820987",
                                        (folder / "820987.mpc").string())
                     .has_value());
-    const auto on_both = pipeline::refine_orbit(orbit, rwo, {});
+    const auto on_both = pipeline::refine_orbit(orbit, rwo, config);
     ASSERT_TRUE(on_rwo_only.has_value());
     ASSERT_TRUE(on_both.has_value());
     EXPECT_EQ(orbit.source, "AstDyn");

@@ -63,6 +63,7 @@ Session::Session(const SessionOptions& options)
     else
         engine_.load_config(options.config_file);
     apply_ephemeris_overrides(options, engine_);
+    if (options.fit) set_fit_options(*options.fit);
     if (is_offline_)
         require_readable_file(engine_.config().ephemeris_file,
                               "planetary ephemeris");
@@ -72,6 +73,12 @@ Session::Session(const SessionOptions& options)
     ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
     planetary_ephemeris_ =
         std::make_shared<ephemeris::PlanetaryEphemeris>(provider);
+}
+
+void Session::set_fit_options(const FitOptions& options) {
+    AstDynConfig config = engine_.config();
+    apply_fit_options(options, config);
+    engine_.set_config(config);
 }
 
 std::string default_planetary_ephemeris_path() {

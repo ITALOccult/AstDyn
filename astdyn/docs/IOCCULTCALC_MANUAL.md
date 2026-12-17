@@ -222,6 +222,8 @@ ioccultcalc --conf vesta.yaml
 | `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc`, their ADES uncertainties in `<dir>/<id>.rms`, and stop (§8.5) |
 | `--observations-since <date>` | with `--download-observations`: only those made since this date (YYYY-MM-DD, UTC) |
 | `--update-observatories[=<file>]` | update the MPC observatory codes and stop (§2.2) |
+| `--fit-profile <name>` | every choice of the orbit fit: `italoccult` (default) or `legacy` (§8.0) |
+| `--gaia-fpr`, `--night-weighting`, `--station-floor`, `--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`, `--outlier-rejection`, `--carpino-keeps-gaia`, `--group-weighting`, `--gaia-fpr-cache` | one choice of the fit each, as the `diffcorr.*` key of the same name (`--fit-covariance`: `diffcorr.covariance`, since `--covariance` is the covariance file) (§8.0) |
 
 Where a setting exists in both places, the configuration file takes precedence
 over the command line, which in turn takes precedence over the legacy flat keys.
@@ -541,6 +543,63 @@ orbit is refined by weighted least squares; **the fitted orbit replaces the
 starting one only if the fit converges.** A failed fit leaves the original orbit
 untouched and says so, so a bad fit can never silently degrade a good orbit.
 
+### 8.0 The fit profile: `italoccult` (default) and `legacy`
+
+Every choice of the fit — where the Gaia astrometry comes from, the weights,
+the catalogue debiasing, the covariance, the rejection of outliers — is a
+key of its own (§8.3–8.4 and Appendix A). `fit.profile` sets all of them at
+once; a single key, when given, overrides the profile.
+
+```yaml
+fit:
+  profile: italoccult     # default; legacy = the fit of release 4.2.1
+diffcorr:
+  enabled: true
+  covariance: formal      # one choice changed, the rest from the profile
+```
+
+| choice | key | `italoccult` (default) | `legacy` |
+|---|---|---|---|
+| Gaia FPR astrometry | `diffcorr.gaia_fpr` | `archive`: beside the `.rwo`, else cache, else downloaded (§8.3bis) | `companion`: only beside the `.rwo` |
+| night weights | `diffcorr.night_weighting` | `jpl` | `veres` |
+| station floor | `diffcorr.station_floor` | `true` | `true` (no effect with `veres`) |
+| smallest factor of the station weights | `diffcorr.station_weight_min` | `1` (they only widen the sigmas, §8.3ter) | `0.5` |
+| catalogue debiasing | `diffcorr.catalog_debiasing` | `eggl2020` | `fcct14` |
+| covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
+| outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
+| Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
+| group weights | `diffcorr.group_weighting` | `off` | `off` |
+
+On the command line `--fit-profile italoccult|legacy` and one option per key
+(`--gaia-fpr`, `--night-weighting`, `--station-floor on|off`,
+`--station-weight-min`,
+`--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`,
+`--outlier-rejection`, `--carpino-keeps-gaia on|off`, `--group-weighting`,
+`--gaia-fpr-cache`) do the same; as for every option, a key set in the
+configuration file wins over the command line.
+
+**Why these defaults.** The profile was chosen on the observed geocentric
+conjunctions of 20 occultations of 2026 in Occult4's archive
+(`Asteroid~Observations.xml`), each orbit fitted on the observations up to the
+day before the event:
+
+- Gaia FPR is what matters most. On the same 8 events, with JPL night weights
+  and the floor, the median cross-track error went from 19.1 km without Gaia
+  to 1.0 km with it, the along-track one from 36.5 to 8.1 km.
+- With Gaia, the treatments differ little in the centre of the track: median
+  |cross-track| 1.5–1.7 km, |along-track| 6.4–6.9 km over the 20 events.
+- Only the jackknife covariance describes the errors: 80% of the events within
+  1σ across the track and 70% along it (95% and 95% within 2σ), against 20–35%
+  along the track with the formal covariance.
+- On (316) Goberta the Carpino rejection set aside about 430 Gaia observations
+  (χ² over 8 with sigmas of a few mas) and the track moved 53 km off the
+  chords: hence `carpino_keeps_gaia`.
+
+`legacy` gives the results of release 4.2.1 bit for bit (checked on (9091)
+and (420248) against the 4.2.1 build). The corrections of the weights that came
+after 4.2.1 (§8.3, §8.3ter) are off in it, and each can be switched on with its
+own key.
+
 ### 8.1 What the fit does
 
 Each iteration computes residuals between observed and predicted positions,
@@ -616,8 +675,8 @@ counts those nights twice, while the newer MPC observations are counted once.
 
 | value | sigmas it starts from | night factor |
 |---|---|---|
-| `veres` (default) | as read, `.rwo` night factor included | √(N/4) for N > 4, UTC day |
-| `jpl` | `.rwo` divided by √N | √(N/4) for N > 4, local night (JPL, Vereš 2017) |
+| `veres` (profile `legacy`) | as read, `.rwo` night factor included | √(N/4) for N > 4, UTC day |
+| `jpl` (default) | `.rwo` divided by √N | √(N/4) for N > 4, local night (JPL, Vereš 2017) |
 | `astdys` | `.rwo` divided by √N | √N, UTC day: every night worth one observation |
 | `correlated` | `.rwo` divided by √N | √(1 + (N − 1) ρ), local night |
 
@@ -634,10 +693,11 @@ residuals, otherwise all years together). Without this floor, once AstDyS's
 night factor is removed the TESS points (C57) keep about 0.55″ against a real
 scatter of 1–3″: on (89776) and (33272) the 3-sigma rejection then dropped
 120–150 of them and moved the orbit by 80–120 km. With `veres` the scatter is
-not computed and the results do not change.
+not computed and the results do not change. `diffcorr.station_floor: false`
+turns the floor off (default `true`).
 
-The default keeps the results of AstDyn 4.2 until the other models are checked
-on the OWC events.
+`jpl` is the default of the `italoccult` profile (§8.0); `veres` is the
+model of the `legacy` profile.
 
 ### 8.3ter Weights per observatory
 
@@ -654,6 +714,8 @@ a priori sigmas, so they were halved and the ellipse came out about half as
 wide as AstDyS's on the same observations. On Hristo Pavlov's OWC events only
 54% of the tracks fell within 1σ of JPL's; with the floor at 1, 75% did (24
 events with newer MPC observations).
+The minimum is the key `diffcorr.station_weight_min` (`--station-weight-min`):
+1 by default, 0.5 in the `legacy` profile, which gives the results of 4.2.1.
 
 On (316) Goberta it moves the orbit 2 mas towards JPL's (16 → 14 mas at the
 July 2026 event); on (3930) it changes nothing measurable. The rest of the
@@ -713,8 +775,9 @@ the converged orbit, so no refit is needed. The formal covariance
 shared by a station or a sector make it too small, and the jackknife
 measures how much the orbit really depends on any one source. With fewer
 than 10 groups the spread cannot fill the six dimensions of the state and
-the covariance stays the formal one. `formal` (default) keeps the inverse of
-the normal matrix.
+the covariance stays the formal one; `diffcorr.jackknife_min_groups` changes
+that threshold (default 10). `jackknife` is the default (§8.0); `formal`
+keeps the inverse of the normal matrix.
 
 ### 8.3sexies TESS sector bias
 
@@ -732,13 +795,16 @@ deal with. Empty (default): no correction.
 Three keys bring the treatment of the observations close to JPL's; each
 can be used alone.
 
-`diffcorr.catalog_debiasing` names the `bias.dat` table of Eggl et al.
+`diffcorr.catalog_debiasing` is `eggl2020` (default), `fcct14` (profile
+`legacy`), `none` (the FCCT14 bias of the `.rwo` added back) or the path of
+a `bias.dat`. `eggl2020` reads `~/.ioccultcalc/debias/bias.dat`, installed by
+`ioccultcalc_setup.py --debias` (or `tools/scarica_debias_jpl.py`); when it
+is missing the fit keeps FCCT14 and says so. The table is that of Eggl et al.
 (2020, Icarus 339), from `ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2018.tgz`:
 offsets and proper motions of 26 star catalogues from Gaia DR2 on a
 HEALPix grid (NSIDE 64, RING ordering). The FCCT14 debiasing of the .rwo
 (§8.3) is added back and this one subtracted, by the catalogue letter of
 each observation; catalogues not in the table (Gaia) stay as they are.
-Empty (default): FCCT14.
 
 `diffcorr.station_sigmas: veres2017` gives every observation JPL's a
 priori sigma (Veres et al. 2017, Icarus 296, Tables 2-5): station values
@@ -749,21 +815,37 @@ observations. It replaces the .rwo sigmas and the station floors; the
 night factor of the night model stays. `astdys` (default) keeps the .rwo
 sigmas.
 
-`diffcorr.outlier_rejection: carpino` rejects as Carpino et al. (2003),
-with a recovery threshold below the rejection one, instead of the ramp of
-§8.3 (`ramp`, default). The group weighting (§8.3quater) always uses it.
+`diffcorr.outlier_rejection: carpino` (default) rejects as Carpino et al.
+(2003), with a recovery threshold below the rejection one, instead of the
+ramp of §8.4 (`ramp`, profile `legacy`). The group weighting (§8.3quater)
+always uses it. With `diffcorr.carpino_keeps_gaia: true` (default) it never
+sets aside a Gaia FPR observation (code 258): their sigmas of a few mas put
+their χ² over the threshold as soon as the rest of the orbit is a few mas
+off, and on (316) Goberta it set aside about 430 of them.
 
 ### 8.3bis Gaia astrometry
 
 Gaia's asteroid astrometry (Focused Product Release, table
 `gaiafpr.sso_observation`) is distributed neither by the MPC nor by AstDyS, but
-JPL uses it. Download it next to the `.rwo`:
+JPL uses it. With `diffcorr.gaia_fpr: archive` (default) the fit of a numbered
+asteroid takes it from `<observations_dir>/<id>_gaia_fpr.csv` when that file
+exists, else from the cache `~/.ioccultcalc/gaia_fpr/<id>_gaia_fpr.csv`
+(`diffcorr.gaia_fpr_cache`), and downloads it there from the Gaia archive the
+first time. The FPR is a closed release: a cached file is never downloaded
+again, and an asteroid without FPR observations is cached as an empty table.
+In off-line mode, with nothing in the cache, the fit goes on without Gaia and
+says so. `companion` (profile `legacy`) reads only the file beside the `.rwo`,
+`off` never uses Gaia. Gaia records already in the `.rwo` or `.mpc` at the
+epoch of an FPR one are replaced by it. When Gaia observations are used the
+orbit is no longer AstDyS's and its source becomes `ITALOccult` (§8.5).
+
+The file can also be downloaded by hand:
 
 ```bash
 python3 tools/scarica_gaia_sso.py 3930 ~/campaigns/obs   # -> 3930_gaia_fpr.csv
 ```
 
-and the fit picks it up from `<observations_dir>/<id>_gaia_fpr.csv`. Each record
+The reading is the same either way. Each record
 is reduced from Gaia's own position, with its full (α*, δ) covariance: a transit
 measures to ~2 mas along the scan and ~500 mas across it, a correlation of
 −0.99999 that independent sigmas would throw away. The systematic error, common
@@ -775,9 +857,11 @@ away, and the published AstDyS orbit 55 km.
 
 ### 8.4 Outlier rejection
 
-Observations whose residuals exceed a threshold are rejected. The threshold
-tightens progressively from `outlier_max_sigma` to `outlier_min_sigma` over
-`outlier_ramp_steps` iterations.
+With `diffcorr.outlier_rejection: ramp` (profile `legacy`; the default is
+Carpino's rejection, §8.3septies) observations whose residuals exceed a
+threshold are rejected. The threshold tightens progressively from
+`outlier_max_sigma` to `outlier_min_sigma` over `outlier_ramp_steps`
+iterations.
 
 On asteroid 433 Eros, with 16 324 observations going back to 1893, this removes
 around 700 aberrant measurements regardless of the arc used — and the RMS
@@ -792,8 +876,9 @@ determination:
 
 ### 8.5 Covariance and the error ellipse
 
-With `compute_covariance: true` the formal covariance `(AᵀWA)⁻¹` from the fit
-**replaces** the covariance imported from the AstDyS elements. Orbit and
+With `compute_covariance: true` the covariance from the fit — the jackknife one
+by default (§8.3quinquies), the formal `(AᵀWA)⁻¹` with `diffcorr.covariance:
+formal` — **replaces** the covariance imported from the AstDyS elements. Orbit and
 uncertainty then both come from the same solution.
 
 The two stay coupled: a converged fit contributes both, a failed fit neither.
@@ -1271,6 +1356,12 @@ and a courtesy delay between requests.
 | `yarkovsky.enabled` | bool | false |
 | `yarkovsky.a2` | double | — |
 
+### fit
+
+| key | type | default | meaning |
+|-----|------|---------|---------|
+| `profile` | string | italoccult | every choice of the orbit fit at once: `italoccult` or `legacy` (release 4.2.1); the `diffcorr.*` keys override it (§8.0) |
+
 ### diffcorr
 
 | key | type | default | meaning |
@@ -1290,14 +1381,20 @@ and a courtesy delay between requests.
 | `outlier_ramp_steps` | int | 3 | iterations over which it tightens |
 | `light_time` | bool | true | light-time delay |
 | `batch_deweighting` | bool | true | σ·√(N/4) for N > 4 observations per night and site (§8.3) |
-| `night_weighting` | string | veres | night model: `veres`, `jpl`, `astdys`, `correlated` (§8.3) |
+| `night_weighting` | string | jpl | night model: `veres`, `jpl`, `astdys`, `correlated` (§8.3) |
+| `station_floor` | bool | true | sigmas not below the scatter of their station (§8.3) |
+| `station_weight_min` | double | 1 | smallest factor of the station weights of the second pass: 1, they only widen the sigmas; 0.5 in 4.2.1 and in the `legacy` profile (§8.3ter) |
+| `gaia_fpr` | string | archive | Gaia FPR astrometry: `archive`, `companion`, `off` (§8.3bis) |
+| `gaia_fpr_cache` | string | ~/.ioccultcalc/gaia_fpr | cache of the downloaded Gaia FPR files (§8.3bis) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
-| `covariance` | string | formal | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
+| `covariance` | string | jackknife | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
+| `jackknife_min_groups` | int | 10 | fewer groups: formal covariance (§8.3quinquies) |
 | `tess_sector_bias` | string | (empty) | CSV table of TESS sector biases removed before the fit (§8.3sexies) |
-| `catalog_debiasing` | string | (empty) | `bias.dat` of the JPL debiasing (Eggl et al. 2020) in place of FCCT14 (§8.3septies) |
+| `catalog_debiasing` | string | eggl2020 | `eggl2020`, `fcct14`, `none`, or the path of a `bias.dat` (§8.3septies) |
 | `station_sigmas` | string | astdys | a priori sigmas: `astdys` (.rwo) or `veres2017` (JPL) (§8.3septies) |
-| `outlier_rejection` | string | ramp | `ramp` or `carpino` (§8.3septies) |
+| `outlier_rejection` | string | carpino | `ramp` or `carpino` (§8.3septies) |
+| `carpino_keeps_gaia` | bool | true | the Carpino rejection never sets aside Gaia FPR (§8.3septies) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 
