@@ -44,7 +44,7 @@ While numerical integrators provide the "engine" for propagation, the equations 
 
 \begin{enumerate}
     \item \textbf{Cowell's Method}: The most direct approach, where the full equations of motion $\ddot{\mathbf{r}} = \mathbf{a}_{\text{total}}$ are integrated in Cartesian coordinates. It is the default mode in AstDyn due to its flexibility and lack of singularity for any orbit.
-    \item \textbf{Encke's Method}: \textit{[Not implemented in the current library (verified 2026-12-05).]}
+    \item \textbf{Encke's Method}: \textit{[Not implemented in the current library (verified 2026-12-05, checked again 2026-12-17).]}
     \item \textbf{Multi-Body Integration} (\texttt{MultiBodyPropagator.\allowbreak{}cpp}): For satellite systems (like Haumea's moons), AstDyn integrates the coupled equations of $N$ bodies simultaneously, accounting for mutual gravitational attraction and barycentric wobble.
 \end{enumerate}
 
@@ -126,7 +126,7 @@ RKF78 is an \textit{embedded} Runge-Kutta method that provides both a 7th-order 
 
 \subsubsection{Butcher Tableau}
 
-The RKF78 method uses a 13-stage Butcher tableau with carefully chosen coefficients. The full tableau is given in Fehlberg (1968); the coefficients in \texttt{src/\allowbreak{}propagation/\allowbreak{}Integrator.cpp} reproduce it (row sums equal $c_i$; with a Python replica of the coded scheme the measured convergence order on a Kepler orbit is 6.9 for the 7th-order weights and 8.4 for the 8th-order weights).
+The RKF78 method uses a 13-stage Butcher tableau with carefully chosen coefficients. The full tableau is given in Fehlberg (1968); the coefficients in \texttt{src/\allowbreak{}propagation/\allowbreak{}RKF78Integrator.cpp} reproduce it (row sums equal $c_i$; with a Python replica of the coded scheme the measured convergence order on a Kepler orbit is 6.9 for the 7th-order weights and 8.4 for the 8th-order weights).
 
 \subsubsection{Properties}
 
@@ -148,7 +148,7 @@ where $q = 7$ is the order and safety factor $0.9$ prevents oscillations.
 
 Additional constraints:
 \begin{itemize}
-    \item $h_{\text{min}} \leq h_{\text{new}} \leq h_{\text{max}}$ (bounds; defaults $10^{-6}$ and $100$ days, tolerance $10^{-12}$, \texttt{Integrator.\allowbreak{}hpp})
+    \item $h_{\text{min}} \leq h_{\text{new}} \leq h_{\text{max}}$ (bounds; defaults $10^{-6}$ and $100$ days, tolerance $10^{-12}$, \texttt{IntegratorDefaults.\allowbreak{}hpp}; the engine configuration uses $10^{-14}$)
     \item No limit on the ratio $h_{\text{new}}/h_{\text{old}}$ other than the bounds
     \item A step at $h_{\min}$ is accepted even if the error exceeds the tolerance, to avoid an endless rejection loop
     \item When output at many epochs is requested (\texttt{integrate\_\allowbreak{}at}), states are obtained by cubic Hermite interpolation and the step is capped at 2 days
@@ -279,7 +279,7 @@ Gauss-Legendre methods are implicit, symplectic Runge-Kutta methods suited to co
 \end{algorithmic}
 \end{algorithm}
 
-There is no truncation-error estimate and no energy-based step control: the step adapts only to the number of fixed-point iterations and to the heliocentric distance $r$ (AU).\footnote{Known code issue (2026-12-05): \texttt{src/\allowbreak{}propagation/\allowbreak{}GaussIntegrator.cpp}:82--84, if the step falls below $h_{\min}$ the loop exits and returns a state that is not at the requested final time, without an error.}
+There is no truncation-error estimate and no energy-based step control: the step adapts only to the number of fixed-point iterations and to the heliocentric distance $r$ (AU).\footnote{Up to 2026-12-05, if the step fell below $h_{\min}$ the loop exited and returned a state that was not at the requested final time, without an error; now the integrator throws an exception (``step below h\_min'', checked 2026-12-17).}
 
 \subsubsection{Gauss-Legendre Quadrature Points}
 
@@ -329,7 +329,7 @@ where $\varepsilon$ is the \texttt{precision} parameter (default $10^{-2}$ since
 
 \subsubsection{Algorithm}
 
-The 4th-order step is the Yoshida (1990) triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$; the default 6th-order step is the triple jump of that step with $z_1 = 1/(2-2^{1/5})$, $z_0 = 1-2z_1$ (nine kicks). Measured orders at fixed step on a two-body orbit: 4.00 and 5.93--6.00 (test \texttt{IntegratorComparative.\allowbreak{}OrderOfConvergenceAtFixedStep}). Velocity-dependent forces (relativity, Yarkovsky) are evaluated with the velocity at the midpoint of each kick (one predictor evaluation): with the velocity at the start of the kick the scheme was first order in those terms ((1566) Icarus, one year: 2.50~km from RKF78 at precision $10^{-4}$, 0.0003~km now). The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). Below a precision of $10^{-4}$ the error does not decrease further: on a two-body orbit over 1000 days it is $2\times10^{-4}$~km at $10^{-4}$ and $4\times10^{-3}$~km at $10^{-6}$ (rounding over millions of steps), so $10^{-4}$, the default, is the useful setting.
+The 4th-order step is the Yoshida (1990) triple-jump composition drift-kick-drift-kick-drift-kick-drift, with $w_1 = 1/(2-2^{1/3})$, $w_0 = 1-2w_1$; the default 6th-order step is the triple jump of that step with $z_1 = 1/(2-2^{1/5})$, $z_0 = 1-2z_1$ (nine kicks). Measured orders at fixed step on a two-body orbit: 4.00 and 5.93--6.00 (test \texttt{IntegratorComparative.\allowbreak{}OrderOfConvergenceAtFixedStep}). Velocity-dependent forces (relativity, Yarkovsky) are evaluated with the velocity at the midpoint of each kick (one predictor evaluation): with the velocity at the start of the kick the scheme was first order in those terms ((1566) Icarus, one year: 2.50~km from RKF78 at precision $10^{-4}$; now $8.3\times10^{-4}$~km at the default precision $10^{-2}$, measured 2026-12-17). The time advances with the drifts, so each kick evaluates the planets at its own epoch (corrected on 2026-12-05: before, all kicks used the start of the step; (9091) over one year with precision $10^{-4}$ went from 4.87~km to 0.009~km from Horizons). If the limit of $2\times10^{7}$ steps is reached before the requested time, the integrator throws an exception instead of returning an earlier state (test \texttt{IntegratorComparative.\allowbreak{}AASRefusesToStopEarlySilently}). With the default order 6, on a two-body orbit over 1000 days the error against the exact solution is 860, 0.64, $8.7\times10^{-4}$ and $2.2\times10^{-6}$~km at precision $10^{-1}$, $3\times10^{-2}$, $10^{-2}$ (the default) and $3\times10^{-3}$ (measured 2026-12-17, test \texttt{IntegratorComparative.\allowbreak{}AASOnKeplerOrbit}, output in \path{docs/manual/benchmarks/checks/results/integrator_tests.txt}); with the old order 4 the error stopped decreasing below $10^{-4}$ because of rounding over millions of steps.
 
 \subsubsection{Properties}
 
@@ -338,13 +338,13 @@ The 4th-order step is the Yoshida (1990) triple-jump composition drift-kick-drif
     \item \textbf{Symplectic}: measured on a two-body orbit ($e = 0.6$, 200 orbits, $\varepsilon = 0.08$): with the default step the energy \emph{drifts linearly} ($-7.2\times10^{-9}$ every 50 orbits), so the integration is not symplectic; with the time-symmetric step it stays bounded ($5.5$--$5.7\times10^{-11}$, no growth), at about four times the cost; with a fixed step it does not drift either, but on eccentric orbits a fixed step is inaccurate at perihelion. RKF78 and GRKN drift linearly. Angular momentum is conserved to rounding by AAS for central forces.
     \item \textbf{Velocity-dependent forces}: relativity and Yarkovsky are not Hamiltonian in this form; the midpoint-velocity kick keeps the order but is not a symplectic map. With the Sun's relativistic term the Newtonian energy and angular momentum are no longer invariants; over 200 orbits their changes are $1.7$--$9.8\times10^{-13}$ for AAS (default, time-symmetric, fixed step) and $4.7\times10^{-12}$ for RKF78 at $10^{-14}$.
     \item \textbf{Adaptivity}: from the Sun's potential curvature, no error estimate
-    \item \textbf{Cost} (against Horizons, 3000 days, defaults): (9091) 0.138~km in 0.83~s, (1566) Icarus 0.90~km in 3.6~s; time-symmetric 3.6~s and 19.6~s. GRKN: 0.14~km in 0.27~s and 0.53~km in 1.06~s; RKF78 ($10^{-14}$): 0.067~km in 0.18~s and 0.91~km in 0.64~s.
+    \item \textbf{Cost} ((203) Pompeja, 10 years, full model, default settings; Table~\ref{tab:perf_integrators}): 0.805~km from RKF78 at $10^{-14}$, 35{,}262 force evaluations, 219~ms, against 46~ms for RKF78 and 38~ms for GRKN.
 \end{itemize}
 
 \subsection{SABA4: Symplectic Order-4 Adaptive}
 \label{subsec:saba4_integrator}
 
-SABA4 (Laskar \& Robutel, 2001) splits the Hamiltonian into the Keplerian motion about the Sun and a perturbation: $H = H_{\mathrm{Kep}} + \varepsilon H_{\mathrm{pert}}$. The drift is the exact two-body flow (Gauss $f$ and $g$ functions with the eccentric-anomaly increment), the kick is the rest of the force model, and the composition is $D(c_1)K(d_1)D(c_2)K(d_2)D(c_3)K(d_2)D(c_2)K(d_1)D(c_1)$ with $c_1 = \tfrac12 - \sqrt{525+70\sqrt{30}}/70$, $c_2 = (\sqrt{525+70\sqrt{30}} - \sqrt{525-70\sqrt{30}})/70$, $c_3 = \sqrt{525-70\sqrt{30}}/35$, $d_1 = \tfrac14 - \sqrt{30}/72$, $d_2 = \tfrac14 + \sqrt{30}/72$. The error is $O(\varepsilon h^8 + \varepsilon^2 h^2)$: high order because $\varepsilon$ is small. The step is adapted by comparing with SABA2 (\texttt{src/\allowbreak{}propagation/\allowbreak{}saba4\_\allowbreak{}integrator.cpp}). Rewritten on 2026-12-05: the previous code used a free-particle drift and coefficients that are not those of SABA4, and was second order (measured 2.0). Now a two-body orbit is integrated to rounding level at any step, and (9091) is within 0.15~km of Horizons after 3000 days in 0.3~s. Only bound orbits and the 6-component state (no state transition matrix) are supported.
+SABA4 (Laskar \& Robutel, 2001) splits the Hamiltonian into the Keplerian motion about the Sun and a perturbation: $H = H_{\mathrm{Kep}} + \varepsilon H_{\mathrm{pert}}$. The drift is the exact two-body flow (Gauss $f$ and $g$ functions with the eccentric-anomaly increment), the kick is the rest of the force model, and the composition is $D(c_1)K(d_1)D(c_2)K(d_2)D(c_3)K(d_2)D(c_2)K(d_1)D(c_1)$ with $c_1 = \tfrac12 - \sqrt{525+70\sqrt{30}}/70$, $c_2 = (\sqrt{525+70\sqrt{30}} - \sqrt{525-70\sqrt{30}})/70$, $c_3 = \sqrt{525-70\sqrt{30}}/35$, $d_1 = \tfrac14 - \sqrt{30}/72$, $d_2 = \tfrac14 + \sqrt{30}/72$. The error is $O(\varepsilon h^8 + \varepsilon^2 h^2)$: high order because $\varepsilon$ is small. The step is adapted by comparing with SABA2 (\texttt{src/\allowbreak{}propagation/\allowbreak{}saba4\_\allowbreak{}integrator.cpp}). Rewritten on 2026-12-05: the previous code used a free-particle drift and coefficients that are not those of SABA4, and was second order (measured 2.0). Now a two-body orbit is integrated to rounding level at any step (measured 2026-12-17: $7.3\times10^{-7}$, $4.3\times10^{-6}$ and $9.9\times10^{-6}$~km at steps of 40, 10 and 0.5 days), and (203) Pompeja with the full model is 0.815~km from RKF78 at $10^{-14}$ after ten years in 39~ms with the default tolerance $10^{-10}$ (Table~\ref{tab:perf_integrators}). Only bound orbits and the 6-component state (no state transition matrix) are supported.
 
 \subsubsection{Properties}
 
@@ -360,7 +360,7 @@ AstDyn includes specialized integrators for specific mathematical structures, su
 \subsection{Gauss-Runge-Kutta-Nystr\"om (GRKN)}
 \label{subsec:grkn_integrator}
 
-The GRKN method (\texttt{src/\allowbreak{}propagation/\allowbreak{}GRKNIntegrator.cpp}) is the RKN6(4)6FM Runge-Kutta-Nystr\"om pair of Dormand, El-Mikkawy \& Prince (1987), designed for second-order differential equations of the form $\ddot{\mathbf{r}} = \mathbf{f}(\mathbf{r}, t)$, where the acceleration does not depend on velocity. The velocity-dependent terms of the force model (relativity, Yarkovsky) are evaluated with the stage velocity $\mathbf{v}_n + c_i h\,\mathbf{K}_0$ (corrected on 2026-12-05: before, with zero velocity; (1566) Icarus 35 days after perihelion went from 108~km to 0.046~km from Horizons).\footnote{Known code issue (2026-12-05): \texttt{GRKNIntegrator::\allowbreak{}integrate\_\allowbreak{}at} returns end-of-step states instead of interpolating to the requested epochs.}
+The GRKN method (\texttt{src/\allowbreak{}propagation/\allowbreak{}GRKNIntegrator.cpp}) is the RKN6(4)6FM Runge-Kutta-Nystr\"om pair of Dormand, El-Mikkawy \& Prince (1987), designed for second-order differential equations of the form $\ddot{\mathbf{r}} = \mathbf{f}(\mathbf{r}, t)$, where the acceleration does not depend on velocity. The velocity-dependent terms of the force model (relativity, Yarkovsky) are evaluated with the stage velocity $\mathbf{v}_n + c_i h\,\mathbf{K}_0$ (corrected on 2026-12-05: before, with zero velocity; (1566) Icarus 35 days after perihelion went from 108~km to 0.046~km from Horizons).\footnote{Up to 2026-12-05 \texttt{GRKNIntegrator::\allowbreak{}integrate\_\allowbreak{}at} returned end-of-step states instead of the states at the requested epochs; now the steps end exactly on each epoch, on both sides of $t_0$ (checked 2026-12-17).}
 
 \subsubsection{Key Features}
 
@@ -381,7 +381,7 @@ with $\mathbf{A}$ limited to the central-body (+J2) gravity gradient. The orbit-
 \subsection{Performance Comparison: RKF78 vs AAS}
 \label{subsec:rkf78_vs_aas}
 
-Measured on 2026-12-05 (QC report, sections 10--11): with the defaults AAS reaches the same distance from Horizons as RKF78, Gauss, Radau and GRKN on (9091) and (1566) Icarus up to 3000 days, at 3--6 times the computing time of GRKN and RKF78. An earlier statement in this section about better times of closest approach with AAS for Haumea could not be reproduced and was removed. The AAS step concentrates steps near perihelion; it does not react to close approaches to planets.
+Measured on 2026-12-17 (Table~\ref{tab:perf_integrators}): with the defaults AAS is as close to RKF78 at $10^{-14}$ as Gauss, Radau and GRKN on (203) Pompeja over ten years, at about five times the computing time of GRKN and RKF78. An earlier statement in this section about better times of closest approach with AAS for Haumea could not be reproduced and was removed. The AAS step concentrates steps near perihelion; it does not react to close approaches to planets.
 
 \section{Comparison and Selection Guide}
 
@@ -512,7 +512,7 @@ auto y_final = gauss.integrate(derivative, y0, t0, t0 + 1000.0);
 \begin{lstlisting}[language=C++]
 #include "astdyn/propagation/AASIntegrator.hpp"
 
-// Step-size metric epsilon (default 1e-4), primary GM [AU^3/day^2]
+// Step-size metric epsilon (default 1e-2), primary GM [AU^3/day^2]
 AASIntegrator aas(1e-4, {mu_sun}); 
 
 auto y_final = aas.integrate(derivative, y0, t0, tf);
@@ -527,7 +527,7 @@ SABA4 is selected with \texttt{IntegratorType::\allowbreak{}SABA4}; it uses \tex
 Key points about numerical integration in AstDyn:
 
 \begin{enumerate}
-    \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit: 4.0, 8.2, 5.7, 6.0, 6.0 (AAS default; 4.0 for order 4), 5.9 (SABA4 exact on two bodies)
+    \item \textbf{Seven integrators} available: RK4, RKF78, Radau, Gauss, AAS, GRKN and SABA4; measured orders at fixed step on a two-body orbit (2026-12-17): 4.0, 8.2, 5.7, 6.0, 5.9 (AAS order 6; 4.0 for order 4) and 5.9 (GRKN); SABA4 is exact on two bodies
     \item \textbf{RKF78} is the default choice for general-purpose asteroid propagation
     \item \textbf{AAS} gives the same accuracy as the others at 3--6 times the cost; it conserves energy without secular drift only with the time-symmetric (or fixed) step
     \item \textbf{Radau} (order 5, A-stable) is suited to stiff problems

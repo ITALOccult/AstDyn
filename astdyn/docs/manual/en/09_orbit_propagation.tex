@@ -104,7 +104,7 @@ Default values in AstDyn are $\beta=\gamma=1$ (General Relativity), but can be c
 
 \subsection{Solar Radiation Pressure}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]}
+A radial solar radiation pressure is implemented (switch \texttt{include\_\allowbreak{}radiation\_\allowbreak{}pressure}, parameters \texttt{srp\_\allowbreak{}area\_\allowbreak{}to\_\allowbreak{}mass\_\allowbreak{}m2\_\allowbreak{}kg} and \texttt{srp\_\allowbreak{}reflectivity\_\allowbreak{}coefficient}); the formula and its check against Horizons on (101955) Bennu are in Chapter~7 (checked again 2026-12-17: test \texttt{ValidazioneEsterna}, maximum difference 2.3128~km without and 0.5881~km with the pressure).
 
 \subsection{Asteroid Perturbations}
 
@@ -323,8 +323,9 @@ For conservative systems (no SRP, drag), energy should be conserved:
 
 Check energy error:
 \begin{lstlisting}[language=C++,caption={Energy check}]
-double E0 = 0.5 * v0.squaredNorm() - MU_SUN / r0.norm();
-double Ef = 0.5 * vf.squaredNorm() - MU_SUN / rf.norm();
+// AU, AU/day; constants::GMS = k^2 in AU^3/day^2
+double E0 = 0.5 * v0.squaredNorm() - constants::GMS / r0.norm();
+double Ef = 0.5 * vf.squaredNorm() - constants::GMS / rf.norm();
 double dE = std::abs(Ef - E0);
 std::cout << "Energy error: " << dE / std::abs(E0) * 100 << "%\n";
 \end{lstlisting}

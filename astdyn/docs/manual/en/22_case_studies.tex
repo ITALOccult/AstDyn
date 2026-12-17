@@ -66,7 +66,8 @@ The fit starts from the AstDyS orbit and is repeated with different choices of o
     \item[default] the engine default, profile \texttt{italoccult} (Chapter~\ref{ch:weighting}). Gaia FPR astrometry was not available on this machine (no access to the Gaia archive); with \texttt{diffcorr.\allowbreak{}gaia\_fpr: off} the result is identical. The Eggl~(2020) table was not installed, so the debiasing stayed FCCT14, as the program reports.
     \item[rwo selection] the default weights on the 8245 observations selected by AstDyS, without our outlier rejection (\texttt{diffcorr.\allowbreak{}use\_rwo\_selection}).
     \item[legacy + rwo] the same selection with the 4.2.1 profile \texttt{legacy}.
-    \item[a priori only] the AstDyS selection and its a~priori RMS, with night weighting, station floors and jackknife switched off: the closest to AstDyS's own weighting.
+    \item[a priori + station weights] the AstDyS selection and its a~priori RMS, with night weighting, station floors and jackknife switched off, but with the second pass that rescales the $\sigma$ of each station from its residuals (\texttt{fit\_\allowbreak{}station\_\allowbreak{}weights}, on by default, with the \texttt{legacy} minimum factor 0.5). The first edition of this chapter called this fit ``a priori only''.
+    \item[a priori only] the same without the station weights: the AstDyS selection with exactly the \texttt{.rwo} sigmas, as AstDyS weights its own fit.
     \item[last 30 years] rwo selection, only the observations after 1995 (\texttt{fit\_obs\_years = 30}).
     \item[no TESS] rwo selection, without the 3376 TESS observations.
 \end{description}
@@ -84,7 +85,8 @@ The fit starts from the AstDyS orbit and is repeated with different choices of o
 default & 8313 & 99 & 2 & 4.31 & 0.150 & 57.6 & 533 & 85 \\
 rwo selection & 8245 & 0 & 2 & 4.31 & 0.181 & 59.3 & 550 & 94 \\
 legacy + rwo & 8245 & 0 & 2 & 4.31 & 0.299 & 20.9 & 548 & 102 \\
-a priori only & 8245 & 0 & 3 & 4.31 & 0.626 & 19.7 & 306 & 133 \\
+a priori + station weights & 8245 & 0 & 3 & 4.31 & 0.626 & 19.7 & 306 & 133 \\
+a priori only & 8245 & 0 & 3 & 4.31 & 0.494 & 32.7 & 79 & 61 \\
 last 30 years & 8009 & 0 & 2 & 0.48 & 0.159 & 60.2 & 515 & 31 \\
 no TESS & 4878 & 0 & 2 & 5.58 & 0.270 & 43.2 & 594 & 117 \\
 \bottomrule
@@ -98,7 +100,32 @@ All fits converge in two or three iterations. The times include reading the obse
 
 The AstDyS covariance gives $\sigma \approx 23$~km along the track at the epoch (its RMS of the mean longitude is $3.2\times10^{-6}$~deg); our fits give 20--60~km. The 300--600~km between the solutions is therefore not a matter of statistics. Two causes are visible in the data.
 
-\paragraph{The dynamical model.} Restricting the fit to the last 30 years, where the two models agree within 0.08$''$ (Table~\ref{tab:pompeja_decades}), still leaves 515~km, and the fit with the a~priori weights and only Ceres and Vesta as perturbers (the model closest to AstDyS) ends 263~km from AstDyS instead of 306~km. The model accounts for about 40~km; the old observations are not the main cause.
+\paragraph{The fitter and the dynamical model.} With exactly the AstDyS selection and sigmas (``a priori only'') and only Ceres and Vesta as perturbers, the model closest to AstDyS, the fit ends 4.7~km from the AstDyS orbit ($\sigma$ 32.7~km, $\chi^2 = 8034.75$; the AstDyS orbit itself gives 8038 in our model with the same weights): the AstDyn fitter reproduces AstDyS. With the full \texttt{sb441-n16} set (Davida included) the same fit ends 79~km away ($\chi^2 = 8135.07$). The dynamical model therefore accounts for about 75~km.\footnote{The first edition gave 263~km for this fit: the station weights of the second pass were still on. With them the fit reaches $\chi^2 = 10377$ in the rescaled weights, and the orbit moves to 263~km (Ceres and Vesta) or 306~km (\texttt{sb441-n16}). Files \path{case_pompeja/results/fit_astdys_pure*.txt} and \path{fit_apriori_station_weights*.txt}.}
+
+\paragraph{The weighting choices of the default profile.} Switching off the ingredients of the \texttt{italoccult} profile one at a time (model \texttt{sb441-n16}, jackknife covariance kept, so $\sigma$ is the jackknife one; files \path{case_pompeja/results/decomposition/}):
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{(203) Pompeja: distance from the AstDyS orbit at the epoch when parts of the default weighting are switched off (no Gaia FPR, FCCT14 debiasing).}
+\label{tab:pompeja_decomposition}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Fit} & $\chi^2_\nu$ & $\sigma$ [km] & $\Delta$ [km] \\
+\midrule
+default & 0.150 & 57.6 & 533 \\
+AstDyS selection & 0.181 & 59.3 & 550 \\
+no night weighting & 0.454 & 552 & 72 \\
+no station floor & 0.717 & 452 & 156 \\
+no station weights & 0.150 & 57.6 & 533 \\
+no Carpino rejection & 0.172 & 58.0 & 541 \\
+only night weighting (AstDyS selection) & 1.804 & 626 & 36 \\
+none of them (AstDyS selection) & 0.494 & 573 & 79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Neither the night weighting nor the station floor alone moves the orbit by more than 160~km from AstDyS; together they move it by 450~km. The night weighting divides the weight of the many observations of one station in one night (TESS above all); the floor then raises the $\sigma$ of the ground stations to their own residual scatter. The combination leaves the ground stations in charge (next paragraph).
 
 \paragraph{The weight of TESS against the ground.} After the default fit the residuals of each station are:
 
@@ -121,7 +148,7 @@ G96 Mt.\ Lemmon & 130 & $-0.302$ & $-0.036$ \\
 \end{tabular}
 \end{table}
 
-The TESS observations of December 2021 and the ground stations disagree by about 0.4--0.5$''$ in right ascension: since Pompeja never comes closer than 1.57~AU to the Earth, at least 450~km across the sky. The AstDyS orbit is a compromise between them (TESS $+0.17''$, ground $-0.15$ to $-0.30''$). The AstDyn default reduces the weight of the many TESS observations of each night (night weighting, Chapter~\ref{ch:weighting}) and follows the ground stations, whose residuals are centred within 0.04$''$. With the a~priori weights only, the TESS sector weighs much more and the solution moves to 306~km from AstDyS; without TESS it moves to 594~km.
+The TESS observations of December 2021 and the ground stations disagree by about 0.4--0.5$''$ in right ascension: since Pompeja never comes closer than 1.57~AU to the Earth, at least 450~km across the sky. The AstDyS orbit is a compromise between them (TESS $+0.17''$, ground $-0.15$ to $-0.30''$). The AstDyn default reduces the weight of the many TESS observations of each night (night weighting, Chapter~\ref{ch:weighting}) and follows the ground stations, whose residuals are centred within 0.04$''$. With the AstDyS weights the TESS sector weighs as in AstDyS and the solution stays within 5--80~km of it (Table~\ref{tab:pompeja_fits}); without TESS it moves to 594~km.
 
 \section{Lessons}
 

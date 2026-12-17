@@ -1,0 +1,22 @@
+# ctest -V, build of e22b500 (library c9428af), Linux GCC 13.3, 2026-12-17
+149: [AAS Kepler 1000 d] precision 1.000000e-01 error 8.642432e+02 km
+149: [AAS Kepler 1000 d] precision 3.000000e-02 error 6.379068e-01 km
+149: [AAS Kepler 1000 d] precision 1.000000e-02 error 8.731105e-04 km
+149: [AAS Kepler 1000 d] precision 3.000000e-03 error 2.189830e-06 km
+1/5 Test #149: IntegratorComparative.AASOnKeplerOrbit .......................   Passed    0.01 sec
+152: [order] RK4 4.03
+152: [order] RKF78 8.18
+152: [order] GAUSS 6.00
+152: [order] RADAU 5.71
+152: [order] GRKN64 5.87
+152: [order] AAS4 4.00
+152: [order] AAS6 5.93
+2/5 Test #152: IntegratorComparative.OrderOfConvergenceAtFixedStep ..........   Passed    0.01 sec
+153: [SABA4 two-body] h 40 error 7.285618e-07 km
+153: [SABA4 two-body] h 1.000000e+01 error 4.252087e-06 km
+153: [SABA4 two-body] h 5.000000e-01 error 9.870055e-06 km
+3/5 Test #153: IntegratorComparative.SABA4ExactOnTwoBody ....................   Passed    0.01 sec
+157: [AAS Icarus 1 y] AAS - RKF78 8.336708e-04 km
+4/5 Test #157: IntegratorComparative.AASWithRelativityOnIcarus ..............   Passed    0.13 sec
+159: [AAS energy] adaptive -7.174934e-09 -2.868982e-08 | time-symmetric 5.512843e-11 5.714131e-11
+5/5 Test #159: IntegratorComparative.AASTimeSymmetricStepHasNoEnergyDrift ...   Passed    0.41 sec

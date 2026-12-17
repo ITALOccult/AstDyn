@@ -42,7 +42,7 @@ Solar radiation (1 km body) & $\sim 5 \times 10^{-13}$ m/s$^2$ & $\sim 6 \times 
 Relativity & $\sim 10^{-11}$ m/s$^2$ & $\sim 10^{-8}$ \\
 \bottomrule
 \end{tabular}
-\caption{Typical magnitudes of perturbing accelerations for asteroids (computed 2026-12-05 with the constants of \texttt{include/\allowbreak{}astdyn/\allowbreak{}core/\allowbreak{}Constants.\allowbreak{}hpp}: Sun and 1PN at 2.5~AU, Jupiter direct term at 2.7~AU, Earth J$_2$ at 400~km altitude).}
+\caption{Typical magnitudes of perturbing accelerations for asteroids (computed 2026-12-05, checked again 2026-12-17, with the constants of \texttt{include/\allowbreak{}astdyn/\allowbreak{}core/\allowbreak{}Constants.\allowbreak{}hpp}: Sun and 1PN at 2.5~AU, Jupiter direct term at 2.7~AU, Earth J$_2$ at 400~km altitude).}
 \label{tab:pert_magnitudes}
 \end{table}
 
@@ -100,7 +100,7 @@ For highest precision (milliarcsecond level), the gravitational influence of the
     \item \textbf{Default set}: Pluto and the 16 asteroids of \path{sb441-n16.bsp} (Ceres, Pallas, Juno, Vesta, Iris, Hygiea, Eunomia, Psyche, Euphrosyne, Europa, Cybele, Sylvia, Thisbe, Camilla, Davida, Interamnia); elements from AstDyS-2 at MJD 61200, GM from JPL IOM 392R-21-005, the values used for DE441 (\path{src/ephemeris/AsteroidPerturbations.cpp}).
     \item \textbf{Selection}: the $N$ most massive of the 373 DE441 perturbers, or an explicit list (\texttt{asteroid\_count}, \texttt{include\_asteroids\_list}; \path{include/astdyn/ephemeris/De441Perturbers.hpp}). Pluto is always added.
     \item \textbf{SPK Support}: perturber positions are read from \path{sb441-n16.bsp} or \path{sb441-n373s.bsp} (heliocentric, J2000); without an SPK they are computed as two-body orbits from the elements.
-    \item \textbf{Extended 30 set}: legacy table, not recommended.\footnote{Known code issue (2026-12-05): \path{src/ephemeris/AsteroidPerturbations.cpp:74-111}, the elements of the 30-asteroid table are 4--7~AU away from the positions in \path{sb441-n16.bsp} at their own epoch.}
+    \item \textbf{Extended 30 set}: legacy table, not recommended.\footnote{Known code issue (checked again 2026-12-17, \texttt{benchmarks/\allowbreak{}checks/\allowbreak{}default30\_vs\_spk.cpp}): in \path{src/ephemeris/AsteroidElementTables.hpp} (\texttt{DEFAULT\_30}) the elements of the 16 bodies shared with \path{sb441-n16.bsp} give positions 0.6--6.8~AU away from the SPK at their own epoch (J2000).}
 \end{itemize}
 
 The acceleration is computed similarly to planetary perturbations, accounting for both direct and indirect terms relative to the Sun.
@@ -299,7 +299,7 @@ where $r_1$, $r_2$ are distances from the Sun to the two endpoints, and $d$ is t
 
 \section{Atmospheric Drag}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} For satellites in low Earth orbit (LEO), atmospheric drag is a major perturbation.
+\textit{[Not implemented in the current library (verified 2026-12-05, checked again 2026-12-17).]} For satellites in low Earth orbit (LEO), atmospheric drag is a major perturbation.
 
 \subsection{Drag Equation}
 

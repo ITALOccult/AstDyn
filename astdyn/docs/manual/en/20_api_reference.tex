@@ -3,7 +3,7 @@
 
 \section{Overview}
 
-This chapter summarizes AstDyn's public API. Declarations are copied from the headers in \texttt{include/\allowbreak{}astdyn/} (verified 2026-12-05); the header name is given for each class. Doxygen comments in the headers are the authoritative reference for parameters and return values.
+This chapter summarizes AstDyn's public API. Declarations are copied from the headers in \texttt{include/\allowbreak{}astdyn/} (verified 2026-12-05; constants, names and types checked again 2026-12-17 with \path{docs/manual/benchmarks/checks/api_listings.py}); the header name is given for each class. Doxygen comments in the headers are the authoritative reference for parameters and return values.
 
 \subsection{Organization}
 
@@ -310,7 +310,7 @@ The STM is computed by \texttt{orbit\_determination::\allowbreak{}State\allowbre
 
 \subsection{astdyn::propagation::HighPrecisionPropagator}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} The equivalent high-level API is \texttt{AstDynEngine} (\texttt{AstDynEngine.\allowbreak{}hpp}): \texttt{propagate\_to()}, \texttt{compute\_asteroid\_apparent\_place()} (light time, aberration and deflection selected in \texttt{AstDynConfig}); see Chapter~\ref{chap:high_precision}.
+\textit{[Not implemented in the current library (verified 2026-12-05, checked again 2026-12-17).]} The equivalent high-level API is \texttt{AstDynEngine} (\texttt{AstDynEngine.\allowbreak{}hpp}): \texttt{propagate\_to()}, \texttt{compute\_asteroid\_apparent\_place()} (light time, aberration and deflection selected in \texttt{AstDynConfig}); see Chapter~\ref{chap:high_precision}.
 
 \section{Observations}
 
@@ -576,7 +576,7 @@ public:
 
 \section{Exception Hierarchy}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} The library throws standard exceptions: \texttt{std::\allowbreak{}runtime\_error} (I/O, parsing, integrator failures such as ``RKF78Integrator: Too many consecutive rejections'') and \texttt{std::\allowbreak{}invalid\_argument} (invalid parameters).
+There is no common exception base class of the library. It throws standard exceptions: \texttt{std::\allowbreak{}runtime\_error} (I/O, parsing, integrator failures such as ``RKF78Integrator: Too many consecutive rejections'') and \texttt{std::\allowbreak{}invalid\_argument} (invalid parameters). Two classes of its own exist: \texttt{io::\allowbreak{}OfflineModeError} (derived from \texttt{std::\allowbreak{}runtime\_error}, \path{include/astdyn/io/NetworkPolicy.hpp}), thrown when a network access is attempted in offline mode, and \texttt{ioc::\allowbreak{}gaia::\allowbreak{}GaiaException} (\path{include/astdyn/catalog/gaia/types.h}) of the Gaia catalogue readers. The network clients return \texttt{Result} values with the error enumerations \texttt{MPCError} and \texttt{HorizonsError} instead of throwing.
 
 \section{Type Aliases}
 

@@ -3,7 +3,7 @@
 
 \section{Introduction}
 
-This chapter provides practical guidelines for using AstDyn effectively, covering configuration choices, workflow patterns, and common pitfalls to avoid. Code fragments use the current API (verified 2026-12-05); complete programs are in Chapter~\ref{ch:examples}.
+This chapter provides practical guidelines for using AstDyn effectively, covering configuration choices, workflow patterns, and common pitfalls to avoid. Code fragments use the current API (verified 2026-12-05, names checked again 2026-12-17); complete programs are in Chapter~\ref{ch:examples}.
 
 \section{Integration Settings}
 
@@ -192,7 +192,7 @@ Planetary positions come from JPL DE SPK files read by the native reader \texttt
 
 \subsection{SPICE Configuration}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} Configure the native provider instead:
+\textit{[Not implemented in the current library (verified 2026-12-05, checked again 2026-12-17).]} The CMake option \texttt{ASTDYN\_\allowbreak{}USE\_\allowbreak{}SPICE} only sets the constant \texttt{Config::\allowbreak{}use\_\allowbreak{}spice}, which no code reads. Configure the native provider instead:
 
 \begin{lstlisting}[language=C++]
 auto ephem = std::make_shared<ephemeris::PlanetaryEphemeris>();

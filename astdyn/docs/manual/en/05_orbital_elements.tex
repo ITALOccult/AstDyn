@@ -296,7 +296,7 @@ auto kep2 = propagation::cartesian_to_keplerian<core::ECLIPJ2000>(sv);
 
 // Verify round-trip (AU conversion)
 std::cout << "Delta a: " << (kep2.a - kep.a).to_au() << " AU\n";
-// Output (measured 2026-12-05): Delta a: -4.07995e-16 AU (round-off)
+// Output (measured 2026-12-17): Delta a: -4.07995e-16 AU (round-off)
 
 // 4. Access helper methods
 std::cout << "Period: " << kep.period_days() << " days\n";

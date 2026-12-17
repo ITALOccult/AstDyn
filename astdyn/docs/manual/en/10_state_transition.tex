@@ -137,11 +137,11 @@ For velocity:
     \frac{\partial\mathbf{a}_{\text{GR}}}{\partial\mathbf{v}} = \frac{\mu}{c^2 r^3}\left[-2\mathbf{r}\mathbf{v}^T + 4\mathbf{v}\mathbf{r}^T + 4(\mathbf{r} \cdot \mathbf{v})\mathbf{I}\right]
 \end{equation}
 
-In AstDyn the default analytical Jacobian (\texttt{StateTransitionMatrix.\allowbreak{}cpp}, \texttt{compute\_\allowbreak{}jacobian}) contains only the two-body and direct planetary terms: the relativistic partials are omitted and $\partial\mathbf{a}/\partial\mathbf{v} = \mathbf{0}$. A full Jacobian, including these terms, is obtained with the numerical option (\texttt{use\_\allowbreak{}numerical\_\allowbreak{}jacobian}, central finite differences of the complete force model; default off).
+Since version 4.2.0 the default Jacobian of the variational equations is the one of the complete force model (\texttt{STMSettings::\allowbreak{}use\_\allowbreak{}force\_\allowbreak{}field\_\allowbreak{}jacobian}, default true; \path{src/propagation/ForceFieldJacobian.cpp}): Sun and planets, the asteroid perturbers, relativity with both $\partial\mathbf{a}/\partial\mathbf{r}$ and $\partial\mathbf{a}/\partial\mathbf{v}$, the Earth's $J_2$ and, when they are switched on, the non-gravitational terms. The variational equations are integrated with the integrator of the propagation (\texttt{use\_\allowbreak{}propagator\_\allowbreak{}integrator}, default true). The older analytical Jacobian with only the two-body and direct planetary terms ($\partial\mathbf{a}/\partial\mathbf{v} = \mathbf{0}$) is used when \texttt{use\_\allowbreak{}force\_\allowbreak{}field\_\allowbreak{}jacobian} is false; \texttt{use\_\allowbreak{}numerical\_\allowbreak{}jacobian} (default off) gives central finite differences of the whole force model.
 
 \subsection{Solar Radiation Pressure}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} For reference, for SRP with constant area-to-mass ratio:
+The radial pressure of Chapter~7 is in the force model; with constant area-to-mass ratio:
 
 \begin{equation}
     \mathbf{a}_{\text{SRP}} = P_\odot \frac{A}{m} C_R \left(\frac{r_0}{r}\right)^2 \hat{\mathbf{r}}
@@ -152,6 +152,8 @@ The partial is:
 \begin{equation}
     \frac{\partial\mathbf{a}_{\text{SRP}}}{\partial\mathbf{r}} = P_\odot \frac{A}{m} C_R r_0^2 \left[\frac{\mathbf{I}}{r^3} - 3\frac{\mathbf{r}\mathbf{r}^T}{r^5}\right]
 \end{equation}
+
+AstDyn does not code this formula: \texttt{ForceField::\allowbreak{}nongravitational\_\allowbreak{}jacobian} takes central finite differences of the radiation pressure and of the JPL $A_1, A_2, A_3$ terms, in position and in velocity.
 
 \section{Numerical Computation}
 
@@ -423,7 +425,7 @@ where $\mathbf{p}$ are parameters. Then:
     \frac{d}{dt}\begin{bmatrix} \mathbf{y} \\ \mathbf{p} \end{bmatrix} = \begin{bmatrix} \mathbf{f}(\mathbf{y}, \mathbf{p}) \\ \mathbf{0} \end{bmatrix}
 \end{equation}
 
-The extended STM includes $\partial\mathbf{y}/\partial\mathbf{p}$. The current library does not implement the extended state; \texttt{StateTransitionMatrix} propagates the 42-element state only (verified 2026-12-05).
+The extended STM includes $\partial\mathbf{y}/\partial\mathbf{p}$. The current library does not implement the extended state; \texttt{StateTransitionMatrix} propagates the 42-element state only (verified 2026-12-05, checked again 2026-12-17).
 
 \subsection{Sensitivity Matrices}
 

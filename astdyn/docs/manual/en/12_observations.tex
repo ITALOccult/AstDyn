@@ -41,7 +41,7 @@ where:
 
 \subsection{Radar Observations}
 
-AstDyn defines radar observation types (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/\allowbreak{}Observation.hpp}), but the differential corrector fits only optical RA/Dec observations (verified 2026-12-05).
+AstDyn defines radar observation types (\texttt{include/\allowbreak{}astdyn/\allowbreak{}observations/\allowbreak{}Observation.hpp}), but the differential corrector fits only optical RA/Dec observations (verified 2026-12-05, checked again 2026-12-17).
 
 Planetary radar provides range and Doppler measurements:
 
@@ -70,7 +70,7 @@ Radar is 1000$\times$ more precise than optical astrometry in range but limited 
 
 \subsection{Spacecraft Tracking}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} For reference, deep space missions are tracked via:
+\textit{[Not implemented in the current library (verified 2026-12-05, checked again 2026-12-17).]} For reference, deep space missions are tracked via:
 \begin{itemize}
     \item Two-way Doppler (mm/s precision)
     \item Range measurements (meter-level)
@@ -288,7 +288,7 @@ Fields:
 
 \subsection{ADES Format}
 
-\textit{[Not implemented in the current library (verified 2026-12-05).]} AstDyn has no ADES reader; it reads MPC 80-column files (\texttt{MPCReader}), AstDyS/NEODyS \texttt{.rwo} files (\texttt{RWOReader}) and Gaia solar-system object data (\texttt{GaiaSSOReader}). For reference, the Astrometry Data Exchange Standard (modern XML/JSON format):
+AstDyn reads MPC 80-column files (\texttt{MPCReader}), AstDyS/NEODyS \texttt{.rwo} files (\texttt{RWOReader}) and Gaia solar-system object data (\texttt{GaiaSSOReader}). It has no general reader of ADES XML or PSV files, but it uses the ADES fields that the MPC observations service returns in JSON (format \texttt{ADES\_DF}, \path{src/io/MPCResponseAdes.cpp}): \texttt{MPCClient::\allowbreak{}save\_\allowbreak{}observations} writes the 80-column records and, next to them, the uncertainties that the observers reported (\texttt{rmsRA}, \texttt{rmsDec} by station and time) in a \texttt{.rms} file (\texttt{9091.mpc} $\to$ \texttt{9091.rms}). With \texttt{diffcorr.\allowbreak{}reported\_\allowbreak{}uncertainties} they become the sigmas of the matching observations (same station, nearest time within $2\times10^{-5}$~d), raised to at least $0.2''$ (\texttt{REPORTED\_\allowbreak{}UNCERTAINTY\_\allowbreak{}FLOOR\_\allowbreak{}ARCSEC}); see Chapter~\ref{ch:weighting}. For reference, an ADES record in XML:
 
 \begin{lstlisting}[language=XML,caption={ADES XML example}]
 <obsBlock>

@@ -1,0 +1,16 @@
+Ceres 4.530 AU
+Pallas 4.193 AU
+Juno 5.236 AU
+Vesta 4.347 AU
+Iris 1.683 AU
+Hygiea 5.120 AU
+Eunomia 1.444 AU
+Psyche 5.679 AU
+Euphrosyne 2.435 AU
+Europa 6.075 AU
+Cybele 0.596 AU
+Sylvia 6.845 AU
+Thisbe 0.879 AU
+Camilla 6.721 AU
+Davida 4.089 AU
+Interamnia 4.141 AU

@@ -1,0 +1,13 @@
+[fit] debiasing Eggl 2020: tabella /root/.ioccultcalc/debias/bias.dat assente, resta FCCT14 (installarla con ioccultcalc_setup.py --debias)
+profile default
+converged yes iterations 3 exit ''
+observations used 8245 rejected 0
+rms_ra 5.0247 rms_dec 3.4406 rms_total 4.3061 arcsec chi2 8135.07 dof 16484 reduced 0.4935
+fit   a 2.7385250289 e 0.0610972152 i 3.17207917 Om 347.59595179 om 59.96173612 M 64.76510520
+astdys a 2.7385249934 e 0.0610971811 i 3.17207917 Om 347.59595987 om 59.96170858 M 64.76513810
+position difference fit - astdys at epoch: 79.068 km
+sigma_pos[0] 385.8150 km
+sigma_pos[1] 419.8413 km
+sigma_pos[2] 57.1962 km
+sigma_pos total 573.0544 km
+fit time 61.72 s

@@ -121,7 +121,7 @@ where $g$ is the mean anomaly of Earth's orbit around the Sun:
 g = 357.53^\circ + 0.9856003^\circ(JD - 2451545.0)
 \end{equation}
 
-The difference is bounded by about 1.7~ms and does not accumulate. Over MJD 40000--70000 this formula differs from the ERFA routine \texttt{eraDtdb} (geocentre) by at most $3.6\times10^{-5}$~s (measured 2026-12-05).
+The difference is bounded by about 1.7~ms and does not accumulate. Over MJD 40000--70000 this formula differs from the ERFA routine \texttt{eraDtdb} (geocentre) by at most $3.6\times10^{-5}$~s (measured 2026-12-05, again 2026-12-17: $3.62\times10^{-5}$~s, \path{docs/manual/benchmarks/checks/dated_numbers_erfa.py}).
 
 \section{Time Scale Relationships}
 
@@ -184,7 +184,7 @@ AstDyn has a built-in table of all leap seconds from 1972 to 2017 (\texttt{load\
 Before 1972 UTC had no integer leap seconds, and AstDyn reconstructs $\text{TAI}-\text{UTC}$ as follows (\texttt{tai\_minus\_utc\_seconds} in \texttt{src/\allowbreak{}time/\allowbreak{}TimeScale.\allowbreak{}cpp}):
 
 \begin{itemize}
-    \item \textbf{1961--1971}: from the USNO table of offsets and rates, $\text{TAI}-\text{UTC} = \text{offset} + (\text{MJD} - \text{MJD}_0)\times\text{rate}$ (agrees with ERFA \texttt{eraDat} to $2\times10^{-15}$~s, measured 2026-12-05);
+    \item \textbf{1961--1971}: from the USNO table of offsets and rates, $\text{TAI}-\text{UTC} = \text{offset} + (\text{MJD} - \text{MJD}_0)\times\text{rate}$ (agrees with ERFA \texttt{eraDat} to $9\times10^{-16}$~s, measured 2026-12-17);
     \item \textbf{before 1961}: the time is taken as UT and converted with the Espenak--Meeus polynomials for $\Delta T = \text{TT}-\text{UT}$ (1860--1961), and a constant $\Delta T = 13.7$~s before 1860.
 \end{itemize}
 

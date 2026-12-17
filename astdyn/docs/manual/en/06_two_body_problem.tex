@@ -210,7 +210,7 @@ Given $M$ and $e$, find $E$ iteratively:
 
 Initial guess: $E_0 = M$ (for small $e$) or $E_0 = M + e$ (better for moderate $e$). AstDyn (\path{include/astdyn/math/kepler_solver.hpp}) starts from Danby's guess $E_0 = M + 0.85\,e\,\mathrm{sign}(\sin M)$ and safeguards Newton's iteration with bisection on $[0, 2\pi]$, where $f$ is increasing and changes sign; a Newton step that leaves the bracket is replaced by a bisection step. Tolerance $10^{-12}$ rad, at most 100 iterations, then one final Newton step. The solver converges for every $0 \le e < 1$: on 36\,000 values of $M$ at $e = 0.98$, $0.99$, $0.995$ and $0.999$ the largest residual $|E - e\sin E - M|$ is $8.9\times10^{-16}$ (test \texttt{KeplerSolver.\allowbreak{}ConvergesForNearParabolicOrbits}). For $e \ge 1$ it returns no solution and the conversion to Cartesian gives NaN instead of a wrong state.
 
-Measured with the AstDyn solver (2026-12-05, tolerance $10^{-12}$): at most 3, 4, 5, 6, 8 iterations for $e = 0.01, 0.1, 0.3, 0.6, 0.9$.
+Measured with the AstDyn solver (2026-12-17, tolerance $10^{-12}$, 36\,000 values of $M$; \path{docs/manual/benchmarks/checks/dated_numbers.cpp}): at most 3, 4, 4, 5, 7 Newton steps for $e = 0.01, 0.1, 0.3, 0.6, 0.9$; $M = 0$ exactly, where the root is the end of the bracket, takes up to 13 bisection steps. Up to version 4.2.1 a Newton step that landed exactly on the root was replaced by bisection, and more than half of the values of $M$ took 45--48 steps (same result, more work; corrected 2026-12-17, test \texttt{KeplerEllipticTest.\allowbreak{}FewNewtonStepsForEveryMeanAnomaly}).
 
 \subsection{Relationship Between Anomalies}
 

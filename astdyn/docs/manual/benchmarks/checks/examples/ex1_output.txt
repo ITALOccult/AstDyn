@@ -1,0 +1,4 @@
+Initial a: 2.73852 AU
+Final a:   2.736 AU
+Change:    -377001 km
+Steps:     16
