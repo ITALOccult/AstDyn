@@ -48,3 +48,16 @@ TEST(VeresWeights, OtherCcdAndOtherTechniques) {
     EXPECT_DOUBLE_EQ(sigma_of("C57", 'S', 'V', MJD_2020), 1.5);
     EXPECT_DOUBLE_EQ(sigma_of("A00", 'P', ' ', MJD_1920), 5.0);
 }
+
+// (76683), 2026-05-24: with Veres sigmas the Gaia FPR points went to 1.5"
+// and lost their correlations; the prediction moved 47 km along the track.
+TEST(VeresWeights, GaiaFprKeepsItsOwnSigmasAndCorrelation) {
+    auto gaia = observation("258", ' ', ' ', MJD_2020);
+    gaia.sigma_ra = astrometry::Angle::from_arcsec(0.002);
+    gaia.sigma_dec = astrometry::Angle::from_arcsec(0.001);
+    gaia.radec_covariance_arcsec2 = Eigen::Matrix2d::Identity() * 1.0e-6;
+    std::vector<OpticalObservation> list{gaia};
+    EXPECT_EQ(observations::apply_veres2017_sigmas(list), 0);
+    EXPECT_DOUBLE_EQ(list[0].sigma_ra.to_arcsec(), 0.002);
+    EXPECT_TRUE(list[0].radec_covariance_arcsec2.has_value());
+}

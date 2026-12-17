@@ -21,6 +21,11 @@ char note_of(const OpticalObservation& obs) {
     return obs.note2.empty() ? ' ' : obs.note2[0];
 }
 
+bool keeps_own_sigma(const OpticalObservation& obs) {
+    return obs.sigma_ra.to_arcsec() >= UNUSABLE_SIGMA_ARCSEC ||
+           obs.observatory_code == GAIA_FPR_STATION;
+}
+
 bool lists(const char* letters, char letter) {
     return letter != ' ' &&
            std::string(letters).find(letter) != std::string::npos;
@@ -73,7 +78,7 @@ double veres2017_sigma_arcsec(const OpticalObservation& obs) {
 int apply_veres2017_sigmas(std::vector<OpticalObservation>& observations) {
     int changed = 0;
     for (auto& obs : observations) {
-        if (obs.sigma_ra.to_arcsec() >= UNUSABLE_SIGMA_ARCSEC) continue;
+        if (keeps_own_sigma(obs)) continue;
         const auto sigma = astrometry::Angle::from_arcsec(
             veres2017_sigma_arcsec(obs));
         if (sigma.to_arcsec() != obs.sigma_ra.to_arcsec() ||

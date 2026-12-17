@@ -82,6 +82,10 @@ inline constexpr StationSigma STATION_SIGMAS[] = {
 /// weight (999 in the .rwo): they keep it.
 inline constexpr double UNUSABLE_SIGMA_ARCSEC = 100.0;
 
+/// Gaia FPR astrometry: Veres 2017 predates it, and its own sigmas and
+/// RA/Dec correlations (mas level) are what JPL weights it with.
+inline constexpr const char* GAIA_FPR_STATION = "258";
+
 /// The other CCD observations, with and without a star catalogue.
 inline constexpr double CCD_WITH_CATALOG_ARCSEC = 1.0;
 inline constexpr double CCD_WITHOUT_CATALOG_ARCSEC = 1.5;
