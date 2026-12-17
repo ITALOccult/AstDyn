@@ -28,7 +28,7 @@
       "gold": 692
     },
     "function": {
-      "gold": 3707
+      "gold": 3708
     }
   },
   "failures": {},
@@ -35032,11 +35032,11 @@
       "language": "cpp",
       "lines": [
         1,
-        126
+        138
       ],
-      "sha256": "77cb3d88c467acc50caf2f22d11417ee6804ab822da730bb3f7fdf0dd14c1450",
+      "sha256": "59382f660c1c1bbb6b734f6326d94027d8a259f96023a89745010a6b38a41cfa",
       "metrics": {
-        "length_lines": 126,
+        "length_lines": 138,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -35045,7 +35045,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "2F15-11B6-43D9-3385",
+      "stamp": "81B0-88D6-35ED-ADFE",
       "children": [
         {
           "kind": "class",
@@ -35053,8 +35053,8 @@
           "path": "astdyn/include/astdyn/pipeline/Orbit.hpp",
           "language": "cpp",
           "lines": [
-            76,
-            78
+            77,
+            79
           ],
           "sha256": "ab9b69d2621df7cf39c2983e94b0c403cad40acec900edc1b7278fcbc427c91e",
           "metrics": {
@@ -35074,8 +35074,8 @@
               "path": "astdyn/include/astdyn/pipeline/Orbit.hpp",
               "language": "cpp",
               "lines": [
-                76,
-                78
+                77,
+                79
               ],
               "sha256": "0f64ddf99535f9ace401b885d94331656d4954b0b12a3027e44c5a88a79e2cda",
               "metrics": {
@@ -112356,11 +112356,11 @@
       "language": "cpp",
       "lines": [
         1,
-        178
+        183
       ],
-      "sha256": "886b9e7a7cbd4264f33f1515cd37f425778f8cba5773bc92800ea490f466d892",
+      "sha256": "958e1b52d5b67dc277572749d7c73e5aae4bd858d073eb10d741d3dad38cab7e",
       "metrics": {
-        "length_lines": 178,
+        "length_lines": 183,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0
@@ -112369,7 +112369,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "460E-9CD3-A44A-1A2E",
+      "stamp": "C750-7A08-A2FE-9E03",
       "children": [
         {
           "kind": "class",
@@ -112428,19 +112428,19 @@
           "language": "cpp",
           "lines": [
             47,
-            176
+            181
           ],
-          "sha256": "337b08dfc124fed0e1291a5283f487490309d86df9ed7560d6384a976e3c3df9",
+          "sha256": "b3f147b5e1e8ad36447269d17026a0a9ab391e41b9be899e966f5062046b8c5d",
           "metrics": {
-            "method_count": 11,
-            "weighted_complexity": 25,
-            "length_lines": 130
+            "method_count": 12,
+            "weighted_complexity": 26,
+            "length_lines": 135
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "F402-DAED-D754-F20F",
+          "stamp": "FFAF-733E-7AD7-4290",
           "children": [
             {
               "kind": "function",
@@ -112737,6 +112737,33 @@
               "level": "gold",
               "certified": true,
               "stamp": "E16D-DB48-0682-06DC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::pipeline::fit_observations",
+              "path": "astdyn/src/pipeline/OrbitRefinement.cpp",
+              "language": "cpp",
+              "lines": [
+                178,
+                181
+              ],
+              "sha256": "bf3832734c9e391e778e85cdab44c1682ac098fd8bfa2302e2f6496dd7510917",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6D1D-071B-6B06-8119",
               "children": []
             }
           ]
@@ -138206,5 +138233,5 @@
       "children": []
     }
   ],
-  "certificate_id": "B43C-0AD9-77A0-43A2"
+  "certificate_id": "E936-695F-7F6F-22B0"
 }
