@@ -28,4 +28,7 @@ std::optional<bool> astrometry_selection_flag(const std::string& line);
 /// Removes the FCCT14 catalogue bias published in the "Bias" columns.
 void subtract_catalog_bias(const std::string& line, OpticalObservation& obs);
 
+/// MPC letter of the star catalogue (' ' when the line has none).
+char catalog_letter(const std::string& line);
+
 }  // namespace astdyn::observations::rwo_fields

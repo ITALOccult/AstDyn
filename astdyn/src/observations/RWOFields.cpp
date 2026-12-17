@@ -131,6 +131,10 @@ std::optional<bool> astrometry_selection_flag(const std::string& line) {
     return std::nullopt;
 }
 
+char catalog_letter(const std::string& line) {
+    return line.size() > RWO_CATALOG_COLUMN ? line[RWO_CATALOG_COLUMN] : ' ';
+}
+
 /// The FCCT14 catalogue debiasing that AstDyS publishes in the "Bias" columns,
 /// in arcsec of great circle. It is subtracted from the observation: AstDyS
 /// residuals equal (observed - bias) - computed, which on the 4641 accepted
@@ -145,6 +149,8 @@ void subtract_catalog_bias(const std::string& line, OpticalObservation& obs) {
     const double cos_dec =
         std::max(std::cos(obs.dec.to_rad()), RWO_MIN_COS_DEC);
     const double arcsec_to_rad = constants::ARCSEC_TO_RAD;
+    obs.catalog_bias_ra_arcsec = *bias_ra_arcsec;
+    obs.catalog_bias_dec_arcsec = *bias_dec_arcsec;
     obs.ra = astrometry::RightAscension::from_rad(
         obs.ra.to_rad() - *bias_ra_arcsec * arcsec_to_rad / cos_dec);
     obs.dec = astrometry::Declination::from_rad(

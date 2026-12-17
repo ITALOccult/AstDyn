@@ -112,6 +112,9 @@ inline constexpr std::size_t RWO_BIAS_TOKEN = 6;
 /// cos(Dec) floor of the RA bias near the poles.
 inline constexpr double RWO_MIN_COS_DEC = 1e-6;
 
+/// MPC letter of the star catalogue ("Cat").
+inline constexpr std::size_t RWO_CATALOG_COLUMN = 178;
+
 /// Observatory code: fixed column, and the backward scan of truncated
 /// lines (stops at column 100, needs column 102, looks 20 back).
 inline constexpr Column RWO_OBSERVATORY{180, 3};

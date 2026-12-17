@@ -84,9 +84,20 @@ struct AstDynConfig {
     /// Covariance of the fit from the jackknife over groups of observations
     /// instead of the formal one (diffcorr.covariance: formal, jackknife).
     bool fit_jackknife_covariance = false;
+    /// Rejection of Carpino et al. (2003), as JPL and AstDyS, in place of
+    /// the ramp (diffcorr.outlier_rejection: ramp, carpino); the group
+    /// weighting always uses it.
+    bool fit_carpino_rejection = false;
     /// Table of the TESS sector biases removed from the C57 observations
     /// before the fit (diffcorr.tess_sector_bias); empty: none.
     std::string fit_tess_sector_bias_file;
+    /// bias.dat of the JPL catalogue debiasing (Eggl et al. 2020) used in
+    /// place of FCCT14 (diffcorr.catalog_debiasing); empty: FCCT14.
+    std::string fit_catalog_debiasing_file;
+    /// Sigmas of Veres et al. (2017), as JPL, in place of the .rwo ones
+    /// and of the station floors (diffcorr.station_sigmas: astdys,
+    /// veres2017).
+    bool fit_veres2017_sigmas = false;
     bool fit_station_weights =
         true;  ///< secondo passaggio con pesi per stazione dai residui
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e

@@ -52,4 +52,11 @@ bool is_jackknife_covariance_named(const std::string& name) {
                                 "' sconosciuta (formal, jackknife)");
 }
 
+bool is_carpino_rejection_named(const std::string& name) {
+    if (name == "ramp") return false;
+    if (name == "carpino") return true;
+    throw std::invalid_argument("diffcorr.outlier_rejection: '" + name +
+                                "' sconosciuta (ramp, carpino)");
+}
+
 }  // namespace astdyn::orbit_determination

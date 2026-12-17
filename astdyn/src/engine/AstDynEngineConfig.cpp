@@ -5,6 +5,7 @@
 #include "astdyn/AstDynEngine.hpp"
 
 #include "astdyn/AstDynEngineDefaults.hpp"
+#include "astdyn/observations/VeresWeights.hpp"
 
 #include <iostream>
 
@@ -82,6 +83,29 @@ void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
     load_stm_options(ioc);
 }
 
+namespace {
+
+/// Sigmas, debiasing, rejection and covariance of the fit (diffcorr.*).
+void load_observation_treatment_options(const core::IOCConfig& ioc,
+                                        AstDynConfig& c) {
+    c.fit_veres2017_sigmas = observations::is_veres2017_sigmas_named(
+        ioc.get<std::string>("diffcorr.station_sigmas", "astdys"));
+    c.fit_catalog_debiasing_file = ioc.get<std::string>(
+        "diffcorr.catalog_debiasing", c.fit_catalog_debiasing_file);
+    c.fit_tess_sector_bias_file = ioc.get<std::string>(
+        "diffcorr.tess_sector_bias", c.fit_tess_sector_bias_file);
+    if (ioc.has("diffcorr.outlier_rejection"))
+        c.fit_carpino_rejection =
+            orbit_determination::is_carpino_rejection_named(
+                ioc.get<std::string>("diffcorr.outlier_rejection", ""));
+    if (ioc.has("diffcorr.covariance"))
+        c.fit_jackknife_covariance =
+            orbit_determination::is_jackknife_covariance_named(
+                ioc.get<std::string>("diffcorr.covariance", ""));
+}
+
+}  // namespace
+
 void AstDynEngine::load_observation_weight_options(
     const core::IOCConfig& ioc) {
     auto& c = config_;
@@ -99,12 +123,7 @@ void AstDynEngine::load_observation_weight_options(
     if (ioc.has("diffcorr.group_weighting"))
         c.fit_group_weighting = orbit_determination::group_weighting_mode_named(
             ioc.get<std::string>("diffcorr.group_weighting", ""));
-    c.fit_tess_sector_bias_file = ioc.get<std::string>(
-        "diffcorr.tess_sector_bias", c.fit_tess_sector_bias_file);
-    if (ioc.has("diffcorr.covariance"))
-        c.fit_jackknife_covariance =
-            orbit_determination::is_jackknife_covariance_named(
-                ioc.get<std::string>("diffcorr.covariance", ""));
+    load_observation_treatment_options(ioc, c);
 }
 
 void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {

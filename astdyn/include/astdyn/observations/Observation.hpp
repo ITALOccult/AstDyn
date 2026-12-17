@@ -106,6 +106,13 @@ struct OpticalObservation {
     /// year, TESS by sector); -1: always kept.
     int jackknife_group = -1;
 
+    /// MPC letter of the star catalogue of the reduction (' ': unknown).
+    char catalog_letter = ' ';
+    /// Catalogue bias already subtracted (FCCT14 from the .rwo), in
+    /// RA*cos(Dec) and Dec [arcsec], so that another debiasing can undo it.
+    double catalog_bias_ra_arcsec = 0.0;
+    double catalog_bias_dec_arcsec = 0.0;
+
     /**
      * @brief Default constructor
      */

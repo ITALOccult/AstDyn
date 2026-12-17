@@ -9,8 +9,7 @@
 #include "FrameStates.hpp"
 #include "GroupRefit.hpp"
 #include "astdyn/core/Dimensions.hpp"
-#include "astdyn/observations/AstDysNightSigmas.hpp"
-#include "astdyn/observations/TessSectorBias.hpp"
+#include "ObservationTreatment.hpp"
 
 #include <optional>
 #include <set>
@@ -133,41 +132,6 @@ OrbitDeterminationResult fit_summary(
     return result;
 }
 
-bool uses_station_sigmas(const AstDynConfig& config) {
-    return config.fit_batch_deweighting &&
-           config.fit_night_weighting !=
-               observations::NightWeightingModel::VERES_ON_INPUT;
-}
-
-/// The observations with the station sigmas a night model starts from:
-/// AstDyS's night factor is taken out of the .rwo ones, counting the nights
-/// of the whole .rwo as AstDyS did.
-std::vector<OpticalObservation> with_station_sigmas(
-    std::vector<OpticalObservation> observations, const AstDynConfig& config) {
-    if (!uses_station_sigmas(config)) return observations;
-    const int divided =
-        observations::remove_astdys_night_factor(observations);
-    if (config.verbose)
-        std::cout << "Sigma per stazione dal .rwo: " << divided
-                  << " osservazioni senza il fattore per notte di AstDyS\n";
-    return observations;
-}
-
-/// The observations without the bias of their TESS sector, when a table
-/// of them is configured.
-std::vector<OpticalObservation> without_tess_sector_bias(
-    std::vector<OpticalObservation> observations, const AstDynConfig& config) {
-    if (config.fit_tess_sector_bias_file.empty()) return observations;
-    const int corrected =
-        observations::TessSectorBiasTable::read(
-            config.fit_tess_sector_bias_file)
-            .remove_from(observations);
-    if (config.verbose)
-        std::cout << "Bias dei settori TESS tolto da " << corrected
-                  << " osservazioni\n";
-    return observations;
-}
-
 /// The weight table with the measured night correlations, for the
 /// correlated model; without one every station takes the default.
 std::optional<observations::StationWeightTable> night_correlations(
@@ -209,6 +173,7 @@ AstDynEngine::fit_settings() const {
     // The .rwo selection replaces our own outlier rejection, as in AstDyS.
     dc.reject_outliers = !config_.fit_use_rwo_selection;
     dc.jackknife_covariance = config_.fit_jackknife_covariance;
+    dc.carpino_rejection = config_.fit_carpino_rejection;
     dc.verbose = config_.verbose;
     return dc;
 }
@@ -216,8 +181,8 @@ AstDynEngine::fit_settings() const {
 // With fit_obs_years > 0 only the last N years before the orbit epoch are
 // used: a shorter arc fits faster but constrains the orbit less.
 std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
-    const auto all = without_tess_sector_bias(
-        with_station_sigmas(obs_context_.observations(), config_), config_);
+    const auto all = observation_treatment::treated(
+        obs_context_.observations(), config_);
     if (!(config_.fit_obs_years > 0.0)) return all;
     const double mjd_min = current_orbit_.epoch.mjd() -
                            config_.fit_obs_years * constants::DAYS_PER_YEAR;
@@ -236,7 +201,9 @@ std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
 // which keeps the .rwo sigmas.
 observations::StationWeightTable AstDynEngine::station_scatter() {
     observations::StationWeightTable scatter;
-    if (!uses_station_sigmas(config_)) return scatter;
+    if (!observation_treatment::uses_station_sigmas(config_) ||
+        config_.fit_veres2017_sigmas)
+        return scatter;
     for (const auto& r : orbit_residuals())
         scatter.add_residual(r.observatory_code,
                              observations::year_of(r.time.mjd()),

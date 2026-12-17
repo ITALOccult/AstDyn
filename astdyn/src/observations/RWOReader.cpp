@@ -54,6 +54,9 @@ OpticalObservation optical_record(const std::string& line) {
         utils::trim(line.substr(RWO_RA.start, RWO_RA.width)));
     obs.dec = text::declination_of(line.substr(RWO_DEC.start, RWO_DEC.width));
     obs.observatory_code = rwo_fields::observatory(line);
+    obs.catalog_letter = rwo_fields::catalog_letter(line);
+    if (line[RWO_SATELLITE_FLAG_COLUMN] != ' ')
+        obs.note2 = std::string(1, line[RWO_SATELLITE_FLAG_COLUMN]);
     rwo_fields::subtract_catalog_bias(line, obs);
     obs.magnitude = rwo_fields::magnitude(line);
     obs.sigma_ra = astrometry::Angle::from_arcsec(

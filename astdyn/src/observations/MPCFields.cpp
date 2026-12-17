@@ -31,8 +31,10 @@ void read_photometry(const std::string& line, OpticalObservation& obs) {
         if (line.length() >= MPC_CATALOG_COLUMN && line[MPC_BAND_COLUMN] != ' ')
             obs.mag_band = line[MPC_BAND_COLUMN];
     }
-    if (line.length() > MPC_CATALOG_COLUMN)
+    if (line.length() > MPC_CATALOG_COLUMN) {
         obs.catalog = parseCatalogCode(line[MPC_CATALOG_COLUMN]);
+        obs.catalog_letter = line[MPC_CATALOG_COLUMN];
+    }
 }
 
 }  // namespace

@@ -46,6 +46,10 @@ int assign_jackknife_groups(std::vector<observations::OpticalObservation>& obs);
 /// @throws std::invalid_argument for any other name.
 bool is_jackknife_covariance_named(const std::string& name);
 
+/// true for "carpino", false for "ramp".
+/// @throws std::invalid_argument for any other name.
+bool is_carpino_rejection_named(const std::string& name);
+
 /// Measured weights of one group, for the log.
 struct GroupReport {
     std::string group;

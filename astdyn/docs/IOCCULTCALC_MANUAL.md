@@ -727,6 +727,32 @@ common to the sector is removed; each asteroid has a larger one of its own,
 which the weights (§8.3quater) and the jackknife covariance (§8.3quinquies)
 deal with. Empty (default): no correction.
 
+### 8.3septies Observations treated as JPL does
+
+Three keys bring the treatment of the observations close to JPL's; each
+can be used alone.
+
+`diffcorr.catalog_debiasing` names the `bias.dat` table of Eggl et al.
+(2020, Icarus 339), from `ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2018.tgz`:
+offsets and proper motions of 26 star catalogues from Gaia DR2 on a
+HEALPix grid (NSIDE 64, RING ordering). The FCCT14 debiasing of the .rwo
+(§8.3) is added back and this one subtracted, by the catalogue letter of
+each observation; catalogues not in the table (Gaia) stay as they are.
+Empty (default): FCCT14.
+
+`diffcorr.station_sigmas: veres2017` gives every observation JPL's a
+priori sigma (Veres et al. 2017, Icarus 296, Tables 2-5): station values
+for the main surveys and follow-up observers, 1.0" for the other CCD
+observations with a star catalogue and 1.5" without, the technique values
+for photographic, satellite (TESS: 1.5"), occultation and other
+observations. It replaces the .rwo sigmas and the station floors; the
+night factor of the night model stays. `astdys` (default) keeps the .rwo
+sigmas.
+
+`diffcorr.outlier_rejection: carpino` rejects as Carpino et al. (2003),
+with a recovery threshold below the rejection one, instead of the ramp of
+§8.3 (`ramp`, default). The group weighting (§8.3quater) always uses it.
+
 ### 8.3bis Gaia astrometry
 
 Gaia's asteroid astrometry (Focused Product Release, table
@@ -1269,6 +1295,9 @@ and a courtesy delay between requests.
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
 | `covariance` | string | formal | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
 | `tess_sector_bias` | string | (empty) | CSV table of TESS sector biases removed before the fit (§8.3sexies) |
+| `catalog_debiasing` | string | (empty) | `bias.dat` of the JPL debiasing (Eggl et al. 2020) in place of FCCT14 (§8.3septies) |
+| `station_sigmas` | string | astdys | a priori sigmas: `astdys` (.rwo) or `veres2017` (JPL) (§8.3septies) |
+| `outlier_rejection` | string | ramp | `ramp` or `carpino` (§8.3septies) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 
