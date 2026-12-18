@@ -1,0 +1,19 @@
+# (203) Pompeja fits on the Mac (a602831, Release; DE440s + sb441-n16; MPC
+# ObsCodes; Eggl 2020 bias.dat), start 203_astdys_latest.eq1 (MJD 61000 TDT)
+# and 203.rwo. Programs fpr_fit.cpp (series A, AstDynEngine::load_observations:
+# never adds Gaia FPR) and fpr_fit_pipeline.cpp (series B,
+# pipeline::fit_observations, as the app: 499 Gaia FPR records from the ESA
+# archive). sigma = 1-sigma heliocentric position from the fit covariance.
+# run          used  rejected iter chi2_red  rms_arcsec sigma_km  dJPL_km dJPL_mm_s
+B_default      8812  104      3    0.665384  4.191312   28.905    3.23    0.13
+B_nonight      8812   86      2    0.843756  4.188282   28.815    3.15    0.12
+B_nofloor      8812  229      2    1.184445  4.219187   28.330    3.01    0.12
+A_default      8313   98      2    0.148864  4.313785   52.662   62.26    2.60
+A_nonight      8313   92      2    0.452930  4.304855  544.187  522.98   22.56
+A_nofloor      8313  483      3    0.715963  4.402967  443.790  462.31   20.05
+legacy_pure    8245    0      3    0.493505  4.306142   32.722  513.82   22.31
+# A_default = A with fit_gaia_fpr off, bit for bit. legacy_pure: LEGACY
+# profile, .rwo selection and sigmas only (no FPR, no debias, no night, no
+# station weights); same in A and B.
+# JPL: Horizons, solution JPL#151 (2026-06-05, arc 1879-09-26..2026-04-07,
+# 9371 obs, RMS 0.28464), state at JD 2461000.5 TDB in states.txt.

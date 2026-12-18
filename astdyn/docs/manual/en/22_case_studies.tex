@@ -63,7 +63,7 @@ The AstDyS residuals are reproduced within 0.2$''$ over 146 years when Davida is
 The fit starts from the AstDyS orbit and is repeated with different choices of observations and weights (\texttt{pompeja\_fit.\allowbreak{}cpp}):
 
 \begin{description}
-    \item[default] the engine default, profile \texttt{italoccult} (Chapter~\ref{ch:weighting}). Gaia FPR astrometry was not available on this machine (no access to the Gaia archive); with \texttt{diffcorr.\allowbreak{}gaia\_fpr: off} the result is identical. The Eggl~(2020) table was not installed, so the debiasing stayed FCCT14, as the program reports.
+    \item[default] the engine default, profile \texttt{italoccult} (Chapter~\ref{ch:weighting}). Gaia FPR astrometry was not available on this machine (no access to the Gaia archive), and \texttt{AstDynEngine} alone would not add it anyway (Step~4); with \texttt{diffcorr.\allowbreak{}gaia\_fpr: off} the result is identical. The Eggl~(2020) table was not installed, so the debiasing stayed FCCT14, as the program reports.
     \item[rwo selection] the default weights on the 8245 observations selected by AstDyS, without our outlier rejection (\texttt{diffcorr.\allowbreak{}use\_rwo\_selection}).
     \item[legacy + rwo] the same selection with the 4.2.1 profile \texttt{legacy}.
     \item[a priori + station weights] the AstDyS selection and its a~priori RMS, with night weighting, station floors and jackknife switched off, but with the second pass that rescales the $\sigma$ of each station from its residuals (\texttt{fit\_\allowbreak{}station\_\allowbreak{}weights}, on by default, with the \texttt{legacy} minimum factor 0.5). The first edition of this chapter called this fit ``a priori only''.
@@ -150,12 +150,42 @@ G96 Mt.\ Lemmon & 130 & $-0.302$ & $-0.036$ \\
 
 The TESS observations of December 2021 and the ground stations disagree by about 0.4--0.5$''$ in right ascension: since Pompeja never comes closer than 1.57~AU to the Earth, at least 450~km across the sky. The AstDyS orbit is a compromise between them (TESS $+0.17''$, ground $-0.15$ to $-0.30''$). The AstDyn default reduces the weight of the many TESS observations of each night (night weighting, Chapter~\ref{ch:weighting}) and follows the ground stations, whose residuals are centred within 0.04$''$. With the AstDyS weights the TESS sector weighs as in AstDyS and the solution stays within 5--80~km of it (Table~\ref{tab:pompeja_fits}); without TESS it moves to 594~km.
 
+\section{Step 4: With the Gaia FPR Astrometry, Against JPL}
+
+The fits above were made without the Gaia FPR astrometry and with the FCCT14 debiasing. The default profile was then run on a machine with access to the Gaia archive and with the Eggl~(2020) table installed (library a602831, DE440s and \texttt{sb441-n16}), and every solution was compared with the JPL orbit: Horizons state of solution JPL\#151 (2026-06-05; arc 1879--2026, 9371 observations, RMS 0.285$''$) at the epoch JD 2461000.5 TDB. JPL uses the Gaia FPR astrometry.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{(203) Pompeja: fits with and without the 499 Gaia FPR observations (Eggl 2020 debiasing), distance of the state at JD 2461000.5 TDB from JPL\#151 and from AstDyS. $\sigma$: $1\sigma$ position from the fit covariance (jackknife for the default profile).}
+\label{tab:pompeja_fpr}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Fit} & $N$ & $\chi^2_\nu$ & $\sigma$ [km] & \textbf{JPL} [km] & \textbf{AstDyS} [km] \\
+\midrule
+default, with Gaia FPR & 8812 & 0.665 & 28.9 & 3.2 & 584 \\
+\quad no night weighting & 8812 & 0.844 & 28.8 & 3.2 & 584 \\
+\quad no station floor & 8812 & 1.184 & 28.3 & 3.0 & 584 \\
+default, without Gaia FPR & 8313 & 0.149 & 52.7 & 62 & 526 \\
+\quad no night weighting & 8313 & 0.453 & 544 & 523 & 70 \\
+\quad no station floor & 8313 & 0.716 & 444 & 462 & 137 \\
+AstDyS weights only (\texttt{legacy}) & 8245 & 0.494 & 32.7 & 514 & 79 \\
+AstDyS orbit & & & & 582 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+With the Gaia FPR astrometry the fit lands 3.2~km from JPL, within $0.11\sigma$ of its own uncertainty, and the night weighting and the station floor no longer matter (3.0--3.2~km): 499 Gaia positions at the milliarcsecond level fix the orbit, and the choice of weights for TESS and the ground stations becomes irrelevant. The AstDyS orbit is 582~km from JPL. Without Gaia the default profile is still 62~km from JPL: the combination of night weighting and station floor that moved the orbit 450--530~km away from AstDyS (Step~3) moved it towards the JPL solution; each ingredient alone, or the AstDyS weights, stays near AstDyS, 460--520~km from JPL.\footnote{In version 4.2.1 and in a602831 \texttt{AstDynEngine} alone never adds the Gaia FPR records, whatever \texttt{fit\_\allowbreak{}gaia\_\allowbreak{}fpr} says; they are added by \texttt{pipeline::\allowbreak{}fit\_\allowbreak{}observations}, used by \texttt{ioccultcalc} and by the app. This is why the default and \texttt{gaia\_fpr: off} gave identical results in Step~2. The fits of this table used the pipeline.} Files: \path{case_pompeja/results/gaia_fpr/}.
+
 \section{Lessons}
 
 \begin{enumerate}
-    \item \textbf{Check the starting orbit in your model.} Comparing \texttt{orbit\_residuals()} with the residuals of the \texttt{.rwo} separates model differences (Table~\ref{tab:pompeja_decades}) from fit choices.
-    \item \textbf{Systematic errors dominate.} With thousands of observations the formal $\sigma$ becomes small, while one sector of a space telescope can disagree with the ground by half an arcsecond. The jackknife covariance of the default profile is larger for this reason; it still does not cover the full difference between the two solutions.
-    \item \textbf{For occultations}, an along-track difference of 500~km at the orbit epoch becomes a difference in the time of the event; only observed occultations can tell which solution is right. The default profile was chosen on 41 such events (Section~\ref{sec:weighting_validation}); Pompeja is not among them.
+    \item \textbf{Check the starting orbit in your model.} Comparing \texttt{orbit\_residuals()} with the residuals of the \texttt{.rwo} separates model differences (Table~\ref{tab:pompeja_decades}) from fit choices. With the AstDyS weights and perturbers the AstDyn fit reproduces AstDyS within 5~km.
+    \item \textbf{Systematic errors dominate without Gaia.} With thousands of observations the formal $\sigma$ becomes small, while one sector of a space telescope can disagree with the ground by half an arcsecond, and the choice of weights moves the orbit by 500~km. The jackknife covariance of the default profile is larger for this reason.
+    \item \textbf{Use the Gaia FPR astrometry.} With it the weighting choices stop mattering and the orbit agrees with JPL within 3~km; without it, the default profile is the closest to JPL (62~km) and a published orbit fitted without Gaia, such as the AstDyS one used here, can be hundreds of kilometres off.
+    \item \textbf{For occultations}, an along-track difference of 500~km at the orbit epoch becomes a difference in the time of the event. The default profile was chosen on 41 observed events (Section~\ref{sec:weighting_validation}); Pompeja is not among them.
 \end{enumerate}
 
 \section{Reproducing the Case Study}

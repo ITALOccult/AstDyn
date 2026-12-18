@@ -1,0 +1,9 @@
+horizons_jpl151    JPL     0.00 km   0.00 mm/s   AstDyS   582.04 km
+astdys_start       JPL   582.04 km  25.70 mm/s   AstDyS     0.00 km
+B_default          JPL     3.23 km   0.13 mm/s   AstDyS   584.37 km
+B_nonight          JPL     3.15 km   0.12 mm/s   AstDyS   584.29 km
+B_nofloor          JPL     3.01 km   0.12 mm/s   AstDyS   584.13 km
+A_default_nofpr    JPL    62.26 km   2.60 mm/s   AstDyS   526.40 km
+A_nonight          JPL   522.98 km  22.56 mm/s   AstDyS    69.68 km
+A_nofloor          JPL   462.31 km  20.05 mm/s   AstDyS   137.37 km
+legacy_pure        JPL   513.82 km  22.31 mm/s   AstDyS    79.04 km
