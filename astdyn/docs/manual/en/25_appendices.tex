@@ -41,7 +41,7 @@ SPICE is not required: SPK files are read by the native \texttt{DE441Provider}. 
 
 \textbf{Symptom}: errors on C++20/23 features (concepts, \texttt{std::\allowbreak{}string::\allowbreak{}starts\_with}, \ldots).
 
-\textbf{Solution}: AstDyn requires C++23 (\texttt{CMAKE\_CXX\_STANDARD 23}); use a recent compiler. Version 4.2.1 is built and tested with Apple clang 21.0.0 on macOS, GCC 13.3 on Linux (the measurements of Chapter~\ref{ch:performance}) and MinGW-w64 on Windows.
+\textbf{Solution}: AstDyn requires C++23 (\texttt{CMAKE\_CXX\_STANDARD 23}); use a recent compiler. Version 4.3.1 is built and tested with Apple clang 21 on macOS (509/509 unit tests) and GCC 16.2 in MSYS2 UCRT64 on Windows 11 (509/509); version 4.3.0 with GCC 13.3 on Ubuntu 24.04 (508/508). All three pass the 166 checks of the validation. The measurements of Chapter~\ref{ch:performance} were made with GCC 13.3 on Linux.
 
 \section{Runtime Errors}
 

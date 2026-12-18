@@ -84,6 +84,21 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
+### Checked on version 4.3.1
+
+Release build from scratch with tests and validation, then `ctest` with the external data
+installed and the frozen validation. On Windows and macOS the OWC events were run off line with
+the same input files (observations, Gaia FPR cache, Eggl 2020 `bias.dat`, IERS file).
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25 |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 509/509, none skipped | 166/166 PASS, identical to 4.3.0 | `ioccultcalc` with the fit (profile `italoccult`): (9091) 3886 observations, RMS 0.331314″; (420248) 289 observations, RMS 0.339703″; XML identical to 4.3.0 |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2 | 509/509 | 166/166 PASS | same fit as macOS (observations, RMS, rejections); in the XML only the last digit of x and y of the `Elements` line differs (0.6 m for (9091), 2.6 m for (420248)), the rest is identical |
+| Linux (x86-64), Ubuntu 24.04 | GCC 13.3 | 508/508 on 4.3.0 | 166/166 PASS on 4.3.0 | same values as macOS on 4.3.0 |
+
+The Linux row was measured on 4.3.0: 4.3.1 changes how the home folder is found on Windows, the
+tests and the documentation, not the computations.
+
 ### Checked on version 4.3.0
 
 Release build from scratch with tests, examples and validation, then `ctest` with the external
