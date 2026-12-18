@@ -250,7 +250,7 @@ ioccultcalc --off-line-mode \
 | Name, diameter, diameter error | `--asteroid-info` | CSV, see `docs/FORMATS.md` §6 |
 | Stars | `--star <file.csv>` | CSV with Gaia `gaia_source` column names, see `docs/FORMATS.md` §5 |
 | Planetary ephemeris | `--ephemeris` | JPL DE `.bsp` |
-| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers) |
+| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers). The file gives only their positions: a larger file such as `sb441-n373s.bsp` adds no perturbers, the set is chosen by `physics.asteroids` (§6.2) |
 | Earth orientation (UT1−UTC, polar motion) | `ASTDYN_EOP_FILE` environment variable, or the configuration key `earth_orientation.file` | IERS `finals2000A.all` |
 
 **Earth orientation file.** Download it from
