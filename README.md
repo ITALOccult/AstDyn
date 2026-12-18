@@ -84,6 +84,16 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
+### Checked on version 4.3.0
+
+Release build from scratch with tests, examples and validation, then `ctest` with the external
+data installed and the frozen validation, **on macOS only**: Linux and Windows were not
+rechecked for 4.3.0 (see 4.2.1 below for them).
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25 |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 508/508, none skipped | 166/166 PASS | validation `event` results identical to 4.2.1; `ioccultcalc` with the fit (default profile `italoccult`): (9091) 3886 observations, RMS 0.331″; (420248) 289 observations, RMS 0.340″ |
+
 ### Checked on version 4.2.1
 
 Release build from scratch with tests, examples and validation, then `ctest` with the external
