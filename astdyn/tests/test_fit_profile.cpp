@@ -23,6 +23,8 @@
 #include <random>
 #include <string>
 
+#include <unistd.h>
+
 #include "../src/engine/ObservationTreatment.hpp"
 #include "test_data_path.hpp"
 
@@ -36,11 +38,14 @@ namespace {
 
 namespace fs = std::filesystem;
 
-/// A scratch folder for one test, removed with it.
+/// A scratch folder for one test, removed with it. The process id keeps
+/// apart the same folder of tests that ctest runs at the same time.
 class ScratchDir {
 public:
     explicit ScratchDir(const std::string& name)
-        : path_(fs::temp_directory_path() / ("astdyn_fit_profile_" + name)) {
+        : path_(fs::temp_directory_path() /
+                ("astdyn_fit_profile_" + name + "_" +
+                 std::to_string(::getpid()))) {
         fs::remove_all(path_);
         fs::create_directories(path_);
     }
