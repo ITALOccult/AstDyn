@@ -1,4 +1,5 @@
 #include "UnifiedBackends.hpp"
+#include "astdyn/io/PathUtils.hpp"
 
 #include "UnifiedCatalogConstants.hpp"
 
@@ -27,13 +28,6 @@ namespace {
 void report_failure(const char* what, const std::exception& error) {
     std::cerr << "Failed to initialize " << what << ": " << error.what()
               << std::endl;
-}
-
-/// sqlite3_open does not expand '~': configs stay portable (~/.catalog/...).
-std::string home_expanded(const std::string& path) {
-    if (path.empty() || path[0] != '~') return path;
-    const char* home = std::getenv("HOME");
-    return home ? std::string(home) + path.substr(1) : path;
 }
 
 bool open_compressed_v1(CatalogBackends& backends, const std::string& path) {
@@ -83,7 +77,8 @@ bool open_compressed(CatalogBackends& backends, const std::string& path) {
 
 bool open_sqlite(CatalogBackends& backends, const std::string& db_path) {
     try {
-        std::string path = home_expanded(db_path);
+        // sqlite3_open does not expand the tilde of a config path.
+        std::string path = astdyn::io::expand_home(db_path);
         backends.sqlite = std::make_unique<GaiaSqliteCatalog>(path);
         if (!backends.sqlite->isOpen()) return false;
         std::cout << "Loaded Gaia SQLite DR3 catalog: " << path << std::endl;

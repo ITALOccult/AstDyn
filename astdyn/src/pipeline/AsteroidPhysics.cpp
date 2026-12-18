@@ -16,9 +16,9 @@ namespace astdyn::pipeline {
 namespace {
 
 std::string local_catalog_path() {
-    const char* home = std::getenv("HOME");
-    return home ? std::string(home) + "/.ioccultcalc/database/allnum.db"
-                : std::string();
+    const std::string home = io::home_directory();
+    return home.empty() ? std::string()
+                        : home + "/.ioccultcalc/database/allnum.db";
 }
 
 /// Runs @p sql on allnum.db, calling @p on_row for each row; false if the query

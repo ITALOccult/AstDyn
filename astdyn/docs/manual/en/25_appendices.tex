@@ -370,10 +370,17 @@ The code execution cannot proceed because
 [library].dll was not found.
 \end{lstlisting}
 
-\textbf{Solution}: Add library directories to PATH:
+\textbf{Solution}: the programs built with MSYS2 need the DLLs of its UCRT64 environment (GCC runtime, \texttt{libgomp}, Boost, curl, SQLite). Run them from the UCRT64 shell, or add its \texttt{bin} folder to \texttt{PATH}:
 \begin{lstlisting}[language=bash]
-set PATH=%PATH%;C:\path\to\boost;C:\path\to\astdyn\lib
+set PATH=%PATH%;C:\msys64\ucrt64\bin
 \end{lstlisting}
+The packages to install are listed in \texttt{docs/\allowbreak{}INSTALL.md}; \texttt{libgomp} (the OpenMP runtime) and \texttt{diffutils} (\texttt{cmp}, used by some tests) are needed as well.
+
+\subsection{Windows: Data Files Not Found}
+
+\textbf{Symptom}: \texttt{ioccultcalc} does not find \texttt{de441.bsp}, \texttt{ObsCodes.txt} or the Earth orientation file, which \texttt{ioccultcalc\_setup.py} installed under \texttt{\%USERPROFILE\%\textbackslash .ioccultcalc}.
+
+\textbf{Explanation}: the default data folder is \texttt{.ioccultcalc} in the home directory, taken from \texttt{HOME} or, when \texttt{HOME} is unset or empty, from \texttt{USERPROFILE}. Before version 4.3.1 the planetary ephemeris, the observatory codes, the Gaia error cache and the local asteroid catalogue were looked for under \texttt{HOME} only, so a program started outside an MSYS or Cygwin shell did not find them. In the MSYS2 shell \texttt{HOME} is \texttt{/home/<user>}, not the Windows profile: there, set \texttt{HOME} or the \texttt{ASTDYN\_*} variables of \texttt{docs/\allowbreak{}INSTALL.md} to the folder of the data.
 
 \subsection{macOS: Library Not Loaded}
 

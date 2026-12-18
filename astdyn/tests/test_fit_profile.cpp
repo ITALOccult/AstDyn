@@ -285,6 +285,14 @@ TEST(FitBehaviour, MissingEgglTableKeepsFcct14) {
 
 // ------------------------------------------------------------ Gaia FPR
 
+namespace {
+/// The same file: on Windows the library joins paths with a backslash, the
+/// test with '/', and both name the same file.
+fs::path normal(const std::string& path) {
+    return fs::path(path).lexically_normal();
+}
+}  // namespace
+
 TEST(GaiaFprObservations, SourceDecidesWhichFileTheFitReads) {
     ScratchDir dir("sources");
     write(dir.file("316.rwo"), "");
@@ -293,8 +301,8 @@ TEST(GaiaFprObservations, SourceDecidesWhichFileTheFitReads) {
     config.fit_gaia_fpr = GaiaFprSource::OFF;
     EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config), "");
     config.fit_gaia_fpr = GaiaFprSource::COMPANION;
-    EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config),
-              dir.file("316_gaia_fpr.csv"));
+    EXPECT_EQ(normal(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config)),
+              normal(dir.file("316_gaia_fpr.csv")));
     write(dir.file("317.rwo"), "");
     EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("317.rwo"), config), "");
 }
@@ -309,8 +317,8 @@ TEST(GaiaFprObservations, OfflineUsesTheCacheOrGoesOnWithoutGaia) {
     EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config), "");
     fs::create_directories(dir.file("cache"));
     write(dir.file("cache/316_gaia_fpr.csv"), "solution_id\n");
-    EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config),
-              dir.file("cache/316_gaia_fpr.csv"));
+    EXPECT_EQ(normal(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config)),
+              normal(dir.file("cache/316_gaia_fpr.csv")));
     io::set_offline_mode(false);
 }
 

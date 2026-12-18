@@ -1,4 +1,5 @@
 #include "StarErrorCache.hpp"
+#include "astdyn/io/PathUtils.hpp"
 
 #include "GaiaDR3CatalogConstants.hpp"
 
@@ -58,9 +59,9 @@ const auto PHOTOMETRY_COLUMNS = std::to_array<double StarPhotometry::*>({
 int insert_parameter(int column) { return column + 2; }
 
 std::string cache_path() {
-    const char* home = std::getenv("HOME");
-    if (!home) return CACHE_FILE_NAME;
-    return std::string(home) + CACHE_DIRECTORY + CACHE_FILE_NAME;
+    const std::string home = io::home_directory();
+    if (home.empty()) return CACHE_FILE_NAME;
+    return home + CACHE_DIRECTORY + CACHE_FILE_NAME;
 }
 
 /// A prepared statement bound to one source_id; finalized on destruction.

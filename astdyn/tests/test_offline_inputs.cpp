@@ -13,11 +13,14 @@
 #include <astdyn/io/HorizonsClient.hpp>
 #include <astdyn/io/NetworkPolicy.hpp>
 #include <astdyn/io/PathUtils.hpp>
+#include <astdyn/AstDynEngineTypes.hpp>
+#include <astdyn/pipeline/Session.hpp>
 
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <vector>
 
 using namespace astdyn;
 using astdyn::astrometry::Angle;
@@ -194,7 +197,64 @@ void set_env(const char* name, const char* value) {
     setenv(name, value, 1);
 #endif
 }
+
+void unset_env(const char* name) {
+#ifdef _WIN32
+    _putenv_s(name, "");
+#else
+    unsetenv(name);
+#endif
+}
 }  // namespace
+
+namespace {
+/// Sets environment variables for one test and puts the old values back.
+class EnvironmentOverride {
+public:
+    void set(const char* name, const std::string& value) {
+        const char* old = std::getenv(name);
+        saved_.push_back({name, old != nullptr, old ? old : ""});
+        set_env(name, value.c_str());
+    }
+    ~EnvironmentOverride() {
+        for (auto it = saved_.rbegin(); it != saved_.rend(); ++it)
+            it->had_value ? set_env(it->name, it->value.c_str())
+                          : unset_env(it->name);
+    }
+
+private:
+    struct Saved {
+        const char* name;
+        bool had_value;
+        std::string value;
+    };
+    std::vector<Saved> saved_;
+};
+}  // namespace
+
+TEST(PathUtils, WithoutHomeTheWindowsProfileIsTheHomeDirectory) {
+    // A Windows program started outside MSYS has USERPROFILE and no HOME: the
+    // data installed by ioccultcalc_setup.py must still be found there.
+    const auto profile = std::filesystem::temp_directory_path() /
+                         ("astdyn_userprofile_" + std::to_string(std::rand()));
+    const auto ephemerides = profile / ".ioccultcalc" / "ephemerides";
+    std::filesystem::create_directories(ephemerides);
+    { std::ofstream touch(ephemerides / "de441.bsp"); }
+    const std::string home_dir = profile.string();
+    {
+        EnvironmentOverride environment;
+        environment.set("HOME", "");
+        environment.set("USERPROFILE", home_dir);
+        environment.set("ASTDYN_EPHEMERIS_PATH", "");
+        EXPECT_EQ(io::home_directory(), home_dir);
+        EXPECT_EQ(io::expand_home("~/x.bsp"), home_dir + "/x.bsp");
+        const std::string expected =
+            home_dir + "/.ioccultcalc/ephemerides/de441.bsp";
+        EXPECT_EQ(pipeline::default_planetary_ephemeris_path(), expected);
+        EXPECT_EQ(resolve_default_ephemeris_path(), expected);
+    }
+    std::filesystem::remove_all(profile);
+}
 
 TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
     // The local SQLite extract has G only: off line, a star without BP/RP must

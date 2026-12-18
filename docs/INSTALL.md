@@ -33,8 +33,12 @@ open the **UCRT64** shell and install the toolchain and libraries:
 pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
     mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-libxml2 \
     mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-eigen3 \
-    mingw-w64-ucrt-x86_64-nlohmann-json mingw-w64-ucrt-x86_64-gtest git python
+    mingw-w64-ucrt-x86_64-nlohmann-json mingw-w64-ucrt-x86_64-gtest \
+    mingw-w64-ucrt-x86_64-libgomp diffutils git python
 ```
+
+`libgomp` is the OpenMP runtime of the programs; `diffutils` gives `cmp`, which some tests use
+to compare output files.
 
 Then follow the same steps as on Linux from that shell. Visual Studio (MSVC) does not build
 AstDyn yet: it needs VS 2022 17.3 or later for `<expected>`, and some `constexpr` math is rejected.
