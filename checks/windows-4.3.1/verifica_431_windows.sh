@@ -13,8 +13,13 @@ SRC=$(git -C "$HERE" rev-parse --show-toplevel)
 echo "== sorgenti"; git -C "$SRC" log --oneline -1
 echo "== build"
 cmake -S "$SRC/astdyn" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON -DASTDYN_BUILD_VALIDATION=ON > cfg.log 2>&1 \
-  && cmake --build build > build.log 2>&1 || { echo "build fallita"; tail -30 build.log; exit 1; }
+  && cmake --build build -j8 > build.log 2>&1 || { echo "build fallita"; tail -30 build.log; exit 1; }
 echo ok
+echo "== dati del Mac (bias.dat Eggl 2020 e finals2000A.all)"
+mkdir -p $W/data
+gzip -dc "$HERE/data/bias.dat.gz" > $W/data/bias.dat
+gzip -dc "$HERE/data/finals2000A.all.gz" > $W/data/finals2000A.all
+(cd $W/data && sha256sum -c "$HERE/data/SHA256SUMS") || { echo "checksum diversi dal Mac"; exit 1; }
 export ASTDYN_EPHEMERIS_DIR="$EPH" ASTDYN_EPHEMERIS_PATH="$EPH/de440s.bsp" ASTDYN_ASTEROID_SPK="$EPH/sb441-n16.bsp" ASTDYN_OBSCODES="$DATA/observatories/ObsCodes.txt"
 echo "== ctest (-j8)"
 ctest --test-dir build -j8 --output-on-failure > ctest.log 2>&1
@@ -27,8 +32,9 @@ BIN=$(ls build/tools/bin/ioccultcalc.exe build/tools/bin/ioccultcalc 2>/dev/null
 echo "== OWC 9091 e 420248 off-line con il fit, confronto con il Mac"
 for a in 9091 420248; do
   O=$W/owc; mkdir -p $O
-  printf '{"objects":{"observations_dir":"%s"},"observatories":{"file":"%s"},"diffcorr":{"enabled":true,"compute_covariance":true,"gaia_fpr_cache":"%s"}}' \
-    "$(cygpath -m "$HERE/obs")" "$(cygpath -m "$DATA/observatories/ObsCodes.txt")" "$(cygpath -m "$HERE/gaia_fpr")" > $O/conf.json
+  printf '{"objects":{"observations_dir":"%s"},"observatories":{"file":"%s"},"earth_orientation":{"file":"%s"},"diffcorr":{"enabled":true,"compute_covariance":true,"gaia_fpr_cache":"%s","catalog_debiasing":"%s"}}' \
+    "$(cygpath -m "$HERE/obs")" "$(cygpath -m "$DATA/observatories/ObsCodes.txt")" "$(cygpath -m "$W/data/finals2000A.all")" \
+    "$(cygpath -m "$HERE/gaia_fpr")" "$(cygpath -m "$W/data/bias.dat")" > $O/conf.json
   "$BIN" --conf "$(cygpath -m $O/conf.json)" --off-line-mode --asteroid $a --eq1 "$(cygpath -m $HERE/in/$a.eq1)" \
      --asteroid-info "$(cygpath -m $HERE/in/asteroids.csv)" --star "$(cygpath -m $HERE/in/stars_$a.csv)" \
      --ephemeris "$(cygpath -m $EPH/de440s.bsp)" --asteroid-ephemeris "$(cygpath -m $EPH/sb441-n16.bsp)" \
