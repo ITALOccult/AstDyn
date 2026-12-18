@@ -39,15 +39,14 @@ Eigen::Vector3d asteroid_shift(const DeflectionGeometry& g) {
            g.star_direction;
 }
 
-DeflectionGeometry deflection_geometry(const SkyCoord<core::GCRF>& sky,
-                                       time::EpochTDB t,
-                                       physics::Distance asteroid_distance,
-                                       const ephemeris::PlanetaryEphemeris& ephem) {
-    const auto sun = ephem.getState(CelestialBody::SUN, t);
-    const auto earth = ephem.getState(CelestialBody::EARTH, t);
+DeflectionGeometry deflection_geometry(
+    const SkyCoord<core::GCRF>& sky, const StarEvent& event,
+    const ephemeris::PlanetaryEphemeris& ephem) {
+    const auto sun = ephem.getState(CelestialBody::SUN, event.t_ca);
+    const auto earth = ephem.getState(CelestialBody::EARTH, event.t_ca);
     return {unit_vector(sky.ra().to_rad(), sky.dec().to_rad()),
             sun.position.to_eigen_si() - earth.position.to_eigen_si(),
-            asteroid_distance.to_m()};
+            event.asteroid_distance.to_m()};
 }
 
 double arcsec_to_rad(double arcsec) {
@@ -63,8 +62,7 @@ SkyCoord<core::GCRF> corrected_place(const SkyCoord<core::GCRF>& sky,
     const auto offset = gaia_frame_offset(
         {sky.ra().to_rad(), sky.dec().to_rad(), star.g_mag}, years);
     const Eigen::Vector3d defl = deflected_star_direction(
-        deflection_geometry(sky, event.t_ca, event.asteroid_distance, eph),
-        event.config.light_deflection);
+        deflection_geometry(sky, event, eph), event.config.light_deflection);
     double ra_rad = std::atan2(defl.y(), defl.x());
     if (ra_rad < 0.0) ra_rad += constants::TWO_PI;
     double dec_rad = std::asin(std::clamp(defl.z(), -1.0, 1.0));
