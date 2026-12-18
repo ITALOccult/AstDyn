@@ -58,7 +58,7 @@ C++23 compiler (GCC 13+ or Clang 16+). All of them use the same floating-point s
 brew install cmake boost eigen nlohmann-json sqlite libxml2 libomp
 git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
-cmake --build build -j
+cmake --build build -j8
 ```
 
 **Linux** (Debian or Ubuntu; other distributions need the same libraries):
@@ -68,7 +68,7 @@ sudo apt install build-essential cmake libboost-program-options-dev libcurl4-ope
     libxml2-dev zlib1g-dev libsqlite3-dev libeigen3-dev nlohmann-json3-dev
 git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
-cmake --build build -j
+cmake --build build -j8
 ```
 
 On a machine with little memory (3 GB), add `-DASTDYN_BUILD_SHARED=OFF` and build with `-j2`.
@@ -142,7 +142,7 @@ On Linux and macOS (on Windows, run the same commands in an MSYS2 UCRT64 shell):
 ```bash
 git clone https://github.com/ITALOccult/AstDyn.git && cd AstDyn
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
-cmake --build build -j
+cmake --build build -j8
 python3 astdyn/tools/ioccultcalc_setup.py --essential
 ctest --test-dir build
 ```
