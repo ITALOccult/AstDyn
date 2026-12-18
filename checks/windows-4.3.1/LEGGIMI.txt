@@ -1,0 +1,15 @@
+Prova di AstDyn 4.3.1 su Windows, prima della pubblicazione.
+Questa cartella serve solo alla prova e verra' tolta prima del merge in main.
+
+Nella shell MSYS2 UCRT64:
+  pacman -S --needed mingw-w64-ucrt-x86_64-libgomp diffutils
+  git clone --branch claude/fix-windows-4.3.1 https://github.com/ITALOccult/AstDyn.git astdyn-431
+  bash astdyn-431/checks/windows-4.3.1/verifica_431_windows.sh /c/Users/<utente>/.ioccultcalc
+
+La cartella dei dati deve essere %USERPROFILE%\.ioccultcalc (serve alla prova senza HOME).
+Circa 30-40 minuti. Risultato: ~/check_431/report.txt
+
+Atteso: ctest tutti passati; validazione PASS 166 FAIL 0; 9091 e 420248 con le
+stesse osservazioni e lo stesso RMS del Mac (9091: 3886, 0.331314"; 420248: 289,
+0.339703") e XML uguale; la prova senza HOME trova l'effemeride in
+%USERPROFILE%\.ioccultcalc\ephemerides e scrive l'evento.
