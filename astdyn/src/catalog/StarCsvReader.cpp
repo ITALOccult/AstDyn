@@ -103,9 +103,9 @@ void read_angular_diameter(const CsvTable& table, const CsvTable::Row& row,
         return;
     }
     const auto radius_solar = table.number(row, "radius_gspphot");
-    if (radius_solar)
-        star.angular_diameter_mas = astrometry::angular_diameter_from_radius_mas(
-            *radius_solar, star.parallax.to_mas());
+    if (!radius_solar) return;
+    star.angular_diameter_mas = astrometry::angular_diameter_from_radius_mas(
+        *radius_solar, star.parallax.to_mas());
 }
 
 Star star_from_row(const CsvTable& table, const CsvTable::Row& row) {
