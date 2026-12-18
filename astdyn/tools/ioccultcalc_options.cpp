@@ -82,7 +82,8 @@ void add_catalog_options(po::options_description& desc) {
         "apply RA offset to star in mas (e.g. for duplicity correction)")(
         "star", po::value<std::string>(),
         "Gaia source_id to keep, or a local CSV file of stars "
-        "(gaia_source column names, optional diameter_mas or radius_gspphot "
+        "(gaia_source column names, optional diameter_mas, radius_flame or "
+        "radius_gspphot "
         "for the star diameter) searched instead of the catalogue")(
         "asteroid-info", po::value<std::string>(),
         "local CSV with name, diameter and diameter_error "

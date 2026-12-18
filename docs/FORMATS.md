@@ -174,7 +174,8 @@ source_id,ra,dec,parallax,pmra,pmdec,ra_error,dec_error,parallax_error,pmra_erro
 | `phot_g_mean_mag`, `phot_bp_mean_mag`, `phot_rp_mean_mag` | G, BP, RP; V and R for the occelmnt `<Star>` are derived from them | mag |
 | `ruwe`, `astrometric_excess_noise` | quality; the RUWE goes into the reliability field of `<Errors>` | —, mas |
 | `diameter_mas` | apparent (angular) diameter of the star, optional | mas |
-| `radius_gspphot` | Gaia DR3 radius (table `astrophysical_parameters`), optional; used with the parallax when `diameter_mas` is absent | R☉ |
+| `radius_flame` | Gaia DR3 FLAME radius (table `astrophysical_parameters`), optional; used with the parallax when `diameter_mas` is absent. It is the radius Occult4 uses | R☉ |
+| `radius_gspphot` | Gaia DR3 GSP-Phot radius, optional; used with the parallax when `diameter_mas` and `radius_flame` are absent | R☉ |
 
 Rules:
 

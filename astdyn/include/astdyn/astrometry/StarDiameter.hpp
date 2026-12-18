@@ -23,7 +23,7 @@ namespace astdyn::astrometry {
                                      double geocentric_distance_au);
 
 /// Angular diameter [mas] of a star of radius @p radius_solar (solar radii, as
-/// Gaia DR3 radius_gspphot) at parallax @p parallax_mas; 0 without parallax.
+/// Gaia DR3 radius_flame or radius_gspphot) at parallax @p parallax_mas; 0 without parallax.
 [[nodiscard]] double angular_diameter_from_radius_mas(double radius_solar,
                                                       double parallax_mas);
 

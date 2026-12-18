@@ -10,8 +10,9 @@
  *   pmdec_error, astrometric_params_solved, the ten *_corr coefficients,
  *   phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag, ruwe,
  *   astrometric_excess_noise, and for the apparent diameter of the star
- *   diameter_mas (mas) or, when that is absent, radius_gspphot (solar radii,
- *   Gaia DR3 astrophysical_parameters) with the parallax.
+ *   diameter_mas (mas) or, when that is absent, radius_flame or else
+ *   radius_gspphot (solar radii, Gaia DR3 astrophysical_parameters) with the
+ *   parallax.
  *
  * An empty field, or "null"/"nan", means the value is not available, as in
  * the archive's CSV output. Positions are ICRS at the Gaia epoch (J2016.0 for

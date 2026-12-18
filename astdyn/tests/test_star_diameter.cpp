@@ -55,6 +55,18 @@ TEST(StarCsvReader, GaiaRadiusAndParallaxGiveTheStarDiameter) {
     EXPECT_NEAR(star.angular_diameter_mas, 9.3011, 0.0005);
 }
 
+TEST(StarCsvReader, FlameRadiusWinsOverTheGspPhotRadius) {
+    const auto star = star_from(
+        "source_id,ra,dec,parallax,radius_gspphot,radius_flame\n1,10,20,1000,2.0,1.0\n");
+    EXPECT_NEAR(star.angular_diameter_mas, 9.3011, 0.0005);
+}
+
+TEST(StarCsvReader, EmptyFlameRadiusFallsBackOnGspPhot) {
+    const auto star = star_from(
+        "source_id,ra,dec,parallax,radius_flame,radius_gspphot\n1,10,20,1000,,1.0\n");
+    EXPECT_NEAR(star.angular_diameter_mas, 9.3011, 0.0005);
+}
+
 TEST(StarCsvReader, ExplicitDiameterWinsOverTheGaiaRadius) {
     const auto star = star_from(
         "source_id,ra,dec,parallax,radius_gspphot,diameter_mas\n1,10,20,1000,1.0,0.4\n");
