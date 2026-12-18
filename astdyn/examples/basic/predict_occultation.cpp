@@ -5,7 +5,8 @@
 //   predict_occultation <orbit.eq1> <stars.csv> <asteroid-info.csv> <start
 //   date> <days> <out.xml>
 //
-// The planetary ephemeris comes from ASTDYN_EPHEMERIS_PATH. Formats:
+// The planetary ephemeris comes from ASTDYN_EPHEMERIS_PATH, the Earth
+// orientation (IERS finals2000A.all) from ASTDYN_EOP_FILE. Formats:
 // docs/FORMATS.md.
 
 #include <astdyn/pipeline/Pipeline.hpp>

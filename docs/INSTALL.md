@@ -84,8 +84,10 @@ python3 astdyn/tools/ioccultcalc_setup.py --perturbers  # sb441-n16.bsp, 646 MB
 The library itself does not need the star catalogue. Only the occultation search does, and
 not even that one in off-line mode, where the stars come from a local CSV file (`--star`); in
 that mode every input can be given on the command line (`--eq1`, `--asteroid-info`,
-`--ephemeris`, `--asteroid-ephemeris`) and `~/.ioccultcalc/` is not needed. Paths in
-configuration files may start with `~`, which is expanded to `HOME` (or `USERPROFILE` on Windows).
+`--ephemeris`, `--asteroid-ephemeris`), the IERS Earth orientation file `finals2000A.all` with
+the `ASTDYN_EOP_FILE` variable or the key `earth_orientation.file`, and `~/.ioccultcalc/` is not
+needed. Paths in configuration files may start with `~`, which is expanded to `HOME` (or
+`USERPROFILE` on Windows).
 
 ## 4. Tests
 

@@ -3,9 +3,11 @@
  * @brief UT1 - UTC and polar motion from IERS files or a built-in table.
  */
 
+#include <astdyn/io/PathUtils.hpp>
 #include <astdyn/time/TimeScale.hpp>
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 #include "EopFile.hpp"
 #include "TimeScaleConstants.hpp"
@@ -15,6 +17,7 @@ namespace {
 
 eop::EopTables eop_tables;
 bool is_eop_loaded = false;
+bool is_eop_from_file = false;
 std::string eop_source_description = "not loaded";
 bool is_fallback_warned = false;
 bool is_dut1_range_warned = false;
@@ -31,6 +34,7 @@ void load_builtin_dut1() {
         "built-in table (IERS finals2000A.all of 2026-12-03, yearly samples)";
     eop_tables.pole.clear();
     is_eop_loaded = true;
+    is_eop_from_file = false;
 }
 
 void warn_once(bool& is_warned, const std::string& message) {
@@ -49,7 +53,7 @@ std::string description_of(const std::string& filepath,
 void ensure_eop_loaded() {
     if (is_eop_loaded) return;
     const std::string eop_file = eop::default_eop_file();
-    if (eop_file.empty() || !load_dut1_data(eop_file)) {
+    if (!load_dut1_data(eop_file)) {
         load_builtin_dut1();
         warn_once(is_fallback_warned, "UT1-UTC: no IERS file (" + eop_file +
                                           "); using the " +
@@ -64,14 +68,26 @@ bool load_dut1_data(const std::string& filepath) {
         load_builtin_dut1();
         return true;
     }
-    std::ifstream file(filepath);
+    std::ifstream file(io::expand_home(filepath));
     if (!file.is_open()) return false;
     eop::EopTables tables = eop::read_eop_tables(file);
     if (tables.dut1.empty()) return false;
     eop_tables = std::move(tables);
     eop_source_description = description_of(filepath, eop_tables.dut1);
     is_eop_loaded = true;
+    is_eop_from_file = true;
     return true;
+}
+
+void require_eop_file(const std::string& filepath) {
+    if (filepath.empty() && is_eop_from_file) return;
+    const std::string path =
+        filepath.empty() ? eop::default_eop_file() : filepath;
+    if (load_dut1_data(path)) return;
+    throw std::runtime_error(
+        "Earth orientation file not found or unreadable: " + path +
+        " (IERS finals2000A.all: set ASTDYN_EOP_FILE or the configuration key "
+        "earth_orientation.file)");
 }
 
 std::string dut1_source() {

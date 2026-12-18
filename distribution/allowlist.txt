@@ -289,8 +289,10 @@ astdyn/tests/test_asteroid_perturbations.cpp
 astdyn/tests/test_celestial_to_terrestrial_erfa.cpp
 astdyn/tests/test_constants.cpp
 astdyn/tests/test_coordinates.cpp
+astdyn/tests/scoped_environment.hpp
 astdyn/tests/test_data_path.hpp
 astdyn/tests/test_dut1.cpp
+astdyn/tests/test_eop_file.cpp
 astdyn/tests/test_eq1_parser.cpp
 astdyn/tests/test_external_validation.cpp
 astdyn/tests/test_force_field_gradient.cpp
@@ -850,6 +852,7 @@ astdyn/tools/scarica_gaia_satelliti.py
 astdyn/data/17030.eq1
 astdyn/tests/cli/json_output_alone.sh
 astdyn/tests/cli/offline_mpc_downloads.sh
+astdyn/tests/cli/offline_eop_file.sh
 astdyn/tests/cli/offline_star_without_colour.sh
 astdyn/tests/data/ceres.opt
 astdyn/tests/data/ceres_mean.oef

@@ -4,6 +4,7 @@
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
+#include "astdyn/time/TimeScale.hpp"
 
 #include <cstdlib>
 #include <fstream>
@@ -64,9 +65,11 @@ Session::Session(const SessionOptions& options)
         engine_.load_config(options.config_file);
     apply_ephemeris_overrides(options, engine_);
     if (options.fit) set_fit_options(*options.fit);
-    if (is_offline_)
+    if (is_offline_) {
         require_readable_file(engine_.config().ephemeris_file,
                               "planetary ephemeris");
+        time::require_eop_file();
+    }
 
     auto provider = std::make_shared<ephemeris::DE441Provider>(
         engine_.config().ephemeris_file);

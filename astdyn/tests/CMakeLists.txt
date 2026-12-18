@@ -36,6 +36,7 @@ add_executable(astdyn_unit_tests
     test_occultation_filters.cpp
     test_path_visibility.cpp
     test_dut1.cpp
+    test_eop_file.cpp
     test_rwo_parser.cpp
     test_mpc_reader.cpp
     test_mpc_records.cpp

@@ -89,7 +89,10 @@ as the process-wide provider. There should be one per process.
 - `planetary_ephemeris_file`, `asteroid_ephemeris_file`: override the configuration.
 - `is_offline`: sets `io::set_offline_mode()`. Any access to Horizons, the Gaia
   archive, AstDyS or MPC then throws `io::OfflineModeError`, and a missing
-  planetary ephemeris is an error at construction.
+  planetary ephemeris or Earth orientation file is an error at construction. The latter is
+  the file already loaded with `time::load_dut1_data(path)` or with the configuration key
+  `earth_orientation.file`, else `$ASTDYN_EOP_FILE`, else
+  `~/.ioccultcalc/iers/finals2000A.all`.
 
 - `fit`: the choices of the orbit fit (`std::optional<FitOptions>`); when set
   they replace those of the configuration file. `Session::set_fit_options()`
@@ -261,8 +264,8 @@ centre line, the shadow limits, the 1σ limits and time markers, as geographic p
 
 ## Threads and global state
 
-`Session` sets three process-wide values: the planetary ephemeris provider, the
-off-line switch, and (through `use_star_list` or `use_star_catalog`) the star
+`Session` sets four process-wide values: the planetary ephemeris provider, the
+Earth orientation tables, the off-line switch, and (through `use_star_list` or `use_star_catalog`) the star
 catalogue. Run one prediction chain per process, or keep all chains on the same
 ephemeris and star set.
 

@@ -7,6 +7,7 @@
 #include "astdyn/AstDynEngineDefaults.hpp"
 #include "astdyn/FitProfile.hpp"
 #include "astdyn/observations/VeresWeights.hpp"
+#include "astdyn/time/TimeScale.hpp"
 
 #include <iostream>
 
@@ -208,6 +209,11 @@ void AstDynEngine::load_occultation_limits(const core::IOCConfig& ioc) {
         ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
 }
 
+void AstDynEngine::load_earth_orientation(const core::IOCConfig& ioc) {
+    config_.eop_file = ioc.get<std::string>("earth_orientation.file", "");
+    if (!config_.eop_file.empty()) time::require_eop_file(config_.eop_file);
+}
+
 void AstDynEngine::load_config(const std::string& config_file) {
     if (config_.verbose)
         std::cout << "Loading configuration from: " << config_file << "\n";
@@ -217,6 +223,7 @@ void AstDynEngine::load_config(const std::string& config_file) {
     load_physics_settings(ioc);
     load_fitting_settings(ioc);
     load_occultation_settings(ioc);
+    load_earth_orientation(ioc);
     config_.verbose = ioc.get<bool>("verbose", true);
     update_propagator();
 }

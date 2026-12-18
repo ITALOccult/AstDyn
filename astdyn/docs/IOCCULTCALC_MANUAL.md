@@ -251,6 +251,27 @@ ioccultcalc --off-line-mode \
 | Stars | `--star <file.csv>` | CSV with Gaia `gaia_source` column names, see `docs/FORMATS.md` §5 |
 | Planetary ephemeris | `--ephemeris` | JPL DE `.bsp` |
 | Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers) |
+| Earth orientation (UT1−UTC, polar motion) | `ASTDYN_EOP_FILE` environment variable, or the configuration key `earth_orientation.file` | IERS `finals2000A.all` |
+
+**Earth orientation file.** Download it from
+<https://datacenter.iers.org/data/9/finals2000A.all> and give its path:
+
+```bash
+export ASTDYN_EOP_FILE=/data/iers/finals2000A.all
+```
+
+or, in the file passed with `--conf`:
+
+```yaml
+earth_orientation:
+  file: "/data/iers/finals2000A.all"
+```
+
+The configuration key wins over the variable. With neither, the program looks for
+`~/.ioccultcalc/iers/finals2000A.all`, where `~` is `HOME` or, when `HOME` is not defined (a
+normal Windows process), `USERPROFILE`. `ioccultcalc_setup.py` does not install this file. IERS
+updates it regularly, with predictions for about a year ahead: keep the copy recent enough to
+cover the event. Outside the dates of the file the nearest value is held, with a warning.
 
 With `--off-line-mode`:
 
@@ -258,6 +279,8 @@ With `--off-line-mode`:
   with exit code 3 and a message naming the service;
 - a missing or unreadable `.eq1` is an error (exit code 1), never a silent fall back to a
   Horizons orbit; the same holds whenever `--eq1` is given, on line or not;
+- a missing or unreadable Earth orientation file is an error (exit code 1), never a silent use
+  of the built-in table;
 - an asteroid without a diameter (from `--asteroid-info` or the local diameter catalogue) or
   without a `MAG` record is an error, not a default value;
 - any error in one asteroid stops the run instead of skipping it.
@@ -265,7 +288,9 @@ With `--off-line-mode`:
 Without `--off-line-mode` the same files can be used, and Horizons fills only what they leave
 empty. When the orbit comes from `--eq1` or `--elements-dir` and the `.eq1` has a
 covariance, the path uncertainty is computed from it. The diameter error goes into the
-occelmnt `<Object>` record, H and G into `<Orbit>`.
+occelmnt `<Object>` record, H and G into `<Orbit>`. Without an Earth orientation file the
+program then warns and uses a built-in yearly UT1−UTC table with no polar motion; a file named
+by `earth_orientation.file` that cannot be read is an error in both modes.
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode.
@@ -1332,6 +1357,12 @@ and a courtesy delay between requests.
 | `type` | string | `DE441` | `DE441` or `Analytical` |
 | `file` | string | — | path to the SPK kernel |
 | `asteroid_file` | string | — | SPK with asteroid perturbers |
+
+### earth_orientation
+
+| key | type | default | meaning |
+|-----|------|---------|---------|
+| `file` | string | — | IERS `finals2000A.all`; if unset, `ASTDYN_EOP_FILE`, then `~/.ioccultcalc/iers/finals2000A.all` (§3bis) |
 
 ### observatories
 

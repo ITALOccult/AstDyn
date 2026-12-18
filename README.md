@@ -242,6 +242,7 @@ asteroid and one star at a time. This is how OccultWatcher Cloud can compute an 
 prediction next to its JPL-based one:
 
 ```bash
+export ASTDYN_EOP_FILE=finals2000A.all
 ioccultcalc --off-line-mode \
     --asteroid 9091 --eq1 9091.eq1 --asteroid-info asteroids.csv --star star.csv \
     --ephemeris de440s.bsp --asteroid-ephemeris sb441-n16.bsp \
@@ -251,7 +252,8 @@ ioccultcalc --off-line-mode \
 - `--eq1`: the AstDyS orbit; H and G are taken from its `MAG` record and the path uncertainty from its covariance.
 - `--star`: a CSV with the Gaia `gaia_source` column names (position, proper motion, parallax, the five errors and ten correlations, G/BP/RP, RUWE), searched instead of the star catalogue.
 - `--asteroid-info`: a CSV with `number,name,diameter,diameter_error` (km); the diameter error is written into the occelmnt `<Object>` record.
-- `--off-line-mode`: any attempt to reach JPL Horizons, the Gaia archive, AstDyS or the MPC stops the program (exit code 3); a missing `.eq1`, diameter or `MAG` record is an error, never a silent fall-back to a Horizons orbit.
+- `--off-line-mode`: any attempt to reach JPL Horizons, the Gaia archive, AstDyS or the MPC stops the program (exit code 3); a missing `.eq1`, diameter or `MAG` record is an error, never a silent fall-back to a Horizons orbit, and so is a missing or unreadable Earth orientation file.
+- `ASTDYN_EOP_FILE`: the IERS Earth orientation file (UT1−UTC, polar motion), [`finals2000A.all`](https://datacenter.iers.org/data/9/finals2000A.all). It can also be given with the key `earth_orientation.file` of the `--conf` file, which wins over the variable; with neither, `~/.ioccultcalc/iers/finals2000A.all` is used.
 
 Before going off line, the MPC observations newer than the AstDyS orbit and the observatory
 codes can be downloaded with `--download-observations <dir>` and `--update-observatories`; an

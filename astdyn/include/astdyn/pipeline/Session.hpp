@@ -57,7 +57,8 @@ struct SessionOptions {
  * mode (io::set_offline_mode): there should be one Session per process.
  *
  * @throws std::runtime_error in off-line mode when the planetary ephemeris
- *         file is missing or unreadable, or when the file cannot be opened.
+ *         file or the Earth orientation file (time::require_eop_file) is
+ *         missing or unreadable, or when the ephemeris cannot be opened.
  */
 class Session {
 public:

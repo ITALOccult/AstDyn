@@ -346,7 +346,7 @@ int get_leap_seconds(double mjd_utc);
  * lines).
  *
  * Without an explicit call, the first use looks for $ASTDYN_EOP_FILE, then
- * ~/.ioccultcalc/iers/finals2000A.all
+ * ~/.ioccultcalc/iers/finals2000A.all (under USERPROFILE when HOME is unset)
  * (https://datacenter.iers.org/data/9/finals2000A.all), and only then falls
  * back to a built-in table of yearly IERS values, with a warning on stderr.
  *
@@ -354,6 +354,17 @@ int get_leap_seconds(double mjd_utc);
  * @return true if at least one value was read
  */
 bool load_dut1_data(const std::string& filepath = "");
+
+/**
+ * @brief Makes sure UT1-UTC comes from an IERS file, never from the built-in
+ *        table.
+ *
+ * @param filepath File to load. Empty: the file already loaded, else the
+ *        default one (see load_dut1_data).
+ * @throws std::runtime_error when the file is missing, unreadable or holds no
+ *         UT1-UTC value.
+ */
+void require_eop_file(const std::string& filepath = "");
 
 /** @brief Where the UT1-UTC values in use come from (file and MJD range, or the
  * built-in table). */
