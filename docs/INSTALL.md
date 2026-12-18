@@ -49,8 +49,11 @@ AstDyn yet: it needs VS 2022 17.3 or later for `<expected>`, and some `constexpr
 git clone https://github.com/ITALOccult/AstDyn.git
 cd AstDyn
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DASTDYN_BUILD_TESTS=ON
-cmake --build build -j
+cmake --build build -j8
 ```
+
+Give `-j` a number: without one, Ninja (the default generator of MSYS2) starts a job per core
+plus two, and on a Windows laptop with 16 GB the build ran out of memory.
 
 Options, all `OFF` unless stated:
 
@@ -92,6 +95,12 @@ that mode every input can be given on the command line (`--eq1`, `--asteroid-inf
 the `ASTDYN_EOP_FILE` variable or the key `earth_orientation.file`, and `~/.ioccultcalc/` is not
 needed. Paths in configuration files may start with `~`, which is expanded to `HOME` (or
 `USERPROFILE` on Windows).
+
+The default data folder is `.ioccultcalc` in the home directory: `HOME`, or `USERPROFILE` when
+`HOME` is unset (a Windows program started from Explorer or `cmd`). In the MSYS2 shell `HOME` is
+`/home/<user>`, not the Windows profile where `ioccultcalc_setup.py` installs the data: there,
+give the files explicitly (`--ephemeris`, `ASTDYN_EOP_FILE` or `earth_orientation.file`, and so
+on) or set `HOME` to the profile.
 
 ## 4. Tests
 
