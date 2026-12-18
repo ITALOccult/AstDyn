@@ -1,0 +1,17 @@
+[ioccultcalc] modalita' off-line: nessun accesso alla rete
+Loading configuration from: ~/claude/default-gaia-val/out/fix431/conf.json
+[stelle] 1 stelle da ~/claude/default-gaia-val/in/stars_9091.csv (nessun catalogo, nessun accesso all'archivio Gaia)
+[osservatori] 2686 codici da ~/.ioccultcalc/observatories/ObsCodes.txt
+[ioccultcalc] dati fisici di 2 asteroidi da ~/claude/default-gaia-val/in/asteroids.csv
+[ioccultcalc] Pre-calcolo polinomi per 1 corpi
+[ioccultcalc] caricato ~/claude/default-gaia-val/in/9091.eq1 (elementi @MJD 61200 TT, H e G dal record MAG)
+[fit] 9091_gaia_fpr: 484 osservazioni Gaia FPR da ~/.ioccultcalc/gaia_fpr/9091_gaia_fpr.csv
+[fit] 9091: orbita raffinata su 3886 osservazioni, RMS 0.331314 arcsec (63 scartate, 2 iterazioni, ), covarianza dal fit
+[ioccultcalc] Ricerca occultazioni con magnitudine < 99...
+[ioccultcalc] Trovate 1 potenziali occultazioni.
+[scope] STT vs path (geometrico) nel piano fondamentale: 14607.3 km   (dxi=14518.3 deta=-1610.32)
+[scope] tempo-luce 908.809 s (1.82124 AU)   |v| = 16.5733 km/s
+[scope] asse d'ombra: STT (178.666, 1552.97) km  vs  path (177.581, 1553.62) km  ->  scarto 1.26741 km   (senza correzione: 14607.3 km)
+[ioccultcalc] 9091: ellisse 1-sigma 0.0124448" x 0.000506461" @ PA 95.0528   cross-track 0.792932 km   N=2.24491e-08
+[ioccultcalc] Saved 1 events to ~/claude/default-gaia-val/out/fix431/9091.xml
+[ioccultcalc] Saved 1 events (JSON) to ~/claude/default-gaia-val/out/fix431/9091.json

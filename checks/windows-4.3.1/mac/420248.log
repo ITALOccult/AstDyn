@@ -1,0 +1,16 @@
+[ioccultcalc] modalita' off-line: nessun accesso alla rete
+Loading configuration from: ~/claude/default-gaia-val/out/fix431/conf.json
+[stelle] 1 stelle da ~/claude/default-gaia-val/in/stars_420248.csv (nessun catalogo, nessun accesso all'archivio Gaia)
+[osservatori] 2686 codici da ~/.ioccultcalc/observatories/ObsCodes.txt
+[ioccultcalc] dati fisici di 2 asteroidi da ~/claude/default-gaia-val/in/asteroids.csv
+[ioccultcalc] Pre-calcolo polinomi per 1 corpi
+[ioccultcalc] caricato ~/claude/default-gaia-val/in/420248.eq1 (elementi @MJD 61200 TT, H e G dal record MAG)
+[fit] 420248_gaia_fpr: 0 osservazioni Gaia FPR da ~/.ioccultcalc/gaia_fpr/420248_gaia_fpr.csv
+[fit] 420248: orbita raffinata su 289 osservazioni, RMS 0.339703 arcsec (9 scartate, 2 iterazioni, ), covarianza dal fit
+[ioccultcalc] Ricerca occultazioni con magnitudine < 99...
+[ioccultcalc] Trovate 1 potenziali occultazioni.
+[scope] STT vs path (geometrico) nel piano fondamentale: 18212.7 km   (dxi=17711.4 deta=4243.59)
+[ioccultcalc] 420248: ellisse 1-sigma 0.0682732" x 0.0167583" @ PA 53.245   cross-track 95.8069 km   N=3.88395e-08
+[stelle] off-line: Gaia DR3 3381329040909932032 senza BP/RP locali, V = G (nessun colore)
+[ioccultcalc] Saved 1 events to ~/claude/default-gaia-val/out/fix431/420248.xml
+[ioccultcalc] Saved 1 events (JSON) to ~/claude/default-gaia-val/out/fix431/420248.json
