@@ -1142,8 +1142,9 @@ so the uncertainty on a satellite track is understated.
 
 1. **Preparation** — orbital states are obtained from the local catalogue, from
    AstDyS elements or from JPL Horizons.
-2. **Stellar corrections** — Gaia DR3 proper motion, annual parallax and
-   relativistic aberration are applied to catalogue positions.
+2. **Stellar corrections** — Gaia DR3 proper motion, annual parallax and the
+   solar light deflection (`occultation.light_deflection`, below) are applied
+   to catalogue positions.
 3. **Corridor scan** — the sky path is swept for stars within a discovery
    corridor, in parallel across cores.
 4. **Refinement** — closest approach is refined analytically to sub-millisecond
@@ -1167,7 +1168,18 @@ occultation:
   filter_daylight: true
   use_proper_motion: true
   use_parallax: true
+  light_deflection: star    # none | star | differential
 ```
+
+**Light deflection.** The Sun bends the light of the star and, a little less,
+that of the asteroid, which is at a finite distance (ERFA `eraLd`, Klioner 2003).
+Only the difference moves the shadow. `star` (the default, as in all versions so
+far) bends the star alone, as a source at infinity, and leaves the asteroid
+astrometric; `differential` takes the asteroid's own deflection back from the
+star, so that the geometry is the physical one; `none` bends nothing. The
+difference between `star` and `differential` is the asteroid's deflection: about
+0.7 mas at opposition and 7–9 mas 40° from the Sun, 1 to 20 km on the ground.
+Any other value is an error.
 
 With `filter_daylight` an event is kept only if **somewhere on its track** the
 shadow is on the Earth, the star is at least `min_obj_alt` above the horizon and

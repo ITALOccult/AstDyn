@@ -167,6 +167,19 @@ struct OccultationSystemCandidate {
     std::vector<BodyOccultation> bodies;
 };
 
+/// How the Sun's light deflection enters the star-asteroid geometry.
+enum class LightDeflectionModel {
+    none,          ///< no deflection
+    star,          ///< the star only, as a source at infinity
+    differential,  ///< the star minus the asteroid, a source at its distance
+};
+
+/// The model named "none", "star" or "differential" in the configuration
+/// (occultation.light_deflection); any other name throws
+/// std::invalid_argument, so that a typing error is not a silent default.
+[[nodiscard]] LightDeflectionModel light_deflection_model_named(
+    const std::string& name);
+
 struct OccultationConfig {
     double max_mag_star = 14.0;
     double min_mag_drop = 0.05;
@@ -194,6 +207,8 @@ struct OccultationConfig {
     double max_gaia_ruwe =
         99.0;  // Rejects targets with RUWE > limit (e.g. 1.4)
     double max_moon_phase = 1.0;  // 0.0 to 1.0 (Full)
+
+    LightDeflectionModel light_deflection = LightDeflectionModel::star;
 };
 
 /// Inputs of the occultation search of one asteroid against the catalog.

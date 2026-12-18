@@ -207,6 +207,8 @@ void AstDynEngine::load_occultation_limits(const core::IOCConfig& ioc) {
         ioc.get<double>("occultation.max_ruwe", defaults::MAX_GAIA_RUWE);
     occ.max_moon_phase =
         ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
+    occ.light_deflection = astrometry::light_deflection_model_named(
+        ioc.get<std::string>("occultation.light_deflection", "star"));
 }
 
 void AstDynEngine::load_earth_orientation(const core::IOCConfig& ioc) {
