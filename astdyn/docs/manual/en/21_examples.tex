@@ -411,7 +411,7 @@ The \texttt{ioccultcalc} tool provides a powerful interface for automating large
               --max-moon-phase 0.8 \
               --out-dir ./search_results \
               --prefix march_massive_ \
-              --xml-output events.xml --svg-output paths.svg --kml track.kml
+              --svg-output paths.svg --kml track.kml
 \end{lstlisting}
 
 \subsection{Key Parameters Explained}
@@ -429,7 +429,6 @@ Output files are written to \texttt{--out-dir} only when requested:
 \begin{itemize}
     \item \textbf{KML Files} (\texttt{--kml}): For visualization in Google Earth.
     \item \textbf{SVG Maps} (\texttt{--svg-output}): Static predicted path maps.
-    \item \textbf{Occult XML} (\texttt{--xml-output}): Standard format for observational campaign coordination.
     \item \textbf{JSON} (\texttt{--json-output}).
 \end{itemize}
 The tool is built from \texttt{tools/\allowbreak{}ioccultcalc.\allowbreak{}cpp}; the IOccultCalc application does not use it.
