@@ -11,6 +11,7 @@
 #include "astdyn/propagation/Integrator.hpp"
 #include "astdyn/propagation/RadauIntegrator.hpp"
 #include "astdyn/propagation/saba4_integrator.hpp"
+#include "astdyn/io/PathUtils.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -55,12 +56,12 @@ std::shared_ptr<ephemeris::EphemerisProvider> shared_provider(
 }  // namespace
 
 std::string resolve_default_ephemeris_path() {
-    if (const char* env = std::getenv("ASTDYN_EPHEMERIS_PATH")) {
+    if (const char* env = std::getenv("ASTDYN_EPHEMERIS_PATH");
+        env != nullptr && *env != '\0') {
         return std::string(env);
     }
-    if (const char* home = std::getenv("HOME")) {
-        const std::string dir =
-            std::string(home) + "/.ioccultcalc/ephemerides/";
+    if (const std::string home = io::home_directory(); !home.empty()) {
+        const std::string dir = home + "/.ioccultcalc/ephemerides/";
         for (const char* name : {"de441.bsp", "de440s.bsp"}) {
             std::error_code ec;
             if (std::filesystem::exists(dir + name, ec)) return dir + name;

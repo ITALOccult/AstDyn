@@ -21,6 +21,7 @@
 
 #include "scoped_environment.hpp"
 #include "test_data_path.hpp"
+#include "unique_temp_folder.hpp"
 
 using namespace astdyn;
 using astdyn::testing::ScopedEnvironment;
@@ -62,7 +63,7 @@ protected:
 
     std::string missing() const { return (folder_ / "missing.all").generic_string(); }
 
-    const fs::path folder_ = fs::temp_directory_path() / "astdyn_eop_file_test";
+    const fs::path folder_ = astdyn::testing::unique_temp_folder("astdyn_eop_file");
     const std::string extract_ = astdyn::testing::test_data_file("finals2000A_extract.all");
 };
 
@@ -126,7 +127,11 @@ TEST_F(EopFile, MissingFileOfTheConfigurationKeyIsAnError) {
 TEST_F(EopFile, OfflineSessionRefusesTheBuiltInTable) {
     const ScopedEnvironment variable(EOP_VARIABLE, missing());
     pipeline::SessionOptions options;
-    options.planetary_ephemeris_file = write("any.bsp", "readable");  // checked first, opened later
+    // A real kernel outside the working folder: the engine keeps the last DE
+    // file open in its cache, and Windows cannot delete an open file.
+    options.planetary_ephemeris_file =
+        astdyn::testing::test_data_file("spk/type13_de440s.bsp");
+    ASSERT_FALSE(options.planetary_ephemeris_file.empty());
     options.is_offline = true;
     try {
         pipeline::Session session(options);

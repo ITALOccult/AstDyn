@@ -11,6 +11,8 @@
 #include <filesystem>
 #include <fstream>
 
+#include "unique_temp_folder.hpp"
+
 using namespace astdyn;
 using observations::JplCatalogDebiasing;
 using observations::OpticalObservation;
@@ -36,8 +38,10 @@ constexpr double DEC_RAD = 0.5;
 /// NSIDE 1 (12 pixels), catalogues 'c' and 'V': 'c' has the same offsets
 /// everywhere, 0.1" in RA*cos(Dec), -0.2" in Dec, and 10 mas/yr in Dec.
 std::string table_file() {
-    const auto path =
-        std::filesystem::temp_directory_path() / "catalog_debiasing_test.dat";
+    const auto folder =
+        astdyn::testing::unique_temp_folder("catalog_debiasing");
+    std::filesystem::create_directories(folder);
+    const auto path = folder / "table.dat";
     std::ofstream out(path);
     out << "! NSIDE= 1\n! Catalogs in this file (MPC designation):\n! c V\n";
     for (int pixel = 0; pixel < healpix::pixel_count(1); ++pixel)

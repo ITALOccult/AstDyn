@@ -23,6 +23,13 @@ namespace astdyn::io {
 [[nodiscard]] std::string expand_home(const std::string& path);
 
 /**
+ * @brief The user's home directory: HOME, or USERPROFILE when HOME is unset or
+ *        empty (a Windows program not started from an MSYS or Cygwin shell).
+ * @return Empty when neither variable is set.
+ */
+[[nodiscard]] std::string home_directory();
+
+/**
  * @brief Value of the environment variable @p name.
  * @throws std::runtime_error when the variable is unset or empty.
  */

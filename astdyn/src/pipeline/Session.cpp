@@ -16,11 +16,6 @@ namespace astdyn::pipeline {
 
 namespace {
 
-std::string home_directory() {
-    const char* home = std::getenv("HOME");
-    return home ? std::string(home) : std::string();
-}
-
 AstDynConfig engine_config_without_file(const SessionOptions& options) {
     AstDynConfig config;
     config.ephemeris_file = default_planetary_ephemeris_path();
@@ -44,7 +39,7 @@ void apply_ephemeris_overrides(const SessionOptions& options,
 }
 
 std::string find_observatory_catalog() {
-    const std::string home = home_directory();
+    const std::string home = io::home_directory();
     const std::vector<std::string> candidates = {
         home + "/.ioccultcalc/observatories/ObsCodes.txt",
         home + "/.ioccultcalc/ObsCodes.txt", "ObsCodes.txt"};
@@ -85,7 +80,7 @@ void Session::set_fit_options(const FitOptions& options) {
 }
 
 std::string default_planetary_ephemeris_path() {
-    const std::string home = home_directory();
+    const std::string home = io::home_directory();
     if (home.empty()) return {};
     const std::string directory = home + "/.ioccultcalc/ephemerides/";
     for (const char* name : {"de441.bsp", "de440_full.bsp", "de440s.bsp"}) {
