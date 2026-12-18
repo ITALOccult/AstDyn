@@ -129,8 +129,10 @@ bool has_targets(const Targets& targets) {
 int predicted_exit_code(const CommandLine& cli,
                         const po::options_description& options) {
     const SessionOptions session_settings = offline_aware_session_options(cli);
-    const StarSelection stars = parse_star_selection(
+    StarSelection stars = parse_star_selection(
         cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
+    stars.use_star_diameter =
+        cli.config.get<bool>("occultation.star_diameter", true);
     Session session(session_settings);
     apply_requested_fit_options(cli, session);
     initialize_stars(stars, cli.config.get<std::string>(

@@ -37,9 +37,10 @@ void fill_object(OccultationEvent& ev, const EventContext& context,
                  const KeplerianElements& elements,
                  const AsteroidPhysics& body);
 
-/// <Errors> and the reliability flags.
+/// <Errors> and the reliability flags; the path error is measured in
+/// @p shadow_width_km, as Occult4 does.
 void fill_errors(OccultationEvent& ev, const EventContext& context,
-                 double diameter_km);
+                 double shadow_width_km);
 
 /// <ID>: event id and the date the prediction was computed.
 void fill_identity(OccultationEvent& ev, const EventContext& context);

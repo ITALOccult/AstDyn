@@ -77,8 +77,8 @@ void fill_apparent_star(OccultationEvent& ev, const EventContext& context,
 /// Nessun controllo sulle stelle vicine viene eseguito. La specifica
 /// occelmnt: "Set to -1 if a check for nearby stars has not occurred".
 /// Zero direbbe che abbiamo cercato entro 15 arcsec senza trovare nulla.
-void fill_star_flags(OccultationEvent& ev) {
-    ev.star_diameter_mas = 0.0;  // not modelled
+void fill_star_flags(OccultationEvent& ev, const catalog::Star& star) {
+    ev.star_diameter_mas = star.angular_diameter_mas;
     ev.double_star_code = 0;
     ev.k2_flag = "";
     ev.mag_drops_adjusted = 0;
@@ -112,7 +112,7 @@ void fill_earth_and_star(OccultationEvent& ev, const EventContext& context) {
     ev.star_id = positional_star_designation(ev.star_ra_h, ev.star_dec_deg);
     ev.gaia_source_id = std::to_string(cand.star.source_id);
     assign_star_magnitudes(cand.star, ev);
-    fill_star_flags(ev);
+    fill_star_flags(ev, cand.star);
     fill_apparent_star(ev, context, s_ep);
 }
 

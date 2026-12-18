@@ -54,6 +54,7 @@ add_executable(astdyn_unit_tests
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
     test_offline_inputs.cpp
+    test_star_diameter.cpp
     test_pipeline.cpp
     test_satellite_search_region.cpp
     test_multibody_propagator.cpp

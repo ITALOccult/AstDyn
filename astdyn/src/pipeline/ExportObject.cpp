@@ -4,6 +4,7 @@
 
 #include "ExportConstants.hpp"
 #include "ExportSections.hpp"
+#include "astdyn/astrometry/StarDiameter.hpp"
 
 namespace astdyn::pipeline::export_sections {
 namespace {
@@ -77,8 +78,12 @@ void fill_object(OccultationEvent& ev, const EventContext& context,
     ev.object_number = ast_id;
     ev.object_name = body.name.empty() ? ast_id : body.name;
     fill_object_magnitudes(ev, pr, body);
-    ev.diameter_km = body.diameter_km;
     ev.distance_au = pr.geocentric_distance.to_au();
+    // Occult4's convention: the diameter field is the shadow width, the
+    // asteroid widened by the star (StarDiameter.hpp).
+    ev.diameter_km = astrometry::shadow_width_km(
+        body.diameter_km, context.candidate.star.angular_diameter_mas,
+        ev.distance_au);
     ev.n_rings = 0;
     ev.n_moons = 0;
     // The format wants dRA in SECONDS OF TIME per hour; our rate is dRA (not
@@ -108,15 +113,15 @@ void fill_object(OccultationEvent& ev, const EventContext& context,
 /// L'indice di nonlinearita' e' una quantita' SCOPE: va nel JSON nativo, in
 /// un campo proprio, non nella stringa della sorgente.
 void fill_errors(OccultationEvent& ev, const EventContext& context,
-                 double diameter_km) {
+                 double shadow_width_km) {
     const auto& pr = context.candidate.params;
     const bool have_cov = pr.err_major.to_rad() > 0.0;
     ev.err_major_as = pr.err_major.to_arcsec();
     ev.err_minor_as = pr.err_minor.to_arcsec();
     ev.err_pa_deg = pr.err_pa.to_deg();
     ev.err_1sigma_as = std::hypot(ev.err_major_as, ev.err_minor_as);
-    ev.err_path_widths = (have_cov && diameter_km > 0.0)
-                             ? pr.cross_track_uncertainty.to_km() / diameter_km
+    ev.err_path_widths = (have_cov && shadow_width_km > 0.0)
+                             ? pr.cross_track_uncertainty.to_km() / shadow_width_km
                              : 0.0;
     ev.error_basis = have_cov ? "Star+PEU" : "Star+Assumed";
     fill_reliability(ev, context.candidate.star.ruwe);

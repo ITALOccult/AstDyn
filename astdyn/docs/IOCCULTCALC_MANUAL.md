@@ -292,6 +292,14 @@ occelmnt `<Object>` record, H and G into `<Orbit>`. Without an Earth orientation
 program then warns and uses a built-in yearly UT1−UTC table with no polar motion; a file named
 by `earth_orientation.file` that cannot be read is an error in both modes.
 
+**Star diameter.** A star file may give the apparent diameter of the star, in the column
+`diameter_mas` or as Gaia's `radius_gspphot` with the parallax (`docs/FORMATS.md` §5). The
+shadow is then wider than the asteroid by the star diameter times the asteroid's distance. As in
+Occult4, the `<Object>` diameter is that shadow width and the path error of `<Errors>` is
+measured in it: for (516314) on 2026-12-01, a 1.0 mas star and a 5.3 km asteroid at 4.5166 AU
+give 8.576 km, the value of the OWC prediction. Without the column nothing changes;
+`occultation.star_diameter: false` ignores it.
+
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode.
 
@@ -1167,6 +1175,7 @@ occultation:
   filter_daylight: true
   use_proper_motion: true
   use_parallax: true
+  star_diameter: true       # star diameter of the --star file in the path width
 ```
 
 With `filter_daylight` an event is kept only if **somewhere on its track** the
