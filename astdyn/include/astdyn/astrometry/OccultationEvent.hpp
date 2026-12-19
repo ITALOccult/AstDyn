@@ -30,6 +30,7 @@
 #define ASTDYN_ASTROMETRY_OCCULTATION_EVENT_HPP
 
 #include <string>
+#include <vector>
 
 namespace astdyn::astrometry {
 
@@ -120,6 +121,10 @@ struct OccultationEvent {
     int duplicate_source = -1;
     int non_gaia_pm = -1;
     int pm_added_from_ucac4 = -1;
+
+    // ---- <StarQuality> : AstDyn's verdict on the star (star::StarQuality)
+    std::string star_quality;  ///< good, caution or unreliable
+    std::vector<std::string> star_quality_reasons;
 
     // ---- <ID> -------------------------------------------------------------
     std::string event_id;  ///< yyyymmdd_xxxxxx

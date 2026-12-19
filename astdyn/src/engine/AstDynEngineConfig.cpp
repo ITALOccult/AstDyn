@@ -2,6 +2,7 @@
  * @file AstDynEngineConfig.cpp
  * @brief AstDynEngine: settings from a YAML or JSON configuration file.
  */
+#include "astdyn/star/StarOptions.hpp"
 #include "astdyn/AstDynEngine.hpp"
 
 #include "astdyn/AstDynEngineDefaults.hpp"
@@ -207,8 +208,7 @@ void AstDynEngine::load_occultation_limits(const core::IOCConfig& ioc) {
         ioc.get<double>("occultation.max_ruwe", defaults::MAX_GAIA_RUWE);
     occ.max_moon_phase =
         ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
-    occ.light_deflection = astrometry::light_deflection_model_named(
-        ioc.get<std::string>("occultation.light_deflection", "star"));
+    occ.star_options = star::star_options_from(ioc);
 }
 
 void AstDynEngine::load_earth_orientation(const core::IOCConfig& ioc) {

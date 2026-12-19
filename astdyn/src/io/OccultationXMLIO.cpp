@@ -29,7 +29,7 @@ std::string OccultationXMLIO::format_event_node(const OccultationEvent& ev) {
     using namespace occelmnt;
     return "  <Event>" + std::string(EOL) + elements_line(ev) + earth_line(ev) +
            star_line(ev) + object_line(ev) + orbit_line(ev) + errors_line(ev) +
-           id_line(ev) + "  </Event>" + EOL;
+           star_quality_line(ev) + id_line(ev) + "  </Event>" + EOL;
 }
 
 std::vector<OccultationEvent> OccultationXMLIO::read_string(

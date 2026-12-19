@@ -1,3 +1,4 @@
+#include "astdyn/star/StarDiameterEstimate.hpp"
 #include "astdyn/pipeline/Inputs.hpp"
 
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
@@ -92,10 +93,6 @@ std::vector<catalog::Star> load_star_csv(const std::string& path) {
     return catalog::read_gaia_star_csv(io::expand_home(path));
 }
 
-void forget_star_diameters(std::vector<catalog::Star>& stars) {
-    for (auto& star : stars) star.angular_diameter_mas = 0.0;
-}
-
 void use_star_list(std::vector<catalog::Star> stars) {
     catalog::GaiaDR3Catalog::initialize_from_stars(std::move(stars));
 }
@@ -111,7 +108,7 @@ void initialize_stars(const StarSelection& selection,
         return;
     }
     auto stars = load_star_csv(selection.star_file);
-    if (!selection.use_star_diameter) forget_star_diameters(stars);
+    star::apply_diameter_source(stars, selection.diameter_source);
     std::cout << "[stelle] " << stars.size() << " stelle da "
               << selection.star_file
               << " (nessun catalogo, nessun accesso all'archivio Gaia)\n";

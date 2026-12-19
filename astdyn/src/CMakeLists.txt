@@ -15,6 +15,7 @@ file(GLOB_RECURSE ASTDYN_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/astrometry/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/pipeline/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/engine/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/star/*.cpp
 )
 
 file(GLOB CATALOG_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/catalog/*.cpp)

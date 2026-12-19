@@ -5,6 +5,7 @@
 #include "ExportConstants.hpp"
 #include "ExportSections.hpp"
 #include "astdyn/astrometry/StarDiameter.hpp"
+#include "astdyn/star/StarQuality.hpp"
 
 namespace astdyn::pipeline::export_sections {
 namespace {
@@ -53,9 +54,15 @@ void fill_orbit(OccultationEvent& ev, const KeplerianElements& el,
 /// affermare di aver eseguito un controllo che non facciamo: per il RUWE
 /// vuol dire un valore nullo, impossibile (una stella singola ben misurata
 /// ha RUWE ~1). Il moto proprio viene sempre da Gaia DR3, mai da UCAC4.
-void fill_reliability(OccultationEvent& ev, double ruwe) {
-    ev.reliability = (ruwe > 0.0) ? ruwe : NOT_SET;
-    ev.duplicate_source = NOT_CHECKED;
+/// duplicate_source is Gaia's duplicated_source when the star file gives
+/// it; the quality verdict goes in its own <StarQuality> line.
+void fill_reliability(OccultationEvent& ev, const catalog::Star& star) {
+    ev.reliability = (star.ruwe > 0.0) ? star.ruwe : NOT_SET;
+    const auto duplicated = star.details.multiplicity.duplicated_source;
+    ev.duplicate_source = duplicated ? int{*duplicated} : NOT_CHECKED;
+    const auto quality = star::star_quality(star);
+    ev.star_quality = star::name_of(quality.verdict);
+    ev.star_quality_reasons = quality.reasons;
     ev.non_gaia_pm = 0;
     ev.pm_added_from_ucac4 = 0;
 }
@@ -130,7 +137,7 @@ void fill_errors(OccultationEvent& ev, const EventContext& context,
                              ? cross_track_km / shadow_width_km
                              : 0.0;
     ev.error_basis = have_cov ? "Star+PEU" : "Star+Assumed";
-    fill_reliability(ev, context.candidate.star.ruwe);
+    fill_reliability(ev, context.candidate.star);
     if (have_cov && pr.nonlinearity_index > 0.0) {
         ev.nonlinearity_index = pr.nonlinearity_index;
     }

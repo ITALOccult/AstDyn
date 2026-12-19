@@ -59,6 +59,9 @@ static json star_json(const OccultationEvent& ev) {
         {"mag_drops_adjusted", ev.mag_drops_adjusted},
         {"bright_nearby_count", ev.bright_nearby_count},
         {"total_nearby_count", ev.total_nearby_count},
+        {"quality",
+         json{{"verdict", ev.star_quality},
+              {"reasons", ev.star_quality_reasons}}},
     };
 }
 

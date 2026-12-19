@@ -46,11 +46,13 @@ struct BrightStar {
  * configuration's model says) and the Gaia bright-star frame rotation are
  * applied too.
  */
-/// The deflection seen at the Earth's centre: what bends both rays.
+/// The deflection seen at the Earth's centre: what bends both rays. The
+/// star's G magnitude matters only to the empirical `owc` model.
 struct DeflectionGeometry {
     Eigen::Vector3d star_direction;
     Eigen::Vector3d earth_to_sun_m;
     double asteroid_distance_m;
+    double star_g_mag = 0.0;
 };
 
 /**
@@ -59,10 +61,32 @@ struct DeflectionGeometry {
  *
  * `star` bends the star as a source at infinity; `differential` takes back
  * the asteroid's own, smaller deflection (a source at its distance), the
- * only part that moves the shadow; `none` leaves the star where it is.
+ * only part that moves the shadow; `none` leaves the star where it is;
+ * `owc` bends the star by the share OccultWatcher's stars carry.
  */
 [[nodiscard]] Eigen::Vector3d deflected_star_direction(
     const DeflectionGeometry& geometry, LightDeflectionModel model);
+
+/// Everything the corrections of a star place need besides the place: the
+/// star's magnitude, the epoch, the Sun seen from the Earth's centre, the
+/// asteroid's distance (differential model) and the switches.
+struct PlaceCorrectionInputs {
+    double g_mag;
+    double mjd_tdb;
+    Eigen::Vector3d earth_to_sun_m;
+    double asteroid_distance_m;
+    const star::StarAnalysisOptions& options;
+};
+
+/**
+ * @brief The star place with the light deflection and the Gaia bright-star
+ * frame rotation the options ask for.
+ *
+ * Shared by the predictions and by star::analyze, so that the analysis
+ * reports the very place the prediction uses.
+ */
+[[nodiscard]] SkyCoord<core::GCRF> corrected_place(
+    const SkyCoord<core::GCRF>& sky, const PlaceCorrectionInputs& inputs);
 
 /// The event the star is placed for: the asteroid's distance sets how much
 /// of the star's light deflection the differential model takes back.

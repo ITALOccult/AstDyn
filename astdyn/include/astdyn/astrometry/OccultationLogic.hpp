@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_OCCULTATION_LOGIC_HPP
 #define ASTDYN_ASTROMETRY_OCCULTATION_LOGIC_HPP
 
+#include "astdyn/star/StarOptions.hpp"
 #include "astdyn/astrometry/sky_types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
@@ -167,18 +168,9 @@ struct OccultationSystemCandidate {
     std::vector<BodyOccultation> bodies;
 };
 
-/// How the Sun's light deflection enters the star-asteroid geometry.
-enum class LightDeflectionModel {
-    none,          ///< no deflection
-    star,          ///< the star only, as a source at infinity
-    differential,  ///< the star minus the asteroid, a source at its distance
-};
-
-/// The model named "none", "star" or "differential" in the configuration
-/// (occultation.light_deflection); any other name throws
-/// std::invalid_argument, so that a typing error is not a silent default.
-[[nodiscard]] LightDeflectionModel light_deflection_model_named(
-    const std::string& name);
+/// The deflection models live with the other star options (star::).
+using star::LightDeflectionModel;
+using star::light_deflection_model_named;
 
 struct OccultationConfig {
     double max_mag_star = 14.0;
@@ -208,7 +200,8 @@ struct OccultationConfig {
         99.0;  // Rejects targets with RUWE > limit (e.g. 1.4)
     double max_moon_phase = 1.0;  // 0.0 to 1.0 (Full)
 
-    LightDeflectionModel light_deflection = LightDeflectionModel::star;
+    /// How the star is placed and judged (keys star.*).
+    star::StarAnalysisOptions star_options;
 };
 
 /// Inputs of the occultation search of one asteroid against the catalog.

@@ -42,6 +42,34 @@ inline constexpr double AU_PER_PARSEC = PARSEC_IN_AU;  ///< 1 pc in AU
  * Positional data is in the ICRS frame (== GCRF for stellar objects).
  * Proper motions are given at the Gaia reference epoch J2016.0.
  */
+/**
+ * @brief What a star file may say beyond gaia_source: the size of the star,
+ * its multiplicity flags and its radial velocity. Every field is optional:
+ * absent means "not given", never zero.
+ */
+struct StarSize {
+    std::optional<double> diameter_mas;        ///< column diameter_mas
+    std::optional<double> diameter_error_mas;  ///< column diameter_error_mas
+    std::optional<double> radius_flame;        ///< Gaia DR3, solar radii
+    std::optional<double> radius_gspphot;      ///< Gaia DR3, solar radii
+};
+
+/// Gaia DR3 flags of a star that may not be single.
+struct StarMultiplicity {
+    /// gaia_source.non_single_star: 0 single, > 0 in a DR3 NSS table.
+    std::optional<int> non_single_star;
+    /// gaia_source.duplicated_source: two detections merged into one.
+    std::optional<bool> duplicated_source;
+};
+
+/// Optional columns of a star file (see StarSize, StarMultiplicity).
+struct StarDetails {
+    StarSize size;
+    StarMultiplicity multiplicity;
+    std::optional<double> radial_velocity_km_s;
+    std::optional<double> radial_velocity_error_km_s;
+};
+
 struct Star {
     // --- Identification ---
     int64_t source_id = 0;           ///< Gaia DR3 source identifier
@@ -101,6 +129,9 @@ struct Star {
 
     /// Apparent (angular) diameter of the star [mas]; 0 when unknown.
     double angular_diameter_mas = 0.0;
+
+    /// Optional columns of the star file: size, multiplicity, velocity.
+    StarDetails details;
 
     /// Predict star position at a specific TDB epoch (proper motion + annual
     /// parallax)
