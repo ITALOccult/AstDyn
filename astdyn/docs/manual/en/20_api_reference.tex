@@ -574,6 +574,41 @@ public:
 
 \textbf{Default Model}: Pluto and the 16 most massive DE441 asteroids, loaded by \texttt{ForceField} when \texttt{use\_default\_asteroid\_set} is true. Elements from AstDyS-2 \texttt{.eq1} files at MJD 61200 TDT, GM from JPL IOM 392R-21-005 (DE441); positions from an SPK (\texttt{sb441-n16.\allowbreak{}bsp}, \texttt{sb441-n373s.\allowbreak{}bsp}) when one is loaded, otherwise two-body from the elements. The list of the 373 DE441 perturbers is in \texttt{ephemeris/\allowbreak{}De441Perturbers.\allowbreak{}hpp}. The body being propagated must be excluded with \texttt{exclude\_asteroids\_list}.
 
+\section{Star Analysis}
+
+\subsection{astdyn::star::analyze}
+
+\texttt{star::analyze(record, options, epoch, provider)} (\texttt{StarAnalysis.\allowbreak{}hpp}) describes the occulted star at an epoch: identity and origin of the data; the Gaia DR3 place at J2016.0 with its $6\times6$ covariance ($\alpha_*$, $\delta$, $\varpi$, $\mu_{\alpha*}$, $\mu_\delta$, radial velocity); the place at the epoch seen from the geocentre with its $2\times2$ covariance in mas$^2$; one row per correction, in mas along $\alpha\cos\delta$ and $\delta$, marked as applied or not; the final place, which is the place the prediction uses; the diameter with its error and method; the quality verdict; the Hipparcos-2 and Tycho-2 differences on request; the star in km at the asteroid's distance. It is a pure function: the Earth and the Sun, the formal errors and the reference stars come from a \texttt{StarDataProvider} (\texttt{EphemerisStarDataProvider} in the program, a fixed one in the tests).
+
+\subsection{astdyn::star::StarAnalysisOptions}
+
+The fields are read from the keys \texttt{star.*} by \texttt{star\_options\_from}; the defaults reproduce version 4.3.1.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Field & Default & Meaning \\
+\midrule
+\texttt{light\_deflection} & \texttt{star} & \texttt{none}, \texttt{star}, \texttt{differential}, \texttt{owc} \\
+\texttt{rotation\_correction} & true & Gaia bright-star frame, $G<13$ \\
+\texttt{diameter\_source} & \texttt{auto} & \texttt{csv}, \texttt{flame}, \texttt{gspphot}, \texttt{none} \\
+\texttt{inflate\_unreliable} & true & $f(G)$ on unreliable stars \\
+\texttt{gaia\_error\_inflation} & false & $f(G)$ on every star \\
+\texttt{catalog\_comparison} & false & Hipparcos-2 and Tycho-2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The model \texttt{owc} bends the star by a share $a$ of its solar deflection, $a=0.47$ for $G<13$ and $a=0.25$ beyond: the least-squares fit of the J2000 star of 93 OccultWatcher predictions of 1 December 2026, made to compare with OWC and not a physical model. The rotation is that of Cantat-Gaudin and Brandt~\cite{cantatgaudin2021}; on the same stars its fitted coefficient is $0.98\pm0.13$.
+
+\subsection{Quality verdict and error inflation}
+
+A star is \emph{unreliable} with RUWE $\ge 1.4$ or a position-only solution (Gaia code 3), \emph{caution} with RUWE $\ge 1.2$, excess noise $\ge 1$~mas, \texttt{duplicated\_source}, \texttt{non\_single\_star}~$>0$ or no quality data, \emph{good} otherwise. The verdict and its reasons are written in the JSON and the XML of every event. For an unreliable star the Gaia covariance is multiplied by $f(G)^2$, with the factor of El-Badry et al.~\cite{elbadry2021}, Eq.~16:
+\begin{equation}
+f(G) = A\,e^{-(G-G_0)^2/b^2} + p_0 + p_1 G + p_2 G^2,
+\end{equation}
+$A=0.21$, $G_0=12.65$, $b=0.90$, $p_0=1.141$, $p_1=0.0040$, $p_2=-0.00062$, $G$ clamped to $[7,21]$; $f$ is 1.14--1.30. A position-only star gets its position errors times $f(G)$. Good and caution stars keep the uncertainty of version 4.3.1.
+
 \section{Exception Hierarchy}
 
 There is no common exception base class of the library. It throws standard exceptions: \texttt{std::\allowbreak{}runtime\_error} (I/O, parsing, integrator failures such as ``RKF78Integrator: Too many consecutive rejections'') and \texttt{std::\allowbreak{}invalid\_argument} (invalid parameters). Two classes of its own exist: \texttt{io::\allowbreak{}OfflineModeError} (derived from \texttt{std::\allowbreak{}runtime\_error}, \path{include/astdyn/io/NetworkPolicy.hpp}), thrown when a network access is attempted in offline mode, and \texttt{ioc::\allowbreak{}gaia::\allowbreak{}GaiaException} (\path{include/astdyn/catalog/gaia/types.h}) of the Gaia catalogue readers. The network clients return \texttt{Result} values with the error enumerations \texttt{MPCError} and \texttt{HorizonsError} instead of throwing.
