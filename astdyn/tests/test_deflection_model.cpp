@@ -1,7 +1,7 @@
 /**
  * @file test_deflection_model.cpp
  * @brief Light deflection of a source at a finite distance (an asteroid) and
- * the models of occultation.light_deflection.
+ * the models of star.light_deflection.
  *
  * Reference values: erfa.ld (pyERFA 2.0.1.5) with q the Sun-to-source
  * direction, observer at the origin, Sun at +x 1 AU away, source at
@@ -112,11 +112,26 @@ TEST(LightDeflectionModelTest, NamesOfTheConfigurationKey) {
     EXPECT_EQ(light_deflection_model_named("star"), LightDeflectionModel::star);
     EXPECT_EQ(light_deflection_model_named("differential"),
               LightDeflectionModel::differential);
+    EXPECT_EQ(light_deflection_model_named("owc"), LightDeflectionModel::owc);
     EXPECT_THROW((void)light_deflection_model_named("diferential"),
                  std::invalid_argument);
 }
 
 TEST(LightDeflectionModelTest, DefaultIsTheStarAsBefore) {
-    EXPECT_EQ(astdyn::astrometry::OccultationConfig{}.light_deflection,
+    EXPECT_EQ(astdyn::astrometry::OccultationConfig{}
+                  .star_options.light_deflection,
               LightDeflectionModel::star);
+}
+
+TEST(LightDeflectionModelTest, OwcModelBendsByOccultWatchersShare) {
+    const auto& ref = ERFA_LD[1];
+    const Eigen::Vector3d u = direction_at_elongation(ref.elongation_deg);
+    const DeflectionGeometry bright{u, SUN_M, ref.distance_au * AU_M, 9.0};
+    const DeflectionGeometry faint{u, SUN_M, ref.distance_au * AU_M, 14.0};
+    EXPECT_NEAR(angle_mas(u, deflected_star_direction(
+                                 bright, LightDeflectionModel::owc)),
+                0.47 * ref.star_mas, 1.0e-4 * ref.star_mas);
+    EXPECT_NEAR(angle_mas(u, deflected_star_direction(
+                                 faint, LightDeflectionModel::owc)),
+                0.25 * ref.star_mas, 1.0e-4 * ref.star_mas);
 }

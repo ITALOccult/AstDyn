@@ -5,6 +5,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <astdyn/star/StarDiameterEstimate.hpp>
 #include <astdyn/astrometry/StarDiameter.hpp>
 #include <astdyn/catalog/StarCsvReader.hpp>
 #include <astdyn/pipeline/Inputs.hpp>
@@ -80,6 +81,18 @@ TEST(StarCsvReader, WithoutDiameterColumnsTheStarDiameterIsUnknown) {
 
 TEST(StarDiameter, SwitchedOffTheStarDiameterIsForgotten) {
     std::vector<catalog::Star> stars{star_from("source_id,ra,dec,diameter_mas\n1,10,20,1.0\n")};
-    pipeline::forget_star_diameters(stars);
+    star::apply_diameter_source(stars, star::DiameterSource::none);
     EXPECT_DOUBLE_EQ(stars.front().angular_diameter_mas, 0.0);
+}
+
+TEST(StarDiameter, SourceOptionPicksTheRadius) {
+    std::vector<catalog::Star> stars{star_from(
+        "source_id,ra,dec,parallax,radius_flame,radius_gspphot,diameter_mas\n"
+        "1,10,20,1000,1.0,2.0,0.4\n")};
+    star::apply_diameter_source(stars, star::DiameterSource::gspphot);
+    EXPECT_NEAR(stars.front().angular_diameter_mas, 18.6022, 0.001);
+    star::apply_diameter_source(stars, star::DiameterSource::flame);
+    EXPECT_NEAR(stars.front().angular_diameter_mas, 9.3011, 0.0005);
+    star::apply_diameter_source(stars, star::DiameterSource::csv);
+    EXPECT_DOUBLE_EQ(stars.front().angular_diameter_mas, 0.4);
 }

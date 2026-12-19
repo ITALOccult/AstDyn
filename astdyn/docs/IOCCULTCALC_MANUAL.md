@@ -22,6 +22,7 @@ This manual supersedes the earlier separate documents `ioccultcalc_guide.md`,
 8. [Observations and orbit fitting](#8-observations-and-orbit-fitting)
 8bis. [Binary asteroids and their satellites](#8bis-binary-asteroids-and-their-satellites)
 9. [How events are discovered](#9-how-events-are-discovered)
+9bis. [The occulted star: corrections, diameter and quality](#9bis-the-occulted-star-corrections-diameter-and-quality)
 10. [Output and visualisation](#10-output-and-visualisation)
 11. [Two-stage campaigns](#11-two-stage-campaigns)
 12. [Data formats](#12-data-formats)
@@ -298,7 +299,7 @@ shadow is then wider than the asteroid by the star diameter times the asteroid's
 Occult4, the `<Object>` diameter is that shadow width and the path error of `<Errors>` is
 measured in it: for (516314) on 2026-12-01, a 1.0 mas star and a 5.3 km asteroid at 4.5166 AU
 give 8.576 km, the value of the OWC prediction. Without the column nothing changes;
-`occultation.star_diameter: false` ignores it.
+`star.diameter_source: none` ignores it (§9bis).
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode.
@@ -1151,8 +1152,8 @@ so the uncertainty on a satellite track is understated.
 1. **Preparation** — orbital states are obtained from the local catalogue, from
    AstDyS elements or from JPL Horizons.
 2. **Stellar corrections** — Gaia DR3 proper motion, annual parallax and the
-   solar light deflection (`occultation.light_deflection`, below) are applied
-   to catalogue positions.
+   solar light deflection and the Gaia bright-star frame rotation (keys
+   `star.*`, §9bis) are applied to catalogue positions.
 3. **Corridor scan** — the sky path is swept for stars within a discovery
    corridor, in parallel across cores.
 4. **Refinement** — closest approach is refined analytically to sub-millisecond
@@ -1176,19 +1177,7 @@ occultation:
   filter_daylight: true
   use_proper_motion: true
   use_parallax: true
-  light_deflection: star    # none | star | differential
-  star_diameter: true       # star diameter of the --star file in the path width
 ```
-
-**Light deflection.** The Sun bends the light of the star and, a little less,
-that of the asteroid, which is at a finite distance (ERFA `eraLd`, Klioner 2003).
-Only the difference moves the shadow. `star` (the default, as in all versions so
-far) bends the star alone, as a source at infinity, and leaves the asteroid
-astrometric; `differential` takes the asteroid's own deflection back from the
-star, so that the geometry is the physical one; `none` bends nothing. The
-difference between `star` and `differential` is the asteroid's deflection: about
-0.7 mas at opposition and 7–9 mas 40° from the Sun, 1 to 20 km on the ground.
-Any other value is an error.
 
 With `filter_daylight` an event is kept only if **somewhere on its track** the
 shadow is on the Earth, the star is at least `min_obj_alt` above the horizon and
@@ -1205,6 +1194,110 @@ The per-asteroid loop is wrapped so that a body which fails to load or to
 integrate is logged and skipped, and the run continues. Query-cone generation is
 capped at 200: a path that would exceed it is regenerated with a wider radius,
 covering the same ground with fewer, larger queries — no events are lost.
+
+## 9bis. The occulted star: corrections, diameter and quality
+
+How the star is placed and judged is set by the keys `star.*`. Their defaults
+reproduce ioccultcalc 4.3.1:
+
+```yaml
+star:
+  light_deflection: star        # none | star | differential | owc
+  rotation_correction: true     # Gaia DR3 bright-star frame, G < 13
+  diameter_source: auto         # auto | csv | flame | gspphot | none
+  inflate_unreliable: true      # El-Badry f(G) on unreliable stars only
+  gaia_error_inflation: false   # El-Badry f(G) on every star
+  catalog_comparison: false     # Hipparcos-2 and Tycho-2 (--analyze-star)
+```
+
+**Light deflection.** The Sun bends the light of the star and, a little less,
+that of the asteroid, which is at a finite distance (ERFA `eraLd`, Klioner 2003).
+Only the difference moves the shadow. `star` (the default, as in all versions so
+far) bends the star alone, as a source at infinity, and leaves the asteroid
+astrometric; `differential` takes the asteroid's own deflection back from the
+star, so that the geometry is the physical one; `none` bends nothing. The
+difference between `star` and `differential` is the asteroid's deflection: about
+0.7 mas at opposition and 7–9 mas 40° from the Sun, 1 to 20 km on the ground.
+On 216 observed events of 2024–2026 within 90° of the Sun the chords confirm
+`star` and exclude `differential` (about 10σ). `owc` bends the star by the share
+of its deflection found in OccultWatcher's J2000 star records: 0.47 for G < 13,
+0.25 for fainter stars, a least-squares fit on 93 OWC predictions of
+1 December 2026. It is empirical and meant only for comparisons with OWC.
+Any other value is an error.
+
+**Gaia bright-star frame.** Gaia DR3 stars brighter than G = 13 sit in a frame
+that spins slowly against the faint one; `rotation_correction` applies the
+spin by magnitude of Cantat-Gaudin & Brandt (2021, A&A 649, A124), from
+J2016.0 to the event. On the same 93 OWC stars the fit gives a coefficient
+0.98 ± 0.13 for this correction: Occult4 applies it as AstDyn does.
+
+**Diameter.** `auto` takes the column `diameter_mas` of the `--star` file, else
+Gaia DR3 `radius_flame` with the parallax (the radius Occult4 uses), else
+`radius_gspphot`; `csv`, `flame` and `gspphot` take only that source, `none`
+leaves the star a point (§3bis).
+
+**Quality verdict.** Every event carries a verdict on its star, written in
+the JSON (`star.quality`) and in a `<StarQuality>` line of the XML:
+
+| verdict | when |
+|---------|------|
+| `unreliable` | RUWE ≥ 1.4, or a position-only (2-parameter) Gaia solution |
+| `caution` | RUWE ≥ 1.2, astrometric excess noise ≥ 1 mas, `duplicated_source`, `non_single_star` > 0, or no RUWE nor solution type |
+| `good` | none of the above |
+
+The reasons are written next to the verdict, with their thresholds. With
+`inflate_unreliable` (default) the Gaia covariance of an **unreliable** star
+is multiplied by f(G)², the factor of El-Badry, Rix & Heintz (2021, MNRAS 506,
+2269, Eq. 16) by which Gaia EDR3 underestimates its errors (1.14–1.30); a
+position-only star, whose contribution used to be left out, gets its
+catalogue position errors times f(G), a lower bound since its motion is
+unknown. Good and caution stars keep exactly the uncertainty of 4.3.1.
+`gaia_error_inflation: true` inflates every star.
+
+### Analysing one star: `--analyze-star`
+
+```bash
+ioccultcalc --analyze-star 4084131680770514048 --epoch 2461375.502 \
+            --asteroid-distance 4.5166 --json-output star.json
+ioccultcalc --analyze-star stars.csv --epoch 2461375.502 --xml-output stars.xml
+```
+
+The argument is a Gaia DR3 `source_id` (the whole archive row, with
+`radius_flame`, `non_single_star`, `duplicated_source` and radial velocity; off
+line, the local catalogue) or a CSV of `gaia_source` columns (every star of
+it). `--epoch` is the Julian Date (TDB) of the place; `--asteroid-distance`
+(AU) gives the star in km at the asteroid and is required by
+`light_deflection: differential`. The search is not run. For each star the
+program prints, and writes as JSON or XML:
+
+- identity and origin of the data;
+- the catalogue place at J2016.0 with its 6×6 covariance (α*, δ, ϖ, μα*, μδ,
+  radial velocity; mas, mas/yr, km/s);
+- the place at the epoch seen from the Earth's centre, with its 2×2
+  covariance in mas² and the inflation factor used;
+- one row per correction, in mas along α cos δ and δ, and whether the place
+  uses it: light deflection, Gaia bright-star frame rotation, perspective
+  acceleration (shown, never applied: below 0.001 mas for occultation stars);
+- the final place — the one the prediction uses;
+- the diameter with its error and method;
+- the quality verdict and its reasons;
+- with `catalog_comparison`, the Hipparcos-2 and Tycho-2 stars that Gaia DR3
+  cross-matched to it (Gaia archive copies), propagated linearly to the epoch,
+  minus Gaia, with their σ. At 10–70 mas they find only gross errors;
+- with `--asteroid-distance`, the diameter, its error and the place's σ in km.
+
+The same analysis is in the Python module:
+
+```python
+import pyastdyn as p
+p.PlanetaryEphemeris.set_provider(p.DE441Provider("de440s.bsp"))
+options = p.StarAnalysisOptions(); options.light_deflection = "owc"
+epoch = p.AnalysisEpoch(p.EpochTDB.from_jd(2461375.502), 4.5166)
+report = p.analyze_star_csv("stars.csv", options, epoch, p.PlanetaryEphemeris())
+report["stars"][0]["position"]["corrections"]
+```
+
+`p.analyze_star(source_id, options, epoch, ephemeris)` takes a `source_id`.
 
 ---
 
@@ -1478,7 +1571,8 @@ system. Keys are the body identifiers.
 
 ### objects, time, filters, occultation, output
 
-See §5, §9 and §10; the keys are listed there with their defaults.
+See §5, §9 and §10; the keys are listed there with their defaults. The keys
+`star.*` are in §9bis.
 
 ---
 
@@ -1554,11 +1648,12 @@ declination — the convention Occult4 uses.
 | `app_ra_h`, `app_dec_deg` | apparent position of date |
 | `mag_b`, `mag_v`, `mag_r` | B, V, R magnitudes; **99.0 means not available** |
 | `mag_drop_v`, `mag_drop_r` | light drop during the event; 0 when not computable |
-| `diameter_mas` | stellar diameter — not modelled, always 0 |
+| `diameter_mas` | stellar diameter (§9bis); 0 when unknown |
 | `double_star_code` | 0 none, 1 WDS, 2 other source, 4 variable; cumulative |
 | `k2_flag` | `K` for a K2 star |
 | `mag_drops_adjusted` | drops adjusted for nearby stars |
 | `bright_nearby_count`, `total_nearby_count` | **−1: no check performed** |
+| `quality` | `verdict` (`good`, `caution`, `unreliable`) and `reasons` (§9bis) |
 
 The identifier is positional rather than a catalogue number because Occult4's
 Gaia record carries no `source_id`: it identifies stars by position. Right
