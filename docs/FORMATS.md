@@ -173,12 +173,20 @@ source_id,ra,dec,parallax,pmra,pmdec,ra_error,dec_error,parallax_error,pmra_erro
 | `*_corr` | the ten correlation coefficients | — |
 | `phot_g_mean_mag`, `phot_bp_mean_mag`, `phot_rp_mean_mag` | G, BP, RP; V and R for the occelmnt `<Star>` are derived from them | mag |
 | `ruwe`, `astrometric_excess_noise` | quality; the RUWE goes into the reliability field of `<Errors>` | —, mas |
+| `diameter_mas` | apparent (angular) diameter of the star, optional | mas |
+| `radius_flame` | Gaia DR3 FLAME radius (table `astrophysical_parameters`), optional; used with the parallax when `diameter_mas` is absent. It is the radius Occult4 uses | R☉ |
+| `radius_gspphot` | Gaia DR3 GSP-Phot radius, optional; used with the parallax when `diameter_mas` and `radius_flame` are absent | R☉ |
 
 Rules:
 
 - Columns may be in any order; unknown columns are ignored; only `source_id`, `ra` and `dec` are required.
 - An empty field, `null` or `nan` means "not available", as in the archive output. A missing magnitude is not a magnitude of zero.
 - Blank lines and lines starting with `#` are skipped. Windows line ends are accepted. Numbers always use the decimal point.
+- The star diameter widens the shadow by the diameter times the asteroid's distance. As in
+  Occult4, the occelmnt `<Object>` diameter is then the asteroid diameter plus that widening, the
+  `<Star>` record carries the star diameter, and the path error of `<Errors>` is measured in the
+  widened path. Without a diameter column the star diameter is 0 and nothing changes. The key
+  `occultation.star_diameter: false` ignores the columns.
 - With a star file, the search looks only at these stars (same corridor geometry as with the full catalogue), and no magnitude limit is applied unless `--mag` is given. The star errors and photometry come from the file: the Gaia archive is never queried.
 
 ---

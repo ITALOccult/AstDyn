@@ -124,13 +124,21 @@ bool has_targets(const Targets& targets) {
            targets.start_jd != 0.0;
 }
 
+/// --star, and whether its star diameters widen the shadow.
+StarSelection requested_star_selection(const CommandLine& cli) {
+    StarSelection stars = parse_star_selection(
+        cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
+    stars.use_star_diameter =
+        cli.config.get<bool>("occultation.star_diameter", true);
+    return stars;
+}
+
 /// Phase 1: session (engine, planetary ephemeris, off-line mode), then what
 /// to compute.
 int predicted_exit_code(const CommandLine& cli,
                         const po::options_description& options) {
     const SessionOptions session_settings = offline_aware_session_options(cli);
-    const StarSelection stars = parse_star_selection(
-        cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
+    const StarSelection stars = requested_star_selection(cli);
     Session session(session_settings);
     apply_requested_fit_options(cli, session);
     initialize_stars(stars, cli.config.get<std::string>(

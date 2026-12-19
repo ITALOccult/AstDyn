@@ -99,6 +99,9 @@ struct Star {
     double ruwe = 0.0;  ///< Renormalised unit weight error
     double astrometric_excess_noise = 0.0;
 
+    /// Apparent (angular) diameter of the star [mas]; 0 when unknown.
+    double angular_diameter_mas = 0.0;
+
     /// Predict star position at a specific TDB epoch (proper motion + annual
     /// parallax)
     [[nodiscard]] SkyCoord<core::GCRF> predict_at(

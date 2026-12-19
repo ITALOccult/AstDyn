@@ -250,7 +250,7 @@ ioccultcalc --off-line-mode \
 | Name, diameter, diameter error | `--asteroid-info` | CSV, see `docs/FORMATS.md` §6 |
 | Stars | `--star <file.csv>` | CSV with Gaia `gaia_source` column names, see `docs/FORMATS.md` §5 |
 | Planetary ephemeris | `--ephemeris` | JPL DE `.bsp` |
-| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers) |
+| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers). The file gives only their positions: a larger file such as `sb441-n373s.bsp` adds no perturbers, the set is chosen by `physics.asteroids` (§6.2) |
 | Earth orientation (UT1−UTC, polar motion) | `ASTDYN_EOP_FILE` environment variable, or the configuration key `earth_orientation.file` | IERS `finals2000A.all` |
 
 **Earth orientation file.** Download it from
@@ -291,6 +291,14 @@ covariance, the path uncertainty is computed from it. The diameter error goes in
 occelmnt `<Object>` record, H and G into `<Orbit>`. Without an Earth orientation file the
 program then warns and uses a built-in yearly UT1−UTC table with no polar motion; a file named
 by `earth_orientation.file` that cannot be read is an error in both modes.
+
+**Star diameter.** A star file may give the apparent diameter of the star, in the column
+`diameter_mas` or as a Gaia DR3 radius with the parallax (`radius_flame`, the radius Occult4 uses, or else `radius_gspphot`) (`docs/FORMATS.md` §5). The
+shadow is then wider than the asteroid by the star diameter times the asteroid's distance. As in
+Occult4, the `<Object>` diameter is that shadow width and the path error of `<Errors>` is
+measured in it: for (516314) on 2026-12-01, a 1.0 mas star and a 5.3 km asteroid at 4.5166 AU
+give 8.576 km, the value of the OWC prediction. Without the column nothing changes;
+`occultation.star_diameter: false` ignores it.
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode.
@@ -1169,6 +1177,7 @@ occultation:
   use_proper_motion: true
   use_parallax: true
   light_deflection: star    # none | star | differential
+  star_diameter: true       # star diameter of the --star file in the path width
 ```
 
 **Light deflection.** The Sun bends the light of the star and, a little less,

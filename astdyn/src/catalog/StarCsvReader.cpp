@@ -1,5 +1,6 @@
 #include "astdyn/catalog/StarCsvReader.hpp"
 #include "astdyn/io/CsvTable.hpp"
+#include "astdyn/astrometry/StarDiameter.hpp"
 #include "astdyn/catalog/CatalogLimits.hpp"
 #include "astdyn/core/Constants.hpp"
 
@@ -93,6 +94,22 @@ void read_photometry_and_quality(const CsvTable& table,
         value_or(table, row, "astrometric_excess_noise", 0.0);
 }
 
+/// diameter_mas, when given, is the diameter itself; otherwise a Gaia radius
+/// with the parallax gives it: radius_flame first, the one Occult4 uses,
+/// then radius_gspphot. None: unknown (0).
+void read_angular_diameter(const CsvTable& table, const CsvTable::Row& row,
+                           Star& star) {
+    if (const auto diameter_mas = table.number(row, "diameter_mas")) {
+        star.angular_diameter_mas = *diameter_mas;
+        return;
+    }
+    auto radius_solar = table.number(row, "radius_flame");
+    if (!radius_solar) radius_solar = table.number(row, "radius_gspphot");
+    if (!radius_solar) return;
+    star.angular_diameter_mas = astrometry::angular_diameter_from_radius_mas(
+        *radius_solar, star.parallax.to_mas());
+}
+
 Star star_from_row(const CsvTable& table, const CsvTable::Row& row) {
     Star star;
     star.source_id = required_source_id(table, row);
@@ -100,6 +117,7 @@ Star star_from_row(const CsvTable& table, const CsvTable::Row& row) {
     read_errors(table, row, star);
     read_correlations(table, row, star);
     read_photometry_and_quality(table, row, star);
+    read_angular_diameter(table, row, star);
     return star;
 }
 

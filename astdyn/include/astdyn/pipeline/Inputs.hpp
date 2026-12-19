@@ -62,6 +62,9 @@ struct TimeWindow {
 struct StarSelection {
     std::string star_file;  ///< CSV of gaia_source columns; empty: catalogue
     std::optional<std::string> source_id;  ///< keep only events on this star
+    /// false: the star diameters of the file are ignored (key
+    /// occultation.star_diameter), so the shadow is the asteroid's diameter.
+    bool use_star_diameter = true;
 };
 
 /**
@@ -78,6 +81,10 @@ struct StarSelection {
  * @see docs/FORMATS.md section 5.
  */
 [[nodiscard]] std::vector<catalog::Star> load_star_csv(const std::string& path);
+
+/// Sets every star diameter to 0 (unknown): the shadow width is then the
+/// asteroid diameter alone.
+void forget_star_diameters(std::vector<catalog::Star>& stars);
 
 /// Makes @p stars the only stars the search sees: no catalogue, no archive.
 void use_star_list(std::vector<catalog::Star> stars);
