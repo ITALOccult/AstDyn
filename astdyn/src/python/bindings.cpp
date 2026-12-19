@@ -10,5 +10,6 @@ PYBIND11_MODULE(pyastdyn, m) {
     astdyn::python::bind_orbit_determination(m);
     astdyn::python::bind_propagation(m);
     astdyn::python::bind_occultation(m);
+    astdyn::python::bind_star(m);
     m.attr("VERSION") = astdyn::Version::string;
 }

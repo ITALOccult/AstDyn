@@ -96,6 +96,13 @@ OutputFiles requested_outputs(const CommandLine& cli);
 // --- ioccultcalc_mpc.cpp ---
 /// Whether the command line asks for MPC downloads instead of a prediction.
 bool has_mpc_request(const CommandLine& cli);
+
+/// --analyze-star given: the star analysis replaces the search.
+[[nodiscard]] bool has_star_analysis_request(const CommandLine& cli);
+
+/// Analyses the stars of --analyze-star at --epoch (star::analyze), prints
+/// them and writes --json-output and --xml-output.
+int star_analysis_exit_code(const CommandLine& cli, Session& session);
 /// Runs them. @return the exit code of the program.
 /// @throws io::OfflineModeError in off-line mode.
 int mpc_download_exit_code(const CommandLine& cli);

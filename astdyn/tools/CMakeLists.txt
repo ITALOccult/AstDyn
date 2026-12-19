@@ -33,7 +33,7 @@ endforeach()
 target_sources(ioccultcalc PRIVATE ioccultcalc_options.cpp
     ioccultcalc_requests.cpp ioccultcalc_mpc.cpp ioccultcalc_bodies.cpp
     ioccultcalc_system.cpp ioccultcalc_fit.cpp
-    ioccultcalc_outputs.cpp ioccultcalc_uncertainty.cpp)
+    ioccultcalc_outputs.cpp ioccultcalc_uncertainty.cpp ioccultcalc_star.cpp)
 target_sources(satellite_band PRIVATE satellite_band_event.cpp
     satellite_band_bands.cpp)
 

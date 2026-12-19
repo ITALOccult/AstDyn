@@ -119,6 +119,19 @@ void add_mpc_options(po::options_description& desc) {
         "~/.ioccultcalc/observatories/ObsCodes.txt) and stop");
 }
 
+void add_star_analysis_options(po::options_description& desc) {
+    desc.add_options()(
+        "analyze-star", po::value<std::string>(),
+        "analyse a star instead of searching: Gaia DR3 source_id or CSV of "
+        "gaia_source columns; prints its place with every correction, "
+        "diameter and quality; --json-output and --xml-output save it")(
+        "epoch", po::value<double>(),
+        "with --analyze-star: Julian Date (TDB) of the place")(
+        "asteroid-distance", po::value<double>()->default_value(0.0),
+        "with --analyze-star: geocentric distance of the asteroid (AU), for "
+        "the star in km and the differential deflection");
+}
+
 }  // namespace
 
 po::options_description cli_options() {
@@ -133,6 +146,7 @@ po::options_description cli_options() {
     add_catalog_options(desc);
     add_offline_data_options(desc);
     add_mpc_options(desc);
+    add_star_analysis_options(desc);
     add_fit_options(desc);
     return desc;
 }
