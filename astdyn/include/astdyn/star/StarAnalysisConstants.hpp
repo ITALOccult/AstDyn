@@ -17,9 +17,12 @@ inline constexpr double RUWE_UNRELIABLE = 1.4;
 inline constexpr double RUWE_CAUTION = 1.2;
 /// Astrometric excess noise [mas] worth a warning.
 inline constexpr double EXCESS_NOISE_CAUTION_MAS = 1.0;
-/// Parameters of a position-only Gaia solution: no parallax, no motion.
+/// Gaia's astrometric_params_solved is a bitmask of the solved parameters:
+/// 3 (α, δ) for a position-only solution, no parallax and no motion; 31
+/// for 5 parameters, 95 for 6. Some sources give the count, 2.
+inline constexpr int POSITION_ONLY_SOLUTION_CODE = 3;
 inline constexpr int POSITION_ONLY_PARAMETERS = 2;
-/// Parameters of a full solution (5, or 6 with the pseudocolour).
+/// Codes (or counts) of full solutions are at least 5.
 inline constexpr int FULL_SOLUTION_PARAMETERS = 5;
 
 // ---- El-Badry, Rix & Heintz 2021, MNRAS 506, 2269, Eq. 16

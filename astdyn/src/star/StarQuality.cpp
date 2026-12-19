@@ -31,8 +31,14 @@ void judge_ruwe(const catalog::Star& star, QualityReport& report) {
               ruwe + " >= " + number_text(RUWE_CAUTION));
 }
 
+bool is_position_only(const catalog::Star& star) {
+    const int code = star.astrometric_params_solved;
+    return code == POSITION_ONLY_SOLUTION_CODE ||
+           code == POSITION_ONLY_PARAMETERS;
+}
+
 void judge_solution(const catalog::Star& star, QualityReport& report) {
-    if (star.astrometric_params_solved == POSITION_ONLY_PARAMETERS)
+    if (is_position_only(star))
         raise(report, QualityVerdict::unreliable,
               "position-only solution (2 parameters): no proper motion");
     if (star.astrometric_excess_noise >= EXCESS_NOISE_CAUTION_MAS)

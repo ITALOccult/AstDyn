@@ -40,7 +40,7 @@ const std::string FULL_HEADER =
 catalog::Star full_star(double g_mag, double ruwe) {
     std::ostringstream row;
     row << FULL_HEADER << "\n1,287.94,-19.13,2.0,5.0,-3.0,0.02,0.02,0.03,"
-        << "0.03,0.03,5," << g_mag << "," << ruwe << "\n";
+        << "0.03,0.03,31," << g_mag << "," << ruwe << "\n";
     return star_from(row.str());
 }
 
@@ -120,8 +120,12 @@ TEST(StarQualityTest, ThreeLevels) {
 
 TEST(StarQualityTest, PositionOnlyDuplicatedAndUnknown) {
     auto star = full_star(12.0, 1.0);
+    star.astrometric_params_solved = 3;
+    EXPECT_EQ(star_quality(star).verdict, QualityVerdict::unreliable);
     star.astrometric_params_solved = 2;
     EXPECT_EQ(star_quality(star).verdict, QualityVerdict::unreliable);
+    star.astrometric_params_solved = 95;
+    EXPECT_EQ(star_quality(star).verdict, QualityVerdict::good);
     auto duplicated = full_star(12.0, 1.0);
     duplicated.details.multiplicity.duplicated_source = true;
     EXPECT_EQ(star_quality(duplicated).verdict, QualityVerdict::caution);
@@ -163,7 +167,7 @@ TEST(PredictionStarCovarianceTest, UnreliableStarsAreInflated) {
 
 TEST(PredictionStarCovarianceTest, PositionOnlyStarGetsItsPositionErrors) {
     auto star = full_star(15.0, 1.0);
-    star.astrometric_params_solved = 2;
+    star.astrometric_params_solved = 3;
     const auto out = prediction_star_covariance(std::nullopt, star, {});
     ASSERT_TRUE(out);
     const double f = gaia_error_inflation_factor(15.0);

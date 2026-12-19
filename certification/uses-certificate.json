@@ -28,7 +28,7 @@
       "gold": 711
     },
     "function": {
-      "gold": 3827
+      "gold": 3828
     }
   },
   "failures": {},
@@ -39296,11 +39296,11 @@
       "language": "cpp",
       "lines": [
         1,
-        72
+        75
       ],
-      "sha256": "c30b7f449f3f5100b5f20df50cce5b2d14cf32ff8c47728c7a5a2f53aad70412",
+      "sha256": "ae22bd9063d4c7c3724fff4848f645c37abf1d5c7ca5b6e166f81a4f3cf1927a",
       "metrics": {
-        "length_lines": 72,
+        "length_lines": 75,
         "max_line_width": 76,
         "todo_count": 0,
         "magic_numbers": 0
@@ -39309,7 +39309,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "3BDF-CC68-472C-1382",
+      "stamp": "FCB3-1525-1A26-9509",
       "children": []
     },
     {
@@ -131954,11 +131954,11 @@
       "language": "cpp",
       "lines": [
         1,
-        98
+        104
       ],
-      "sha256": "fe56dfa298eaf451f1db6c254a07892bc783f160792356fc8765ec84d2aa1537",
+      "sha256": "7ca1f1e7d9d14ec32b7484957d369b54494814ee4ac7081f8aafcf6eed90d3d0",
       "metrics": {
-        "length_lines": 98,
+        "length_lines": 104,
         "max_line_width": 77,
         "todo_count": 0,
         "magic_numbers": 0
@@ -131967,7 +131967,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "DD1D-2D07-CFDB-10A9",
+      "stamp": "9A53-E418-E0B4-4902",
       "children": [
         {
           "kind": "class",
@@ -131976,19 +131976,19 @@
           "language": "cpp",
           "lines": [
             12,
-            96
+            102
           ],
-          "sha256": "863dd029e06b3a601d8315159dd353ab68aed24208e4c55ab664b262305619da",
+          "sha256": "0a478b5995ff206d8fcb4e48135c0858448333ab367352766ae4d0070681336a",
           "metrics": {
-            "method_count": 10,
-            "weighted_complexity": 23,
-            "length_lines": 85
+            "method_count": 11,
+            "weighted_complexity": 25,
+            "length_lines": 91
           },
           "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "C43E-1309-9076-F561",
+          "stamp": "8C8D-EE43-006A-7E8F",
           "children": [
             {
               "kind": "function",
@@ -132073,14 +132073,41 @@
             },
             {
               "kind": "function",
-              "name": "astdyn::star::judge_solution",
+              "name": "astdyn::star::is_position_only",
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
                 34,
-                43
+                38
               ],
-              "sha256": "9213c6a175d1295961050c585909d43b99dfd5156757cd97430c1907d488276a",
+              "sha256": "f0770bf6536453b82424c2afb0cc7e6b0c58953e8d92368bcf7fd162965bfb71",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 52,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DFF4-9AFE-4418-8010",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::star::judge_solution",
+              "path": "astdyn/src/star/StarQuality.cpp",
+              "language": "cpp",
+              "lines": [
+                40,
+                49
+              ],
+              "sha256": "09be6092bfb682ec2c99fb4f601148530dacfe5fc1ef822c23cc28c9d4bc1abf",
               "metrics": {
                 "cyclomatic_complexity": 3,
                 "parameter_count": 2,
@@ -132095,7 +132122,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "AA49-D97F-0598-417F",
+              "stamp": "C389-B7E0-8380-E63C",
               "children": []
             },
             {
@@ -132104,8 +132131,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                45,
-                52
+                51,
+                58
               ],
               "sha256": "6b52034bc0c3233808d535bfbf13829db46d4321f6c3995528a7274d8b0e0b72",
               "metrics": {
@@ -132131,8 +132158,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                54,
-                56
+                60,
+                62
               ],
               "sha256": "63ff4ef3824458ab9481c344b9e7656086c5adb37f8302ca576a6a4ff463af31",
               "metrics": {
@@ -132158,8 +132185,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                60,
-                68
+                66,
+                74
               ],
               "sha256": "74d75328f5d1e8b131c701d34629e71ad1625d9b487412d2240099d38e2aae2a",
               "metrics": {
@@ -132185,8 +132212,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                70,
-                80
+                76,
+                86
               ],
               "sha256": "4c56da2e1fb2f1f9e1fd538d5aa1717e90707e5f8dd873cc974576c8f23d715f",
               "metrics": {
@@ -132212,8 +132239,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                82,
-                89
+                88,
+                95
               ],
               "sha256": "16a2cca19ab29867027e5bac66034f1165f24c0d007d8daa00b5a885f7d8948a",
               "metrics": {
@@ -132239,8 +132266,8 @@
               "path": "astdyn/src/star/StarQuality.cpp",
               "language": "cpp",
               "lines": [
-                91,
-                96
+                97,
+                102
               ],
               "sha256": "29ccfbd3e4bd106a9264bfd746f9e90b804216079fe5e9aaa38c74fe5528aa4d",
               "metrics": {
@@ -142743,5 +142770,5 @@
       "children": []
     }
   ],
-  "certificate_id": "8C63-14DC-F332-D844"
+  "certificate_id": "5BB5-29E2-23CB-9B13"
 }
