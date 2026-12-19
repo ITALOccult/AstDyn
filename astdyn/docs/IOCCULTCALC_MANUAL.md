@@ -1237,7 +1237,7 @@ Gaia DR3 `radius_flame` with the parallax (the radius Occult4 uses), else
 leaves the star a point (§3bis).
 
 **Quality verdict.** Every event carries a verdict on its star, written in
-the JSON (`star.quality`) and in a `<StarQuality>` line of the XML:
+the JSON (`star.quality`) and in the output of `--analyze-star`:
 
 | verdict | when |
 |---------|------|

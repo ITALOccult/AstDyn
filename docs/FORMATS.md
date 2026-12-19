@@ -106,7 +106,6 @@ Writer and reader: `astrometry::OccultationXMLIO`. The structure is `astrometry:
     <Object>…</Object>
     <Orbit>…</Orbit>
     <Errors>…</Errors>
-    <StarQuality>…</StarQuality>
     <ID>…</ID>
   </Event>
 </Occultations>
@@ -122,7 +121,6 @@ Each tag holds comma-separated values:
 | `<Object>` | number; name; magnitude; diameter (km); geocentric distance (AU); number of rings; number of moons; dRA (s of time per hour); dDec (″ per hour); taxonomy; diameter uncertainty (km, one decimal; from `--asteroid-info` or the local diameter catalogue, 0 when unknown); in-planet-shadow flag; magnitudes V and R |
 | `<Orbit>` | equinox; M; epoch year, month and day; ω; Ω; i; e; a; q; H0; coefficient of log r; G. Low precision, for plotting only. |
 | `<Errors>` | path-location error in path widths; ellipse major axis (″); minor axis (″); PA (deg); **1σ (″)**; error basis; reliability (usually the RUWE); duplicate flag; non-Gaia proper-motion flag; proper motion from UCAC4 |
-| `<StarQuality>` | quality verdict of the star (`good`, `caution`, `unreliable`), then its reasons (`IOCCULTCALC_MANUAL.md` §9bis). Written by ioccultcalc only, not part of Occult4's format |
 | `<ID>` | event identifier; MJD on which the prediction was computed. This is not the epoch of the event. |
 
 **Closest approach from `<Elements>`.** The shadow axis at time t, in hours from the reference UT, is x(t) = x + dX·t + d2X·t² + d3X·t³, and likewise for y. Minimising √(x² + y²) gives:

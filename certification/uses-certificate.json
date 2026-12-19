@@ -22,13 +22,13 @@
   "level": "gold",
   "summary": {
     "module": {
-      "gold": 819
+      "gold": 818
     },
     "class": {
-      "gold": 711
+      "gold": 710
     },
     "function": {
-      "gold": 3828
+      "gold": 3827
     }
   },
   "failures": {},
@@ -1750,7 +1750,7 @@
         1,
         138
       ],
-      "sha256": "81990d08c84f29a401fd0602c2d307b256c4c4abc559e553b9e48a9cab845812",
+      "sha256": "0ff8ea20738db0df9d05ac5a5b323a79fa0367b22417cbee5f090ba122de2648",
       "metrics": {
         "length_lines": 138,
         "max_line_width": 80,
@@ -1761,7 +1761,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "49FC-CC27-935F-EDEE",
+      "stamp": "E2D8-B1FC-DEFC-76BB",
       "children": []
     },
     {
@@ -90367,7 +90367,7 @@
         1,
         81
       ],
-      "sha256": "84491fd57f566a4dd378e8a4e404a0a8f24f7e8bdde25cbdd6b530c30cd009c4",
+      "sha256": "7e28490e498a63f29759c183fa15ea23b2031600a64140baeece7f06eb017965",
       "metrics": {
         "length_lines": 81,
         "max_line_width": 80,
@@ -90378,7 +90378,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "6D7D-6B1F-E147-6C5C",
+      "stamp": "786A-7ADE-6108-B25C",
       "children": [
         {
           "kind": "class",
@@ -90389,7 +90389,7 @@
             19,
             79
           ],
-          "sha256": "0d588f3d96360404c5a520abecfada0c8a154a0c109c9c40f85a345ae1f4cadc",
+          "sha256": "ace08eb099275f95b348762acc8391dd0c5f7504f70a0d22f4a7100489702111",
           "metrics": {
             "method_count": 6,
             "weighted_complexity": 12,
@@ -90399,7 +90399,7 @@
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "22C3-4328-7FB0-438B",
+          "stamp": "0F01-8978-D184-B43F",
           "children": [
             {
               "kind": "function",
@@ -90437,7 +90437,7 @@
                 28,
                 33
               ],
-              "sha256": "3d42def03254b36d003bf3f79f4ac18be7896909a1fee74855a68f3cf083f3a6",
+              "sha256": "2cdbbcdb0608f1ca3fab5d9e66a8ce9b9cf0aa5cb3a50ea33d11824858a91e8f",
               "metrics": {
                 "cyclomatic_complexity": 1,
                 "parameter_count": 1,
@@ -90452,7 +90452,7 @@
               "score": 100,
               "level": "gold",
               "certified": true,
-              "stamp": "966D-3241-2E52-F824",
+              "stamp": "0197-9563-C1E5-842A",
               "children": []
             },
             {
@@ -90968,11 +90968,11 @@
       "language": "cpp",
       "lines": [
         1,
-        39
+        37
       ],
-      "sha256": "974bfcd1debdac567861d4bf95a758a74fc0e8ff7638ee79b0f9c61484cbc62b",
+      "sha256": "08266fa07c68a4238f373e79059b2a445d74760c11681d7ad4f4dac6f9fd5827",
       "metrics": {
-        "length_lines": 39,
+        "length_lines": 37,
         "max_line_width": 73,
         "todo_count": 0,
         "magic_numbers": 0
@@ -90981,82 +90981,8 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "B81D-82F3-AD62-C76C",
+      "stamp": "EAE3-82BF-6FF6-C9E5",
       "children": []
-    },
-    {
-      "kind": "module",
-      "name": "astdyn/src/io/OccultationXMLStarQuality.cpp",
-      "path": "astdyn/src/io/OccultationXMLStarQuality.cpp",
-      "language": "cpp",
-      "lines": [
-        1,
-        18
-      ],
-      "sha256": "1168e5ae296059afa5f26ce265d962cad14fce02ef92e4ccaab6b2053e08d385",
-      "metrics": {
-        "length_lines": 18,
-        "max_line_width": 79,
-        "todo_count": 0,
-        "magic_numbers": 0
-      },
-      "violations": [],
-      "score": 100,
-      "level": "gold",
-      "certified": true,
-      "stamp": "8A50-3E99-21F6-9651",
-      "children": [
-        {
-          "kind": "class",
-          "name": "astdyn::io::occelmnt",
-          "path": "astdyn/src/io/OccultationXMLStarQuality.cpp",
-          "language": "cpp",
-          "lines": [
-            11,
-            16
-          ],
-          "sha256": "814eb9201a4b3742cce8077a8ffa73ff2ce75f2478fe9d9428bdeb59c5a90d0a",
-          "metrics": {
-            "method_count": 1,
-            "weighted_complexity": 3,
-            "length_lines": 6
-          },
-          "violations": [],
-          "score": 100,
-          "level": "gold",
-          "certified": true,
-          "stamp": "0F66-7BE9-4163-E326",
-          "children": [
-            {
-              "kind": "function",
-              "name": "astdyn::io::occelmnt::star_quality_line",
-              "path": "astdyn/src/io/OccultationXMLStarQuality.cpp",
-              "language": "cpp",
-              "lines": [
-                11,
-                16
-              ],
-              "sha256": "fb9a52f1867b42b2abe3fc0c3530d6ac9ef78d95fc7281dd08416d95adee4b2a",
-              "metrics": {
-                "cyclomatic_complexity": 3,
-                "parameter_count": 1,
-                "length_lines": 6,
-                "max_line_width": 79,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "duplicate_count": 0
-              },
-              "violations": [],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "F812-3097-22F3-2B9C",
-              "children": []
-            }
-          ]
-        }
-      ]
     },
     {
       "kind": "module",
@@ -111256,7 +111182,7 @@
         1,
         162
       ],
-      "sha256": "a6a1b3cc870878c5b9b6b718eb9d2816d02632be4bf4bc3fe222b8a8eb3562c0",
+      "sha256": "4ac02ff518a49bc68fcf72fb257d4e0acadbed38afc4b600dc86e0996029426f",
       "metrics": {
         "length_lines": 162,
         "max_line_width": 80,
@@ -111267,7 +111193,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "FCF6-7038-C7BF-A4B5",
+      "stamp": "8F1E-63DE-B661-9269",
       "children": [
         {
           "kind": "class",
@@ -142770,5 +142696,5 @@
       "children": []
     }
   ],
-  "certificate_id": "5BB5-29E2-23CB-9B13"
+  "certificate_id": "2096-168E-BE39-06A8"
 }

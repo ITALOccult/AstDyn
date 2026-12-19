@@ -55,7 +55,7 @@ void fill_orbit(OccultationEvent& ev, const KeplerianElements& el,
 /// vuol dire un valore nullo, impossibile (una stella singola ben misurata
 /// ha RUWE ~1). Il moto proprio viene sempre da Gaia DR3, mai da UCAC4.
 /// duplicate_source is Gaia's duplicated_source when the star file gives
-/// it; the quality verdict goes in its own <StarQuality> line.
+/// it; the quality verdict goes in the JSON (star.quality).
 void fill_reliability(OccultationEvent& ev, const catalog::Star& star) {
     ev.reliability = (star.ruwe > 0.0) ? star.ruwe : NOT_SET;
     const auto duplicated = star.details.multiplicity.duplicated_source;

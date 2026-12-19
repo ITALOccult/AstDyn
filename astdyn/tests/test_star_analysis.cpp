@@ -9,6 +9,7 @@
 
 #include <astdyn/catalog/StarCsvReader.hpp>
 #include <astdyn/core/IOCConfig.hpp>
+#include <astdyn/io/OccultationXMLIO.hpp>
 #include <astdyn/star/StarAnalysis.hpp>
 #include <astdyn/star/StarAnalysisReport.hpp>
 
@@ -276,4 +277,13 @@ TEST(StarAnalysisReportTest, JsonAndXml) {
     const auto xml = report_xml({analyses, options});
     EXPECT_NE(xml.find("<StarAnalysis>"), std::string::npos);
     EXPECT_NE(xml.find("<verdict>good</verdict>"), std::string::npos);
+}
+
+TEST(StarQualityOutputTest, PredictionXmlStaysOccult4s) {
+    astrometry::OccultationEvent event;
+    event.star_quality = "unreliable";
+    event.star_quality_reasons = {"RUWE 2 >= 1.4"};
+    const auto xml = io::OccultationXMLIO::write_string({event});
+    EXPECT_EQ(xml.find("StarQuality"), std::string::npos);
+    EXPECT_EQ(xml.find("unreliable"), std::string::npos);
 }

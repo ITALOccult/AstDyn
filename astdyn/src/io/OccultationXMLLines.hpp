@@ -29,8 +29,6 @@ std::string object_line(const OccultationEvent& event);
 std::string orbit_line(const OccultationEvent& event);
 /// <Errors> line: path and ellipse uncertainties.
 std::string errors_line(const OccultationEvent& event);
-/// <StarQuality> line: AstDyn's verdict on the star and its reasons.
-std::string star_quality_line(const OccultationEvent& event);
 /// <ID> line: event id and prediction MJD.
 std::string id_line(const OccultationEvent& event);
 

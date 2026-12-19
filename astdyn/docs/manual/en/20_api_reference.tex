@@ -603,7 +603,7 @@ The model \texttt{owc} bends the star by a share $a$ of its solar deflection, $a
 
 \subsection{Quality verdict and error inflation}
 
-A star is \emph{unreliable} with RUWE $\ge 1.4$ or a position-only solution (Gaia code 3), \emph{caution} with RUWE $\ge 1.2$, excess noise $\ge 1$~mas, \texttt{duplicated\_source}, \texttt{non\_single\_star}~$>0$ or no quality data, \emph{good} otherwise. The verdict and its reasons are written in the JSON and the XML of every event. For an unreliable star the Gaia covariance is multiplied by $f(G)^2$, with the factor of El-Badry et al.~\cite{elbadry2021}, Eq.~16:
+A star is \emph{unreliable} with RUWE $\ge 1.4$ or a position-only solution (Gaia code 3), \emph{caution} with RUWE $\ge 1.2$, excess noise $\ge 1$~mas, \texttt{duplicated\_source}, \texttt{non\_single\_star}~$>0$ or no quality data, \emph{good} otherwise. The verdict and its reasons are written in the JSON of every event and in the output of \texttt{--analyze-star}. For an unreliable star the Gaia covariance is multiplied by $f(G)^2$, with the factor of El-Badry et al.~\cite{elbadry2021}, Eq.~16:
 \begin{equation}
 f(G) = A\,e^{-(G-G_0)^2/b^2} + p_0 + p_1 G + p_2 G^2,
 \end{equation}
