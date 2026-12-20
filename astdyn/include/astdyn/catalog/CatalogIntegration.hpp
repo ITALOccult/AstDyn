@@ -159,12 +159,13 @@ struct ChebyshevFitSpan {
  * @param reader          Initialized SPKReader.
  * @param target_id       NAIF ID of the body.
  * @param span            Segment centre, length and degree.
- * @param ephemeris_file  Planetary ephemeris for the observer (Earth).
+ * @param cfg             Planetary ephemeris for the observer (Earth) and
+ *                        the light deflection model.
  * @return Chebyshev coefficients for geocentric RA, Dec and Distance.
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_spk(
     astdyn::io::SPKReader& reader, int target_id, const ChebyshevFitSpan& span,
-    const std::string& ephemeris_file);
+    const astdyn::AstDynConfig& cfg);
 
 /**
  * @brief Fornisce la posizione eliocentrica di un corpo a un dato istante.
@@ -184,12 +185,12 @@ using FornitorePosizione = std::function<Eigen::Vector3d(double et_tdb)>;
  *
  * Il fornitore viene interrogato all'istante di EMISSIONE della luce, quindi
  * gia' corretto per il tempo di percorrenza: l'iterazione e' interna.
- * La posizione della Terra viene dalle effemeridi planetarie @p ephemeris_file
+ * La posizione della Terra viene dalle effemeridi planetarie di @p cfg
  * (quelle configurate, non un percorso predefinito).
  */
 [[nodiscard]] ChebyshevSegment fit_chebyshev_da_posizione(
     const FornitorePosizione& posizione, const ChebyshevFitSpan& span,
-    const std::string& ephemeris_file);
+    const astdyn::AstDynConfig& cfg);
 
 /**
  * @brief Find stars along a specific Chebyshev segment corridor.

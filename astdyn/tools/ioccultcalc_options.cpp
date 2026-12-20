@@ -129,7 +129,7 @@ void add_star_analysis_options(po::options_description& desc) {
         "with --analyze-star: Julian Date (TDB) of the place")(
         "asteroid-distance", po::value<double>()->default_value(0.0),
         "with --analyze-star: geocentric distance of the asteroid (AU), for "
-        "the star in km and the differential deflection");
+        "the star in km and the differential or occult deflection");
 }
 
 }  // namespace

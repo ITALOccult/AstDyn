@@ -26,10 +26,12 @@ CatalogPlace catalog_place(const catalog::Star& star) {
 void require_distance_for_differential(const StarAnalysisOptions& options,
                                        const AnalysisEpoch& epoch) {
     const bool is_missing = epoch.asteroid_distance_au <= 0.0;
-    if (options.light_deflection == LightDeflectionModel::differential &&
+    const auto model = options.light_deflection;
+    if ((model == LightDeflectionModel::differential ||
+         model == LightDeflectionModel::occult) &&
         is_missing)
         throw std::invalid_argument(
-            "star.light_deflection differential needs the asteroid's "
+            "star.light_deflection differential/occult needs the asteroid's "
             "distance (--asteroid-distance)");
 }
 

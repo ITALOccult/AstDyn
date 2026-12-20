@@ -25,6 +25,9 @@ enum class LightDeflectionModel {
     /// The share of the star's deflection found in OccultWatcher's J2000
     /// star (StarAnalysisConstants.hpp): empirical, to compare with OWC.
     owc,
+    /// As Occult4: the star minus the asteroid (a source at its distance),
+    /// and the asteroid's own place left undeflected.
+    occult,
 };
 
 /// Where the star's apparent diameter comes from.
@@ -50,7 +53,11 @@ struct StarAnalysisOptions {
     bool catalog_comparison = false;
 };
 
-/// "none", "star", "differential" or "owc"; any other name throws
+/// Whether the asteroid's geocentric place carries the deflection of a
+/// source at infinity, as it always did: every model but `occult`.
+[[nodiscard]] bool is_asteroid_place_deflected(LightDeflectionModel model);
+
+/// "none", "star", "differential", "owc" or "occult"; any other name throws
 /// std::invalid_argument, so that a typing error is not a silent default.
 [[nodiscard]] LightDeflectionModel light_deflection_model_named(
     const std::string& name);

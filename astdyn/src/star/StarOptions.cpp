@@ -14,7 +14,8 @@ constexpr auto DEFLECTION_NAMES = std::to_array<DeflectionName>(
     {{LightDeflectionModel::none, "none"},
      {LightDeflectionModel::star, "star"},
      {LightDeflectionModel::differential, "differential"},
-     {LightDeflectionModel::owc, "owc"}});
+     {LightDeflectionModel::owc, "owc"},
+     {LightDeflectionModel::occult, "occult"}});
 
 constexpr auto DIAMETER_NAMES = std::to_array<DiameterName>(
     {{DiameterSource::automatic, "auto"},
@@ -59,6 +60,10 @@ DiameterSource diameter_source_named(const std::string& name) {
 
 std::string name_of(DiameterSource source) {
     return text_of(DIAMETER_NAMES, source);
+}
+
+bool is_asteroid_place_deflected(LightDeflectionModel model) {
+    return model != LightDeflectionModel::occult;
 }
 
 }  // namespace astdyn::star

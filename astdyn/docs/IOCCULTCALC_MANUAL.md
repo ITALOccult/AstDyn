@@ -302,7 +302,8 @@ give 8.576 km, the value of the OWC prediction. Without the column nothing chang
 `star.diameter_source: none` ignores it (§9bis).
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
-3 network access refused in off-line mode.
+3 network access refused in off-line mode, 4 Gaia FPR required
+(`diffcorr.gaia_fpr_required`) and not available (§8.3bis).
 
 ---
 
@@ -868,7 +869,10 @@ exists, else from the cache `~/.ioccultcalc/gaia_fpr/<id>_gaia_fpr.csv`
 first time. The FPR is a closed release: a cached file is never downloaded
 again, and an asteroid without FPR observations is cached as an empty table.
 In off-line mode, with nothing in the cache, the fit goes on without Gaia and
-says so. `companion` (profile `legacy`) reads only the file beside the `.rwo`,
+says so on the standard output, and each event of that asteroid carries
+`"warnings": ["gaia_fpr_missing"]` in the JSON (the XML is unchanged). With
+`diffcorr.gaia_fpr_required: true` the program stops instead, with exit
+code 4. `companion` (profile `legacy`) reads only the file beside the `.rwo`,
 `off` never uses Gaia. Gaia records already in the `.rwo` or `.mpc` at the
 epoch of an FPR one are replaced by it. When Gaia observations are used the
 orbit is no longer AstDyS's and its source becomes `ITALOccult` (§8.5).
@@ -1202,7 +1206,7 @@ reproduce ioccultcalc 4.3.1:
 
 ```yaml
 star:
-  light_deflection: star        # none | star | differential | owc
+  light_deflection: star        # none | star | differential | owc | occult
   rotation_correction: true     # Gaia DR3 bright-star frame, G < 13
   diameter_source: auto         # auto | csv | flame | gspphot | none
   inflate_unreliable: true      # El-Badry f(G) on unreliable stars only
@@ -1212,18 +1216,32 @@ star:
 
 **Light deflection.** The Sun bends the light of the star and, a little less,
 that of the asteroid, which is at a finite distance (ERFA `eraLd`, Klioner 2003).
-Only the difference moves the shadow. `star` (the default, as in all versions so
-far) bends the star alone, as a source at infinity, and leaves the asteroid
-astrometric; `differential` takes the asteroid's own deflection back from the
-star, so that the geometry is the physical one; `none` bends nothing. The
-difference between `star` and `differential` is the asteroid's deflection: about
-0.7 mas at opposition and 7–9 mas 40° from the Sun, 1 to 20 km on the ground.
-On 216 observed events of 2024–2026 within 90° of the Sun the chords confirm
-`star` and exclude `differential` (about 10σ). `owc` bends the star by the share
-of its deflection found in OccultWatcher's J2000 star records: 0.47 for G < 13,
-0.25 for fainter stars, a least-squares fit on 93 OWC predictions of
-1 December 2026. It is empirical and meant only for comparisons with OWC.
-Any other value is an error.
+Only the difference moves the shadow. The asteroid's geocentric place, from
+which the path is computed, has always carried the deflection of a source at
+infinity; the models act on the star:
+
+| model | star | asteroid | star relative to the asteroid |
+|-------|------|----------|-------------------------------|
+| `star` (default, as in all versions so far) | as a source at infinity | as a source at infinity | none |
+| `differential` | infinity minus the asteroid's own | as a source at infinity | minus the asteroid's own |
+| `none` | not bent | as a source at infinity | minus the star's |
+| `occult` | infinity minus the asteroid's own | not bent | the physical difference, as Occult4 |
+| `owc` | 0.47 (G < 13) or 0.25 of infinity | as a source at infinity | empirical, see below |
+
+So the default leaves no deflection between star and asteroid, and only
+`occult` gives the physical geometry, the one Occult4 uses. The relative
+deflection is the star's minus the asteroid's: about 4 mas minus 0.7 mas at
+opposition, 2–4 mas 40° from the Sun: from a few tenths of a km to several km
+on the ground.
+On the 95 OWC predictions of 1 December 2026 recomputed with the same JPL
+orbits, `occult` brings the median cross-track distance from OWC's path from
+0.27 to 0.11 km (87 events with OWC's own JPL solution; p90 from 1.07 to
+0.72 km). On 215 observed events of 2024–2026 within 90° of the Sun the
+chords favour `occult` over the default: the share of the `occult` shift that
+the chords want is +0.59 ± 0.27 (+0.74 ± 0.32 weighted), and the residuals do
+not grow. `owc` bends the star by the share of its deflection found in
+OccultWatcher's J2000 star records (93 OWC predictions): it reproduces those
+records, for comparisons, not the geometry. Any other value is an error.
 
 **Gaia bright-star frame.** Gaia DR3 stars brighter than G = 13 sit in a frame
 that spins slowly against the faint one; `rotation_correction` applies the
@@ -1531,6 +1549,7 @@ and a courtesy delay between requests.
 | `station_weight_min` | double | 1 | smallest factor of the station weights of the second pass: 1, they only widen the sigmas; 0.5 in 4.2.1 and in the `legacy` profile (§8.3ter) |
 | `gaia_fpr` | string | archive | Gaia FPR astrometry: `archive`, `companion`, `off` (§8.3bis) |
 | `gaia_fpr_cache` | string | ~/.ioccultcalc/gaia_fpr | cache of the downloaded Gaia FPR files (§8.3bis) |
+| `gaia_fpr_required` | bool | false | stop (exit code 4) when `archive` cannot have the Gaia FPR (§8.3bis) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
 | `covariance` | string | jackknife | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |

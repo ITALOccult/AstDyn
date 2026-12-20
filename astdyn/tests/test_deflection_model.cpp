@@ -135,3 +135,14 @@ TEST(LightDeflectionModelTest, OwcModelBendsByOccultWatchersShare) {
                                  faint, LightDeflectionModel::owc)),
                 0.25 * ref.star_mas, 1.0e-4 * ref.star_mas);
 }
+
+TEST(LightDeflectionModelTest, OccultBendsTheStarAsDifferentialAndNotTheAsteroid) {
+    EXPECT_EQ(light_deflection_model_named("occult"), LightDeflectionModel::occult);
+    for (const auto& ref : ERFA_LD)
+        EXPECT_DOUBLE_EQ(model_shift_mas(ref, LightDeflectionModel::occult),
+                         model_shift_mas(ref, LightDeflectionModel::differential));
+    EXPECT_FALSE(astdyn::star::is_asteroid_place_deflected(LightDeflectionModel::occult));
+    for (auto m : {LightDeflectionModel::none, LightDeflectionModel::star,
+                   LightDeflectionModel::differential, LightDeflectionModel::owc})
+        EXPECT_TRUE(astdyn::star::is_asteroid_place_deflected(m));
+}

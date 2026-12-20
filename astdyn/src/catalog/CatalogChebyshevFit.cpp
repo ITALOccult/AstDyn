@@ -12,6 +12,8 @@
 #include "astdyn/catalog/CatalogIntegration.hpp"
 #include "astdyn/catalog/SpkHeliocentricPosition.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/star/StarOptions.hpp"
+#include "astdyn/AstDynEngineTypes.hpp"
 
 namespace astdyn::catalog {
 
@@ -33,10 +35,15 @@ struct SkySamples {
 // cancella nella loro differenza, ma il termine legato al moto
 // dell'asteroide no. Vale v_ast/c, circa 0.07 arcsec, che a 2.5 AU sono un
 // centinaio di km sul piano fondamentale.
-astrometry::AstrometricSettings chebyshev_settings() {
+// La deflessione della luce dell'asteroide, come sorgente all'infinito,
+// resta come e' sempre stata salvo che nel modello `occult`, dove la stella
+// porta la differenza delle due e l'asteroide non e' deflesso.
+astrometry::AstrometricSettings chebyshev_settings(const AstDynConfig& cfg) {
     astrometry::AstrometricSettings a_settings;
     a_settings.light_time_correction = true;
     a_settings.aberrazione_differenziale = false;
+    a_settings.deflessione_relativistica = star::is_asteroid_place_deflected(
+        cfg.occultation_settings.star_options.light_deflection);
     a_settings.frame_conversion_to_equatorial = true;
     return a_settings;
 }
@@ -100,7 +107,7 @@ physics::CartesianStateTyped<core::GCRF> provider_state(
 ChebyshevSegment fit_chebyshev(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
     const ChebyshevFitSpan& span, const AstDynConfig& cfg) {
-    const auto a_settings = chebyshev_settings();
+    const auto a_settings = chebyshev_settings(cfg);
     return fit_sampled(span, [&](double jd) {
         auto obs = astrometry::AstrometryReducer::compute_observation(
             initial_elements,
@@ -120,10 +127,10 @@ ChebyshevSegment fit_chebyshev(
 // nulla da propagare, solo da ridurre.
 ChebyshevSegment fit_chebyshev_da_posizione(const FornitorePosizione& posizione,
                                             const ChebyshevFitSpan& span,
-                                            const std::string& ephemeris_file) {
-    const auto a_settings = chebyshev_settings();
+                                            const AstDynConfig& cfg) {
+    const auto a_settings = chebyshev_settings(cfg);
     astdyn::AstDynConfig cfg_locale;
-    cfg_locale.ephemeris_file = ephemeris_file;
+    cfg_locale.ephemeris_file = cfg.ephemeris_file;
     return fit_sampled(span, [&](double jd) {
         const time::EpochTDB t_obs = time::EpochTDB::from_jd(jd);
         auto obs =
@@ -144,11 +151,11 @@ ChebyshevSegment fit_chebyshev_da_posizione(const FornitorePosizione& posizione,
 // eliocentriche ECLITTICHE.
 ChebyshevSegment fit_chebyshev_spk(astdyn::io::SPKReader& reader, int target_id,
                                    const ChebyshevFitSpan& span,
-                                   const std::string& ephemeris_file) {
+                                   const AstDynConfig& cfg) {
     auto da_kernel = [&reader, target_id](double et) {
         return spk_heliocentric_ecliptic_km(reader, {target_id, et}, nullptr);
     };
-    return fit_chebyshev_da_posizione(da_kernel, span, ephemeris_file);
+    return fit_chebyshev_da_posizione(da_kernel, span, cfg);
 }
 
 }  // namespace astdyn::catalog

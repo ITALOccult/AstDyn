@@ -79,6 +79,7 @@ Eigen::Vector3d deflected_star_direction(const DeflectionGeometry& g,
         case LightDeflectionModel::none:
             return g.star_direction;
         case LightDeflectionModel::differential:
+        case LightDeflectionModel::occult:
             return (g.star_direction + star_shift(g) - asteroid_shift(g))
                 .normalized();
         case LightDeflectionModel::owc:
