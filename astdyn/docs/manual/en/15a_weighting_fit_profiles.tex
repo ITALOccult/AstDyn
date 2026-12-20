@@ -51,6 +51,7 @@ The fitted orbit replaces the starting one only if the fit converges; the covari
 \texttt{outlier\_\allowbreak{}rejection} & \texttt{carpino} & \texttt{ramp} \\
 \texttt{carpino\_\allowbreak{}keeps\_\allowbreak{}gaia} & \texttt{true} & \texttt{false} (no effect) \\
 \texttt{group\_\allowbreak{}weighting} & \texttt{off} & \texttt{off} \\
+\texttt{fit\_\allowbreak{}rkf78} & \texttt{true} & \texttt{false} (RK4, 0.1~d) \\
 \bottomrule
 \end{tabular}
 \caption{The choices set by \texttt{fit.\allowbreak{}profile} (\texttt{src/\allowbreak{}engine/\allowbreak{}FitProfile.cpp}).}
@@ -75,6 +76,10 @@ The profile does not set the other keys of the fit, whose defaults are the same 
 \texttt{station\_\allowbreak{}weights} & \texttt{true} & second pass with station factors \\
 \texttt{use\_\allowbreak{}rwo\_\allowbreak{}selection} & \texttt{false} & fit like AstDyS \\
 \texttt{reported\_\allowbreak{}uncertainties} & \texttt{false} & ADES sigmas of the newer MPC data \\
+\texttt{nongrav\_\allowbreak{}fit} & \texttt{none} & or \texttt{a2}, \texttt{a1a2}, \texttt{a1a2a3} (Section~\ref{sec:fit_44}) \\
+\texttt{occultations} & empty & Occult4 \texttt{Asteroid\textasciitilde{}Observations.xml} \\
+\texttt{occultations\_\allowbreak{}before\_\allowbreak{}mjd} & 0 & only earlier occultations \\
+\texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}size\_\allowbreak{}factor} & 0 & share of the apparent diameter \\
 \bottomrule
 \end{tabular}%
 }
@@ -400,6 +405,8 @@ The largest error is (3451) on 15 November 2026: 268.4~km across and $-212.9$~km
 \end{longtable}
 }
 
+With release 4.4.0 (light deflection \texttt{occult}, fit integrated with RKF78, 20 December 2026) the same 41 events give a median $|d_{\text{cross}}|$ of 2.4~km (90th percentile 7.9~km), a median $|d_{\text{along}}|$ of 9.8~km (29.2~km), a median $|dt|$ of 0.52~s, 80\% of the events within $1\sigma$ and 98\% within $2\sigma$ across the track, 78\% and 95\% along it. The fit with RK4 gives the same numbers on all 41 events.
+
 \subsection{The default profile without Gaia FPR}
 
 To measure what the Gaia FPR astrometry contributes, the same 41 events were run with the default profile and \texttt{-{}-gaia-fpr off}: same observations, same code, same cut at the day before the event (completed 18 December 2026).
@@ -533,4 +540,39 @@ k\_block\_bias & 19.4/48.3/105.5 & 67/92\% & 14.7/32.6/42.1 & 60/80\% \\
 \end{table}
 
 A hold-out test on the same weights fitted each of 26 asteroids on the observations up to 30 June 2026 and compared the prediction with the 553 later nights of MPC observations: the along-track residual (median / 90th percentile) was $0.072''$/$0.231''$ with \texttt{veres}, $0.059''$/$0.204''$ with \texttt{jpl} and the floor, $0.063''$/$0.222''$ adding the jackknife (built from a different branch, so the orbits are not identical), against $0.091''$/$0.342''$ for the AstDyS orbits; 93--95\% of the nights within $1\sigma$ along the track.
+
+\section{Additions of Release 4.4}
+\label{sec:fit_44}
+
+\subsection{Integrator of the fit}
+
+The profile \texttt{italoccult} integrates the fit with RKF78 at the tolerance of the predictions (\texttt{diffcorr.\allowbreak{}fit\_\allowbreak{}rkf78}); \texttt{legacy} keeps the RK4 with a fixed step of 0.1~day of release 4.3.1. Over the epochs of the observations the two integrators differ by at most 1.8~mas on six main-belt asteroids (0.04~mas since 2025), by 9 to 75~mas on (99942) Apophis, (1620) Geographos and (101955) Bennu, and by 771$''$ on (3200) Phaethon, which comes to 0.14~AU from the Sun: there the RK4 orbit is 4$''$ off the observations.
+
+\subsection{Non-gravitational parameters}
+
+\texttt{diffcorr.\allowbreak{}nongrav\_\allowbreak{}fit} adds $A_1$, $A_2$, $A_3$ of the model $\mathbf{a} = g(r)\,(A_1\hat{\mathbf{r}} + A_2\hat{\mathbf{t}} + A_3\hat{\mathbf{n}})$, $g(r) = (1~\text{AU}/r)^2$, to the parameters of the fit; their partials are central finite differences. Orbit files with the OrbFit records \texttt{LSP} and \texttt{NGR} are read, propagated with their $A_2$ and written back. On the NEOCC observations:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Asteroid} & \textbf{Obs.} & \textbf{$A_2$ ($10^{-14}$~au\,d$^{-2}$)} & \textbf{Reference} \\
+\midrule
+(99942) Apophis & 9527 & $-2.88 \pm 0.21$ & JPL $-2.90$ \\
+(101955) Bennu & 603 & $-2.81 \pm 0.49$ & NEOCC $-4.60$ (radar, OSIRIS-REx) \\
+(1620) Geographos & 10913 & $-0.32 \pm 0.05$ & JPL $-0.37 \pm 0.02$ \\
+(3200) Phaethon & 9614 & $-0.62 \pm 0.06$ & JPL $-0.63 \pm 0.01$ \\
+\bottomrule
+\end{tabular}
+\caption{Fitted transverse parameter $A_2$.}
+\end{table}
+
+\subsection{Occultations as astrometry}
+
+\texttt{diffcorr.\allowbreak{}occultations} turns each occultation of Occult4 with a fitted shape into a geocentric observation (code 244): the star's place plus the offsets of the asteroid's centre, with the uncertainties of both in quadrature and at least 1~mas. On the 23 events of the bench with earlier occultations of the same asteroid (172 in all), with Gaia FPR, the median errors go from 2.8 to 3.0~km across and from 9.0 to 8.9~km along the track, and the median cross-track $\sigma$ from 8.5 to 4.2~km; without Gaia FPR the median cross-track error goes from 20.4 to 16.2~km. The key stays off by default.
+
+\subsection{Published orbits and exit codes}
+
+\texttt{-{}-publish-orbits <dir>} fits each asteroid and writes its orbit as \texttt{<id>.eq1}, with date, profile and statistics of the fit, and a line of \texttt{<id>.changelog} with its distance from the previous version. Read back, the file gives the prediction of the orbit in memory to 1~cm. A file with fitted $A_k$ has 28 or more \texttt{COV} values, which readers expecting 21, release 4.3.1 included, refuse. A requested fit that fails ends the program with exit code 5, after the predictions made with the given orbit; exit code 4 means that Gaia FPR was required and not available.
 
