@@ -15,6 +15,7 @@ struct PredictedEvent {
     ShadowPath path;
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;
     bool is_gaia_fpr_missing = false;
+    astrometry::OrbitUsed orbit_used;
 };
 
 PredictedEvent predicted_event(const Candidate& candidate,
@@ -26,6 +27,7 @@ PredictedEvent predicted_event(const Candidate& candidate,
         event.physics = body->physics;
         event.orbit_source = body->orbit_source;
         event.is_gaia_fpr_missing = body->is_gaia_fpr_missing;
+        event.orbit_used = body->fit;
         if (body->elements) event.elements = *body->elements;
     } else if (session.engine().has_orbit()) {
         event.elements = session.engine().orbit();
@@ -47,6 +49,8 @@ std::vector<OccultationEvent> occult_records(
         records.back().elements_source = event.orbit_source;
         if (event.is_gaia_fpr_missing)
             records.back().warnings.push_back(GAIA_FPR_MISSING_WARNING);
+        records.back().orbit_used = event.orbit_used;
+        records.back().orbit_used->source = event.orbit_source;
     }
     return records;
 }

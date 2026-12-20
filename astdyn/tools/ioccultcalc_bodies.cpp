@@ -64,10 +64,8 @@ void refine_when_configured(const std::string& id,
                             const AstDynConfig& engine_config,
                             std::optional<LoadedOrbit>& orbit) {
     if (sources.observations_dir.empty()) return;
-    if (auto refined =
-            refine_orbit(*orbit, sources.observations_dir + "/" + id + ".rwo",
-                         engine_config))
-        orbit = std::move(refined);
+    orbit = fitted_or_given_orbit(
+        *orbit, sources.observations_dir + "/" + id + ".rwo", engine_config);
 }
 
 /// Phases 3-5 for one asteroid. @throws on any failure; the caller decides
@@ -128,6 +126,19 @@ void load_bodies(const Prediction& prediction) {
     add_asteroids(targets.asteroid_ids, sources, prediction.bodies,
                   prediction.session.config());
     add_system_bodies(prediction);
+}
+
+int fit_failure_exit_code(const BodySet& bodies, bool is_offline) {
+    std::size_t failed_count = 0;
+    for (const auto& id : bodies.ids()) {
+        const PreparedBody* body = bodies.find(id);
+        if (body && !body->fit.fit_failure.empty()) ++failed_count;
+    }
+    if (failed_count == 0) return 0;
+    std::cerr << "[ioccultcalc] ATTENZIONE: fit richiesto e fallito per "
+              << failed_count
+              << " asteroidi: usata l'orbita data (orbit_used nel JSON)\n";
+    return is_offline ? EXIT_FIT_FAILED : 0;
 }
 
 }  // namespace ioccultcalc

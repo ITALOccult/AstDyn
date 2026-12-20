@@ -303,7 +303,9 @@ give 8.576 km, the value of the OWC prediction. Without the column nothing chang
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode, 4 Gaia FPR required
-(`diffcorr.gaia_fpr_required`) and not available (§8.3bis).
+(`diffcorr.gaia_fpr_required`) and not available (§8.3bis), 5 off line, a
+requested orbit fit failed for some asteroid (§8.1): the prediction is written
+with the given orbit, and `orbit_used.fit_failure` in the JSON says why.
 
 ---
 
@@ -637,6 +639,13 @@ after 4.2.1 (§8.3, §8.3ter) are off in it, and each can be switched on with it
 own key.
 
 ### 8.1 What the fit does
+
+When a requested fit fails — observations missing or unreadable (a Gaia file
+cut short, say), or no convergence — the given orbit is kept and the prediction
+goes on with it; the log says so (`[fit] N: errore (...), orbita AstDyS
+mantenuta`), each event of that asteroid carries `orbit_used` with `fitted:
+false` and the reason in the JSON, and in off-line mode the program exits with
+code 5 once the outputs are written.
 
 Each iteration computes residuals between observed and predicted positions,
 builds the design matrix from the state-transition matrix, solves the normal
@@ -1729,6 +1738,18 @@ can reach the tens.
 
 When `diffcorr.compute_covariance` is on, the ellipse comes from our own fit
 rather than from the imported AstDyS covariance (§8.5).
+
+#### `orbit_used` and `warnings` — the orbit behind the prediction
+
+| field | meaning |
+|-------|---------|
+| `orbit_used.source` | `AstDyn` (the given orbit), `ITALOccult` (refitted with data AstDyS did not have) |
+| `orbit_used.fit_requested` | `diffcorr.enabled` with an observations folder |
+| `orbit_used.fitted` | the fitted orbit replaced the given one |
+| `orbit_used.gaia_fpr` | the fit used Gaia FPR observations |
+| `orbit_used.observations` | observations of the fit (0 when not fitted) |
+| `orbit_used.fit_failure` | why the fit was not used (absent when it was, or not requested) |
+| `warnings` | `gaia_fpr_missing` (§8.3bis); absent when empty |
 
 #### `id`
 

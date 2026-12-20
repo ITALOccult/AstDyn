@@ -30,6 +30,8 @@ inline constexpr const char* OBSERVATORIES_FILE =
 inline constexpr int EXIT_ERROR = 1;
 inline constexpr int EXIT_OFFLINE_REFUSED = 3;
 inline constexpr int EXIT_GAIA_FPR_MISSING = 4;
+/// Off line, a requested orbit fit failed and the given orbit was used.
+inline constexpr int EXIT_FIT_FAILED = 5;
 /// JSON warning of an orbit fitted without the Gaia FPR it wanted.
 inline constexpr const char* GAIA_FPR_MISSING_WARNING = "gaia_fpr_missing";
 

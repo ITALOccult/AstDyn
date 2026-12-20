@@ -29,12 +29,24 @@
 #ifndef ASTDYN_ASTROMETRY_OCCULTATION_EVENT_HPP
 #define ASTDYN_ASTROMETRY_OCCULTATION_EVENT_HPP
 
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace astdyn::astrometry {
 
 /// A single occultation event, mapped one-to-one onto the occelmnt format.
+/// The orbit a prediction used and what the orbit fit did with it (JSON
+/// "orbit_used"; the XML is unchanged).
+struct OrbitUsed {
+    std::string source;              ///< AstDyn, ITALOccult, JPL, ...
+    bool is_fit_requested = false;   ///< diffcorr.enabled with observations
+    bool is_fitted = false;          ///< the fit replaced the given orbit
+    bool has_gaia_fpr = false;       ///< the fit used Gaia FPR observations
+    int observation_count = 0;       ///< observations of the fit
+    std::string fit_failure;         ///< why the fit was not used, or empty
+};
+
 struct OccultationEvent {
     // ---- <Elements> : Besselian elements ----------------------------------
     std::string elements_source;  ///< Orbit source + prediction date.
@@ -125,6 +137,7 @@ struct OccultationEvent {
     // ---- JSON star.quality : AstDyn's verdict on the star (star::StarQuality)
     /// Warnings of the prediction, in the JSON only (gaia_fpr_missing).
     std::vector<std::string> warnings;
+    std::optional<OrbitUsed> orbit_used;  ///< set by ioccultcalc
     std::string star_quality;  ///< good, caution or unreliable
     std::vector<std::string> star_quality_reasons;
 

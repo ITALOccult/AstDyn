@@ -15,7 +15,7 @@ void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
                               {window_.start, window_.end});
     PreparedBody body{id, physics, orbit.elements, std::nullopt,
                       orbit.covariance_au_day, orbit.source,
-                      orbit.is_gaia_fpr_missing};
+                      orbit.is_gaia_fpr_missing, orbit.fit};
     body.initial_state = propagation::keplerian_to_cartesian(orbit.elements);
     remember(std::move(body));
 }

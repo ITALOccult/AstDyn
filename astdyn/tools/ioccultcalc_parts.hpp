@@ -101,6 +101,10 @@ bool has_mpc_request(const CommandLine& cli);
 /// --analyze-star given: the star analysis replaces the search.
 [[nodiscard]] bool has_star_analysis_request(const CommandLine& cli);
 
+/// EXIT_FIT_FAILED off line when a requested fit failed for some asteroid
+/// (the prediction used the given orbit), else 0; the count goes to stderr.
+[[nodiscard]] int fit_failure_exit_code(const BodySet& bodies, bool is_offline);
+
 /// The keys star.* of --conf; the deflection follows --fit-profile when the
 /// file names neither the profile nor the deflection.
 [[nodiscard]] star::StarAnalysisOptions requested_star_options(

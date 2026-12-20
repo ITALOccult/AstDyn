@@ -91,6 +91,16 @@ static json elements_json(const OccultationEvent& ev) {
     };
 }
 
+static json orbit_used_json(const astrometry::OrbitUsed& used) {
+    json j{{"source", used.source},
+           {"fit_requested", used.is_fit_requested},
+           {"fitted", used.is_fitted},
+           {"gaia_fpr", used.has_gaia_fpr},
+           {"observations", used.observation_count}};
+    if (!used.fit_failure.empty()) j["fit_failure"] = used.fit_failure;
+    return j;
+}
+
 // ---- <Earth> : punti substellare/subsolare ---------------------------
 static json earth_json(const OccultationEvent& ev) {
     return json{
@@ -147,6 +157,7 @@ static json event_to_json(const OccultationEvent& ev) {
     j["elements"] = elements_json(ev);
     j["earth"] = earth_json(ev);
     if (!ev.warnings.empty()) j["warnings"] = ev.warnings;
+    if (ev.orbit_used) j["orbit_used"] = orbit_used_json(*ev.orbit_used);
     j["orbit"] = orbit_json(ev);
     j["errors"] = errors_json(ev);
     return j;

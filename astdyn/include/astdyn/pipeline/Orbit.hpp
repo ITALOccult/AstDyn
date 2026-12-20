@@ -20,6 +20,7 @@
 #include "astdyn/io/HorizonsClient.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/io/CovarianceIO.hpp"
+#include "astdyn/astrometry/OccultationEvent.hpp"
 
 #include <optional>
 #include <string>
@@ -47,6 +48,8 @@ struct LoadedOrbit {
     std::string source = DEFAULT_ORBIT_SOURCE;
     /// Fitted without the Gaia FPR it wanted (off line, not cached).
     bool is_gaia_fpr_missing = false;
+    /// What the orbit fit did (its source field is left empty: see source).
+    astrometry::OrbitUsed fit;
 };
 
 /**
@@ -123,6 +126,14 @@ struct OrbitFiles {
  *         observations are missing, unreadable, or the fit did not converge.
  */
 [[nodiscard]] std::optional<LoadedOrbit> refine_orbit(
+    const LoadedOrbit& orbit, const std::string& rwo_file,
+    const AstDynConfig& engine_config);
+
+/**
+ * @brief The orbit refine_orbit() gives, or @p orbit itself when the fit
+ *        fails, with LoadedOrbit::fit saying which and why.
+ */
+[[nodiscard]] LoadedOrbit fitted_or_given_orbit(
     const LoadedOrbit& orbit, const std::string& rwo_file,
     const AstDynConfig& engine_config);
 

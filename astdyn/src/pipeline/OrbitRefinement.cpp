@@ -104,13 +104,16 @@ void report_fit(const std::string& name,
               << (has_covariance ? ", covarianza dal fit" : "") << "\n";
 }
 
-/// Reports why the fit was not used; the AstDyS orbit stays in use.
-std::nullopt_t keep_astdys_orbit(const std::string& name,
-                                 const std::string& reason,
-                                 const std::string& detail) {
+/// Reports why the fit was not used; the given orbit stays in use.
+LoadedOrbit given_orbit(const LoadedOrbit& orbit, const std::string& name,
+                        const std::string& reason, const std::string& detail) {
     std::cout << "[fit] " << name << ": " << reason << " (" << detail
               << "), orbita AstDyS mantenuta\n";
-    return std::nullopt;
+    LoadedOrbit kept = orbit;
+    kept.fit = {};
+    kept.fit.is_fit_requested = true;
+    kept.fit.fit_failure = reason + " (" + detail + ")";
+    return kept;
 }
 
 OrbitDeterminationResult fit_to_observations(
@@ -146,31 +149,35 @@ LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
                          ? ITALOCCULT_ORBIT_SOURCE
                          : orbit.source;
     refined.is_gaia_fpr_missing = observations.is_gaia_fpr_missing;
+    refined.fit.is_fit_requested = true;
+    refined.fit.is_fitted = true;
+    refined.fit.has_gaia_fpr = observations.gaia_fpr_count > 0;
+    refined.fit.observation_count = outcome.num_observations;
     return refined;
 }
 
 }  // namespace
 
-std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
-                                        const std::string& rwo_file,
-                                        const AstDynConfig& engine_config) {
+LoadedOrbit fitted_or_given_orbit(const LoadedOrbit& orbit,
+                                  const std::string& rwo_file,
+                                  const AstDynConfig& engine_config) {
     const std::string name = std::filesystem::path(rwo_file).stem().string();
     if (!std::ifstream(rwo_file).good())
-        return keep_astdys_orbit(name, "osservazioni assenti", rwo_file);
+        return given_orbit(orbit, name, "osservazioni assenti", rwo_file);
     try {
         const auto observations =
             read_fit_observations(rwo_file, engine_config);
         const auto outcome =
             fit_to_observations(orbit, observations.all, engine_config);
         if (!outcome.converged)
-            return keep_astdys_orbit(name, "NON convergente",
-                                     outcome.exit_reason);
+            return given_orbit(orbit, name, "NON convergente",
+                               outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
         return refined_orbit(outcome, orbit, observations);
     } catch (const gaia_fpr::MissingGaiaFprError&) {
         throw;
     } catch (const std::exception& e) {
-        return keep_astdys_orbit(name, "errore", e.what());
+        return given_orbit(orbit, name, "errore", e.what());
     }
 }
 

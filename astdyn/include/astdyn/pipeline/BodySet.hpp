@@ -47,6 +47,7 @@ struct PreparedBody {
         covariance_au_day;  ///< at initial_state's epoch
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;  ///< named in the outputs
     bool is_gaia_fpr_missing = false;  ///< see LoadedOrbit
+    astrometry::OrbitUsed fit;         ///< see LoadedOrbit
 };
 
 /**

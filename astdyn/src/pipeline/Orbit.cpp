@@ -112,6 +112,14 @@ std::optional<LoadedOrbit> load_orbit_horizons(const std::string& id,
     return loaded;
 }
 
+std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
+                                        const std::string& rwo_file,
+                                        const AstDynConfig& engine_config) {
+    auto result = fitted_or_given_orbit(orbit, rwo_file, engine_config);
+    if (!result.fit.is_fitted) return std::nullopt;
+    return result;
+}
+
 std::optional<LoadedOrbit> load_orbit(const std::string& id,
                                       const OrbitFiles& files,
                                       const time::EpochTDB& epoch,
