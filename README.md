@@ -146,7 +146,7 @@ Every method, class and source file of the library, of the distributed programs
 (`ioccultcalc`, `bsp_info`, `satellite_band`, `astdyn_weight_table`, `ioccultcalc_setup.py`,
 `scarica_gaia_satelliti.py`), of the validation and of the basic examples is certified
 **Gold** with [uses-certifier](https://github.com/manvalan/uses-certifier) against the rules of
-[uses-rules](https://github.com/manvalan/uses-rules): 713 files out of 713. Gold means, among
+[uses-rules](https://github.com/manvalan/uses-rules): 837 files out of 837. Gold means, among
 other rules: methods of at most 24 lines, cyclomatic complexity at most 7, at most 4
 parameters, nesting at most 3; classes of at most 12 methods and 7 fields; lines of at most 80
 characters; no magic numbers outside constants files; documentation on public functions and
