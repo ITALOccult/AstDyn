@@ -16,4 +16,10 @@ std::vector<observations::OpticalObservation> weighted_newer_observations(
     const std::vector<observations::OpticalObservation>& rwo,
     const AstDynConfig& config);
 
+/// Appends to @p all the occultations of diffcorr.occultations for the
+/// asteroid of @p rwo_file (its stem); none when the key is unset.
+std::size_t add_occultations(
+    const std::string& rwo_file, const AstDynConfig& config,
+    std::vector<observations::OpticalObservation>& all);
+
 }  // namespace astdyn::pipeline

@@ -27,6 +27,7 @@ add_executable(astdyn_unit_tests
     test_frame_types.cpp
     test_external_validation.cpp
     test_light_deflection.cpp
+    test_deflection_model.cpp
     test_horizons_client.cpp
     test_eq1_parser.cpp
     test_perturber_selection.cpp
@@ -54,6 +55,12 @@ add_executable(astdyn_unit_tests
     test_nongravitational.cpp
     test_celestial_to_terrestrial_erfa.cpp
     test_offline_inputs.cpp
+    test_star_diameter.cpp
+    test_star_analysis.cpp
+    test_gaia_fpr_missing.cpp
+    test_orbit_publication.cpp
+    test_rwo_version3.cpp
+    test_occult4_astrometry.cpp
     test_pipeline.cpp
     test_satellite_search_region.cpp
     test_multibody_propagator.cpp

@@ -2,6 +2,7 @@
  * @file AstDynEngineConfig.cpp
  * @brief AstDynEngine: settings from a YAML or JSON configuration file.
  */
+#include "astdyn/star/StarOptions.hpp"
 #include "astdyn/AstDynEngine.hpp"
 
 #include "astdyn/AstDynEngineDefaults.hpp"
@@ -94,6 +95,8 @@ void load_gaia_fpr_options(const core::IOCConfig& ioc, AstDynConfig& c) {
             ioc.get<std::string>("diffcorr.gaia_fpr", ""));
     c.fit_gaia_fpr_cache_dir = ioc.get<std::string>(
         "diffcorr.gaia_fpr_cache", c.fit_gaia_fpr_cache_dir);
+    c.fit_gaia_fpr_required = ioc.get<bool>("diffcorr.gaia_fpr_required",
+                                            c.fit_gaia_fpr_required);
 }
 
 /// Covariance and rejection of the fit (diffcorr.*).
@@ -111,6 +114,15 @@ void load_covariance_and_rejection(const core::IOCConfig& ioc,
                 ioc.get<std::string>("diffcorr.covariance", ""));
     c.fit_jackknife_min_groups = ioc.get<int>("diffcorr.jackknife_min_groups",
                                               c.fit_jackknife_min_groups);
+    c.fit_occultations_file = ioc.get<std::string>(
+        "diffcorr.occultations", c.fit_occultations_file);
+    c.fit_occultations_before_mjd = ioc.get<double>(
+        "diffcorr.occultations_before_mjd", c.fit_occultations_before_mjd);
+    if (ioc.has("diffcorr.nongrav_fit"))
+        c.fit_nongrav_parameters =
+            orbit_determination::differential_correction::
+                nongrav_parameters_named(
+            ioc.get<std::string>("diffcorr.nongrav_fit", ""));
 }
 
 /// Sigmas, debiasing, rejection and covariance of the fit (diffcorr.*).
@@ -128,6 +140,9 @@ void load_observation_treatment_options(const core::IOCConfig& ioc,
         ioc.get<bool>("diffcorr.station_floor", c.fit_station_floor);
     c.fit_station_weight_min = ioc.get<double>("diffcorr.station_weight_min",
                                                c.fit_station_weight_min);
+    c.fit_rkf78 = ioc.get<bool>("diffcorr.fit_rkf78", c.fit_rkf78);
+    c.fit_gaia_fpr_size_factor = ioc.get<double>(
+        "diffcorr.gaia_fpr_size_factor", c.fit_gaia_fpr_size_factor);
     load_gaia_fpr_options(ioc, c);
     load_covariance_and_rejection(ioc, c);
 }
@@ -207,6 +222,7 @@ void AstDynEngine::load_occultation_limits(const core::IOCConfig& ioc) {
         ioc.get<double>("occultation.max_ruwe", defaults::MAX_GAIA_RUWE);
     occ.max_moon_phase =
         ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
+    occ.star_options = star::star_options_from(ioc);
 }
 
 void AstDynEngine::load_earth_orientation(const core::IOCConfig& ioc) {

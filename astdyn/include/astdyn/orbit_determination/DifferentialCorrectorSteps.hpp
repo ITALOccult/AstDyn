@@ -32,6 +32,11 @@ struct DifferentialCorrectorResult {
     bool converged = false;
     int iterations = 0;
     std::vector<double> rms_history;
+    /// A1, A2, A3 of the fit [au/day^2] (settings.nongrav_parameters).
+    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
+    /// With fitted A_k: covariance of the state (as @c covariance) and of
+    /// the fitted A_k [au/day^2], in this order.
+    Eigen::MatrixXd nongrav_covariance;
     std::vector<double> correction_norm;
     astdyn::Matrix6d covariance = astdyn::Matrix6d::Zero();
     /// RA and Dec bias of each fitted sector, and their sigmas [rad].
@@ -68,6 +73,8 @@ struct FitRun {
     DifferentialCorrectorResult<Frame> result;
     /// RA and Dec bias of each sector in settings.bias_groups [rad].
     Eigen::VectorXd bias = Eigen::VectorXd();
+    /// A1, A2, A3 the propagation uses [au/day^2].
+    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
 };
 
 /// The observations in time order.

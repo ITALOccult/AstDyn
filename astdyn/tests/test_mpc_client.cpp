@@ -212,6 +212,34 @@ TEST_F(MpcClientTest, OrbitRefinedWithNewObservationsIsItaloccult) {
     EXPECT_EQ(on_both->source, "ITALOccult");
 }
 
+// A Gaia FPR file cut short (no epoch_utc column): the fit fails, the given
+// orbit is used and the record says why; a fit that works says what it used.
+TEST_F(MpcClientTest, FitWithTruncatedGaiaFileIsReportedAsFailed) {
+    const std::string astdys_rwo = astdyn::testing::test_data_file("820987.rwo");
+    ASSERT_FALSE(astdys_rwo.empty());
+    observations::ObservatoryDatabase::getInstance().loadFromMPCFile(
+        fixture("ObsCodes.txt"));
+    fs::create_directories(folder);
+    const std::string rwo = (folder / "820987.rwo").string();
+    fs::copy_file(astdys_rwo, rwo);
+    const auto orbit = pipeline::load_orbit_eq1(fixture("820987.eq1"));
+    AstDynConfig config;
+    config.fit_gaia_fpr = GaiaFprSource::COMPANION;
+    const auto fitted = pipeline::fitted_or_given_orbit(orbit, rwo, config);
+    EXPECT_TRUE(fitted.fit.is_fitted);
+    EXPECT_FALSE(fitted.fit.has_gaia_fpr);
+    EXPECT_GT(fitted.fit.observation_count, 0);
+    std::ofstream((folder / "820987_gaia_fpr.csv").string())
+        << "solution_id,source_id,denomination,transit_id,observation_id,"
+           "number_mp,epoch\n1,2,x,3,4,820987,1.0\n";
+    const auto failed = pipeline::fitted_or_given_orbit(orbit, rwo, config);
+    EXPECT_TRUE(failed.fit.is_fit_requested);
+    EXPECT_FALSE(failed.fit.is_fitted);
+    EXPECT_NE(failed.fit.fit_failure.find("epoch_utc"), std::string::npos);
+    EXPECT_DOUBLE_EQ(failed.elements.a.to_au(), orbit.elements.a.to_au());
+    EXPECT_FALSE(pipeline::refine_orbit(orbit, rwo, config).has_value());
+}
+
 // Residuals of the 138 MPC observations of (820987) for its AstDyS orbit,
 // counted in a station weight table; the same file again adds nothing.
 TEST_F(MpcClientTest, WeightTableCountsEveryObservationOnce) {

@@ -6,7 +6,9 @@
 #define ASTDYN_IO_COVARIANCE_IO_HPP
 
 #include <Eigen/Dense>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace astdyn::io {
 
@@ -30,6 +32,19 @@ struct AstDysOrbit {
     double h_mag = 0.0, g_slope = 0.15;
     /// True when the file has a MAG record (h_mag and g_slope come from it).
     bool has_magnitude = false;
+    /// Non-gravitational model of OrbFit (LSP record): 0 none, 1 area to
+    /// mass ratio [m^2/t] and Yarkovsky A2 [1e-10 au/day^2] (NGR record).
+    int nongrav_model = 0;
+    /// The NGR values, in OrbFit's units.
+    std::vector<double> nongrav_values;
+    /// Which NGR values were fitted (1-based, LSP record).
+    std::vector<int> nongrav_solved;
+    /// With fitted NGR values: the covariance of the elements and of them,
+    /// in the units above; @c covariance is its 6x6 corner.
+    Eigen::MatrixXd extended_covariance;
+
+    /// A2 [au/day^2] of model 1, absent for the other models.
+    [[nodiscard]] std::optional<double> yarkovsky_a2_au_d2() const;
 };
 
 /**

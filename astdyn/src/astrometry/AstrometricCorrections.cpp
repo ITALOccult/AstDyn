@@ -52,4 +52,22 @@ Eigen::Vector3d deflessione_relativistica(
     return (p + w * (e - p_dot_e * p)).normalized() * rho_norm;
 }
 
+Eigen::Vector3d deflected_finite_source(
+    const Eigen::Vector3d& observer_to_source_m,
+    const Eigen::Vector3d& observer_to_sun_m) {
+    const Eigen::Vector3d p = observer_to_source_m.normalized();
+    const double sun_dist_m = observer_to_sun_m.norm();
+    if (sun_dist_m < MIN_DEFLECTION_SUN_DISTANCE_M) return p;
+    const Eigen::Vector3d e = -observer_to_sun_m / sun_dist_m;
+    const Eigen::Vector3d q =
+        (observer_to_source_m - observer_to_sun_m).normalized();
+    constexpr double schwarzschild_m = SCHWARZSCHILD_SUN * METERS_PER_KM;
+    const double sun_dist_au = sun_dist_m / (AU * METERS_PER_KM);
+    const double floor_qpe =
+        ERFA_DEFLECTION_LIMIT / std::max(sun_dist_au * sun_dist_au, 1.0);
+    const double w =
+        schwarzschild_m / sun_dist_m / std::max(q.dot(q + e), floor_qpe);
+    return (p + w * p.cross(e.cross(q))).normalized();
+}
+
 }  // namespace astdyn::astrometry

@@ -3,6 +3,7 @@
 
 #include "astdyn/io/PathUtils.hpp"
 #include "ioccultcalc_constants.hpp"
+#include "astdyn/GaiaFprMerge.hpp"
 #include "ioccultcalc_parts.hpp"
 
 namespace ioccultcalc {
@@ -63,10 +64,12 @@ void refine_when_configured(const std::string& id,
                             const AstDynConfig& engine_config,
                             std::optional<LoadedOrbit>& orbit) {
     if (sources.observations_dir.empty()) return;
-    if (auto refined =
-            refine_orbit(*orbit, sources.observations_dir + "/" + id + ".rwo",
-                         engine_config))
-        orbit = std::move(refined);
+    AstDynConfig config = engine_config;
+    const auto info = sources.info.find(id);
+    if (info != sources.info.end() && info->second.diameter_km)
+        config.fit_target_diameter_km = *info->second.diameter_km;
+    orbit = fitted_or_given_orbit(
+        *orbit, sources.observations_dir + "/" + id + ".rwo", config);
 }
 
 /// Phases 3-5 for one asteroid. @throws on any failure; the caller decides
@@ -103,6 +106,8 @@ void add_asteroids(const std::vector<std::string>& ids,
     for (const auto& id : ids) {
         try {
             add_one_asteroid(id, sources, bodies, engine_config);
+        } catch (const astdyn::gaia_fpr::MissingGaiaFprError&) {
+            throw;
         } catch (const std::exception& e) {
             if (sources.is_offline) throw;
             std::cerr << "[ioccultcalc] SKIP '" << id << "': " << e.what()
@@ -125,6 +130,19 @@ void load_bodies(const Prediction& prediction) {
     add_asteroids(targets.asteroid_ids, sources, prediction.bodies,
                   prediction.session.config());
     add_system_bodies(prediction);
+}
+
+int fit_failure_exit_code(const BodySet& bodies) {
+    std::size_t failed_count = 0;
+    for (const auto& id : bodies.ids()) {
+        const PreparedBody* body = bodies.find(id);
+        if (body && !body->fit.fit_failure.empty()) ++failed_count;
+    }
+    if (failed_count == 0) return 0;
+    std::cerr << "[ioccultcalc] ATTENZIONE: fit richiesto e fallito per "
+              << failed_count
+              << " asteroidi: usata l'orbita data (orbit_used nel JSON)\n";
+    return EXIT_FIT_FAILED;
 }
 
 }  // namespace ioccultcalc

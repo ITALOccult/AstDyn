@@ -59,6 +59,9 @@ static json star_json(const OccultationEvent& ev) {
         {"mag_drops_adjusted", ev.mag_drops_adjusted},
         {"bright_nearby_count", ev.bright_nearby_count},
         {"total_nearby_count", ev.total_nearby_count},
+        {"quality",
+         json{{"verdict", ev.star_quality},
+              {"reasons", ev.star_quality_reasons}}},
     };
 }
 
@@ -86,6 +89,16 @@ static json elements_json(const OccultationEvent& ev) {
         {"d3y", ev.d3y},
         {"nonlinearity_index", ev.nonlinearity_index},
     };
+}
+
+static json orbit_used_json(const astrometry::OrbitUsed& used) {
+    json j{{"source", used.source},
+           {"fit_requested", used.is_fit_requested},
+           {"fitted", used.is_fitted},
+           {"gaia_fpr", used.has_gaia_fpr},
+           {"observations", used.observation_count}};
+    if (!used.fit_failure.empty()) j["fit_failure"] = used.fit_failure;
+    return j;
 }
 
 // ---- <Earth> : punti substellare/subsolare ---------------------------
@@ -143,6 +156,8 @@ static json event_to_json(const OccultationEvent& ev) {
     j["event"] = event_json(ev);
     j["elements"] = elements_json(ev);
     j["earth"] = earth_json(ev);
+    if (!ev.warnings.empty()) j["warnings"] = ev.warnings;
+    if (ev.orbit_used) j["orbit_used"] = orbit_used_json(*ev.orbit_used);
     j["orbit"] = orbit_json(ev);
     j["errors"] = errors_json(ev);
     return j;

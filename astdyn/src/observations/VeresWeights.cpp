@@ -3,6 +3,7 @@
  * @brief The a priori sigmas of Veres et al. (2017).
  */
 #include "astdyn/observations/VeresWeights.hpp"
+#include "astdyn/observations/Occult4Astrometry.hpp"
 
 #include <cmath>
 #include <optional>
@@ -24,7 +25,8 @@ char note_of(const OpticalObservation& obs) {
 
 bool keeps_own_sigma(const OpticalObservation& obs) {
     return obs.sigma_ra.to_arcsec() >= UNUSABLE_SIGMA_ARCSEC ||
-           obs.observatory_code == GAIA_FPR_STATION;
+           obs.observatory_code == GAIA_FPR_STATION ||
+           obs.observatory_code == OCCULTATION_STATION;
 }
 
 bool lists(const char* letters, char letter) {

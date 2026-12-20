@@ -74,8 +74,8 @@ std::optional<OccultationParameters> evaluate_approach(
     if (is_beyond_shadow_distance(approach, segment, search.config))
         return std::nullopt;
     const auto body = sighting_at(segment, approach.t_ca.jd());
-    const auto sky =
-        star_at_event(star, approach.t_ca, search.config, search.engine);
+    const auto sky = star_at_event(
+        star, {approach.t_ca, body.distance, search.config}, search.engine);
     const SkyDirection star_dir{sky.ra(), sky.dec()};
     auto params = event_parameters({star_dir, body}, approach.t_ca,
                                    search.engine.getEphemeris().get());

@@ -153,7 +153,7 @@ OrbitingChebyshevEphemeris::OrbitingChebyshevEphemeris(
             posizione,
             {time::EpochTDB::from_jd(span.center_jd), span.duration_days,
              window.degree},
-            config.ephemeris_file));
+            config));
 }
 
 std::tuple<double, double, double> OrbitingChebyshevEphemeris::evaluate(

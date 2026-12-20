@@ -24,7 +24,7 @@ SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
         segments_.push_back(catalog::fit_chebyshev_spk(
             reader, naif_id,
             {time::EpochTDB::from_jd(center_jd), 1.0, window.degree},
-            config.ephemeris_file));
+            config));
     }
 }
 

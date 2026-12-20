@@ -8,7 +8,9 @@
 
 #include "astdyn/AstDyn.hpp"
 #include "astdyn/core/IOCConfig.hpp"
+#include "astdyn/pipeline/OrbitPublication.hpp"
 #include "astdyn/pipeline/Pipeline.hpp"
+#include "astdyn/star/StarOptions.hpp"
 
 namespace ioccultcalc {
 
@@ -96,6 +98,30 @@ OutputFiles requested_outputs(const CommandLine& cli);
 // --- ioccultcalc_mpc.cpp ---
 /// Whether the command line asks for MPC downloads instead of a prediction.
 bool has_mpc_request(const CommandLine& cli);
+
+/// --analyze-star given: the star analysis replaces the search.
+[[nodiscard]] bool has_star_analysis_request(const CommandLine& cli);
+
+/// EXIT_FIT_FAILED when a requested fit failed for some asteroid (the
+/// prediction used the given orbit), else 0; the count goes to stderr.
+[[nodiscard]] int fit_failure_exit_code(const BodySet& bodies);
+
+// --- ioccultcalc_publish.cpp ---
+/// --publish-orbits given: the orbits are fitted and written, no search.
+[[nodiscard]] bool has_publication_request(const CommandLine& cli);
+
+/// Fits and writes the orbits of --publish-orbits; EXIT_FIT_FAILED when a
+/// fit failed (nothing is written for that asteroid).
+int publication_exit_code(const CommandLine& cli, Session& session);
+
+/// The keys star.* of --conf; the deflection follows --fit-profile when the
+/// file names neither the profile nor the deflection.
+[[nodiscard]] star::StarAnalysisOptions requested_star_options(
+    const CommandLine& cli);
+
+/// Analyses the stars of --analyze-star at --epoch (star::analyze), prints
+/// them and writes --json-output and --xml-output.
+int star_analysis_exit_code(const CommandLine& cli, Session& session);
 /// Runs them. @return the exit code of the program.
 /// @throws io::OfflineModeError in off-line mode.
 int mpc_download_exit_code(const CommandLine& cli);

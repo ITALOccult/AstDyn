@@ -1,3 +1,4 @@
+#include "astdyn/star/StarDiameterEstimate.hpp"
 #include "astdyn/pipeline/Inputs.hpp"
 
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
@@ -107,6 +108,7 @@ void initialize_stars(const StarSelection& selection,
         return;
     }
     auto stars = load_star_csv(selection.star_file);
+    star::apply_diameter_source(stars, selection.diameter_source);
     std::cout << "[stelle] " << stars.size() << " stelle da "
               << selection.star_file
               << " (nessun catalogo, nessun accesso all'archivio Gaia)\n";

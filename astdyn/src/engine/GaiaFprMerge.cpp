@@ -55,6 +55,22 @@ void report_merge(const MergeResult& result) {
                      "FPR\n";
 }
 
+/// Asked of the archive: not off, no companion file, a numbered asteroid.
+bool is_archive_wanted(const std::string& observation_file,
+                       const AstDynConfig& config) {
+    return config.fit_gaia_fpr == GaiaFprSource::ARCHIVE &&
+           asteroid_number(observation_file).has_value();
+}
+
+void require_if_configured(const MergeResult& result,
+                           const std::string& observation_file,
+                           const AstDynConfig& config) {
+    if (result.is_missing && config.fit_gaia_fpr_required)
+        throw MissingGaiaFprError(
+            "Gaia FPR richiesto (diffcorr.gaia_fpr_required) e non "
+            "disponibile per " + observation_file);
+}
+
 }  // namespace
 
 Provider archive_provider() {
@@ -96,6 +112,9 @@ MergeResult merge(const std::string& observation_file,
                   const AstDynConfig& config, Observations& all,
                   const Provider& provider) {
     MergeResult result{file_for(observation_file, config, provider)};
+    result.is_missing =
+        result.file.empty() && is_archive_wanted(observation_file, config);
+    require_if_configured(result, observation_file, config);
     if (result.file.empty()) return result;
     const auto gaia = observations::read_gaia_sso_csv(result.file);
     result.replaced_count = drop_duplicates(gaia, all);

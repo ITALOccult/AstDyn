@@ -22,6 +22,7 @@ This manual supersedes the earlier separate documents `ioccultcalc_guide.md`,
 8. [Observations and orbit fitting](#8-observations-and-orbit-fitting)
 8bis. [Binary asteroids and their satellites](#8bis-binary-asteroids-and-their-satellites)
 9. [How events are discovered](#9-how-events-are-discovered)
+9bis. [The occulted star: corrections, diameter and quality](#9bis-the-occulted-star-corrections-diameter-and-quality)
 10. [Output and visualisation](#10-output-and-visualisation)
 11. [Two-stage campaigns](#11-two-stage-campaigns)
 12. [Data formats](#12-data-formats)
@@ -221,6 +222,7 @@ ioccultcalc --conf vesta.yaml
 | `--off-line-mode` | never go online (§3bis) |
 | `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc`, their ADES uncertainties in `<dir>/<id>.rms`, and stop (§8.5) |
 | `--observations-since <date>` | with `--download-observations`: only those made since this date (YYYY-MM-DD, UTC) |
+| `--publish-orbits <dir>` | fit every `--asteroid` and write `<dir>/<id>.eq1` with covariance and a line of `<dir>/<id>.changelog`, and stop (§8.5) |
 | `--update-observatories[=<file>]` | update the MPC observatory codes and stop (§2.2) |
 | `--fit-profile <name>` | every choice of the orbit fit: `italoccult` (default) or `legacy` (§8.0) |
 | `--gaia-fpr`, `--night-weighting`, `--station-floor`, `--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`, `--outlier-rejection`, `--carpino-keeps-gaia`, `--group-weighting`, `--gaia-fpr-cache` | one choice of the fit each, as the `diffcorr.*` key of the same name (`--fit-covariance`: `diffcorr.covariance`, since `--covariance` is the covariance file) (§8.0) |
@@ -250,7 +252,7 @@ ioccultcalc --off-line-mode \
 | Name, diameter, diameter error | `--asteroid-info` | CSV, see `docs/FORMATS.md` §6 |
 | Stars | `--star <file.csv>` | CSV with Gaia `gaia_source` column names, see `docs/FORMATS.md` §5 |
 | Planetary ephemeris | `--ephemeris` | JPL DE `.bsp` |
-| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers) |
+| Perturbing asteroids | `--asteroid-ephemeris` | JPL `sb441-n16.bsp` (optional; without it the 16 asteroids are not perturbers). The file gives only their positions: a larger file such as `sb441-n373s.bsp` adds no perturbers, the set is chosen by `physics.asteroids` (§6.2) |
 | Earth orientation (UT1−UTC, polar motion) | `ASTDYN_EOP_FILE` environment variable, or the configuration key `earth_orientation.file` | IERS `finals2000A.all` |
 
 **Earth orientation file.** Download it from
@@ -292,8 +294,19 @@ occelmnt `<Object>` record, H and G into `<Orbit>`. Without an Earth orientation
 program then warns and uses a built-in yearly UT1−UTC table with no polar motion; a file named
 by `earth_orientation.file` that cannot be read is an error in both modes.
 
+**Star diameter.** A star file may give the apparent diameter of the star, in the column
+`diameter_mas` or as a Gaia DR3 radius with the parallax (`radius_flame`, the radius Occult4 uses, or else `radius_gspphot`) (`docs/FORMATS.md` §5). The
+shadow is then wider than the asteroid by the star diameter times the asteroid's distance. As in
+Occult4, the `<Object>` diameter is that shadow width and the path error of `<Errors>` is
+measured in it: for (516314) on 2026-12-01, a 1.0 mas star and a 5.3 km asteroid at 4.5166 AU
+give 8.576 km, the value of the OWC prediction. Without the column nothing changes;
+`star.diameter_source: none` ignores it (§9bis).
+
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
-3 network access refused in off-line mode.
+3 network access refused in off-line mode, 4 Gaia FPR required
+(`diffcorr.gaia_fpr_required`) and not available (§8.3bis), 5 a
+requested orbit fit failed for some asteroid (§8.1): the prediction is written
+with the given orbit, and `orbit_used.fit_failure` in the JSON says why.
 
 ---
 
@@ -593,7 +606,9 @@ diffcorr:
 | covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
 | outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
+| light deflection of the star (§9bis) | `star.light_deflection` | `occult` | `star` (4.3.1) |
 | group weights | `diffcorr.group_weighting` | `off` | `off` |
+| integrator of the fit | `diffcorr.fit_rkf78` | `true`: RKF78 at `integrator.tolerance`, as the predictions (§8.3octies) | `false`: `integrator.type` (RK4, fixed step 0.1 day) |
 
 On the command line `--fit-profile italoccult|legacy` and one option per key
 (`--gaia-fpr`, `--night-weighting`, `--station-floor on|off`,
@@ -626,6 +641,13 @@ after 4.2.1 (§8.3, §8.3ter) are off in it, and each can be switched on with it
 own key.
 
 ### 8.1 What the fit does
+
+When a requested fit fails — observations missing or unreadable (a Gaia file
+cut short, say), or no convergence — the given orbit is kept and the prediction
+goes on with it; the log says so (`[fit] N: errore (...), orbita AstDyS
+mantenuta`), each event of that asteroid carries `orbit_used` with `fitted:
+false` and the reason in the JSON, and the program exits with code 5 once the
+outputs are written (until 4.3.1 only in off-line mode).
 
 Each iteration computes residuals between observed and predicted positions,
 builds the design matrix from the state-transition matrix, solves the normal
@@ -859,7 +881,10 @@ exists, else from the cache `~/.ioccultcalc/gaia_fpr/<id>_gaia_fpr.csv`
 first time. The FPR is a closed release: a cached file is never downloaded
 again, and an asteroid without FPR observations is cached as an empty table.
 In off-line mode, with nothing in the cache, the fit goes on without Gaia and
-says so. `companion` (profile `legacy`) reads only the file beside the `.rwo`,
+says so on the standard output, and each event of that asteroid carries
+`"warnings": ["gaia_fpr_missing"]` in the JSON (the XML is unchanged). With
+`diffcorr.gaia_fpr_required: true` the program stops instead, with exit
+code 4. `companion` (profile `legacy`) reads only the file beside the `.rwo`,
 `off` never uses Gaia. Gaia records already in the `.rwo` or `.mpc` at the
 epoch of an FPR one are replaced by it. When Gaia observations are used the
 orbit is no longer AstDyS's and its source becomes `ITALOccult` (§8.5).
@@ -876,9 +901,76 @@ measures to ~2 mas along the scan and ~500 mas across it, a correlation of
 −0.99999 that independent sigmas would throw away. The systematic error, common
 to the ~8 CCD observations of a transit, is counted once per transit.
 
+`diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
+each FPR sigma that fraction of the apparent diameter of the asteroid at the
+epoch (diameter from `--asteroid-info`): Gaia measures the photocentre, whose
+offset from the centre of figure — shape, albedo, phase — grows with the
+apparent size and is not in the FPR uncertainties. It is there for
+measurements on large asteroids, such as the Jupiter Trojans.
+
 On (3930) Vasilev the fitted orbit with the 472 FPR observations agrees with
 JPL#64 to ≤ 9 km on the shadow plane over 2026–2027; without them it is 37 km
 away, and the published AstDyS orbit 55 km.
+
+### 8.3octies Yarkovsky parameters in the fit
+
+`diffcorr.nongrav_fit` (`none` by default) adds non-gravitational parameters
+to the six elements of the fit: `a2` the transverse A2 (Yarkovsky), `a1a2`
+also the radial A1, `a1a2a3` also the normal A3. The model is the one of
+JPL and OrbFit, an acceleration A_k·(1 AU/r)² along the radial, transverse and
+normal directions. The partials of the residuals with respect to A_k are
+central finite differences, the A_k are solved for with the elements, and the
+covariance becomes 7×7 to 9×9.
+
+An orbit file that already carries A2 (the OrbFit records `LSP` and `NGR`, as
+in the NEOCC files of the near-Earth asteroids) is propagated with it, fitted
+or not. The fitted values are printed (`[fit] 99942: A2 = … au/d^2`) and, with
+`--publish-orbits` (§8.5), written to the `.eq1` in the same records, with the
+whole covariance in its `COV` lines (28 values for A2).
+
+> Readers that expect exactly 21 `COV` values, the 4.3.1 one included, refuse
+> such a file. Without `diffcorr.nongrav_fit` the published files are the usual
+> 6×6 ones (`LSP 0 0 6`), which every version reads.
+
+Measured on the NEOCC observations (`.rwo` version 3, read as such), starting
+from the NEOCC orbit with A2 set to zero:
+
+| asteroid | observations | fitted A2 (10⁻¹⁴ au/d²) | reference |
+|---|---|---|---|
+| (99942) Apophis | 9527 | −2.88 ± 0.21 | JPL −2.90 ± 0.02, NEOCC −2.90 |
+| (101955) Bennu | 603 | −2.81 ± 0.49 | NEOCC −4.60 ± 0.02 (with radar and OSIRIS-REx) |
+| (1620) Geographos | 10913 | −0.32 ± 0.05 | JPL −0.37 ± 0.02 |
+| (3200) Phaethon | 9614 | −0.62 ± 0.06 | JPL −0.63 ± 0.01 |
+
+Phaethon, at 0.14 AU from the Sun at perihelion, is why the fit integrates
+with RKF78 (`diffcorr.fit_rkf78`, profile `italoccult`): the RK4 with a fixed
+step of 0.1 day of release 4.3.1 puts it 4″ off its observations, and the fit
+then returns A2 = +18.6, which only stands for the integration error. On
+main-belt asteroids the two integrators differ by at most 1.8 mas over a
+century of observations, 0.04 mas since 2025; on Apophis, Geographos and
+Bennu by 9 to 75 mas.
+
+### 8.3nonies Occultations as astrometry
+
+`diffcorr.occultations` names Occult4's `Asteroid~Observations.xml`. Each
+occultation of the asteroid with a fitted shape becomes one geocentric
+observation (code `244`) at its reference time: the position of the star of
+the event (ICRS at the date, with proper motion and parallax) plus the offsets
+of the asteroid's centre fitted by Occult4. Its sigma is the uncertainty of
+those offsets and of the star in quadrature, at least 1 mas, and no weighting
+of stations or nights changes it. Events without astrometry (quality 5 and 6,
+no chord, primary not seen) are skipped. `diffcorr.occultations_before_mjd`
+keeps only the earlier ones. Off by default; when occultations are used the
+orbit becomes an ITALOccult one.
+
+Measured on the 23 events of the Occult4 bench that had earlier occultations
+of the same asteroid (172 in all), fitting the observations up to the day
+before with and without them, against the conjunction Occult4 observed: the
+median cross-track offset goes from 20.4 to 16.2 km, the along-track one from
+18.4 to 14.2 km; the cross-track offset is smaller on 16 events, larger on 1
+((954) Li, 3.5 km instead of 2.2) and unchanged on 6, whose earlier
+occultations carry no astrometry. Along the track (247) Eukrate and (5368)
+get worse, by 15 and 18 km.
 
 ### 8.4 Outlier rejection
 
@@ -1034,6 +1126,41 @@ On the 5 events where the AstDyS orbit is farthest from JPL's (median 239 km) th
 table × 3 gives 65 km, the 0.5″ default 48 km. The table stays off by default until it
 is measured on all the OWC events.
 
+#### Publishing the ITALOccult orbits
+
+`--publish-orbits <dir>` fits each `--asteroid` (list or range) to its
+observations, with the same keys as a prediction (`diffcorr.*`,
+`objects.observations_dir`, `fit.profile`), writes `<dir>/<id>.eq1` and adds a
+line to `<dir>/<id>.changelog`; it searches for no event.
+
+```bash
+ioccultcalc --conf fit.json --asteroid 9091,3451 --publish-orbits ~/orbits
+```
+
+The `.eq1` is the OEF2.0 file of AstDyS (`EQU`, `MJD`, `MAG`, 21 `COV`
+values: the covariance of the equinoctial elements), with two comment lines:
+
+```
+! ITALOccult orbit, fitted 2026-12-20T06:45Z (fit.profile italoccult)
+! observations 3886, rejected 63, RMS 0.331 arcsec, Gaia FPR yes
+```
+
+`--eq1` reads it back as any AstDyS file, and the outputs name its source
+`ITALOccult`. Written and read back, it gives the prediction of the orbit in
+memory: for (9091) on 2026-12-25 the track moves by 1 cm and the time by less
+than 0.01 s, the error ellipse is the same to 10 digits.
+
+Each line of the changelog gives the date, the profile and the fit, then how far
+the new orbit is from the one the folder held before, at the new epoch: position
+(km and in units of the new 1σ), velocity, semimajor axis and mean longitude:
+
+```
+2026-12-20T06:52Z  italoccult  observations 3886, rejected 63, RMS 0.331 arcsec, Gaia FPR yes  change 0.0 km, 0.00 mm/s (0.0 sigma); a +0.000 km, lambda +0.00 mas
+```
+
+An asteroid whose fit fails gets no file (the previous one stays); the
+program goes on with the others and exits with code 5.
+
 ---
 
 ## 8bis. Binary asteroids and their satellites
@@ -1142,8 +1269,9 @@ so the uncertainty on a satellite track is understated.
 
 1. **Preparation** — orbital states are obtained from the local catalogue, from
    AstDyS elements or from JPL Horizons.
-2. **Stellar corrections** — Gaia DR3 proper motion, annual parallax and
-   relativistic aberration are applied to catalogue positions.
+2. **Stellar corrections** — Gaia DR3 proper motion, annual parallax and the
+   solar light deflection and the Gaia bright-star frame rotation (keys
+   `star.*`, §9bis) are applied to catalogue positions.
 3. **Corridor scan** — the sky path is swept for stars within a discovery
    corridor, in parallel across cores.
 4. **Refinement** — closest approach is refined analytically to sub-millisecond
@@ -1184,6 +1312,128 @@ The per-asteroid loop is wrapped so that a body which fails to load or to
 integrate is logged and skipped, and the run continues. Query-cone generation is
 capped at 200: a path that would exceed it is regenerated with a wider radius,
 covering the same ground with fewer, larger queries — no events are lost.
+
+## 9bis. The occulted star: corrections, diameter and quality
+
+How the star is placed and judged is set by the keys `star.*`. Their defaults
+reproduce ioccultcalc 4.3.1, except the light deflection, which is now
+`occult` (in the `legacy` profile it stays `star`, as in 4.3.1):
+
+```yaml
+star:
+  light_deflection: occult      # none | star | differential | owc | occult
+  rotation_correction: true     # Gaia DR3 bright-star frame, G < 13
+  diameter_source: auto         # auto | csv | flame | gspphot | none
+  inflate_unreliable: true      # El-Badry f(G) on unreliable stars only
+  gaia_error_inflation: false   # El-Badry f(G) on every star
+  catalog_comparison: false     # Hipparcos-2 and Tycho-2 (--analyze-star)
+```
+
+**Light deflection.** The Sun bends the light of the star and, a little less,
+that of the asteroid, which is at a finite distance (ERFA `eraLd`, Klioner 2003).
+Only the difference moves the shadow. The asteroid's geocentric place, from
+which the path is computed, has always carried the deflection of a source at
+infinity; the models act on the star:
+
+| model | star | asteroid | star relative to the asteroid |
+|-------|------|----------|-------------------------------|
+| `star` (4.3.1 and earlier; profile `legacy`) | as a source at infinity | as a source at infinity | none |
+| `differential` | infinity minus the asteroid's own | as a source at infinity | minus the asteroid's own |
+| `none` | not bent | as a source at infinity | minus the star's |
+| `occult` (default) | infinity minus the asteroid's own | not bent | the physical difference, as Occult4 |
+| `owc` | 0.47 (G < 13) or 0.25 of infinity | as a source at infinity | empirical, see below |
+
+So `star`, the default up to 4.3.1, leaves no deflection between star and
+asteroid; only `occult`, the default now, gives the physical geometry, the one
+Occult4 uses. The `legacy` profile (`fit.profile`, `--fit-profile`) keeps
+`star`; a `star.light_deflection` key wins over either profile. The relative
+deflection is the star's minus the asteroid's: about 4 mas minus 0.7 mas at
+opposition, 2–4 mas 40° from the Sun: from a few tenths of a km to several km
+on the ground.
+On the 95 OWC predictions of 1 December 2026 recomputed with the same JPL
+orbits, `occult` brings the median cross-track distance from OWC's path from
+0.27 to 0.11 km (87 events with OWC's own JPL solution; p90 from 1.07 to
+0.72 km). On 215 observed events of 2024–2026 within 90° of the Sun the
+chords favour `occult` over `star`: the share of the `occult` shift that
+the chords want is +0.59 ± 0.27 (+0.74 ± 0.32 weighted), and the residuals do
+not grow. `owc` bends the star by the share of its deflection found in
+OccultWatcher's J2000 star records (93 OWC predictions): it reproduces those
+records, for comparisons, not the geometry. Any other value is an error.
+
+**Gaia bright-star frame.** Gaia DR3 stars brighter than G = 13 sit in a frame
+that spins slowly against the faint one; `rotation_correction` applies the
+spin by magnitude of Cantat-Gaudin & Brandt (2021, A&A 649, A124), from
+J2016.0 to the event. On the same 93 OWC stars the fit gives a coefficient
+0.98 ± 0.13 for this correction: Occult4 applies it as AstDyn does.
+
+**Diameter.** `auto` takes the column `diameter_mas` of the `--star` file, else
+Gaia DR3 `radius_flame` with the parallax (the radius Occult4 uses), else
+`radius_gspphot`; `csv`, `flame` and `gspphot` take only that source, `none`
+leaves the star a point (§3bis).
+
+**Quality verdict.** Every event carries a verdict on its star, written in
+the JSON (`star.quality`) and in the output of `--analyze-star`:
+
+| verdict | when |
+|---------|------|
+| `unreliable` | RUWE ≥ 1.4, or a position-only (2-parameter) Gaia solution |
+| `caution` | RUWE ≥ 1.2, astrometric excess noise ≥ 1 mas, `duplicated_source`, `non_single_star` > 0, or no RUWE nor solution type |
+| `good` | none of the above |
+
+The reasons are written next to the verdict, with their thresholds. With
+`inflate_unreliable` (default) the Gaia covariance of an **unreliable** star
+is multiplied by f(G)², the factor of El-Badry, Rix & Heintz (2021, MNRAS 506,
+2269, Eq. 16) by which Gaia EDR3 underestimates its errors (1.14–1.30); a
+position-only star, whose contribution used to be left out, gets its
+catalogue position errors times f(G), a lower bound since its motion is
+unknown. Good and caution stars keep exactly the uncertainty of 4.3.1.
+`gaia_error_inflation: true` inflates every star.
+
+### Analysing one star: `--analyze-star`
+
+```bash
+ioccultcalc --analyze-star 4084131680770514048 --epoch 2461375.502 \
+            --asteroid-distance 4.5166 --json-output star.json
+ioccultcalc --analyze-star stars.csv --epoch 2461375.502 --xml-output stars.xml
+```
+
+The argument is a Gaia DR3 `source_id` (the whole archive row, with
+`radius_flame`, `non_single_star`, `duplicated_source` and radial velocity; off
+line, the local catalogue) or a CSV of `gaia_source` columns (every star of
+it). `--epoch` is the Julian Date (TDB) of the place; `--asteroid-distance`
+(AU) gives the star in km at the asteroid and is required by
+`light_deflection: differential`; without it the `occult` deflection, which
+needs the asteroid, is shown as the star's own (`star`). The search is not run. For each star the
+program prints, and writes as JSON or XML:
+
+- identity and origin of the data;
+- the catalogue place at J2016.0 with its 6×6 covariance (α*, δ, ϖ, μα*, μδ,
+  radial velocity; mas, mas/yr, km/s);
+- the place at the epoch seen from the Earth's centre, with its 2×2
+  covariance in mas² and the inflation factor used;
+- one row per correction, in mas along α cos δ and δ, and whether the place
+  uses it: light deflection, Gaia bright-star frame rotation, perspective
+  acceleration (shown, never applied: below 0.001 mas for occultation stars);
+- the final place — the one the prediction uses;
+- the diameter with its error and method;
+- the quality verdict and its reasons;
+- with `catalog_comparison`, the Hipparcos-2 and Tycho-2 stars that Gaia DR3
+  cross-matched to it (Gaia archive copies), propagated linearly to the epoch,
+  minus Gaia, with their σ. At 10–70 mas they find only gross errors;
+- with `--asteroid-distance`, the diameter, its error and the place's σ in km.
+
+The same analysis is in the Python module:
+
+```python
+import pyastdyn as p
+p.PlanetaryEphemeris.set_provider(p.DE441Provider("de440s.bsp"))
+options = p.StarAnalysisOptions(); options.light_deflection = "owc"
+epoch = p.AnalysisEpoch(p.EpochTDB.from_jd(2461375.502), 4.5166)
+report = p.analyze_star_csv("stars.csv", options, epoch, p.PlanetaryEphemeris())
+report["stars"][0]["position"]["corrections"]
+```
+
+`p.analyze_star(source_id, options, epoch, ephemeris)` takes a `source_id`.
 
 ---
 
@@ -1417,6 +1667,7 @@ and a courtesy delay between requests.
 | `station_weight_min` | double | 1 | smallest factor of the station weights of the second pass: 1, they only widen the sigmas; 0.5 in 4.2.1 and in the `legacy` profile (§8.3ter) |
 | `gaia_fpr` | string | archive | Gaia FPR astrometry: `archive`, `companion`, `off` (§8.3bis) |
 | `gaia_fpr_cache` | string | ~/.ioccultcalc/gaia_fpr | cache of the downloaded Gaia FPR files (§8.3bis) |
+| `gaia_fpr_required` | bool | false | stop (exit code 4) when `archive` cannot have the Gaia FPR (§8.3bis) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
 | `covariance` | string | jackknife | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
@@ -1457,7 +1708,8 @@ system. Keys are the body identifiers.
 
 ### objects, time, filters, occultation, output
 
-See §5, §9 and §10; the keys are listed there with their defaults.
+See §5, §9 and §10; the keys are listed there with their defaults. The keys
+`star.*` are in §9bis.
 
 ---
 
@@ -1533,11 +1785,12 @@ declination — the convention Occult4 uses.
 | `app_ra_h`, `app_dec_deg` | apparent position of date |
 | `mag_b`, `mag_v`, `mag_r` | B, V, R magnitudes; **99.0 means not available** |
 | `mag_drop_v`, `mag_drop_r` | light drop during the event; 0 when not computable |
-| `diameter_mas` | stellar diameter — not modelled, always 0 |
+| `diameter_mas` | stellar diameter (§9bis); 0 when unknown |
 | `double_star_code` | 0 none, 1 WDS, 2 other source, 4 variable; cumulative |
 | `k2_flag` | `K` for a K2 star |
 | `mag_drops_adjusted` | drops adjusted for nearby stars |
 | `bright_nearby_count`, `total_nearby_count` | **−1: no check performed** |
+| `quality` | `verdict` (`good`, `caution`, `unreliable`) and `reasons` (§9bis) |
 
 The identifier is positional rather than a catalogue number because Occult4's
 Gaia record carries no `source_id`: it identifies stars by position. Right
@@ -1589,6 +1842,18 @@ can reach the tens.
 
 When `diffcorr.compute_covariance` is on, the ellipse comes from our own fit
 rather than from the imported AstDyS covariance (§8.5).
+
+#### `orbit_used` and `warnings` — the orbit behind the prediction
+
+| field | meaning |
+|-------|---------|
+| `orbit_used.source` | `AstDyn` (the given orbit), `ITALOccult` (refitted with data AstDyS did not have) |
+| `orbit_used.fit_requested` | `diffcorr.enabled` with an observations folder |
+| `orbit_used.fitted` | the fitted orbit replaced the given one |
+| `orbit_used.gaia_fpr` | the fit used Gaia FPR observations |
+| `orbit_used.observations` | observations of the fit (0 when not fitted) |
+| `orbit_used.fit_failure` | why the fit was not used (absent when it was, or not requested) |
+| `warnings` | `gaia_fpr_missing` (§8.3bis); absent when empty |
 
 #### `id`
 

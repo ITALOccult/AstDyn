@@ -35,10 +35,12 @@ struct BlockSums {
     double weight = 0.0;
 };
 
-/// The six elements, then RA and Dec of each biased sector.
+/// The six elements, RA and Dec of each biased sector, then the fitted
+/// non-gravitational A_k.
 inline int parameter_count(const DifferentialCorrectorSettings& settings) {
     return STATE_SIZE +
-           group_weighting::BIAS_PARAMETERS_PER_GROUP * settings.bias_groups;
+           group_weighting::BIAS_PARAMETERS_PER_GROUP * settings.bias_groups +
+           static_cast<int>(settings.nongrav_parameters.size());
 }
 
 /// The bias of a sector adds to its O-C as it is: unit columns, whitened

@@ -108,6 +108,16 @@ public:
     const PropagatorSettings& settings() const { return settings_; }
     PropagatorSettings& settings() { return settings_; }
 
+    /// A1, A2, A3 [au/day^2] of the non-gravitational acceleration from now
+    /// on, as an orbit fit moves them: the perturbers stay loaded.
+    void set_nongrav(const Eigen::Vector3d& a_au_d2) {
+        settings_.include_yarkovsky = true;
+        settings_.yarkovsky_a1 = a_au_d2(0);
+        settings_.yarkovsky_a2 = a_au_d2(1);
+        settings_.yarkovsky_a3 = a_au_d2(2);
+        if (force_field_) force_field_->update_settings(settings_);
+    }
+
     /**
      * @brief Get the underlying integrator
      */

@@ -120,23 +120,27 @@ void set_cross_track(OccultationParameters& params, const Moments& m,
         physics::Distance::from_km(n_hat.dot(m.bias) * rho_au * au_km);
 }
 
+/// The orbit's covariance at its epoch and the star's at the event.
+struct EventCovariances {
+    const decltype(UncertaintyInputs::covariance_t0)& orbit_t0;
+    std::optional<Eigen::Matrix2d> star;
+};
+
 /// Orbit and star covariances simply add: they are independent (Eq. 17).
 void set_plane_of_sky_errors(OccultationParameters& params,
-                             const UncertaintyInputs& inputs,
+                             const EventCovariances& covariances,
                              const UncertaintyGeometry& g,
                              const Transport& tr) {
     const auto pm = projection_maps(g.r_ast, g.basis, g.r_obs);
     const auto cm = composite_map(pm, tr.phi, tr.psi);
-    const auto m = moments(cm, inputs.covariance_t0);
+    const auto m = moments(cm, covariances.orbit_t0);
     Eigen::Matrix2d c_total = m.C_xi;
-    if (const auto c_star =
-            occultation::star_covariance(inputs.star, params.t_ca))
-        c_total += *c_star;
+    if (covariances.star) c_total += *covariances.star;
     set_cross_track(params, m, c_total, (g.r_ast - g.r_obs).norm());
     set_error_ellipse(params, c_total);
     // Available a priori, without a Monte Carlo.
     params.nonlinearity_index = nonlinearity_index(
-        cm, inputs.covariance_t0, cross_track_direction(params));
+        cm, covariances.orbit_t0, cross_track_direction(params));
 }
 
 }  // namespace
@@ -149,7 +153,12 @@ void OccultationLogic::apply_uncertainty(OccultationParameters& params,
     const auto geometry = event_geometry(tr, params, inputs.star, engine);
     const auto gap = occultation::geometric_axis_gap(geometry, params);
     occultation::report_light_time_gap(geometry, params, gap, engine);
-    set_plane_of_sky_errors(params, inputs, geometry, tr);
+    const EventCovariances covariances{
+        inputs.covariance_t0,
+        occultation::star_covariance(
+            inputs.star, params.t_ca,
+            engine.config().occultation_settings.star_options)};
+    set_plane_of_sky_errors(params, covariances, geometry, tr);
 }
 
 }  // namespace astdyn::astrometry

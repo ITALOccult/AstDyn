@@ -1,6 +1,7 @@
 #ifndef ASTDYN_ASTROMETRY_OCCULTATION_LOGIC_HPP
 #define ASTDYN_ASTROMETRY_OCCULTATION_LOGIC_HPP
 
+#include "astdyn/star/StarOptions.hpp"
 #include "astdyn/astrometry/sky_types.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
@@ -167,6 +168,10 @@ struct OccultationSystemCandidate {
     std::vector<BodyOccultation> bodies;
 };
 
+/// The deflection models live with the other star options (star::).
+using star::LightDeflectionModel;
+using star::light_deflection_model_named;
+
 struct OccultationConfig {
     double max_mag_star = 14.0;
     double min_mag_drop = 0.05;
@@ -194,6 +199,9 @@ struct OccultationConfig {
     double max_gaia_ruwe =
         99.0;  // Rejects targets with RUWE > limit (e.g. 1.4)
     double max_moon_phase = 1.0;  // 0.0 to 1.0 (Full)
+
+    /// How the star is placed and judged (keys star.*).
+    star::StarAnalysisOptions star_options;
 };
 
 /// Inputs of the occultation search of one asteroid against the catalog.

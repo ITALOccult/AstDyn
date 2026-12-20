@@ -1,5 +1,7 @@
 #include "astdyn/catalog/StarCsvReader.hpp"
+#include "StarCsvDetails.hpp"
 #include "astdyn/io/CsvTable.hpp"
+#include "astdyn/star/StarDiameterEstimate.hpp"
 #include "astdyn/catalog/CatalogLimits.hpp"
 #include "astdyn/core/Constants.hpp"
 
@@ -100,6 +102,9 @@ Star star_from_row(const CsvTable& table, const CsvTable::Row& row) {
     read_errors(table, row, star);
     read_correlations(table, row, star);
     read_photometry_and_quality(table, row, star);
+    read_details(table, row, star.details);
+    star.angular_diameter_mas =
+        star::star_diameter(star, star::DiameterSource::automatic).value_mas;
     return star;
 }
 

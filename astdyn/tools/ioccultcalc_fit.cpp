@@ -122,7 +122,8 @@ int add_number_option(const po::variables_map& vm, const OptionKey& which,
 void add_fit_options(po::options_description& desc) {
     desc.add_options()("fit-profile", po::value<std::string>(),
                        "every choice of the orbit fit at once: italoccult "
-                       "(default), legacy (release 4.2.1); the options below "
+                       "(default), legacy (release 4.2.1, and the star's "
+                       "light deflection of 4.3.1); the options below "
                        "override it (fit.profile)");
     add_choice_options(desc);
     add_rejection_options(desc);

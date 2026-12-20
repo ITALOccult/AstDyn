@@ -122,6 +122,29 @@ void add_accepted_residuals(const Result& r, OrbitDeterminationResult& out) {
     }
 }
 
+/// The state block of an extended covariance rotated like
+/// covariance_in_ecliptic(); the rows of the A_k are frame-free.
+template <typename Frame>
+Eigen::MatrixXd extended_in_ecliptic(const Eigen::MatrixXd& covariance,
+                                     time::EpochTDB epoch) {
+    if constexpr (std::is_same_v<Frame, core::ECLIPJ2000>) {
+        return covariance;
+    } else {
+        if (covariance.size() == 0) return covariance;
+        const Eigen::Matrix3d rotation =
+            coordinates::ReferenceFrame::get_rotation<Frame, core::ECLIPJ2000>(
+                epoch)
+                .to_eigen();
+        Eigen::MatrixXd map =
+            Eigen::MatrixXd::Identity(covariance.rows(), covariance.cols());
+        map.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(0, 0) = rotation;
+        map.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(SPACE_DIMENSIONS,
+                                                      SPACE_DIMENSIONS) =
+            rotation;
+        return map * covariance * map.transpose();
+    }
+}
+
 /// Result of a fit in Frame, with the covariance rotated to ECLIPJ2000.
 template <typename Frame, typename Result>
 OrbitDeterminationResult fit_summary(
@@ -130,6 +153,9 @@ OrbitDeterminationResult fit_summary(
     OrbitDeterminationResult result = fit_statistics(r, orbit);
     result.covariance =
         covariance_in_ecliptic<Frame>(r.covariance, r.final_state.epoch);
+    result.nongrav_au_d2 = r.nongrav_au_d2;
+    result.nongrav_covariance = extended_in_ecliptic<Frame>(
+        r.nongrav_covariance, r.final_state.epoch);
     add_accepted_residuals(r, result);
     return result;
 }
@@ -178,12 +204,28 @@ AstDynEngine::fit_settings() const {
     dc.jackknife_min_groups = config_.fit_jackknife_min_groups;
     dc.carpino_rejection = config_.fit_carpino_rejection;
     dc.carpino_keeps_gaia_fpr = config_.fit_carpino_keeps_gaia_fpr;
+    set_nongrav_fit(dc);
     dc.verbose = config_.verbose;
     return dc;
 }
 
 // With fit_obs_years > 0 only the last N years before the orbit epoch are
 // used: a shorter arc fits faster but constrains the orbit less.
+// The A_k move the propagator of the fit itself: its perturbers stay
+// loaded. Without fitted A_k nothing is set, and the fit is as before.
+void AstDynEngine::set_nongrav_fit(
+    orbit_determination::DifferentialCorrectorSettings& dc) const {
+    if (config_.fit_nongrav_parameters.empty() || !propagator_) return;
+    const auto& settings = propagator_->settings();
+    dc.nongrav_parameters = config_.fit_nongrav_parameters;
+    dc.nongrav_initial_au_d2 = {settings.yarkovsky_a1, settings.yarkovsky_a2,
+                                settings.yarkovsky_a3};
+    if (!settings.include_yarkovsky) dc.nongrav_initial_au_d2.setZero();
+    dc.apply_nongrav = [propagator = propagator_](const Eigen::Vector3d& a) {
+        propagator->set_nongrav(a);
+    };
+}
+
 std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
     const auto all = observation_treatment::treated(
         obs_context_.observations(), config_);

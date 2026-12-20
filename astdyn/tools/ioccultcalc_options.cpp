@@ -82,7 +82,9 @@ void add_catalog_options(po::options_description& desc) {
         "apply RA offset to star in mas (e.g. for duplicity correction)")(
         "star", po::value<std::string>(),
         "Gaia source_id to keep, or a local CSV file of stars "
-        "(gaia_source column names) searched instead of the catalogue")(
+        "(gaia_source column names, optional diameter_mas, radius_flame or "
+        "radius_gspphot "
+        "for the star diameter) searched instead of the catalogue")(
         "asteroid-info", po::value<std::string>(),
         "local CSV with name, diameter and diameter_error "
         "per asteroid number (km)");
@@ -114,7 +116,24 @@ void add_mpc_options(po::options_description& desc) {
         "update-observatories",
         po::value<std::string>()->implicit_value(OBSERVATORIES_FILE),
         "download the MPC observatory codes to this file (default "
-        "~/.ioccultcalc/observatories/ObsCodes.txt) and stop");
+        "~/.ioccultcalc/observatories/ObsCodes.txt) and stop")(
+        "publish-orbits", po::value<std::string>(),
+        "fit every --asteroid to its observations (diffcorr.*, "
+        "objects.observations_dir) and write <directory>/<id>.eq1 with "
+        "covariance, and a line in <id>.changelog; no search");
+}
+
+void add_star_analysis_options(po::options_description& desc) {
+    desc.add_options()(
+        "analyze-star", po::value<std::string>(),
+        "analyse a star instead of searching: Gaia DR3 source_id or CSV of "
+        "gaia_source columns; prints its place with every correction, "
+        "diameter and quality; --json-output and --xml-output save it")(
+        "epoch", po::value<double>(),
+        "with --analyze-star: Julian Date (TDB) of the place")(
+        "asteroid-distance", po::value<double>()->default_value(0.0),
+        "with --analyze-star: geocentric distance of the asteroid (AU), for "
+        "the star in km and the differential or occult deflection");
 }
 
 }  // namespace
@@ -131,6 +150,7 @@ po::options_description cli_options() {
     add_catalog_options(desc);
     add_offline_data_options(desc);
     add_mpc_options(desc);
+    add_star_analysis_options(desc);
     add_fit_options(desc);
     return desc;
 }

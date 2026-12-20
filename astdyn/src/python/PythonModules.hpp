@@ -20,4 +20,7 @@ void bind_fit_options(pybind11::module_& m);
 /// Occultation geometry: event directions and parameters.
 void bind_occultation(pybind11::module_& m);
 
+/// Star analysis: options, epoch, analyze_star and analyze_star_csv.
+void bind_star(pybind11::module_& m);
+
 }  // namespace astdyn::python

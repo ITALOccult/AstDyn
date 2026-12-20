@@ -10,7 +10,9 @@
 #include <iostream>
 #include <optional>
 
+#include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
+#include "astdyn/star/StarOptions.hpp"
 #include "ioccultcalc_constants.hpp"
 #include "ioccultcalc_parts.hpp"
 
@@ -124,31 +126,46 @@ bool has_targets(const Targets& targets) {
            targets.start_jd != 0.0;
 }
 
+/// --star, and whether its star diameters widen the shadow.
+StarSelection requested_star_selection(const CommandLine& cli) {
+    StarSelection stars = parse_star_selection(
+        cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
+    stars.diameter_source =
+        requested_star_options(cli).diameter_source;
+    return stars;
+}
+
+int missing_targets_exit_code(const po::options_description& options) {
+    std::cerr << "Error: Missing asteroid list or jd-start (check CLI or "
+                 "config file).\n";
+    std::cout << options << "\n";
+    return EXIT_ERROR;
+}
+
 /// Phase 1: session (engine, planetary ephemeris, off-line mode), then what
 /// to compute.
 int predicted_exit_code(const CommandLine& cli,
                         const po::options_description& options) {
     const SessionOptions session_settings = offline_aware_session_options(cli);
-    const StarSelection stars = parse_star_selection(
-        cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
+    const StarSelection stars = requested_star_selection(cli);
     Session session(session_settings);
+    if (has_star_analysis_request(cli))
+        return star_analysis_exit_code(cli, session);
     apply_requested_fit_options(cli, session);
+    session.set_star_options(requested_star_options(cli));
+    if (has_publication_request(cli))
+        return publication_exit_code(cli, session);
     initialize_stars(stars, cli.config.get<std::string>(
                                 "catalog_config", kDefaultStarCatalogJson));
     const Targets targets = requested_targets(cli);
-    if (!has_targets(targets)) {
-        std::cerr << "Error: Missing asteroid list or jd-start (check CLI or "
-                     "config file).\n";
-        std::cout << options << "\n";
-        return EXIT_ERROR;
-    }
+    if (!has_targets(targets)) return missing_targets_exit_code(options);
     BodySet bodies(
         session.config(),
         TimeWindow::from_jd(targets.start_jd,
                             requested_duration_days(cli, targets.start_jd)));
     predict({cli, targets, stars, session, bodies});
     shutdown_stars();
-    return 0;
+    return fit_failure_exit_code(bodies);
 }
 
 int command_line_exit_code(int argc, char** argv) {
@@ -179,6 +196,9 @@ int main(int argc, char** argv) {
     } catch (const astdyn::io::OfflineModeError& e) {
         std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
         return ioccultcalc::EXIT_OFFLINE_REFUSED;
+    } catch (const astdyn::gaia_fpr::MissingGaiaFprError& e) {
+        std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
+        return ioccultcalc::EXIT_GAIA_FPR_MISSING;
     } catch (const std::exception& e) {
         std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
         return ioccultcalc::EXIT_ERROR;

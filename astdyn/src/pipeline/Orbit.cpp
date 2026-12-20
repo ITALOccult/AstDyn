@@ -6,6 +6,7 @@
 #include "astdyn/io/AstDysOrbitFitter.hpp"
 #include "astdyn/io/CovarianceIO.hpp"
 #include "astdyn/io/PathUtils.hpp"
+#include "astdyn/pipeline/OrbitNongrav.hpp"
 #include "astdyn/observations/GaiaSSOReader.hpp"
 #include "astdyn/observations/RWOReader.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -30,7 +31,10 @@ std::array<double, STATE_SIZE> six_values(const Eigen::VectorXd& elements) {
 
 }  // namespace
 
-astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit) {
+astdyn::Matrix6d eq1_cartesian_jacobian(io::AstDysOrbit orbit) {
+    Eigen::Matrix<double, STATE_SIZE, 1> to_si;
+    to_si << io::CovarianceIO::kAuKm, 1.0, 1.0, 1.0, 1.0,
+        io::CovarianceIO::kDegToRad;
     io::CovarianceIO::to_si(orbit);
     const auto equinoctial = std::apply(
         [](auto... value) {
@@ -38,15 +42,29 @@ astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit) {
                 coordinates::EquinoctialElementValues{value...});
         },
         six_values(orbit.elements));
-    const astdyn::Matrix6d jacobian = equinoctial.jacobian_to_cartesian();
-    const astdyn::Matrix6d covariance_km =
-        jacobian * orbit.covariance * jacobian.transpose();
     // km -> AU and km/s -> AU/day.
     const double per_au = 1.0 / constants::AU;
     const double day_per_au = constants::SECONDS_PER_DAY / constants::AU;
     Eigen::Matrix<double, STATE_SIZE, 1> scale;
     scale << per_au, per_au, per_au, day_per_au, day_per_au, day_per_au;
-    return scale.asDiagonal() * covariance_km * scale.asDiagonal();
+    return scale.asDiagonal() * equinoctial.jacobian_to_cartesian() *
+           to_si.asDiagonal();
+}
+
+astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit) {
+    const astdyn::Matrix6d jacobian = eq1_cartesian_jacobian(orbit);
+    return jacobian * orbit.covariance * jacobian.transpose();
+}
+
+/// The source a published .eq1 names in its first comment (published_eq1:
+/// "! <source> orbit, fitted ..."); the default for any other .eq1.
+std::string source_named_in(const std::string& path) {
+    std::ifstream file(path);
+    const std::string marker = "! " + std::string(ITALOCCULT_ORBIT_SOURCE) +
+                               " orbit, fitted";
+    for (std::string line; std::getline(file, line);)
+        if (line.rfind(marker, 0) == 0) return ITALOCCULT_ORBIT_SOURCE;
+    return DEFAULT_ORBIT_SOURCE;
 }
 
 LoadedOrbit load_orbit_eq1(const std::string& path) {
@@ -54,6 +72,7 @@ LoadedOrbit load_orbit_eq1(const std::string& path) {
     const auto epoch =
         time::to_tdb(time::EpochTT::from_mjd(orbit.epoch_mjd_tt));
     LoadedOrbit loaded;
+    loaded.source = source_named_in(io::expand_home(path));
     // read_eq1 gives a in AU and lambda in DEGREES (raw AstDyS units), which is
     // what equinoctial_to_keplerian expects: radians would convert twice.
     loaded.elements = std::apply(
@@ -66,6 +85,7 @@ LoadedOrbit load_orbit_eq1(const std::string& path) {
         loaded.covariance_au_day = eq1_cartesian_covariance(orbit);
     if (orbit.has_magnitude)
         loaded.h_and_g = std::make_pair(orbit.h_mag, orbit.g_slope);
+    loaded.nongrav = nongrav_of(orbit);
     std::cout << "[ioccultcalc] caricato " << path << " (elementi @MJD "
               << orbit.epoch_mjd_tt << " TT"
               << (orbit.has_magnitude ? ", H e G dal record MAG" : "") << ")\n";
@@ -110,6 +130,14 @@ std::optional<LoadedOrbit> load_orbit_horizons(const std::string& id,
     LoadedOrbit loaded;
     loaded.elements = *elements;
     return loaded;
+}
+
+std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
+                                        const std::string& rwo_file,
+                                        const AstDynConfig& engine_config) {
+    auto result = fitted_or_given_orbit(orbit, rwo_file, engine_config);
+    if (!result.fit.is_fitted) return std::nullopt;
+    return result;
 }
 
 std::optional<LoadedOrbit> load_orbit(const std::string& id,

@@ -6,6 +6,7 @@
 #include "OrbitRefinementConstants.hpp"
 #include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
+#include "astdyn/pipeline/OrbitNongrav.hpp"
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
 #include "astdyn/core/Constants.hpp"
@@ -15,6 +16,8 @@
 #include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/GaiaSSOReader.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/pipeline/FitOptions.hpp"
+#include "astdyn/pipeline/GaiaSizeSigma.hpp"
 #include "astdyn/observations/RWOReader.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
@@ -36,10 +39,13 @@ struct FitObservations {
     Observations all;
     std::size_t newer_than_rwo_count = 0;
     std::size_t gaia_fpr_count = 0;
+    std::size_t occultation_count = 0;
+    bool is_gaia_fpr_missing = false;
 
     /// Observations AstDyS did not fit: the orbit is then ours.
     [[nodiscard]] bool has_data_beyond_astdys() const {
-        return newer_than_rwo_count > 0 || gaia_fpr_count > 0;
+        return newer_than_rwo_count > 0 || gaia_fpr_count > 0 ||
+               occultation_count > 0;
     }
 };
 
@@ -50,9 +56,6 @@ std::string companion_file(const std::string& rwo_file,
     return (path.parent_path() / (path.stem().string() + suffix)).string();
 }
 
-void append(const Observations& more, Observations& all) {
-    all.insert(all.end(), more.begin(), more.end());
-}
 
 
 void report_added(const std::string& file, std::size_t count,
@@ -71,12 +74,16 @@ FitObservations read_fit_observations(const std::string& rwo_file,
             weighted_newer_observations(mpc_file, observations.all, config);
         report_added(mpc_file, newer.size(), "MPC successive al .rwo");
         observations.newer_than_rwo_count = newer.size();
-        append(newer, observations.all);
+        observations.all.insert(observations.all.end(), newer.begin(),
+                                newer.end());
     }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
-    observations.gaia_fpr_count =
-        gaia_fpr::merge(rwo_file, config, observations.all).added_count;
+    const auto gaia = gaia_fpr::merge(rwo_file, config, observations.all);
+    observations.gaia_fpr_count = gaia.added_count;
+    observations.is_gaia_fpr_missing = gaia.is_missing;
+    observations.occultation_count =
+        add_occultations(rwo_file, config, observations.all);
     return observations;
 }
 
@@ -102,20 +109,38 @@ void report_fit(const std::string& name,
               << (has_covariance ? ", covarianza dal fit" : "") << "\n";
 }
 
-/// Reports why the fit was not used; the AstDyS orbit stays in use.
-std::nullopt_t keep_astdys_orbit(const std::string& name,
-                                 const std::string& reason,
-                                 const std::string& detail) {
+/// Reports why the fit was not used; the given orbit stays in use.
+LoadedOrbit given_orbit(const LoadedOrbit& orbit, const std::string& name,
+                        const std::string& reason, const std::string& detail) {
     std::cout << "[fit] " << name << ": " << reason << " (" << detail
               << "), orbita AstDyS mantenuta\n";
-    return std::nullopt;
+    LoadedOrbit kept = orbit;
+    kept.fit = {};
+    kept.fit.is_fit_requested = true;
+    kept.fit.fit_failure = reason + " (" + detail + ")";
+    return kept;
 }
+
+/// The observations of the fit, Gaia sigmas widened for size if asked.
+FitObservations observations_for_fit(const std::string& rwo_file,
+                                     const LoadedOrbit& orbit,
+                                     const AstDynConfig& config) {
+    auto observations = read_fit_observations(rwo_file, config);
+    const auto widened = widen_gaia_for_size(observations.all, orbit, config);
+    if (widened > 0)
+        std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()
+                  << ": sigma di " << widened
+                  << " osservazioni Gaia FPR allargate per il diametro\n";
+    return observations;
+}
+
 
 OrbitDeterminationResult fit_to_observations(
     const LoadedOrbit& orbit, const Observations& observations,
     const AstDynConfig& engine_config) {
     AstDynEngine fitter;
-    AstDynConfig config = engine_config;
+    AstDynConfig config = with_fit_integrator(
+        with_nongrav(engine_config, orbit.nongrav));
     config.verbose = false;
     fitter.set_config(config);
     fitter.set_initial_orbit(orbit.elements);
@@ -135,30 +160,48 @@ LoadedOrbit paired_with_covariance(const OrbitDeterminationResult& outcome,
     return refined;
 }
 
+/// The fitted orbit, named ITALOccult when it used data AstDyS did not.
+LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
+                          const LoadedOrbit& orbit,
+                          const FitObservations& observations) {
+    LoadedOrbit refined = paired_with_covariance(outcome, orbit);
+    refined.source = observations.has_data_beyond_astdys()
+                         ? ITALOCCULT_ORBIT_SOURCE
+                         : orbit.source;
+    refined.is_gaia_fpr_missing = observations.is_gaia_fpr_missing;
+    refined.fit.is_fit_requested = true;
+    refined.fit.is_fitted = true;
+    refined.fit.has_gaia_fpr = observations.gaia_fpr_count > 0;
+    refined.fit.observation_count = outcome.num_observations;
+    refined.fit.rejected_count = outcome.num_rejected;
+    refined.fit.rms_arcsec = outcome.rms_total_arcsec;
+    return refined;
+}
+
 }  // namespace
 
-std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
-                                        const std::string& rwo_file,
-                                        const AstDynConfig& engine_config) {
+LoadedOrbit fitted_or_given_orbit(const LoadedOrbit& orbit,
+                                  const std::string& rwo_file,
+                                  const AstDynConfig& engine_config) {
     const std::string name = std::filesystem::path(rwo_file).stem().string();
     if (!std::ifstream(rwo_file).good())
-        return keep_astdys_orbit(name, "osservazioni assenti", rwo_file);
+        return given_orbit(orbit, name, "osservazioni assenti", rwo_file);
     try {
         const auto observations =
-            read_fit_observations(rwo_file, engine_config);
+            observations_for_fit(rwo_file, orbit, engine_config);
         const auto outcome =
             fit_to_observations(orbit, observations.all, engine_config);
         if (!outcome.converged)
-            return keep_astdys_orbit(name, "NON convergente",
-                                     outcome.exit_reason);
+            return given_orbit(orbit, name, "NON convergente",
+                               outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
-        LoadedOrbit refined = paired_with_covariance(outcome, orbit);
-        refined.source = observations.has_data_beyond_astdys()
-                             ? ITALOCCULT_ORBIT_SOURCE
-                             : orbit.source;
-        return refined;
+        return with_fitted_nongrav(
+            refined_orbit(outcome, orbit, observations), outcome,
+            engine_config.fit_nongrav_parameters, name);
+    } catch (const gaia_fpr::MissingGaiaFprError&) {
+        throw;
     } catch (const std::exception& e) {
-        return keep_astdys_orbit(name, "errore", e.what());
+        return given_orbit(orbit, name, "errore", e.what());
     }
 }
 

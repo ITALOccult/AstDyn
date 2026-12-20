@@ -123,6 +123,17 @@ TEST(PipelineOrbit, RefineWithoutObservationsKeepsTheOrbit) {
     EXPECT_FALSE(refine_orbit(orbit, "/nonexistent/17030.rwo", AstDynConfig{}).has_value());
 }
 
+TEST(PipelineOrbit, FailedFitSaysSoAndKeepsTheOrbit) {
+    const LoadedOrbit orbit = load_orbit_eq1(kEq1WithCovariance);
+    const LoadedOrbit used =
+        fitted_or_given_orbit(orbit, "/nonexistent/17030.rwo", AstDynConfig{});
+    EXPECT_TRUE(used.fit.is_fit_requested);
+    EXPECT_FALSE(used.fit.is_fitted);
+    EXPECT_NE(used.fit.fit_failure.find("osservazioni assenti"),
+              std::string::npos);
+    EXPECT_EQ(used.source, orbit.source);
+}
+
 TEST(PipelinePhysics, OfflineTakesEverythingFromLocalSources) {
     OfflineGuard offline;
     io::HorizonsClient horizons;

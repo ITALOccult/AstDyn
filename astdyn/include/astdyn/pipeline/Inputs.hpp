@@ -16,6 +16,7 @@
  * @endcode
  */
 
+#include "astdyn/star/StarOptions.hpp"
 #include "astdyn/catalog/CatalogTypes.hpp"
 #include "astdyn/time/epoch.hpp"
 
@@ -62,6 +63,9 @@ struct TimeWindow {
 struct StarSelection {
     std::string star_file;  ///< CSV of gaia_source columns; empty: catalogue
     std::optional<std::string> source_id;  ///< keep only events on this star
+    /// Where the star diameters come from (key star.diameter_source);
+    /// none: the shadow is the asteroid's diameter.
+    star::DiameterSource diameter_source = star::DiameterSource::automatic;
 };
 
 /**

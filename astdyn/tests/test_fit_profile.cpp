@@ -13,6 +13,7 @@
 #include <astdyn/orbit_determination/BlockNormalEquations.hpp>
 #include <astdyn/orbit_determination/JackknifeCovariance.hpp>
 #include <astdyn/pipeline/FitOptions.hpp>
+#include <astdyn/pipeline/GaiaSizeSigma.hpp>
 #include <astdyn/observations/RWOReader.hpp>
 #include <astdyn/pipeline/GaiaFprObservations.hpp>
 #include <astdyn/pipeline/Orbit.hpp>
@@ -85,7 +86,8 @@ bool same_fit_choices(const AstDynConfig& a, const AstDynConfig& b) {
            a.fit_carpino_rejection == b.fit_carpino_rejection &&
            a.fit_carpino_keeps_gaia_fpr == b.fit_carpino_keeps_gaia_fpr &&
            a.fit_catalog_debiasing == b.fit_catalog_debiasing &&
-           a.fit_station_weight_min == b.fit_station_weight_min;
+           a.fit_station_weight_min == b.fit_station_weight_min &&
+           a.fit_rkf78 == b.fit_rkf78;
 }
 
 OpticalObservation gaia_observation_at(double mjd) {
@@ -109,6 +111,7 @@ TEST(FitProfile, DefaultConfigurationIsTheItaloccultProfile) {
     EXPECT_EQ(AstDynConfig{}.fit_catalog_debiasing, CatalogDebiasing::EGGL2020);
     EXPECT_TRUE(AstDynConfig{}.fit_jackknife_covariance);
     EXPECT_TRUE(AstDynConfig{}.fit_carpino_keeps_gaia_fpr);
+    EXPECT_TRUE(AstDynConfig{}.fit_rkf78);
 }
 
 TEST(FitProfile, LegacyIsTheFitOfRelease421) {
@@ -122,6 +125,7 @@ TEST(FitProfile, LegacyIsTheFitOfRelease421) {
     EXPECT_FALSE(config.fit_carpino_rejection);
     EXPECT_EQ(config.fit_station_weight_min,
               orbit_determination::STATION_FACTOR_MIN_LEGACY);
+    EXPECT_FALSE(config.fit_rkf78);
 }
 
 TEST(FitProfile, NamesAndUnknownNames) {
@@ -167,6 +171,10 @@ TEST(FitKeys, StationFloor) {
 TEST(FitKeys, StationWeightMin) {
     EXPECT_EQ(config_from(R"(,"station_weight_min":0.5)").fit_station_weight_min,
               0.5);
+}
+
+TEST(FitKeys, FitRkf78) {
+    EXPECT_FALSE(config_from(R"(,"fit_rkf78":false)").fit_rkf78);
 }
 
 TEST(FitKeys, CatalogDebiasing) {
@@ -441,4 +449,16 @@ TEST(GaiaFprEngine, EngineAndPipelineFitTheSameObservations) {
               sorted_mjd(pipeline_observations));
     EXPECT_EQ(gaia_fpr_count(engine.observations()),
               gaia_fpr_count(pipeline_observations));
+}
+
+TEST(FitKeys, GaiaFprSizeFactorIsOffByDefault) {
+    EXPECT_EQ(AstDynConfig{}.fit_gaia_fpr_size_factor, 0.0);
+    EXPECT_EQ(config_from(R"(,"gaia_fpr_size_factor":0.05)")
+                  .fit_gaia_fpr_size_factor,
+              0.05);
+    std::vector<OpticalObservation> all{gaia_observation_at(57000.0)};
+    all.front().sigma_ra = all.front().sigma_dec =
+        astrometry::Angle::from_arcsec(0.001);
+    EXPECT_EQ(pipeline::widen_gaia_for_size(all, {}, AstDynConfig{}), 0u);
+    EXPECT_EQ(all.front().sigma_ra.to_arcsec(), 0.001);
 }

@@ -45,7 +45,7 @@ OccultationEvent to_occult_event(const Candidate& cand,
     export_sections::fill_elements(ev, context);
     export_sections::fill_earth_and_star(ev, context);
     export_sections::fill_object(ev, context, el, body);
-    export_sections::fill_errors(ev, context, body.diameter_km);
+    export_sections::fill_errors(ev, context, ev.diameter_km);
     export_sections::fill_identity(ev, context);
     return ev;
 }

@@ -118,6 +118,10 @@ struct AstDynConfig {
     GaiaFprSource fit_gaia_fpr = GaiaFprSource::ARCHIVE;
     /// Cache of the downloaded Gaia FPR files (diffcorr.gaia_fpr_cache).
     std::string fit_gaia_fpr_cache_dir = DEFAULT_GAIA_FPR_CACHE;
+    /// A fit that wants the archive's Gaia FPR and cannot have it (off line
+    /// and not cached) stops instead of going on without
+    /// (diffcorr.gaia_fpr_required).
+    bool fit_gaia_fpr_required = false;
     /// Errors shared by the observations of one night (diffcorr.
     /// night_weighting: veres, jpl, astdys, correlated). Only with
     /// fit_batch_deweighting on.
@@ -145,6 +149,15 @@ struct AstDynConfig {
     /// (diffcorr.carpino_keeps_gaia): their mas sigmas put ~430 of them over
     /// the threshold on (316) Goberta, and the track 53 km off.
     bool fit_carpino_keeps_gaia_fpr = true;
+    /// Asteroid~Observations.xml of Occult4 whose occultations join the fit
+    /// as astrometry (diffcorr.occultations); empty: none.
+    std::string fit_occultations_file;
+    /// Only occultations before this MJD (UTC) join it
+    /// (diffcorr.occultations_before_mjd); 0: all.
+    double fit_occultations_before_mjd = 0.0;
+    /// Non-gravitational A_k fitted with the orbit (diffcorr.nongrav_fit:
+    /// none, a2, a1a2, a1a2a3): 1, 2, 3 for A1, A2, A3; empty: none.
+    std::vector<int> fit_nongrav_parameters;
     /// Table of the TESS sector biases removed from the C57 observations
     /// before the fit (diffcorr.tess_sector_bias); empty: none.
     std::string fit_tess_sector_bias_file;
@@ -164,6 +177,21 @@ struct AstDynConfig {
     /// they only widen the sigmas; 0.5 in release 4.2.1 (profile legacy).
     double fit_station_weight_min =
         orbit_determination::STATION_FACTOR_MIN;
+    /// The fit integrates with RKF78 at the configured tolerance, as the
+    /// predictions do, in place of the default fixed-step RK4
+    /// (diffcorr.fit_rkf78). RK4 at 0.1 day put (3200) Phaethon, 0.14 AU from
+    /// the Sun at perihelion, 4" off; on the main belt the two differ by at
+    /// most 1.8 mas. Off in the profile legacy (release 4.3.1).
+    bool fit_rkf78 = true;
+    /// Gaia FPR sigmas gain, in quadrature, this fraction of the apparent
+    /// diameter of the asteroid (diffcorr.gaia_fpr_size_factor; 0: none):
+    /// Gaia measures the photocentre, whose offset from the centre of figure
+    /// (shape, albedo, phase) grows with the apparent size and is not in the
+    /// FPR uncertainties.
+    double fit_gaia_fpr_size_factor = 0.0;
+    /// Diameter of the asteroid being fitted [km], for the term above; set
+    /// per asteroid from --asteroid-info, 0 when unknown.
+    double fit_target_diameter_km = 0.0;
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
     /// e fit_station_weights spenti per avere i pesi a priori del .rwo.
@@ -236,6 +264,11 @@ struct OrbitDeterminationResult {
     int num_iterations = 0;            ///< Number of DC iterations
     bool converged = false;            ///< Convergence flag
     std::string exit_reason;  ///< Motivo dell'uscita dal ciclo di correzione
+    /// A1, A2, A3 [au/day^2] the orbit was fitted with (fitted or given).
+    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
+    /// With fitted A_k (fit_nongrav_parameters): covariance of the state,
+    /// as @c covariance, and of the fitted A_k [au/day^2].
+    Eigen::MatrixXd nongrav_covariance;
 };
 
 /**

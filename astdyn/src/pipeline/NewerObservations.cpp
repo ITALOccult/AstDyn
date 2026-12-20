@@ -9,7 +9,9 @@
 #include <iostream>
 
 #include "OrbitRefinementConstants.hpp"
+#include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/observations/Occult4Astrometry.hpp"
 #include "astdyn/observations/ReportedUncertainties.hpp"
 #include "astdyn/observations/StationWeightTable.hpp"
 
@@ -72,6 +74,21 @@ Observations weighted_newer_observations(const std::string& mpc_file,
     if (!config.fit_station_weight_table.empty())
         newer = with_weight_table(config, mpc_file, std::move(newer));
     return newer;
+}
+
+/// The occultations of diffcorr.occultations (none when unset).
+std::size_t add_occultations(const std::string& rwo_file,
+                             const AstDynConfig& config, Observations& all) {
+    if (config.fit_occultations_file.empty()) return 0;
+    const std::string file = io::expand_home(config.fit_occultations_file);
+    const auto occultations = observations::read_occult4_astrometry(
+        file, {std::filesystem::path(rwo_file).stem().string(),
+               config.fit_occultations_before_mjd});
+    std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()
+              << ": " << occultations.size()
+              << " osservazioni da occultazioni (Occult4) da " << file << "\n";
+    all.insert(all.end(), occultations.begin(), occultations.end());
+    return occultations.size();
 }
 
 }  // namespace astdyn::pipeline
