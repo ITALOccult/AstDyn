@@ -165,7 +165,7 @@ int predicted_exit_code(const CommandLine& cli,
                             requested_duration_days(cli, targets.start_jd)));
     predict({cli, targets, stars, session, bodies});
     shutdown_stars();
-    return fit_failure_exit_code(bodies, session.is_offline());
+    return fit_failure_exit_code(bodies);
 }
 
 int command_line_exit_code(int argc, char** argv) {

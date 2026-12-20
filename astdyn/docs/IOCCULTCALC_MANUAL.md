@@ -304,7 +304,7 @@ give 8.576 km, the value of the OWC prediction. Without the column nothing chang
 
 Exit codes: 0 done (also with no event found), 1 error in the input or the computation,
 3 network access refused in off-line mode, 4 Gaia FPR required
-(`diffcorr.gaia_fpr_required`) and not available (§8.3bis), 5 off line, a
+(`diffcorr.gaia_fpr_required`) and not available (§8.3bis), 5 a
 requested orbit fit failed for some asteroid (§8.1): the prediction is written
 with the given orbit, and `orbit_used.fit_failure` in the JSON says why.
 
@@ -608,6 +608,7 @@ diffcorr:
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
 | light deflection of the star (§9bis) | `star.light_deflection` | `occult` | `star` (4.3.1) |
 | group weights | `diffcorr.group_weighting` | `off` | `off` |
+| integrator of the fit | `diffcorr.fit_rkf78` | `true`: RKF78 at `integrator.tolerance`, as the predictions (§8.3octies) | `false`: `integrator.type` (RK4, fixed step 0.1 day) |
 
 On the command line `--fit-profile italoccult|legacy` and one option per key
 (`--gaia-fpr`, `--night-weighting`, `--station-floor on|off`,
@@ -645,8 +646,8 @@ When a requested fit fails — observations missing or unreadable (a Gaia file
 cut short, say), or no convergence — the given orbit is kept and the prediction
 goes on with it; the log says so (`[fit] N: errore (...), orbita AstDyS
 mantenuta`), each event of that asteroid carries `orbit_used` with `fitted:
-false` and the reason in the JSON, and in off-line mode the program exits with
-code 5 once the outputs are written.
+false` and the reason in the JSON, and the program exits with code 5 once the
+outputs are written (until 4.3.1 only in off-line mode).
 
 Each iteration computes residuals between observed and predicted positions,
 builds the design matrix from the state-transition matrix, solves the normal
@@ -900,6 +901,13 @@ measures to ~2 mas along the scan and ~500 mas across it, a correlation of
 −0.99999 that independent sigmas would throw away. The systematic error, common
 to the ~8 CCD observations of a transit, is counted once per transit.
 
+`diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
+each FPR sigma that fraction of the apparent diameter of the asteroid at the
+epoch (diameter from `--asteroid-info`): Gaia measures the photocentre, whose
+offset from the centre of figure — shape, albedo, phase — grows with the
+apparent size and is not in the FPR uncertainties. It is there for
+measurements on large asteroids, such as the Jupiter Trojans.
+
 On (3930) Vasilev the fitted orbit with the 472 FPR observations agrees with
 JPL#64 to ≤ 9 km on the shadow plane over 2026–2027; without them it is 37 km
 away, and the published AstDyS orbit 55 km.
@@ -934,11 +942,13 @@ from the NEOCC orbit with A2 set to zero:
 | (1620) Geographos | 10913 | −0.32 ± 0.05 | JPL −0.37 ± 0.02 |
 | (3200) Phaethon | 9614 | −0.62 ± 0.06 | JPL −0.63 ± 0.01 |
 
-Phaethon, at 0.14 AU from the Sun at perihelion, needs `integrator.type:
-RKF78`: the default RK4 with a fixed step of 0.1 day puts it 4″ off its
-observations and the fit then returns A2 = +18.6, which only stands for the
-integration error. On main-belt asteroids the two integrators differ by at
-most 1.8 mas over a century of observations, 0.04 mas since 2025.
+Phaethon, at 0.14 AU from the Sun at perihelion, is why the fit integrates
+with RKF78 (`diffcorr.fit_rkf78`, profile `italoccult`): the RK4 with a fixed
+step of 0.1 day of release 4.3.1 puts it 4″ off its observations, and the fit
+then returns A2 = +18.6, which only stands for the integration error. On
+main-belt asteroids the two integrators differ by at most 1.8 mas over a
+century of observations, 0.04 mas since 2025; on Apophis, Geographos and
+Bennu by 9 to 75 mas.
 
 ### 8.3nonies Occultations as astrometry
 

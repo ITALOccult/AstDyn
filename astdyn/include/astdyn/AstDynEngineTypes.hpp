@@ -177,6 +177,21 @@ struct AstDynConfig {
     /// they only widen the sigmas; 0.5 in release 4.2.1 (profile legacy).
     double fit_station_weight_min =
         orbit_determination::STATION_FACTOR_MIN;
+    /// The fit integrates with RKF78 at the configured tolerance, as the
+    /// predictions do, in place of the default fixed-step RK4
+    /// (diffcorr.fit_rkf78). RK4 at 0.1 day put (3200) Phaethon, 0.14 AU from
+    /// the Sun at perihelion, 4" off; on the main belt the two differ by at
+    /// most 1.8 mas. Off in the profile legacy (release 4.3.1).
+    bool fit_rkf78 = true;
+    /// Gaia FPR sigmas gain, in quadrature, this fraction of the apparent
+    /// diameter of the asteroid (diffcorr.gaia_fpr_size_factor; 0: none):
+    /// Gaia measures the photocentre, whose offset from the centre of figure
+    /// (shape, albedo, phase) grows with the apparent size and is not in the
+    /// FPR uncertainties.
+    double fit_gaia_fpr_size_factor = 0.0;
+    /// Diameter of the asteroid being fitted [km], for the term above; set
+    /// per asteroid from --asteroid-info, 0 when unknown.
+    double fit_target_diameter_km = 0.0;
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
     /// e fit_station_weights spenti per avere i pesi a priori del .rwo.

@@ -140,6 +140,9 @@ void load_observation_treatment_options(const core::IOCConfig& ioc,
         ioc.get<bool>("diffcorr.station_floor", c.fit_station_floor);
     c.fit_station_weight_min = ioc.get<double>("diffcorr.station_weight_min",
                                                c.fit_station_weight_min);
+    c.fit_rkf78 = ioc.get<bool>("diffcorr.fit_rkf78", c.fit_rkf78);
+    c.fit_gaia_fpr_size_factor = ioc.get<double>(
+        "diffcorr.gaia_fpr_size_factor", c.fit_gaia_fpr_size_factor);
     load_gaia_fpr_options(ioc, c);
     load_covariance_and_rejection(ioc, c);
 }

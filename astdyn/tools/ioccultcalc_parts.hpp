@@ -102,9 +102,9 @@ bool has_mpc_request(const CommandLine& cli);
 /// --analyze-star given: the star analysis replaces the search.
 [[nodiscard]] bool has_star_analysis_request(const CommandLine& cli);
 
-/// EXIT_FIT_FAILED off line when a requested fit failed for some asteroid
-/// (the prediction used the given orbit), else 0; the count goes to stderr.
-[[nodiscard]] int fit_failure_exit_code(const BodySet& bodies, bool is_offline);
+/// EXIT_FIT_FAILED when a requested fit failed for some asteroid (the
+/// prediction used the given orbit), else 0; the count goes to stderr.
+[[nodiscard]] int fit_failure_exit_code(const BodySet& bodies);
 
 // --- ioccultcalc_publish.cpp ---
 /// --publish-orbits given: the orbits are fitted and written, no search.

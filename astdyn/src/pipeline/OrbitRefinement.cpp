@@ -16,6 +16,8 @@
 #include "astdyn/io/PathUtils.hpp"
 #include "astdyn/observations/GaiaSSOReader.hpp"
 #include "astdyn/observations/MPCReader.hpp"
+#include "astdyn/pipeline/FitOptions.hpp"
+#include "astdyn/pipeline/GaiaSizeSigma.hpp"
 #include "astdyn/observations/RWOReader.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
@@ -54,9 +56,6 @@ std::string companion_file(const std::string& rwo_file,
     return (path.parent_path() / (path.stem().string() + suffix)).string();
 }
 
-void append(const Observations& more, Observations& all) {
-    all.insert(all.end(), more.begin(), more.end());
-}
 
 
 void report_added(const std::string& file, std::size_t count,
@@ -75,7 +74,8 @@ FitObservations read_fit_observations(const std::string& rwo_file,
             weighted_newer_observations(mpc_file, observations.all, config);
         report_added(mpc_file, newer.size(), "MPC successive al .rwo");
         observations.newer_than_rwo_count = newer.size();
-        append(newer, observations.all);
+        observations.all.insert(observations.all.end(), newer.begin(),
+                                newer.end());
     }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
@@ -121,11 +121,26 @@ LoadedOrbit given_orbit(const LoadedOrbit& orbit, const std::string& name,
     return kept;
 }
 
+/// The observations of the fit, Gaia sigmas widened for size if asked.
+FitObservations observations_for_fit(const std::string& rwo_file,
+                                     const LoadedOrbit& orbit,
+                                     const AstDynConfig& config) {
+    auto observations = read_fit_observations(rwo_file, config);
+    const auto widened = widen_gaia_for_size(observations.all, orbit, config);
+    if (widened > 0)
+        std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()
+                  << ": sigma di " << widened
+                  << " osservazioni Gaia FPR allargate per il diametro\n";
+    return observations;
+}
+
+
 OrbitDeterminationResult fit_to_observations(
     const LoadedOrbit& orbit, const Observations& observations,
     const AstDynConfig& engine_config) {
     AstDynEngine fitter;
-    AstDynConfig config = with_nongrav(engine_config, orbit.nongrav);
+    AstDynConfig config = with_fit_integrator(
+        with_nongrav(engine_config, orbit.nongrav));
     config.verbose = false;
     fitter.set_config(config);
     fitter.set_initial_orbit(orbit.elements);
@@ -173,7 +188,7 @@ LoadedOrbit fitted_or_given_orbit(const LoadedOrbit& orbit,
         return given_orbit(orbit, name, "osservazioni assenti", rwo_file);
     try {
         const auto observations =
-            read_fit_observations(rwo_file, engine_config);
+            observations_for_fit(rwo_file, orbit, engine_config);
         const auto outcome =
             fit_to_observations(orbit, observations.all, engine_config);
         if (!outcome.converged)

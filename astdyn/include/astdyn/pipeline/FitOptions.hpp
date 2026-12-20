@@ -65,6 +65,7 @@ struct FitOptions {
     DebiasingOptions debiasing;
     CovarianceOptions covariance;
     RejectionOptions rejection;
+    bool is_rkf78 = true;  ///< RKF78 in the fit (diffcorr.fit_rkf78)
 
     /// The choices of @p profile.
     [[nodiscard]] static FitOptions of(FitProfile profile);
@@ -72,6 +73,10 @@ struct FitOptions {
 
 /// The fit choices @p config holds.
 [[nodiscard]] FitOptions fit_options_of(const AstDynConfig& config);
+
+/// @p config with RKF78 in place of the fixed-step RK4 when
+/// diffcorr.fit_rkf78 asks: the integrator of the orbit fit.
+[[nodiscard]] AstDynConfig with_fit_integrator(AstDynConfig config);
 
 /// Writes every choice of @p options into @p config.
 void apply_fit_options(const FitOptions& options, AstDynConfig& config);

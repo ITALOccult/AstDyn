@@ -92,7 +92,8 @@ void bind_fit_options(py::module_& m) {
         .def_readwrite("weights", &FitOptions::weights)
         .def_readwrite("debiasing", &FitOptions::debiasing)
         .def_readwrite("covariance", &FitOptions::covariance)
-        .def_readwrite("rejection", &FitOptions::rejection);
+        .def_readwrite("rejection", &FitOptions::rejection)
+        .def_readwrite("is_rkf78", &FitOptions::is_rkf78);
 }
 
 }  // namespace astdyn::python

@@ -1,0 +1,92 @@
+/**
+ * @file GaiaSizeSigma.cpp
+ * @brief Gaia FPR sigmas widened by a fraction of the apparent diameter.
+ */
+#include "astdyn/pipeline/GaiaSizeSigma.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <ranges>
+
+#include "GaiaSizeSigmaConstants.hpp"
+#include "astdyn/AstDynEngine.hpp"
+#include "astdyn/core/Constants.hpp"
+#include "astdyn/observations/GaiaSSOConstants.hpp"
+
+namespace astdyn::pipeline {
+namespace {
+
+using observations::OpticalObservation;
+using States = std::vector<physics::CartesianStateTyped<core::GCRF>>;
+
+bool is_gaia(const OpticalObservation& obs) {
+    return obs.observatory_code == observations::GAIA_FPR_STATION;
+}
+
+/// Heliocentric states of @p orbit every DISTANCE_STEP_DAYS over the Gaia
+/// epochs, and the engine whose ephemeris gives the Earth.
+States states_over(AstDynEngine& engine, double first_mjd, double last_mjd) {
+    return engine.compute_ephemeris(
+        time::EpochTDB::from_mjd(first_mjd),
+        time::EpochTDB::from_mjd(last_mjd + gaia_size::DISTANCE_STEP_DAYS),
+        gaia_size::DISTANCE_STEP_DAYS);
+}
+
+/// Apparent diameter [mas] at the state nearest to @p mjd.
+double apparent_diameter_mas(AstDynEngine& engine, const States& states,
+                             double mjd, double diameter_km) {
+    const double first_mjd = states.front().epoch.mjd();
+    const auto index = std::min<std::size_t>(
+        states.size() - 1,
+        static_cast<std::size_t>(std::lround(
+            (mjd - first_mjd) / gaia_size::DISTANCE_STEP_DAYS)));
+    const auto& state = states[index];
+    const Eigen::Vector3d earth_m =
+        engine.getEphemeris()
+            ->getPosition(ephemeris::CelestialBody::EARTH, state.epoch)
+            .to_eigen_si();
+    const double distance_km =
+        (state.position.to_eigen_si() - earth_m).norm() /
+        constants::METERS_PER_KM;
+    return diameter_km / distance_km * gaia_size::MAS_PER_RAD;
+}
+
+void widen(OpticalObservation& obs, double extra_mas) {
+    const double extra_arcsec2 =
+        std::pow(extra_mas / constants::MAS_PER_ARCSEC, 2);
+    Eigen::Matrix2d cov = obs.radec_covariance_arcsec2.value_or(
+        Eigen::Vector2d(std::pow(obs.sigma_ra.to_arcsec(), 2),
+                        std::pow(obs.sigma_dec.to_arcsec(), 2))
+            .asDiagonal());
+    cov += extra_arcsec2 * Eigen::Matrix2d::Identity();
+    obs.radec_covariance_arcsec2 = cov;
+    obs.sigma_ra = astrometry::Angle::from_arcsec(std::sqrt(cov(0, 0)));
+    obs.sigma_dec = astrometry::Angle::from_arcsec(std::sqrt(cov(1, 1)));
+}
+
+}  // namespace
+
+std::size_t widen_gaia_for_size(std::vector<OpticalObservation>& all,
+                                const LoadedOrbit& orbit,
+                                const AstDynConfig& config) {
+    const double factor = config.fit_gaia_fpr_size_factor;
+    const double diameter_km = config.fit_target_diameter_km;
+    auto gaia = std::views::filter(all, is_gaia);
+    if (factor <= 0.0 || diameter_km <= 0.0 || gaia.empty()) return 0;
+    const auto [first, last] = std::ranges::minmax(
+        gaia | std::views::transform(
+                   [](const auto& obs) { return obs.time.mjd(); }));
+    AstDynEngine engine;
+    engine.set_config(config);
+    engine.set_initial_orbit(orbit.elements);
+    const States states = states_over(engine, first, last);
+    std::size_t widened = 0;
+    for (auto& obs : gaia) {
+        widen(obs, factor * apparent_diameter_mas(engine, states,
+                                                  obs.time.mjd(), diameter_km));
+        ++widened;
+    }
+    return widened;
+}
+
+}  // namespace astdyn::pipeline
