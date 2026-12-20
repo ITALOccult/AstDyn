@@ -25,8 +25,12 @@ inline constexpr double SINGLE_EVENT_ZOOM = 4.0;
 inline constexpr const char* OBSERVATORIES_FILE =
     "~/.ioccultcalc/observatories/ObsCodes.txt";
 
-/// Exit codes: 0 done, 1 error, 3 refused network access in off-line mode.
+/// Exit codes: 0 done, 1 error, 3 refused network access in off-line mode,
+/// 4 Gaia FPR required (diffcorr.gaia_fpr_required) and not available.
 inline constexpr int EXIT_ERROR = 1;
 inline constexpr int EXIT_OFFLINE_REFUSED = 3;
+inline constexpr int EXIT_GAIA_FPR_MISSING = 4;
+/// JSON warning of an orbit fitted without the Gaia FPR it wanted.
+inline constexpr const char* GAIA_FPR_MISSING_WARNING = "gaia_fpr_missing";
 
 }  // namespace ioccultcalc

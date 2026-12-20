@@ -46,6 +46,7 @@ struct PreparedBody {
     std::optional<astdyn::Matrix6d>
         covariance_au_day;  ///< at initial_state's epoch
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;  ///< named in the outputs
+    bool is_gaia_fpr_missing = false;  ///< see LoadedOrbit
 };
 
 /**

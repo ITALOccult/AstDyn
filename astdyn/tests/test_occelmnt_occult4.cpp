@@ -176,3 +176,15 @@ TEST(Occelmnt, RoundTripKeepsTheGeometry) {
     EXPECT_EQ(back[0].object_name, "Trelleborg");
     EXPECT_NEAR(back[0].mag_r_asteroid, 17.05, 1e-9);
 }
+
+// OWC rounds the star diameter to 0.1 mas: one decimal must be read as it is.
+TEST(Occelmnt, StarDiameterWithOneDecimalIsRead) {
+    const std::string xml =
+        "<Occultations>\r\n  <Event>\r\n"
+        "    <Star>UCAC4 392-014789,6.54376755,-11.7737990,12.35,12.10,11.69,"
+        "0.2,0,,6.56517668,-11.7923223,5.94,5.42,0,0,0</Star>\r\n"
+        "  </Event>\r\n</Occultations>\r\n";
+    const auto events = OccultationXMLIO::read_string(xml);
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_DOUBLE_EQ(events[0].star_diameter_mas, 0.2);
+}

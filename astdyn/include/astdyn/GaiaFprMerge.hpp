@@ -19,6 +19,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -56,10 +57,20 @@ struct MergeResult {
     std::string file;
     std::size_t added_count = 0;
     std::size_t replaced_count = 0;
+    /// The archive's Gaia FPR was wanted and could not be had.
+    bool is_missing = false;
+};
+
+/// The archive's Gaia FPR is wanted, missing, and config says it is
+/// required (diffcorr.gaia_fpr_required): the fit must not go on.
+class MissingGaiaFprError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
 };
 
 /// Adds to @p all the Gaia FPR observations of @p observation_file, in
 /// place of the same Gaia transits already there.
+/// @throws MissingGaiaFprError when it is missing and required.
 MergeResult merge(const std::string& observation_file,
                   const AstDynConfig& config,
                   std::vector<observations::OpticalObservation>& all,

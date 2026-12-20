@@ -45,6 +45,8 @@ struct LoadedOrbit {
     /// H and G from the .eq1 MAG record.
     std::optional<std::pair<double, double>> h_and_g;
     std::string source = DEFAULT_ORBIT_SOURCE;
+    /// Fitted without the Gaia FPR it wanted (off line, not cached).
+    bool is_gaia_fpr_missing = false;
 };
 
 /**

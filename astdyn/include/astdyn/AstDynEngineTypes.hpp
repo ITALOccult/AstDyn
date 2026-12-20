@@ -118,6 +118,10 @@ struct AstDynConfig {
     GaiaFprSource fit_gaia_fpr = GaiaFprSource::ARCHIVE;
     /// Cache of the downloaded Gaia FPR files (diffcorr.gaia_fpr_cache).
     std::string fit_gaia_fpr_cache_dir = DEFAULT_GAIA_FPR_CACHE;
+    /// A fit that wants the archive's Gaia FPR and cannot have it (off line
+    /// and not cached) stops instead of going on without
+    /// (diffcorr.gaia_fpr_required).
+    bool fit_gaia_fpr_required = false;
     /// Errors shared by the observations of one night (diffcorr.
     /// night_weighting: veres, jpl, astdys, correlated). Only with
     /// fit_batch_deweighting on.

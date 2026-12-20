@@ -146,6 +146,7 @@ static json event_to_json(const OccultationEvent& ev) {
     j["event"] = event_json(ev);
     j["elements"] = elements_json(ev);
     j["earth"] = earth_json(ev);
+    if (!ev.warnings.empty()) j["warnings"] = ev.warnings;
     j["orbit"] = orbit_json(ev);
     j["errors"] = errors_json(ev);
     return j;

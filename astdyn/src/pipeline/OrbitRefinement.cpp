@@ -36,6 +36,7 @@ struct FitObservations {
     Observations all;
     std::size_t newer_than_rwo_count = 0;
     std::size_t gaia_fpr_count = 0;
+    bool is_gaia_fpr_missing = false;
 
     /// Observations AstDyS did not fit: the orbit is then ours.
     [[nodiscard]] bool has_data_beyond_astdys() const {
@@ -75,8 +76,9 @@ FitObservations read_fit_observations(const std::string& rwo_file,
     }
     // Gaia astrometry is in neither MPC nor AstDyS: without it the orbit of
     // (3830) stayed 70-85 km away from JPL's, which uses it.
-    observations.gaia_fpr_count =
-        gaia_fpr::merge(rwo_file, config, observations.all).added_count;
+    const auto gaia = gaia_fpr::merge(rwo_file, config, observations.all);
+    observations.gaia_fpr_count = gaia.added_count;
+    observations.is_gaia_fpr_missing = gaia.is_missing;
     return observations;
 }
 
@@ -135,6 +137,18 @@ LoadedOrbit paired_with_covariance(const OrbitDeterminationResult& outcome,
     return refined;
 }
 
+/// The fitted orbit, named ITALOccult when it used data AstDyS did not.
+LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
+                          const LoadedOrbit& orbit,
+                          const FitObservations& observations) {
+    LoadedOrbit refined = paired_with_covariance(outcome, orbit);
+    refined.source = observations.has_data_beyond_astdys()
+                         ? ITALOCCULT_ORBIT_SOURCE
+                         : orbit.source;
+    refined.is_gaia_fpr_missing = observations.is_gaia_fpr_missing;
+    return refined;
+}
+
 }  // namespace
 
 std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
@@ -152,11 +166,9 @@ std::optional<LoadedOrbit> refine_orbit(const LoadedOrbit& orbit,
             return keep_astdys_orbit(name, "NON convergente",
                                      outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
-        LoadedOrbit refined = paired_with_covariance(outcome, orbit);
-        refined.source = observations.has_data_beyond_astdys()
-                             ? ITALOCCULT_ORBIT_SOURCE
-                             : orbit.source;
-        return refined;
+        return refined_orbit(outcome, orbit, observations);
+    } catch (const gaia_fpr::MissingGaiaFprError&) {
+        throw;
     } catch (const std::exception& e) {
         return keep_astdys_orbit(name, "errore", e.what());
     }

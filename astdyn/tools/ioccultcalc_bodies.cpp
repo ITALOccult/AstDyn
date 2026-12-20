@@ -3,6 +3,7 @@
 
 #include "astdyn/io/PathUtils.hpp"
 #include "ioccultcalc_constants.hpp"
+#include "astdyn/GaiaFprMerge.hpp"
 #include "ioccultcalc_parts.hpp"
 
 namespace ioccultcalc {
@@ -103,6 +104,8 @@ void add_asteroids(const std::vector<std::string>& ids,
     for (const auto& id : ids) {
         try {
             add_one_asteroid(id, sources, bodies, engine_config);
+        } catch (const astdyn::gaia_fpr::MissingGaiaFprError&) {
+            throw;
         } catch (const std::exception& e) {
             if (sources.is_offline) throw;
             std::cerr << "[ioccultcalc] SKIP '" << id << "': " << e.what()

@@ -123,6 +123,8 @@ struct OccultationEvent {
     int pm_added_from_ucac4 = -1;
 
     // ---- JSON star.quality : AstDyn's verdict on the star (star::StarQuality)
+    /// Warnings of the prediction, in the JSON only (gaia_fpr_missing).
+    std::vector<std::string> warnings;
     std::string star_quality;  ///< good, caution or unreliable
     std::vector<std::string> star_quality_reasons;
 

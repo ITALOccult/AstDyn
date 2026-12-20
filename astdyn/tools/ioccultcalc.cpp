@@ -10,6 +10,7 @@
 #include <iostream>
 #include <optional>
 
+#include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/star/StarOptions.hpp"
 #include "ioccultcalc_constants.hpp"
@@ -192,6 +193,9 @@ int main(int argc, char** argv) {
     } catch (const astdyn::io::OfflineModeError& e) {
         std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
         return ioccultcalc::EXIT_OFFLINE_REFUSED;
+    } catch (const astdyn::gaia_fpr::MissingGaiaFprError& e) {
+        std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
+        return ioccultcalc::EXIT_GAIA_FPR_MISSING;
     } catch (const std::exception& e) {
         std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
         return ioccultcalc::EXIT_ERROR;
