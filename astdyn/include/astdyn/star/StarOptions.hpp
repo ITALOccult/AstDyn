@@ -43,7 +43,8 @@ enum class DiameterSource {
 struct StarAnalysisOptions {
     /// Gaia DR3 bright-star frame spin, Cantat-Gaudin & Brandt 2021.
     bool rotation_correction = true;
-    LightDeflectionModel light_deflection = LightDeflectionModel::star;
+    /// occult, the physical geometry; star (4.3.1) in the legacy profile.
+    LightDeflectionModel light_deflection = LightDeflectionModel::occult;
     /// El-Badry et al. 2021 f(G) on the Gaia errors of every star.
     bool gaia_error_inflation = false;
     /// The same inflation, only for the stars judged unreliable.

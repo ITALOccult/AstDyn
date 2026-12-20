@@ -603,6 +603,7 @@ diffcorr:
 | covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
 | outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
+| light deflection of the star (§9bis) | `star.light_deflection` | `occult` | `star` (4.3.1) |
 | group weights | `diffcorr.group_weighting` | `off` | `off` |
 
 On the command line `--fit-profile italoccult|legacy` and one option per key
@@ -1202,11 +1203,12 @@ covering the same ground with fewer, larger queries — no events are lost.
 ## 9bis. The occulted star: corrections, diameter and quality
 
 How the star is placed and judged is set by the keys `star.*`. Their defaults
-reproduce ioccultcalc 4.3.1:
+reproduce ioccultcalc 4.3.1, except the light deflection, which is now
+`occult` (in the `legacy` profile it stays `star`, as in 4.3.1):
 
 ```yaml
 star:
-  light_deflection: star        # none | star | differential | owc | occult
+  light_deflection: occult      # none | star | differential | owc | occult
   rotation_correction: true     # Gaia DR3 bright-star frame, G < 13
   diameter_source: auto         # auto | csv | flame | gspphot | none
   inflate_unreliable: true      # El-Badry f(G) on unreliable stars only
@@ -1222,14 +1224,16 @@ infinity; the models act on the star:
 
 | model | star | asteroid | star relative to the asteroid |
 |-------|------|----------|-------------------------------|
-| `star` (default, as in all versions so far) | as a source at infinity | as a source at infinity | none |
+| `star` (4.3.1 and earlier; profile `legacy`) | as a source at infinity | as a source at infinity | none |
 | `differential` | infinity minus the asteroid's own | as a source at infinity | minus the asteroid's own |
 | `none` | not bent | as a source at infinity | minus the star's |
-| `occult` | infinity minus the asteroid's own | not bent | the physical difference, as Occult4 |
+| `occult` (default) | infinity minus the asteroid's own | not bent | the physical difference, as Occult4 |
 | `owc` | 0.47 (G < 13) or 0.25 of infinity | as a source at infinity | empirical, see below |
 
-So the default leaves no deflection between star and asteroid, and only
-`occult` gives the physical geometry, the one Occult4 uses. The relative
+So `star`, the default up to 4.3.1, leaves no deflection between star and
+asteroid; only `occult`, the default now, gives the physical geometry, the one
+Occult4 uses. The `legacy` profile (`fit.profile`, `--fit-profile`) keeps
+`star`; a `star.light_deflection` key wins over either profile. The relative
 deflection is the star's minus the asteroid's: about 4 mas minus 0.7 mas at
 opposition, 2–4 mas 40° from the Sun: from a few tenths of a km to several km
 on the ground.
@@ -1237,7 +1241,7 @@ On the 95 OWC predictions of 1 December 2026 recomputed with the same JPL
 orbits, `occult` brings the median cross-track distance from OWC's path from
 0.27 to 0.11 km (87 events with OWC's own JPL solution; p90 from 1.07 to
 0.72 km). On 215 observed events of 2024–2026 within 90° of the Sun the
-chords favour `occult` over the default: the share of the `occult` shift that
+chords favour `occult` over `star`: the share of the `occult` shift that
 the chords want is +0.59 ± 0.27 (+0.74 ± 0.32 weighted), and the residuals do
 not grow. `owc` bends the star by the share of its deflection found in
 OccultWatcher's J2000 star records (93 OWC predictions): it reproduces those
@@ -1285,7 +1289,8 @@ The argument is a Gaia DR3 `source_id` (the whole archive row, with
 line, the local catalogue) or a CSV of `gaia_source` columns (every star of
 it). `--epoch` is the Julian Date (TDB) of the place; `--asteroid-distance`
 (AU) gives the star in km at the asteroid and is required by
-`light_deflection: differential`. The search is not run. For each star the
+`light_deflection: differential`; without it the `occult` deflection, which
+needs the asteroid, is shown as the star's own (`star`). The search is not run. For each star the
 program prints, and writes as JSON or XML:
 
 - identity and origin of the data;

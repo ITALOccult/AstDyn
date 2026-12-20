@@ -125,11 +125,20 @@ struct StarAnalysis {
 };
 
 /**
+ * @brief The options analyze() uses at @p epoch.
+ *
+ * Without the asteroid's distance the occult deflection, the star's minus the
+ * asteroid's, cannot be given: the star's own (star) is shown instead. The
+ * differential deflection throws std::invalid_argument without it.
+ */
+[[nodiscard]] StarAnalysisOptions options_at(const StarAnalysisOptions& options,
+                                             const AnalysisEpoch& epoch);
+
+/**
  * @brief Analyses @p record at @p epoch with @p options.
  *
  * Without the Earth's position (no ephemeris) the place is barycentric and
- * no correction is computed. The differential deflection needs the
- * asteroid's distance: std::invalid_argument without it.
+ * no correction is computed. The options used are options_at().
  */
 [[nodiscard]] StarAnalysis analyze(const StarRecord& record,
                                    const StarAnalysisOptions& options,

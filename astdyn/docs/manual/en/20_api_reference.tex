@@ -582,14 +582,14 @@ public:
 
 \subsection{astdyn::star::StarAnalysisOptions}
 
-The fields are read from the keys \texttt{star.*} by \texttt{star\_options\_from}; the defaults reproduce version 4.3.1.
+The fields are read from the keys \texttt{star.*} by \texttt{star\_options\_from}; the defaults reproduce version 4.3.1, except the light deflection, now \texttt{occult} (\texttt{star}, as in 4.3.1, with \texttt{fit.profile: legacy}).
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
 Field & Default & Meaning \\
 \midrule
-\texttt{light\_deflection} & \texttt{star} & \texttt{none}, \texttt{star}, \texttt{differential}, \texttt{owc}, \texttt{occult} \\
+\texttt{light\_deflection} & \texttt{occult} & \texttt{none}, \texttt{star}, \texttt{differential}, \texttt{owc}, \texttt{occult} \\
 \texttt{rotation\_correction} & true & Gaia bright-star frame, $G<13$ \\
 \texttt{diameter\_source} & \texttt{auto} & \texttt{csv}, \texttt{flame}, \texttt{gspphot}, \texttt{none} \\
 \texttt{inflate\_unreliable} & true & $f(G)$ on unreliable stars \\
@@ -599,7 +599,7 @@ Field & Default & Meaning \\
 \end{tabular}
 \end{center}
 
-The asteroid's geocentric place, from which the path is computed, carries the deflection of a source at infinity in every model but \texttt{occult}; the default \texttt{star} therefore leaves no deflection between star and asteroid. \texttt{occult} bends the star by its deflection minus the asteroid's own (ERFA \texttt{eraLd} for a source at the asteroid's distance) and leaves the asteroid undeflected, as Occult4 does: the physical relative geometry. On 95 OWC predictions it brings the median cross-track distance from OWC's path from 0.27 to 0.11~km (87 events with OWC's own JPL solution), and on 215 observed events within $90^\circ$ of the Sun the chords want $+0.59\pm0.27$ of its shift. The model \texttt{owc} bends the star by a share $a$ of its solar deflection, $a=0.47$ for $G<13$ and $a=0.25$ beyond: the least-squares fit of the J2000 star of 93 OccultWatcher predictions of 1 December 2026, made to compare with OWC's star records and not a geometry. The rotation is that of Cantat-Gaudin and Brandt~\cite{cantatgaudin2021}; on the same stars its fitted coefficient is $0.98\pm0.13$.
+The asteroid's geocentric place, from which the path is computed, carries the deflection of a source at infinity in every model but \texttt{occult}; \texttt{star}, the default up to 4.3.1, therefore leaves no deflection between star and asteroid. \texttt{occult} bends the star by its deflection minus the asteroid's own (ERFA \texttt{eraLd} for a source at the asteroid's distance) and leaves the asteroid undeflected, as Occult4 does: the physical relative geometry, and the default. Without the asteroid's distance \texttt{analyze} shows the star's own deflection instead. On 95 OWC predictions it brings the median cross-track distance from OWC's path from 0.27 to 0.11~km (87 events with OWC's own JPL solution), and on 215 observed events within $90^\circ$ of the Sun the chords want $+0.59\pm0.27$ of its shift. The model \texttt{owc} bends the star by a share $a$ of its solar deflection, $a=0.47$ for $G<13$ and $a=0.25$ beyond: the least-squares fit of the J2000 star of 93 OccultWatcher predictions of 1 December 2026, made to compare with OWC's star records and not a geometry. The rotation is that of Cantat-Gaudin and Brandt~\cite{cantatgaudin2021}; on the same stars its fitted coefficient is $0.98\pm0.13$.
 
 \subsection{Quality verdict and error inflation}
 

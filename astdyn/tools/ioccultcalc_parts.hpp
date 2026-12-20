@@ -9,6 +9,7 @@
 #include "astdyn/AstDyn.hpp"
 #include "astdyn/core/IOCConfig.hpp"
 #include "astdyn/pipeline/Pipeline.hpp"
+#include "astdyn/star/StarOptions.hpp"
 
 namespace ioccultcalc {
 
@@ -99,6 +100,11 @@ bool has_mpc_request(const CommandLine& cli);
 
 /// --analyze-star given: the star analysis replaces the search.
 [[nodiscard]] bool has_star_analysis_request(const CommandLine& cli);
+
+/// The keys star.* of --conf; the deflection follows --fit-profile when the
+/// file names neither the profile nor the deflection.
+[[nodiscard]] star::StarAnalysisOptions requested_star_options(
+    const CommandLine& cli);
 
 /// Analyses the stars of --analyze-star at --epoch (star::analyze), prints
 /// them and writes --json-output and --xml-output.

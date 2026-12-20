@@ -131,7 +131,7 @@ StarSelection requested_star_selection(const CommandLine& cli) {
     StarSelection stars = parse_star_selection(
         cli.vm.count("star") ? cli.vm["star"].as<std::string>() : "");
     stars.diameter_source =
-        star::star_options_from(cli.config).diameter_source;
+        requested_star_options(cli).diameter_source;
     return stars;
 }
 
@@ -152,6 +152,7 @@ int predicted_exit_code(const CommandLine& cli,
     if (has_star_analysis_request(cli))
         return star_analysis_exit_code(cli, session);
     apply_requested_fit_options(cli, session);
+    session.set_star_options(requested_star_options(cli));
     initialize_stars(stars, cli.config.get<std::string>(
                                 "catalog_config", kDefaultStarCatalogJson));
     const Targets targets = requested_targets(cli);

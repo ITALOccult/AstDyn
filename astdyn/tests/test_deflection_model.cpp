@@ -117,10 +117,10 @@ TEST(LightDeflectionModelTest, NamesOfTheConfigurationKey) {
                  std::invalid_argument);
 }
 
-TEST(LightDeflectionModelTest, DefaultIsTheStarAsBefore) {
+TEST(LightDeflectionModelTest, DefaultIsOccult) {
     EXPECT_EQ(astdyn::astrometry::OccultationConfig{}
                   .star_options.light_deflection,
-              LightDeflectionModel::star);
+              LightDeflectionModel::occult);
 }
 
 TEST(LightDeflectionModelTest, OwcModelBendsByOccultWatchersShare) {

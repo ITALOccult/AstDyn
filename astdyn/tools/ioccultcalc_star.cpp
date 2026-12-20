@@ -49,6 +49,13 @@ void write_reports(const CommandLine& cli,
 
 }  // namespace
 
+star::StarAnalysisOptions requested_star_options(const CommandLine& cli) {
+    core::IOCConfig config = cli.config;
+    if (cli.vm.count("fit-profile") && !config.has("fit.profile"))
+        config.set("fit.profile", cli.vm["fit-profile"].as<std::string>());
+    return star::star_options_from(config);
+}
+
 bool has_star_analysis_request(const CommandLine& cli) {
     return cli.vm.count("analyze-star") > 0;
 }
@@ -56,8 +63,9 @@ bool has_star_analysis_request(const CommandLine& cli) {
 int star_analysis_exit_code(const CommandLine& cli, Session& session) {
     const auto selection =
         parse_star_selection(cli.vm["analyze-star"].as<std::string>());
-    const auto options = star::star_options_from(cli.config);
     const auto epoch = requested_epoch(cli);
+    const auto options =
+        star::options_at(requested_star_options(cli), epoch);
     initialize_stars(selection, cli.config.get<std::string>(
                                     "catalog_config", kDefaultStarCatalogJson));
     const star::EphemerisStarDataProvider provider(

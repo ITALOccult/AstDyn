@@ -23,18 +23,6 @@ CatalogPlace catalog_place(const catalog::Star& star) {
             catalog_covariance(star)};
 }
 
-void require_distance_for_differential(const StarAnalysisOptions& options,
-                                       const AnalysisEpoch& epoch) {
-    const bool is_missing = epoch.asteroid_distance_au <= 0.0;
-    const auto model = options.light_deflection;
-    if ((model == LightDeflectionModel::differential ||
-         model == LightDeflectionModel::occult) &&
-        is_missing)
-        throw std::invalid_argument(
-            "star.light_deflection differential/occult needs the asteroid's "
-            "distance (--asteroid-distance)");
-}
-
 /// The star, when and how it is analysed.
 struct StarAtEpoch {
     const catalog::Star& star;
@@ -72,11 +60,24 @@ std::vector<CatalogComparison> comparisons_of(
 
 }  // namespace
 
+StarAnalysisOptions options_at(const StarAnalysisOptions& options,
+                               const AnalysisEpoch& epoch) {
+    if (epoch.asteroid_distance_au > 0.0) return options;
+    if (options.light_deflection == LightDeflectionModel::differential)
+        throw std::invalid_argument(
+            "star.light_deflection differential needs the asteroid's "
+            "distance (--asteroid-distance)");
+    StarAnalysisOptions used = options;
+    if (used.light_deflection == LightDeflectionModel::occult)
+        used.light_deflection = LightDeflectionModel::star;
+    return used;
+}
+
 StarAnalysis analyze(const StarRecord& record,
-                     const StarAnalysisOptions& options,
+                     const StarAnalysisOptions& requested_options,
                      const AnalysisEpoch& epoch,
                      const StarDataProvider& provider) {
-    require_distance_for_differential(options, epoch);
+    const auto options = options_at(requested_options, epoch);
     const catalog::Star star = provider.with_formal_errors(record.star);
     StarAnalysis analysis;
     analysis.identity = identity_of(record);

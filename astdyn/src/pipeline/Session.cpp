@@ -79,6 +79,12 @@ void Session::set_fit_options(const FitOptions& options) {
     engine_.set_config(config);
 }
 
+void Session::set_star_options(const star::StarAnalysisOptions& options) {
+    AstDynConfig config = engine_.config();
+    config.occultation_settings.star_options = options;
+    engine_.set_config(config);
+}
+
 std::string default_planetary_ephemeris_path() {
     const std::string home = io::home_directory();
     if (home.empty()) return {};

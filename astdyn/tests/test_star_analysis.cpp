@@ -82,14 +82,33 @@ TEST(StarOptionsTest, NamesRoundTripAndTyposThrow) {
     EXPECT_THROW((void)diameter_source_named("flam"), std::invalid_argument);
 }
 
-TEST(StarOptionsTest, DefaultsAreThoseOf431) {
+TEST(StarOptionsTest, DefaultsAreThoseOf431ButTheDeflection) {
     const StarAnalysisOptions options;
     EXPECT_TRUE(options.rotation_correction);
-    EXPECT_EQ(options.light_deflection, LightDeflectionModel::star);
+    EXPECT_EQ(options.light_deflection, LightDeflectionModel::occult);
     EXPECT_FALSE(options.gaia_error_inflation);
     EXPECT_TRUE(options.inflate_unreliable);
     EXPECT_EQ(options.diameter_source, DiameterSource::automatic);
     EXPECT_FALSE(options.catalog_comparison);
+}
+
+TEST(StarOptionsTest, LegacyProfileKeepsTheDeflectionOf431) {
+    const auto path = std::filesystem::temp_directory_path() / "star_prof.yaml";
+    core::IOCConfig config;
+    std::ofstream(path) << "fit:\n  profile: italoccult\n";
+    ASSERT_TRUE(config.load(path.string()));
+    EXPECT_EQ(star_options_from(config).light_deflection,
+              LightDeflectionModel::occult);
+    std::ofstream(path) << "fit:\n  profile: legacy\n";
+    ASSERT_TRUE(config.load(path.string()));
+    EXPECT_EQ(star_options_from(config).light_deflection,
+              LightDeflectionModel::star);
+    std::ofstream(path) << "fit:\n  profile: legacy\n"
+                           "star:\n  light_deflection: occult\n";
+    ASSERT_TRUE(config.load(path.string()));
+    EXPECT_EQ(star_options_from(config).light_deflection,
+              LightDeflectionModel::occult);
+    std::filesystem::remove(path);
 }
 
 TEST(StarOptionsTest, ConfigurationKeys) {
@@ -241,6 +260,16 @@ TEST(StarAnalysisTest, DifferentialNeedsTheAsteroidDistance) {
                  std::invalid_argument);
 }
 
+TEST(StarAnalysisTest, OccultWithoutTheAsteroidShowsTheStarsOwn) {
+    const AnalysisEpoch no_asteroid{EPOCH.t, 0.0};
+    EXPECT_EQ(options_at({}, no_asteroid).light_deflection,
+              LightDeflectionModel::star);
+    EXPECT_EQ(options_at({}, EPOCH).light_deflection,
+              LightDeflectionModel::occult);
+    EXPECT_NO_THROW((void)analyze({full_star(12.0, 1.0), "t"}, {}, no_asteroid,
+                                  FixedProvider(true)));
+}
+
 TEST(StarAnalysisTest, WithoutEphemerisThePlaceIsBarycentric) {
     const FixedProvider provider(false);
     const auto star = full_star(12.0, 1.0);
@@ -272,7 +301,7 @@ TEST(StarAnalysisReportTest, JsonAndXml) {
                 FixedProvider(true))};
     const auto json = nlohmann::json::parse(report_json({analyses, options}));
     EXPECT_EQ(json["stars"][0]["quality"]["verdict"], "good");
-    EXPECT_EQ(json["options"]["light_deflection"], "star");
+    EXPECT_EQ(json["options"]["light_deflection"], "occult");
     EXPECT_EQ(json["stars"][0]["position"]["corrections"].size(), 3u);
     const auto xml = report_xml({analyses, options});
     EXPECT_NE(xml.find("<StarAnalysis>"), std::string::npos);

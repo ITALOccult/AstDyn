@@ -22,6 +22,7 @@
 #include "astdyn/AstDynEngine.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
 #include "astdyn/pipeline/FitOptions.hpp"
+#include "astdyn/star/StarOptions.hpp"
 
 #include <memory>
 #include <optional>
@@ -79,6 +80,8 @@ public:
     [[nodiscard]] FitOptions fit_options() const {
         return fit_options_of(engine_.config());
     }
+    /// Replaces the corrections of the occulted star (keys star.*).
+    void set_star_options(const star::StarAnalysisOptions& options);
 
 private:
     AstDynEngine engine_;
