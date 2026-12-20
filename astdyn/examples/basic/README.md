@@ -21,4 +21,4 @@ observatory codes.
 Output measured on 2026-12-06 with de440s.bsp:
 
 - `astrometric_position .../9091.eq1 61200.0` gives RA 04 08 27.219808, Dec +19 29 31.753446. Horizons, from the JPL orbit, gives 04 08 27.220540, +19 29 31.75504. The 10.5 mas between them is the difference between the AstDyS and JPL orbits (validation, test C).
-- `fit_orbit .../420248.eq1 .../420248.rwo` uses 288 observations: RMS 0.353″, reduced χ² 0.595, 1σ position 87.3 km. It takes 38 s.
+- `fit_orbit .../420248.eq1 .../420248.rwo` uses 288 observations: RMS 0.352″, reduced χ² 0.694, 1σ position 188.1 km (measured again on 2026-12-20 with 4.4.0; 4.3.1 gives the same values, 188.0 km). It takes about 50 s.

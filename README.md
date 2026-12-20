@@ -84,6 +84,18 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
+### Checked on version 4.4.0
+
+Release build from scratch with tests and validation, then `ctest` with the external data
+installed and the frozen validation. The OWC events were run off line with the same input files
+as for 4.3.1.
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25 |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 572/572, none skipped | 166/166 PASS | profile `legacy`: XML identical to 4.3.1; profile `italoccult`: same fit as 4.3.1 ((9091) 3886 observations, RMS 0.331314″; (420248) 289 observations, RMS 0.339703″), path moved by +0.063 km and +0.020 s for (9091), −0.094 km and +0.009 s for (420248), from the `occult` light deflection and the RKF78 fit |
+| Linux (x86-64), Ubuntu 24.04 | GCC 13.3 | 572/572, none skipped | 166/166 PASS | from the AstDyS orbit, off line, without the fit: XML identical to macOS |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2 | verification pending | verification pending | verification pending |
+
 ### Checked on version 4.3.1
 
 Release build from scratch with tests and validation, then `ctest` with the external data
@@ -242,12 +254,22 @@ across the track and 6-7 km along it, with sigmas that contain the errors (jackk
 | `diffcorr.carpino_keeps_gaia` | `true` | `false` | — |
 | `diffcorr.group_weighting` | `off` | `off` | `k`, `k_block`, `k_block_bias` |
 | `diffcorr.gaia_fpr_cache` | `~/.ioccultcalc/gaia_fpr` | same | any directory |
+| `diffcorr.fit_rkf78` | `true`: RKF78, the integrator of the predictions | `false`: RK4, step 0.1 day | — |
+| `star.light_deflection` | `occult`, as Occult4 | `star`, as 4.3.1 | `none`, `differential`, `owc` |
 
 Without the Gaia FPR astrometry, which neither AstDyS nor the MPC distribute and JPL uses, the
 median cross-track error on the same events was 19.1 km instead of 1.0 km. Off line and with
 nothing cached the fit goes on without Gaia and says so. The C++ API holds the same choices in
 `astdyn::pipeline::FitOptions` ([`docs/API_PIPELINE.md`](docs/API_PIPELINE.md)); the manual
 explains each one ([§8.0](astdyn/docs/IOCCULTCALC_MANUAL.md#80-the-fit-profile-italoccult-default-and-legacy)).
+
+Since 4.4.0 the fit can also solve for the non-gravitational parameters A1, A2, A3
+(`diffcorr.nongrav_fit`), take the Occult4 occultations of the asteroid as astrometry
+(`diffcorr.occultations`), and publish the fitted orbits as `.eq1` files with a changelog
+(`--publish-orbits <dir>`). An orbit with fitted A_k has 28 or more `COV` values: readers that
+expect exactly 21, 4.3.1 included, refuse it. A fit that was asked for and failed ends the
+program with exit code 5, after the predictions made with the given orbit; exit code 4 means that
+Gaia FPR was required (`diffcorr.gaia_fpr_required`) and not available.
 
 ## Searching for occultations
 
