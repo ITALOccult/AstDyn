@@ -931,7 +931,14 @@ from the NEOCC orbit with A2 set to zero:
 |---|---|---|---|
 | (99942) Apophis | 9527 | −2.88 ± 0.21 | JPL −2.90 ± 0.02, NEOCC −2.90 |
 | (101955) Bennu | 603 | −2.81 ± 0.49 | NEOCC −4.60 ± 0.02 (with radar and OSIRIS-REx) |
-<!-- YARKO_ROWS -->
+| (1620) Geographos | 10913 | −0.32 ± 0.05 | JPL −0.37 ± 0.02 |
+| (3200) Phaethon | 9614 | −0.62 ± 0.06 | JPL −0.63 ± 0.01 |
+
+Phaethon, at 0.14 AU from the Sun at perihelion, needs `integrator.type:
+RKF78`: the default RK4 with a fixed step of 0.1 day puts it 4″ off its
+observations and the fit then returns A2 = +18.6, which only stands for the
+integration error. On main-belt asteroids the two integrators differ by at
+most 1.8 mas over a century of observations, 0.04 mas since 2025.
 
 ### 8.3nonies Occultations as astrometry
 
@@ -945,6 +952,15 @@ of stations or nights changes it. Events without astrometry (quality 5 and 6,
 no chord, primary not seen) are skipped. `diffcorr.occultations_before_mjd`
 keeps only the earlier ones. Off by default; when occultations are used the
 orbit becomes an ITALOccult one.
+
+Measured on the 23 events of the Occult4 bench that had earlier occultations
+of the same asteroid (172 in all), fitting the observations up to the day
+before with and without them, against the conjunction Occult4 observed: the
+median cross-track offset goes from 20.4 to 16.2 km, the along-track one from
+18.4 to 14.2 km; the cross-track offset is smaller on 16 events, larger on 1
+((954) Li, 3.5 km instead of 2.2) and unchanged on 6, whose earlier
+occultations carry no astrometry. Along the track (247) Eukrate and (5368)
+get worse, by 15 and 18 km.
 
 ### 8.4 Outlier rejection
 
