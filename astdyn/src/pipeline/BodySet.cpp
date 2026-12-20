@@ -1,5 +1,6 @@
 #include "astdyn/pipeline/BodySet.hpp"
 
+#include "astdyn/pipeline/OrbitNongrav.hpp"
 #include "astdyn/propagation/OrbitalElements.hpp"
 
 #include <stdexcept>
@@ -11,8 +12,9 @@ BodySet::BodySet(const AstDynConfig& engine_config, const TimeWindow& window)
 
 void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
                            const AsteroidPhysics& physics) {
+    const auto own_config = with_nongrav(ephemerides_.config(), orbit.nongrav);
     ephemerides_.add_asteroid(id, orbit.elements,
-                              {window_.start, window_.end});
+                              {window_.start, window_.end}, &own_config);
     PreparedBody body{id, physics, orbit.elements, std::nullopt,
                       orbit.covariance_au_day, orbit.source,
                       orbit.is_gaia_fpr_missing, orbit.fit};

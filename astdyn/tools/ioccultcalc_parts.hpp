@@ -8,6 +8,7 @@
 
 #include "astdyn/AstDyn.hpp"
 #include "astdyn/core/IOCConfig.hpp"
+#include "astdyn/pipeline/OrbitPublication.hpp"
 #include "astdyn/pipeline/Pipeline.hpp"
 #include "astdyn/star/StarOptions.hpp"
 
@@ -104,6 +105,14 @@ bool has_mpc_request(const CommandLine& cli);
 /// EXIT_FIT_FAILED off line when a requested fit failed for some asteroid
 /// (the prediction used the given orbit), else 0; the count goes to stderr.
 [[nodiscard]] int fit_failure_exit_code(const BodySet& bodies, bool is_offline);
+
+// --- ioccultcalc_publish.cpp ---
+/// --publish-orbits given: the orbits are fitted and written, no search.
+[[nodiscard]] bool has_publication_request(const CommandLine& cli);
+
+/// Fits and writes the orbits of --publish-orbits; EXIT_FIT_FAILED when a
+/// fit failed (nothing is written for that asteroid).
+int publication_exit_code(const CommandLine& cli, Session& session);
 
 /// The keys star.* of --conf; the deflection follows --fit-profile when the
 /// file names neither the profile nor the deflection.

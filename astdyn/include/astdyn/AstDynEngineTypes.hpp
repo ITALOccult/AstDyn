@@ -149,6 +149,15 @@ struct AstDynConfig {
     /// (diffcorr.carpino_keeps_gaia): their mas sigmas put ~430 of them over
     /// the threshold on (316) Goberta, and the track 53 km off.
     bool fit_carpino_keeps_gaia_fpr = true;
+    /// Asteroid~Observations.xml of Occult4 whose occultations join the fit
+    /// as astrometry (diffcorr.occultations); empty: none.
+    std::string fit_occultations_file;
+    /// Only occultations before this MJD (UTC) join it
+    /// (diffcorr.occultations_before_mjd); 0: all.
+    double fit_occultations_before_mjd = 0.0;
+    /// Non-gravitational A_k fitted with the orbit (diffcorr.nongrav_fit:
+    /// none, a2, a1a2, a1a2a3): 1, 2, 3 for A1, A2, A3; empty: none.
+    std::vector<int> fit_nongrav_parameters;
     /// Table of the TESS sector biases removed from the C57 observations
     /// before the fit (diffcorr.tess_sector_bias); empty: none.
     std::string fit_tess_sector_bias_file;
@@ -240,6 +249,11 @@ struct OrbitDeterminationResult {
     int num_iterations = 0;            ///< Number of DC iterations
     bool converged = false;            ///< Convergence flag
     std::string exit_reason;  ///< Motivo dell'uscita dal ciclo di correzione
+    /// A1, A2, A3 [au/day^2] the orbit was fitted with (fitted or given).
+    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
+    /// With fitted A_k (fit_nongrav_parameters): covariance of the state,
+    /// as @c covariance, and of the fitted A_k [au/day^2].
+    Eigen::MatrixXd nongrav_covariance;
 };
 
 /**

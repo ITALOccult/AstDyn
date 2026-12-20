@@ -58,6 +58,9 @@ add_executable(astdyn_unit_tests
     test_star_diameter.cpp
     test_star_analysis.cpp
     test_gaia_fpr_missing.cpp
+    test_orbit_publication.cpp
+    test_rwo_version3.cpp
+    test_occult4_astrometry.cpp
     test_pipeline.cpp
     test_satellite_search_region.cpp
     test_multibody_propagator.cpp

@@ -32,6 +32,12 @@ inline constexpr int EXIT_OFFLINE_REFUSED = 3;
 inline constexpr int EXIT_GAIA_FPR_MISSING = 4;
 /// Off line, a requested orbit fit failed and the given orbit was used.
 inline constexpr int EXIT_FIT_FAILED = 5;
+
+/// Room for an ISO 8601 date and time.
+inline constexpr int TIME_TEXT_SIZE = 32;
+
+/// Julian Date of 1970-01-01T00:00 UTC, the origin of std::time.
+inline constexpr double UNIX_EPOCH_JD = 2440587.5;
 /// JSON warning of an orbit fitted without the Gaia FPR it wanted.
 inline constexpr const char* GAIA_FPR_MISSING_WARNING = "gaia_fpr_missing";
 

@@ -116,7 +116,11 @@ void add_mpc_options(po::options_description& desc) {
         "update-observatories",
         po::value<std::string>()->implicit_value(OBSERVATORIES_FILE),
         "download the MPC observatory codes to this file (default "
-        "~/.ioccultcalc/observatories/ObsCodes.txt) and stop");
+        "~/.ioccultcalc/observatories/ObsCodes.txt) and stop")(
+        "publish-orbits", po::value<std::string>(),
+        "fit every --asteroid to its observations (diffcorr.*, "
+        "objects.observations_dir) and write <directory>/<id>.eq1 with "
+        "covariance, and a line in <id>.changelog; no search");
 }
 
 void add_star_analysis_options(po::options_description& desc) {

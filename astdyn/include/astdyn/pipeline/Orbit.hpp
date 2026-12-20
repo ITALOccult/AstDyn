@@ -38,6 +38,16 @@ using KeplerianElements = physics::KeplerianStateTyped<core::ECLIPJ2000>;
 inline constexpr const char* DEFAULT_ORBIT_SOURCE = "AstDyn";
 inline constexpr const char* ITALOCCULT_ORBIT_SOURCE = "ITALOccult";
 
+/// Non-gravitational acceleration of an orbit, in the Marsden form of
+/// PropagatorSettings: a = g(r) (A1 r + A2 t + A3 n).
+struct NongravParameters {
+    Eigen::Vector3d a_au_d2 = Eigen::Vector3d::Zero();  ///< A1, A2, A3
+    std::vector<int> fitted;  ///< which A_k were fitted (1, 2, 3)
+    /// With fitted A_k: covariance of the Cartesian state (AU, AU/day, as
+    /// covariance_au_day) and of the fitted A_k [au/day^2], in this order.
+    Eigen::MatrixXd covariance;
+};
+
 /// Orbit of one asteroid and what came with it.
 struct LoadedOrbit {
     KeplerianElements elements;
@@ -50,6 +60,9 @@ struct LoadedOrbit {
     bool is_gaia_fpr_missing = false;
     /// What the orbit fit did (its source field is left empty: see source).
     astrometry::OrbitUsed fit;
+    /// Yarkovsky A2 of an OrbFit file (NGR) or the A_k of our fit; absent:
+    /// the orbit has no non-gravitational acceleration.
+    std::optional<NongravParameters> nongrav;
 };
 
 /**
@@ -67,6 +80,9 @@ struct LoadedOrbit {
  * gives it.
  */
 [[nodiscard]] astdyn::Matrix6d eq1_cartesian_covariance(io::AstDysOrbit orbit);
+
+/// d(Cartesian AU, AU/day) / d(.eq1 elements: a AU, lambda deg) at @p orbit.
+[[nodiscard]] astdyn::Matrix6d eq1_cartesian_jacobian(io::AstDysOrbit orbit);
 
 /// Where local orbits are found: one .eq1 for a single asteroid, or
 /// <dir>/<id>.eq1.

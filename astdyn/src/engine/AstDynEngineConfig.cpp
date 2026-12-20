@@ -114,6 +114,15 @@ void load_covariance_and_rejection(const core::IOCConfig& ioc,
                 ioc.get<std::string>("diffcorr.covariance", ""));
     c.fit_jackknife_min_groups = ioc.get<int>("diffcorr.jackknife_min_groups",
                                               c.fit_jackknife_min_groups);
+    c.fit_occultations_file = ioc.get<std::string>(
+        "diffcorr.occultations", c.fit_occultations_file);
+    c.fit_occultations_before_mjd = ioc.get<double>(
+        "diffcorr.occultations_before_mjd", c.fit_occultations_before_mjd);
+    if (ioc.has("diffcorr.nongrav_fit"))
+        c.fit_nongrav_parameters =
+            orbit_determination::differential_correction::
+                nongrav_parameters_named(
+            ioc.get<std::string>("diffcorr.nongrav_fit", ""));
 }
 
 /// Sigmas, debiasing, rejection and covariance of the fit (diffcorr.*).

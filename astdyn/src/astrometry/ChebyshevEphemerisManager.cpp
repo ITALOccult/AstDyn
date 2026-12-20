@@ -11,9 +11,9 @@ namespace astdyn::astrometry {
 void ChebyshevEphemerisManager::add_asteroid(
     const std::string& id,
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-    const ChebyshevWindow& window) {
+    const ChebyshevWindow& window, const AstDynConfig* own_config) {
     ephemerides_[id] = std::make_unique<AsteroidChebyshevEphemeris>(
-        initial_elements, window, config_);
+        initial_elements, window, own_config ? *own_config : config_);
 }
 
 void ChebyshevEphemerisManager::add_system_body(

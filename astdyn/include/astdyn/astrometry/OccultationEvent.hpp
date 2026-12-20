@@ -44,6 +44,8 @@ struct OrbitUsed {
     bool is_fitted = false;          ///< the fit replaced the given orbit
     bool has_gaia_fpr = false;       ///< the fit used Gaia FPR observations
     int observation_count = 0;       ///< observations of the fit
+    int rejected_count = 0;          ///< of which set aside as outliers
+    double rms_arcsec = 0.0;         ///< RMS of the fit residuals
     std::string fit_failure;         ///< why the fit was not used, or empty
 };
 

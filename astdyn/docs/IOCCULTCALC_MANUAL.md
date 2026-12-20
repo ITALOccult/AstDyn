@@ -222,6 +222,7 @@ ioccultcalc --conf vesta.yaml
 | `--off-line-mode` | never go online (§3bis) |
 | `--download-observations <dir>` | save the MPC observations of every `--asteroid` in `<dir>/<id>.mpc`, their ADES uncertainties in `<dir>/<id>.rms`, and stop (§8.5) |
 | `--observations-since <date>` | with `--download-observations`: only those made since this date (YYYY-MM-DD, UTC) |
+| `--publish-orbits <dir>` | fit every `--asteroid` and write `<dir>/<id>.eq1` with covariance and a line of `<dir>/<id>.changelog`, and stop (§8.5) |
 | `--update-observatories[=<file>]` | update the MPC observatory codes and stop (§2.2) |
 | `--fit-profile <name>` | every choice of the orbit fit: `italoccult` (default) or `legacy` (§8.0) |
 | `--gaia-fpr`, `--night-weighting`, `--station-floor`, `--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`, `--outlier-rejection`, `--carpino-keeps-gaia`, `--group-weighting`, `--gaia-fpr-cache` | one choice of the fit each, as the `diffcorr.*` key of the same name (`--fit-covariance`: `diffcorr.covariance`, since `--covariance` is the covariance file) (§8.0) |
@@ -903,6 +904,48 @@ On (3930) Vasilev the fitted orbit with the 472 FPR observations agrees with
 JPL#64 to ≤ 9 km on the shadow plane over 2026–2027; without them it is 37 km
 away, and the published AstDyS orbit 55 km.
 
+### 8.3octies Yarkovsky parameters in the fit
+
+`diffcorr.nongrav_fit` (`none` by default) adds non-gravitational parameters
+to the six elements of the fit: `a2` the transverse A2 (Yarkovsky), `a1a2`
+also the radial A1, `a1a2a3` also the normal A3. The model is the one of
+JPL and OrbFit, an acceleration A_k·(1 AU/r)² along the radial, transverse and
+normal directions. The partials of the residuals with respect to A_k are
+central finite differences, the A_k are solved for with the elements, and the
+covariance becomes 7×7 to 9×9.
+
+An orbit file that already carries A2 (the OrbFit records `LSP` and `NGR`, as
+in the NEOCC files of the near-Earth asteroids) is propagated with it, fitted
+or not. The fitted values are printed (`[fit] 99942: A2 = … au/d^2`) and, with
+`--publish-orbits` (§8.5), written to the `.eq1` in the same records, with the
+whole covariance in its `COV` lines (28 values for A2).
+
+> Readers that expect exactly 21 `COV` values, the 4.3.1 one included, refuse
+> such a file. Without `diffcorr.nongrav_fit` the published files are the usual
+> 6×6 ones (`LSP 0 0 6`), which every version reads.
+
+Measured on the NEOCC observations (`.rwo` version 3, read as such), starting
+from the NEOCC orbit with A2 set to zero:
+
+| asteroid | observations | fitted A2 (10⁻¹⁴ au/d²) | reference |
+|---|---|---|---|
+| (99942) Apophis | 9527 | −2.88 ± 0.21 | JPL −2.90 ± 0.02, NEOCC −2.90 |
+| (101955) Bennu | 603 | −2.81 ± 0.49 | NEOCC −4.60 ± 0.02 (with radar and OSIRIS-REx) |
+<!-- YARKO_ROWS -->
+
+### 8.3nonies Occultations as astrometry
+
+`diffcorr.occultations` names Occult4's `Asteroid~Observations.xml`. Each
+occultation of the asteroid with a fitted shape becomes one geocentric
+observation (code `244`) at its reference time: the position of the star of
+the event (ICRS at the date, with proper motion and parallax) plus the offsets
+of the asteroid's centre fitted by Occult4. Its sigma is the uncertainty of
+those offsets and of the star in quadrature, at least 1 mas, and no weighting
+of stations or nights changes it. Events without astrometry (quality 5 and 6,
+no chord, primary not seen) are skipped. `diffcorr.occultations_before_mjd`
+keeps only the earlier ones. Off by default; when occultations are used the
+orbit becomes an ITALOccult one.
+
 ### 8.4 Outlier rejection
 
 With `diffcorr.outlier_rejection: ramp` (profile `legacy`; the default is
@@ -1056,6 +1099,41 @@ from JPL's (median) and share within 1σ:
 On the 5 events where the AstDyS orbit is farthest from JPL's (median 239 km) the
 table × 3 gives 65 km, the 0.5″ default 48 km. The table stays off by default until it
 is measured on all the OWC events.
+
+#### Publishing the ITALOccult orbits
+
+`--publish-orbits <dir>` fits each `--asteroid` (list or range) to its
+observations, with the same keys as a prediction (`diffcorr.*`,
+`objects.observations_dir`, `fit.profile`), writes `<dir>/<id>.eq1` and adds a
+line to `<dir>/<id>.changelog`; it searches for no event.
+
+```bash
+ioccultcalc --conf fit.json --asteroid 9091,3451 --publish-orbits ~/orbits
+```
+
+The `.eq1` is the OEF2.0 file of AstDyS (`EQU`, `MJD`, `MAG`, 21 `COV`
+values: the covariance of the equinoctial elements), with two comment lines:
+
+```
+! ITALOccult orbit, fitted 2026-12-20T06:45Z (fit.profile italoccult)
+! observations 3886, rejected 63, RMS 0.331 arcsec, Gaia FPR yes
+```
+
+`--eq1` reads it back as any AstDyS file, and the outputs name its source
+`ITALOccult`. Written and read back, it gives the prediction of the orbit in
+memory: for (9091) on 2026-12-25 the track moves by 1 cm and the time by less
+than 0.01 s, the error ellipse is the same to 10 digits.
+
+Each line of the changelog gives the date, the profile and the fit, then how far
+the new orbit is from the one the folder held before, at the new epoch: position
+(km and in units of the new 1σ), velocity, semimajor axis and mean longitude:
+
+```
+2026-12-20T06:52Z  italoccult  observations 3886, rejected 63, RMS 0.331 arcsec, Gaia FPR yes  change 0.0 km, 0.00 mm/s (0.0 sigma); a +0.000 km, lambda +0.00 mas
+```
+
+An asteroid whose fit fails gets no file (the previous one stays); the
+program goes on with the others and exits with code 5.
 
 ---
 

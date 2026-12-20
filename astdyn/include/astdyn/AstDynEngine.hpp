@@ -170,6 +170,8 @@ private:
     std::vector<orbit_determination::ObservationResidual>
     residuals_in_frame();
     orbit_determination::DifferentialCorrectorSettings fit_settings() const;
+    void set_nongrav_fit(
+        orbit_determination::DifferentialCorrectorSettings& dc) const;
     std::vector<observations::OpticalObservation> observations_in_window()
         const;
     std::vector<observations::OpticalObservation> fit_observations(

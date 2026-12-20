@@ -73,7 +73,31 @@ struct RwoStream {
     std::vector<OpticalObservation> observations;
     std::optional<OpticalObservation> pending;
     int line_num = 0;
+    int version = 0;  ///< of the header; 0 before it
 };
+
+/// The version of a "version = N" header line, else @p current.
+int version_in(const std::string& line, int current) {
+    std::istringstream fields(line);
+    std::string key, equals;
+    int version = 0;
+    if (fields >> key >> equals >> version && key == "version") return version;
+    return current;
+}
+
+/// A record of version 3 with the three extra designation columns taken
+/// out, so that it reads as version 2.
+std::string as_version2(const std::string& line, int version) {
+    const bool is_wide = version >= RWO_WIDE_DESIGNATION_VERSION &&
+                         line.size() > RWO_TYPE_COLUMN + RWO_DESIGNATION_EXTRA;
+    if (!is_wide ||
+        line.compare(RWO_TYPE_COLUMN, RWO_DESIGNATION_EXTRA,
+                     std::string(RWO_DESIGNATION_EXTRA, ' ')) != 0)
+        return line;
+    std::string narrowed = line;
+    narrowed.erase(RWO_TYPE_COLUMN, RWO_DESIGNATION_EXTRA);
+    return narrowed;
+}
 
 void attach_observer(RwoStream& stream, const std::string& line) {
     if (stream.pending) {
@@ -119,6 +143,8 @@ std::vector<OpticalObservation> RWOReader::readStream(std::istream& stream) {
     std::string line;
     while (std::getline(stream, line)) {
         rwo.line_num++;
+        rwo.version = version_in(line, rwo.version);
+        line = as_version2(line, rwo.version);
         if (is_header_or_comment(line)) continue;
         if (rwo_observer::is_observer_line(line)) {
             attach_observer(rwo, line);

@@ -25,13 +25,17 @@ class ChebyshevEphemerisManager {
 public:
     ChebyshevEphemerisManager(const AstDynConfig& config) : config_(config) {}
 
+    /// The configuration every body is propagated with, unless its own.
+    const AstDynConfig& config() const { return config_; }
+
     /**
      * @brief Add an asteroid to the managed list using Keplerian elements.
      */
     void add_asteroid(
         const std::string& id,
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_elements,
-        const ChebyshevWindow& window);
+        const ChebyshevWindow& window,
+        const AstDynConfig* own_config = nullptr);
 
     /**
      * @brief Add a body from an SPK file.

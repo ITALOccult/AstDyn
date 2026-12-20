@@ -153,6 +153,8 @@ int predicted_exit_code(const CommandLine& cli,
         return star_analysis_exit_code(cli, session);
     apply_requested_fit_options(cli, session);
     session.set_star_options(requested_star_options(cli));
+    if (has_publication_request(cli))
+        return publication_exit_code(cli, session);
     initialize_stars(stars, cli.config.get<std::string>(
                                 "catalog_config", kDefaultStarCatalogJson));
     const Targets targets = requested_targets(cli);

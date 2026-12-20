@@ -9,6 +9,8 @@
 #include "astdyn/core/IOCConfig.hpp"
 #include "astdyn/core/physics_types.hpp"
 
+#include <Eigen/Dense>
+#include <functional>
 #include <vector>
 
 namespace astdyn::orbit_determination {
@@ -49,6 +51,13 @@ struct DifferentialCorrectorSettings {
     std::vector<BlockVariance> block_variances;
     /// TESS sectors with an (RA, Dec) bias fitted with the orbit.
     int bias_groups = 0;
+    /// Non-gravitational A_k fitted with the orbit (1, 2, 3: A1, A2, A3 of
+    /// PropagatorSettings), after the sector biases; empty: none.
+    std::vector<int> nongrav_parameters;
+    /// A1, A2, A3 [au/day^2] the fit starts from.
+    Eigen::Vector3d nongrav_initial_au_d2 = Eigen::Vector3d::Zero();
+    /// Makes the propagation of the fit use the given A1, A2, A3.
+    std::function<void(const Eigen::Vector3d&)> apply_nongrav;
     /// Rejection on the chi-square of each observation, with recovery
     /// (Carpino et al. 2003), in place of the ramp.
     bool carpino_rejection = false;

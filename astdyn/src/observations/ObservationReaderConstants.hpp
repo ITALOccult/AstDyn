@@ -92,6 +92,10 @@ inline constexpr double M_PER_KM = 1000.0;
 /// OrbFit .rwo records (Fortran FORMAT 110, 120, 521).
 inline constexpr std::size_t RWO_MIN_RECORD_LENGTH = 150;
 inline constexpr std::size_t RWO_TYPE_COLUMN = 11;
+/// From version 3 of the .rwo (OrbFit 5, ESA NEOCC) the designation is
+/// three columns wider; every later column moves by as much.
+inline constexpr int RWO_WIDE_DESIGNATION_VERSION = 3;
+inline constexpr std::size_t RWO_DESIGNATION_EXTRA = 3;
 inline constexpr std::size_t RWO_SATELLITE_FLAG_COLUMN = 13;
 inline constexpr Column RWO_DESIGNATION{1, 9};
 inline constexpr Column RWO_DATE{17, 21};

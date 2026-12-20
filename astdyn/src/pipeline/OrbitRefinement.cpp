@@ -6,6 +6,7 @@
 #include "OrbitRefinementConstants.hpp"
 #include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
+#include "astdyn/pipeline/OrbitNongrav.hpp"
 
 #include "astdyn/coordinates/EquinoctialElements.hpp"
 #include "astdyn/core/Constants.hpp"
@@ -36,11 +37,13 @@ struct FitObservations {
     Observations all;
     std::size_t newer_than_rwo_count = 0;
     std::size_t gaia_fpr_count = 0;
+    std::size_t occultation_count = 0;
     bool is_gaia_fpr_missing = false;
 
     /// Observations AstDyS did not fit: the orbit is then ours.
     [[nodiscard]] bool has_data_beyond_astdys() const {
-        return newer_than_rwo_count > 0 || gaia_fpr_count > 0;
+        return newer_than_rwo_count > 0 || gaia_fpr_count > 0 ||
+               occultation_count > 0;
     }
 };
 
@@ -79,6 +82,8 @@ FitObservations read_fit_observations(const std::string& rwo_file,
     const auto gaia = gaia_fpr::merge(rwo_file, config, observations.all);
     observations.gaia_fpr_count = gaia.added_count;
     observations.is_gaia_fpr_missing = gaia.is_missing;
+    observations.occultation_count =
+        add_occultations(rwo_file, config, observations.all);
     return observations;
 }
 
@@ -120,7 +125,7 @@ OrbitDeterminationResult fit_to_observations(
     const LoadedOrbit& orbit, const Observations& observations,
     const AstDynConfig& engine_config) {
     AstDynEngine fitter;
-    AstDynConfig config = engine_config;
+    AstDynConfig config = with_nongrav(engine_config, orbit.nongrav);
     config.verbose = false;
     fitter.set_config(config);
     fitter.set_initial_orbit(orbit.elements);
@@ -153,6 +158,8 @@ LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
     refined.fit.is_fitted = true;
     refined.fit.has_gaia_fpr = observations.gaia_fpr_count > 0;
     refined.fit.observation_count = outcome.num_observations;
+    refined.fit.rejected_count = outcome.num_rejected;
+    refined.fit.rms_arcsec = outcome.rms_total_arcsec;
     return refined;
 }
 
@@ -173,7 +180,9 @@ LoadedOrbit fitted_or_given_orbit(const LoadedOrbit& orbit,
             return given_orbit(orbit, name, "NON convergente",
                                outcome.exit_reason);
         report_fit(name, outcome, fit_covariance(outcome).has_value());
-        return refined_orbit(outcome, orbit, observations);
+        return with_fitted_nongrav(
+            refined_orbit(outcome, orbit, observations), outcome,
+            engine_config.fit_nongrav_parameters, name);
     } catch (const gaia_fpr::MissingGaiaFprError&) {
         throw;
     } catch (const std::exception& e) {
