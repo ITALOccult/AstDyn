@@ -94,7 +94,7 @@ as for 4.3.1.
 |---|---|---|---|---|
 | macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 572/572, none skipped | 166/166 PASS | profile `legacy`: XML identical to 4.3.1; profile `italoccult`: same fit as 4.3.1 ((9091) 3886 observations, RMS 0.331314″; (420248) 289 observations, RMS 0.339703″), path moved by +0.063 km and +0.020 s for (9091), −0.094 km and +0.009 s for (420248), from the `occult` light deflection and the RKF78 fit |
 | Linux (x86-64), Ubuntu 24.04 | GCC 13.3 | 572/572, none skipped | 166/166 PASS | from the AstDyS orbit, off line, without the fit: XML identical to macOS |
-| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2 | verification pending | verification pending | verification pending |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2 | 572/572, 2 POSIX socket tests skipped | 166/166 PASS | with the fit: (9091) and (420248) fits identical to macOS; XML not compared line by line with macOS |
 
 ### Checked on version 4.3.1
 
