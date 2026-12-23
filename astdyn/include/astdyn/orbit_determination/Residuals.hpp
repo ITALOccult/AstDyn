@@ -137,6 +137,16 @@ struct ApparentPlace {
     astrometry::Declination dec;
 };
 
+struct Topocentric;
+
+/**
+ * @brief Whether @p obs comes from the Gaia sso_observation table, whose
+ *        positions still carry the deflection by the Sun (Gaia data model:
+ *        "not for relativistic light deflection").
+ */
+[[nodiscard]] bool is_gaia_astrometry(
+    const observations::OpticalObservation& obs);
+
 /**
  * @brief Residual calculator for orbit determination
  *
@@ -232,6 +242,15 @@ public:
     void set_light_deflection(bool enable) { light_deflection_ = enable; }
 
     /**
+     * @brief Enable/disable the solar light deflection, for the asteroid at
+     *        its finite distance, of the Gaia observations alone
+     *        (is_gaia_astrometry()).
+     */
+    void set_gaia_light_deflection(bool enable) {
+        gaia_light_deflection_ = enable;
+    }
+
+    /**
      * @brief Get observer position at observation time
      *
      * @param obs Observation with time and observatory code
@@ -266,6 +285,14 @@ private:
                              time::EpochTDB t_obs) const;
 
     /**
+     * @brief Topocentric direction in the frame @p obs is reduced to: bent by
+     *        the Sun for Gaia, when that correction is on.
+     */
+    Eigen::Vector3d observed_direction(
+        const astdyn::observations::OpticalObservation& obs,
+        const Topocentric& topocentric, const GcrfPlace& observer) const;
+
+    /**
      * @brief RA/Dec of a topocentric unit vector, with the optional light
      *        deflection and stellar aberration.
      */
@@ -285,6 +312,7 @@ private:
     bool light_time_correction_ = true;
     bool aberration_correction_ = false;
     bool light_deflection_ = false;
+    bool gaia_light_deflection_ = false;
 };
 
 }  // namespace astdyn::orbit_determination

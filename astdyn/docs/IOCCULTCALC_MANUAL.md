@@ -606,6 +606,7 @@ diffcorr:
 | covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
 | outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
+| Sun's deflection of the Gaia positions | `diffcorr.gaia_light_deflection` | `true` (§8.3bis) | `false` |
 | light deflection of the star (§9bis) | `star.light_deflection` | `occult` | `star` (4.3.1) |
 | group weights | `diffcorr.group_weighting` | `off` | `off` |
 | integrator of the fit | `diffcorr.fit_rkf78` | `true`: RKF78 at `integrator.tolerance`, as the predictions (§8.3octies) | `false`: `integrator.type` (RK4, fixed step 0.1 day) |
@@ -614,7 +615,8 @@ On the command line `--fit-profile italoccult|legacy` and one option per key
 (`--gaia-fpr`, `--night-weighting`, `--station-floor on|off`,
 `--station-weight-min`,
 `--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`,
-`--outlier-rejection`, `--carpino-keeps-gaia on|off`, `--group-weighting`,
+`--outlier-rejection`, `--carpino-keeps-gaia on|off`,
+`--gaia-light-deflection on|off`, `--group-weighting`,
 `--gaia-fpr-cache`) do the same; as for every option, a key set in the
 configuration file wins over the command line.
 
@@ -900,6 +902,13 @@ is reduced from Gaia's own position, with its full (α*, δ) covariance: a trans
 measures to ~2 mas along the scan and ~500 mas across it, a correlation of
 −0.99999 that independent sigmas would throw away. The systematic error, common
 to the ~8 CCD observations of a transit, is counted once per transit.
+
+`diffcorr.gaia_light_deflection` (true by default, false in `legacy`) bends the
+computed Gaia positions by the Sun, for the asteroid at its finite distance
+(ERFA's `eraLd`). Gaia publishes the positions of asteroids corrected for
+aberration but not for light deflection; positions from the ground, measured
+against stars that are bent too, are left as they are. It is ~4 mas on each
+Gaia position.
 
 `diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
 each FPR sigma that fraction of the apparent diameter of the asteroid at the
@@ -1687,6 +1696,7 @@ and a courtesy delay between requests.
 | `station_sigmas` | string | astdys | a priori sigmas: `astdys` (.rwo) or `veres2017` (JPL) (§8.3septies) |
 | `outlier_rejection` | string | carpino | `ramp` or `carpino` (§8.3septies) |
 | `carpino_keeps_gaia` | bool | true | the Carpino rejection never sets aside Gaia FPR (§8.3septies) |
+| `gaia_light_deflection` | bool | true | the Sun's deflection of the computed Gaia positions (§8.3bis) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 

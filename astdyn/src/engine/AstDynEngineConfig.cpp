@@ -95,6 +95,8 @@ void load_gaia_fpr_options(const core::IOCConfig& ioc, AstDynConfig& c) {
             ioc.get<std::string>("diffcorr.gaia_fpr", ""));
     c.fit_gaia_fpr_cache_dir = ioc.get<std::string>(
         "diffcorr.gaia_fpr_cache", c.fit_gaia_fpr_cache_dir);
+    c.fit_gaia_light_deflection = ioc.get<bool>(
+        "diffcorr.gaia_light_deflection", c.fit_gaia_light_deflection);
     c.fit_gaia_fpr_required = ioc.get<bool>("diffcorr.gaia_fpr_required",
                                             c.fit_gaia_fpr_required);
 }

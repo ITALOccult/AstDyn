@@ -13,6 +13,7 @@ void copy_weights_and_sources(const FitOptions& o, AstDynConfig& c) {
     c.fit_profile = o.profile;
     c.fit_gaia_fpr = o.gaia_fpr.source;
     c.fit_gaia_fpr_cache_dir = o.gaia_fpr.cache_dir;
+    c.fit_gaia_light_deflection = o.gaia_fpr.has_light_deflection;
     c.fit_night_weighting = o.weights.night_weighting;
     c.fit_station_floor = o.weights.has_station_floor;
     c.fit_group_weighting = o.weights.group_weighting;
@@ -46,7 +47,8 @@ FitOptions FitOptions::of(FitProfile profile) {
 FitOptions fit_options_of(const AstDynConfig& c) {
     FitOptions o;
     o.profile = c.fit_profile;
-    o.gaia_fpr = {c.fit_gaia_fpr, c.fit_gaia_fpr_cache_dir};
+    o.gaia_fpr = {c.fit_gaia_fpr, c.fit_gaia_fpr_cache_dir,
+                  c.fit_gaia_light_deflection};
     o.weights = {c.fit_night_weighting, c.fit_station_floor,
                  c.fit_group_weighting, c.fit_station_weight_min};
     o.debiasing = {c.fit_catalog_debiasing, c.fit_catalog_debiasing_file};

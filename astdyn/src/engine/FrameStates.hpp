@@ -1,8 +1,10 @@
 #pragma once
-/// The ecliptic state of an orbit in the frame the propagator integrates in.
+/// The ecliptic state of an orbit in the frame the propagator integrates in,
+/// and the corrections of the places computed from it.
 
 #include <type_traits>
 
+#include "astdyn/AstDynEngineTypes.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/core/physics_state.hpp"
 
@@ -22,6 +24,14 @@ inline physics::CartesianStateTyped<Frame> state_in_frame(
         return physics::CartesianStateTyped<Frame>(s.epoch, pos_f, vel_f,
                                                    s.gm);
     }
+}
+
+/// Astrometric places, as the observations are published: no annual aberration
+/// (~20" on every residual), the Sun's deflection only for Gaia.
+template <typename Fitter>
+void use_astrometric_places(Fitter& fitter, const AstDynConfig& config) {
+    fitter.set_corrections(false, config.light_time_correction);
+    fitter.set_gaia_light_deflection(config.fit_gaia_light_deflection);
 }
 
 }  // namespace astdyn

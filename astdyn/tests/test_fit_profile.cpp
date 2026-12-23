@@ -87,7 +87,8 @@ bool same_fit_choices(const AstDynConfig& a, const AstDynConfig& b) {
            a.fit_carpino_keeps_gaia_fpr == b.fit_carpino_keeps_gaia_fpr &&
            a.fit_catalog_debiasing == b.fit_catalog_debiasing &&
            a.fit_station_weight_min == b.fit_station_weight_min &&
-           a.fit_rkf78 == b.fit_rkf78;
+           a.fit_rkf78 == b.fit_rkf78 &&
+           a.fit_gaia_light_deflection == b.fit_gaia_light_deflection;
 }
 
 OpticalObservation gaia_observation_at(double mjd) {
@@ -112,6 +113,7 @@ TEST(FitProfile, DefaultConfigurationIsTheItaloccultProfile) {
     EXPECT_TRUE(AstDynConfig{}.fit_jackknife_covariance);
     EXPECT_TRUE(AstDynConfig{}.fit_carpino_keeps_gaia_fpr);
     EXPECT_TRUE(AstDynConfig{}.fit_rkf78);
+    EXPECT_TRUE(AstDynConfig{}.fit_gaia_light_deflection);
 }
 
 TEST(FitProfile, LegacyIsTheFitOfRelease421) {
@@ -122,6 +124,7 @@ TEST(FitProfile, LegacyIsTheFitOfRelease421) {
     EXPECT_EQ(config.fit_group_weighting, GroupWeightingMode::OFF);
     EXPECT_EQ(config.fit_catalog_debiasing, CatalogDebiasing::FCCT14);
     EXPECT_FALSE(config.fit_jackknife_covariance);
+    EXPECT_FALSE(config.fit_gaia_light_deflection);
     EXPECT_FALSE(config.fit_carpino_rejection);
     EXPECT_EQ(config.fit_station_weight_min,
               orbit_determination::STATION_FACTOR_MIN_LEGACY);
@@ -206,6 +209,11 @@ TEST(FitKeys, OutlierRejection) {
 TEST(FitKeys, CarpinoKeepsGaia) {
     EXPECT_FALSE(config_from(R"(,"carpino_keeps_gaia":false)")
                      .fit_carpino_keeps_gaia_fpr);
+}
+
+TEST(FitKeys, GaiaLightDeflection) {
+    EXPECT_FALSE(config_from(R"(,"gaia_light_deflection":false)")
+                     .fit_gaia_light_deflection);
 }
 
 TEST(FitKeys, GroupWeighting) {

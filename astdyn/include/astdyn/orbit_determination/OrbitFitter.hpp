@@ -38,6 +38,12 @@ public:
         }
     }
 
+    /// Solar deflection of the computed Gaia positions.
+    void set_gaia_light_deflection(bool enable) {
+        corrector_->get_residual_calculator()->set_gaia_light_deflection(
+            enable);
+    }
+
     /**
      * @brief How the partial derivatives are integrated.
      *

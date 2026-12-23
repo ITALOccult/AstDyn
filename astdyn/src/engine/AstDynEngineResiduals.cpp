@@ -13,8 +13,7 @@ template <typename Frame>
 std::vector<orbit_determination::ObservationResidual>
 AstDynEngine::residuals_in_frame() {
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
-    // As in the fit: astrometric positions, without annual aberration.
-    fitter.set_corrections(false, config_.light_time_correction);
+    use_astrometric_places(fitter, config_);
     const auto state = state_in_frame<Frame>(
         propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_));
     return fitter.residuals(obs_context_.observations(), state);

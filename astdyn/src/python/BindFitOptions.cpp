@@ -49,7 +49,9 @@ void bind_fit_option_parts(py::module_& m) {
     py::class_<GaiaFprOptions>(m, "GaiaFprOptions")
         .def(py::init<>())
         .def_readwrite("source", &GaiaFprOptions::source)
-        .def_readwrite("cache_dir", &GaiaFprOptions::cache_dir);
+        .def_readwrite("cache_dir", &GaiaFprOptions::cache_dir)
+        .def_readwrite("has_light_deflection",
+                       &GaiaFprOptions::has_light_deflection);
     py::class_<WeightOptions>(m, "WeightOptions")
         .def(py::init<>())
         .def_readwrite("night_weighting", &WeightOptions::night_weighting)

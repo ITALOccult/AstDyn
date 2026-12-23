@@ -15,6 +15,7 @@
 #include "ResidualScores.hpp"
 #include "astdyn/astrometry/AstrometricCorrections.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
+#include "astdyn/observations/GaiaSSOConstants.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/propagation/Propagator.hpp"
 #include "astdyn/time/TimeScale.hpp"
@@ -74,6 +75,11 @@ Eigen::Vector3d aberrated(const Eigen::Vector3d& eval_dir,
 
 }  // namespace
 
+bool is_gaia_astrometry(const OpticalObservation& obs) {
+    return obs.observatory_code == GAIA_FPR_STATION &&
+           obs.space_observer_gcrf.has_value();
+}
+
 template <typename Frame>
 ResidualCalculator<Frame>::ResidualCalculator(
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
@@ -117,8 +123,24 @@ std::optional<ObservationResidual> ResidualCalculator<Frame>::compute_residual(
     const GcrfPlace object =
         retarded_place(gcrf_place(state), *observer, time::to_tdb(obs.time));
     const Topocentric topocentric = topocentric_of(object, *observer);
-    return residual_of(obs, topocentric,
-                       apparent_place(topocentric.direction, *observer));
+    return residual_of(
+        obs, topocentric,
+        apparent_place(observed_direction(obs, topocentric, *observer),
+                       *observer));
+}
+
+// Ground positions are measured against stars that are bent too; Gaia's are
+// absolute, so the ~4 mas of the asteroid's own deflection stay in them. Left
+// out, they moved Jupiter Trojans by ~100 mas a few years after the Gaia arc.
+template <typename Frame>
+Eigen::Vector3d ResidualCalculator<Frame>::observed_direction(
+    const OpticalObservation& obs, const Topocentric& topocentric,
+    const GcrfPlace& observer) const {
+    if (!gaia_light_deflection_ || !is_gaia_astrometry(obs))
+        return topocentric.direction;
+    return astrometry::deflected_finite_source(
+        topocentric.direction * topocentric.range_m,
+        -observer.position.to_eigen_si());
 }
 
 template <typename Frame>

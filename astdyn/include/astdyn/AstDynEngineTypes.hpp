@@ -191,6 +191,10 @@ struct AstDynConfig {
     /// the Sun at perihelion, 4" off; on the main belt the two differ by at
     /// most 1.8 mas. Off in the profile legacy (release 4.3.1).
     bool fit_rkf78 = true;
+    /// The computed Gaia positions are bent by the Sun, for the asteroid at
+    /// its finite distance (diffcorr.gaia_light_deflection): Gaia publishes
+    /// them without that correction. Off in the profile legacy.
+    bool fit_gaia_light_deflection = true;
     /// Gaia FPR sigmas gain, in quadrature, this fraction of the apparent
     /// diameter of the asteroid (diffcorr.gaia_fpr_size_factor; 0: none):
     /// Gaia measures the photocentre, whose offset from the centre of figure

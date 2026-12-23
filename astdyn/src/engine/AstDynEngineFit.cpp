@@ -325,8 +325,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
         config_.fit_tolerance);
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
     fitter.configure_stm(config_.stm, stm_integrator());
-    // Astrometric positions: no annual aberration (~20" on every residual).
-    fitter.set_corrections(false, config_.light_time_correction);
+    use_astrometric_places(fitter, config_);
     const FitOptions options{fit_settings(), config_.fit_station_weights,
                              config_.fit_station_weight_min, config_.verbose};
     const auto initial_state = state_in_frame<Frame>(

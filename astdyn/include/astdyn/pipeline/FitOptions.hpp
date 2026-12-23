@@ -26,6 +26,7 @@ namespace astdyn::pipeline {
 struct GaiaFprOptions {
     GaiaFprSource source = GaiaFprSource::ARCHIVE;
     std::string cache_dir = DEFAULT_GAIA_FPR_CACHE;
+    bool has_light_deflection = true;  ///< Sun's bending of the Gaia places
 };
 
 /// Weights of the observations.
