@@ -3,6 +3,7 @@
  * @brief Phase 3b of the pipeline: refit of the orbit to the observations.
  */
 #include "NewerObservations.hpp"
+#include "OccultationResiduals.hpp"
 #include "OrbitRefinementConstants.hpp"
 #include "astdyn/GaiaFprMerge.hpp"
 #include "astdyn/pipeline/Orbit.hpp"
@@ -136,20 +137,6 @@ FitObservations observations_for_fit(const std::string& rwo_file,
     return observations;
 }
 
-
-/// O - C [mas] and chi-square of each occultation for the fitted orbit: over
-/// 8 Carpino's rejection leaves it out.
-void report_occultation_residuals(AstDynEngine& fitter) {
-    for (const auto& r : fitter.orbit_residuals()) {
-        if (r.observatory_code != observations::OCCULTATION_STATION) continue;
-        std::cout << "[occultazione] MJD " << std::fixed
-                  << std::setprecision(OCCULTATION_MJD_DIGITS) << r.time.mjd()
-                  << " O-C RA " << r.residual_ra.to_arcsec() * MAS_PER_ARCSEC
-                  << " Dec " << r.residual_dec.to_arcsec() * MAS_PER_ARCSEC
-                  << " mas, chi2 " << r.chi_squared << std::defaultfloat
-                  << std::setprecision(DEFAULT_STREAM_DIGITS) << "\n";
-    }
-}
 
 OrbitDeterminationResult fit_to_observations(
     const LoadedOrbit& orbit, const Observations& observations,
