@@ -118,6 +118,12 @@ void load_covariance_and_rejection(const core::IOCConfig& ioc,
         "diffcorr.occultations", c.fit_occultations_file);
     c.fit_occultations_before_mjd = ioc.get<double>(
         "diffcorr.occultations_before_mjd", c.fit_occultations_before_mjd);
+    if (ioc.has("diffcorr.occultations_sigmas"))
+        c.fit_occultations_sigmas = observations::occultation_sigmas_named(
+            ioc.get<std::string>("diffcorr.occultations_sigmas", ""));
+    c.fit_occultations_replace_catalog =
+        ioc.get<bool>("diffcorr.occultations_replace_catalog",
+                      c.fit_occultations_replace_catalog);
     if (ioc.has("diffcorr.nongrav_fit"))
         c.fit_nongrav_parameters =
             orbit_determination::differential_correction::

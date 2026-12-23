@@ -22,6 +22,11 @@ inline constexpr std::size_t BODY_RA_SIGMA_ARCSEC = 5;
 inline constexpr std::size_t BODY_DEC_SIGMA_ARCSEC = 6;
 inline constexpr std::size_t BODY_CHORDS = 8;
 inline constexpr std::size_t BODY_UNSEEN_PRIMARY = 9;
+// <MainAtConjunction>: 1-sigma ellipse; the position angle is that of the
+// asteroid from the star, across the path
+inline constexpr std::size_t CONJUNCTION_ALONG_SIGMA_MAS = 7;
+inline constexpr std::size_t CONJUNCTION_ACROSS_SIGMA_MAS = 9;
+inline constexpr std::size_t CONJUNCTION_ANGLE_DEG = 10;
 // <EllipticFit>: quality 5 (short event) and 6 (one star of a double)
 inline constexpr std::size_t FIT_QUALITY = 5;
 inline constexpr int QUALITY_SHORT_EVENT = 5;
@@ -29,6 +34,9 @@ inline constexpr int QUALITY_ONE_STAR_OF_DOUBLE = 6;
 
 /// MPC catalogue letter of Gaia DR3, which no debiasing corrects.
 inline constexpr char GAIA_DR3_CATALOG = 'V';
+
+/// A site's record of an event and its geocentric one are this close.
+inline constexpr double SAME_EVENT_DAYS = 10.0 / 1440.0;
 
 inline constexpr double DEG_PER_HOUR = 15.0;
 inline constexpr double HOURS_PER_DAY = 24.0;

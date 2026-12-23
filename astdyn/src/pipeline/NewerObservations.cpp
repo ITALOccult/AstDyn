@@ -76,16 +76,30 @@ Observations weighted_newer_observations(const std::string& mpc_file,
     return newer;
 }
 
+void replace_catalog_occultations(const std::string& asteroid,
+                                  const Observations& occultations,
+                                  Observations& all) {
+    const auto dropped =
+        observations::drop_catalog_occultations(occultations, all);
+    std::cout << "[fit] " << asteroid << ": " << dropped
+              << " occultazioni del catalogo (275, 244) sostituite da quelle "
+                 "di Occult4\n";
+}
+
 /// The occultations of diffcorr.occultations (none when unset).
 std::size_t add_occultations(const std::string& rwo_file,
                              const AstDynConfig& config, Observations& all) {
     if (config.fit_occultations_file.empty()) return 0;
     const std::string file = io::expand_home(config.fit_occultations_file);
-    const auto occultations = observations::read_occult4_astrometry(
-        file, {std::filesystem::path(rwo_file).stem().string(),
-               config.fit_occultations_before_mjd});
-    std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()
-              << ": " << occultations.size()
+    observations::Occult4Selection selection;
+    selection.asteroid = std::filesystem::path(rwo_file).stem().string();
+    selection.before_mjd_utc = config.fit_occultations_before_mjd;
+    selection.sigmas = config.fit_occultations_sigmas;
+    const auto occultations =
+        observations::read_occult4_astrometry(file, selection);
+    if (config.fit_occultations_replace_catalog)
+        replace_catalog_occultations(selection.asteroid, occultations, all);
+    std::cout << "[fit] " << selection.asteroid << ": " << occultations.size()
               << " osservazioni da occultazioni (Occult4) da " << file << "\n";
     all.insert(all.end(), occultations.begin(), occultations.end());
     return occultations.size();

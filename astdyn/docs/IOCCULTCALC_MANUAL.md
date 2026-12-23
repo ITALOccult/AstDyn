@@ -963,6 +963,16 @@ no chord, primary not seen) are skipped. `diffcorr.occultations_before_mjd`
 keeps only the earlier ones. Off by default; when occultations are used the
 orbit becomes an ITALOccult one.
 
+`diffcorr.occultations_sigmas` chooses the uncertainty: `radec` (default),
+the `UncertRA` and `UncertDec` above, uncorrelated; `path`, the ellipse of
+`<MainAtConjunction>` along and across the path, plus the star's, as a full
+covariance. With one chord the ellipse is typically four times longer across
+the path than along it, and `radec` gives the same sigma to both axes.
+`diffcorr.occultations_replace_catalog` (default false) takes out of the
+`.rwo` and `.mpc` the records of the same events (codes `275` and `244`,
+within 10 minutes), which otherwise count twice. The log lists the O − C and
+the chi-square of each occultation for the fitted orbit.
+
 Measured on the 23 events of the Occult4 bench that had earlier occultations
 of the same asteroid (172 in all), fitting the observations up to the day
 before with and without them, against the conjunction Occult4 observed: the

@@ -4,6 +4,7 @@
  */
 #include "astdyn/observations/Occult4Astrometry.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <optional>
@@ -87,6 +88,52 @@ void place(OpticalObservation& obs, const Fields& star, const Fields& body,
             .asDiagonal();
 }
 
+/// The covariance along RA and Dec of the ellipse of @p conjunction and of
+/// the star; none without the ellipse.
+std::optional<Eigen::Matrix2d> path_covariance_mas2(const Fields& star,
+                                                    const Fields& conjunction,
+                                                    double floor_mas) {
+    const double along_mas = number(conjunction, CONJUNCTION_ALONG_SIGMA_MAS);
+    const double across_mas =
+        number(conjunction, CONJUNCTION_ACROSS_SIGMA_MAS);
+    if (along_mas <= 0.0 || across_mas <= 0.0) return std::nullopt;
+    const double angle_rad = number(conjunction, CONJUNCTION_ANGLE_DEG) *
+                             constants::DEG_TO_RAD;
+    const Eigen::Vector2d across(std::sin(angle_rad), std::cos(angle_rad));
+    const Eigen::Vector2d along(across.y(), -across.x());
+    const Eigen::Vector2d star_mas(number(star, STAR_RA_SIGMA_MAS),
+                                   number(star, STAR_DEC_SIGMA_MAS));
+    const double along_floored = std::max(along_mas, floor_mas);
+    const double across_floored = std::max(across_mas, floor_mas);
+    Eigen::Matrix2d covariance = star_mas.cwiseAbs2().asDiagonal();
+    covariance += along_floored * along_floored * along * along.transpose();
+    covariance += across_floored * across_floored * across * across.transpose();
+    return covariance;
+}
+
+void set_covariance(OpticalObservation& obs,
+                    const Eigen::Matrix2d& covariance_mas2) {
+    const Eigen::Matrix2d covariance_arcsec2 =
+        covariance_mas2 / (MAS_PER_ARCSEC * MAS_PER_ARCSEC);
+    obs.radec_covariance_arcsec2 = covariance_arcsec2;
+    obs.sigma_ra =
+        astrometry::Angle::from_arcsec(std::sqrt(covariance_arcsec2(0, 0)));
+    obs.sigma_dec =
+        astrometry::Angle::from_arcsec(std::sqrt(covariance_arcsec2(1, 1)));
+}
+
+/// Replaces the uncorrelated sigmas of place() when the path ones are asked
+/// for and the event has them.
+void apply_path_sigmas(OpticalObservation& obs, const std::string& event,
+                       const Fields& star, const Occult4Selection& selection) {
+    if (selection.sigmas != OccultationSigmas::PATH) return;
+    const auto conjunction = fields_of(event, "MainAtConjunction");
+    if (!conjunction) return;
+    const auto covariance_mas2 =
+        path_covariance_mas2(star, *conjunction, selection.min_sigma_mas);
+    if (covariance_mas2) set_covariance(obs, *covariance_mas2);
+}
+
 bool is_of(const std::string& event, const std::string& asteroid) {
     const auto fields = fields_of(event, "Asteroid");
     return fields && !fields->empty() && (*fields)[0] == asteroid;
@@ -111,10 +158,35 @@ std::optional<OpticalObservation> observation_of(
     obs.observatory_code = OCCULTATION_STATION;
     obs.catalog_letter = GAIA_DR3_CATALOG;  // no catalogue debiasing
     place(obs, *star, *body, selection.min_sigma_mas);
+    apply_path_sigmas(obs, event, *star, selection);
     return obs;
 }
 
+bool is_occultation(const OpticalObservation& obs) {
+    return obs.observatory_code == OCCULTATION_STATION ||
+           obs.observatory_code == TOPOCENTRIC_OCCULTATION_STATION;
+}
+
 }  // namespace
+
+OccultationSigmas occultation_sigmas_named(const std::string& name) {
+    if (name == "radec") return OccultationSigmas::RADEC;
+    if (name == "path") return OccultationSigmas::PATH;
+    throw std::invalid_argument("diffcorr.occultations_sigmas: '" + name +
+                                "' sconosciuta (radec, path)");
+}
+
+std::size_t drop_catalog_occultations(
+    const std::vector<OpticalObservation>& occultations,
+    std::vector<OpticalObservation>& all) {
+    return std::erase_if(all, [&occultations](const auto& obs) {
+        return is_occultation(obs) &&
+               std::ranges::any_of(occultations, [&obs](const auto& event) {
+                   return std::abs(event.time.mjd() - obs.time.mjd()) <
+                          SAME_EVENT_DAYS;
+               });
+    });
+}
 
 std::vector<OpticalObservation> read_occult4_astrometry(
     const std::string& path, const Occult4Selection& selection) {

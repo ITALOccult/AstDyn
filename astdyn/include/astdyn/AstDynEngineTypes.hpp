@@ -6,6 +6,7 @@
 #define ASTDYN_ASTDYN_ENGINE_TYPES_HPP
 
 #include "astdyn/observations/NightWeighting.hpp"
+#include "astdyn/observations/Occult4Astrometry.hpp"
 #include "astdyn/observations/StationWeightTable.hpp"
 #include "astdyn/orbit_determination/StationWeights.hpp"
 #include "astdyn/astrometry/OccultationLogic.hpp"
@@ -155,6 +156,13 @@ struct AstDynConfig {
     /// Only occultations before this MJD (UTC) join it
     /// (diffcorr.occultations_before_mjd); 0: all.
     double fit_occultations_before_mjd = 0.0;
+    /// Uncertainty of those occultations (diffcorr.occultations_sigmas:
+    /// radec, path).
+    observations::OccultationSigmas fit_occultations_sigmas =
+        observations::OccultationSigmas::RADEC;
+    /// The records of the same events in the .rwo and .mpc leave the fit
+    /// (diffcorr.occultations_replace_catalog).
+    bool fit_occultations_replace_catalog = false;
     /// Non-gravitational A_k fitted with the orbit (diffcorr.nongrav_fit:
     /// none, a2, a1a2, a1a2a3): 1, 2, 3 for A1, A2, A3; empty: none.
     std::vector<int> fit_nongrav_parameters;
