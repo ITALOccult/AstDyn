@@ -81,6 +81,7 @@ add_executable(astdyn_unit_tests
     test_gaia_rate_limiter.cpp
     test_residual_deflection.cpp
     test_gaia_light_deflection.cpp
+    test_gaia_photocentre.cpp
     test_moid.cpp
     test_close_approach.cpp
     test_gauss_iod.cpp

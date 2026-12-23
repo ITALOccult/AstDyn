@@ -44,6 +44,9 @@ void add_rejection_options(po::options_description& desc) {
         "gaia-light-deflection", po::value<std::string>(),
         "Sun's deflection of the computed Gaia positions: on, off "
         "(diffcorr.gaia_light_deflection)")(
+        "gaia-photocentre", po::value<std::string>(),
+        "computed Gaia positions at the centre of light, from the diameter of "
+        "--asteroid-info: on, off (diffcorr.gaia_photocentre)")(
         "group-weighting", po::value<std::string>(),
         "off, k, k_block, k_block_bias (diffcorr.group_weighting)");
 }
@@ -74,7 +77,8 @@ constexpr OptionKey TEXT_OPTIONS[] = {
 constexpr OptionKey SWITCH_OPTIONS[] = {
     {"station-floor", "diffcorr.station_floor"},
     {"carpino-keeps-gaia", "diffcorr.carpino_keeps_gaia"},
-    {"gaia-light-deflection", "diffcorr.gaia_light_deflection"}};
+    {"gaia-light-deflection", "diffcorr.gaia_light_deflection"},
+    {"gaia-photocentre", "diffcorr.gaia_photocentre"}};
 
 constexpr OptionKey MIN_GROUPS = {"jackknife-min-groups",
                                   "diffcorr.jackknife_min_groups"};

@@ -14,6 +14,7 @@
 #include "ResidualGeometry.hpp"
 #include "ResidualScores.hpp"
 #include "astdyn/astrometry/AstrometricCorrections.hpp"
+#include "astdyn/astrometry/Photocentre.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/observations/GaiaSSOConstants.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
@@ -136,11 +137,18 @@ template <typename Frame>
 Eigen::Vector3d ResidualCalculator<Frame>::observed_direction(
     const OpticalObservation& obs, const Topocentric& topocentric,
     const GcrfPlace& observer) const {
-    if (!gaia_light_deflection_ || !is_gaia_astrometry(obs))
+    const bool has_photocentre = gaia_photocentre_radius_m_ > 0.0;
+    if (!is_gaia_astrometry(obs) ||
+        !(gaia_light_deflection_ || has_photocentre))
         return topocentric.direction;
-    return astrometry::deflected_finite_source(
-        topocentric.direction * topocentric.range_m,
-        -observer.position.to_eigen_si());
+    const Eigen::Vector3d to_sun_m = -observer.position.to_eigen_si();
+    Eigen::Vector3d place_m = topocentric.direction * topocentric.range_m;
+    if (has_photocentre)
+        place_m += astrometry::photocentre_offset_m(place_m, to_sun_m,
+                                                    gaia_photocentre_radius_m_);
+    return gaia_light_deflection_
+               ? astrometry::deflected_finite_source(place_m, to_sun_m)
+               : place_m.normalized();
 }
 
 template <typename Frame>

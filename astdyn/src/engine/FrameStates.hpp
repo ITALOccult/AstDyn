@@ -27,11 +27,16 @@ inline physics::CartesianStateTyped<Frame> state_in_frame(
 }
 
 /// Astrometric places, as the observations are published: no annual aberration
-/// (~20" on every residual), the Sun's deflection only for Gaia.
+/// (~20" on every residual), the Sun's deflection and the photocentre only for
+/// Gaia.
 template <typename Fitter>
 void use_astrometric_places(Fitter& fitter, const AstDynConfig& config) {
     fitter.set_corrections(false, config.light_time_correction);
     fitter.set_gaia_light_deflection(config.fit_gaia_light_deflection);
+    fitter.set_gaia_photocentre_radius(
+        config.fit_gaia_photocentre
+            ? config.fit_target_diameter_km / 2.0 * constants::METERS_PER_KM
+            : 0.0);
 }
 
 }  // namespace astdyn

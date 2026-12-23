@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include <ranges>
 
 #include "GaiaSizeSigmaConstants.hpp"
@@ -87,6 +88,17 @@ std::size_t widen_gaia_for_size(std::vector<OpticalObservation>& all,
         ++widened;
     }
     return widened;
+}
+
+void report_photocentre(const std::string& name, const AstDynConfig& config) {
+    if (!config.fit_gaia_photocentre) return;
+    std::cout << "[fit] " << name << ": ";
+    if (config.fit_target_diameter_km > 0.0)
+        std::cout << "posizioni Gaia al fotocentro, diametro "
+                  << config.fit_target_diameter_km << " km\n";
+    else
+        std::cout << "ATTENZIONE: fotocentro di Gaia richiesto ma diametro "
+                     "sconosciuto, nessuno spostamento applicato\n";
 }
 
 }  // namespace astdyn::pipeline

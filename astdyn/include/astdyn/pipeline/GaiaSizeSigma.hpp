@@ -1,8 +1,10 @@
 #pragma once
 /**
  * @file GaiaSizeSigma.hpp
- * @brief Gaia FPR sigmas widened by a fraction of the apparent diameter.
+ * @brief What the size of the asteroid does to its Gaia FPR observations:
+ *        sigmas widened by a fraction of the apparent diameter, photocentre.
  */
+#include <string>
 #include <vector>
 
 #include "astdyn/AstDynEngineTypes.hpp"
@@ -21,5 +23,9 @@ namespace astdyn::pipeline {
 std::size_t widen_gaia_for_size(
     std::vector<observations::OpticalObservation>& all,
     const LoadedOrbit& orbit, const AstDynConfig& config);
+
+/// Logs whether the photocentre asked for (config.fit_gaia_photocentre) can be
+/// computed for asteroid @p name: it needs the diameter.
+void report_photocentre(const std::string& name, const AstDynConfig& config);
 
 }  // namespace astdyn::pipeline

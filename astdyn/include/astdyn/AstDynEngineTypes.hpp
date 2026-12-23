@@ -195,13 +195,17 @@ struct AstDynConfig {
     /// its finite distance (diffcorr.gaia_light_deflection): Gaia publishes
     /// them without that correction. Off in the profile legacy.
     bool fit_gaia_light_deflection = true;
+    /// The computed Gaia positions are those of the photocentre of a
+    /// Lommel-Seeliger sphere of diameter fit_target_diameter_km, not of the
+    /// centre (diffcorr.gaia_photocentre). Without a diameter: no shift.
+    bool fit_gaia_photocentre = false;
     /// Gaia FPR sigmas gain, in quadrature, this fraction of the apparent
     /// diameter of the asteroid (diffcorr.gaia_fpr_size_factor; 0: none):
     /// Gaia measures the photocentre, whose offset from the centre of figure
     /// (shape, albedo, phase) grows with the apparent size and is not in the
     /// FPR uncertainties.
     double fit_gaia_fpr_size_factor = 0.0;
-    /// Diameter of the asteroid being fitted [km], for the term above; set
+    /// Diameter of the asteroid being fitted [km], for the two terms above; set
     /// per asteroid from --asteroid-info, 0 when unknown.
     double fit_target_diameter_km = 0.0;
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e

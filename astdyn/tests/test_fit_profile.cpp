@@ -216,6 +216,12 @@ TEST(FitKeys, GaiaLightDeflection) {
                      .fit_gaia_light_deflection);
 }
 
+TEST(FitKeys, GaiaPhotocentreIsOffByDefault) {
+    EXPECT_FALSE(AstDynConfig{}.fit_gaia_photocentre);
+    EXPECT_TRUE(
+        config_from(R"(,"gaia_photocentre":true)").fit_gaia_photocentre);
+}
+
 TEST(FitKeys, GroupWeighting) {
     const AstDynConfig config = config_from(R"(,"group_weighting":"k_block")");
     EXPECT_EQ(config.fit_group_weighting, GroupWeightingMode::K_BLOCK);

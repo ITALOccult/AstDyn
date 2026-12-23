@@ -44,6 +44,13 @@ public:
             enable);
     }
 
+    /// Computed Gaia positions at the photocentre of a sphere of this radius
+    /// [m]; 0: at the centre.
+    void set_gaia_photocentre_radius(double radius_m) {
+        corrector_->get_residual_calculator()->set_gaia_photocentre_radius(
+            radius_m);
+    }
+
     /**
      * @brief How the partial derivatives are integrated.
      *

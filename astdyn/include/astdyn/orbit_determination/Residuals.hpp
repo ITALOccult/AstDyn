@@ -251,6 +251,14 @@ public:
     }
 
     /**
+     * @brief Radius [m] that puts the computed Gaia places at the photocentre
+     *        of the asteroid (Photocentre.hpp); 0: at its centre.
+     */
+    void set_gaia_photocentre_radius(double radius_m) {
+        gaia_photocentre_radius_m_ = radius_m;
+    }
+
+    /**
      * @brief Get observer position at observation time
      *
      * @param obs Observation with time and observatory code
@@ -285,8 +293,9 @@ private:
                              time::EpochTDB t_obs) const;
 
     /**
-     * @brief Topocentric direction in the frame @p obs is reduced to: bent by
-     *        the Sun for Gaia, when that correction is on.
+     * @brief Topocentric direction in the frame @p obs is reduced to: for
+     *        Gaia, towards the photocentre and bent by the Sun, when those
+     *        corrections are on.
      */
     Eigen::Vector3d observed_direction(
         const astdyn::observations::OpticalObservation& obs,
@@ -313,6 +322,7 @@ private:
     bool aberration_correction_ = false;
     bool light_deflection_ = false;
     bool gaia_light_deflection_ = false;
+    double gaia_photocentre_radius_m_ = 0.0;
 };
 
 }  // namespace astdyn::orbit_determination

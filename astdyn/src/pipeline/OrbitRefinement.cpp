@@ -129,6 +129,9 @@ FitObservations observations_for_fit(const std::string& rwo_file,
                                      const LoadedOrbit& orbit,
                                      const AstDynConfig& config) {
     auto observations = read_fit_observations(rwo_file, config);
+    if (observations.gaia_fpr_count > 0)
+        report_photocentre(std::filesystem::path(rwo_file).stem().string(),
+                           config);
     const auto widened = widen_gaia_for_size(observations.all, orbit, config);
     if (widened > 0)
         std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()

@@ -616,7 +616,8 @@ On the command line `--fit-profile italoccult|legacy` and one option per key
 `--station-weight-min`,
 `--catalog-debiasing`, `--fit-covariance`, `--jackknife-min-groups`,
 `--outlier-rejection`, `--carpino-keeps-gaia on|off`,
-`--gaia-light-deflection on|off`, `--group-weighting`,
+`--gaia-light-deflection on|off`, `--gaia-photocentre on|off`,
+`--group-weighting`,
 `--gaia-fpr-cache`) do the same; as for every option, a key set in the
 configuration file wins over the command line.
 
@@ -909,6 +910,13 @@ computed Gaia positions by the Sun, for the asteroid at its finite distance
 aberration but not for light deflection; positions from the ground, measured
 against stars that are bent too, are left as they are. It is ~4 mas on each
 Gaia position.
+
+`diffcorr.gaia_photocentre` (false by default) computes the Gaia positions at
+the centre of light instead of the centre of the asteroid: towards the subsolar
+point, projected on the sky, by 2/3 · radius · sin(phase/2). The factor 2/3 is
+that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has
+3/4); it is not fitted. The diameter comes from `--asteroid-info`: without it
+nothing is shifted and the log says so.
 
 `diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
 each FPR sigma that fraction of the apparent diameter of the asteroid at the
@@ -1697,6 +1705,7 @@ and a courtesy delay between requests.
 | `outlier_rejection` | string | carpino | `ramp` or `carpino` (§8.3septies) |
 | `carpino_keeps_gaia` | bool | true | the Carpino rejection never sets aside Gaia FPR (§8.3septies) |
 | `gaia_light_deflection` | bool | true | the Sun's deflection of the computed Gaia positions (§8.3bis) |
+| `gaia_photocentre` | bool | false | computed Gaia positions at the centre of light (§8.3bis) |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 

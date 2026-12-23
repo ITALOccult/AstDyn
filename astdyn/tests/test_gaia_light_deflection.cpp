@@ -54,13 +54,16 @@ physics::KeplerianStateTyped<core::ECLIPJ2000> teucer_jpl_orbit() {
 }
 
 std::vector<orbit_determination::ObservationResidual> teucer_residuals(
-    bool is_deflected, const std::string& station) {
+    bool is_deflected, const std::string& station,
+    double photocentre_diameter_km = 0.0) {
     AstDynConfig config;
     config.ephemeris_type = EphemerisType::DE441;
     config.ephemeris_file = ephemeris_path();
     config.integrator_type = IntegratorType::RKF78;
     config.verbose = false;
     config.fit_gaia_light_deflection = is_deflected;
+    config.fit_gaia_photocentre = photocentre_diameter_km > 0.0;
+    config.fit_target_diameter_km = photocentre_diameter_km;
     AstDynEngine engine;
     engine.set_config(config);
     engine.set_initial_orbit(teucer_jpl_orbit());
@@ -117,4 +120,31 @@ TEST(GaiaLightDeflection, TeucerFprPositionsAgreeWithJplOnlyWhenBent) {
     RecordProperty("chi2_off", std::to_string(chi_squared(off)));
     RecordProperty("chi2_on", std::to_string(chi_squared(on)));
     EXPECT_LT(chi_squared(on), 0.5 * chi_squared(off));
+}
+
+// Deflection moves the computed place away from the Sun, the photocentre
+// towards it: opposite signs on every transit, and up to 2/3 of the radius
+// (17 mas at 4 au) times sin(phase / 2) <= 0.1.
+TEST(GaiaPhotocentre, MovesTheGaiaPlacesAgainstTheDeflection) {
+    if (!has_ephemeris()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH not set";
+    const auto plain = teucer_residuals(false, "258");
+    const auto bent = teucer_residuals(true, "258");
+    const auto lit = teucer_residuals(false, "258", 100.0);
+    ASSERT_EQ(lit.size(), plain.size());
+    for (std::size_t i = 0; i < plain.size(); ++i) {
+        const double bent_rad =
+            bent[i].residual_ra.to_rad() - plain[i].residual_ra.to_rad();
+        const double lit_rad =
+            lit[i].residual_ra.to_rad() - plain[i].residual_ra.to_rad();
+        EXPECT_LT(bent_rad * lit_rad, 0.0);
+        EXPECT_LT(std::abs(lit_rad) * MAS_PER_RAD, 1.7);
+    }
+}
+
+TEST(GaiaPhotocentre, OtherStationsAreLeftAsTheyAre) {
+    if (!has_ephemeris()) GTEST_SKIP() << "ASTDYN_EPHEMERIS_PATH not set";
+    const auto plain = teucer_residuals(false, "250");
+    const auto lit = teucer_residuals(false, "250", 100.0);
+    for (std::size_t i = 0; i < plain.size(); ++i)
+        EXPECT_EQ(plain[i].residual_ra.to_rad(), lit[i].residual_ra.to_rad());
 }
