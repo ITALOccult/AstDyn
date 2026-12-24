@@ -89,8 +89,8 @@ std::optional<double> phase_threshold_deg(const SizedBody& body,
 }  // namespace
 
 bool PhaseReliability::is_reliable() const {
-    return !threshold_deg ||
-           error_deg < RELIABLE_PHASE_FRACTION * *threshold_deg;
+    const double safe_deg = threshold_deg.value_or(PHASE_STEPS_DEG.back());
+    return error_deg < RELIABLE_PHASE_FRACTION * safe_deg;
 }
 
 PhaseReliability phase_reliability(const ModelInfo& info,

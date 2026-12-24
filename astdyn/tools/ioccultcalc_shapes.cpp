@@ -13,6 +13,12 @@ std::string rounded(double value) {
     return std::to_string(std::lround(value));
 }
 
+std::string threshold_text(const shape::PhaseReliability& phase) {
+    return phase.threshold_deg
+               ? "soglia " + rounded(*phase.threshold_deg)
+               : std::string("nessuna soglia provata, fino a 90");
+}
+
 /// One line per model: its band, and a warning when its rotation angle is
 /// too uncertain.
 void announce(const std::string& asteroid_id,
@@ -29,10 +35,9 @@ void announce(const std::string& asteroid_id,
     if (!model.phase.is_reliable())
         std::cerr << "[shape] ATTENZIONE: modello " << model.info.id
                   << ", errore di fase stimato "
-                  << rounded(model.phase.error_deg)
-                  << " gradi, oltre meta' della soglia di "
-                  << rounded(*model.phase.threshold_deg)
-                  << ": la sagoma puo' non valere piu' del cerchio\n";
+                  << rounded(model.phase.error_deg) << " gradi ("
+                  << threshold_text(model.phase)
+                  << "): la sagoma puo' non valere piu' del cerchio\n";
 }
 
 std::string entry_label(const std::string& circle_label,

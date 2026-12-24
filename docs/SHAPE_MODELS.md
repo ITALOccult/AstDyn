@@ -66,7 +66,9 @@ from photometry alone.
   its last digit is assumed, growing from the date of the model (from its epoch
   when it has none). The threshold is the rotation that changes the silhouette
   as much as a circle differs from it; beyond half of it `ioccultcalc` warns
-  and the JSON says `"reliable": false`. It is an estimate, not a bound.
+  and the JSON says `"reliable": false`. Rotations are tried up to 90 degrees:
+  when none reaches the threshold it is `null`, and the warning comes beyond 45.
+  It is an estimate, not a bound.
 - **Time scale**: DAMIT does not state the scale of its epochs. UTC is used, as
   in the comparison; TDB would turn a body with a 5 hour period by 1.4 degrees.
 - The durations use one silhouette and one speed for the whole passage over an

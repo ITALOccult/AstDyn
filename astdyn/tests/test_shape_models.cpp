@@ -376,8 +376,11 @@ TEST(PhaseReliability, ErrorGrowsFromTheVersionAndHasAThreshold) {
     EXPECT_LT(*pole.threshold_deg, *phase.threshold_deg);
     // A body of revolution around its spin axis never changes.
     const ShapeModel round = model_of(ellipsoid(50.0, 50.0, 25.0, 30), true);
-    EXPECT_FALSE(phase_reliability(round.info, calibrated_body(round), side)
-                     .threshold_deg.has_value());
+    auto free = phase_reliability(round.info, calibrated_body(round), side);
+    EXPECT_FALSE(free.threshold_deg.has_value());
+    EXPECT_TRUE(free.is_reliable());
+    free.error_deg = 46.0;  // more than half of the rotations tried
+    EXPECT_FALSE(free.is_reliable());
 }
 
 TEST(DamitArchive, DownloadsOnlyWhatIsAskedAndKeepsIt) {

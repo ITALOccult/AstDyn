@@ -20,10 +20,12 @@ struct PhaseReliability {
     double reference_jd = 0.0;   ///< where the error starts to grow
     bool is_from_version = false;  ///< the date of the model, or its epoch
     /// Rotation that costs the silhouette its advantage on the circle; none
-    /// when no rotation does (body seen from its pole).
+    /// when no rotation tried, up to 90 degrees, does (a flattened body seen
+    /// from its equator).
     std::optional<double> threshold_deg;
 
-    /// Error below half the threshold.
+    /// Error below half the threshold, or below half of 90 degrees without
+    /// one: larger rotations were not tried.
     [[nodiscard]] bool is_reliable() const;
 };
 
