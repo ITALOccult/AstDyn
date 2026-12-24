@@ -107,4 +107,14 @@ std::optional<GeoPoint> geopoint_at(const OccultationParameters& params,
     return projected_on_earth(point, shadow_direction(params, star), t);
 }
 
+std::optional<GeoPoint> displaced_geopoint_at(
+    const OccultationParameters& params, const SkyDirection& star,
+    const time::TimeDuration& dt_from_ca, const PlaneOffset& displacement) {
+    PlanePoint point = axis_point(params, dt_from_ca.to_seconds());
+    point.xi_m += displacement.xi.to_m();
+    point.eta_m += displacement.eta.to_m();
+    return projected_on_earth(point, shadow_direction(params, star),
+                              time::to_utc(params.t_ca) + dt_from_ca);
+}
+
 }  // namespace astdyn::astrometry::map_geometry

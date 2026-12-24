@@ -29,6 +29,8 @@
 #ifndef ASTDYN_ASTROMETRY_OCCULTATION_EVENT_HPP
 #define ASTDYN_ASTROMETRY_OCCULTATION_EVENT_HPP
 
+#include "astdyn/shape/ShapeReport.hpp"
+
 #include <optional>
 #include <string>
 #include <vector>
@@ -144,6 +146,8 @@ struct OccultationEvent {
     /// Warnings of the prediction, in the JSON only (gaia_fpr_missing).
     std::vector<std::string> warnings;
     std::optional<OrbitUsed> orbit_used;  ///< set by ioccultcalc
+    /// Shadow of the DAMIT shapes, when asked for (JSON "shape").
+    std::optional<shape::ShapeReport> shape_report;
     std::string star_quality;  ///< good, caution or unreliable
     std::vector<std::string> star_quality_reasons;
 

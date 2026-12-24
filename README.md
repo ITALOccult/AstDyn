@@ -17,7 +17,7 @@ The repository contains:
   - propagation of the covariance to the event;
   - astrometric reduction (IAU 2006/2000A, IERS polar motion);
   - occultation geometry;
-- **`ioccultcalc`**, the command-line occultation search, **`bsp_info`**, which lists the contents of an SPK file, and **`satellite_band`**, the search band of the satellite of a Gaia DR4 binary candidate, and **`astdyn_weight_table`**, which builds and updates the table of astrometric weights per observatory (manual §8.5);
+- **`ioccultcalc`**, the command-line occultation search, **`bsp_info`**, which lists the contents of an SPK file, and **`satellite_band`**, the search band of the satellite of a Gaia DR4 binary candidate, **`station_planner`**, which finds the best positions for the observers of an event, and **`astdyn_weight_table`**, which builds and updates the table of astrometric weights per observatory (manual §8.5);
 - **`ioccultcalc_setup.py`**, which installs and checks the external data;
 - **three basic examples** (`astdyn/examples/basic/`);
 - **a repeatable validation** on frozen real data (`astdyn/validation/`);
@@ -83,6 +83,16 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
+
+### Checked after version 4.4.2 (not released yet)
+
+Shape models (`--shape-models`, off by default) and `station_planner`, on the same commit on both
+platforms. Not checked on Windows.
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | Outputs |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 624/624, none skipped | 166/166 PASS | (9091) and (420248) of 2026-12-25, with the fit and without `--shape-models`: XML, KML and SVG identical to 4.4.2, JSON identical but for the time of the prediction |
+| Linux (x86-64), Ubuntu 26.04 | GCC 15.2 | 624/624, none skipped | 166/166 PASS | not compared with 4.4.2 |
 
 ### Checked on version 4.4.2
 
@@ -165,10 +175,10 @@ other two (847.3991 vs 847.3992 km). They are also identical to those of version
 ## Code certification
 
 Every method, class and source file of the library, of the distributed programs
-(`ioccultcalc`, `bsp_info`, `satellite_band`, `astdyn_weight_table`, `ioccultcalc_setup.py`,
+(`ioccultcalc`, `bsp_info`, `satellite_band`, `station_planner`, `astdyn_weight_table`, `ioccultcalc_setup.py`,
 `scarica_gaia_satelliti.py`), of the validation and of the basic examples is certified
 **Gold** with [uses-certifier](https://github.com/manvalan/uses-certifier) against the rules of
-[uses-rules](https://github.com/manvalan/uses-rules): 848 files out of 848. Gold means, among
+[uses-rules](https://github.com/manvalan/uses-rules): 900 files out of 900. Gold means, among
 other rules: methods of at most 24 lines, cyclomatic complexity at most 7, at most 4
 parameters, nesting at most 3; classes of at most 12 methods and 7 fields; lines of at most 80
 characters; no magic numbers outside constants files; documentation on public functions and
@@ -305,6 +315,10 @@ ioccultcalc --asteroid 9091 --jd-start 2461399.0 --duration 1.0 --min-moon-dist 
 (`ioccultcalc_setup.py --packages`). The output is in Occult4's XML format, described in
 [`docs/FORMATS.md`](docs/FORMATS.md).
 
+With `--shape-models` the outputs also carry the shadow of the
+[DAMIT](https://damit.cuni.cz) shape models (CC BY 4.0), beside the circular one; off by
+default. Rules and limits: [`docs/SHAPE_MODELS.md`](docs/SHAPE_MODELS.md).
+
 ### Off-line use with local data
 
 `ioccultcalc` can also run with every input supplied locally and no network access, one
@@ -341,7 +355,9 @@ parameter falls within 1σ of the OWC (JPL) prediction: +0.08σ for (9091) and �
 | [`docs/INSTALL.md`](docs/INSTALL.md) | Requirements, build on Linux, macOS and Windows, external data, tests, validation |
 | [`docs/FORMATS.md`](docs/FORMATS.md) | AstDyS `.eq1` and `.rwo`, Occult4 and OWC XML elements, local star and asteroid CSV files |
 | [`astdyn/docs/IOCCULTCALC_MANUAL.md`](astdyn/docs/IOCCULTCALC_MANUAL.md) | `ioccultcalc` user manual, including off-line use |
+| [`docs/SHAPE_MODELS.md`](docs/SHAPE_MODELS.md) | Shadow bands and durations from the DAMIT shape models (`--shape-models`) |
 | [`docs/SATELLITE_BAND.md`](docs/SATELLITE_BAND.md) | Search band of the satellite of a Gaia DR4 binary candidate (`satellite_band`) |
+| [`docs/STATION_PLANNER.md`](docs/STATION_PLANNER.md) | Best positions for the observers of an event (`station_planner`) |
 | [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
 | [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |
 | [`astdyn/validation/README.md`](astdyn/validation/README.md) | Repeatable validation: data, tolerances, results |

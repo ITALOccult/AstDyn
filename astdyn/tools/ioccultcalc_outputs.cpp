@@ -16,6 +16,7 @@ struct PredictedEvent {
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;
     bool is_gaia_fpr_missing = false;
     astrometry::OrbitUsed orbit_used;
+    std::optional<ShapeBands> shape_bands;
 };
 
 PredictedEvent predicted_event(const Candidate& candidate,
@@ -51,6 +52,8 @@ std::vector<OccultationEvent> occult_records(
             records.back().warnings.push_back(GAIA_FPR_MISSING_WARNING);
         records.back().orbit_used = event.orbit_used;
         records.back().orbit_used->source = event.orbit_source;
+        if (event.shape_bands)
+            records.back().shape_report = event.shape_bands->report;
     }
     return records;
 }
@@ -96,27 +99,38 @@ MapEntry map_entry(const PredictedEvent& event, std::size_t index) {
             kMapColors[index % kMapColors.size()]};
 }
 
+/// The lines of each event: one, or more with shape models.
+using EventEntries = std::vector<std::vector<MapEntry>>;
+
+std::vector<MapEntry> flattened(const EventEntries& events) {
+    std::vector<MapEntry> entries;
+    for (const auto& event : events)
+        entries.insert(entries.end(), event.begin(), event.end());
+    return entries;
+}
+
 /// Every path in one KML (--kml) and one map with every event
 /// (--svg-output).
-void write_overview_maps(const std::vector<MapEntry>& entries,
-                         const OutputFiles& files, const MapView& overview,
-                         Session& session) {
+void write_overview_maps(const EventEntries& events, const OutputFiles& files,
+                         const MapView& overview, Session& session) {
+    const std::vector<MapEntry> entries = flattened(events);
     if (!files.kml.empty()) {
         const std::string kml_path = files.in_directory(files.kml);
-        report_written({write_paths_kml(entries, kml_path), entries.size(),
+        report_written({write_paths_kml(entries, kml_path), events.size(),
                         " (KML)", kml_path});
     }
     if (!files.svg.empty()) {
         const std::string svg_path = files.in_directory(files.svg);
         report_written({write_map_svg(entries, svg_path, overview,
                                       session.planetary_ephemeris()),
-                        entries.size(), " (SVG)", svg_path});
+                        events.size(), " (SVG)", svg_path});
     }
 }
 
 /// One map per event in the output directory.
-void write_event_map(const MapEntry& entry, const Candidate& candidate,
-                     const OutputFiles& files, Session& session) {
+void write_event_map(const std::vector<MapEntry>& entries,
+                     const Candidate& candidate, const OutputFiles& files,
+                     Session& session) {
     std::stringstream name;
     name << files.prefix << "_" << candidate.asteroid_id << "_"
          << candidate.star.source_id << "_"
@@ -125,7 +139,7 @@ void write_event_map(const MapEntry& entry, const Candidate& candidate,
                        candidate.params.center_lon.to_deg(), SINGLE_EVENT_ZOOM};
     const std::string svg_path = files.in_directory(name.str());
     report_written(
-        {write_map_svg({entry}, svg_path, view, session.planetary_ephemeris()),
+        {write_map_svg(entries, svg_path, view, session.planetary_ephemeris()),
          1, " (SVG)", svg_path});
 }
 
@@ -143,9 +157,10 @@ MapView overview_view(const po::variables_map& vm) {
 void write_maps(const std::vector<PredictedEvent>& events,
                 const OutputFiles& files, const MapView& overview,
                 Session& session) {
-    std::vector<MapEntry> entries;
+    EventEntries entries;
     for (std::size_t index = 0; index < events.size(); ++index)
-        entries.push_back(map_entry(events[index], index));
+        entries.push_back(entries_with_shapes(map_entry(events[index], index),
+                                              events[index].shape_bands));
     write_overview_maps(entries, files, overview, session);
     if (files.directory.empty()) return;
     for (std::size_t index = 0; index < events.size(); ++index)
@@ -163,10 +178,14 @@ void export_events(const Prediction& prediction,
             write_event_files({}, outputs, "write_empty");
         return;
     }
+    RequestedShapes shapes(prediction.cli);
     std::vector<PredictedEvent> events;
-    for (const auto& candidate : candidates)
+    for (const auto& candidate : candidates) {
         events.push_back(
             predicted_event(candidate, prediction.bodies, prediction.session));
+        events.back().shape_bands =
+            shapes.bands_of(candidate, events.back().physics.diameter_km);
+    }
     if (!outputs.xml.empty() || !outputs.json.empty())
         write_event_files(occult_records(events), outputs, "");
     write_maps(events, outputs, overview_view(prediction.cli.vm),

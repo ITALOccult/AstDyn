@@ -11,6 +11,7 @@
 #include "astdyn/core/IOCConfig.hpp"
 #include "astdyn/pipeline/OrbitPublication.hpp"
 #include "astdyn/pipeline/Pipeline.hpp"
+#include "astdyn/pipeline/ShapeBands.hpp"
 #include "astdyn/star/StarOptions.hpp"
 
 namespace ioccultcalc {
@@ -151,6 +152,31 @@ void add_system_bodies(const Prediction& prediction);
 /// Phase 7: track uncertainty from --covariance or from the .eq1.
 void apply_requested_uncertainty(const Prediction& prediction,
                                  std::vector<Candidate>& candidates);
+
+// --- ioccultcalc_shapes.cpp ---
+/// --shape-models and --shape-cache.
+void add_shape_options(po::options_description& desc);
+
+/// The DAMIT models, or nothing when --shape-models is not given.
+class RequestedShapes {
+public:
+    explicit RequestedShapes(const CommandLine& cli);
+
+    /// The bands of @p candidate; nullopt when shapes were not asked for.
+    /// Says on the console what each model gives, or why there is none.
+    [[nodiscard]] std::optional<ShapeBands> bands_of(const Candidate& candidate,
+                                                     double diameter_km);
+
+private:
+    std::optional<shape::DamitArchive> archive_;
+    std::map<std::string, shape::AsteroidShapes> by_asteroid_;
+};
+
+/// The map entries of an event, the primary bands first: @p circle alone
+/// without shapes; the calibrated silhouettes, the circle, then the
+/// indicative silhouettes with them.
+std::vector<MapEntry> entries_with_shapes(
+    const MapEntry& circle, const std::optional<ShapeBands>& bands);
 
 // --- ioccultcalc_outputs.cpp ---
 /// Phases 9-10: shadow paths, event files and maps.

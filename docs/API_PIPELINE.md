@@ -247,6 +247,12 @@ uses it. `keep_star(candidates, source_id)` keeps one star.
 `compute_shadow_path(candidate, diameter_km, session.planetary_ephemeris())` gives the
 centre line, the shadow limits, the 1σ limits and time markers, as geographic points.
 
+#### Optional: the real shape (`pipeline/ShapeBands.hpp`)
+
+`shape_bands(candidate, archive.shapes_of("216"), diameter_km)` gives one path
+per DAMIT model and the report that goes in `OccultationEvent::shape_report`
+(JSON `shape`). Rules, limits and credits: [SHAPE_MODELS.md](SHAPE_MODELS.md).
+
 ### 10. Export
 
 - `prefetch_star_photometry(candidates)`: optional, before `to_occult_event()`. One
