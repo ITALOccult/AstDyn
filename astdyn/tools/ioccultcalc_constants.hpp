@@ -41,4 +41,9 @@ inline constexpr double UNIX_EPOCH_JD = 2440587.5;
 /// JSON warning of an orbit fitted without the Gaia FPR it wanted.
 inline constexpr const char* GAIA_FPR_MISSING_WARNING = "gaia_fpr_missing";
 
+/// Local copy of the DAMIT shape models, and their colours on the maps.
+inline constexpr const char* DEFAULT_SHAPE_CACHE = "~/.ioccultcalc/damit";
+inline constexpr const char* PRIMARY_SHAPE_COLOR = "#0f766e";
+inline constexpr const char* INDICATIVE_SHAPE_COLOR = "#94a3b8";
+
 }  // namespace ioccultcalc

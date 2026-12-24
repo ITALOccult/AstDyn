@@ -152,6 +152,7 @@ po::options_description cli_options() {
     add_mpc_options(desc);
     add_star_analysis_options(desc);
     add_fit_options(desc);
+    add_shape_options(desc);
     return desc;
 }
 

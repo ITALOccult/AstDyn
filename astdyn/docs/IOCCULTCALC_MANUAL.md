@@ -212,6 +212,8 @@ ioccultcalc --conf vesta.yaml
 | `--prefix <str>` | prefix for per-event files (default `occ`) |
 | `--xml-output <f>` | Occult4-compatible XML summary |
 | `--svg-output <f>` | world map |
+| `--shape-models` | adds the shadow of the DAMIT shape models to JSON, KML and maps ([SHAPE_MODELS.md](../../docs/SHAPE_MODELS.md)) |
+| `--shape-cache <dir>` | local copy of the DAMIT models (default `~/.ioccultcalc/damit`) |
 | `--bsp <file>` | SPK file with satellite ephemerides |
 | `--system-ids <ids>` | NAIF IDs of system bodies, e.g. `101,201` |
 | `--star <id or file>` | a Gaia `source_id` to keep, or a CSV file of stars searched instead of the catalogue (§3bis) |

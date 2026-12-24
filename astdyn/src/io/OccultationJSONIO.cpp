@@ -4,6 +4,8 @@
  */
 #include "astdyn/io/OccultationJSONIO.hpp"
 
+#include "ShapeJSON.hpp"
+
 #include <fstream>
 #include <nlohmann/json.hpp>
 
@@ -161,6 +163,7 @@ static json event_to_json(const OccultationEvent& ev) {
     j["earth"] = earth_json(ev);
     if (!ev.warnings.empty()) j["warnings"] = ev.warnings;
     if (ev.orbit_used) j["orbit_used"] = orbit_used_json(*ev.orbit_used);
+    if (ev.shape_report) j["shape"] = shape_json(*ev.shape_report);
     j["orbit"] = orbit_json(ev);
     j["errors"] = errors_json(ev);
     return j;

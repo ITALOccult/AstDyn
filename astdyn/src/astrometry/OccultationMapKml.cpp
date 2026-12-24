@@ -99,6 +99,8 @@ void write_folder(std::ostream& out, const OccultationPath& path,
                   const std::string& label) {
     out << "  <Folder>\n";
     out << "    <name>" << label << "</name>\n";
+    if (!path.description.empty())
+        out << "    <description>" << path.description << "</description>\n";
     write_centre_line(out, {"Center " + label, "centerLine", "    "},
                       path.center_line);
     if (!path.shadow_north.empty())

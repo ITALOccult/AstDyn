@@ -7,6 +7,8 @@
 #define ASTDYN_ASTROMETRY_OCCULTATION_MAPPER_HPP
 
 #include "astdyn/astrometry/OccultationLogic.hpp"
+#include <Eigen/Dense>
+#include <functional>
 #include <vector>
 #include <string>
 #include <optional>
@@ -42,6 +44,8 @@ struct OccultationPath {
     /// Instant of closest approach: the day/night terminator of the map is
     /// drawn for it (it was a fixed date, 2026-03-28, on every map).
     std::optional<time::EpochTDB> tca;
+    /// Source and credits, written to the KML; empty: nothing is written.
+    std::string description = {};
 };
 
 /// Thresholds for an observable stretch of the path.
@@ -61,6 +65,24 @@ struct PathVisibility {
     std::optional<GeoPoint> darkest_point;
 };
 
+/// A displacement on the fundamental plane.
+struct PlaneOffset {
+    physics::Distance xi;
+    physics::Distance eta;
+};
+
+/// Limits of a shadow that is not a circle, from its centre: the edge points
+/// to the left and right of the motion, and the unit vector to the left.
+struct ShadowLimits {
+    PlaneOffset left;
+    PlaneOffset right;
+    Eigen::Vector2d left_normal;
+};
+
+/// The limits at an instant, given as time from the closest approach.
+using ShadowLimitsAt =
+    std::function<ShadowLimits(const time::TimeDuration& dt_from_ca)>;
+
 /// What compute_path needs besides the Besselian elements.
 struct PathRequest {
     SkyDirection star;                    ///< catalogue place of the star
@@ -68,6 +90,8 @@ struct PathRequest {
     time::EpochUTC tca_utc;               ///< labels of the time markers
     /// Length of path to generate, centred on the closest approach.
     time::TimeDuration duration = time::TimeDuration::from_seconds(3600.0);
+    /// Limits of a real silhouette; empty: a circle of asteroid_diameter.
+    ShadowLimitsAt limits_at = {};
 };
 
 /// Paths drawn on a global map, with their legend labels and colours.
