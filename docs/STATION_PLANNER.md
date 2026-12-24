@@ -37,7 +37,9 @@ alone.
 ## Usage
 
 ```bash
-ioccultcalc --asteroid 4337 --jd-start 2461496.5 --duration 1 --json-output events.json
+# The .eq1 file (AstDyS) gives the covariance, hence the error of the path
+ioccultcalc --asteroid 4337 --eq1 4337.eq1 --jd-start 2461496.9 --duration 0.2 \
+            --json-output events.json
 
 # Three chords of the asteroid with six stations, 70% of clear sky each
 station_planner --events events.json --stations 6 --goal-primary 3 \
@@ -61,6 +63,10 @@ station_planner --events events.json --stations 8 --goal-primary 3 --goal-satell
 | `--min-separation-km` | Smallest distance between a mobile station and any other; by default a tenth of the smallest body |
 | `--longitudes` | Print where each line crosses these meridians, with the UT |
 | `--ground-height-m` | Height of the ground for the printed places and the KML |
+
+The event is the first of the JSON file unless `--event-index` says otherwise.
+Without a covariance (`--eq1`, or the fit) the error of the path in the event is
+zero: `--primary-sigma-km` is then needed, or the program stops.
 
 Offsets are positive to the left of the shadow motion, as in `satellite_band`.
 
@@ -88,6 +94,9 @@ separate program based on astropy, for (4337) Arecibo on 2027-04-01.
   the true probability of a goal with several chords is different, usually
   lower when the stations are close.
 - The search finds a local optimum, not a proven best one.
-- Bodies are circles; errors are normal. A satellite is given by its offset
+- Bodies are circles, also when the event carries the DAMIT silhouettes of
+  `ioccultcalc --shape-models`; errors are normal. A satellite is given by its offset
   across the track only.
+- The random draws depend on the C++ standard library: the same seed gives
+  slightly different plans on macOS and Linux.
 - Roads, borders and access are not considered: choose the place along the line.

@@ -84,6 +84,16 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
+### Checked after version 4.4.2 (not released yet)
+
+Shape models (`--shape-models`, off by default) and `station_planner`, on the same commit on both
+platforms. Not checked on Windows.
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | Outputs |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 624/624, none skipped | 166/166 PASS | (9091) and (420248) of 2026-12-25, with the fit and without `--shape-models`: XML, KML and SVG identical to 4.4.2, JSON identical but for the time of the prediction |
+| Linux (x86-64), Ubuntu 26.04 | GCC 15.2 | 624/624, none skipped | 166/166 PASS | not compared with 4.4.2 |
+
 ### Checked on version 4.4.2
 
 Release build from scratch with tests and validation, then `ctest` with the external data
