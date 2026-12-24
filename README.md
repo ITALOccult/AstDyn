@@ -84,6 +84,17 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
+### Checked on version 4.4.2
+
+Release build from scratch with tests and validation, then `ctest` with the external data
+installed and the frozen validation. The OWC events were run off line with the same input files
+as for 4.4.1. Windows has not been checked for 4.4.2 yet.
+
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25, with the fit |
+|---|---|---|---|---|
+| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 596/596, none skipped | 166/166 PASS | profile `legacy`: XML identical to 4.3.1; profile `italoccult`: (9091) 3886 observations, RMS 0.331245″, path moved by +0.023 km and −0.033 s from 4.4.1 by the photocentre of its Gaia positions; (420248) 289 observations, RMS 0.339703″, XML identical to 4.4.1 |
+| Linux (x86-64), Ubuntu 24.04 | GCC 13.3 | 596/596, none skipped | 166/166 PASS | profile `italoccult`: XML identical to macOS for both events; profile `legacy`: XML identical to 4.4.0 and 4.4.1 on the same machine |
+
 ### Checked on version 4.4.1
 
 Release build from scratch with tests and validation, then `ctest` with the external data
@@ -157,7 +168,7 @@ Every method, class and source file of the library, of the distributed programs
 (`ioccultcalc`, `bsp_info`, `satellite_band`, `astdyn_weight_table`, `ioccultcalc_setup.py`,
 `scarica_gaia_satelliti.py`), of the validation and of the basic examples is certified
 **Gold** with [uses-certifier](https://github.com/manvalan/uses-certifier) against the rules of
-[uses-rules](https://github.com/manvalan/uses-rules): 844 files out of 844. Gold means, among
+[uses-rules](https://github.com/manvalan/uses-rules): 848 files out of 848. Gold means, among
 other rules: methods of at most 24 lines, cyclomatic complexity at most 7, at most 4
 parameters, nesting at most 3; classes of at most 12 methods and 7 fields; lines of at most 80
 characters; no magic numbers outside constants files; documentation on public functions and
