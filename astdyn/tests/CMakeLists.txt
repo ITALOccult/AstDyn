@@ -64,6 +64,8 @@ add_executable(astdyn_unit_tests
     test_pipeline.cpp
     test_shape_models.cpp
     test_satellite_search_region.cpp
+    test_station_plan.cpp
+    test_shadow_track.cpp
     test_multibody_propagator.cpp
     test_spk_chebyshev.cpp
     test_occultation_naming.cpp
