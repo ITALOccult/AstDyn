@@ -12,7 +12,7 @@ namespace {
 /// Everything needed to turn an asteroid number into a body of the set.
 struct AsteroidSources {
     OrbitFiles orbit_files;
-    std::map<std::string, io::AsteroidInfo> info;
+    AsteroidInfoTable info;
     std::string observations_dir;  ///< empty: no orbit fit
     io::HorizonsClient horizons;
     bool is_offline = false;
@@ -49,12 +49,7 @@ void requested_asteroid_sources(const CommandLine& cli,
     sources.orbit_files =
         requested_orbit_files(cli, asteroid_count, is_offline);
     sources.is_offline = is_offline;
-    if (cli.vm.count("asteroid-info")) {
-        const std::string path = cli.vm["asteroid-info"].as<std::string>();
-        sources.info = read_asteroid_info(path);
-        std::cout << "[ioccultcalc] dati fisici di " << sources.info.size()
-                  << " asteroidi da " << path << "\n";
-    }
+    sources.info = requested_asteroid_info(cli);
     sources.observations_dir = fit_observations_dir(cli.config);
 }
 
@@ -64,12 +59,9 @@ void refine_when_configured(const std::string& id,
                             const AstDynConfig& engine_config,
                             std::optional<LoadedOrbit>& orbit) {
     if (sources.observations_dir.empty()) return;
-    AstDynConfig config = engine_config;
-    const auto info = sources.info.find(id);
-    if (info != sources.info.end() && info->second.diameter_km)
-        config.fit_target_diameter_km = *info->second.diameter_km;
     orbit = fitted_or_given_orbit(
-        *orbit, sources.observations_dir + "/" + id + ".rwo", config);
+        *orbit, sources.observations_dir + "/" + id + ".rwo",
+        with_given_diameter(engine_config, sources.info, id));
 }
 
 /// Phases 3-5 for one asteroid. @throws on any failure; the caller decides
@@ -130,6 +122,24 @@ void load_bodies(const Prediction& prediction) {
     add_asteroids(targets.asteroid_ids, sources, prediction.bodies,
                   prediction.session.config());
     add_system_bodies(prediction);
+}
+
+AsteroidInfoTable requested_asteroid_info(const CommandLine& cli) {
+    if (!cli.vm.count("asteroid-info")) return {};
+    const std::string path = cli.vm["asteroid-info"].as<std::string>();
+    auto info = read_asteroid_info(path);
+    std::cout << "[ioccultcalc] dati fisici di " << info.size()
+              << " asteroidi da " << path << "\n";
+    return info;
+}
+
+AstDynConfig with_given_diameter(AstDynConfig config,
+                                 const AsteroidInfoTable& info,
+                                 const std::string& id) {
+    const auto row = info.find(id);
+    if (row != info.end())
+        config.fit_target_diameter_km = row->second.diameter_km.value_or(0.0);
+    return config;
 }
 
 int fit_failure_exit_code(const BodySet& bodies) {

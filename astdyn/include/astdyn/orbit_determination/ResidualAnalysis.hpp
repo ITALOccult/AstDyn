@@ -6,6 +6,7 @@
 #ifndef ASTDYN_ORBIT_DETERMINATION_RESIDUAL_ANALYSIS_HPP
 #define ASTDYN_ORBIT_DETERMINATION_RESIDUAL_ANALYSIS_HPP
 
+#include "astdyn/AstDynEngineTypes.hpp"
 #include "astdyn/core/physics_state.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/propagation/Propagator.hpp"
@@ -44,12 +45,15 @@ public:
      * @param initial_state Initial state guess.
      * @param obs Selection of observations.
      * @param propagator Propagator to use for predictions.
+     * @param config Places of the Gaia observations, as in the fit: light
+     *        deflection and photocentre (default: profile italoccult).
      * @return Orbit validation summary.
      */
     static OrbitValidationSummary analyze_orbit(
         const physics::CartesianStateTyped<core::GCRF>& initial_state,
         const std::vector<observations::OpticalObservation>& obs,
-        std::shared_ptr<propagation::Propagator> propagator);
+        std::shared_ptr<propagation::Propagator> propagator,
+        const AstDynConfig& config = {});
 };
 
 }  // namespace astdyn::orbit_determination

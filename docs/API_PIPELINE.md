@@ -169,7 +169,10 @@ needs it, to reduce observations from the observatory rather than the geocentre.
   of the `.rwo`, and the Gaia FPR astrometry: `dir/9091_gaia_fpr.csv` when present,
   otherwise (default `GaiaFprSource::ARCHIVE`) the cached or downloaded file of
   `fit_gaia_fpr_file()` (`pipeline/GaiaFprObservations.hpp`); off line and not
-  cached, the fit goes on without Gaia. With newer MPC or Gaia
+  cached, the fit goes on without Gaia. The Gaia positions are computed at the
+  photocentre (`fit_gaia_photocentre`) with `config.fit_target_diameter_km` or, when 0,
+  the measured diameter of the local `allnum.db` (`GaiaTargetDiameter.hpp`):
+  `LoadedOrbit::fit` says which one, or that none was found. With newer MPC or Gaia
   observations `LoadedOrbit::source` becomes `ITALOccult`; `io::MPCClient`
   (`io/MPCClient.hpp`) downloads them, with the ADES uncertainties in
   `dir/9091.rms`, and updates the observatory codes. Those uncertainties are used

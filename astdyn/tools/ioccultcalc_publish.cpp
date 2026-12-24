@@ -86,15 +86,26 @@ std::string observations_dir_of(const CommandLine& cli,
     return observations_dir;
 }
 
+/// The orbit of @p id fitted to its observations with the diameter of
+/// --asteroid-info; nullopt without a starting orbit.
+std::optional<LoadedOrbit> fitted_for_publication(
+    const std::string& id, const std::optional<LoadedOrbit>& given,
+    const CommandLine& cli, const AstDynConfig& config) {
+    if (!given) return std::nullopt;
+    const std::string rwo = observations_dir_of(cli, {id}) + "/" + id + ".rwo";
+    return fitted_or_given_orbit(*given, rwo, config);
+}
+
 }  // namespace
 
 bool has_publication_request(const CommandLine& cli) {
     return cli.vm.count("publish-orbits") > 0;
 }
 
+// observations_dir_of() is first called for its error, before any output.
 int publication_exit_code(const CommandLine& cli, Session& session) {
     const auto ids = requested_targets(cli).asteroid_ids;
-    const std::string observations_dir = observations_dir_of(cli, ids);
+    (void)observations_dir_of(cli, ids);
     const Publication to{
         io::expand_home(cli.vm["publish-orbits"].as<std::string>()),
         {utc_now_iso(), astdyn::name_of(session.config().fit_profile)},
@@ -104,13 +115,14 @@ int publication_exit_code(const CommandLine& cli, Session& session) {
         cli.config.get<std::string>("observatories.file", ""));
     const auto files =
         publication_orbit_files(cli, ids.size(), session.is_offline());
+    const auto info = requested_asteroid_info(cli);
     io::HorizonsClient horizons;
     std::size_t failed_count = 0;
     for (const auto& id : ids) {
-        const auto given = load_orbit(id, files, today(), horizons);
-        const std::string rwo = observations_dir + "/" + id + ".rwo";
-        if (!given || !published(id, fitted_or_given_orbit(
-                                         *given, rwo, session.config()), to))
+        const auto fitted = fitted_for_publication(
+            id, load_orbit(id, files, today(), horizons), cli,
+            with_given_diameter(session.config(), info, id));
+        if (!fitted || !published(id, *fitted, to))
             ++failed_count;
     }
     return failed_count == 0 ? 0 : EXIT_FIT_FAILED;

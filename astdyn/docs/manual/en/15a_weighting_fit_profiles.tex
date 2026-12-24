@@ -83,7 +83,7 @@ The profile does not set the other keys of the fit, whose defaults are the same 
 \texttt{occultations\_\allowbreak{}sigmas} & \texttt{radec} & or \texttt{path}, full covariance \\
 \texttt{occultations\_\allowbreak{}replace\_\allowbreak{}catalog} & \texttt{false} & drops codes 275 and 244 of the same events \\
 \texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}size\_\allowbreak{}factor} & 0 & share of the apparent diameter \\
-\texttt{gaia\_\allowbreak{}photocentre} & \texttt{false} & centre of light (Section~\ref{sec:fit_441}) \\
+\texttt{gaia\_\allowbreak{}photocentre} & \texttt{true} & centre of light (Section~\ref{sec:fit_442}) \\
 \bottomrule
 \end{tabular}%
 }
@@ -605,16 +605,47 @@ Table~\ref{tab:gaia_deflection} compares the two releases on the conjunctions ob
 \label{tab:gaia_deflection}
 \end{table}
 
-The programs \texttt{analyze\_orbit} and the extended Kalman filter do not apply this correction yet.
-
-\subsection{Photocentre of the Gaia positions (experimental)}
-
-Gaia measures the centre of light, not the centre of the asteroid. \texttt{diffcorr.\allowbreak{}gaia\_\allowbreak{}photocentre} (off in both profiles) moves the computed Gaia positions towards the subsolar point projected on the sky by
-\begin{equation}
-    \Delta = \tfrac{2}{3}\, R \sin(\alpha/2),
-\end{equation}
-with $R$ the radius and $\alpha$ the phase angle. The factor is that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has $3/4$) and is not fitted. The diameter comes from \texttt{-{}-asteroid-info}; without it nothing is moved and the log says so. On 76 events of Jupiter Trojans the median cross-track error goes from 9.4 to 6.7~km ($p = 0.009$); on 65 events of the main belt from 2.8 to 2.0~km, which is not significant ($p = 0.07$). \texttt{-{}-publish-orbits} does not pass the diameter to the fit, so there neither this key nor \texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}size\_\allowbreak{}factor} has an effect.
+The function \texttt{analyze\_orbit} applies this correction from release 4.4.2; the extended Kalman filter does not yet.
 
 \subsection{Covariance of the occultations}
 
 \texttt{diffcorr.\allowbreak{}occultations\_\allowbreak{}sigmas: path} gives each occultation the full covariance of Occult4's ellipse along and across the track, plus the star's; \texttt{radec} (default) keeps the two uncorrelated sigmas of release 4.4.0. \texttt{diffcorr.\allowbreak{}occultations\_\allowbreak{}replace\_\allowbreak{}catalog: true} removes from the \texttt{.rwo} and \texttt{.mpc} the same events (codes 275 and 244), which otherwise count twice. On 40 events of 2026, with the corrected Gaia positions, the median cross-track error is 3.3~km without occultations, 3.2~km with \texttt{radec} and 3.3~km with \texttt{path} and the replacement: no demonstrated gain, so both keys and \texttt{diffcorr.\allowbreak{}occultations} stay off.
+
+\section{Photocentre of the Gaia Positions (Release 4.4.2)}
+\label{sec:fit_442}
+
+Gaia measures the centre of light, not the centre of the asteroid. \texttt{diffcorr.\allowbreak{}gaia\_\allowbreak{}photocentre} (\texttt{true} in \texttt{italoccult}, \texttt{false} in \texttt{legacy}) moves the computed Gaia positions towards the subsolar point projected on the sky by
+\begin{equation}
+    \Delta = \tfrac{2}{3}\, R \sin(\alpha/2),
+\end{equation}
+with $R$ the radius and $\alpha$ the phase angle. The factor is that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has $3/4$) and is not fitted.
+
+\subsection{Independent confirmation}
+
+In release 4.4.1 the key was off: on 65 events of the main belt the gain was not significant ($p = 0.07$ across the track). It was turned on after a confirmation with criteria written before any fit: 80 main-belt asteroids never used before, one occultation of 2025--2026 each, one primary test (cross-track error, paired Wilcoxon test). Table~\ref{tab:photocentre_confirmation} gives the errors. On 76 events of Jupiter Trojans the median cross-track error goes from 9.4 to 6.7~km ($p = 0.009$).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Events} & \textbf{Direction} & \textbf{Off} & \textbf{On} & \textbf{Better / worse} & \textbf{$p$} \\
+\midrule
+all 80 & across (primary) & 2.5 / 9.6 & 1.8 / 7.3 & 32 / 9 & 0.0001 \\
+all 80 & along & 5.2 / 18.1 & 3.3 / 14.3 & 45 / 15 & 0.0001 \\
+30 above 60 km & across & 5.1 / 14.5 & 4.1 / 12.9 & 20 / 7 & 0.03 \\
+25 of 20--60 km & across & 2.1 / 5.6 & 1.4 / 5.6 & 10 / 2 & 0.01 \\
+25 below 20 km & across & 1.4 / 2.9 & 1.1 / 3.3 & 2 / 0 & 0.11 \\
+\bottomrule
+\end{tabular}
+\caption{Photocentre: errors in km (median / 90th percentile) with the key off (release 4.4.1) and on. Better and worse count changes above 0.5~km.}
+\label{tab:photocentre_confirmation}
+\end{table}
+
+The same events show a limit of release 4.4.1, which corrects the light deflection alone: the cross-track error of 4.4.0 is 2.2 / 7.6~km, and above 60~km release 4.4.1 is better in 10 events and worse in 20 ($p = 0.26$). The two effects partly cancel, so correcting one alone uncovers the other. With both, the along-track gain over 4.4.0 is significant ($p = 0.008$), the cross-track one is not ($p = 0.09$). Between 20 and 60~km only 84\% of the cross-track errors are within $2\sigma$.
+
+\subsection{The diameter}
+
+The diameter is that of \texttt{-{}-asteroid-info} or else the measured one of the local catalogue \texttt{allnum.db} (JPL SBDB). The function \texttt{gaia\_\allowbreak{}target\_\allowbreak{}diameter()} is the one rule for the search, \texttt{-{}-publish-orbits}, the pipeline API, \texttt{AstDynEngine}, \texttt{analyze\_orbit} and the app. With no measured diameter nothing is moved, the log warns and the JSON says \texttt{gaia\_\allowbreak{}diameter\_\allowbreak{}missing}.
+
+A diameter estimated from $H$ is never used. Against the measured diameters it is off by 30--45\% (median). Of the 156\,792 asteroids with Gaia FPR 51\% have a measured diameter, but 98\% of those with $9 \le H < 12$. The others are mostly below 10~km, where the shift moves the path by 0.1~km (median) against a $1\sigma$ of 3~km. The shift is linear in the diameter: an error of 10\% changes the path by 0.2~km (median) above 60~km. The confirmation used the diameters of Occult4; those of SBDB are within 13\% of them for 90\% of the 77 asteroids that have both, and scaling the shift to them gives 1.9 / 7.4~km across the track.

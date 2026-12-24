@@ -48,6 +48,17 @@ astdyn::Matrix6d equinoctial_covariance(const io::AstDysOrbit& orbit,
     return inverse * cartesian * inverse.transpose();
 }
 
+/// Empty when the photocentre was not asked for (profile legacy).
+std::string photocentre_summary(const astrometry::OrbitUsed& fit) {
+    if (fit.is_gaia_diameter_missing)
+        return ", Gaia photocentre no (diameter not measured)";
+    if (fit.gaia_photocentre_diameter_km <= 0.0) return {};
+    char text[LINE_BUFFER_SIZE];
+    std::snprintf(text, sizeof text, ", Gaia photocentre for %.1f km",
+                  fit.gaia_photocentre_diameter_km);
+    return text;
+}
+
 }  // namespace
 
 std::string fit_summary(const astrometry::OrbitUsed& fit) {
@@ -57,7 +68,7 @@ std::string fit_summary(const astrometry::OrbitUsed& fit) {
                   "observations %d, rejected %d, RMS %.3f arcsec, Gaia FPR %s",
                   fit.observation_count, fit.rejected_count, fit.rms_arcsec,
                   yes_no(fit.has_gaia_fpr));
-    return text;
+    return text + photocentre_summary(fit);
 }
 
 io::AstDysOrbit astdys_orbit_of(const LoadedOrbit& orbit) {

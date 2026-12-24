@@ -4,6 +4,7 @@
  */
 
 #include "astdyn/orbit_determination/ResidualAnalysis.hpp"
+#include "astdyn/GaiaTargetDiameter.hpp"
 #include "astdyn/orbit_determination/Residuals.hpp"
 #include "astdyn/time/TimeScale.hpp"
 #include "ResidualAnalysisFormat.hpp"
@@ -72,6 +73,19 @@ OrbitValidationSummary empty_summary() {
     return summary;
 }
 
+/// Computes the places as the fit with @p config does.
+ResidualCalculator<core::GCRF> calculator_for(
+    const std::shared_ptr<propagation::Propagator>& propagator,
+    const AstDynConfig& config,
+    const std::vector<observations::OpticalObservation>& obs) {
+    ResidualCalculator<core::GCRF> calculator(propagator->get_ephemeris(),
+                                              propagator);
+    calculator.set_gaia_light_deflection(config.fit_gaia_light_deflection);
+    calculator.set_gaia_photocentre_radius(
+        gaia_photocentre_radius_m(config, obs));
+    return calculator;
+}
+
 }  // namespace
 
 // The residuals are those of the fit (ResidualCalculator, with light
@@ -81,12 +95,12 @@ OrbitValidationSummary empty_summary() {
 OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     const physics::CartesianStateTyped<core::GCRF>& state,
     const std::vector<observations::OpticalObservation>& obs,
-    std::shared_ptr<propagation::Propagator> propagator) {
+    std::shared_ptr<propagation::Propagator> propagator,
+    const AstDynConfig& config) {
     if (obs.empty()) return empty_summary();
     std::stringstream ss = report_header();
-    const ResidualCalculator<core::GCRF> calculator(
-        propagator->get_ephemeris(), propagator);
-    const auto residuals = calculator.compute_residuals(obs, state);
+    const auto residuals = calculator_for(propagator, config, obs)
+                               .compute_residuals(obs, state);
     double sum_sq_ra = 0.0, sum_sq_dec = 0.0;
     for (std::size_t i = 0; i < residuals.size(); ++i) {
         const ArcsecResidual r = arcsec_of(residuals[i]);

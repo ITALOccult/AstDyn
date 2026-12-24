@@ -27,7 +27,7 @@ struct GaiaFprOptions {
     GaiaFprSource source = GaiaFprSource::ARCHIVE;
     std::string cache_dir = DEFAULT_GAIA_FPR_CACHE;
     bool has_light_deflection = true;  ///< Sun's bending of the Gaia places
-    bool has_photocentre = false;  ///< Gaia places at the centre of light
+    bool has_photocentre = true;  ///< Gaia places at the centre of light
 };
 
 /// Weights of the observations.

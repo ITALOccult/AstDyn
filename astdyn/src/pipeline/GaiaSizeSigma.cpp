@@ -11,6 +11,7 @@
 
 #include "GaiaSizeSigmaConstants.hpp"
 #include "astdyn/AstDynEngine.hpp"
+#include "astdyn/GaiaTargetDiameter.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/observations/GaiaSSOConstants.hpp"
 
@@ -67,6 +68,13 @@ void widen(OpticalObservation& obs, double extra_mas) {
 
 }  // namespace
 
+AstDynConfig with_target_diameter(
+    AstDynConfig config, const std::vector<OpticalObservation>& observations) {
+    const auto target = gaia_target_diameter(config, observations);
+    if (target.is_wanted) config.fit_target_diameter_km = target.diameter_km;
+    return config;
+}
+
 std::size_t widen_gaia_for_size(std::vector<OpticalObservation>& all,
                                 const LoadedOrbit& orbit,
                                 const AstDynConfig& config) {
@@ -87,18 +95,31 @@ std::size_t widen_gaia_for_size(std::vector<OpticalObservation>& all,
                                                   obs.time.mjd(), diameter_km));
         ++widened;
     }
+    std::cout << "[fit] sigma di " << widened
+              << " osservazioni Gaia FPR allargate per il diametro\n";
     return widened;
 }
 
-void report_photocentre(const std::string& name, const AstDynConfig& config) {
-    if (!config.fit_gaia_photocentre) return;
+void report_photocentre(const std::string& name,
+                        const GaiaTargetDiameter& target,
+                        const AstDynConfig& config) {
+    if (!config.fit_gaia_photocentre || !target.is_wanted) return;
     std::cout << "[fit] " << name << ": ";
-    if (config.fit_target_diameter_km > 0.0)
-        std::cout << "posizioni Gaia al fotocentro, diametro "
-                  << config.fit_target_diameter_km << " km\n";
+    if (target.is_missing)
+        std::cout << "ATTENZIONE: nessun diametro misurato, posizioni Gaia "
+                     "non riportate al fotocentro (dare il diametro in "
+                     "--asteroid-info)\n";
     else
-        std::cout << "ATTENZIONE: fotocentro di Gaia richiesto ma diametro "
-                     "sconosciuto, nessuno spostamento applicato\n";
+        std::cout << "posizioni Gaia al fotocentro, diametro "
+                  << target.diameter_km << " km\n";
+}
+
+void set_photocentre_used(astrometry::OrbitUsed& used,
+                          const GaiaTargetDiameter& target,
+                          const AstDynConfig& config) {
+    if (!config.fit_gaia_photocentre) return;
+    used.gaia_photocentre_diameter_km = target.diameter_km;
+    used.is_gaia_diameter_missing = target.is_missing;
 }
 
 }  // namespace astdyn::pipeline

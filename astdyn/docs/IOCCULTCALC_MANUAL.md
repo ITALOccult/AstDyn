@@ -117,6 +117,7 @@ least 2000 stations, the well-known ones included.
 | planetary ephemeris | `~/.ioccultcalc/ephemerides/de440s.bsp` | 31 MB | JPL NAIF |
 | asteroid perturbers | `~/.ioccultcalc/ephemerides/sb441-n16.bsp` | 645 MB | JPL |
 | asteroid catalogue | `~/.ioccultcalc/database/allnum.db` | 295 MB | AstDyS + NEODyS |
+| measured diameters | columns of `allnum.db` | — | JPL SBDB (`--diameters`) |
 | stellar catalogue | `~/.catalog/crossreference/gaia_dr3_occult_pro.db` | 1.2 GB compressed | prepared package |
 
 ### The stellar catalogue
@@ -922,18 +923,47 @@ km):
 In the main belt (64 events) the change is not significant (Wilcoxon p = 0.74
 across the path, 0.75 along it).
 
-`diffcorr.gaia_photocentre` (false by default) computes the Gaia positions at
-the centre of light instead of the centre of the asteroid: towards the subsolar
-point, projected on the sky, by 2/3 · radius · sin(phase/2). The factor 2/3 is
-that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has
-3/4); it is not fitted. It is experimental: on 76 events of Jupiter Trojans the
-median cross-track error goes from 9.4 to 6.7 km (p = 0.009), on 65 of the main
-belt from 2.8 to 2.0 km, which is not significant (p = 0.07). The diameter comes from `--asteroid-info`: without it
-nothing is shifted and the log says so.
+`diffcorr.gaia_photocentre` (true by default from 4.4.2, false in `legacy`)
+computes the Gaia positions at the centre of light instead of the centre of the
+asteroid: towards the subsolar point, projected on the sky, by
+2/3 · radius · sin(phase/2). The factor 2/3 is that of a Lommel-Seeliger sphere
+at small phase angles (a Lambert sphere has 3/4); it is not fitted. It was
+turned on after a confirmation with criteria written before any fit, on 80
+main-belt asteroids never used before (occultations of 2025-2026, one each;
+median / 90th percentile of the error, km):
+
+| Events | Direction | 4.4.1 | With the photocentre | Better / worse by > 0.5 km | Wilcoxon p |
+|---|---|---|---|---|---|
+| all 80 | across (primary test) | 2.5 / 9.6 | 1.8 / 7.3 | 32 / 9 | 0.0001 |
+| all 80 | along | 5.2 / 18.1 | 3.3 / 14.3 | 45 / 15 | 0.0001 |
+| 30 above 60 km | across | 5.1 / 14.5 | 4.1 / 12.9 | 20 / 7 | 0.03 |
+| 25 of 20-60 km | across | 2.1 / 5.6 | 1.4 / 5.6 | 10 / 2 | 0.01 |
+| 25 below 20 km | across | 1.4 / 2.9 | 1.1 / 3.3 | 2 / 0 | 0.11 |
+
+On 76 events of Jupiter Trojans the median cross-track error goes from 9.4 to
+6.7 km (p = 0.009). The deflection alone, as in 4.4.1, does not help the main
+belt: on the same 80 events the cross-track error of 4.4.0 is 2.2 / 7.6 km, and
+above 60 km 4.4.1 is better in 10 events and worse in 20 (p = 0.26). The two
+effects partly cancel, so correcting one alone uncovers the other.
+
+The diameter is, first found: that of `--asteroid-info`; the measured one of
+`~/.ioccultcalc/database/allnum.db` (JPL SBDB, installed by
+`tools/ioccultcalc_setup.py --diameters`, also in `--essential`). The rule is the same in the search, in
+`--publish-orbits`, in the pipeline API, in `AstDynEngine` and in the app. With
+neither, nothing is shifted, the log warns and the JSON has
+`orbit_used.gaia_diameter_missing`. A diameter estimated from H is never used:
+compared with the measured ones it is off by 30-45% (median). Of the 156 792
+asteroids with Gaia FPR 51% have a measured diameter, but 98% of those
+with H between 9 and 12; the others are mostly below 10 km, where the shift
+moves the path by 0.1 km (median) against a 1-sigma of 3 km. An error of 10% on the
+diameter changes the path by 10% of the shift: 0.2 km (median) above 60 km. The
+confirmation used the diameters of Occult4; those of SBDB are within 13% of
+them for 90% of the 77 asteroids that have both, and scaling the shift to them
+gives 1.9 / 7.4 km across.
 
 `diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
 each FPR sigma that fraction of the apparent diameter of the asteroid at the
-epoch (diameter from `--asteroid-info`): Gaia measures the photocentre, whose
+epoch (diameter as above): Gaia measures the photocentre, whose
 offset from the centre of figure — shape, albedo, phase — grows with the
 apparent size and is not in the FPR uncertainties. It is there for
 measurements on large asteroids, such as the Jupiter Trojans.
@@ -1718,7 +1748,7 @@ and a courtesy delay between requests.
 | `outlier_rejection` | string | carpino | `ramp` or `carpino` (§8.3septies) |
 | `carpino_keeps_gaia` | bool | true | the Carpino rejection never sets aside Gaia FPR (§8.3septies) |
 | `gaia_light_deflection` | bool | true | the Sun's deflection of the computed Gaia positions (§8.3bis) |
-| `gaia_photocentre` | bool | false | computed Gaia positions at the centre of light, experimental (§8.3bis) |
+| `gaia_photocentre` | bool | true | computed Gaia positions at the centre of light; needs a measured diameter (§8.3bis) |
 | `occultations` | string | — | Occult4's `Asteroid~Observations.xml`, its occultations as astrometry (§8.3bis) |
 | `occultations_before_mjd` | number | 0 | only the occultations before this date; 0 = all |
 | `occultations_sigmas` | string | radec | `radec` or `path`, the full covariance along and across the path |
@@ -1898,6 +1928,8 @@ rather than from the imported AstDyS covariance (§8.5).
 | `orbit_used.fitted` | the fitted orbit replaced the given one |
 | `orbit_used.gaia_fpr` | the fit used Gaia FPR observations |
 | `orbit_used.observations` | observations of the fit (0 when not fitted) |
+| `orbit_used.gaia_photocentre_diameter_km` | diameter that put the Gaia positions at the photocentre (absent: no shift) |
+| `orbit_used.gaia_diameter_missing` | `true` when the photocentre was wanted and no diameter is measured (absent otherwise) |
 | `orbit_used.fit_failure` | why the fit was not used (absent when it was, or not requested) |
 | `warnings` | `gaia_fpr_missing` (§8.3bis); absent when empty |
 

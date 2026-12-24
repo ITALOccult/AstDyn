@@ -47,6 +47,10 @@ struct OrbitUsed {
     int rejected_count = 0;          ///< of which set aside as outliers
     double rms_arcsec = 0.0;         ///< RMS of the fit residuals
     std::string fit_failure;         ///< why the fit was not used, or empty
+    /// Diameter [km] that put the Gaia places at the photocentre; 0: none.
+    double gaia_photocentre_diameter_km = 0.0;
+    /// The photocentre was wanted and no diameter is measured: no shift.
+    bool is_gaia_diameter_missing = false;
 };
 
 struct OccultationEvent {

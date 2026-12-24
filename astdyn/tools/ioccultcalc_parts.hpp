@@ -2,6 +2,7 @@
 /// The pieces of ioccultcalc: options, bodies to load, outputs to write.
 
 #include <boost/program_options.hpp>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -127,6 +128,18 @@ int star_analysis_exit_code(const CommandLine& cli, Session& session);
 int mpc_download_exit_code(const CommandLine& cli);
 
 // --- ioccultcalc_bodies.cpp ---
+/// The rows of --asteroid-info by asteroid number.
+using AsteroidInfoTable = std::map<std::string, io::AsteroidInfo>;
+
+/// The table of --asteroid-info; empty when not given.
+AsteroidInfoTable requested_asteroid_info(const CommandLine& cli);
+
+/// @p config for the fit of @p id with its diameter of --asteroid-info; not
+/// given there, the fit takes the measured one of allnum.db.
+AstDynConfig with_given_diameter(AstDynConfig config,
+                                 const AsteroidInfoTable& info,
+                                 const std::string& id);
+
 /// Phases 3-5: asteroids, SPK bodies and configured satellites.
 void load_bodies(const Prediction& prediction);
 

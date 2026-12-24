@@ -1,11 +1,10 @@
 #include "astdyn/pipeline/AsteroidPhysics.hpp"
 
+#include "astdyn/io/LocalAsteroidCatalog.hpp"
 #include "astdyn/io/PathUtils.hpp"
 
 #include <sqlite3.h>
 
-#include <cstdlib>
-#include <functional>
 #include <iostream>
 #include <mutex>  // std::call_once
 #include <stdexcept>
@@ -14,35 +13,6 @@
 namespace astdyn::pipeline {
 
 namespace {
-
-std::string local_catalog_path() {
-    const std::string home = io::home_directory();
-    return home.empty() ? std::string()
-                        : home + "/.ioccultcalc/database/allnum.db";
-}
-
-/// Runs @p sql on allnum.db, calling @p on_row for each row; false if the query
-/// could not run.
-bool query_local_catalog(const char* sql,
-                         const std::function<void(sqlite3_stmt*)>& on_row) {
-    const std::string path = local_catalog_path();
-    if (path.empty()) return false;
-    sqlite3* connection = nullptr;
-    if (sqlite3_open_v2(path.c_str(), &connection, SQLITE_OPEN_READONLY,
-                        nullptr) != SQLITE_OK) {
-        if (connection) sqlite3_close(connection);
-        return false;
-    }
-    sqlite3_stmt* statement = nullptr;
-    const bool is_prepared = sqlite3_prepare_v2(connection, sql, -1, &statement,
-                                                nullptr) == SQLITE_OK;
-    if (is_prepared) {
-        while (sqlite3_step(statement) == SQLITE_ROW) on_row(statement);
-        sqlite3_finalize(statement);
-    }
-    sqlite3_close(connection);
-    return is_prepared;
-}
 
 /// "(1216) Askania" -> "Askania"; "(820987)" -> "".
 std::string proper_name(std::string catalog_name) {
@@ -56,7 +26,7 @@ std::string proper_name(std::string catalog_name) {
 
 std::map<std::string, std::string> read_catalog_names() {
     std::map<std::string, std::string> names;
-    const bool is_read = query_local_catalog(
+    const bool is_read = io::query_local_asteroid_catalog(
         "SELECT number, name FROM allnum_asteroids WHERE name IS NOT NULL",
         [&](sqlite3_stmt* row) {
             const unsigned char* text = sqlite3_column_text(row, 1);
@@ -67,33 +37,14 @@ std::map<std::string, std::string> read_catalog_names() {
                 names[std::to_string(sqlite3_column_int64(row, 0))] = name;
         });
     if (!is_read) {
-        std::cout << "[nomi] catalogo non disponibile (" << local_catalog_path()
-                  << "): " << "gli asteroidi compariranno con il solo numero\n";
+        std::cout << "[nomi] catalogo non disponibile ("
+                  << io::local_asteroid_catalog_path()
+                  << "): gli asteroidi compariranno con il solo numero\n";
         return names;
     }
     std::cout << "[nomi] " << names.size()
               << " nomi di asteroidi dal catalogo\n";
     return names;
-}
-
-std::map<std::string, std::pair<double, double>> read_catalog_diameters() {
-    std::map<std::string, std::pair<double, double>> diameters;
-    // Estimates from H with an assumed albedo are not measurements: excluded.
-    const bool is_read = query_local_catalog(
-        "SELECT number, diameter_km, diameter_sigma_km FROM allnum_asteroids "
-        "WHERE diameter_km IS NOT NULL AND diameter_source != 'H+albedo 0.10'",
-        [&](sqlite3_stmt* row) {
-            diameters[std::to_string(sqlite3_column_int64(row, 0))] = {
-                sqlite3_column_double(row, 1), sqlite3_column_double(row, 2)};
-        });
-    if (!is_read && !local_catalog_path().empty()) {
-        std::cout << "[diametri] il catalogo non contiene i diametri misurati; "
-                  << "eseguire tools/importa_diametri.py\n";
-    }
-    if (!diameters.empty())
-        std::cout << "[diametri] " << diameters.size()
-                  << " diametri misurati dal catalogo\n";
-    return diameters;
 }
 
 AsteroidPhysics physics_from_local_sources(const std::string& id,
@@ -165,12 +116,7 @@ std::string catalog_asteroid_name(const std::string& number) {
 }
 
 std::pair<double, double> catalog_asteroid_diameter(const std::string& number) {
-    static std::once_flag once;
-    static std::map<std::string, std::pair<double, double>> diameters;
-    std::call_once(once, [] { diameters = read_catalog_diameters(); });
-    const auto found = diameters.find(number);
-    return (found != diameters.end()) ? found->second
-                                      : std::make_pair(0.0, 0.0);
+    return io::measured_asteroid_diameter(number);
 }
 
 }  // namespace astdyn::pipeline

@@ -76,7 +76,7 @@ each file, and only then replaces the previous copy:
 
 ```bash
 python3 astdyn/tools/ioccultcalc_setup.py               # report what is present and what is missing
-python3 astdyn/tools/ioccultcalc_setup.py --essential   # observatory codes, DE440s, asteroid catalogue
+python3 astdyn/tools/ioccultcalc_setup.py --essential   # observatory codes, DE440s, asteroid catalogue, diameters
 python3 astdyn/tools/ioccultcalc_setup.py --perturbers  # sb441-n16.bsp, 646 MB
 ```
 
@@ -86,6 +86,7 @@ python3 astdyn/tools/ioccultcalc_setup.py --perturbers  # sb441-n16.bsp, 646 MB
 | `de440s.bsp` (DE440, 1849–2150) | 31 MB | Planets, Moon, Earth |
 | `sb441-n16.bsp` | 646 MB | The 16 most massive asteroids as perturbers; the validation needs it |
 | Asteroid catalogue `allnum.db` | 345 MB | Orbits, names and diameters for `ioccultcalc` (AstDyS and NEODyS) |
+| Measured diameters, in `allnum.db` | — | Gaia photocentre in the fit, duration (`--diameters`, JPL SBDB) |
 | Gaia DR3 star catalogue | 1.2 GB | Occultation search with `ioccultcalc` (`--packages`) |
 
 The library itself does not need the star catalogue. Only the occultation search does, and

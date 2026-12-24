@@ -325,7 +325,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
         config_.fit_tolerance);
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
     fitter.configure_stm(config_.stm, stm_integrator());
-    use_astrometric_places(fitter, config_);
+    use_astrometric_places(fitter, config_, obs_context_.observations());
     const FitOptions options{fit_settings(), config_.fit_station_weights,
                              config_.fit_station_weight_min, config_.verbose};
     const auto initial_state = state_in_frame<Frame>(
@@ -350,6 +350,8 @@ OrbitDeterminationResult AstDynEngine::fit_orbit() {
     last_result_ = (propagator_->settings().integrate_in_ecliptic)
                        ? run_fit_in_frame<core::ECLIPJ2000>()
                        : run_fit_in_frame<core::GCRF>();
+    last_result_.gaia_target =
+        gaia_target_diameter(config_, obs_context_.observations());
     return last_result_;
 }
 

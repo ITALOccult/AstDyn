@@ -3,8 +3,10 @@
 /// and the corrections of the places computed from it.
 
 #include <type_traits>
+#include <vector>
 
 #include "astdyn/AstDynEngineTypes.hpp"
+#include "astdyn/GaiaTargetDiameter.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/core/physics_state.hpp"
 
@@ -30,13 +32,13 @@ inline physics::CartesianStateTyped<Frame> state_in_frame(
 /// (~20" on every residual), the Sun's deflection and the photocentre only for
 /// Gaia.
 template <typename Fitter>
-void use_astrometric_places(Fitter& fitter, const AstDynConfig& config) {
+void use_astrometric_places(
+    Fitter& fitter, const AstDynConfig& config,
+    const std::vector<observations::OpticalObservation>& observations) {
     fitter.set_corrections(false, config.light_time_correction);
     fitter.set_gaia_light_deflection(config.fit_gaia_light_deflection);
     fitter.set_gaia_photocentre_radius(
-        config.fit_gaia_photocentre
-            ? config.fit_target_diameter_km / 2.0 * constants::METERS_PER_KM
-            : 0.0);
+        gaia_photocentre_radius_m(config, observations));
 }
 
 }  // namespace astdyn

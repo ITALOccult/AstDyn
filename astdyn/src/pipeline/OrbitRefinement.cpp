@@ -124,23 +124,6 @@ LoadedOrbit given_orbit(const LoadedOrbit& orbit, const std::string& name,
     return kept;
 }
 
-/// The observations of the fit, Gaia sigmas widened for size if asked.
-FitObservations observations_for_fit(const std::string& rwo_file,
-                                     const LoadedOrbit& orbit,
-                                     const AstDynConfig& config) {
-    auto observations = read_fit_observations(rwo_file, config);
-    if (observations.gaia_fpr_count > 0)
-        report_photocentre(std::filesystem::path(rwo_file).stem().string(),
-                           config);
-    const auto widened = widen_gaia_for_size(observations.all, orbit, config);
-    if (widened > 0)
-        std::cout << "[fit] " << std::filesystem::path(rwo_file).stem().string()
-                  << ": sigma di " << widened
-                  << " osservazioni Gaia FPR allargate per il diametro\n";
-    return observations;
-}
-
-
 OrbitDeterminationResult fit_to_observations(
     const LoadedOrbit& orbit, const Observations& observations,
     const AstDynConfig& engine_config) {
@@ -172,7 +155,8 @@ LoadedOrbit paired_with_covariance(const OrbitDeterminationResult& outcome,
 /// The fitted orbit, named ITALOccult when it used data AstDyS did not.
 LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
                           const LoadedOrbit& orbit,
-                          const FitObservations& observations) {
+                          const FitObservations& observations,
+                          const AstDynConfig& config) {
     LoadedOrbit refined = paired_with_covariance(outcome, orbit);
     refined.source = observations.has_data_beyond_astdys()
                          ? ITALOCCULT_ORBIT_SOURCE
@@ -184,7 +168,27 @@ LoadedOrbit refined_orbit(const OrbitDeterminationResult& outcome,
     refined.fit.observation_count = outcome.num_observations;
     refined.fit.rejected_count = outcome.num_rejected;
     refined.fit.rms_arcsec = outcome.rms_total_arcsec;
+    set_photocentre_used(refined.fit, outcome.gaia_target, config);
     return refined;
+}
+
+/// The orbit fitted to @p rwo_file and what comes with it, or @p orbit when
+/// the fit does not converge.
+LoadedOrbit fitted_orbit(const LoadedOrbit& orbit, const std::string& rwo_file,
+                         const AstDynConfig& engine_config) {
+    const std::string name = std::filesystem::path(rwo_file).stem().string();
+    auto observations = read_fit_observations(rwo_file, engine_config);
+    const auto config = with_target_diameter(engine_config, observations.all);
+    widen_gaia_for_size(observations.all, orbit, config);
+    const auto outcome = fit_to_observations(orbit, observations.all, config);
+    if (!outcome.converged)
+        return given_orbit(orbit, name, "NON convergente",
+                           outcome.exit_reason);
+    report_photocentre(name, outcome.gaia_target, config);
+    report_fit(name, outcome, fit_covariance(outcome).has_value());
+    return with_fitted_nongrav(
+        refined_orbit(outcome, orbit, observations, config), outcome,
+        engine_config.fit_nongrav_parameters, name);
 }
 
 }  // namespace
@@ -196,17 +200,7 @@ LoadedOrbit fitted_or_given_orbit(const LoadedOrbit& orbit,
     if (!std::ifstream(rwo_file).good())
         return given_orbit(orbit, name, "osservazioni assenti", rwo_file);
     try {
-        const auto observations =
-            observations_for_fit(rwo_file, orbit, engine_config);
-        const auto outcome =
-            fit_to_observations(orbit, observations.all, engine_config);
-        if (!outcome.converged)
-            return given_orbit(orbit, name, "NON convergente",
-                               outcome.exit_reason);
-        report_fit(name, outcome, fit_covariance(outcome).has_value());
-        return with_fitted_nongrav(
-            refined_orbit(outcome, orbit, observations), outcome,
-            engine_config.fit_nongrav_parameters, name);
+        return fitted_orbit(orbit, rwo_file, engine_config);
     } catch (const gaia_fpr::MissingGaiaFprError&) {
         throw;
     } catch (const std::exception& e) {

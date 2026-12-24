@@ -27,6 +27,7 @@ void apply_legacy(AstDynConfig& c) {
     c.fit_station_weight_min = orbit_determination::STATION_FACTOR_MIN_LEGACY;
     c.fit_rkf78 = false;
     c.fit_gaia_light_deflection = false;
+    c.fit_gaia_photocentre = false;
 }
 
 void apply_italoccult(AstDynConfig& c) {
@@ -42,6 +43,7 @@ void apply_italoccult(AstDynConfig& c) {
     c.fit_station_weight_min = defaults.fit_station_weight_min;
     c.fit_rkf78 = defaults.fit_rkf78;
     c.fit_gaia_light_deflection = defaults.fit_gaia_light_deflection;
+    c.fit_gaia_photocentre = defaults.fit_gaia_photocentre;
 }
 
 }  // namespace

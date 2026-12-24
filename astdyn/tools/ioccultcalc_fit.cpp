@@ -46,7 +46,8 @@ void add_rejection_options(po::options_description& desc) {
         "(diffcorr.gaia_light_deflection)")(
         "gaia-photocentre", po::value<std::string>(),
         "computed Gaia positions at the centre of light, from the diameter of "
-        "--asteroid-info: on, off (diffcorr.gaia_photocentre)")(
+        "--asteroid-info or else the measured one of allnum.db: on, off "
+        "(diffcorr.gaia_photocentre)")(
         "group-weighting", po::value<std::string>(),
         "off, k, k_block, k_block_bias (diffcorr.group_weighting)");
 }

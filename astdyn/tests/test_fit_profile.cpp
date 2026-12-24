@@ -216,10 +216,15 @@ TEST(FitKeys, GaiaLightDeflection) {
                      .fit_gaia_light_deflection);
 }
 
-TEST(FitKeys, GaiaPhotocentreIsOffByDefault) {
-    EXPECT_FALSE(AstDynConfig{}.fit_gaia_photocentre);
-    EXPECT_TRUE(
-        config_from(R"(,"gaia_photocentre":true)").fit_gaia_photocentre);
+TEST(FitKeys, GaiaPhotocentreIsOnInItaloccultOffInLegacy) {
+    EXPECT_TRUE(AstDynConfig{}.fit_gaia_photocentre);
+    EXPECT_FALSE(
+        config_from(R"(,"gaia_photocentre":false)").fit_gaia_photocentre);
+    AstDynConfig config;
+    apply_fit_profile(FitProfile::LEGACY, config);
+    EXPECT_FALSE(config.fit_gaia_photocentre);
+    apply_fit_profile(FitProfile::ITALOCCULT, config);
+    EXPECT_TRUE(config.fit_gaia_photocentre);
 }
 
 TEST(FitKeys, GroupWeighting) {

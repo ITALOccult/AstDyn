@@ -81,7 +81,12 @@ if(ASTDYN_BUILD_TESTS)
              COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/fit_failed_exit_code.sh
                      $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${CMAKE_CURRENT_BINARY_DIR}/fit_failed_exit_code)
+    add_test(NAME ioccultcalc_gaia_target_diameter
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../tests/cli/gaia_target_diameter.sh
+                     $<TARGET_FILE:ioccultcalc> ${CMAKE_CURRENT_SOURCE_DIR}/..
+                     ${CMAKE_CURRENT_BINARY_DIR}/gaia_target_diameter)
     set_tests_properties(ioccultcalc_json_output_alone ioccultcalc_offline_star_without_colour
                          ioccultcalc_fit_failed_exit_code
+                         ioccultcalc_gaia_target_diameter
                          PROPERTIES SKIP_RETURN_CODE 77)
 endif()

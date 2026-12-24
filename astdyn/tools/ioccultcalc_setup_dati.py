@@ -2,12 +2,15 @@
 
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
 
 from ioccultcalc_setup_costanti import (
+    CONTA_DIAMETRI,
     DE440S_MIN_B,
+    DIAMETRI_MIN_B,
     FIRMA_SPK_B,
     FIRME_SPK,
     LETTURA_FIRMA_B,
@@ -17,6 +20,7 @@ from ioccultcalc_setup_costanti import (
     SB441_MIN_B,
     SECONDI_PER_GIORNO,
     URL_DE440S,
+    URL_DIAMETRI,
     URL_OBSCODES,
     URL_SB441,
 )
@@ -207,6 +211,44 @@ def fai_catalogo(contesto):
         return False
     dice("  catalogo asteroidi (delega a update_asteroids.py)")
     return subprocess.call([sys.executable, script]) == 0
+
+
+# ------------------------------------------------------------------- diametri
+
+def stato_diametri():
+    """(presente, descrizione) dei diametri misurati nel catalogo."""
+    try:
+        with sqlite3.connect(f"file:{DEST_DB}?mode=ro", uri=True) as catalogo:
+            n = catalogo.execute(CONTA_DIAMETRI).fetchone()[0]
+    except sqlite3.Error:
+        n = 0
+    if n == 0:
+        return False, ("ASSENTI — il fit non riporta al fotocentro le "
+                       "posizioni Gaia e la durata va data con "
+                       "--asteroid-info.")
+    return True, f"{n} diametri misurati (JPL SBDB)"
+
+
+def fai_diametri(contesto):
+    """Scarica i diametri misurati di JPL SBDB e li porta nel catalogo."""
+    presente, info = stato_diametri()
+    if presente and not contesto.forza:
+        dice(f"  diametri misurati: gia' presenti ({info}) — "
+             "usare --force per riscaricare")
+        return True
+    if not os.path.exists(DEST_DB):
+        dice("  diametri misurati: manca il catalogo asteroidi (--catalog)")
+        return False
+    dice("  diametri misurati (JPL SBDB)")
+    tmp = DEST_DB + ".diametri.json"
+    if not scarica(URL_DIAMETRI, tmp, atteso_min=DIAMETRI_MIN_B):
+        return False
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "importa_diametri.py")
+    esito = subprocess.call([sys.executable, script, "--jpl", tmp,
+                             "--db", DEST_DB])
+    os.remove(tmp)
+    return esito == 0
 
 
 def stato_stelle():

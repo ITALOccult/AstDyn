@@ -98,6 +98,9 @@ static json orbit_used_json(const astrometry::OrbitUsed& used) {
            {"gaia_fpr", used.has_gaia_fpr},
            {"observations", used.observation_count}};
     if (!used.fit_failure.empty()) j["fit_failure"] = used.fit_failure;
+    if (used.gaia_photocentre_diameter_km > 0.0)
+        j["gaia_photocentre_diameter_km"] = used.gaia_photocentre_diameter_km;
+    if (used.is_gaia_diameter_missing) j["gaia_diameter_missing"] = true;
     return j;
 }
 

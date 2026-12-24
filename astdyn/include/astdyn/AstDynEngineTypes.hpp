@@ -197,8 +197,9 @@ struct AstDynConfig {
     bool fit_gaia_light_deflection = true;
     /// The computed Gaia positions are those of the photocentre of a
     /// Lommel-Seeliger sphere of diameter fit_target_diameter_km, not of the
-    /// centre (diffcorr.gaia_photocentre). Without a diameter: no shift.
-    bool fit_gaia_photocentre = false;
+    /// centre (diffcorr.gaia_photocentre). Without a measured diameter: no
+    /// shift, and GaiaTargetDiameter::is_missing. Off in the profile legacy.
+    bool fit_gaia_photocentre = true;
     /// Gaia FPR sigmas gain, in quadrature, this fraction of the apparent
     /// diameter of the asteroid (diffcorr.gaia_fpr_size_factor; 0: none):
     /// Gaia measures the photocentre, whose offset from the centre of figure
@@ -206,7 +207,8 @@ struct AstDynConfig {
     /// FPR uncertainties.
     double fit_gaia_fpr_size_factor = 0.0;
     /// Diameter of the asteroid being fitted [km], for the two terms above; set
-    /// per asteroid from --asteroid-info, 0 when unknown.
+    /// per asteroid from --asteroid-info. 0: the measured one of allnum.db, if
+    /// any (gaia_target_diameter()).
     double fit_target_diameter_km = 0.0;
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
@@ -253,6 +255,14 @@ struct AstDynConfig {
     std::string catalog_bias_file = "";  ///< Path to catalog bias CSV file
 };
 
+/// The diameter of the asteroid being fitted, as its Gaia places need it.
+struct GaiaTargetDiameter {
+    /// The size enters the fit: photocentre or size sigma, with Gaia data.
+    bool is_wanted = false;
+    bool is_missing = false;   ///< wanted, and no diameter is measured
+    double diameter_km = 0.0;  ///< 0: not wanted, or missing
+};
+
 /**
  * @brief Results from orbit determination
  */
@@ -285,6 +295,8 @@ struct OrbitDeterminationResult {
     /// With fitted A_k (fit_nongrav_parameters): covariance of the state,
     /// as @c covariance, and of the fitted A_k [au/day^2].
     Eigen::MatrixXd nongrav_covariance;
+    /// The size the Gaia places were computed for (GaiaTargetDiameter.hpp).
+    GaiaTargetDiameter gaia_target;
 };
 
 /**
