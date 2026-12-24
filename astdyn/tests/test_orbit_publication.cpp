@@ -22,10 +22,17 @@ namespace {
 const std::string ASTDYS_EQ1 =
     std::string(ASTDYN_TEST_DATA_DIR) + "/../../data/17030.eq1";
 
+/// One file per test: ctest -j runs the tests of this file in parallel.
+std::string published_path() {
+    const std::string test =
+        testing::UnitTest::GetInstance()->current_test_info()->name();
+    return (std::filesystem::temp_directory_path() /
+            ("published_17030_" + test + ".eq1"))
+        .string();
+}
+
 LoadedOrbit written_and_read(const LoadedOrbit& orbit) {
-    const auto path =
-        (std::filesystem::temp_directory_path() / "published_17030.eq1")
-            .string();
+    const std::string path = published_path();
     std::ofstream(path) << published_eq1("17030", orbit, {"2026-12-20", "x"});
     return load_orbit_eq1(path);
 }
