@@ -909,13 +909,26 @@ computed Gaia positions by the Sun, for the asteroid at its finite distance
 (ERFA's `eraLd`). Gaia publishes the positions of asteroids corrected for
 aberration but not for light deflection; positions from the ground, measured
 against stars that are bent too, are left as they are. It is ~4 mas on each
-Gaia position.
+Gaia position. Releases 4.3.0 to 4.4.0, the first ones with Gaia FPR in the
+default fit, did not apply it. Measured on occultations observed by Occult4,
+each fitted on the observations up to the day before (median / 90th percentile,
+km):
+
+| Events | Cross-track, 4.4.0 | Cross-track, 4.4.1 | Along-track, 4.4.0 | Along-track, 4.4.1 |
+|---|---|---|---|---|
+| 75 of Jupiter Trojans, since 2020 | 55.1 / 189.9 | 9.4 / 29.0 | 144.9 / 325.9 | 18.7 / 76.7 |
+| 41 of 2026 (the bench of §8.3septies) | 2.4 / 7.9 | 2.8 / 6.4 | 9.8 / 29.2 | 10.1 / 21.0 |
+
+In the main belt (64 events) the change is not significant (Wilcoxon p = 0.74
+across the path, 0.75 along it).
 
 `diffcorr.gaia_photocentre` (false by default) computes the Gaia positions at
 the centre of light instead of the centre of the asteroid: towards the subsolar
 point, projected on the sky, by 2/3 · radius · sin(phase/2). The factor 2/3 is
 that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has
-3/4); it is not fitted. The diameter comes from `--asteroid-info`: without it
+3/4); it is not fitted. It is experimental: on 76 events of Jupiter Trojans the
+median cross-track error goes from 9.4 to 6.7 km (p = 0.009), on 65 of the main
+belt from 2.8 to 2.0 km, which is not significant (p = 0.07). The diameter comes from `--asteroid-info`: without it
 nothing is shifted and the log says so.
 
 `diffcorr.gaia_fpr_size_factor` (0, off, by default) adds in quadrature to
@@ -1705,7 +1718,11 @@ and a courtesy delay between requests.
 | `outlier_rejection` | string | carpino | `ramp` or `carpino` (§8.3septies) |
 | `carpino_keeps_gaia` | bool | true | the Carpino rejection never sets aside Gaia FPR (§8.3septies) |
 | `gaia_light_deflection` | bool | true | the Sun's deflection of the computed Gaia positions (§8.3bis) |
-| `gaia_photocentre` | bool | false | computed Gaia positions at the centre of light (§8.3bis) |
+| `gaia_photocentre` | bool | false | computed Gaia positions at the centre of light, experimental (§8.3bis) |
+| `occultations` | string | — | Occult4's `Asteroid~Observations.xml`, its occultations as astrometry (§8.3bis) |
+| `occultations_before_mjd` | number | 0 | only the occultations before this date; 0 = all |
+| `occultations_sigmas` | string | radec | `radec` or `path`, the full covariance along and across the path |
+| `occultations_replace_catalog` | bool | false | takes the same events (codes `275`, `244`) out of the `.rwo` and `.mpc` |
 | `aberration` | bool | — | not used by the fit: astrometric positions (§8.1) |
 | `light_deflection` | bool | — | not used by the fit: astrometric positions (§8.1) |
 

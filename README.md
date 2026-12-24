@@ -254,6 +254,7 @@ across the track and 6-7 km along it, with sigmas that contain the errors (jackk
 | `diffcorr.carpino_keeps_gaia` | `true` | `false` | — |
 | `diffcorr.group_weighting` | `off` | `off` | `k`, `k_block`, `k_block_bias` |
 | `diffcorr.gaia_fpr_cache` | `~/.ioccultcalc/gaia_fpr` | same | any directory |
+| `diffcorr.gaia_light_deflection` | `true`: the Sun's deflection of the Gaia positions | `false` | — |
 | `diffcorr.fit_rkf78` | `true`: RKF78, the integrator of the predictions | `false`: RK4, step 0.1 day | — |
 | `star.light_deflection` | `occult`, as Occult4 | `star`, as 4.3.1 | `none`, `differential`, `owc` |
 

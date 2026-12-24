@@ -51,6 +51,7 @@ The fitted orbit replaces the starting one only if the fit converges; the covari
 \texttt{outlier\_\allowbreak{}rejection} & \texttt{carpino} & \texttt{ramp} \\
 \texttt{carpino\_\allowbreak{}keeps\_\allowbreak{}gaia} & \texttt{true} & \texttt{false} (no effect) \\
 \texttt{group\_\allowbreak{}weighting} & \texttt{off} & \texttt{off} \\
+\texttt{gaia\_\allowbreak{}light\_\allowbreak{}deflection} & \texttt{true} & \texttt{false} \\
 \texttt{fit\_\allowbreak{}rkf78} & \texttt{true} & \texttt{false} (RK4, 0.1~d) \\
 \bottomrule
 \end{tabular}
@@ -79,7 +80,10 @@ The profile does not set the other keys of the fit, whose defaults are the same 
 \texttt{nongrav\_\allowbreak{}fit} & \texttt{none} & or \texttt{a2}, \texttt{a1a2}, \texttt{a1a2a3} (Section~\ref{sec:fit_44}) \\
 \texttt{occultations} & empty & Occult4 \texttt{Asteroid\textasciitilde{}Observations.xml} \\
 \texttt{occultations\_\allowbreak{}before\_\allowbreak{}mjd} & 0 & only earlier occultations \\
+\texttt{occultations\_\allowbreak{}sigmas} & \texttt{radec} & or \texttt{path}, full covariance \\
+\texttt{occultations\_\allowbreak{}replace\_\allowbreak{}catalog} & \texttt{false} & drops codes 275 and 244 of the same events \\
 \texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}size\_\allowbreak{}factor} & 0 & share of the apparent diameter \\
+\texttt{gaia\_\allowbreak{}photocentre} & \texttt{false} & centre of light (Section~\ref{sec:fit_441}) \\
 \bottomrule
 \end{tabular}%
 }
@@ -87,7 +91,7 @@ The profile does not set the other keys of the fit, whose defaults are the same 
 \label{tab:fit_other_keys}
 \end{table}
 
-On the command line each key has its option: \texttt{-{}-gaia-fpr}, \texttt{-{}-gaia-fpr-cache}, \texttt{-{}-night-weighting}, \texttt{-{}-station-floor on|off}, \texttt{-{}-station-weight-min}, \texttt{-{}-catalog-debiasing}, \texttt{-{}-fit-covariance}, \texttt{-{}-jackknife-min-groups}, \texttt{-{}-outlier-rejection}, \texttt{-{}-carpino-keeps-gaia on|off}, \texttt{-{}-group-weighting}. A key set in the configuration file wins over the command line.
+On the command line each key has its option: \texttt{-{}-gaia-fpr}, \texttt{-{}-gaia-fpr-cache}, \texttt{-{}-night-weighting}, \texttt{-{}-station-floor on|off}, \texttt{-{}-station-weight-min}, \texttt{-{}-catalog-debiasing}, \texttt{-{}-fit-covariance}, \texttt{-{}-jackknife-min-groups}, \texttt{-{}-outlier-rejection}, \texttt{-{}-carpino-keeps-gaia on|off}, \texttt{-{}-gaia-light-deflection on|off}, \texttt{-{}-gaia-photocentre on|off}, \texttt{-{}-group-weighting}. A key set in the configuration file wins over the command line.
 
 In C++ the same choices are one struct:
 
@@ -576,3 +580,41 @@ The profile \texttt{italoccult} integrates the fit with RKF78 at the tolerance o
 
 \texttt{-{}-publish-orbits <dir>} fits each asteroid and writes its orbit as \texttt{<id>.eq1}, with date, profile and statistics of the fit, and a line of \texttt{<id>.changelog} with its distance from the previous version. Read back, the file gives the prediction of the orbit in memory to 1~cm. A file with fitted $A_k$ has 28 or more \texttt{COV} values, which readers expecting 21, release 4.3.1 included, refuse. A requested fit that fails ends the program with exit code 5, after the predictions made with the given orbit; exit code 4 means that Gaia FPR was required and not available.
 
+\section{Corrections of Release 4.4.1}
+\label{sec:fit_441}
+
+\subsection{Light deflection of the Gaia positions}
+
+Gaia publishes the positions of asteroids corrected for aberration but not for the deflection of light by the Sun. Releases 4.3.0 to 4.4.0, the first ones with the Gaia FPR astrometry in the default fit, compared them with undeflected computed positions, an error of about 4~mas on each Gaia position. With \texttt{diffcorr.\allowbreak{}gaia\_\allowbreak{}light\_\allowbreak{}deflection} (\texttt{true} in \texttt{italoccult}, \texttt{false} in \texttt{legacy}) the computed positions of code 258 are bent by the Sun for the asteroid at its finite distance. Positions measured from the ground against stars that are bent too are left as they are.
+
+Table~\ref{tab:gaia_deflection} compares the two releases on the conjunctions observed by Occult4, with the method of Section~\ref{sec:weighting_validation}. The Jupiter Trojans gain the most. On 64 events of the main belt the change is not significant (Wilcoxon test, $p = 0.74$ across and $0.75$ along the track), and above 60~km of diameter the along-track error grew in 13 events and shrank in 3.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{$|d_c|$ km (med / p90)}} & \multicolumn{2}{c}{\textbf{$|d_a|$ km (med / p90)}} \\
+\textbf{Events} & \textbf{4.4.0} & \textbf{4.4.1} & \textbf{4.4.0} & \textbf{4.4.1} \\
+\midrule
+75 of Jupiter Trojans, since 2020 & 55.1 / 189.9 & 9.4 / 29.0 & 144.9 / 325.9 & 18.7 / 76.7 \\
+41 of 2026 (Table~\ref{tab:occult4_41}) & 2.4 / 7.9 & 2.8 / 6.4 & 9.8 / 29.2 & 10.1 / 21.0 \\
+\bottomrule
+\end{tabular}
+\caption{Light deflection of the Gaia positions: errors of the default profile before and after the correction.}
+\label{tab:gaia_deflection}
+\end{table}
+
+The programs \texttt{analyze\_orbit} and the extended Kalman filter do not apply this correction yet.
+
+\subsection{Photocentre of the Gaia positions (experimental)}
+
+Gaia measures the centre of light, not the centre of the asteroid. \texttt{diffcorr.\allowbreak{}gaia\_\allowbreak{}photocentre} (off in both profiles) moves the computed Gaia positions towards the subsolar point projected on the sky by
+\begin{equation}
+    \Delta = \tfrac{2}{3}\, R \sin(\alpha/2),
+\end{equation}
+with $R$ the radius and $\alpha$ the phase angle. The factor is that of a Lommel-Seeliger sphere at small phase angles (a Lambert sphere has $3/4$) and is not fitted. The diameter comes from \texttt{-{}-asteroid-info}; without it nothing is moved and the log says so. On 76 events of Jupiter Trojans the median cross-track error goes from 9.4 to 6.7~km ($p = 0.009$); on 65 events of the main belt from 2.8 to 2.0~km, which is not significant ($p = 0.07$). \texttt{-{}-publish-orbits} does not pass the diameter to the fit, so there neither this key nor \texttt{gaia\_\allowbreak{}fpr\_\allowbreak{}size\_\allowbreak{}factor} has an effect.
+
+\subsection{Covariance of the occultations}
+
+\texttt{diffcorr.\allowbreak{}occultations\_\allowbreak{}sigmas: path} gives each occultation the full covariance of Occult4's ellipse along and across the track, plus the star's; \texttt{radec} (default) keeps the two uncorrelated sigmas of release 4.4.0. \texttt{diffcorr.\allowbreak{}occultations\_\allowbreak{}replace\_\allowbreak{}catalog: true} removes from the \texttt{.rwo} and \texttt{.mpc} the same events (codes 275 and 244), which otherwise count twice. On 40 events of 2026, with the corrected Gaia positions, the median cross-track error is 3.3~km without occultations, 3.2~km with \texttt{radec} and 3.3~km with \texttt{path} and the replacement: no demonstrated gain, so both keys and \texttt{diffcorr.\allowbreak{}occultations} stay off.
