@@ -22,13 +22,13 @@
   "level": "gold",
   "summary": {
     "module": {
-      "gold": 848
+      "gold": 867
     },
     "class": {
-      "gold": 726
+      "gold": 741
     },
     "function": {
-      "gold": 3948
+      "gold": 4050
     }
   },
   "failures": {},
@@ -2323,6 +2323,52 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/ShadowTrack.hpp",
+      "path": "astdyn/include/astdyn/astrometry/ShadowTrack.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        103
+      ],
+      "sha256": "1bff7880ba84f4ff8f3bd402457858adbf28d89231fd558aa237ec2014f5b379",
+      "metrics": {
+        "length_lines": 103,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "D2DF-81BD-C8A0-575A",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/ShadowTrackConstants.hpp",
+      "path": "astdyn/include/astdyn/astrometry/ShadowTrackConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        37
+      ],
+      "sha256": "8a60fdbd633f24a3339e9c86d657642e54d8684186ce52065eec7cad3a55d5b2",
+      "metrics": {
+        "length_lines": 37,
+        "max_line_width": 75,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "CB9B-2D57-EF66-1FA5",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/include/astdyn/astrometry/SkyTypesConstants.hpp",
       "path": "astdyn/include/astdyn/astrometry/SkyTypesConstants.hpp",
       "language": "cpp",
@@ -2388,6 +2434,52 @@
       "level": "gold",
       "certified": true,
       "stamp": "D3EC-D504-2139-DD80",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/StationPlan.hpp",
+      "path": "astdyn/include/astdyn/astrometry/StationPlan.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        114
+      ],
+      "sha256": "b75d5127ece29d44af211cf58c56b7906ad80f53a5ddb5ba0473ad8c1099de3e",
+      "metrics": {
+        "length_lines": 114,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "630B-C4D7-1527-7380",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/include/astdyn/astrometry/StationPlanConstants.hpp",
+      "path": "astdyn/include/astdyn/astrometry/StationPlanConstants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        45
+      ],
+      "sha256": "0ecd5d619206ebbb48b2228a6f741269509a99bd321f535154c66df2cc875192",
+      "metrics": {
+        "length_lines": 45,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "2EBB-9304-7353-2DC5",
       "children": []
     },
     {
@@ -46859,6 +46951,342 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/astrometry/ChordCountTable.cpp",
+      "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        78
+      ],
+      "sha256": "0a6664023a8b75a5a185ce5857dba79800b8c4e2e5053449ce5d1a20dec10a57",
+      "metrics": {
+        "length_lines": 78,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "55CF-52B0-6497-E903",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations",
+          "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+          "language": "cpp",
+          "lines": [
+            14,
+            28
+          ],
+          "sha256": "9f57d782781d7595df9f01b88c2c344ce1362103ee9334c8204325594f321fe1",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 4,
+            "length_lines": 15
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "63E9-4889-2FB1-8A71",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::chords_of",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                14,
+                17
+              ],
+              "sha256": "6f43e5e212faf3cda717f1ffff1dfd3bdb5c6dc400ef42d9ad74c1604f8addfe",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B65-EE6B-1E1F-12BE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::state_count",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                19,
+                21
+              ],
+              "sha256": "0a1dd898138df9a09b120d84ba98eb55521ff4eebeb539bb939c088b78ba54e5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1648-210D-7313-27F4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::chords_at",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                25,
+                28
+              ],
+              "sha256": "d1cc0bdf6c9424af185230ffcb8000ffb95fb81b483d2f84d4b07554a8e4640d",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EE91-A494-9920-E4D7",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations::ChordCountTable",
+          "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+          "language": "cpp",
+          "lines": [
+            30,
+            76
+          ],
+          "sha256": "eced1c2e65a229ba91767f8f309322319f10528f826374dd4cd29b11a6181ad0",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 10,
+            "length_lines": 47
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BE92-F82A-2BB2-986D",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::ChordCountTable",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                33
+              ],
+              "sha256": "affbbd7a68987415cfcf0433bde22665acca8dd5b76177fc84cf47e6534c6ee2",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 57,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "68AC-E63E-58ED-D567",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::next_state",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                35,
+                44
+              ],
+              "sha256": "e477aacdf8ebe37a556c05b20217d04812e8a1383c3bedd4396be32805b22bd0",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1C4C-54DA-EBED-0879",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::add_station",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                46,
+                56
+              ],
+              "sha256": "1a9b4ac399caf9bcad6887c6329d0a35c3b780ba1c0c15ee3eea6be4e080b078",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 11,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1EB1-4F79-2E11-693C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::goal_probability",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                58,
+                58
+              ],
+              "sha256": "4582bdfd9c4f70dbe661749cf0a724dc964874f9fe691f5704dc669487e85c35",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 1,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "98AF-6C8F-A40E-8DD7",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::worth",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                60,
+                68
+              ],
+              "sha256": "afb17664de570ef39cd06d67136c395f20d15fb65155d27137deb42a3941057f",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0AC2-34B7-9374-7047",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::ChordCountTable::gain",
+              "path": "astdyn/src/astrometry/ChordCountTable.cpp",
+              "language": "cpp",
+              "lines": [
+                70,
+                76
+              ],
+              "sha256": "1ca1b0c346ce5505619fee4b30639d909fa8f70345ef24d10ebddc512546c94c",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "34BC-EDA0-987A-13F8",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/ChordCountTable.hpp",
+      "path": "astdyn/src/astrometry/ChordCountTable.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        55
+      ],
+      "sha256": "03ff3192201cbc110008dace34639ee2542f529c9250287f0621281bdef20770",
+      "metrics": {
+        "length_lines": 55,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "E6B2-E65C-F556-425F",
+      "children": []
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/astrometry/OccultationBodySearch.hpp",
       "path": "astdyn/src/astrometry/OccultationBodySearch.hpp",
       "language": "cpp",
@@ -55810,6 +56238,562 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/src/astrometry/ShadowTrack.cpp",
+      "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        219
+      ],
+      "sha256": "3144863222c1f8da83dbb3bba91f852c99d248a1ee856052417ed56ee542988d",
+      "metrics": {
+        "length_lines": 219,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "F6C0-CF3D-53C5-ACE0",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::shadow_track",
+          "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            104
+          ],
+          "sha256": "80c9eb33238d6bc9d6bd3582f0755f47ac64ddf1970ea5d3f6d0d98507dccb94",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 15,
+            "length_lines": 85
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "A954-31AF-0F40-3E03",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::unit_vector",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                24
+              ],
+              "sha256": "2b5fb8347953136c33a4de82a47b8d5537766c216c9e3567e4ec0bb08d6f6b2e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0D94-C5FF-3531-9904",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::icrs_place",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                29,
+                41
+              ],
+              "sha256": "7e9cb5e9be834a83d69b122d85d777c3f74fe55e474711c90b253dd801ef0f6b",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4B6E-F66B-C8EB-3E06",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::plane_coordinates",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                44,
+                49
+              ],
+              "sha256": "13dee471105bab862f3d15a410ec71754b56bf4e70b0920667e6f326e211f32f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 65,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F107-C501-443B-61C4",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::site_vertical",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                51,
+                53
+              ],
+              "sha256": "21b64789516969e4f819fde28cb625af35a8cdca81d16f5a016e335a56728bf6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 56,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "61B5-876B-04C5-E124",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::site_position_m",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                63
+              ],
+              "sha256": "9af5331d9312aafa664d59684c396417dcc33f1dd0841198864e081aa69335c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1FE7-216A-41FB-814B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::to_celestial",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                66,
+                70
+              ],
+              "sha256": "c64600ecc613ad11ccbc302a9d5e30902b1381db9533d00f54c1b5799fd3ffcc",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0567-92B2-9EDF-9601",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::raised_ellipsoid",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                74,
+                77
+              ],
+              "sha256": "b00e3b0c9cfa8498e4f004e8cfcc2ba4027469b0148deac2f8e191f1c071f847",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 47,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "0487-2CF3-0AA9-AA6F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::is_crossing",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                88,
+                93
+              ],
+              "sha256": "518a7a2975da96f396216227cbc8c8cacf246454ab4d5c71049c417bea7592f3",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7906-A92D-0B46-9B7B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::refined_crossing_h",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                95,
+                104
+              ],
+              "sha256": "39deb8f16230353785d01cf5a02b722744b1125b29b74c3a5e139d7d2ba7bc40",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "D4CC-485A-ECAE-2099",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::shadow_track::ShadowTrack",
+          "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+          "language": "cpp",
+          "lines": [
+            108,
+            217
+          ],
+          "sha256": "a0976de546b418ff53dd0f4f8d69585e700dec9aad053ea50cca5b25de5a20ff",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 14,
+            "length_lines": 110
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7760-18B2-0965-423C",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::ShadowTrack",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                108,
+                116
+              ],
+              "sha256": "76e7a71566f20090eb06a782b214948b033bdbaa79c3112ce0c96f87da970766",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "263F-3465-A45A-34FB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::epoch_at",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                118,
+                121
+              ],
+              "sha256": "4fa58c0d15cae71ff6bb16e4939f8ad30d62467854151cd553262a9becec45c7",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "12D5-6903-4089-7B96",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::axis_km",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                123,
+                129
+              ],
+              "sha256": "863ce3c4f08ec7e7b23b9f4a687430283afae09bab0b2c9dc28a12c2070065d4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9F29-C339-F9FA-AF5E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::left_of_motion",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                131,
+                137
+              ],
+              "sha256": "c83175aed83ed3ad98209558c9b6834cc33eb0e35984b4d9ae7bbd4bae577d4e",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "988A-7315-FCBA-197C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::ground_point",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                139,
+                155
+              ],
+              "sha256": "52a3c5d3bf7143c4f0a2f0200006ca12c3790b48104911e916330dd335fe0fc8",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 17,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3714-56B3-B4A2-86C5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::longitude_gap_deg",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                157,
+                164
+              ],
+              "sha256": "561e64c80496b57505524f7929cc166dd57165ff6b6e658dac5f454f1dc02985",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 8,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "46D0-F7AC-A5E9-8261",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::crossing",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                166,
+                184
+              ],
+              "sha256": "e72d56dc25064e293d1a500ec87bcb0c42031a00bc6b76ddcf278c718fe78c7d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 19,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8BAA-D529-F94D-3D99",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::site_offset_km",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                186,
+                193
+              ],
+              "sha256": "575a1bb38cee82c3ec8aabe1074b04fbd3a01899602cd913905d8d35a2764c45",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 8,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "42A2-7A2A-CA66-17CC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::shadow_track::ShadowTrack::site_pass",
+              "path": "astdyn/src/astrometry/ShadowTrack.cpp",
+              "language": "cpp",
+              "lines": [
+                195,
+                217
+              ],
+              "sha256": "2470426244349e709598bff20424d8828e940f893fec6edfa9764c374f36ee8d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 23,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "43AB-9B82-3A26-066B",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/src/astrometry/StarDiameter.cpp",
       "path": "astdyn/src/astrometry/StarDiameter.cpp",
       "language": "cpp",
@@ -55903,6 +56887,1104 @@
               "level": "gold",
               "certified": true,
               "stamp": "C881-09A6-AB38-2025",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/StationPlan.cpp",
+      "path": "astdyn/src/astrometry/StationPlan.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        170
+      ],
+      "sha256": "81207c38886a22ccac4bf570055dc2d4e16ea218689b23c2575ea68159ea76a0",
+      "metrics": {
+        "length_lines": 170,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "9452-F6C2-80B3-B6A6",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations",
+          "path": "astdyn/src/astrometry/StationPlan.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            168
+          ],
+          "sha256": "ba095d997bada2ca710d2c836da3e3bbcc575fd91827ba15f53745c1258e64e5",
+          "metrics": {
+            "method_count": 4,
+            "weighted_complexity": 9,
+            "length_lines": 152
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BDA3-7F22-9DCF-B6C2",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::require",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                20
+              ],
+              "sha256": "793260e7ef00943f85e5420a3e54820878d4c1151713e15917033a68677edd1e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6D64-9F82-E988-D03D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::validate",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                22,
+                33
+              ],
+              "sha256": "ed77e6a3646a12ef22d9b3f4f11169aaf30d7348ef7590c9250ab6c31adb372d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F0F6-6CEA-553A-A4E6",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::goal_probability",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                145,
+                153
+              ],
+              "sha256": "905d875a22ce5bbe664c7bd3dc9e7c335255ad4bb34ff36eee37d22a54ceb402",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "482A-F423-3F70-198D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::plan_stations",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                155,
+                168
+              ],
+              "sha256": "a0d33196f671ff6842a6fe845d7cafa8beb29e1e7c0bccf806f68d6614dbc1c5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 14,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "52DD-F5FD-2037-6D96",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations::PlanBuilder",
+          "path": "astdyn/src/astrometry/StationPlan.cpp",
+          "language": "cpp",
+          "lines": [
+            39,
+            134
+          ],
+          "sha256": "11754035eede5e2a13a18ad0772e1a58cc5e55f236d0461c5a75608d6561df90",
+          "metrics": {
+            "method_count": 10,
+            "weighted_complexity": 19,
+            "length_lines": 96
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B8AA-4AE7-6247-6042",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::PlanBuilder",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                45
+              ],
+              "sha256": "836191408e5903765a9baef13a2ae618b72bae1505e177d2f2915b41b1983a13",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1147-77AF-0643-2128",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::place_greedily",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                54
+              ],
+              "sha256": "0769c4795058e2c5973e61705dda699934b45cfbd019be242c15d05ba82ab2fb",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 7,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B61D-A761-28FD-1162",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::exchange_until_stable",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                59,
+                67
+              ],
+              "sha256": "98dd7a77daea6485fdf60251a55898fa15b02081eeb1e1bad5408556e1c31ee6",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 0,
+                "length_lines": 9,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "27BB-1307-BE6F-87D2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::mobile_stations",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                76
+              ],
+              "sha256": "c3d713a0865f3057c4997feb9164c3cf782bdab95712ec94770c73f0ff1f0c75",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 8,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3340-D81B-8C07-624F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::first_mobile",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                81
+              ],
+              "sha256": "ab1ae7106a4d114a86a7c98cb3390f583023bfea6182104bef2dc810f08ad0a9",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 3,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F95D-9AFA-3532-1C9E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::replace_first_mobile",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                85,
+                91
+              ],
+              "sha256": "8b4f4399152c166571c3ea9b971f58c70194248a4183a7ec99dc6dedde16a973",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 0,
+                "length_lines": 7,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C46D-389B-D928-1850",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::shift_together",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                94,
+                107
+              ],
+              "sha256": "27ebe0574466c32bb5b7859477fa931e13e7a923b8190c914c1a4236166a951c",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 0,
+                "length_lines": 14,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6F41-CC0D-F7E8-8F3F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::shifted_by",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                111,
+                122
+              ],
+              "sha256": "894306bc8288226cc7823de9dae906e53f7cfa72b95823c5fc23c0c013c7c8a2",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4C67-6104-74CE-81FB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::probability_of",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                124,
+                127
+              ],
+              "sha256": "2cc537f90a9d130b1250749e0b7844a942c22d8b959d4e9dde188b8f70986ed5",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 4,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9797-1F56-28BD-27FD",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::PlanBuilder::is_same_plan",
+              "path": "astdyn/src/astrometry/StationPlan.cpp",
+              "language": "cpp",
+              "lines": [
+                129,
+                134
+              ],
+              "sha256": "eea7bd1251d7012a076dcea71ba6c84bfa6dfaf6eb63d595224fe968f97ff8c6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8A66-D602-5610-3A6A",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/StationScenarios.cpp",
+      "path": "astdyn/src/astrometry/StationScenarios.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        69
+      ],
+      "sha256": "428255bc54df931d2e9ff5e566dd5a70e103f87ad873bef8a1b08373fd6b3aa0",
+      "metrics": {
+        "length_lines": 69,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0005-FE8C-FB93-97B7",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations",
+          "path": "astdyn/src/astrometry/StationScenarios.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            67
+          ],
+          "sha256": "c93fbd114c5e5aa6a51dc6ef57197b21bcfa595757144502bf81fdfa374a92d6",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 9,
+            "length_lines": 51
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "E8BE-EF3E-E674-BD35",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::normal_draw",
+              "path": "astdyn/src/astrometry/StationScenarios.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                20
+              ],
+              "sha256": "dbe896ba42de5c68e9b2a8e08314f50c3b67d6af69426ef63a3278ba21fbc6e1",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 3,
+                "length_lines": 4,
+                "max_line_width": 69,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C56B-9B2A-DB5B-302F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::draw_body",
+              "path": "astdyn/src/astrometry/StationScenarios.cpp",
+              "language": "cpp",
+              "lines": [
+                22,
+                28
+              ],
+              "sha256": "9fa690ab5e71c2f3e2fae54fd68ae204b7f02cb086e2afa502d0ec91c70f5ecf",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 7,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "060E-3A33-1375-8A94",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::chord_strip",
+              "path": "astdyn/src/astrometry/StationScenarios.cpp",
+              "language": "cpp",
+              "lines": [
+                30,
+                35
+              ],
+              "sha256": "8e32139f3e43c33f51af582b0d2cc2ca9f019ed1136924d27147dc62bc807e56",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 6,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6F74-B0BE-E63E-6631",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::draw_satellite",
+              "path": "astdyn/src/astrometry/StationScenarios.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                47
+              ],
+              "sha256": "3a0268561dd0cb72cf572813590563a080126e8dab00e6c726122ebeeb4a87ec",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 9,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "14C6-AD6C-AF7F-0F26",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::draw_scenarios",
+              "path": "astdyn/src/astrometry/StationScenarios.cpp",
+              "language": "cpp",
+              "lines": [
+                49,
+                67
+              ],
+              "sha256": "bd698dc30134496de3c2a9c09e569295bc4312f5be645f632590d29a9ae9d3ca",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 19,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "8BC4-9EBC-BB71-C416",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/StationSearch.cpp",
+      "path": "astdyn/src/astrometry/StationSearch.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        148
+      ],
+      "sha256": "0c9b289fabdef0e198753935adcd5e164a87147f4faf87715dd75c4ed04322ca",
+      "metrics": {
+        "length_lines": 148,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "0108-1A71-288B-F7F2",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations",
+          "path": "astdyn/src/astrometry/StationSearch.cpp",
+          "language": "cpp",
+          "lines": [
+            21,
+            104
+          ],
+          "sha256": "2a3f9fe203c1ead29b11b789e70b7bf291534eee18e8fc296484f55081fd35d7",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 15,
+            "length_lines": 84
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "918E-38F1-9575-284F",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::clamped_index",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                24
+              ],
+              "sha256": "8a370aeacdd8cc33b7a69a0319d7da0830f6e51215c1b4f10c7c7b4b01263705",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "70B4-F923-6532-1543",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::candidates_inside",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                36
+              ],
+              "sha256": "7a87144c35504340c74653d57b5fc8e274e88fa3e4d149d7e4e53dfa92adee6d",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4ED2-D4EF-E9F3-C49E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::intersection",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                38,
+                41
+              ],
+              "sha256": "1f62aa03740ee05f39d772164aa7d0e184260111ff81e2374c377d2f6124e0c3",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 4,
+                "max_line_width": 67,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9760-93C7-E371-CD15",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::add_over",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                49
+              ],
+              "sha256": "18069274c3b1c1e776263a020ffbce4a6d9aa97b3de0561232e9e59e2c93c7ca",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 5,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F9E0-C4C4-614A-CE3B",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::add_edges_km",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                51,
+                55
+              ],
+              "sha256": "b432519a7f90bc9050bd687cc76c45b8b2a8bfce5819830af145430604ab3fec",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "6B8B-63B2-C829-4DC3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::sorted_edges_km",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                57,
+                65
+              ],
+              "sha256": "fcc87afd7bcd4f4f8fd2b17af210e577521446fe2a0746c8c65cd57f175253e4",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1E10-076D-759F-736A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::is_clear_of",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                69,
+                75
+              ],
+              "sha256": "6055626cefaad76c8283fcc15228bf28ab569f94ed5b735a06014616fb601053",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 7,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DA7C-738C-F77B-533A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::candidate_offsets",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                77,
+                90
+              ],
+              "sha256": "86e5496d4f314a8b6b6069a9ef94a3f8c0c26b47641de69ae0f7b41827c9d9dd",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 14,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F1B6-4C4D-4989-9588",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::chord_tables",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                92,
+                104
+              ],
+              "sha256": "5b805e34abcfff82e5efffed1948b992f1ba9373e48c78a624b7edfbd997f5e3",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B31A-BE4B-232C-0C3F",
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations::StationSearch",
+          "path": "astdyn/src/astrometry/StationSearch.cpp",
+          "language": "cpp",
+          "lines": [
+            106,
+            146
+          ],
+          "sha256": "42e7ac060797a4632f2376697a743991c6081e07b5d5f53012c32deb7cda36ad",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 7,
+            "length_lines": 41
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "6248-4B5A-DBDD-3C4D",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::StationSearch::StationSearch",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                106,
+                110
+              ],
+              "sha256": "48a3e217e4ca6e12dd03908fd2ed6504d5b23d97d5157cf515b14aae0be2ba68",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 75,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1339-5AB0-B476-30CE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::StationSearch::gain_by_offset",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                112,
+                130
+              ],
+              "sha256": "2c67083816a9ca439725ae6095d6c12fa3b507d159a40c314d932fda4d985222",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 19,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4B84-FC11-3E85-FA8F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::StationSearch::best_offset_km",
+              "path": "astdyn/src/astrometry/StationSearch.cpp",
+              "language": "cpp",
+              "lines": [
+                132,
+                146
+              ],
+              "sha256": "6b38da4eb937e8f7812c5a9f563db282ef44fa4a119810934be134f730daed08",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B2B1-1697-B106-3AD0",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/src/astrometry/StationSearch.hpp",
+      "path": "astdyn/src/astrometry/StationSearch.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        65
+      ],
+      "sha256": "a166a578351e004a8e0c17df845a1532914232a23cde763e4d8a7b572e2ed605",
+      "metrics": {
+        "length_lines": 65,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "6364-076E-37BF-A1B3",
+      "children": [
+        {
+          "kind": "class",
+          "name": "astdyn::astrometry::stations::OffsetGrid",
+          "path": "astdyn/src/astrometry/StationSearch.hpp",
+          "language": "cpp",
+          "lines": [
+            23,
+            25
+          ],
+          "sha256": "99cea97fd19fd9fbdcc47fd6dab132cfee5071622bb6d1d747f0388e4d26aa71",
+          "metrics": {
+            "method_count": 1,
+            "weighted_complexity": 1,
+            "length_lines": 3
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "A776-AFB3-DA6B-D8FC",
+          "children": [
+            {
+              "kind": "function",
+              "name": "astdyn::astrometry::stations::OffsetGrid::offset_km",
+              "path": "astdyn/src/astrometry/StationSearch.hpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                25
+              ],
+              "sha256": "86f468d5a3d122511f6af29f5208c15dfc7e9e42caf718514c890896aefdbff4",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 3,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E4CF-CA65-035B-AE09",
               "children": []
             }
           ]
@@ -145056,6 +147138,1484 @@
     },
     {
       "kind": "module",
+      "name": "astdyn/tools/station_planner.cpp",
+      "path": "astdyn/tools/station_planner.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        145
+      ],
+      "sha256": "656ace3375076b66443a2a64d0daa5c6daa221b594ab5b829c55f59cf29967eb",
+      "metrics": {
+        "length_lines": 145,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "DA0F-11D5-B9D1-00ED",
+      "children": [
+        {
+          "kind": "function",
+          "name": "defaulted",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            26,
+            28
+          ],
+          "sha256": "7ebfeada420d88aa477c4d0dc6bbe3083d34eca237a94de195bb7906823c25e7",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "length_lines": 3,
+            "max_line_width": 53,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "2094-AB57-CD12-D2DA",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_file_options",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            30,
+            42
+          ],
+          "sha256": "ceef96bfead37eb59f3a6a4a1b987cc38bb9137b4bcb7976b5221b22e15b90d2",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 13,
+            "max_line_width": 78,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B8F8-A2A4-AFF0-27F9",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_primary_options",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            44,
+            53
+          ],
+          "sha256": "184e323297810f4f0c2bd9409d049d4747fe2888c4dcb78dfd28875d6a170edd",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 10,
+            "max_line_width": 78,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "76D5-2DA6-9AEC-D371",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_satellite_options",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            55,
+            67
+          ],
+          "sha256": "ca494bb4a244d8313c551c8960a6902724718ac7595debc967cd263bf99b92b5",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 13,
+            "max_line_width": 77,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "46D0-FB37-F7C8-AE3B",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_plan_options",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            69,
+            85
+          ],
+          "sha256": "4395b8e37d02d32046c5936762d58849a5126ebba43db7859ac023322865bf7a",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 17,
+            "max_line_width": 74,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "74B1-72DD-BACE-BD73",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "add_report_options",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            87,
+            95
+          ],
+          "sha256": "af987c418196614830f2c0d4a4e8da39119d2cc868c8afab41fa2dbe307aaf27",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 2,
+            "length_lines": 9,
+            "max_line_width": 79,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "17BE-FA53-0954-B58D",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "option_list",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            97,
+            105
+          ],
+          "sha256": "d50146f4fb69bef1aa6a646d5885d10020e9f09a0950cd376c618f48cf9d9da3",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 1,
+            "length_lines": 9,
+            "max_line_width": 60,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "757A-4A22-FDA5-6701",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "report_plan",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            108,
+            121
+          ],
+          "sha256": "ff98f1e4fc1c16927ca6072a6108e0ce3db976b107aef5567f3cd441631bb27f",
+          "metrics": {
+            "cyclomatic_complexity": 3,
+            "parameter_count": 1,
+            "length_lines": 14,
+            "max_line_width": 69,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "1B2A-D64E-43EF-A5E4",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "main",
+          "path": "astdyn/tools/station_planner.cpp",
+          "language": "cpp",
+          "lines": [
+            125,
+            145
+          ],
+          "sha256": "69162883925047c3313bd5843a61480eda0a419fd82f76a66be8d6f4f6bb56a4",
+          "metrics": {
+            "cyclomatic_complexity": 3,
+            "parameter_count": 2,
+            "length_lines": 21,
+            "max_line_width": 73,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7EAE-9E54-B96F-199F",
+          "children": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_constants.hpp",
+      "path": "astdyn/tools/station_planner_constants.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        45
+      ],
+      "sha256": "a2172015b769afe4bf13f4d5d0533e915ad807daa1a28af1194f13dc8755e6b3",
+      "metrics": {
+        "length_lines": 45,
+        "max_line_width": 76,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "7483-4375-AE4A-8847",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_event.cpp",
+      "path": "astdyn/tools/station_planner_event.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        49
+      ],
+      "sha256": "f72196b1793d56821ae10f568925a670bb638c2f4c5708966de8c7a91ed9d98c",
+      "metrics": {
+        "length_lines": 49,
+        "max_line_width": 79,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "8BE6-ED98-1D92-57AE",
+      "children": [
+        {
+          "kind": "class",
+          "name": "station_planner",
+          "path": "astdyn/tools/station_planner_event.cpp",
+          "language": "cpp",
+          "lines": [
+            13,
+            47
+          ],
+          "sha256": "0b0e9c136b2dfa7c55bd00f73a514958fe25b877c78338942c434fb33436b1bf",
+          "metrics": {
+            "method_count": 3,
+            "weighted_complexity": 6,
+            "length_lines": 35
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "48A7-65D6-028A-DAF2",
+          "children": [
+            {
+              "kind": "function",
+              "name": "station_planner::pair_of",
+              "path": "astdyn/tools/station_planner_event.cpp",
+              "language": "cpp",
+              "lines": [
+                13,
+                17
+              ],
+              "sha256": "c2a80776b1d977f636ff81ba9b9981dc51362c72c1f8b280dbb9d3512a105c42",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 5,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "66DB-D0F6-181D-7BF0",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::read_event",
+              "path": "astdyn/tools/station_planner_event.cpp",
+              "language": "cpp",
+              "lines": [
+                21,
+                30
+              ],
+              "sha256": "0d2c9d53110302ec033110d418bb1dd118e08a40fb7e6f5bd6eee39586c5cee4",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "C2C9-337B-AFC6-D714",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::elements_of",
+              "path": "astdyn/tools/station_planner_event.cpp",
+              "language": "cpp",
+              "lines": [
+                32,
+                47
+              ],
+              "sha256": "f3a3c95658d572b2c6fb29b1044ac4e97153af960a615d14ed3842ab85ef6203",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 66,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "52C5-D8A4-D613-CBF9",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_kml.cpp",
+      "path": "astdyn/tools/station_planner_kml.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        75
+      ],
+      "sha256": "56753a622d8718cd8239c169e87e1980a23dbe61fddbc6c91a96e1b26b44c810",
+      "metrics": {
+        "length_lines": 75,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "6DC0-0157-135A-1BDB",
+      "children": [
+        {
+          "kind": "class",
+          "name": "station_planner",
+          "path": "astdyn/tools/station_planner_kml.cpp",
+          "language": "cpp",
+          "lines": [
+            13,
+            73
+          ],
+          "sha256": "b4ce648ef07ad8d6d323d67348d7180e2278def509a8ae3273009d6fa1821030",
+          "metrics": {
+            "method_count": 5,
+            "weighted_complexity": 13,
+            "length_lines": 61
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "EDB6-0E29-EE9F-E8EC",
+          "children": [
+            {
+              "kind": "function",
+              "name": "station_planner::write_line",
+              "path": "astdyn/tools/station_planner_kml.cpp",
+              "language": "cpp",
+              "lines": [
+                13,
+                25
+              ],
+              "sha256": "a4768c7943d28030c9574e7511b6b76e2cada70c1ce4519f5bc05eaf74e3935a",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 13,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5C0F-F769-127D-9290",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::write_station_line",
+              "path": "astdyn/tools/station_planner_kml.cpp",
+              "language": "cpp",
+              "lines": [
+                27,
+                35
+              ],
+              "sha256": "b769ea93bf681b20003e752d415e382e3175b16fcef8ecf5d59c3d9c77269b5f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 3,
+                "length_lines": 9,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "DE72-F6C7-7D09-8E88",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::escaped",
+              "path": "astdyn/tools/station_planner_kml.cpp",
+              "language": "cpp",
+              "lines": [
+                37,
+                48
+              ],
+              "sha256": "84a0ef78aee6bda9de7ca190c85c0d73c4ade2d7d38cbad17b7bdab4fa645b81",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 46,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "F460-6B49-EFBC-438C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::write_site",
+              "path": "astdyn/tools/station_planner_kml.cpp",
+              "language": "cpp",
+              "lines": [
+                50,
+                55
+              ],
+              "sha256": "7796454a8031337d92a993b3c2134da3a4e90eed000c348839c58260cc642308",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "928F-CD35-F14A-4C5C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::write_kml",
+              "path": "astdyn/tools/station_planner_kml.cpp",
+              "language": "cpp",
+              "lines": [
+                59,
+                73
+              ],
+              "sha256": "d385d60978f4dc6a2e2fbff2a1d9c560fc58d3d488db0872e4ffe3ec3b241775",
+              "metrics": {
+                "cyclomatic_complexity": 4,
+                "parameter_count": 2,
+                "length_lines": 15,
+                "max_line_width": 74,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "3EC4-3663-5ED2-04AA",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_parts.hpp",
+      "path": "astdyn/tools/station_planner_parts.hpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        108
+      ],
+      "sha256": "6d589555a3a1c962e2d60c74b7d321de18afe50ae08f494d94d2c4235aaeed48",
+      "metrics": {
+        "length_lines": 108,
+        "max_line_width": 78,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "14C0-38BC-C9A7-27C6",
+      "children": []
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_problem.cpp",
+      "path": "astdyn/tools/station_planner_problem.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        144
+      ],
+      "sha256": "14e453ce996a5f00ef8394dec1cba4340e2fde28bc3822488b51102b5183b05c",
+      "metrics": {
+        "length_lines": 144,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "573D-F12B-8D9E-3732",
+      "children": [
+        {
+          "kind": "class",
+          "name": "station_planner",
+          "path": "astdyn/tools/station_planner_problem.cpp",
+          "language": "cpp",
+          "lines": [
+            20,
+            142
+          ],
+          "sha256": "58f8eb5ec16c51c303743143c797509c03a2066741e38d8e657f27b549008d40",
+          "metrics": {
+            "method_count": 9,
+            "weighted_complexity": 31,
+            "length_lines": 123
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "B43E-B3BD-26EE-D6D9",
+          "children": [
+            {
+              "kind": "function",
+              "name": "station_planner::primary_of",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                20,
+                37
+              ],
+              "sha256": "3b50b3a49cc9ac666628355a6d0c100664272605e976c4272451049e8ea0302c",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 2,
+                "length_lines": 18,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5766-BAE3-7172-6169",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::star_direction",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                39,
+                46
+              ],
+              "sha256": "25fcfc42296e3c719bd50250248395cae0c8bb23fcb693c1f44c3d8b559ea3bf",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 8,
+                "max_line_width": 73,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "B6F0-F1FE-80BA-BDE5",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::geometry_of",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                53
+              ],
+              "sha256": "1f34d4ff72fa070126c8e23b63f7271d4d6f470e7061029907ad3eff2272b383",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CD09-EC56-0919-B678",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::gaia_draws",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                56,
+                70
+              ],
+              "sha256": "ccb5836f8ccebfaed3868913bdce1a8ba5f16104f1c27ea9c7052b0974ddf036",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 15,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "11B9-A68E-F1EE-945E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::next_number",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                73,
+                77
+              ],
+              "sha256": "30e094cca569c787a1885acbb3f29fa96dce8ee17477e49ae46d17c8dc0d1bc8",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "611C-7DEB-C13A-CC60",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::fixed_site",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                79,
+                95
+              ],
+              "sha256": "d4889503a535316254df7d321fe3670b287d69da8702ab8e26af05d4776ba871",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 3,
+                "length_lines": 17,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E471-523F-4A6A-90BE",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::read_sites",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                98,
+                110
+              ],
+              "sha256": "22196e1599c954e2da0908e0039c88f44c7a513c578673e2a032f972388010e4",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 2,
+                "length_lines": 13,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "E32C-BF8E-7AAD-C411",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::default_separation_km",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                113,
+                118
+              ],
+              "sha256": "7e8768d79764b32bbe9374552d7b5bfe6265e9cd019e67e2f465e95eff56f915",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5368-6BAF-969E-D522",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::problem_of",
+              "path": "astdyn/tools/station_planner_problem.cpp",
+              "language": "cpp",
+              "lines": [
+                122,
+                142
+              ],
+              "sha256": "79f695e6f0f3047bb65952e8d34a15b112ec321ff6f480d6ed2bf93b44b1070d",
+              "metrics": {
+                "cyclomatic_complexity": 6,
+                "parameter_count": 3,
+                "length_lines": 21,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9FA8-8306-0FE3-0207",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_report.cpp",
+      "path": "astdyn/tools/station_planner_report.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        168
+      ],
+      "sha256": "c62cf4ba04a3d91b7b35bc6f6599be75164a19611f96a1992a6e2ce12b4cf3de",
+      "metrics": {
+        "length_lines": 168,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "1FAB-7452-8631-05FE",
+      "children": [
+        {
+          "kind": "class",
+          "name": "station_planner",
+          "path": "astdyn/tools/station_planner_report.cpp",
+          "language": "cpp",
+          "lines": [
+            17,
+            166
+          ],
+          "sha256": "d79d46111db9924e579bcdc95d9458c32f0f0c5b194063aa63eb772e61f2e5e1",
+          "metrics": {
+            "method_count": 11,
+            "weighted_complexity": 21,
+            "length_lines": 150
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "7EA4-819B-69CE-2762",
+          "children": [
+            {
+              "kind": "function",
+              "name": "station_planner::places_json",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                17,
+                32
+              ],
+              "sha256": "d8c68eb5077391f979a45b20ade11d2f861f291bebd5a8058a9196fb5a117d84",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 2,
+                "length_lines": 16,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "5D26-6911-2EC2-9B95",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::mobile_json",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                46
+              ],
+              "sha256": "d63ff96c880a368969d0a241957922cca46e60d2fb340dfb70e28a1d224c77cd",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 13,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4C1C-2D49-ECFA-A70A",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::sites_json",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                48,
+                62
+              ],
+              "sha256": "8dcdec52110fc45355f5b2a5e9ab11833578c8974f67971df5215a923911d163",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 15,
+                "max_line_width": 77,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "EF8F-0135-AEB2-B9AC",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::print_goal",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                64,
+                79
+              ],
+              "sha256": "dbcefa9837a9270406d24ddd374430ea2a90123f1423d91d1df9723b6bf88e45",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 16,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "501D-22D8-C056-C7B2",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::print_station",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                82,
+                90
+              ],
+              "sha256": "d316b90d3aa82e1d2155fca165aca68b093fa0955a5d893839f358ce4ef385d6",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 9,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1E6C-EFFB-E9AF-5B27",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::print_mobile",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                92,
+                105
+              ],
+              "sha256": "680949aa8567d00ea097053cf9d4d1a1c48c5b013e07e147913f5e0375025239",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 14,
+                "max_line_width": 78,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "1003-F9F6-D444-D2F8",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::print_sites",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                107,
+                118
+              ],
+              "sha256": "a29d200b69d86cda05fd59ba29c8f79ef67ddae06ae6b53c195cecebfc353880",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 12,
+                "max_line_width": 76,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "4490-249C-747E-2F0C",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::coverage_json",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                120,
+                126
+              ],
+              "sha256": "7dff9c04a8f87d565e40b423ef11b221675ddab6cef9551ae433c21c1241d7a0",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 7,
+                "max_line_width": 70,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "BF25-1487-7182-8D2E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::clock_ut",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                130,
+                141
+              ],
+              "sha256": "9eae03836ab7933ef263f9f1b648d69859bfed5c0687d2c95a4be774f8df188b",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 2,
+                "length_lines": 12,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "CEB9-4F16-995C-4E3F",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::report_json",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                143,
+                160
+              ],
+              "sha256": "9d51b0458687d2d165e0306fe9d3ab039a91c26ca107ac091082bb8f38d212d8",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 18,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "AC30-DD05-311F-7549",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::print_report",
+              "path": "astdyn/tools/station_planner_report.cpp",
+              "language": "cpp",
+              "lines": [
+                162,
+                166
+              ],
+              "sha256": "af576d8bf045ff596c2b432691440448425d1df1c3cceec8333d30101a825298",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 5,
+                "max_line_width": 41,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "A916-598E-5D2B-C184",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "name": "astdyn/tools/station_planner_solve.cpp",
+      "path": "astdyn/tools/station_planner_solve.cpp",
+      "language": "cpp",
+      "lines": [
+        1,
+        77
+      ],
+      "sha256": "fe2040c1d5fe856d11f17be8c733624676647e5183f958464ea1313a65e5ee0b",
+      "metrics": {
+        "length_lines": 77,
+        "max_line_width": 80,
+        "todo_count": 0,
+        "magic_numbers": 0
+      },
+      "violations": [],
+      "score": 100,
+      "level": "gold",
+      "certified": true,
+      "stamp": "284C-F11C-8056-AB91",
+      "children": [
+        {
+          "kind": "class",
+          "name": "station_planner",
+          "path": "astdyn/tools/station_planner_solve.cpp",
+          "language": "cpp",
+          "lines": [
+            9,
+            75
+          ],
+          "sha256": "06484ea5a5e7332df7d18ff109a707e17bf0c556fe2e7ddb7f383b53da3a8fb4",
+          "metrics": {
+            "method_count": 6,
+            "weighted_complexity": 11,
+            "length_lines": 67
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "BE5A-7E66-D0B5-6A66",
+          "children": [
+            {
+              "kind": "function",
+              "name": "station_planner::scenarios_of",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                9,
+                14
+              ],
+              "sha256": "4470c051ed5c926ab56306a6eb20471abe099b5c76dda5db7c18bc320390c8a2",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "2268-5A09-2A7D-FFAB",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::check_scenarios",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                16,
+                21
+              ],
+              "sha256": "d7439ed73f6d7700a2ff154756453d6faaf28a75748511db46225ad980a7629f",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 1,
+                "length_lines": 6,
+                "max_line_width": 63,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "7053-25F0-DABE-D03E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::site_stations",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                23,
+                32
+              ],
+              "sha256": "0a24ae881298704929c2ca3ec86f4e9f78cab6fb71fbc0c2964176691959718d",
+              "metrics": {
+                "cyclomatic_complexity": 3,
+                "parameter_count": 1,
+                "length_lines": 10,
+                "max_line_width": 80,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "37EB-9373-8AC6-9C9E",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::odds_of",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                34,
+                43
+              ],
+              "sha256": "e0eb7d2f32199062481f776f846ec10c293796ffbb0d047a0a2f3860937ce937",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 2,
+                "length_lines": 10,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "36B7-A365-C05E-6B8D",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::probability_with",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                45,
+                50
+              ],
+              "sha256": "e17a07f48acc241b64889c905bbef38cdea8da85dbe3f6bcfb3c0f0a3c636d92",
+              "metrics": {
+                "cyclomatic_complexity": 1,
+                "parameter_count": 4,
+                "length_lines": 6,
+                "max_line_width": 79,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [
+                {
+                  "rule_id": "CC-001",
+                  "severity": "info",
+                  "title": "Preferably at most 3 arguments",
+                  "metric": "parameter_count",
+                  "value": 4,
+                  "threshold": 3,
+                  "operator": "<=",
+                  "line": 45,
+                  "suppressed": false
+                }
+              ],
+              "score": 98,
+              "level": "gold",
+              "certified": true,
+              "stamp": "771D-C5BC-949E-45B3",
+              "children": []
+            },
+            {
+              "kind": "function",
+              "name": "station_planner::solve",
+              "path": "astdyn/tools/station_planner_solve.cpp",
+              "language": "cpp",
+              "lines": [
+                54,
+                75
+              ],
+              "sha256": "f2872ca5b049c292cbcfa7ff45cd2a5ef20fa1b0baa3e15e4e1fc609e08e008e",
+              "metrics": {
+                "cyclomatic_complexity": 2,
+                "parameter_count": 1,
+                "length_lines": 22,
+                "max_line_width": 72,
+                "generic_name": false,
+                "swallowed_errors": 0,
+                "magic_numbers": 0,
+                "duplicate_count": 0
+              },
+              "violations": [],
+              "score": 100,
+              "level": "gold",
+              "certified": true,
+              "stamp": "9E24-CD5A-8A36-474F",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "module",
       "name": "astdyn/validation/ValidationConstants.hpp",
       "path": "astdyn/validation/ValidationConstants.hpp",
       "language": "cpp",
@@ -147160,5 +150720,5 @@
       "children": []
     }
   ],
-  "certificate_id": "57C8-EC88-B952-F49F"
+  "certificate_id": "A6FB-86DB-2390-A3CD"
 }

@@ -28,12 +28,13 @@ exclude:
   # Third-party header (fkYAML, MIT), vendored unchanged.
   - "astdyn/include/astdyn/third_party/*"
   - "astdyn/validation/scripts/*"
-  # astdyn/tools: only ioccultcalc*, bsp_info, satellite_band and
+  # astdyn/tools: only ioccultcalc*, bsp_info, satellite_band,
+  # station_planner and
   # scarica_gaia_satelliti.py are built or installed (tools/CMakeLists.txt).
   - "astdyn/tools/[!ibs]*"
   - "astdyn/tools/i[!o]*"
   - "astdyn/tools/b[!s]*"
-  - "astdyn/tools/s[!ac]*"
+  - "astdyn/tools/s[!act]*"
   - "astdyn/tools/sa[!t]*"
   - "astdyn/tools/sc[!a]*"
   - "astdyn/tools/scarica_gaia_sso.py"

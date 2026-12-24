@@ -63,6 +63,8 @@ add_executable(astdyn_unit_tests
     test_occult4_astrometry.cpp
     test_pipeline.cpp
     test_satellite_search_region.cpp
+    test_station_plan.cpp
+    test_shadow_track.cpp
     test_multibody_propagator.cpp
     test_spk_chebyshev.cpp
     test_occultation_naming.cpp
