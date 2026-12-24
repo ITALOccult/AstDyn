@@ -23,6 +23,11 @@ std::optional<GeoPoint> geopoint_at(const OccultationParameters& params,
                                     const SkyDirection& star,
                                     const AxisOffset& offset);
 
+/// The same for a displacement given on the plane.
+std::optional<GeoPoint> displaced_geopoint_at(
+    const OccultationParameters& params, const SkyDirection& star,
+    const time::TimeDuration& dt_from_ca, const PlaneOffset& displacement);
+
 /// Centre line, shadow limits and 1-sigma limits sampled over the request.
 OccultationPath traced_path(const OccultationParameters& params,
                             const PathRequest& request);

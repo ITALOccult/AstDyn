@@ -57,6 +57,33 @@ void add_limits(OccultationPath& path, const OccultationParameters& params,
     add_if_on_earth(path.sigma1_south, at(w2 + sigma));
 }
 
+/// @p edge moved @p outward_m along @p normal.
+PlaneOffset widened(const PlaneOffset& edge, const Eigen::Vector2d& normal,
+                    double outward_m) {
+    return {physics::Distance::from_m(edge.xi.to_m() +
+                                      outward_m * normal.x()),
+            physics::Distance::from_m(edge.eta.to_m() +
+                                      outward_m * normal.y())};
+}
+
+/// Limits of a real silhouette. As for the circle, "north" is the side to
+/// the right of the motion.
+void add_silhouette_limits(OccultationPath& path,
+                           const OccultationParameters& params,
+                           const PathRequest& request,
+                           const time::TimeDuration& dt) {
+    const ShadowLimits limits = request.limits_at(dt);
+    const double sigma = params.cross_track_uncertainty.to_m();
+    const Eigen::Vector2d& left = limits.left_normal;
+    const auto at = [&](const PlaneOffset& offset) {
+        return displaced_geopoint_at(params, request.star, dt, offset);
+    };
+    add_if_on_earth(path.shadow_north, at(limits.right));
+    add_if_on_earth(path.shadow_south, at(limits.left));
+    add_if_on_earth(path.sigma1_north, at(widened(limits.right, left, -sigma)));
+    add_if_on_earth(path.sigma1_south, at(widened(limits.left, left, sigma)));
+}
+
 }  // namespace
 
 }  // namespace astdyn::astrometry::map_geometry
@@ -78,7 +105,10 @@ OccultationPath traced_path(const OccultationParameters& params,
             path.center_line.push_back(*centre);
             add_time_marker(path, *centre, dt_step, request.tca_utc);
         }
-        add_limits(path, params, request.star, dt_step);
+        if (request.limits_at)
+            add_silhouette_limits(path, params, request, dt_step);
+        else
+            add_limits(path, params, request.star, dt_step);
     }
     return path;
 }

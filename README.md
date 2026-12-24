@@ -305,6 +305,10 @@ ioccultcalc --asteroid 9091 --jd-start 2461399.0 --duration 1.0 --min-moon-dist 
 (`ioccultcalc_setup.py --packages`). The output is in Occult4's XML format, described in
 [`docs/FORMATS.md`](docs/FORMATS.md).
 
+With `--shape-models` the outputs also carry the shadow of the
+[DAMIT](https://damit.cuni.cz) shape models (CC BY 4.0), beside the circular one; off by
+default. Rules and limits: [`docs/SHAPE_MODELS.md`](docs/SHAPE_MODELS.md).
+
 ### Off-line use with local data
 
 `ioccultcalc` can also run with every input supplied locally and no network access, one
@@ -341,6 +345,7 @@ parameter falls within 1σ of the OWC (JPL) prediction: +0.08σ for (9091) and �
 | [`docs/INSTALL.md`](docs/INSTALL.md) | Requirements, build on Linux, macOS and Windows, external data, tests, validation |
 | [`docs/FORMATS.md`](docs/FORMATS.md) | AstDyS `.eq1` and `.rwo`, Occult4 and OWC XML elements, local star and asteroid CSV files |
 | [`astdyn/docs/IOCCULTCALC_MANUAL.md`](astdyn/docs/IOCCULTCALC_MANUAL.md) | `ioccultcalc` user manual, including off-line use |
+| [`docs/SHAPE_MODELS.md`](docs/SHAPE_MODELS.md) | Shadow bands and durations from the DAMIT shape models (`--shape-models`) |
 | [`docs/SATELLITE_BAND.md`](docs/SATELLITE_BAND.md) | Search band of the satellite of a Gaia DR4 binary candidate (`satellite_band`) |
 | [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
 | [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |

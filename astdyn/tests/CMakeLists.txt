@@ -62,6 +62,7 @@ add_executable(astdyn_unit_tests
     test_rwo_version3.cpp
     test_occult4_astrometry.cpp
     test_pipeline.cpp
+    test_shape_models.cpp
     test_satellite_search_region.cpp
     test_multibody_propagator.cpp
     test_spk_chebyshev.cpp
