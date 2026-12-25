@@ -10,6 +10,7 @@
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/astrometry/DailySegmentSpans.hpp"
 #include "astdyn/astrometry/MutualOrbitConstants.hpp"
+#include "astdyn/math/CosSin.hpp"
 #include <cmath>
 #include <stdexcept>
 #include <algorithm>
@@ -52,8 +53,7 @@ Eigen::Vector2d posizione_nel_piano(
     // moto medio e anomalia media all'istante richiesto
     const double n = std::sqrt(mu / (orb.a_km * orb.a_km * orb.a_km));  // rad/s
     const double dt = (t.mjd() - orb.epoch.mjd()) * SECONDS_PER_DAY;    // s
-    const double M = orb.M_deg * DEG_TO_RAD + n * dt;
-    const double E = risolvi_keplero(M, orb.e);
+    const double E = risolvi_keplero(orb.M_deg * DEG_TO_RAD + n * dt, orb.e);
     const double fattore = std::sqrt(1.0 - orb.e * orb.e);
     return {orb.a_km * (std::cos(E) - orb.e),
             orb.a_km * fattore * std::sin(E)};
@@ -63,17 +63,14 @@ Eigen::Vector2d posizione_nel_piano(
 Eigen::Vector3d ruota_dal_piano(
     const OrbitingChebyshevEphemeris::OrbitaMutua& orb,
     const Eigen::Vector2d& p) {
-    const double om = orb.peri_deg * DEG_TO_RAD;
-    const double On = orb.node_deg * DEG_TO_RAD;
-    const double in = orb.i_deg * DEG_TO_RAD;
-    const double co = std::cos(om), so = std::sin(om);
-    const double cO = std::cos(On), sO = std::sin(On);
-    const double ci = std::cos(in), si = std::sin(in);
-    return {(cO * co - sO * so * ci) * p.x() +
-                (-cO * so - sO * co * ci) * p.y(),
-            (sO * co + cO * so * ci) * p.x() +
-                (-sO * so + cO * co * ci) * p.y(),
-            (so * si) * p.x() + (co * si) * p.y()};
+    const auto w = math::cos_sin(orb.peri_deg * DEG_TO_RAD);
+    const auto O = math::cos_sin(orb.node_deg * DEG_TO_RAD);
+    const auto i = math::cos_sin(orb.i_deg * DEG_TO_RAD);
+    return {(O.cos * w.cos - O.sin * w.sin * i.cos) * p.x() +
+                (-O.cos * w.sin - O.sin * w.cos * i.cos) * p.y(),
+            (O.sin * w.cos + O.cos * w.sin * i.cos) * p.x() +
+                (-O.sin * w.sin + O.cos * w.cos * i.cos) * p.y(),
+            (w.sin * i.sin) * p.x() + (w.cos * i.sin) * p.y()};
 }
 
 /// Posizione eliocentrica del satellite [km]: primario propagato piu'
@@ -136,10 +133,7 @@ OrbitingChebyshevEphemeris::OrbitingChebyshevEphemeris(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& primary_elements,
     const OrbitaMutua& orbita, const ChebyshevWindow& window,
     const astdyn::AstDynConfig& config)
-    : start_epoch_(window.start), end_epoch_(window.end) {
-    jd_start_ = window.start.jd();
-    jd_end_ = window.end.jd();
-
+    : ChebyshevSegmentSeries(window) {
     if (jd_end_ <= jd_start_) {
         throw std::invalid_argument(
             "OrbitingChebyshevEphemeris: end_time deve seguire start_time");
@@ -154,17 +148,6 @@ OrbitingChebyshevEphemeris::OrbitingChebyshevEphemeris(
             {time::EpochTDB::from_jd(span.center_jd), span.duration_days,
              window.degree},
             config));
-}
-
-std::tuple<double, double, double> OrbitingChebyshevEphemeris::evaluate(
-    time::EpochTDB epoch) const {
-    return get_segment(epoch).evaluate_all(epoch.jd());
-}
-
-std::pair<std::tuple<double, double, double>,
-          std::tuple<double, double, double>>
-OrbitingChebyshevEphemeris::evaluate_full(time::EpochTDB epoch) const {
-    return get_segment(epoch).evaluate_full(epoch.jd());
 }
 
 const catalog::ChebyshevSegment& OrbitingChebyshevEphemeris::get_segment(

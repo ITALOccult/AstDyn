@@ -25,10 +25,17 @@ double clamped_range(double rho_au) {
     return std::max(MIN_RANGE_AU, std::min(rho_au, MAX_RANGE_AU));
 }
 
+static iod::ObserverPosition position_from_au(const Eigen::Vector3d& r_au) {
+    return iod::ObserverPosition::from_si(
+        physics::Distance::from_au(r_au.x()).to_m(),
+        physics::Distance::from_au(r_au.y()).to_m(),
+        physics::Distance::from_au(r_au.z()).to_m());
+}
+
 }  // namespace
 
-GoodingSolver::GoodingSolver(const GoodingGeometry& geometry,
-                             const GoodingIOD::Settings& settings)
+GoodingRays::GoodingRays(const GoodingGeometry& geometry,
+                         const GoodingIOD::Settings& settings)
     : geometry_(geometry),
       settings_(settings),
       observer2_au_(geometry.observers[1].to_eigen_si() / METERS_PER_AU),
@@ -36,8 +43,8 @@ GoodingSolver::GoodingSolver(const GoodingGeometry& geometry,
       dec2_obs_(std::asin(std::max(-1.0, std::min(1.0, geometry.los[1].z())))) {
 }
 
-iod::ObserverPosition GoodingSolver::object_position(int index,
-                                                     double rho_au) const {
+iod::ObserverPosition GoodingRays::object_position(int index,
+                                                   double rho_au) const {
     const auto rho = physics::Distance::from_au(rho_au);
     const Eigen::Vector3d& L = geometry_.los[index];
     return geometry_.observers[index] +
@@ -117,20 +124,15 @@ std::optional<RangePair> GoodingSolver::converged(RangePair start) const {
     return std::nullopt;
 }
 
-physics::CartesianStateTyped<core::GCRF> GoodingSolver::state_at_t1(
+physics::CartesianStateTyped<core::GCRF> GoodingRays::state_at_t1(
     RangePair rho) const {
     const auto& R = geometry_.observers;
     Eigen::Vector3d r1v_au =
         R[0].to_eigen_si() / METERS_PER_AU + rho.rho1_au * geometry_.los[0];
     Eigen::Vector3d r3v_au =
         R[2].to_eigen_si() / METERS_PER_AU + rho.rho3_au * geometry_.los[2];
-    auto typed = [](const Eigen::Vector3d& r_au) {
-        return iod::ObserverPosition::from_si(
-            physics::Distance::from_au(r_au.x()).to_m(),
-            physics::Distance::from_au(r_au.y()).to_m(),
-            physics::Distance::from_au(r_au.z()).to_m());
-    };
-    auto v1 = math::LambertSolver::solve(typed(r1v_au), typed(r3v_au),
+    auto v1 = math::LambertSolver::solve(position_from_au(r1v_au),
+                                         position_from_au(r3v_au),
                                          geometry_.dt13, settings_.mu);
     return physics::CartesianStateTyped<core::GCRF>::from_si(
         geometry_.t1,
@@ -141,13 +143,13 @@ physics::CartesianStateTyped<core::GCRF> GoodingSolver::state_at_t1(
 
 // A failed propagation leaves the middle point at the Sun (v3.1.1 read an
 // uninitialised vector there).
-physics::Distance GoodingSolver::middle_range(
+physics::Distance GoodingRays::middle_range(
     physics::Distance rho1,
     const physics::CartesianStateTyped<core::GCRF>& state) const {
     Eigen::Vector3d r1v =
         geometry_.observers[0].to_eigen_si() + rho1.to_m() * geometry_.los[0];
-    Eigen::Vector3d v1v = state.velocity.to_eigen_si();
-    const KeplerStart start{r1v / METERS_PER_AU, v1v / METERS_PER_AU_PER_DAY};
+    const KeplerStart start{r1v / METERS_PER_AU, state.velocity.to_eigen_si() /
+                                                     METERS_PER_AU_PER_DAY};
     const Eigen::Vector3d r2v =
         kepler_position(start, geometry_.dt12_days, settings_.mu.to_au3_d2())
             .value_or(Eigen::Vector3d::Zero());

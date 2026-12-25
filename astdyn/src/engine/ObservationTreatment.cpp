@@ -45,17 +45,21 @@ std::vector<OpticalObservation> with_station_sigmas(
     return observations;
 }
 
+/// Says that the debiasing table is missing: built once per process.
+struct MissingTableNotice {
+    explicit MissingTableNotice(const std::string& path) {
+        std::cerr << "[fit] debiasing Eggl 2020: tabella " << path
+                  << " assente, resta FCCT14 (installarla con "
+                     "ioccultcalc_setup.py --debias)\n";
+    }
+};
+
 /// bias.dat of the eggl2020 debiasing, empty when it is not there: the fit
 /// then keeps FCCT14, and says so once.
 std::string eggl2020_table(const AstDynConfig& config) {
     const std::string path = io::expand_home(config.fit_catalog_debiasing_file);
     if (std::filesystem::exists(path)) return path;
-    static bool is_reported = false;
-    if (!is_reported)
-        std::cerr << "[fit] debiasing Eggl 2020: tabella " << path
-                  << " assente, resta FCCT14 (installarla con "
-                     "ioccultcalc_setup.py --debias)\n";
-    is_reported = true;
+    static const MissingTableNotice notice(path);
     return {};
 }
 

@@ -58,8 +58,8 @@ std::string content_of(const fs::path& path) {
 }
 
 struct OfflineGuard {
-    OfflineGuard() { io::set_offline_mode(true); }
-    ~OfflineGuard() { io::set_offline_mode(false); }
+    OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::On); }
+    ~OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::Off); }
 };
 
 /// A folder of its own for every test, removed at the end.

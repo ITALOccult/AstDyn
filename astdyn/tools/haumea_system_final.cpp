@@ -31,7 +31,7 @@ int main() {
         fitter.set_observations_file("136108_recent.rwo", "rwo");
         cfg.max_iterations = 1;
         fitter.set_config(cfg);
-        fitter.set_verbose(false);
+        fitter.set_verbose(astdyn::core::Switch::Off);
         try {
             auto fit_res = fitter.fit();
             std::cout << "\n=== ORBIT FITTING RESULTS (RWO) ===\n";

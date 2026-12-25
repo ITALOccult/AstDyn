@@ -22,46 +22,20 @@ struct CartesianComponentsSi {
     double vz_m_s;
 };
 
-/**
- * @brief Strongly-typed Cartesian State Vector
- *
- * Enforces correct frame and units for position (Distance),
- * velocity (Velocity), and gravitational parameter.
- * Used for interfacing with ephemeris, propagators, etc.
- */
+/** @brief Epoch, position, velocity and gravitational parameter. */
 template <typename Frame>
-struct CartesianStateTyped {
+struct CartesianStateVectors {
     time::EpochTDB epoch;
     math::Vector3<Frame, Distance> position;
     math::Vector3<Frame, Velocity> velocity;
     GravitationalParameter gm = GravitationalParameter::sun();
 
-    CartesianStateTyped() = default;
+    CartesianStateVectors() = default;
 
-    CartesianStateTyped(time::EpochTDB t, math::Vector3<Frame, Distance> p,
-                        math::Vector3<Frame, Velocity> v,
-                        GravitationalParameter g)
+    CartesianStateVectors(time::EpochTDB t, math::Vector3<Frame, Distance> p,
+                          math::Vector3<Frame, Velocity> v,
+                          GravitationalParameter g)
         : epoch(t), position(p), velocity(v), gm(g) {}
-
-    /** @brief State from SI components (m, m/s) in this frame. */
-    [[nodiscard]] static CartesianStateTyped from_si(
-        time::EpochTDB t, const CartesianComponentsSi& components,
-        GravitationalParameter g = GravitationalParameter::sun()) {
-        return CartesianStateTyped(
-            t,
-            math::Vector3<Frame, Distance>::from_si(
-                components.x_m, components.y_m, components.z_m),
-            math::Vector3<Frame, Velocity>::from_si(
-                components.vx_m_s, components.vy_m_s, components.vz_m_s),
-            g);
-    }
-
-    [[nodiscard]] static CartesianStateTyped from_si(
-        time::EpochTDB t, const math::Vector3<Frame, Distance>& p,
-        const math::Vector3<Frame, Velocity>& v,
-        GravitationalParameter g = GravitationalParameter::sun()) {
-        return CartesianStateTyped(t, p, v, g);
-    }
 
     // Convert to un-typed Eigen state vector (r, v) in SI
     [[nodiscard]] Vector6d to_eigen_si() const {
@@ -81,6 +55,44 @@ struct CartesianStateTyped {
             Velocity::from_si(velocity.y_si()).to_au_d(),
             Velocity::from_si(velocity.z_si()).to_au_d();
         return state;
+    }
+};
+
+/**
+ * @brief Strongly-typed Cartesian State Vector
+ *
+ * Enforces correct frame and units for position (Distance),
+ * velocity (Velocity), and gravitational parameter.
+ * Used for interfacing with ephemeris, propagators, etc.
+ */
+template <typename Frame>
+struct CartesianStateTyped : public CartesianStateVectors<Frame> {
+    using CartesianStateVectors<Frame>::CartesianStateVectors;
+
+public:
+    using CartesianStateVectors<Frame>::epoch;
+    using CartesianStateVectors<Frame>::position;
+    using CartesianStateVectors<Frame>::velocity;
+    using CartesianStateVectors<Frame>::gm;
+
+    /** @brief State from SI components (m, m/s) in this frame. */
+    [[nodiscard]] static CartesianStateTyped from_si(
+        time::EpochTDB t, const CartesianComponentsSi& components,
+        GravitationalParameter g = GravitationalParameter::sun()) {
+        return CartesianStateTyped(
+            t,
+            math::Vector3<Frame, Distance>::from_si(
+                components.x_m, components.y_m, components.z_m),
+            math::Vector3<Frame, Velocity>::from_si(
+                components.vx_m_s, components.vy_m_s, components.vz_m_s),
+            g);
+    }
+
+    [[nodiscard]] static CartesianStateTyped from_si(
+        time::EpochTDB t, const math::Vector3<Frame, Distance>& p,
+        const math::Vector3<Frame, Velocity>& v,
+        GravitationalParameter g = GravitationalParameter::sun()) {
+        return CartesianStateTyped(t, p, v, g);
     }
 
     // Factory method for AU/day
@@ -120,17 +132,20 @@ struct TraditionalElements {
     double M_deg;
 };
 
+/// Epoch, size and shape of a Keplerian orbit.
+struct KeplerianShapeAtEpoch {
+    time::EpochTDB epoch;
+    Distance a;  ///< semi-major axis
+    double e;    ///< eccentricity
+};
+
 /**
  * @brief Strongly-typed Keplerian Elements
  *
- * An aggregate: build it with designated or positional braces, or with
- * from_traditional().
+ * An aggregate: build it with positional braces or with from_traditional().
  */
 template <typename Frame>
-struct KeplerianStateTyped {
-    time::EpochTDB epoch;
-    Distance a;               // semi-major axis
-    double e;                 // eccentricity
+struct KeplerianStateTyped : KeplerianShapeAtEpoch {
     astrometry::Angle i;      // inclination
     astrometry::Angle node;   // longitude of ascending node
     astrometry::Angle omega;  // argument of periapsis

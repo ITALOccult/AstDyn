@@ -47,12 +47,12 @@ bool download_observations(const CommandLine& cli, const MPCClient& client) {
         throw std::runtime_error("--download-observations needs --asteroid");
     const std::filesystem::path directory =
         io::expand_home(cli.vm["download-observations"].as<std::string>());
-    const auto since = requested_since(cli.vm);
     bool is_complete = true;
     for (const auto& id : ids) {
         const std::string path = (directory / (id + ".mpc")).string();
-        if (!report_download(client.save_observations(id, path, since),
-                             "osservazioni di " + id, path))
+        if (!report_download(
+                client.save_observations(id, path, requested_since(cli.vm)),
+                "osservazioni di " + id, path))
             is_complete = false;
     }
     return is_complete;
@@ -67,7 +67,7 @@ bool has_mpc_request(const CommandLine& cli) {
 }
 
 int mpc_download_exit_code(const CommandLine& cli) {
-    io::set_offline_mode(cli.vm["off-line-mode"].as<bool>());
+    io::set_offline_mode(core::Switch{cli.vm["off-line-mode"].as<bool>()});
     if (cli.vm.count("observations-since") &&
         !cli.vm.count("download-observations"))
         throw std::runtime_error(

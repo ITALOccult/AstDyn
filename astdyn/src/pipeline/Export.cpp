@@ -30,17 +30,27 @@ void create_parent_directory(const std::string& path) {
     if (!parent.empty()) std::filesystem::create_directories(parent, ignored);
 }
 
+/// The physics with the catalogue name of @p asteroid_id when it has none.
+AsteroidPhysics named_physics(AsteroidPhysics physics,
+                              const std::string& asteroid_id) {
+    if (physics.name.empty()) physics.name = catalog_asteroid_name(asteroid_id);
+    return physics;
+}
+
+export_sections::EventContext event_context(const Candidate& cand) {
+    const time::EpochUTC t_utc = time::to_utc(cand.params.t_ca);
+    const auto [year, month, day, fraction] =
+        time::mjd_to_calendar(t_utc.mjd());
+    return {cand, time::to_tt(t_utc), year, month, day, fraction};
+}
+
 }  // namespace
 
 OccultationEvent to_occult_event(const Candidate& cand,
                                  const KeplerianElements& el,
                                  const AsteroidPhysics& physics) {
-    AsteroidPhysics body = physics;
-    if (body.name.empty()) body.name = catalog_asteroid_name(cand.asteroid_id);
-    const time::EpochUTC t_utc = time::to_utc(cand.params.t_ca);
-    auto [ey, em, ed, efrac] = time::mjd_to_calendar(t_utc.mjd());
-    const export_sections::EventContext context{
-        cand, time::to_tt(t_utc), ey, em, ed, efrac};
+    const AsteroidPhysics body = named_physics(physics, cand.asteroid_id);
+    const export_sections::EventContext context = event_context(cand);
     OccultationEvent ev;
     export_sections::fill_elements(ev, context);
     export_sections::fill_earth_and_star(ev, context);

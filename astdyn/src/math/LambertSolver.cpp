@@ -35,7 +35,7 @@ struct LambertSolver::PsiBracket {
     double psi, up, low;
 };
 
-double LambertSolver::C(double z) {
+double LambertIteration::C(double z) {
     if (z > STUMPFF_SERIES_THRESHOLD)
         return (1.0 - std::cos(std::sqrt(z))) / z;
     if (z < -STUMPFF_SERIES_THRESHOLD)
@@ -43,7 +43,7 @@ double LambertSolver::C(double z) {
     return STUMPFF_C0 - z / STUMPFF_C1 + z * z / STUMPFF_C2;
 }
 
-double LambertSolver::S(double z) {
+double LambertIteration::S(double z) {
     if (z > STUMPFF_SERIES_THRESHOLD) {
         const double sz = std::sqrt(z);
         return (sz - std::sin(sz)) / (sz * sz * sz);
@@ -55,20 +55,20 @@ double LambertSolver::S(double z) {
     return STUMPFF_S0 - z / STUMPFF_S1 + z * z / STUMPFF_S2;
 }
 
-double LambertSolver::y_of(const Geometry& g, double psi) {
+double LambertIteration::y_of(const Geometry& g, double psi) {
     return g.r1_au + g.r2_au +
            g.A * (psi * S(psi) - 1.0) / std::sqrt(C(psi));
 }
 
-double LambertSolver::flight_time_days(const Geometry& g, double psi,
-                                       double y) {
+double LambertIteration::flight_time_days(const Geometry& g, double psi,
+                                          double y) {
     const double chi = std::sqrt(y / C(psi));
     return (chi * chi * chi * S(psi) + g.A * std::sqrt(y)) /
            std::sqrt(g.mu_au);
 }
 
-LambertSolver::PsiBracket LambertSolver::raise_lower_bound(const Geometry& g,
-                                                           PsiBracket b) {
+LambertSolver::PsiBracket LambertIteration::raise_lower_bound(const Geometry& g,
+                                                              PsiBracket b) {
     double y = y_of(g, b.psi);
     while (y < 0.0) {
         b.low += PSI_LOWER_STEP;
@@ -78,7 +78,7 @@ LambertSolver::PsiBracket LambertSolver::raise_lower_bound(const Geometry& g,
     return b;
 }
 
-double LambertSolver::universal_psi(const Geometry& g) {
+double LambertIteration::universal_psi(const Geometry& g) {
     PsiBracket b{0.0, PSI_BOUND_FACTOR * constants::PI * constants::PI,
                  -PSI_BOUND_FACTOR * constants::PI};
     for (int iter = 0; iter < MAX_ITERATIONS; ++iter) {
@@ -105,22 +105,32 @@ VelocityVector LambertSolver::solve_retrograde(
     return solve_transfer({r1_vec, r2_vec, dt, mu, true});
 }
 
+LambertSolver::Geometry LambertSolver::geometry_of(
+    const Transfer& tr, const Eigen::Vector3d& r1_au,
+    const Eigen::Vector3d& r2_au) {
+    Geometry g{tr.r1.norm().to_au(), tr.r2.norm().to_au(), 0.0,
+               tr.mu.to_au3_d2(), tr.dt.to_days()};
+    double cos_theta = r1_au.dot(r2_au) / (g.r1_au * g.r2_au);
+    if (tr.is_retrograde && r1_au.cross(r2_au).z() >= 0) cos_theta = -cos_theta;
+    g.A = std::sqrt(g.r1_au * g.r2_au * (1.0 + cos_theta));
+    return g;
+}
+
+Eigen::Vector3d LambertIteration::start_velocity_au_d(
+    const Geometry& g, const Eigen::Vector3d& r1_au,
+    const Eigen::Vector3d& r2_au) {
+    const double y = y_of(g, universal_psi(g));
+    const double f = 1.0 - y / g.r1_au;
+    return (r2_au - f * r1_au) / (g.A * std::sqrt(y / g.mu_au));
+}
+
 VelocityVector LambertSolver::solve_transfer(const Transfer& tr) {
     const double au_m = constants::AU * constants::METERS_PER_KM;
     const Eigen::Vector3d r1v = tr.r1.to_eigen_si() * (1.0 / au_m);
     const Eigen::Vector3d r2v = tr.r2.to_eigen_si() * (1.0 / au_m);
-    Geometry g{tr.r1.norm().to_au(), tr.r2.norm().to_au(), 0.0,
-               tr.mu.to_au3_d2(), tr.dt.to_days()};
-    double cos_theta = r1v.dot(r2v) / (g.r1_au * g.r2_au);
-    if (tr.is_retrograde && r1v.cross(r2v).z() >= 0) cos_theta = -cos_theta;
-    g.A = std::sqrt(g.r1_au * g.r2_au * (1.0 + cos_theta));
+    const Geometry g = geometry_of(tr, r1v, r2v);
     if (g.A == 0.0) return VelocityVector();
-
-    const double psi = universal_psi(g);
-    const double y = y_of(g, psi);
-    const double f = 1.0 - y / g.r1_au;
-    const Eigen::Vector3d v1_aupd =
-        (r2v - f * r1v) / (g.A * std::sqrt(y / g.mu_au));
+    const Eigen::Vector3d v1_aupd = start_velocity_au_d(g, r1v, r2v);
     const double v_scale = au_m / constants::SECONDS_PER_DAY;
     return VelocityVector::from_si(v1_aupd.x() * v_scale,
                                    v1_aupd.y() * v_scale,

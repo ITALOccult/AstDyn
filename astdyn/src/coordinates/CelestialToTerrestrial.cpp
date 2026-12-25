@@ -18,6 +18,12 @@ double julian_centuries_tt(time::EpochTT tt) {
     return (tt.jd() - constants::JD2000) / constants::DAYS_PER_CENTURY;
 }
 
+/// Tilt [rad] of the celestial pole at @p x, @p y from the GCRS pole.
+double pole_tilt_rad(double x, double y) {
+    const double r2 = x * x + y * y;
+    return std::atan(std::sqrt(r2 / (1.0 - r2)));
+}
+
 }  // namespace
 
 math::Rotation<core::GCRF, core::CIRS> cip_rotation(time::EpochTT tt) {
@@ -25,11 +31,9 @@ math::Rotation<core::GCRF, core::CIRS> cip_rotation(time::EpochTT tt) {
     cip_xy(tt, Xa, Ya);
     const double X = Xa.to_rad(), Y = Ya.to_rad();
     const double s = cio_locator_rad(julian_centuries_tt(tt), X, Y);
-    const double r2 = X * X + Y * Y;
-    const double e = (r2 > 0.0) ? std::atan2(Y, X) : 0.0;
-    const double d = std::atan(std::sqrt(r2 / (1.0 - r2)));
+    const double e = (X * X + Y * Y > 0.0) ? std::atan2(Y, X) : 0.0;
     return math::Rotation<core::GCRF, core::CIRS>::from_matrix_unchecked(
-        Rz(-(e + s)) * Ry(d) * Rz(e));
+        Rz(-(e + s)) * Ry(pole_tilt_rad(X, Y)) * Rz(e));
 }
 
 astrometry::Angle earth_rotation_angle(time::EpochUT1 ut1) {

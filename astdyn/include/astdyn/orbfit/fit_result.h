@@ -27,11 +27,15 @@ inline const ElementRow FIT_ELEMENT_ROWS[ELEMENT_COUNT] = {
     {"omega", FIT_ANGLE_PRECISION, RAD2DEG, " deg"},
     {"M0", FIT_ANGLE_PRECISION, RAD2DEG, " deg"}};
 
-/// Result of the differential corrections.
-struct FitResult {
+/// Elements fitted and their uncertainty.
+struct FitSolution {
     OrbitalElements elements;
     Matrix covariance;  // 6×6 covariance in element space
     Matrix normal;      // 6×6 normal matrix (C^-1)
+};
+
+/// Result of the differential corrections.
+struct FitResult : FitSolution {
     double rms;         // weighted RMS [arcsec]
     double chi2;        // χ²
     int n_obs;          // number of observations used

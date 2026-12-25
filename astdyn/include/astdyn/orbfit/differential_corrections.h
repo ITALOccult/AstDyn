@@ -170,7 +170,7 @@ inline FitResult final_fit(const DcState& st,
 /// Least-squares orbit from @p el0 and the observations @p obs.
 inline FitResult differential_corrections(OrbitalElements el0,
                                           const std::vector<Observation>& obs,
-                                          const DCOptions& dco = {}) {
+                                          const DCOptions& dco = DCOptions{}) {
     if (static_cast<int>(obs.size()) < DC_MIN_OBSERVATIONS)
         throw std::runtime_error("Need at least 3 observations");
     DcState st{el0, DC_RMS_START, dco.lambda_init};

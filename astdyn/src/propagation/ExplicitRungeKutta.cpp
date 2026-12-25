@@ -15,19 +15,26 @@ namespace astdyn::propagation::explicit_rk {
 
 namespace {
 
+/// Cubic Hermite basis: weights of the values (h0*) and slopes (h1*) at the
+/// start (*0) and the end (*1) of a segment.
+struct HermiteBasis {
+    double h00, h10, h01, h11;
+};
+
+static HermiteBasis hermite_basis(double s) {
+    const double s2 = s * s, s3 = s2 * s;
+    return {2.0 * s3 - rkf78::HERMITE_THREE * s2 + 1.0, s3 - 2.0 * s2 + s,
+            -2.0 * s3 + rkf78::HERMITE_THREE * s2, s3 - s2};
+}
+
 /// Cubic Hermite interpolation at t from the states and derivatives at
 /// the two ends of a step; works for any state size (6, or 42 with STM).
 Eigen::VectorXd hermite_interpolation(const Segment& sg, double t) {
     const double h = sg.tb - sg.ta;
     if (std::abs(h) < rkf78::MIN_SEGMENT_SPAN_DAYS) return sg.ya;
-    const double s = (t - sg.ta) / h;
-    const double s2 = s * s, s3 = s2 * s;
-    const double h00 = 2.0 * s3 - rkf78::HERMITE_THREE * s2 + 1.0;
-    const double h10 = s3 - 2.0 * s2 + s;
-    const double h01 = -2.0 * s3 + rkf78::HERMITE_THREE * s2;
-    const double h11 = s3 - s2;
-    return h00 * sg.ya + (h10 * h) * sg.dya + h01 * sg.yb +
-           (h11 * h) * sg.dyb;
+    const HermiteBasis b = hermite_basis((t - sg.ta) / h);
+    return b.h00 * sg.ya + (b.h10 * h) * sg.dya + b.h01 * sg.yb +
+           (b.h11 * h) * sg.dyb;
 }
 
 /// First segment that contains tf, within the margin; null if none.

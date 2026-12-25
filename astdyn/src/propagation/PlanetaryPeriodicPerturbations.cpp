@@ -96,30 +96,44 @@ std::optional<double> delta_a_of(const AsteroidArguments& asteroid,
     const double n_a = asteroid.mean_motion * asteroid.elements.semi_major_axis;
     if (std::abs(divisor) < MIN_DIVISOR || term.k_a == 0) return std::nullopt;
     if (std::abs(n_a) < MIN_MEAN_MOTION_TIMES_A) return std::nullopt;
-    const double pre_factor = (2.0 / n_a);
+
     const double resonance_factor =
         (term_amplitude(asteroid, planet, term, leverrier) * term.k_a /
          divisor);
-    return pre_factor * resonance_factor *
+    return (2.0 / n_a) * resonance_factor *
            std::cos(term_argument(asteroid, planet, term));
 }
 
+/// Leverrier coefficients at one alpha, kept while the terms ask for the
+/// same index.
+struct LeverrierTable {
+    explicit LeverrierTable(double alpha)
+        : alpha_ratio(alpha),
+          laplace(laplace_coefficients(alpha, MAX_HARMONIC, SERIES_TOLERANCE)) {
+    }
+
+    void select(int i_lev) {
+        if (i_lev == selected) return;
+        values = leverrier_coefficients(i_lev, laplace, alpha_ratio);
+        selected = i_lev;
+    }
+
+    double alpha_ratio;
+    LaplaceCoefficients laplace;
+    std::vector<double> values;
+    int selected = -1;
+};
+
 void add_planet(const AsteroidArguments& asteroid, int planet, double dt,
                 double& delta_a) {
-    const double alpha = asteroid.elements.semi_major_axis / A_PLANET[planet];
     const PlanetFactors factors = planet_factors(planet, dt);
-    const LaplaceCoefficients laplace =
-        laplace_coefficients(alpha, MAX_HARMONIC, SERIES_TOLERANCE);
-    std::vector<double> cl;
-    int last_i_lev = -1;
+    LeverrierTable leverrier(asteroid.elements.semi_major_axis /
+                             A_PLANET[planet]);
     for (const auto& term : DIRECT_TERMS) {
-        if (term.i_lev != last_i_lev) {
-            cl = leverrier_coefficients(term.i_lev, laplace, alpha);
-            last_i_lev = term.i_lev;
-        }
-        const auto term_delta =
-            delta_a_of(asteroid, factors, term, cl[term.mul]);
-        if (term_delta) delta_a += *term_delta;
+        leverrier.select(term.i_lev);
+        delta_a +=
+            delta_a_of(asteroid, factors, term, leverrier.values[term.mul])
+                .value_or(0.0);
     }
 }
 

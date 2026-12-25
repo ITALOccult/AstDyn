@@ -65,13 +65,8 @@ inline constexpr const char* DEFAULT_EGGL2020_TABLE =
 /// Where the downloaded Gaia FPR astrometry is kept (diffcorr.gaia_fpr_cache).
 inline constexpr const char* DEFAULT_GAIA_FPR_CACHE = "~/.ioccultcalc/gaia_fpr";
 
-/**
- * @brief Configuration for OrbFit engine
- *
- * The fit_* defaults are those of FitProfile::ITALOCCULT;
- * apply_fit_profile() (FitProfile.hpp) sets either preset.
- */
-struct AstDynConfig {
+/// Forces and integrator of an engine (part of AstDynConfig).
+struct ForceAndIntegratorConfig {
     // Propagation settings
     propagation::PropagatorSettings propagator_settings;
 
@@ -88,14 +83,20 @@ struct AstDynConfig {
     bool aas_time_symmetric = false;
     double aas_precision = 1e-2;  ///< AAS step precision (order 6 since
                                   ///< 2026-12-05; was 1e-4 with order 4)
+};
 
+/// Planetary and asteroid ephemerides of an engine.
+struct EphemerisConfig {
     // Ephemeris Configuration
     EphemerisType ephemeris_type =
         EphemerisType::DE441;  ///< Analytical, DE441 (Default to high
                                ///< precision)
     std::string ephemeris_file = resolve_default_ephemeris_path();
     std::string asteroid_ephemeris_file = "";
+};
 
+/// Iterations and outlier rejection of the differential corrections.
+struct CorrectionConfig {
     // Differential correction settings
     int max_iterations = 10;              ///< Maximum DC iterations
     double convergence_threshold = 1e-6;  ///< Convergence threshold
@@ -103,7 +104,10 @@ struct AstDynConfig {
         3.0;  ///< Outlier rejection threshold (legacy/default)
     double outlier_max_sigma = 10.0;  ///< Carpentry start sigma
     double outlier_min_sigma = 3.0;   ///< Carpentry end sigma
+};
 
+/// Whether an orbit is fitted, on which arc and tolerance.
+struct FitArcConfig {
     // Fit orbitale on-demand (Fase 5)
     bool fit_enabled = false;  ///< Attiva il fit come parametro di calcolo
     double fit_obs_years =
@@ -112,6 +116,10 @@ struct AstDynConfig {
                                  ///< (0 = usa quella corrente)
     bool fit_batch_deweighting = true;  ///< sigma * sqrt(N/4) per N > 4
                                         ///< osservazioni per notte (Veres 2017)
+};
+
+/// Preset of the fit and its Gaia FPR observations.
+struct FitGaiaFprConfig {
     /// Preset the fit_* choices below came from (fit.profile).
     FitProfile fit_profile = FitProfile::ITALOCCULT;
     /// Gaia FPR astrometry added to the .rwo and MPC observations
@@ -123,6 +131,10 @@ struct AstDynConfig {
     /// and not cached) stops instead of going on without
     /// (diffcorr.gaia_fpr_required).
     bool fit_gaia_fpr_required = false;
+};
+
+/// Errors shared by nights, stations and groups; covariance.
+struct FitGroupConfig {
     /// Errors shared by the observations of one night (diffcorr.
     /// night_weighting: veres, jpl, astdys, correlated). Only with
     /// fit_batch_deweighting on.
@@ -142,6 +154,10 @@ struct AstDynConfig {
     /// (diffcorr.jackknife_min_groups).
     int fit_jackknife_min_groups =
         orbit_determination::group_weighting::MIN_JACKKNIFE_GROUPS;
+};
+
+/// Rejection of the outliers of a fit.
+struct FitRejectionConfig {
     /// Rejection of Carpino et al. (2003), as JPL and AstDyS, in place of
     /// the ramp (diffcorr.outlier_rejection: ramp, carpino); the group
     /// weighting always uses it.
@@ -150,6 +166,10 @@ struct AstDynConfig {
     /// (diffcorr.carpino_keeps_gaia): their mas sigmas put ~430 of them over
     /// the threshold on (316) Goberta, and the track 53 km off.
     bool fit_carpino_keeps_gaia_fpr = true;
+};
+
+/// Occultations and accelerations that join a fit.
+struct FitAdditionsConfig {
     /// Asteroid~Observations.xml of Occult4 whose occultations join the fit
     /// as astrometry (diffcorr.occultations); empty: none.
     std::string fit_occultations_file;
@@ -166,6 +186,10 @@ struct AstDynConfig {
     /// Non-gravitational A_k fitted with the orbit (diffcorr.nongrav_fit:
     /// none, a2, a1a2, a1a2a3): 1, 2, 3 for A1, A2, A3; empty: none.
     std::vector<int> fit_nongrav_parameters;
+};
+
+/// Biases removed from the observations of a fit.
+struct FitDebiasingConfig {
     /// Table of the TESS sector biases removed from the C57 observations
     /// before the fit (diffcorr.tess_sector_bias); empty: none.
     std::string fit_tess_sector_bias_file;
@@ -175,6 +199,10 @@ struct AstDynConfig {
     /// bias.dat of the eggl2020 debiasing; when it is missing the fit keeps
     /// FCCT14 and says so.
     std::string fit_catalog_debiasing_file = DEFAULT_EGGL2020_TABLE;
+};
+
+/// Station weights and integrator of a fit.
+struct FitStationConfig {
     /// Sigmas of Veres et al. (2017), as JPL, in place of the .rwo ones
     /// and of the station floors (diffcorr.station_sigmas: astdys,
     /// veres2017).
@@ -191,6 +219,10 @@ struct AstDynConfig {
     /// the Sun at perihelion, 4" off; on the main belt the two differ by at
     /// most 1.8 mas. Off in the profile legacy (release 4.3.1).
     bool fit_rkf78 = true;
+};
+
+/// How a fit computes the Gaia places and widens their sigmas.
+struct FitGaiaPlaceConfig {
     /// The computed Gaia positions are bent by the Sun, for the asteroid at
     /// its finite distance (diffcorr.gaia_light_deflection): Gaia publishes
     /// them without that correction. Off in the profile legacy.
@@ -210,6 +242,10 @@ struct AstDynConfig {
     /// per asteroid from --asteroid-info. 0: the measured one of allnum.db, if
     /// any (gaia_target_diameter()).
     double fit_target_diameter_km = 0.0;
+};
+
+/// Where the sigmas of a fit come from, and its STM.
+struct FitSigmaSourceConfig {
     /// Come AstDyS: usa solo le osservazioni selezionate nel .rwo (colonna A) e
     /// nessun rigetto proprio degli outlier. Va insieme a fit_batch_deweighting
     /// e fit_station_weights spenti per avere i pesi a priori del .rwo.
@@ -228,18 +264,45 @@ struct AstDynConfig {
     /// (keys stm.integrator, stm.jacobian). Defaults: dedicated RKF78 and
     /// gravity Jacobian, as in every release up to 3.x.
     orbit_determination::STMSettings stm;
+};
 
+/// Close approaches and occultations.
+struct SearchConfig {
     // Close approach settings
     close_approach::CloseApproachSettings ca_settings;
 
     // Occultation Settings
     astrometry::OccultationConfig occultation_settings;
+};
 
+/// Effects applied to the computed places.
+struct ResidualConfig {
     // Residual calculation settings
     bool aberrazione_differenziale = true;  ///< Apply annual aberration
     bool light_time_correction = true;      ///< Apply light-time correction
     bool deflessione_relativistica = true;  ///< Apply light deflection (GR)
+};
 
+/**
+ * @brief Configuration for OrbFit engine
+ *
+ * The fit_* defaults are those of FitProfile::ITALOCCULT;
+ * apply_fit_profile() (FitProfile.hpp) sets either preset.
+ */
+struct AstDynConfig : ForceAndIntegratorConfig,
+                      EphemerisConfig,
+                      CorrectionConfig,
+                      FitArcConfig,
+                      FitGaiaFprConfig,
+                      FitGroupConfig,
+                      FitRejectionConfig,
+                      FitAdditionsConfig,
+                      FitDebiasingConfig,
+                      FitStationConfig,
+                      FitGaiaPlaceConfig,
+                      FitSigmaSourceConfig,
+                      SearchConfig,
+                      ResidualConfig {
     // Output settings
     bool verbose = true;            ///< Verbose output
     bool save_residuals = true;     ///< Save residual plots
@@ -263,10 +326,8 @@ struct GaiaTargetDiameter {
     double diameter_km = 0.0;  ///< 0: not wanted, or missing
 };
 
-/**
- * @brief Results from orbit determination
- */
-struct OrbitDeterminationResult {
+/// Orbit of a fit, its covariance and the residuals it leaves.
+struct FittedOrbitAndResiduals {
     physics::KeplerianStateTyped<core::ECLIPJ2000>
         orbit;  ///< Fitted orbital elements
     /// Covariance (6x6) of the Cartesian state at the epoch of the fit,
@@ -282,12 +343,22 @@ struct OrbitDeterminationResult {
     double rms_ra = 0.0;               ///< RMS of RA residuals [arcsec]
     double rms_dec = 0.0;              ///< RMS of Dec residuals [arcsec]
     double rms_total_arcsec = 0.0;     ///< Total RMS [arcsec]
+};
+
+/// Statistics of a fit.
+struct FitQuality {
     double chi_squared = 0.0;          ///< Chi-squared statistic
     int degrees_of_freedom = 0;        ///< 2 * accepted observations - 6
     double reduced_chi_squared = 0.0;  ///< chi^2 / degrees of freedom
     int num_observations = 0;          ///< Number of observations used
     int num_rejected = 0;              ///< Number of rejected outliers
     int num_iterations = 0;            ///< Number of DC iterations
+};
+
+/**
+ * @brief Results from orbit determination
+ */
+struct OrbitDeterminationResult : FittedOrbitAndResiduals, FitQuality {
     bool converged = false;            ///< Convergence flag
     std::string exit_reason;  ///< Motivo dell'uscita dal ciclo di correzione
     /// A1, A2, A3 [au/day^2] the orbit was fitted with (fitted or given).

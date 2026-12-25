@@ -27,7 +27,7 @@ math::Vector3<core::GCRF, Quantity> from_km(const Eigen::Vector3d& value_km) {
 
 }  // namespace
 
-int DE441Provider::bodyToNAIFId(CelestialBody body) const {
+int DE441States::bodyToNAIFId(CelestialBody body) const {
     const int code = static_cast<int>(body);
     const bool is_barycentre =
         code >= NAIF_MERCURY_BARYCENTER && code <= NAIF_SUN_CODE;
@@ -37,8 +37,7 @@ int DE441Provider::bodyToNAIFId(CelestialBody body) const {
                                 std::to_string(code));
 }
 
-DE441Provider::DE441Provider(const std::string& bsp_file)
-    : bsp_file_(bsp_file) {
+DE441States::DE441States(const std::string& bsp_file) : bsp_file_(bsp_file) {
     try {
         reader_ = std::make_unique<io::SPKReader>(bsp_file);
         loaded_ = true;
@@ -49,9 +48,9 @@ DE441Provider::DE441Provider(const std::string& bsp_file)
     }
 }
 
-DE441Provider::~DE441Provider() = default;
+DE441States::~DE441States() = default;
 
-Eigen::Matrix<double, STATE_SIZE, 1> DE441Provider::readState(
+Eigen::Matrix<double, STATE_SIZE, 1> DE441States::readState(
     CelestialBody body, time::EpochTDB t) const {
     if (!loaded_) throw std::runtime_error("DE441 not loaded");
     const int target = bodyToNAIFId(body);
@@ -66,7 +65,7 @@ Eigen::Matrix<double, STATE_SIZE, 1> DE441Provider::readState(
     }
 }
 
-Eigen::Matrix<double, STATE_SIZE, 1> DE441Provider::barycentre_relative_state(
+Eigen::Matrix<double, STATE_SIZE, 1> DE441States::barycentre_relative_state(
     int target, double et_s) const {
     // Without the body's segment the code used to return the EMB itself: the
     // Earth ~4700 km off, the Moon ~380000 km off, and no message.

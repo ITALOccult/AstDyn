@@ -51,17 +51,30 @@ struct EquinoctialElementValues {
     double mu = constants::GM_SUN;
 };
 
+/** @brief Owner of the values of a set of equinoctial elements. */
+class EquinoctialRecord {
+public:
+    /** @brief Elements of a circular equatorial orbit at 1 AU. */
+    EquinoctialRecord() : values_{constants::AU, 0.0, 0.0, 0.0, 0.0, 0.0} {}
+
+    /** @brief Elements as given. */
+    explicit EquinoctialRecord(const EquinoctialElementValues& values)
+        : values_(values) {}
+    /** @brief Gravitational parameter [km³/s²]. */
+    double mu() const { return values_.mu; }
+    /** @brief All the elements at once. */
+    const EquinoctialElementValues& values() const { return values_; }
+
+protected:
+    EquinoctialElementValues values_;
+};
+
 /**
  * @brief Read access to the stored elements.
  */
-class EquinoctialValues {
+class EquinoctialValues : public EquinoctialRecord {
 public:
-    /** @brief Elements of a circular equatorial orbit at 1 AU. */
-    EquinoctialValues() : values_{constants::AU, 0.0, 0.0, 0.0, 0.0, 0.0} {}
-
-    /** @brief Elements as given. */
-    explicit EquinoctialValues(const EquinoctialElementValues& values)
-        : values_(values) {}
+    using EquinoctialRecord::EquinoctialRecord;
 
     /** @brief Semi-major axis [km]. */
     double semi_major_axis() const { return values_.a; }
@@ -75,13 +88,6 @@ public:
     double q() const { return values_.q; }
     /** @brief Mean longitude λ [rad]. */
     double mean_longitude() const { return values_.lambda; }
-    /** @brief Gravitational parameter [km³/s²]. */
-    double mu() const { return values_.mu; }
-    /** @brief All the elements at once. */
-    const EquinoctialElementValues& values() const { return values_; }
-
-protected:
-    EquinoctialElementValues values_;
 };
 
 /**
@@ -177,24 +183,18 @@ public:
     bool is_elliptic() const { return eccentricity() < 1.0; }
 };
 
-/**
- * @brief Equinoctial orbital elements (non-singular): no singularity for
- *        circular (e = 0) or equatorial (i = 0) orbits.
- */
-class EquinoctialElements : public EquinoctialShape {
+/** @brief Conversions towards Keplerian elements and Cartesian state. */
+class EquinoctialConversions : public EquinoctialShape {
 public:
     /** @brief Circular equatorial orbit at 1 AU around the Sun. */
-    EquinoctialElements() = default;
+    EquinoctialConversions() = default;
 
     /** @brief Elements as given. */
-    explicit EquinoctialElements(const EquinoctialElementValues& values)
+    explicit EquinoctialConversions(const EquinoctialElementValues& values)
         : EquinoctialShape(values) {}
 
     /** @brief Classical elements, angles in [0, 2π). */
     KeplerianElements to_keplerian() const;
-
-    /** @brief Equinoctial elements of classical ones. */
-    static EquinoctialElements from_keplerian(const KeplerianElements& kep);
 
     /** @brief Cartesian state, through the Keplerian elements. */
     CartesianState to_cartesian() const {
@@ -206,6 +206,18 @@ public:
      *        for e = 0 and i = 0.
      */
     Matrix6d jacobian_to_cartesian() const;
+};
+
+/**
+ * @brief Equinoctial orbital elements (non-singular): no singularity for
+ *        circular (e = 0) or equatorial (i = 0) orbits.
+ */
+class EquinoctialElements : public EquinoctialConversions {
+public:
+    using EquinoctialConversions::EquinoctialConversions;
+
+    /** @brief Equinoctial elements of classical ones. */
+    static EquinoctialElements from_keplerian(const KeplerianElements& kep);
 
     /** @brief Equinoctial elements of a Cartesian state. */
     static EquinoctialElements from_cartesian(const CartesianState& state) {

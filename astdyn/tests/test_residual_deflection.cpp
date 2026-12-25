@@ -64,7 +64,7 @@ TEST(ResidualDeflection, BendsByTheSchwarzschildCotangentLaw) {
         ephemeris);
     const Eigen::Vector3d straight =
         computed_direction(calculator, obs, state);
-    calculator.set_light_deflection(true);
+    calculator.set_light_deflection(astdyn::core::Switch::On);
     const Eigen::Vector3d bent = computed_direction(calculator, obs, state);
 
     const Eigen::Vector3d to_sun =

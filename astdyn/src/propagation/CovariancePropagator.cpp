@@ -12,19 +12,26 @@ CovariancePropagator::CovariancePropagator(
     std::shared_ptr<Propagator> propagator)
     : propagator_(std::move(propagator)) {}
 
+namespace {
+
+/// @p state with @p step added to one component.
+static Eigen::VectorXd stepped(Eigen::VectorXd state, int component,
+                               double step) {
+    state[component] += step;
+    return state;
+}
+
+}  // namespace
+
 Eigen::VectorXd CovariancePropagator::perturbed_finite_difference(
     const physics::CartesianStateAU<core::ECLIPJ2000>& base_au, int component,
     double delta, time::EpochTDB target_epoch) {
-    Eigen::VectorXd y0 = base_au.to_eigen();
-    Eigen::VectorXd y_plus = y0;
-    Eigen::VectorXd y_minus = y0;
-    y_plus[component] += delta;
-    y_minus[component] -= delta;
-
-    const double t0 = base_au.epoch.mjd();
-    const double tf = target_epoch.mjd();
-    const auto yf_plus = propagator_->integrate_raw_au(y_plus, t0, tf);
-    const auto yf_minus = propagator_->integrate_raw_au(y_minus, t0, tf);
+    const auto yf_plus = propagator_->integrate_raw_au(
+        stepped(base_au.to_eigen(), component, delta), base_au.epoch.mjd(),
+        target_epoch.mjd());
+    const auto yf_minus = propagator_->integrate_raw_au(
+        stepped(base_au.to_eigen(), component, -delta), base_au.epoch.mjd(),
+        target_epoch.mjd());
 
     return (yf_plus - yf_minus) / (2.0 * delta);
 }
@@ -56,17 +63,13 @@ CovariancePropagator::Result CovariancePropagator::propagate_with_covariance(
 
     const Eigen::VectorXd yf_au = propagator_->integrate_raw_au(
         initial_au.to_eigen(), initial_state.epoch.mjd(), target_epoch.mjd());
-    const auto final_au =
-        physics::CartesianStateAU<core::ECLIPJ2000>::from_eigen(
-            yf_au, target_epoch, initial_au.gm);
-
-    const Matrix6d covariance_au2 =
-        stm * initial_covariance.matrix() * stm.transpose() +
-        process_noise.matrix();
-
-    return Result{.mean_state = final_au.to_si(),
-                  .covariance = physics::CovarianceMatrixAU<core::ECLIPJ2000>(
-                      covariance_au2)};
+    return Result{
+        .mean_state = physics::CartesianStateAU<core::ECLIPJ2000>::from_eigen(
+                          yf_au, target_epoch, initial_au.gm)
+                          .to_si(),
+        .covariance = physics::CovarianceMatrixAU<core::ECLIPJ2000>(
+            Matrix6d(stm * initial_covariance.matrix() * stm.transpose() +
+                     process_noise.matrix()))};
 }
 
 }  // namespace astdyn::propagation

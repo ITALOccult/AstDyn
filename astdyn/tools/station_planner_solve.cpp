@@ -49,28 +49,33 @@ double probability_with(const std::vector<Scenario>& scenarios,
     return goal_probability(scenarios, stations, goal);
 }
 
+static PlanOptions with_mobile_count(PlanOptions options, int count) {
+    options.mobile_count = count;
+    return options;
+}
+
 }  // namespace
 
 Result solve(const Problem& problem) {
     const auto planning = scenarios_of(problem, problem.scenarios);
     const auto check = check_scenarios(problem);
     const auto sites = site_stations(problem);
-    PlanOptions options = problem.options;
+    const auto plan = plan_stations(planning, sites, problem.options);
     Result result;
-    const auto plan = plan_stations(planning, sites, options);
     result.mobile = plan.mobile;
     result.mobile_odds = odds_of(check, plan.mobile);
     result.site_odds = odds_of(check, sites);
     result.goal_probability =
-        probability_with(check, sites, plan, options.goal);
+        probability_with(check, sites, plan, problem.options.goal);
     result.sites_alone_probability =
-        goal_probability(check, sites, options.goal);
-    for (const int count : TRIED_COUNTS) {
-        options.mobile_count = count;
-        const auto tried = plan_stations(planning, sites, options);
+        goal_probability(check, sites, problem.options.goal);
+    for (const int count : TRIED_COUNTS)
         result.by_count.emplace_back(
-            count, probability_with(check, sites, tried, options.goal));
-    }
+            count, probability_with(
+                       check, sites,
+                       plan_stations(planning, sites,
+                                     with_mobile_count(problem.options, count)),
+                       problem.options.goal));
     return result;
 }
 

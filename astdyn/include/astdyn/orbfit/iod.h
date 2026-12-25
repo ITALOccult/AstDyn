@@ -3,6 +3,7 @@
 #include "linalg.h"
 #include "orbital_elements.h"
 #include "observations.h"
+#include "astdyn/math/CosSin.hpp"
 #include <array>
 #include <vector>
 #include <cmath>
@@ -19,13 +20,12 @@ namespace orbfit {
 
 // Direction cosines from RA/Dec (ecliptic, after rotating equatorial→ecliptic)
 inline Vec3 radec_to_ecliptic_dir(double ra, double dec) {
-    const double eps = OBLIQUITY_DEG * DEG2RAD;
-    double ce = std::cos(eps), se = std::sin(eps);
-    double x = std::cos(dec) * std::cos(ra);
-    double ye = std::cos(dec) * std::sin(ra);
-    double ze = std::sin(dec);
+    const auto [ce, se] = astdyn::math::cos_sin(OBLIQUITY_DEG * DEG2RAD);
+    const Vec3 equatorial(std::cos(dec) * std::cos(ra),
+                          std::cos(dec) * std::sin(ra), std::sin(dec));
     // Rotate equatorial → ecliptic: R_x(+eps)
-    return Vec3(x, ce * ye + se * ze, -se * ye + ce * ze);
+    return Vec3(equatorial.x, ce * equatorial.y + se * equatorial.z,
+                -se * equatorial.y + ce * equatorial.z);
 }
 
 struct GaussSolution {
@@ -115,47 +115,65 @@ struct GaussMiddle {
     GaussLagrangePolynomial poly;
 };
 
+/// Coefficients of the truncated f and g series of one outer observation.
+struct GaussSeries {
+    double A = 0.0;
+    double B = 0.0;
+};
+
+/// Series of the observation @p tau_i away from the middle one.
+inline GaussSeries gauss_series(double tau_i, double tau) {
+    return {tau_i / tau, (1.0 / GAUSS_SERIES_DENOMINATOR) *
+                             (tau * tau - tau_i * tau_i) * tau_i / tau};
+}
+
 inline GaussMiddle gauss_middle(const GaussSetup& g,
                                 const GaussDeterminants& d) {
-    const double tau1 = g.tau1, tau3 = g.tau3, tau = g.tau;
-    // Series coefficients (f,g series truncated)
-    double A1 = tau3 / tau;
-    double B1 = (1.0 / GAUSS_SERIES_DENOMINATOR) * (tau * tau - tau3 * tau3) *
-                tau3 / tau;
-    double A3 = -tau1 / tau;
-    double B3 = (1.0 / GAUSS_SERIES_DENOMINATOR) * (tau * tau - tau1 * tau1) *
-                tau1 / tau;  // note: sign from def
+    // The first observation takes the interval of the third and vice versa.
+    const GaussSeries first = gauss_series(g.tau3, g.tau);
+    const GaussSeries third = gauss_series(g.tau1, g.tau);
     GaussMiddle m;
-    m.A = (A1 * d.D[1][0] - d.D[1][1] + A3 * d.D[1][2]) / (-d.D0);
-    m.B = (B1 * d.D[1][0] + B3 * d.D[1][2]) / (-d.D0);
+    m.A = (first.A * d.D[1][0] - d.D[1][1] - third.A * d.D[1][2]) / (-d.D0);
+    m.B = (first.B * d.D[1][0] + third.B * d.D[1][2]) / (-d.D0);
     double E = g.R[1].dot(g.L[1]);
     m.poly = {-(m.A * m.A + 2 * m.A * E + g.R[1].norm2()),
               -2 * GM_SUN * m.B * (m.A + E), -(GM_SUN * GM_SUN) * (m.B * m.B)};
     return m;
 }
 
+/// Determinants and intervals that give the range of an outer observation.
+struct GaussOuter {
+    double far_D = 0.0;     ///< determinant of the opposite observation
+    double middle_D = 0.0;  ///< determinant of the middle observation
+    double own_D = 0.0;     ///< determinant of the observation itself
+    double own_tau = 0.0;   ///< interval of the observation itself
+    double far_tau = 0.0;   ///< interval of the opposite observation
+};
+
+/// Range of an outer observation times the determinant D0; @p r2 is the
+/// distance from the Sun at the middle observation.
+inline double gauss_outer_range(const GaussOuter& o, double tau, double r2) {
+    const double geometry =
+        GAUSS_SERIES_DENOMINATOR *
+        (o.far_D * o.own_tau / o.far_tau + o.middle_D * tau / o.far_tau) * r2 *
+        r2 * r2;
+    const double gravity =
+        GM_SUN * o.far_D * (tau * tau - o.own_tau * o.own_tau) / o.far_tau;
+    const double six_r3 = GAUSS_SERIES_DENOMINATOR * r2 * r2 * r2;
+    return (geometry + gravity) /
+               (six_r3 + GM_SUN * (tau * tau - o.far_tau * o.far_tau)) -
+           o.own_D;
+}
+
 /// Topocentric ranges of the three observations for heliocentric r2.
 inline std::array<double, IOD_OBSERVATION_COUNT> gauss_ranges(
     const GaussSetup& g, const GaussDeterminants& d, const GaussMiddle& m,
     double r2) {
-    const double tau1 = g.tau1, tau3 = g.tau3, tau = g.tau;
-    const double six_r3 = GAUSS_SERIES_DENOMINATOR * r2 * r2 * r2;
-    double rho1 = ((GAUSS_SERIES_DENOMINATOR *
-                        (d.D[2][0] * tau1 / tau3 + d.D[1][0] * tau / tau3) *
-                        r2 * r2 * r2 +
-                    GM_SUN * d.D[2][0] * (tau * tau - tau1 * tau1) / tau3) /
-                       (six_r3 + GM_SUN * (tau * tau - tau3 * tau3)) -
-                   d.D[0][0]) /
-                  d.D0;
-    double rho2 = m.A + GM_SUN * m.B / (r2 * r2 * r2);
-    double rho3 = ((GAUSS_SERIES_DENOMINATOR *
-                        (d.D[0][2] * tau3 / tau1 - d.D[1][2] * tau / tau1) *
-                        r2 * r2 * r2 +
-                    GM_SUN * d.D[0][2] * (tau * tau - tau3 * tau3) / tau1) /
-                       (six_r3 + GM_SUN * (tau * tau - tau1 * tau1)) -
-                   d.D[2][2]) /
-                  d.D0;
-    return {rho1, rho2, rho3};
+    const GaussOuter first{d.D[2][0], d.D[1][0], d.D[0][0], g.tau1, g.tau3};
+    const GaussOuter third{d.D[0][2], -d.D[1][2], d.D[2][2], g.tau3, g.tau1};
+    return {gauss_outer_range(first, g.tau, r2) / d.D0,
+            m.A + GM_SUN * m.B / (r2 * r2 * r2),
+            gauss_outer_range(third, g.tau, r2) / d.D0};
 }
 
 /// Herrick-Gibbs weight 1 / (dt_a dt_b) + mu / (12 r^3).
@@ -175,9 +193,8 @@ inline Vec3 herrick_gibbs_velocity(
            r[2] * (dt21 * herrick_gibbs_weight(dt32, dt31, r[2].norm()));
 }
 
-inline GaussSolution gauss_iod(const Observation& obs1, const Observation& obs2,
-                               const Observation& obs3) {
-    const GaussSetup g = gauss_setup(obs1, obs2, obs3);
+/// State at the middle observation of the orbit through the three of @p g.
+inline StateVector gauss_middle_state(const GaussSetup& g) {
     const GaussDeterminants d = gauss_determinants(g);
     const GaussMiddle m = gauss_middle(g, d);
     const auto rho = gauss_ranges(g, d, m, gauss_lagrange_root(m.poly));
@@ -188,7 +205,13 @@ inline GaussSolution gauss_iod(const Observation& obs1, const Observation& obs2,
     sv2.pos = r[1];
     sv2.vel = herrick_gibbs_velocity(r, g.t);
     sv2.epoch = g.t[1];
-    OrbitalElements el = state_to_elements(sv2);
+    return sv2;
+}
+
+inline GaussSolution gauss_iod(const Observation& obs1, const Observation& obs2,
+                               const Observation& obs3) {
+    OrbitalElements el =
+        state_to_elements(gauss_middle_state(gauss_setup(obs1, obs2, obs3)));
 
     // Quick residual check, two-body for speed
     std::vector<Observation> three{obs1, obs2, obs3};
@@ -209,6 +232,14 @@ inline std::array<Vec3, IOD_OBSERVATION_COUNT> interpolate_at_middle(
     return {f[1], fdot, fddot};
 }
 
+/// Determinant of the line of sight and its two derivatives at the middle
+/// observation: null when the method cannot be used.
+inline double laplace_determinant(const GaussSetup& g) {
+    const auto [L, Ldot, Lddot] =
+        interpolate_at_middle(g.L, g.t[1], g.tau1, g.tau3);
+    return L.dot(Ldot.cross(Lddot));
+}
+
 // ─────────────────────────────────────────────────────────────
 //  Laplace method — alternative IOD using angular acceleration
 //  Useful when observations span only 1–2 days
@@ -221,10 +252,7 @@ inline std::array<Vec3, IOD_OBSERVATION_COUNT> interpolate_at_middle(
 inline GaussSolution laplace_iod(const Observation& obs1,
                                  const Observation& obs2,
                                  const Observation& obs3) {
-    const GaussSetup g = gauss_setup(obs1, obs2, obs3);
-    const auto [L, Ldot, Lddot] =
-        interpolate_at_middle(g.L, g.t[1], g.tau1, g.tau3);
-    double D0 = L.dot(Ldot.cross(Lddot));
+    const double D0 = laplace_determinant(gauss_setup(obs1, obs2, obs3));
     if (std::abs(D0) < LAPLACE_DEGENERATE_THRESHOLD)
         throw std::runtime_error("Laplace: degenerate configuration");
     return gauss_iod(obs1, obs2, obs3);

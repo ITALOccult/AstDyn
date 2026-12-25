@@ -39,11 +39,20 @@ private:
     }
 };
 
-class Angle : public AngleReadings<Angle> {
+/// An angle held in radians.
+class StoredAngle : public AngleReadings<StoredAngle> {
 public:
-    // Constructors
-    constexpr Angle() noexcept : rad_(0.0) {}
+    [[nodiscard]] constexpr double to_rad() const noexcept { return rad_; }
 
+protected:
+    constexpr StoredAngle() noexcept = default;
+    explicit constexpr StoredAngle(double rad) noexcept : rad_(rad) {}
+    double rad_ = 0.0;  // internal SI
+};
+
+/// An angle, built from any unit and brought back into a turn.
+class Angle : public StoredAngle {
+public:
     // Factory
     [[nodiscard]] static constexpr Angle from_rad(double rad) noexcept {
         return Angle(rad);
@@ -60,10 +69,7 @@ public:
             mas / (sky_units::ARCSEC_PER_DEGREE * sky_units::MAS_PER_ARCSEC) *
             constants::DEG_TO_RAD);
     }
-    [[nodiscard]] static constexpr Angle zero() noexcept { return Angle(0.0); }
-
-    // Extraction
-    [[nodiscard]] constexpr double to_rad() const noexcept { return rad_; }
+    [[nodiscard]] static constexpr Angle zero() noexcept { return Angle(); }
 
     // Domain normalization [0, 2pi) or [-pi, pi]
     [[nodiscard]] Angle wrap_0_2pi() const noexcept {
@@ -78,8 +84,7 @@ public:
     }
 
 protected:
-    explicit constexpr Angle(double rad) noexcept : rad_(rad) {}
-    double rad_;  // internal SI
+    using StoredAngle::StoredAngle;
 };
 
 // Arithmetic
@@ -243,8 +248,21 @@ private:
 // ============================================================================
 // Sky Coordinate (RA/Dec + Distance bound to a specific frame)
 // ============================================================================
+/// A right ascension and a declination.
+class EquatorialPlace {
+public:
+    [[nodiscard]] const RightAscension& ra() const noexcept { return ra_; }
+    [[nodiscard]] const Declination& dec() const noexcept { return dec_; }
+
+protected:
+    EquatorialPlace(RightAscension ra, Declination dec) : ra_(ra), dec_(dec) {}
+
+    RightAscension ra_;
+    Declination dec_;
+};
+
 template <typename TargetFrame>
-class SkyCoord {
+class SkyCoord : public EquatorialPlace {
 public:
     [[nodiscard]] static SkyCoord from_rad(double ra_rad, double dec_rad) {
         return SkyCoord(RightAscension(Angle::from_rad(ra_rad)),
@@ -278,10 +296,6 @@ public:
                         PhysUnit::from_si(dist_si));
     }
 
-    // Extraction
-    [[nodiscard]] const RightAscension& ra() const noexcept { return ra_; }
-    [[nodiscard]] const Declination& dec() const noexcept { return dec_; }
-
     // Separation computation using Haversine or simple dot product
     // Guaranteed to return a valid Angle (e.g. for residuals calculation)
     [[nodiscard]] Angle separation(const SkyCoord& other) const noexcept {
@@ -295,14 +309,12 @@ public:
     }
 
 private:
-    SkyCoord(RightAscension ra, Declination dec) : ra_(ra), dec_(dec) {}
+    SkyCoord(RightAscension ra, Declination dec) : EquatorialPlace(ra, dec) {}
 
     template <typename PhysUnit>
-    SkyCoord(RightAscension ra, Declination dec, PhysUnit dist)
-        : ra_(ra), dec_(dec) {}
+    SkyCoord(RightAscension ra, Declination dec, PhysUnit)
+        : EquatorialPlace(ra, dec) {}
 
-    RightAscension ra_;
-    Declination dec_;
     // We intentionally don't store distance to avoid generic typing
     // complexities. It is evaluated during construction. If distance query is
     // required later, the generic type PhysUnit must be preserved at class

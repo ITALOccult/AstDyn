@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include "IauStarCatalogTables.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 namespace ioc::gaia::iau_parsing {
 
@@ -26,6 +27,11 @@ uint64_t find_gaia(const NumberIndex& index, const std::string& number) {
     return it == index.end() ? 0 : it->second;
 }
 
+/// Ids given to the stars that no table links to Gaia.
+struct SyntheticIds {
+    uint64_t last = tables::SYNTHETIC_ID_BASE;
+};
+
 }  // namespace
 
 /// Gaia id from HR, then HD, then HIP; else the next synthetic id.
@@ -33,11 +39,11 @@ uint64_t gaia_or_synthetic_id(const CatalogNumbers& numbers) {
     static const NumberIndex hr_index = number_index(tables::HR_TO_GAIA);
     static const NumberIndex hd_index = number_index(tables::HD_TO_GAIA);
     static const NumberIndex hip_index = number_index(tables::HIP_TO_GAIA);
-    static uint64_t synthetic_id = tables::SYNTHETIC_ID_BASE;
+
     if (const uint64_t id = find_gaia(hr_index, numbers.hr)) return id;
     if (const uint64_t id = find_gaia(hd_index, numbers.hd)) return id;
     if (const uint64_t id = find_gaia(hip_index, numbers.hip)) return id;
-    return ++synthetic_id;
+    return ++astdyn::core::process_wide<SyntheticIds>().last;
 }
 
 std::string flamsteed_designation(const std::string& id_field,

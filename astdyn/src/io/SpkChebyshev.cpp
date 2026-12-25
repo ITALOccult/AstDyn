@@ -42,16 +42,15 @@ double series(const std::vector<double>& record, int first,
 
 StateVector type2_state(const std::vector<double>& record, int rsize,
                         double et) {
-    const double radius = record[1];
-    const double x = (et - record[0]) / radius;
     const int n = (rsize - TYPE2_RECORD_HEADER) / AXES;
-    const ChebyshevValues chebyshev = chebyshev_values(x, n);
+    const ChebyshevValues chebyshev =
+        chebyshev_values((et - record[0]) / record[1], n);
     StateVector state = StateVector::Zero();
     for (int i = 0; i < AXES; ++i) {
-        const int first = TYPE2_RECORD_HEADER + i * n;
-        state[i] = series(record, first, chebyshev.value);
-        state[i + AXES] = series(record, first, chebyshev.derivative);
-        state[i + AXES] /= radius;
+        state[i] = series(record, TYPE2_RECORD_HEADER + i * n, chebyshev.value);
+        state[i + AXES] =
+            series(record, TYPE2_RECORD_HEADER + i * n, chebyshev.derivative) /
+            record[1];
     }
     return state;
 }

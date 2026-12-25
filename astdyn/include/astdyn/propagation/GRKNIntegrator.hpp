@@ -53,24 +53,10 @@ struct GRKNSettings {
     bool is_variational_from_field = false;
 };
 
-/// Runge-Kutta-Nystrom 6(4) integrator; a 42-component state carries the
-/// state transition matrix after position and velocity.
-class GRKNIntegrator : public Integrator {
+/** @brief Tolerance, steps and central body of the integration. */
+class GRKNConfiguration : public Integrator {
 public:
-    explicit GRKNIntegrator(const GRKNSettings& settings = {});
-
-    Eigen::VectorXd integrate(const DerivativeFunction& f,
-                              const Eigen::VectorXd& y0, double t0,
-                              double tf) override;
-
-    void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
-                         IntegrationSpan span, StepHistory& out) override;
-
-    /// Steps end exactly on each target; targets equal to the current time
-    /// are returned without integrating.
-    std::vector<Eigen::VectorXd> integrate_at(
-        const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
-        const std::vector<double>& t_targets) override;
+    explicit GRKNConfiguration(const GRKNSettings& settings = GRKNSettings{});
 
     void set_tolerance(double tol) override { settings_.tolerance = tol; }
     void enable_variational_equations() override {
@@ -86,28 +72,62 @@ public:
         settings_.central_body = {mu, j2, r_eq};
     }
 
-private:
-    /// Integrates @p orbit to trip.t_end, recording the checkpoints.
-    void travel(const DerivativeFunction& f, grkn::Orbit& orbit,
-                grkn::Trip& trip);
+protected:
+    GRKNSettings settings_;
+};
+
+/** @brief One adaptive step of the Nystrom pair. */
+class GRKNStepper : public GRKNConfiguration {
+public:
+    using GRKNConfiguration::GRKNConfiguration;
+
+protected:
     /// One step attempt (or a checkpoint at the current time).
     void advance(const DerivativeFunction& f, grkn::Orbit& orbit,
                  grkn::Trip& trip);
     /// Accepts or rejects a computed step by its error.
     void settle_step(grkn::Orbit& orbit, grkn::Trip& trip,
                      const grkn::StepPair& pair);
-    /// Next step size after an accepted step.
     /// The step pair of length @p h from @p orbit.
     grkn::StepPair step_pair(const DerivativeFunction& f,
                              const grkn::Orbit& orbit, double h) const;
     /// Advances the matrix of @p orbit over the accepted step.
     void advance_orbit_matrix(grkn::Orbit& orbit, const grkn::StepPair& pair,
                               double h) const;
+    /// Next step size after an accepted step.
     double next_step(const grkn::Orbit& orbit, const grkn::Trip& trip,
                      double err) const;
 
-    GRKNSettings settings_;
-    double err_prev_ = 1.0;
+    double err_prev_ = 1.0;  ///< error of the last accepted step
+};
+
+/// Runge-Kutta-Nystrom 6(4) integrator; a 42-component state carries the
+/// state transition matrix after position and velocity.
+class GRKNIntegrator : public GRKNStepper {
+public:
+    using GRKNStepper::GRKNStepper;
+
+    Eigen::VectorXd integrate(const DerivativeFunction& f,
+                              const Eigen::VectorXd& y0, double t0,
+                              double tf) override;
+
+    void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
+                         IntegrationSpan span, StepHistory& out) override;
+
+    /// Steps end exactly on each target; targets equal to the current time
+    /// are returned without integrating.
+    std::vector<Eigen::VectorXd> integrate_at(
+        const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
+        const std::vector<double>& t_targets) override;
+
+private:
+    /// States at @p times, all on one side of @p orbit and going away.
+    std::vector<Eigen::VectorXd> states_at(const DerivativeFunction& f,
+                                           grkn::Orbit orbit,
+                                           const std::vector<double>& times);
+    /// Integrates @p orbit to trip.t_end, recording the checkpoints.
+    void travel(const DerivativeFunction& f, grkn::Orbit& orbit,
+                grkn::Trip& trip);
 };
 
 }  // namespace astdyn::propagation

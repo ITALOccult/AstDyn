@@ -16,10 +16,11 @@ namespace astdyn::propagation::aas {
 
 namespace {
 
-/// Walk and compensation at the start of a step, to retry it.
+/// Walk, compensation and metric at the start of a step, to retry it.
 struct StepStart {
     Walk walk;
     AASCompensation compensation;
+    double sundman_days;
 };
 
 void restore(const StepTarget& target, const StepStart& start) {
@@ -37,15 +38,15 @@ void restore(const StepTarget& target, const StepStart& start) {
 // energy still drifted (+7.3e-8 and -5.4e-9 over 200 orbits).
 double symmetric_step(const StepTarget& target, const AASSettings& settings,
                       StepRequest request) {
-    const StepStart start{target.walk, target.compensation};
-    const double g0 = sundman_step(start.walk.q, settings);
-    double dt = std::min(g0, request.remaining);
+    const StepStart start{target.walk, target.compensation,
+                          sundman_step(target.walk.q, settings)};
+    double dt = std::min(start.sundman_days, request.remaining);
     for (int iter = 0; iter < SYMMETRIC_STEP_ITERATIONS; ++iter) {
         restore(target, start);
         symplectic_step(target, settings, dt * request.direction);
-        const double next =
-            std::min(HALF * (g0 + sundman_step(target.walk.q, settings)),
-                     request.remaining);
+        const double next = std::min(
+            HALF * (start.sundman_days + sundman_step(target.walk.q, settings)),
+            request.remaining);
         if (std::abs(next - dt) <= SYMMETRIC_STEP_TOLERANCE * dt) break;
         dt = next;
     }

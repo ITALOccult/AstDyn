@@ -22,16 +22,23 @@ bool solve_stages(const NewtonContext& context,
     return newton_iterations(context, lu, problem, k);
 }
 
+/// State at stage @p i of @p problem with the slopes @p k.
+Eigen::VectorXd stage_state(const StageProblem& problem, const StageSlopes& k,
+                            int i) {
+    Eigen::VectorXd y_s = problem.y;
+    for (int j = 0; j < STAGES; ++j) y_s += problem.h * A[i][j] * k[j];
+    return y_s;
+}
+
 /// k_i - f(t + c_i h, y + h sum_j a_ij k_j) for all stages, stacked.
 Eigen::VectorXd stage_residual(const NewtonContext& context,
                                StageProblem problem, const StageSlopes& k) {
     const auto n = problem.y.size();
     Eigen::VectorXd residual(STAGES * n);
     for (int i = 0; i < STAGES; ++i) {
-        Eigen::VectorXd y_s = problem.y;
-        for (int j = 0; j < STAGES; ++j) y_s += problem.h * A[i][j] * k[j];
         residual.segment(i * n, n) =
-            k[i] - context.f(problem.t + C[i] * problem.h, y_s);
+            k[i] -
+            context.f(problem.t + C[i] * problem.h, stage_state(problem, k, i));
         context.stats.num_function_evals++;
     }
     return residual;
@@ -49,22 +56,34 @@ double apply_correction(StageSlopes& k, const Eigen::VectorXd& delta) {
            std::max(scale, CORRECTION_SCALE_FLOOR);
 }
 
+/// The field at a point.
+struct FieldPoint {
+    double t;
+    const Eigen::VectorXd& y;
+    Eigen::VectorXd slope;
+};
+
+/// Derivative of the field at @p point along its component @p j.
+static Eigen::VectorXd jacobian_column(const NewtonContext& context,
+                                       const FieldPoint& point, int j) {
+    Eigen::VectorXd y_pert = point.y;
+    const double dy =
+        JACOBIAN_PERTURBATION * std::max(std::abs(point.y(j)), 1.0);
+    y_pert(j) += dy;
+    const Eigen::VectorXd f_pert = context.f(point.t, y_pert);
+    context.stats.num_function_evals++;
+    return (f_pert - point.slope) / dy;
+}
+
 }  // namespace
 
 Eigen::MatrixXd numerical_jacobian(const NewtonContext& context, double t,
                                    const Eigen::VectorXd& y) {
-    const auto n = y.size();
-    Eigen::MatrixXd jacobian(n, n);
-    const Eigen::VectorXd f0 = context.f(t, y);
+    Eigen::MatrixXd jacobian(y.size(), y.size());
+    const FieldPoint point{t, y, context.f(t, y)};
     context.stats.num_function_evals++;
-    for (int j = 0; j < n; ++j) {
-        Eigen::VectorXd y_pert = y;
-        const double dy = JACOBIAN_PERTURBATION * std::max(std::abs(y(j)), 1.0);
-        y_pert(j) += dy;
-        const Eigen::VectorXd f_pert = context.f(t, y_pert);
-        context.stats.num_function_evals++;
-        jacobian.col(j) = (f_pert - f0) / dy;
-    }
+    for (int j = 0; j < y.size(); ++j)
+        jacobian.col(j) = jacobian_column(context, point, j);
     return jacobian;
 }
 
@@ -105,13 +124,12 @@ void initial_guess(const NewtonContext& context, StageProblem problem,
 bool newton_iterations(const NewtonContext& context,
                        const Eigen::PartialPivLU<Eigen::MatrixXd>& lu,
                        StageProblem problem, StageSlopes& k) {
-    const int sweeps =
-        NEWTON_SWEEPS_PER_ITERATION * context.max_newton_iterations;
     double prev_corr = std::numeric_limits<double>::max();
-    for (int sweep = 0; sweep < sweeps; ++sweep) {
-        const Eigen::VectorXd delta =
-            lu.solve(stage_residual(context, problem, k));
-        const double corr = apply_correction(k, delta);
+    for (int sweep = 0;
+         sweep < NEWTON_SWEEPS_PER_ITERATION * context.max_newton_iterations;
+         ++sweep) {
+        const double corr =
+            apply_correction(k, lu.solve(stage_residual(context, problem, k)));
         if (!std::isfinite(corr)) return false;
         if (corr < ROUNDING_TOLERANCE) return true;
         if (sweep >= STALL_CHECK_SWEEP && corr > STALL_RATIO * prev_corr)

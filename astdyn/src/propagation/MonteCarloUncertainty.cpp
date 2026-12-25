@@ -19,7 +19,7 @@ MonteCarloUncertainty::MonteCarloUncertainty(
     std::shared_ptr<Propagator> propagator)
     : propagator_(std::move(propagator)) {}
 
-Matrix6d MonteCarloUncertainty::compute_cholesky_factor(
+Matrix6d OrbitEnsemble::compute_cholesky_factor(
     const physics::CovarianceMatrixAU<core::ECLIPJ2000>& covariance) {
     if (covariance.matrix().determinant() <= 0.0)
         throw std::invalid_argument("covariance is not positive semi-definite");
@@ -31,14 +31,14 @@ Matrix6d MonteCarloUncertainty::compute_cholesky_factor(
     return llt.matrixL();
 }
 
-Eigen::VectorXd MonteCarloUncertainty::draw_normal_vector(
+Eigen::VectorXd OrbitEnsemble::draw_normal_vector(
     std::mt19937_64& rng, std::normal_distribution<double>& standard_normal) {
     Eigen::VectorXd z(STATE_SIZE);
     for (int k = 0; k < STATE_SIZE; ++k) z[k] = standard_normal(rng);
     return z;
 }
 
-MonteCarloUncertainty::Sample MonteCarloUncertainty::perturb_and_convert(
+MonteCarloUncertainty::Sample OrbitEnsemble::perturb_and_convert(
     const physics::CartesianStateAU<core::ECLIPJ2000>& nominal,
     const Matrix6d& cholesky_factor, const Eigen::VectorXd& z) {
     const Eigen::VectorXd perturbed_vec =
@@ -59,16 +59,16 @@ MonteCarloUncertainty::generate_samples(
     assert(n_samples > 0);
 
     const Matrix6d cholesky_factor = compute_cholesky_factor(covariance);
-    std::mt19937_64 rng(seed);
-    std::normal_distribution<double> standard_normal(0.0, 1.0);
-
+    auto draw = [rng = std::mt19937_64(seed),
+                 standard_normal =
+                     std::normal_distribution<double>(0.0, 1.0)]() mutable {
+        return draw_normal_vector(rng, standard_normal);
+    };
     std::vector<Sample> samples;
     samples.reserve(n_samples);
-
-    for (size_t i = 0; i < n_samples; ++i) {
-        const Eigen::VectorXd z = draw_normal_vector(rng, standard_normal);
-        samples.push_back(perturb_and_convert(nominal, cholesky_factor, z));
-    }
+    while (samples.size() < n_samples)
+        samples.push_back(
+            perturb_and_convert(nominal, cholesky_factor, draw()));
 
     return samples;
 }
@@ -93,7 +93,7 @@ MonteCarloUncertainty::propagate_ensemble(const std::vector<Sample>& samples,
 }
 
 physics::CartesianStateTyped<core::ECLIPJ2000>
-MonteCarloUncertainty::compute_ensemble_mean(
+OrbitEnsemble::compute_ensemble_mean(
     const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
         ensemble) {
     Eigen::VectorXd sum_au = Eigen::VectorXd::Zero(STATE_SIZE);
@@ -111,7 +111,7 @@ MonteCarloUncertainty::compute_ensemble_mean(
 }
 
 physics::CovarianceMatrixAU<core::ECLIPJ2000>
-MonteCarloUncertainty::compute_ensemble_covariance(
+OrbitEnsemble::compute_ensemble_covariance(
     const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>& ensemble,
     const physics::CartesianStateAU<core::ECLIPJ2000>& mean_au) {
     Matrix6d covariance_au2 = Matrix6d::Zero();
@@ -130,7 +130,7 @@ MonteCarloUncertainty::compute_ensemble_covariance(
     return physics::CovarianceMatrixAU<core::ECLIPJ2000>(covariance_au2);
 }
 
-MonteCarloUncertainty::Statistics MonteCarloUncertainty::compute_statistics(
+MonteCarloUncertainty::Statistics OrbitEnsemble::compute_statistics(
     const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
         ensemble) {
     if (ensemble.size() < 2)

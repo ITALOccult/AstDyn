@@ -31,8 +31,16 @@ struct TimeOfDay {
     double seconds = 0.0;
 };
 
-/// "hh:mm[:ss.s]" read as numbers; missing parts stay invalid (-1).
-TimeOfDay read_time_of_day(const std::string& text) {
+bool is_within_day(const TimeOfDay& time) {
+    const bool has_hour = time.hours >= 0 && time.hours <= HOURS_PER_DAY;
+    const bool has_minute =
+        time.minutes >= 0 && time.minutes < MINUTES_PER_HOUR;
+    return has_hour && has_minute && time.seconds >= 0.0 &&
+           time.seconds < SECONDS_LIMIT;
+}
+
+/// The time written as "hh:mm[:ss.s]"; none for any other text.
+std::optional<TimeOfDay> read_time_of_day(const std::string& text) {
     std::string normalized = text;
     for (char& character : normalized) {
         if (character == ':') character = ' ';
@@ -42,26 +50,19 @@ TimeOfDay read_time_of_day(const std::string& text) {
     TimeOfDay time;
     stream >> time.hours >> time.minutes;
     if (!(stream >> time.seconds)) time.seconds = 0.0;
+    if (!is_within_day(time)) return std::nullopt;
     return time;
-}
-
-bool is_valid(const TimeOfDay& time) {
-    const bool is_valid_hour = time.hours >= 0 && time.hours <= HOURS_PER_DAY;
-    const bool is_valid_minute =
-        time.minutes >= 0 && time.minutes < MINUTES_PER_HOUR;
-    return is_valid_hour && is_valid_minute && time.seconds >= 0.0 &&
-           time.seconds < SECONDS_LIMIT;
 }
 
 /// "hh:mm[:ss.s]" -> fraction of day; throws on a malformed time.
 double time_of_day_fraction(const std::string& text,
                             const std::string& specification) {
-    const TimeOfDay time = read_time_of_day(text);
-    if (!is_valid(time))
+    const auto time = read_time_of_day(text);
+    if (!time)
         throw std::runtime_error("epoch '" + specification +
                                  "': invalid time of day '" + text + "'");
-    return (time.hours + time.minutes / MINUTES_PER_HOUR +
-            time.seconds / SECONDS_PER_HOUR) /
+    return (time->hours + time->minutes / MINUTES_PER_HOUR +
+            time->seconds / SECONDS_PER_HOUR) /
            HOURS_PER_DAY;
 }
 

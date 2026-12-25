@@ -69,9 +69,9 @@ void fill_reliability(OccultationEvent& ev, const catalog::Star& star) {
 
 /// This field is the date the prediction was COMPUTED, not the event epoch;
 /// the latter lives in <Elements>.
-double prediction_date_mjd() {
-    const auto now = std::chrono::system_clock::now().time_since_epoch();
-    const double unix_s = std::chrono::duration<double>(now).count();
+double prediction_date_mjd(std::chrono::system_clock::time_point computed) {
+    const double unix_s =
+        std::chrono::duration<double>(computed.time_since_epoch()).count();
     return MJD_OF_UNIX_EPOCH + unix_s / SECONDS_PER_DAY;
 }
 
@@ -156,7 +156,7 @@ void fill_identity(OccultationEvent& ev, const EventContext& context) {
     ev.event_id =
         std::string(buf) + "_" +
         (sid.size() > tail_length ? sid.substr(sid.size() - tail_length) : sid);
-    ev.prediction_mjd = prediction_date_mjd();
+    ev.prediction_mjd = prediction_date_mjd(std::chrono::system_clock::now());
 }
 
 }  // namespace astdyn::pipeline::export_sections

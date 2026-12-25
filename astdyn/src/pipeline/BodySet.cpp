@@ -7,7 +7,8 @@
 
 namespace astdyn::pipeline {
 
-BodySet::BodySet(const AstDynConfig& engine_config, const TimeWindow& window)
+BodyRegistry::BodyRegistry(const AstDynConfig& engine_config,
+                           const TimeWindow& window)
     : window_(window), ephemerides_(engine_config) {}
 
 void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
@@ -50,19 +51,19 @@ void BodySet::add_satellite(const std::string& id,
         PreparedBody{id, physics, std::nullopt, std::nullopt, std::nullopt});
 }
 
-const PreparedBody* BodySet::find(const std::string& id) const {
+const PreparedBody* BodyRegistry::find(const std::string& id) const {
     const auto found = bodies_.find(id);
     return (found == bodies_.end()) ? nullptr : &found->second;
 }
 
-bool BodySet::has_any_covariance() const {
+bool BodyRegistry::has_any_covariance() const {
     for (const auto& [id, body] : bodies_) {
         if (body.covariance_au_day) return true;
     }
     return false;
 }
 
-void BodySet::remember(PreparedBody body) {
+void BodyRegistry::remember(PreparedBody body) {
     ephemerides_.set_diameter(body.id, body.physics.diameter_km);
     if (!bodies_.contains(body.id)) ids_.push_back(body.id);
     const std::string id = body.id;

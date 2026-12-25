@@ -120,9 +120,10 @@ std::vector<Band> bands_of(const std::vector<OffsetSample>& samples,
     std::vector<Band> bands{band_of("all samples", samples, context)};
     for (int interval = 1; interval <= DR4_SIZE_SOLUTIONS; ++interval) {
         const auto subset = samples_of_interval(samples, interval);
-        const std::string label =
-            "DR4 size solution " + std::to_string(interval);
-        if (!subset.empty()) bands.push_back(band_of(label, subset, context));
+        if (!subset.empty())
+            bands.push_back(
+                band_of("DR4 size solution " + std::to_string(interval), subset,
+                        context));
     }
     return bands;
 }

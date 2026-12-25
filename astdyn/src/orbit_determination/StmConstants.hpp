@@ -6,6 +6,7 @@
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/ephemeris/CelestialBody.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 namespace astdyn::orbit_determination::stm {
 
@@ -25,7 +26,7 @@ inline constexpr double MIN_DEC_DENOMINATOR_M = 1e-6;
 
 /// A planet whose attraction enters the analytical Jacobian.
 struct PlanetPartial {
-    bool propagation::PropagatorSettings::*is_enabled;
+    MemberPointer<propagation::PropagatorSettings, bool> is_enabled;
     ephemeris::CelestialBody body;
     double gm_au3_d2;
 };

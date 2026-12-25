@@ -37,24 +37,33 @@ class SPKReader;
 #include <astdyn/core/physics_types.hpp>
 #include <astdyn/astrometry/sky_types.hpp>
 #include <astdyn/time/epoch.hpp>
+#include "astdyn/core/Switch.hpp"
 
 namespace astdyn {
 namespace ephemeris {
 
-/**
- * @brief Asteroid data for perturbation calculations
- */
-struct AsteroidData {
+/// Name and mass of a perturbing asteroid.
+struct AsteroidIdentity {
     int number;                          ///< Asteroid number (displayed/config)
     int naif_id;                         ///< NAIF ID for SPK lookup
     std::string name;                    ///< Name
     physics::GravitationalParameter gm;  ///< Gravitational parameter
+};
+
+/// Keplerian elements of a perturbing asteroid.
+struct AsteroidOrbitElements {
     physics::Distance a;                 ///< Semi-major axis
     double e;                            ///< Eccentricity
     astrometry::Angle i;                 ///< Inclination
     astrometry::Angle omega;             ///< Argument of perihelion
     astrometry::Angle Omega;             ///< Longitude of ascending node
     astrometry::Angle M0;                ///< Mean anomaly at epoch
+};
+
+/**
+ * @brief Asteroid data for perturbation calculations
+ */
+struct AsteroidData : AsteroidIdentity, AsteroidOrbitElements {
     time::EpochTDB epoch;                ///< Epoch
     double mean_motion_deg_day;          ///< Mean motion [deg/day]
     /// False for bodies known only through an SPK (no elements to fall back
@@ -77,45 +86,9 @@ struct AsteroidData {
     }
 };
 
-/**
- * @brief Provider for massive asteroid perturbations
- *
- * Positions come from an asteroid SPK when one is loaded and covers the
- * body, otherwise from two-body motion on the tabulated elements.
- */
-class AsteroidPerturbations {
+/** @brief The perturbing asteroids and which of them are enabled. */
+class AsteroidSet {
 public:
-    /// Empty set: load one with loadAstDynDefaultSet, loadSelection or
-    /// loadDefault30Asteroids.
-    AsteroidPerturbations();
-    ~AsteroidPerturbations();  // Defined in cpp
-
-    /**
-     * @brief Compute position of asteroid at given time
-     * @param asteroid Asteroid data
-     * @param t Time
-     * @return Heliocentric position in J2000 ecliptic
-     */
-    math::Vector3<core::ECLIPJ2000, physics::Distance> getPosition(
-        const AsteroidData& asteroid, time::EpochTDB t) const;
-
-    /**
-     * @brief Compute perturbation using raw Eigen vectors (AU for pos, MJD for
-     * time). Returns acceleration in AU/day^2.
-     */
-    Eigen::Vector3d computePerturbationRaw(
-        const Eigen::Vector3d& pos_au, double mjd,
-        const Eigen::Vector3d& sun_pos_bary_au, bool in_ecliptic) const;
-
-    /**
-     * @brief dA/dr [1/day^2] of computePerturbationRaw(): the direct pulls
-     *        only (the indirect term does not depend on the position), with
-     *        the same bodies, frame and minimum distance.
-     */
-    Eigen::Matrix3d perturbationGradientRaw(const Eigen::Vector3d& pos_au,
-                                            double mjd,
-                                            bool in_ecliptic) const;
-
     /**
      * @brief Get list of included asteroids
      */
@@ -124,6 +97,11 @@ public:
     /**
      * @brief Enable/disable specific asteroid
      */
+    void setAsteroidEnabled(int number, core::Switch state);
+    /// As above, from a bool.
+    [[deprecated(
+        "use setAsteroidEnabled(number, core::Switch); will be "
+        "removed by 2027-03-01")]]
     void setAsteroidEnabled(int number, bool enabled);
 
     /**
@@ -148,27 +126,41 @@ public:
     void loadSelection(int most_massive_count, const std::vector<int>& numbers);
 
     /**
+     * @brief Load the top 30 most massive asteroids
+     */
+    void loadDefault30Asteroids();
+
+protected:
+    std::vector<AsteroidData> asteroids_;
+    std::vector<bool> enabled_flags_;
+};
+
+/** @brief Positions of the perturbing asteroids, from SPK or elements. */
+class AsteroidPositions : public AsteroidSet {
+public:
+    /**
+     * @brief Compute position of asteroid at given time
+     * @param asteroid Asteroid data
+     * @param t Time
+     * @return Heliocentric position in J2000 ecliptic
+     */
+    math::Vector3<core::ECLIPJ2000, physics::Distance> getPosition(
+        const AsteroidData& asteroid, time::EpochTDB t) const;
+
+    /**
      * @brief Drops the bodies with neither an SPK segment nor elements.
      * @return how many were dropped.
      */
     int dropBodiesWithoutPositions();
 
     /**
-     * @brief Load the top 30 most massive asteroids
-     */
-    void loadDefault30Asteroids();
-
-    /**
      * @brief Load asteroid SPK file for precise positions
      */
     void loadSPK(const std::string& filename);
 
-private:
+protected:
     /// Positions of the enabled bodies at mjd, kept until the epoch changes.
     void refreshPositionCache(double mjd) const;
-
-    std::vector<AsteroidData> asteroids_;
-    std::vector<bool> enabled_flags_;
 
     // Optional SPK Reader for precise positions
     std::unique_ptr<io::SPKReader> spk_reader_;
@@ -176,6 +168,53 @@ private:
     // Cache for same-time evaluations
     mutable double last_mjd_cached_ = -1.0;
     mutable std::vector<Eigen::Vector3d> pos_cache_ecl_au_;
+};
+
+/// Axes of the position given to AsteroidPerturbations and of its answer.
+enum class PerturbationFrame { EQUATORIAL, ECLIPTIC };
+
+/**
+ * @brief Provider for massive asteroid perturbations
+ *
+ * Positions come from an asteroid SPK when one is loaded and covers the
+ * body, otherwise from two-body motion on the tabulated elements.
+ */
+class AsteroidPerturbations : public AsteroidPositions {
+public:
+    /// Empty set: load one with loadAstDynDefaultSet, loadSelection or
+    /// loadDefault30Asteroids.
+    AsteroidPerturbations();
+    ~AsteroidPerturbations();  // Defined in cpp
+
+    /**
+     * @brief Compute perturbation using raw Eigen vectors (AU for pos, MJD for
+     * time). Returns acceleration in AU/day^2.
+     */
+    Eigen::Vector3d computePerturbationRaw(
+        const Eigen::Vector3d& pos_au, double mjd,
+        const Eigen::Vector3d& sun_pos_bary_au, PerturbationFrame frame) const;
+    /// As above; @p in_ecliptic: PerturbationFrame::ECLIPTIC.
+    [[deprecated(
+        "use the PerturbationFrame overload; will be removed by "
+        "2027-03-01")]]
+    Eigen::Vector3d computePerturbationRaw(
+        const Eigen::Vector3d& pos_au, double mjd,
+        const Eigen::Vector3d& sun_pos_bary_au, bool in_ecliptic) const;
+
+    /**
+     * @brief dA/dr [1/day^2] of computePerturbationRaw(): the direct pulls
+     *        only (the indirect term does not depend on the position), with
+     *        the same bodies, frame and minimum distance.
+     */
+    Eigen::Matrix3d perturbationGradientRaw(const Eigen::Vector3d& pos_au,
+                                            double mjd,
+                                            PerturbationFrame frame) const;
+    /// As above; @p in_ecliptic: PerturbationFrame::ECLIPTIC.
+    [[deprecated(
+        "use the PerturbationFrame overload; will be removed by "
+        "2027-03-01")]]
+    Eigen::Matrix3d perturbationGradientRaw(const Eigen::Vector3d& pos_au,
+                                            double mjd, bool in_ecliptic) const;
 };
 
 /// The built-in perturber sets, as lists of bodies.

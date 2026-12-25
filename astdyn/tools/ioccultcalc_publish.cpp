@@ -22,18 +22,21 @@ struct Publication {
     const AstDynConfig& config;
 };
 
-std::string utc_now_iso() {
-    const std::time_t now = std::time(nullptr);
+std::string utc_iso(std::time_t instant) {
     char text[TIME_TEXT_SIZE];
-    std::strftime(text, sizeof text, "%Y-%m-%dT%H:%MZ", std::gmtime(&now));
+    std::strftime(text, sizeof text, "%Y-%m-%dT%H:%MZ", std::gmtime(&instant));
     return text;
 }
 
-time::EpochTDB today() {
-    const double days = static_cast<double>(std::time(nullptr)) /
-                        constants::SECONDS_PER_DAY;
+time::EpochTDB epoch_of(std::time_t instant) {
+    const double days =
+        static_cast<double>(instant) / constants::SECONDS_PER_DAY;
     return time::EpochTDB::from_jd(UNIX_EPOCH_JD + days);
 }
+
+std::string utc_now_iso() { return utc_iso(std::time(nullptr)); }
+
+time::EpochTDB today() { return epoch_of(std::time(nullptr)); }
 
 std::optional<LoadedOrbit> published_before(const std::string& path) {
     if (!std::filesystem::exists(path)) return std::nullopt;
@@ -65,10 +68,8 @@ bool published(const std::string& id, const LoadedOrbit& orbit,
 }
 
 OrbitFiles publication_orbit_files(const CommandLine& cli,
-                                   std::size_t asteroid_count,
-                                   bool is_offline) {
+                                   std::size_t asteroid_count) {
     OrbitFiles files;
-    files.is_offline = is_offline;
     files.elements_dir =
         option_or_key(cli, {"elements-dir", "objects.elements_dir"});
     if (cli.vm.count("eq1") && asteroid_count == 1)
@@ -96,6 +97,22 @@ std::optional<LoadedOrbit> fitted_for_publication(
     return fitted_or_given_orbit(*given, rwo, config);
 }
 
+/// Fits and publishes every orbit of @p ids; how many failed.
+static std::size_t failed_publications(const CommandLine& cli, Session& session,
+                                       const std::vector<std::string>& ids,
+                                       const Publication& to) {
+    auto files = publication_orbit_files(cli, ids.size());
+    files.is_offline = session.is_offline();
+    const auto info = requested_asteroid_info(cli);
+    io::HorizonsClient horizons;
+    return std::ranges::count_if(ids, [&](const std::string& id) {
+        const auto fitted = fitted_for_publication(
+            id, load_orbit(id, files, today(), horizons), cli,
+            with_given_diameter(session.config(), info, id));
+        return !fitted || !published(id, *fitted, to);
+    });
+}
+
 }  // namespace
 
 bool has_publication_request(const CommandLine& cli) {
@@ -113,19 +130,8 @@ int publication_exit_code(const CommandLine& cli, Session& session) {
     std::filesystem::create_directories(to.directory);
     load_observatory_codes(
         cli.config.get<std::string>("observatories.file", ""));
-    const auto files =
-        publication_orbit_files(cli, ids.size(), session.is_offline());
-    const auto info = requested_asteroid_info(cli);
-    io::HorizonsClient horizons;
-    std::size_t failed_count = 0;
-    for (const auto& id : ids) {
-        const auto fitted = fitted_for_publication(
-            id, load_orbit(id, files, today(), horizons), cli,
-            with_given_diameter(session.config(), info, id));
-        if (!fitted || !published(id, *fitted, to))
-            ++failed_count;
-    }
-    return failed_count == 0 ? 0 : EXIT_FIT_FAILED;
+    return failed_publications(cli, session, ids, to) == 0 ? 0
+                                                           : EXIT_FIT_FAILED;
 }
 
 }  // namespace ioccultcalc

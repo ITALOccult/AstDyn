@@ -81,22 +81,29 @@ Record make_record(const std::vector<std::string>& header,
     return r;
 }
 
+/// Records of @p in, without those Gaia rejected.
+static std::vector<Record> accepted_records(std::istream& in) {
+    std::string line;
+    if (!std::getline(in, line)) return {};
+    const auto header = split_csv(line);
+    std::vector<Record> records;
+    while (std::getline(in, line)) {
+        Record r = make_record(header, split_csv(line));
+        if (r["is_rejected"] == "true") continue;
+        r["transit_id"];  // read later, also when the column is missing
+        records.push_back(std::move(r));
+    }
+    return records;
+}
+
 }  // namespace
 
 std::vector<OpticalObservation> read_gaia_sso_csv(const std::string& path) {
     std::ifstream in(path);
     if (!in) throw std::runtime_error("Gaia SSO: cannot open " + path);
-    std::string line;
-    if (!std::getline(in, line)) return {};
-    const auto header = split_csv(line);
-    std::vector<Record> records;
+    const auto records = accepted_records(in);
     std::map<std::string, int> count_per_transit;
-    while (std::getline(in, line)) {
-        Record r = make_record(header, split_csv(line));
-        if (r["is_rejected"] == "true") continue;
-        ++count_per_transit[r["transit_id"]];
-        records.push_back(std::move(r));
-    }
+    for (const auto& r : records) ++count_per_transit[r.at("transit_id")];
     std::vector<OpticalObservation> out;
     for (const auto& r : records)
         out.push_back(to_observation(r, count_per_transit[r.at("transit_id")]));

@@ -71,6 +71,14 @@ std::optional<StationCorrelations> correlations_of(const ResidualSums& sums) {
         correlation_of(sums.dec_pairs_arcsec2, sums.dec_arcsec2, sums)};
 }
 
+/// Sums of all the years of @p station.
+ResidualSums all_years_of(const Cells& cells, const std::string& station) {
+    ResidualSums all_years;
+    for (const auto& [key, sums] : cells)
+        if (key.first == station) accumulate(all_years, sums);
+    return all_years;
+}
+
 /// @p estimate of the station's year, or of all its years when the year
 /// gives none.
 template <typename Estimate>
@@ -79,10 +87,7 @@ auto of_year_or_all(const Cells& cells, const std::string& station, int year,
     const auto cell = cells.find({station, year});
     if (cell != cells.end())
         if (const auto of_year = estimate(cell->second)) return of_year;
-    ResidualSums all_years;
-    for (const auto& [key, sums] : cells)
-        if (key.first == station) accumulate(all_years, sums);
-    return estimate(all_years);
+    return estimate(all_years_of(cells, station));
 }
 
 }  // namespace
@@ -91,31 +96,31 @@ int year_of(double mjd_utc) {
     return std::get<0>(time::mjd_to_calendar(mjd_utc));
 }
 
-void StationWeightTable::add_residual(const std::string& station, int year,
-                                      double ra_arcsec, double dec_arcsec) {
+void StationResidualTable::add_residual(const std::string& station, int year,
+                                        double ra_arcsec, double dec_arcsec) {
     if (is_outlier({ra_arcsec, dec_arcsec})) return;
     accumulate(cells_[{station, year}],
                {1, ra_arcsec * ra_arcsec, dec_arcsec * dec_arcsec});
 }
 
-void StationWeightTable::add_night(
+void StationResidualTable::add_night(
     const std::string& station, int year,
     const std::vector<ResidualArcsec>& residuals) {
     accumulate(cells_[{station, year}], night_sums(residuals));
 }
 
-void StationWeightTable::add_sums(const std::string& station, int year,
-                                  const ResidualSums& sums) {
+void StationResidualTable::add_sums(const std::string& station, int year,
+                                    const ResidualSums& sums) {
     accumulate(cells_[{station, year}], sums);
 }
 
-double StationWeightTable::last_counted_mjd(const std::string& object) const {
+double StationResidualTable::last_counted_mjd(const std::string& object) const {
     const auto it = last_counted_mjd_.find(object);
     return it == last_counted_mjd_.end() ? 0.0 : it->second;
 }
 
-void StationWeightTable::set_last_counted_mjd(const std::string& object,
-                                              double mjd_utc) {
+void StationResidualTable::set_last_counted_mjd(const std::string& object,
+                                                double mjd_utc) {
     last_counted_mjd_[object] = mjd_utc;
 }
 
@@ -146,7 +151,7 @@ std::size_t StationWeightTable::apply(
     return applied;
 }
 
-std::size_t StationWeightTable::residual_count() const {
+std::size_t StationResidualTable::residual_count() const {
     std::size_t count = 0;
     for (const auto& [key, sums] : cells_) count += sums.count;
     return count;

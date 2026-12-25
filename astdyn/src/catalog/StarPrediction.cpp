@@ -39,10 +39,11 @@ Eigen::Vector3d position_ssb_m(const Star& star, double dt_years) {
                               dist_m * std::sin(ra_rad) * std::cos(dec_rad),
                               dist_m * std::sin(dec_rad));
     const LocalBasis basis = local_basis(ra_rad, dec_rad);
-    Eigen::Vector3d vel_m_yr =
-        dist_m * (star.pm_ra_cosdec.to_rad_yr() * basis.e_ra +
-                  star.pm_dec.to_rad_yr() * basis.e_dec);
-    return pos_epoch + vel_m_yr * dt_years;
+    return pos_epoch +
+           Eigen::Vector3d(dist_m *
+                           (star.pm_ra_cosdec.to_rad_yr() * basis.e_ra +
+                            star.pm_dec.to_rad_yr() * basis.e_dec)) *
+               dt_years;
 }
 
 }  // namespace

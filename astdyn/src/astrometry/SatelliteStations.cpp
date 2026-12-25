@@ -65,6 +65,30 @@ std::vector<double> sorted_cross_track_km(
     return cross_track_km;
 }
 
+/// The stations placed so far and the samples they leave uncovered.
+struct CoverageState {
+    std::vector<double> uncovered_km;  ///< sorted
+    double total = 1.0;                ///< samples at the start
+    double covered = 0.0;
+    std::vector<KmInterval> taken;
+    std::vector<StationSlot> slots;
+};
+
+/// Adds the station that covers most of the uncovered samples; false when
+/// none covers any.
+bool add_best_station(CoverageState& state, double chord_width_km) {
+    const auto [window, count] =
+        best_window(state.uncovered_km, chord_width_km, state.taken);
+    if (count == 0) return false;
+    state.covered += static_cast<double>(count);
+    state.slots.push_back({(window.first + window.second) / 2.0,
+                           static_cast<double>(count) / state.total,
+                           state.covered / state.total});
+    state.taken.push_back(window);
+    remove_covered(state.uncovered_km, window);
+    return true;
+}
+
 }  // namespace
 
 double effective_chord_width_km(double satellite_radius_km,
@@ -78,25 +102,14 @@ double effective_chord_width_km(double satellite_radius_km,
 std::vector<StationSlot> recommend_stations(
     const std::vector<OffsetSample>& samples, int station_count,
     double chord_width_km) {
-    std::vector<double> uncovered_km = sorted_cross_track_km(samples);
-    const double total =
-        static_cast<double>(std::max<std::size_t>(samples.size(), 1));
-    std::vector<StationSlot> slots;
-    double covered = 0.0;
-    std::vector<KmInterval> taken;
-    for (int i = 0;
-         i < station_count && !uncovered_km.empty() && chord_width_km > 0.0;
-         ++i) {
-        const auto [window, count] =
-            best_window(uncovered_km, chord_width_km, taken);
-        if (count == 0) break;
-        covered += static_cast<double>(count);
-        slots.push_back({(window.first + window.second) / 2.0,
-                         static_cast<double>(count) / total, covered / total});
-        taken.push_back(window);
-        remove_covered(uncovered_km, window);
-    }
-    return slots;
+    CoverageState state;
+    state.uncovered_km = sorted_cross_track_km(samples);
+    state.total = static_cast<double>(std::max<std::size_t>(samples.size(), 1));
+    for (int i = 0; i < station_count && !state.uncovered_km.empty() &&
+                    chord_width_km > 0.0;
+         ++i)
+        if (!add_best_station(state, chord_width_km)) break;
+    return state.slots;
 }
 
 }  // namespace astdyn::astrometry::satellite

@@ -11,6 +11,7 @@
 #include <array>
 
 #include "astdyn/core/Dimensions.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 #include "CartesianToKeplerian.hpp"
 
 namespace astdyn {
@@ -32,7 +33,7 @@ struct ElementTrigonometry {
     double sin_o;
 };
 
-using ElementField = double KeplerianElementValues::*;
+using ElementField = MemberPointer<KeplerianElementValues, double>;
 
 /// Elements in the order of the Jacobian columns (a, e, i, Ω, ω, M).
 constexpr std::array<ElementField, STATE_SIZE> ELEMENT_FIELDS = {

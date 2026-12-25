@@ -21,10 +21,36 @@ struct UT1_tag {};
 // ============================================================================
 // Time Duration
 // ============================================================================
-/// A span of time, held in SI seconds. Arithmetic is below the class.
-class TimeDuration {
+/// A number of SI seconds, read in the units in use.
+class TimeSpanReadings {
 public:
-    constexpr TimeDuration() noexcept : seconds_(0.0) {}
+    [[nodiscard]] constexpr double to_seconds() const noexcept {
+        return seconds_;
+    }
+    [[nodiscard]] constexpr double to_minutes() const noexcept {
+        return seconds_ / constants::SECONDS_PER_MINUTE;
+    }
+    [[nodiscard]] constexpr double to_hours() const noexcept {
+        return seconds_ / constants::SECONDS_PER_HOUR;
+    }
+    [[nodiscard]] constexpr double to_days() const noexcept {
+        return seconds_ / constants::SECONDS_PER_DAY;
+    }
+
+    /// Comparisons, as those of the seconds (NaN compares unordered).
+    [[nodiscard]] constexpr auto operator<=>(
+        const TimeSpanReadings&) const noexcept = default;
+
+protected:
+    constexpr TimeSpanReadings() noexcept = default;
+    explicit constexpr TimeSpanReadings(double s) noexcept : seconds_(s) {}
+    double seconds_ = 0.0;  // Internal representation: seconds (SI)
+};
+
+/// A span of time, held in SI seconds. Arithmetic is below the class.
+class TimeDuration : public TimeSpanReadings {
+public:
+    constexpr TimeDuration() noexcept = default;
 
     [[nodiscard]] static constexpr TimeDuration from_seconds(
         double s) noexcept {
@@ -44,28 +70,8 @@ public:
         return TimeDuration(0.0);
     }
 
-    [[nodiscard]] constexpr double to_seconds() const noexcept {
-        return seconds_;
-    }
-    [[nodiscard]] constexpr double to_minutes() const noexcept {
-        return seconds_ / constants::SECONDS_PER_MINUTE;
-    }
-    [[nodiscard]] constexpr double to_hours() const noexcept {
-        return seconds_ / constants::SECONDS_PER_HOUR;
-    }
-    [[nodiscard]] constexpr double to_days() const noexcept {
-        return seconds_ / constants::SECONDS_PER_DAY;
-    }
-
-    // Comparisons, as those of the seconds (NaN compares unordered).
-    [[nodiscard]] constexpr auto operator<=>(const TimeDuration&) const
-        noexcept = default;
-    [[nodiscard]] constexpr bool operator==(const TimeDuration&) const
-        noexcept = default;
-
 private:
-    explicit constexpr TimeDuration(double s) noexcept : seconds_(s) {}
-    double seconds_;  // Internal representation is always seconds (SI)
+    explicit constexpr TimeDuration(double s) noexcept : TimeSpanReadings(s) {}
 };
 
 // ============================================================================
@@ -91,9 +97,8 @@ public:
         return mjd_ + MJD_ZERO_JD;
     }
 
+    /// Equality and ordering are those of the MJD.
     [[nodiscard]] constexpr auto operator<=>(const Epoch&) const noexcept =
-        default;
-    [[nodiscard]] constexpr bool operator==(const Epoch&) const noexcept =
         default;
 
 private:

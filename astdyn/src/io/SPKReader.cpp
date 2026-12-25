@@ -55,7 +55,7 @@ void require_record_in_segment(const Segment& seg, int index, long long first) {
 
 }  // namespace
 
-SPKReader::SPKReader(const std::string& filename)
+SPKSegmentFile::SPKSegmentFile(const std::string& filename)
     : filename_(expand_home(filename)) {
     file_.open(filename_, std::ios::binary);
     if (!file_) {
@@ -66,7 +66,7 @@ SPKReader::SPKReader(const std::string& filename)
     segments_ = spk::read_segment_index(file_, order);
 }
 
-SPKReader::~SPKReader() {
+SPKSegmentFile::~SPKSegmentFile() {
     if (file_.is_open()) file_.close();
 }
 
@@ -79,19 +79,19 @@ spk::StateVector SPKReader::getState(int target_id, double et) {
     throw std::runtime_error(no_data_message(target_id, et, range));
 }
 
-int SPKReader::getCenter(int target_id) const {
+int SPKSegmentFile::getCenter(int target_id) const {
     auto it = segments_.find(target_id);
     if (it != segments_.end()) return it->second.center_id;
     return -1;
 }
 
-std::vector<int> SPKReader::getAvailableIDs() const {
+std::vector<int> SPKSegmentFile::getAvailableIDs() const {
     std::unordered_set<int> ids;
     for (const auto& [id, seg] : segments_) ids.insert(id);
     return std::vector<int>(ids.begin(), ids.end());
 }
 
-std::vector<SPKReader::SPKSegment> SPKReader::getSegments() const {
+std::vector<SPKReader::SPKSegment> SPKSegmentFile::getSegments() const {
     std::vector<SPKSegment> res;
     for (const auto& [id, seg] : segments_) res.push_back(seg);
     return res;
@@ -116,8 +116,8 @@ spk::StateVector SPKReader::state_in(const SPKSegment& seg, double et) {
     }
 }
 
-const std::vector<double>& SPKReader::record_at(const SPKSegment& seg,
-                                                double et) {
+const std::vector<double>& SPKSegmentFile::record_at(const SPKSegment& seg,
+                                                     double et) {
     const int index =
         static_cast<int>(std::floor((et - seg.init_sec) / seg.intlen));
     Type2Cache& cache = type2_cache_[seg.body_id];

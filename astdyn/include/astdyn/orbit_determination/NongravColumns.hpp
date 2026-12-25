@@ -78,6 +78,20 @@ struct NongravPoint {
     const Eigen::Vector3d& a_au_d2;
 };
 
+/// Derivative of the residuals along @p step, by central difference.
+template <typename Calculator, typename State>
+Eigen::VectorXd nongrav_column(const NongravPoint<Calculator, State>& point,
+                               const DifferentialCorrectorSettings& settings,
+                               const Eigen::VectorXd& step) {
+    use_nongrav(settings, nongrav_moved(settings, point.a_au_d2, step));
+    const Eigen::VectorXd above =
+        residual_vector(point.calculator, point.observations, point.state);
+    use_nongrav(settings, nongrav_moved(settings, point.a_au_d2, -step));
+    const Eigen::VectorXd below =
+        residual_vector(point.calculator, point.observations, point.state);
+    return (below - above) / (2.0 * NONGRAV_STEP_UNITS);
+}
+
 /**
  * @brief d(computed RA, Dec)/d(A_k) of every observation, per fit unit:
  *        two rows per observation, one column per fitted A_k.
@@ -95,13 +109,7 @@ Eigen::MatrixXd nongrav_partials(
     for (int k = 0; k < count; ++k) {
         Eigen::VectorXd step = Eigen::VectorXd::Zero(count);
         step(k) = NONGRAV_STEP_UNITS;
-        use_nongrav(settings, nongrav_moved(settings, point.a_au_d2, step));
-        const auto above = residual_vector(point.calculator,
-                                           point.observations, point.state);
-        use_nongrav(settings, nongrav_moved(settings, point.a_au_d2, -step));
-        const auto below = residual_vector(point.calculator,
-                                           point.observations, point.state);
-        partials.col(k) = (below - above) / (2.0 * NONGRAV_STEP_UNITS);
+        partials.col(k) = nongrav_column(point, settings, step);
     }
     use_nongrav(settings, point.a_au_d2);
     return partials;

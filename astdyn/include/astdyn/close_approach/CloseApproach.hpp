@@ -56,10 +56,8 @@ struct BPlaneCoordinates {
     double miss_distance() const { return std::sqrt(xi * xi + zeta * zeta); }
 };
 
-/**
- * @brief Single close approach event
- */
-struct CloseApproach {
+/// Time, distance and heliocentric states of an approach.
+struct CloseApproachStates {
     time::EpochTDB time;  ///< Time of closest approach
     BodyType body;        ///< Target body
 
@@ -70,6 +68,12 @@ struct CloseApproach {
         position_object;  ///< Object heliocentric position [m]
     math::Vector3<core::GCRF, physics::Velocity>
         velocity_object;  ///< Object heliocentric velocity [m/s]
+};
+
+/**
+ * @brief Single close approach event
+ */
+struct CloseApproach : CloseApproachStates {
     math::Vector3<core::GCRF, physics::Distance>
         position_body;  ///< Body heliocentric position [m]
     math::Vector3<core::GCRF, physics::Velocity>
@@ -138,13 +142,8 @@ ephemeris::CelestialBody celestial_body_of(BodyType body);
 /// has none.
 std::optional<BodyType> body_type_of(ephemeris::CelestialBody body);
 
-/**
- * @brief Close approach detector
- *
- * Monitors propagation to detect close approaches to specified bodies.
- * Uses distance monitoring and root finding for accurate timing.
- */
-class CloseApproachDetector {
+/** @brief Distances to the bodies and geometry of an approach. */
+class CloseApproachGeometry {
 public:
     /**
      * @brief Construct detector
@@ -152,10 +151,67 @@ public:
      * @param propagator Orbital propagator
      * @param settings Detection settings
      */
-    CloseApproachDetector(
+    CloseApproachGeometry(
         std::shared_ptr<propagation::Propagator> propagator,
         std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
         const CloseApproachSettings& settings = CloseApproachSettings());
+
+    /**
+     * @brief Compute b-plane coordinates for a close approach
+     *
+     * @param ca Close approach (must have position/velocity filled)
+     * @return B-plane coordinates
+     */
+    BPlaneCoordinates compute_b_plane(const CloseApproach& ca) const;
+
+    /**
+     * @brief Get current settings
+     */
+    const CloseApproachSettings& settings() const { return settings_; }
+
+    /**
+     * @brief Update settings
+     */
+    void set_settings(const CloseApproachSettings& settings) {
+        settings_ = settings;
+    }
+
+protected:
+    std::shared_ptr<propagation::Propagator> propagator_;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
+    CloseApproachSettings settings_;
+
+    using GcrfState = physics::CartesianStateTyped<core::GCRF>;
+
+    /// Distance from a body at the previous step [m] and whether it was
+    /// decreasing there: a minimum is the turn from decreasing to growing.
+    struct BodyTrend {
+        double distance_m;
+        bool is_approaching;
+    };
+
+    using BodyDistances = std::map<BodyType, BodyTrend>;
+
+    /// Distance from each body [m] at time t.
+    BodyDistances distances_at(time::EpochTDB t, const GcrfState& state,
+                               const std::vector<BodyType>& bodies) const;
+
+    double compute_distance(time::EpochTDB t, const GcrfState& state,
+                            BodyType body) const;
+
+    CloseApproach build_approach(time::EpochTDB t, const GcrfState& state,
+                                 BodyType body) const;
+};
+
+/**
+ * @brief Close approach detector
+ *
+ * Monitors propagation to detect close approaches to specified bodies.
+ * Uses distance monitoring and root finding for accurate timing.
+ */
+class CloseApproachDetector : public CloseApproachGeometry {
+public:
+    using CloseApproachGeometry::CloseApproachGeometry;
 
     /**
      * @brief Find close approaches in time interval
@@ -178,33 +234,7 @@ public:
         const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial_orbit,
         time::EpochTDB t_start, time::EpochTDB t_end);
 
-    /**
-     * @brief Compute b-plane coordinates for a close approach
-     *
-     * @param ca Close approach (must have position/velocity filled)
-     * @return B-plane coordinates
-     */
-    BPlaneCoordinates compute_b_plane(const CloseApproach& ca) const;
-
-    /**
-     * @brief Get current settings
-     */
-    const CloseApproachSettings& settings() const { return settings_; }
-
-    /**
-     * @brief Update settings
-     */
-    void set_settings(const CloseApproachSettings& settings) {
-        settings_ = settings;
-    }
-
 private:
-    std::shared_ptr<propagation::Propagator> propagator_;
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    CloseApproachSettings settings_;
-
-    using GcrfState = physics::CartesianStateTyped<core::GCRF>;
-
     /// One search step: from t_prev_mjd (prev_state) to t_next. A minimum
     /// found at the end of the step can lie in the step before it, so the
     /// refinement searches from t_bracket_mjd (one step back, not before the
@@ -217,18 +247,17 @@ private:
         const GcrfState& current_state;
     };
 
-    /// Distance from a body at the previous step [m] and whether it was
-    /// decreasing there: a minimum is the turn from decreasing to growing.
-    struct BodyTrend {
-        double distance_m;
-        bool is_approaching;
+    /// Where the search has come: epoch, state and distances there.
+    struct ScanState {
+        time::EpochTDB t_start;
+        time::EpochTDB t;
+        GcrfState state;
+        BodyDistances distances;
     };
 
-    using BodyDistances = std::map<BodyType, BodyTrend>;
-
-    /// Distance from each body [m] at time t.
-    BodyDistances distances_at(time::EpochTDB t, const GcrfState& state,
-                               const std::vector<BodyType>& bodies) const;
+    /// Moves the search on to @p t_next, recording the approaches met.
+    void advance_scan(ScanState& scan, time::EpochTDB t_next,
+                      std::vector<CloseApproach>& approaches);
 
     /// Records the approach to body when the distance passed a minimum
     /// inside the detection distance during the step.
@@ -240,16 +269,10 @@ private:
     std::optional<CloseApproach> approach_in(const ScanStep& step,
                                              BodyType body) const;
 
-    double compute_distance(time::EpochTDB t, const GcrfState& state,
-                            BodyType body) const;
-
     /// Golden-section search of the minimum distance inside the bracket of
     /// the step.
     time::EpochTDB detect_approach_time(const ScanStep& step,
                                         BodyType body) const;
-
-    CloseApproach build_approach(time::EpochTDB t, const GcrfState& state,
-                                 BodyType body) const;
 };
 
 /**

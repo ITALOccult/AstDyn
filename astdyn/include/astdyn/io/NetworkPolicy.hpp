@@ -15,6 +15,7 @@
 
 #include <stdexcept>
 #include <string>
+#include "astdyn/core/Switch.hpp"
 
 namespace astdyn::io {
 
@@ -28,6 +29,11 @@ public:
 };
 
 /// Turns offline mode on or off for the whole process.
+void set_offline_mode(core::Switch mode);
+/// As above, from a bool.
+[[deprecated(
+    "use set_offline_mode(core::Switch); will be removed by "
+    "2027-03-01")]]
 void set_offline_mode(bool is_offline);
 
 [[nodiscard]] bool is_offline_mode() noexcept;

@@ -64,10 +64,8 @@ void set_shadow_centre(OccultationParameters& params) {
     const time::EpochUTC t = time::to_utc(params.t_ca);
     const time::EpochTT tt = time::to_tt(t);
     const time::EpochUT1 ut1 = time::to_ut1(t);
-    const Eigen::Vector3d k = unit_vector(params.star_ra_apparent.to_rad(),
-                                          params.star_dec_apparent.to_rad());
-    const auto star_dir =
-        math::Direction<core::GCRF>::from_xyz(k.x(), k.y(), k.z());
+    const auto star_dir = math::Direction<core::GCRF>::from_eigen(unit_vector(
+        params.star_ra_apparent.to_rad(), params.star_dec_apparent.to_rad()));
     if (const auto sp = coordinates::shadow_point(
             {params.xi_ca, params.eta_ca, star_dir}, tt, ut1)) {
         params.center_lat = sp->lat.angle();
@@ -85,10 +83,8 @@ void set_sun(OccultationParameters& params, const Eigen::Vector3d& n_sun) {
     const auto c =
         coordinates::gcrf_to_itrf(time::to_tt(t_utc), time::to_ut1(t_utc));
     const Eigen::Vector3d sun_itrf = c.matrix() * n_sun;
-    const double la = params.center_lat.to_rad();
-    const double lo = params.center_lon.to_rad();
-    const Eigen::Vector3d zenith(std::cos(la) * std::cos(lo),
-                                 std::cos(la) * std::sin(lo), std::sin(la));
+    const Eigen::Vector3d zenith =
+        unit_vector(params.center_lon.to_rad(), params.center_lat.to_rad());
     params.sun_altitude = Angle::from_rad(clamped_asin(zenith.dot(sun_itrf)));
     params.is_daylight =
         params.sun_altitude.to_deg() > constants::SUN_ALTITUDE_LIMIT_DEG;
@@ -97,22 +93,27 @@ void set_sun(OccultationParameters& params, const Eigen::Vector3d& n_sun) {
         Angle::from_rad(std::atan2(sun_itrf.y(), sun_itrf.x()));
 }
 
+/// Geocentric direction of the Moon at @p t.
+Eigen::Vector3d moon_direction(const ephemeris::PlanetaryEphemeris& ephem,
+                               const time::EpochTDB& t) {
+    const auto moon = ephem.getState(CelestialBody::MOON, t);
+    const auto earth = ephem.getState(CelestialBody::EARTH, t);
+    return (moon.position.to_eigen_si() - earth.position.to_eigen_si())
+        .normalized();
+}
+
 /// Moon altitude over the body's direction, distance from the star and
 /// phase (from the elongation).
 void set_moon(OccultationParameters& params, const EventDirections& event,
               const Eigen::Vector3d& n_sun,
               const ephemeris::PlanetaryEphemeris& ephem) {
-    const auto moon = ephem.getState(CelestialBody::MOON, params.t_ca);
-    const auto earth = ephem.getState(CelestialBody::EARTH, params.t_ca);
-    const Eigen::Vector3d n_moon =
-        (moon.position.to_eigen_si() - earth.position.to_eigen_si())
-            .normalized();
+    const Eigen::Vector3d n_moon = moon_direction(ephem, params.t_ca);
     const auto& place = event.asteroid.place;
     params.moon_altitude = Angle::from_rad(clamped_asin(
         unit_vector(place.ra.to_rad(), place.dec.to_rad()).dot(n_moon)));
-    const Eigen::Vector3d k_star =
-        unit_vector(event.star.ra.to_rad(), event.star.dec.to_rad());
-    params.moon_dist = Angle::from_rad(clamped_acos(k_star.dot(n_moon)));
+    params.moon_dist = Angle::from_rad(clamped_acos(
+        unit_vector(event.star.ra.to_rad(), event.star.dec.to_rad())
+            .dot(n_moon)));
     const double cos_psi = std::clamp(n_sun.dot(n_moon), -1.0, 1.0);
     params.moon_phase = (1.0 - cos_psi) / 2.0;
 }

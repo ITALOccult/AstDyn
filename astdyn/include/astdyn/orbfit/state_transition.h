@@ -62,15 +62,27 @@ inline double a_times_phi(const Matrix6& A, const AugmentedState& s, int i,
     return v;
 }
 
+/// The state of the body, without the transition matrix.
+inline State6 body_state(const AugmentedState& s) {
+    State6 y;
+    for (int i = 0; i < STATE_COMPONENTS; i++) y[i] = s[i];
+    return y;
+}
+
+/// Derivative of the body state in its place, zero for the matrix.
+inline AugmentedState body_derivative(const State6& y, double t,
+                                      const IntegratorOptions& opt) {
+    AugmentedState ds{};
+    const State6 dy = eom(y, t, opt);
+    for (int i = 0; i < STATE_COMPONENTS; i++) ds[i] = dy[i];
+    return ds;
+}
+
 /// Time derivative of the augmented state @p s at @p t.
 inline AugmentedState stm_derivative(const AugmentedState& s, double t,
                                      const IntegratorOptions& opt) {
-    State6 y;
-    for (int i = 0; i < STATE_COMPONENTS; i++) y[i] = s[i];
-    const Matrix6 A = eom_jacobian(y, t, opt);
-    AugmentedState ds;
-    const State6 dy = eom(y, t, opt);
-    for (int i = 0; i < STATE_COMPONENTS; i++) ds[i] = dy[i];
+    AugmentedState ds = body_derivative(body_state(s), t, opt);
+    const Matrix6 A = eom_jacobian(body_state(s), t, opt);
     for (int i = 0; i < STATE_COMPONENTS; i++)
         for (int j = 0; j < STATE_COMPONENTS; j++)
             ds[phi_index(i, j)] = a_times_phi(A, s, i, j);
@@ -96,8 +108,9 @@ inline StateSTM split_augmented(const AugmentedState& s) {
 }
 
 /// State and STM from @p sv0 to @p t_end with fixed-step RK4 (h_init).
-inline StateSTM propagate_stm(const StateVector& sv0, double t_end,
-                              const IntegratorOptions& opt = {}) {
+inline StateSTM propagate_stm(
+    const StateVector& sv0, double t_end,
+    const IntegratorOptions& opt = IntegratorOptions{}) {
     const double sign = integration_direction(sv0.epoch, t_end);
     IntegrationCursor<AugmentedState> c{with_identity_stm(sv0), sv0.epoch,
                                         sign * opt.h_init};

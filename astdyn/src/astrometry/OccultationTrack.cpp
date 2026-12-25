@@ -2,10 +2,12 @@
 
 #include "astdyn/astrometry/OccultationLogicConstants.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/math/CosSin.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <Eigen/Core>
 
 namespace astdyn::astrometry::occultation {
 
@@ -31,6 +33,23 @@ double earth_rotation_deg(double t_sec) {
            constants::SECONDS_PER_HOUR;
 }
 
+/// The track point under @p on_plane, the point of the Earth's surface
+/// (radius 1) on the axes east, north and towards the star.
+TrackPoint point_below(const Eigen::Vector3d& on_plane,
+                       const OccultationParameters& params, double t_sec) {
+    const double eta = on_plane.y(), zeta = on_plane.z();
+    const auto dec = math::cos_sin(params.substar_lat.to_rad());
+    const double z = eta * dec.cos + zeta * dec.sin;
+    return {std::atan2(
+                z, std::hypot(on_plane.x(), -eta * dec.sin + zeta * dec.cos)) *
+                constants::RAD_TO_DEG,
+            params.substar_lon.to_deg() +
+                std::atan2(on_plane.x(), -eta * dec.sin + zeta * dec.cos) *
+                    constants::RAD_TO_DEG -
+                earth_rotation_deg(t_sec),
+            std::asin(zeta) * constants::RAD_TO_DEG, true};
+}
+
 TrackPoint point_on_track(const OccultationParameters& params, double t_sec) {
     const double xi = (params.xi_ca.to_m() + params.dxi_dt.to_ms() * t_sec) /
                       EARTH_EQUATORIAL_RADIUS_M;
@@ -38,17 +57,7 @@ TrackPoint point_on_track(const OccultationParameters& params, double t_sec) {
                        EARTH_EQUATORIAL_RADIUS_M;
     const double r2 = xi * xi + eta * eta;
     if (r2 >= 1.0) return {0.0, 0.0, OFF_EARTH_STAR_ALTITUDE_DEG, false};
-    const double zeta = std::sqrt(1.0 - r2);
-    const double star_dec_rad = params.substar_lat.to_rad();
-    const double z =
-        eta * std::cos(star_dec_rad) + zeta * std::sin(star_dec_rad);
-    const double yq =
-        -eta * std::sin(star_dec_rad) + zeta * std::cos(star_dec_rad);
-    const double lon_deg = params.substar_lon.to_deg() +
-                           std::atan2(xi, yq) * constants::RAD_TO_DEG -
-                           earth_rotation_deg(t_sec);
-    return {std::atan2(z, std::hypot(xi, yq)) * constants::RAD_TO_DEG, lon_deg,
-            std::asin(zeta) * constants::RAD_TO_DEG, true};
+    return point_below({xi, eta, std::sqrt(1.0 - r2)}, params, t_sec);
 }
 
 double sun_altitude_deg(const OccultationParameters& params,

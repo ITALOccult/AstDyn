@@ -17,21 +17,33 @@ namespace astdyn::propagation::radau {
 
 namespace {
 
+/// State after the step of @p problem; nothing when it does not converge.
+std::optional<Eigen::VectorXd> solved_step(
+    const NewtonContext& context,
+    const Eigen::PartialPivLU<Eigen::MatrixXd>& lu,
+    const StageProblem& problem) {
+    StageSlopes k(STAGES);
+    initial_guess(context, problem, k);
+    if (!newton_iterations(context, lu, problem, k)) return std::nullopt;
+    return full_step_state(problem, k);
+}
+
 /// Two steps of h/2 from the start of @p problem, if both converge.
 std::optional<Eigen::VectorXd> two_half_steps(const NewtonContext& context,
                                               const Eigen::MatrixXd& jacobian,
                                               StageProblem problem) {
     const double hh = problem.h / 2.0;
     const auto lu = newton_matrix_lu(jacobian, hh);
-    Eigen::VectorXd y_half = problem.y;
-    for (int m = 0; m < 2; ++m) {
-        const StageProblem half{problem.t + m * hh, y_half, hh};
-        StageSlopes k_half(STAGES);
-        initial_guess(context, half, k_half);
-        if (!newton_iterations(context, lu, half, k_half)) return std::nullopt;
-        y_half = full_step_state(half, k_half);
-    }
+    std::optional<Eigen::VectorXd> y_half = problem.y;
+    for (int m = 0; m < 2 && y_half; ++m)
+        y_half = solved_step(context, lu, {problem.t + m * hh, *y_half, hh});
     return y_half;
+}
+
+/// The error is within the tolerance, or the step cannot be shorter.
+static bool is_within(const ErrorControl& control, double rel_err, double h) {
+    return rel_err <= control.tolerance ||
+           std::abs(h) <= control.min_step_days * MIN_STEP_SLACK;
 }
 
 }  // namespace
@@ -83,13 +95,10 @@ StepVerdict judge_step(const NewtonContext& context,
     auto estimate = richardson(context, jacobian, step.problem,
                                full_step_state(step.problem, step.k));
     const double rel_err = relative_error(step.problem.y, estimate);
-    const double factor = step_factor(rel_err, control.tolerance);
-    const bool is_at_minimum = std::abs(step.problem.h) <=
-                               control.min_step_days * MIN_STEP_SLACK;
-    const bool is_accepted =
-        (rel_err <= control.tolerance || is_at_minimum) &&
-        estimate.y_new.allFinite();
-    return {std::move(estimate), factor, is_accepted};
+    const bool is_accepted = is_within(control, rel_err, step.problem.h) &&
+                             estimate.y_new.allFinite();
+    return {std::move(estimate), step_factor(rel_err, control.tolerance),
+            is_accepted};
 }
 
 void accept(Walk& walk, const Eigen::VectorXd& y_new,

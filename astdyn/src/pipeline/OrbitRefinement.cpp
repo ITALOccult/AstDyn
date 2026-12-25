@@ -103,13 +103,14 @@ std::optional<astdyn::Matrix6d> fit_covariance(
 }
 
 void report_fit(const std::string& name,
-                const OrbitDeterminationResult& outcome, bool has_covariance) {
+                const OrbitDeterminationResult& outcome) {
     std::cout << "[fit] " << name << ": orbita raffinata su "
               << outcome.num_observations << " osservazioni, RMS "
               << outcome.rms_total_arcsec << " arcsec (" << outcome.num_rejected
               << " scartate, " << outcome.num_iterations << " iterazioni, "
               << outcome.exit_reason << ")"
-              << (has_covariance ? ", covarianza dal fit" : "") << "\n";
+              << (fit_covariance(outcome) ? ", covarianza dal fit" : "")
+              << "\n";
 }
 
 /// Reports why the fit was not used; the given orbit stays in use.
@@ -185,7 +186,7 @@ LoadedOrbit fitted_orbit(const LoadedOrbit& orbit, const std::string& rwo_file,
         return given_orbit(orbit, name, "NON convergente",
                            outcome.exit_reason);
     report_photocentre(name, outcome.gaia_target, config);
-    report_fit(name, outcome, fit_covariance(outcome).has_value());
+    report_fit(name, outcome);
     return with_fitted_nongrav(
         refined_orbit(outcome, orbit, observations, config), outcome,
         engine_config.fit_nongrav_parameters, name);

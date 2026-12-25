@@ -132,7 +132,7 @@ using VisibilityLimits = astrometry::VisibilityLimits;
 [[nodiscard]] std::vector<Candidate> filter_observable(
     const std::vector<Candidate>& candidates,
     std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris,
-    const VisibilityLimits& limits = {});
+    const VisibilityLimits& limits = VisibilityLimits{});
 
 /// Keeps only the events on the Gaia star @p source_id.
 [[nodiscard]] std::vector<Candidate> keep_star(

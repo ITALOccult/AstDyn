@@ -7,12 +7,16 @@
 namespace ioccultcalc {
 namespace {
 
-/// One predicted event ready for export: the candidate, its body and path.
-struct PredictedEvent {
+/// Star, body and orbit of an event.
+struct PredictedCandidate {
     Candidate candidate;
     AsteroidPhysics physics;
     KeplerianElements elements;
     ShadowPath path;
+};
+
+/// One predicted event ready for export: the candidate, its body and path.
+struct PredictedEvent : PredictedCandidate {
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;
     bool is_gaia_fpr_missing = false;
     astrometry::OrbitUsed orbit_used;

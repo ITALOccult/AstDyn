@@ -5,13 +5,21 @@
 
 namespace orbfit {
 
-struct PlanetKep {
+/// Size, shape and inclination, with their rates.
+struct PlanetShape {
     double a0, adot;    // AU, AU/cy
     double e0, edot;    // -, -/cy
     double i0, idot;    // deg, deg/cy
+};
+
+/// Longitudes with their rates.
+struct PlanetLongitudeRates {
     double L0, Ldot;    // mean longitude deg, deg/cy
     double lp0, lpdot;  // long. perihelion deg, deg/cy
     double Om0, Omdot;  // long. node deg, deg/cy
+};
+
+struct PlanetKep : PlanetShape, PlanetLongitudeRates {
     double gm;
 };
 

@@ -30,6 +30,41 @@ void set_node_and_perihelion(KeplerianElements& els, double node_deg,
         (perihelion_longitude_deg - node_deg) * constants::DEG_TO_RAD;
 }
 
+/// Smallest squared distance on a grid of both anomalies.
+template <typename DistanceSquared>
+static MoidPoint coarse_minimum(DistanceSquared distance_squared) {
+    MoidPoint best{MOID_NO_DISTANCE_SQ, 0, 0};
+    for (int i = 0; i < MOID_COARSE_STEPS; ++i) {
+        const double f1 = i * constants::TWO_PI / MOID_COARSE_STEPS;
+        for (int j = 0; j < MOID_COARSE_STEPS; ++j) {
+            const double f2 = j * constants::TWO_PI / MOID_COARSE_STEPS;
+            const double d2 = distance_squared(f1, f2);
+            if (d2 < best.distance_sq) best = {d2, f1, f2};
+        }
+    }
+    return best;
+}
+
+/// Smallest squared distance on a finer grid around @p best.
+template <typename DistanceSquared>
+static double fine_minimum_sq(DistanceSquared distance_squared,
+                              const MoidPoint& best) {
+    double min_dist_sq = best.distance_sq;
+    const double step_fine =
+        (MOID_FINE_WIDTH_DEG * constants::DEG_TO_RAD) / MOID_FINE_STEPS;
+    for (int i = -MOID_FINE_STEPS; i <= MOID_FINE_STEPS; ++i)
+        for (int j = -MOID_FINE_STEPS; j <= MOID_FINE_STEPS; ++j)
+            min_dist_sq = std::min(
+                min_dist_sq, distance_squared(best.f1 + i * (step_fine / 2.0),
+                                              best.f2 + j * (step_fine / 2.0)));
+    return min_dist_sq;
+}
+
+static auto position_at(KeplerianElements orbit, double mean_anomaly) {
+    orbit.mean_anomaly = mean_anomaly;
+    return propagation::keplerian_to_cartesian(orbit).position;
+}
+
 }  // namespace
 
 CelestialBody celestial_body_of(BodyType body) {
@@ -52,39 +87,18 @@ double MOIDCalculator::compute_moid(const KeplerianElements& object_orbit,
 // Coarse grid over both anomalies, then a finer grid around its minimum.
 double MOIDCalculator::compute_moid(const KeplerianElements& orbit1,
                                     const KeplerianElements& orbit2) {
-    MoidPoint best{MOID_NO_DISTANCE_SQ, 0, 0};
-    for (int i = 0; i < MOID_COARSE_STEPS; ++i) {
-        double f1 = i * constants::TWO_PI / MOID_COARSE_STEPS;
-        for (int j = 0; j < MOID_COARSE_STEPS; ++j) {
-            double f2 = j * constants::TWO_PI / MOID_COARSE_STEPS;
-            double d2 = distance_squared(f1, f2, orbit1, orbit2);
-            if (d2 < best.distance_sq) best = {d2, f1, f2};
-        }
-    }
-    double min_dist_sq = best.distance_sq;
-    double step_fine =
-        (MOID_FINE_WIDTH_DEG * constants::DEG_TO_RAD) / MOID_FINE_STEPS;
-    for (int i = -MOID_FINE_STEPS; i <= MOID_FINE_STEPS; ++i) {
-        double f1 = best.f1 + i * (step_fine / 2.0);
-        for (int j = -MOID_FINE_STEPS; j <= MOID_FINE_STEPS; ++j) {
-            double f2 = best.f2 + j * (step_fine / 2.0);
-            min_dist_sq =
-                std::min(min_dist_sq, distance_squared(f1, f2, orbit1, orbit2));
-        }
-    }
-    return std::sqrt(min_dist_sq);
+    const auto distance_at = [&](double f1, double f2) {
+        return distance_squared(f1, f2, orbit1, orbit2);
+    };
+    return std::sqrt(fine_minimum_sq(distance_at, coarse_minimum(distance_at)));
 }
 
 // f1 and f2 are used as mean anomalies for the path distance search.
 double MOIDCalculator::distance_squared(double f1, double f2,
                                         const KeplerianElements& o1,
                                         const KeplerianElements& o2) {
-    KeplerianElements tmp1 = o1;
-    tmp1.mean_anomaly = f1;
-    KeplerianElements tmp2 = o2;
-    tmp2.mean_anomaly = f2;
-    auto p1 = propagation::keplerian_to_cartesian(tmp1).position;
-    auto p2 = propagation::keplerian_to_cartesian(tmp2).position;
+    const auto p1 = position_at(o1, f1);
+    const auto p2 = position_at(o2, f2);
     return (p1.to_eigen_si() - p2.to_eigen_si()).squaredNorm();
 }
 

@@ -14,6 +14,7 @@
 #include <sstream>
 #include <chrono>
 #include <iomanip>
+#include "astdyn/core/ProcessWide.hpp"
 
 namespace astdyn {
 namespace utils {
@@ -37,22 +38,23 @@ inline std::string level_name(LogLevel level) {
     return "";
 }
 
-/// Local time as YYYY-MM-DD HH:MM:SS.
-inline std::string log_timestamp() {
-    auto now = std::chrono::system_clock::now();
-    auto time = std::chrono::system_clock::to_time_t(now);
+/// @p instant in local time, as YYYY-MM-DD HH:MM:SS.
+inline std::string log_timestamp(
+    std::chrono::system_clock::time_point instant) {
+    auto time = std::chrono::system_clock::to_time_t(instant);
     std::ostringstream oss;
     oss << std::put_time(std::localtime(&time), "%Y-%m-%d %H:%M:%S");
     return oss.str();
 }
 
-class Logger {
-public:
-    static Logger& getInstance() {
-        static Logger instance;
-        return instance;
-    }
+/// The present local time, as YYYY-MM-DD HH:MM:SS.
+inline std::string log_timestamp() {
+    return log_timestamp(std::chrono::system_clock::now());
+}
 
+/** @brief Writing of the messages to console and file. */
+class LogWriter {
+public:
     void setLogLevel(LogLevel level) { min_level_ = level; }
     void setLogFile(const std::string& filename) {
         if (file_.is_open()) {
@@ -79,6 +81,22 @@ public:
         }
     }
 
+protected:
+    LogWriter() : min_level_(LogLevel::INFO), use_file_(false) {}
+    ~LogWriter() {
+        if (file_.is_open()) file_.close();
+    }
+
+private:
+    LogLevel min_level_;
+    std::ofstream file_;
+    bool use_file_;
+};
+
+class Logger : public LogWriter {
+public:
+    static Logger& getInstance() { return core::process_wide<Logger>(); }
+
     void debug(const std::string& msg) { log(LogLevel::DEBUG, msg); }
     void info(const std::string& msg) { log(LogLevel::INFO, msg); }
     void warning(const std::string& msg) { log(LogLevel::WARNING, msg); }
@@ -86,14 +104,9 @@ public:
     void fatal(const std::string& msg) { log(LogLevel::FATAL, msg); }
 
 private:
-    Logger() : min_level_(LogLevel::INFO), use_file_(false) {}
-    ~Logger() {
-        if (file_.is_open()) file_.close();
-    }
-
-    LogLevel min_level_;
-    std::ofstream file_;
-    bool use_file_;
+    template <typename State>
+    friend State& core::process_wide();
+    Logger() = default;
 };
 
 // Global logging macros

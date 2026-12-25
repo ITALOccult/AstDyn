@@ -95,17 +95,15 @@ Tensor3 kepler_third(const Vector3d& u, double mu) {
 
 // ---- Solar J2 (pole = +z) -----------------------------------------------
 Matrix3d j2_hessian(const Vector3d& r, double mu, double j2, double r_eq) {
-    const double rn = r.norm();
-    const Vector3d rh = r / rn;
-    const double zeta = rh[2];
+    const Vector3d rh = r / r.norm();
     const Vector3d dz(0.0, 0.0, 1.0);
-    Matrix3d H = (J2_H_ZETA2 * zeta * zeta - J2_H_IDENTITY) *
-                 Matrix3d::Identity();
+    Matrix3d H =
+        (J2_H_ZETA2 * rh[2] * rh[2] - J2_H_IDENTITY) * Matrix3d::Identity();
     H += J2_H_RADIAL * rh * rh.transpose();
     H += -J2_H_POLE * dz * dz.transpose();
-    H += J2_H_MIXED * zeta * (dz * rh.transpose() + rh * dz.transpose());
-    H += -J2_H_ZETA2_RADIAL * zeta * zeta * rh * rh.transpose();
-    return (j2_C(mu, j2, r_eq) / std::pow(rn, J2_HESSIAN_POWER)) * H;
+    H += J2_H_MIXED * rh[2] * (dz * rh.transpose() + rh * dz.transpose());
+    H += -J2_H_ZETA2_RADIAL * rh[2] * rh[2] * rh * rh.transpose();
+    return (j2_C(mu, j2, r_eq) / std::pow(r.norm(), J2_HESSIAN_POWER)) * H;
 }
 
 Tensor3 j2_third(const Vector3d& r, double mu, double j2, double r_eq) {

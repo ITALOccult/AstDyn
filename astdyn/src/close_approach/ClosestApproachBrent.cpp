@@ -9,9 +9,13 @@ namespace astdyn::close_approach::closest {
 
 namespace {
 
-/// Bracket, contrapoint c and the last two steps d and e.
-struct BrentState {
+/// Ends of the bracket and the values of f there.
+struct BrentBracket {
     double ja, fa, jb, fb;
+};
+
+/// Bracket, contrapoint c and the last two steps d and e.
+struct BrentState : BrentBracket {
     double c, fc;
     double d, e;
 };

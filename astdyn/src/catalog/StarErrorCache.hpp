@@ -1,6 +1,7 @@
 #pragma once
 /// Local SQLite cache of Gaia error models and photometry.
 
+#include "astdyn/core/NonCopyable.hpp"
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
 
 #include <cstdint>
@@ -12,12 +13,10 @@ namespace astdyn::catalog::gaia_dr3 {
 
 /// ~/.ioccultcalc/star_errors_cache.db, created with its schema on open.
 /// When it cannot be opened every read misses and every write is dropped.
-class StarErrorCache {
+class StarErrorCache : private core::NonCopyable {
 public:
     StarErrorCache();
     ~StarErrorCache();
-    StarErrorCache(const StarErrorCache&) = delete;
-    StarErrorCache& operator=(const StarErrorCache&) = delete;
 
     std::optional<StarAstrometricErrors> errors(int64_t source_id) const;
     void store_errors(int64_t source_id, const StarAstrometricErrors& errors);

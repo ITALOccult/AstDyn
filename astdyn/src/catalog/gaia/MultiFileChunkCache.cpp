@@ -21,6 +21,27 @@ std::string chunk_path(const std::string& catalog_dir, uint64_t chunk_id) {
            std::string(padding, '0') + number + multifile::CHUNK_SUFFIX;
 }
 
+using Chunks = std::unordered_map<uint64_t, std::shared_ptr<MultiFileChunk>>;
+
+/// Makes room in a full cache of @p capacity chunks: the least recently used
+/// ones go.
+void evict_oldest(Chunks& chunks, size_t capacity) {
+    const size_t to_remove =
+        std::max<size_t>(capacity / multifile::EVICTED_FRACTION, 1);
+    std::vector<std::pair<std::chrono::steady_clock::time_point, uint64_t>>
+        access_times;
+    access_times.reserve(chunks.size());
+    for (const auto& [chunk_id, data] : chunks)
+        access_times.emplace_back(data->last_access, chunk_id);
+    std::sort(access_times.begin(), access_times.end());
+    for (size_t i = 0; i < std::min(to_remove, access_times.size()); i++)
+        chunks.erase(access_times[i].second);
+}
+
+void mark_used(MultiFileChunk& chunk) {
+    chunk.last_access = std::chrono::steady_clock::now();
+}
+
 }  // namespace
 
 MultiFileChunkCache::MultiFileChunkCache(const ChunkStore& store)
@@ -29,12 +50,18 @@ MultiFileChunkCache::MultiFileChunkCache(const ChunkStore& store)
 }
 
 std::shared_ptr<MultiFileChunk> MultiFileChunkCache::cached(
-    uint64_t chunk_id) {
+    uint64_t chunk_id) const {
     const auto it = chunks_.find(chunk_id);
     if (it == chunks_.end()) return nullptr;
-    it->second->last_access = std::chrono::steady_clock::now();
-    hits_++;
+    mark_used(*it->second);
+    hits_.fetch_add(1);
     return it->second;
+}
+
+void MultiFileChunkCache::keep(const std::shared_ptr<MultiFileChunk>& loaded) {
+    if (chunks_.size() >= store_.max_cached_chunks)
+        evict_oldest(chunks_, store_.max_cached_chunks);
+    chunks_[loaded->chunk_id] = loaded;
 }
 
 std::shared_ptr<MultiFileChunk> MultiFileChunkCache::chunk(uint64_t chunk_id) {
@@ -44,11 +71,9 @@ std::shared_ptr<MultiFileChunk> MultiFileChunkCache::chunk(uint64_t chunk_id) {
     }
     std::unique_lock<std::shared_mutex> lock(mutex_);
     if (auto found = cached(chunk_id)) return found;
-    misses_++;
+    misses_.fetch_add(1);
     auto loaded = read_file(chunk_id);
-    if (!loaded) return nullptr;
-    if (chunks_.size() >= store_.max_cached_chunks) evict_oldest();
-    chunks_[chunk_id] = loaded;
+    if (loaded) keep(loaded);
     return loaded;
 }
 
@@ -71,20 +96,6 @@ std::shared_ptr<MultiFileChunk> MultiFileChunkCache::read_file(
         return nullptr;
     }
     return std::make_shared<MultiFileChunk>(chunk_id, std::move(records));
-}
-
-void MultiFileChunkCache::evict_oldest() {
-    const size_t to_remove =
-        std::max<size_t>(store_.max_cached_chunks / multifile::EVICTED_FRACTION,
-                         1);
-    std::vector<std::pair<std::chrono::steady_clock::time_point, uint64_t>>
-        access_times;
-    access_times.reserve(chunks_.size());
-    for (const auto& [chunk_id, data] : chunks_)
-        access_times.emplace_back(data->last_access, chunk_id);
-    std::sort(access_times.begin(), access_times.end());
-    for (size_t i = 0; i < std::min(to_remove, access_times.size()); i++)
-        chunks_.erase(access_times[i].second);
 }
 
 MultiFileChunkCache::Counters MultiFileChunkCache::counters() const {

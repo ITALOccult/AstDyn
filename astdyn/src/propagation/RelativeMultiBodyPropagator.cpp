@@ -44,6 +44,21 @@ MultiBodyState satellite_state(const MultiBodyState& initial,
     return s;
 }
 
+/// The primary, then the satellites, at the relative state vectors @p y.
+static std::vector<MultiBodyState> absolute_states(
+    const std::vector<MultiBodyState>& initial_states,
+    const Eigen::VectorXd& y) {
+    std::vector<MultiBodyState> results;
+    results.reserve(initial_states.size());
+    results.push_back(
+        body_state_from_au(initial_states[0], y.segment<STATE_SIZE>(0)));
+    for (size_t i = 1; i < initial_states.size(); ++i)
+        results.push_back(
+            satellite_state(initial_states[i], results[0],
+                            y.segment<STATE_SIZE>(i * STATE_SIZE)));
+    return results;
+}
+
 }  // namespace
 
 RelativeMultiBodyPropagator::RelativeMultiBodyPropagator(
@@ -109,23 +124,15 @@ std::vector<MultiBodyState> RelativeMultiBodyPropagator::propagate(
     const std::vector<MultiBodyState>& initial_states,
     time::EpochTDB start_time, time::EpochTDB target_time) {
     if (initial_states.empty()) return {};
-    const size_t n_bodies = initial_states.size();
-    RelativeDynamics dynamics{force_field_, {}, n_bodies, start_time};
+    RelativeDynamics dynamics{
+        force_field_, {}, initial_states.size(), start_time};
     for (const auto& body : initial_states)
         dynamics.gms.push_back(body.gm.to_au3_d2());
     const double dt_sec =
         (target_time.mjd() - start_time.mjd()) * constants::SECONDS_PER_DAY;
     const Eigen::VectorXd yf = integrator_->integrate(
         dynamics, relative_state_vector(initial_states), 0.0, dt_sec);
-    std::vector<MultiBodyState> results;
-    results.reserve(n_bodies);
-    results.push_back(
-        body_state_from_au(initial_states[0], yf.segment<STATE_SIZE>(0)));
-    for (size_t i = 1; i < n_bodies; ++i)
-        results.push_back(satellite_state(
-            initial_states[i], results[0],
-            yf.segment<STATE_SIZE>(i * STATE_SIZE)));
-    return results;
+    return absolute_states(initial_states, yf);
 }
 
 }  // namespace astdyn::propagation

@@ -138,6 +138,12 @@ private:
     static double brent_minimum(double ja, double jb, const EvalContext& ctx,
                                 double tol = 1.2e-7);
 
+    /// The minimum between @p ja and @p jb; nothing when it is wider than
+    /// search.max_sep.
+    static std::optional<ClosestApproachResult> minimum_between(
+        double ja, double jb, const EvalContext& ctx,
+        const ApproachSearch& search);
+
     /**
      * @brief Build a ClosestApproachResult at a given JD.
      */

@@ -43,13 +43,14 @@ struct PipelineResult {
 };
 
 inline PipelineResult run_pipeline(const std::vector<Observation>& obs,
-                                   const DCOptions& dco = {}) {
+                                   const DCOptions& dco = DCOptions{}) {
     if (obs.size() < astdyn::IOD_OBSERVATIONS)
         throw std::runtime_error("Pipeline requires at least 3 observations");
 
     // Step 1: Initial orbit determination
-    auto [i1, i2, i3] = select_iod_obs(obs);
-    GaussSolution iod = gauss_iod(obs[i1], obs[i2], obs[i3]);
+    const auto picked = select_iod_obs(obs);
+    GaussSolution iod =
+        gauss_iod(obs[picked[0]], obs[picked[1]], obs[picked[2]]);
 
     // Step 2: Differential corrections
     FitResult fit = differential_corrections(iod.elements, obs, dco);

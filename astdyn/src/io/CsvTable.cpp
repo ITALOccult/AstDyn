@@ -84,7 +84,7 @@ std::runtime_error not_an_integer(const std::string& where,
 
 }  // namespace
 
-CsvTable::CsvTable(std::istream& input, std::string source_name)
+CsvRows::CsvRows(std::istream& input, std::string source_name)
     : source_name_(std::move(source_name)) {
     std::string line;
     int line_number = 0;
@@ -97,7 +97,7 @@ CsvTable::CsvTable(std::istream& input, std::string source_name)
         throw std::runtime_error(source_name_ + ": no header row");
 }
 
-void CsvTable::add_line(std::vector<std::string> fields, int line_number) {
+void CsvRows::add_line(std::vector<std::string> fields, int line_number) {
     if (header_.empty()) {
         for (auto& name : fields) header_.push_back(lower_case(name));
         return;
@@ -115,12 +115,12 @@ CsvTable CsvTable::from_file(const std::string& path) {
     return CsvTable(file, path);
 }
 
-int CsvTable::column_index(const std::string& name) const {
+int CsvRows::column_index(const std::string& name) const {
     const auto it = std::find(header_.begin(), header_.end(), lower_case(name));
     return it == header_.end() ? -1 : static_cast<int>(it - header_.begin());
 }
 
-bool CsvTable::has_column(const std::string& name) const {
+bool CsvRows::has_column(const std::string& name) const {
     return column_index(name) >= 0;
 }
 

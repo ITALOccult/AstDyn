@@ -21,8 +21,8 @@ namespace {
 const std::string kEq1WithCovariance = std::string(ASTDYN_TEST_DATA_DIR) + "/../../data/17030.eq1";
 
 struct OfflineGuard {
-    OfflineGuard() { io::set_offline_mode(true); }
-    ~OfflineGuard() { io::set_offline_mode(false); }
+    OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::On); }
+    ~OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::Off); }
 };
 
 Candidate candidate_centred_at(double latitude_deg, double longitude_deg, int64_t source_id) {

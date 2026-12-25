@@ -41,8 +41,8 @@ struct SeparationInterval {
     double sigma_rel = 0.0;
 };
 
-/// One row of gaiadr4.astrometric_satellite_phys_model.
-struct SatelliteModel {
+/// Which DAMIT-like model of a satellite, and its pole.
+struct SatelliteModelPole {
     long long number_mp = 0;
     int model_number = 0;
     /// Absent for about a third of the DR4 rows (225 of 719): those samples
@@ -50,6 +50,10 @@ struct SatelliteModel {
     std::optional<double> pole_lon_ecl_deg;
     std::optional<double> pole_lat_ecl_deg;
     int weight = 1;
+};
+
+/// One row of gaiadr4.astrometric_satellite_phys_model.
+struct SatelliteModel : SatelliteModelPole {
     std::optional<SeparationInterval> interval1;
     std::optional<SeparationInterval> interval2;
     double min_rel_separation = 0.0;

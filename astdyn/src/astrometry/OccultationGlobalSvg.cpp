@@ -91,13 +91,12 @@ bool write_global_svg(
     const GlobalMapView& view) {
     std::ofstream out(filename);
     const Canvas canvas{out, view.zoom};
-    const ViewBox box = view_box_of(view);
-    write_header(canvas, box, layers);
+    write_header(canvas, view_box_of(view), layers);
     write_world(canvas);
     write_terminator(canvas, terminator_of(layers, ephem));
     for (size_t i = 0; i < layers.paths.size(); ++i)
         write_track(canvas, layers, i);
-    write_legend(canvas, box, layers);
+    write_legend(canvas, view_box_of(view), layers);
     out << "</svg>\n";
     out.close();
     return !out.fail();

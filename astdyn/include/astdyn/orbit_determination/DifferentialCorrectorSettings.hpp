@@ -21,14 +21,18 @@ struct BlockVariance {
     double dec_rad2 = 0.0;
 };
 
-/// Iteration limits, outlier rejection and line search of a fit.
-struct DifferentialCorrectorSettings {
+/// Limits of the iterations and of the outlier rejection.
+struct CorrectionLimits {
     int max_iterations = 20;
     physics::Distance convergence_tolerance = physics::Distance::from_au(1e-6);
     double outlier_sigma = 3.0;
     double outlier_max_sigma = 10.0;
     double outlier_min_sigma = 3.0;
     bool reject_outliers = true;
+};
+
+/// Outputs of the corrections and line search.
+struct LineSearchSettings {
     bool compute_covariance = true;
     bool verbose = false;
     bool use_line_search = true;
@@ -44,8 +48,16 @@ struct DifferentialCorrectorSettings {
             ///< tentativo costa una propagazione completa,
             ///< e da 1 a 1e-4 sarebbero 14 tentativi.
     double rms_tolerance_arcsec = 0.001;
+};
+
+/// Guard against steps that unbind the orbit.
+struct EnergyBarrierSettings {
     bool check_energy_barrier = true;
     double energy_barrier_fraction = 0.5;
+};
+
+/// Block variances, group biases and fitted accelerations.
+struct SharedErrorSettings {
     /// Shared variance of each correlation_block of the observations:
     /// covariance sigma^2 I + b^2 1 1^T inside a block (group weighting).
     std::vector<BlockVariance> block_variances;
@@ -58,6 +70,13 @@ struct DifferentialCorrectorSettings {
     Eigen::Vector3d nongrav_initial_au_d2 = Eigen::Vector3d::Zero();
     /// Makes the propagation of the fit use the given A1, A2, A3.
     std::function<void(const Eigen::Vector3d&)> apply_nongrav;
+};
+
+/// Iteration limits, outlier rejection and line search of a fit.
+struct DifferentialCorrectorSettings : CorrectionLimits,
+                                       LineSearchSettings,
+                                       EnergyBarrierSettings,
+                                       SharedErrorSettings {
     /// Rejection on the chi-square of each observation, with recovery
     /// (Carpino et al. 2003), in place of the ramp.
     bool carpino_rejection = false;

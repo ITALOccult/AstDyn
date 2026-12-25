@@ -44,7 +44,7 @@ int main() {
     
     // 2. Setup STM computer
     StateTransitionMatrix<core::ECLIPJ2000> stm_engine(prop);
-    stm_engine.set_use_numerical_jacobian(true);
+    stm_engine.set_use_numerical_jacobian(astdyn::core::Switch::On);
     stm_engine.set_differentiation_step(1e-7); // OrbFit default
 
     // 3. Initial State (Apophis-like)

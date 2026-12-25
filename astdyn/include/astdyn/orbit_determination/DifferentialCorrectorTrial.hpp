@@ -23,6 +23,23 @@ void start_parameters(FitRun<Frame>& run) {
     use_nongrav(run.settings, run.nongrav_au_d2);
 }
 
+/// A run at its starting point, before the first iteration.
+template <typename Frame>
+FitRun<Frame> started_run(const Observations& sorted_observations,
+                          const physics::CartesianStateTyped<Frame>& state,
+                          const DifferentialCorrectorSettings& settings) {
+    FitRun<Frame> run{
+        ExtraParameters{},
+        sorted_observations,
+        settings,
+        state,
+        std::max(settings.outlier_sigma, settings.outlier_max_sigma),
+        INITIAL_PREVIOUS_RMS_ARCSEC,
+        DifferentialCorrectorResult<Frame>{}};
+    start_parameters(run);
+    return run;
+}
+
 /// Every parameter of a run at one point.
 template <typename Frame>
 struct TrialPoint {

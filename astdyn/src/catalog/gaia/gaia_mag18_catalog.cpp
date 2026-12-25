@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <iostream>
 #include <limits>
+#include <astdyn/math/Haversine.hpp>
 
 #include "GaiaMag18Constants.hpp"
 
@@ -49,13 +50,8 @@ double angular_distance_deg(double ra1, double dec1, double ra2, double dec2) {
     dec1 *= deg2rad;
     ra2 *= deg2rad;
     dec2 *= deg2rad;
-    double dra = ra2 - ra1;
-    double ddec = dec2 - dec1;
-    double a =
-        std::sin(ddec / 2) * std::sin(ddec / 2) +
-        std::cos(dec1) * std::cos(dec2) * std::sin(dra / 2) * std::sin(dra / 2);
-    double c = 2 * std::atan2(std::sqrt(a), std::sqrt(1 - a));
-    return c / deg2rad;
+    return astdyn::math::haversine_rad({ra2 - ra1, dec2 - dec1}, dec1, dec2) /
+           deg2rad;
 }
 
 bool is_match(const Mag18Record& record, const Mag18ConeQuery& query) {
@@ -72,19 +68,19 @@ Mag18ConeQuery any_magnitude(double ra, double dec, double radius) {
 
 }  // namespace
 
-GaiaMag18Catalog::GaiaMag18Catalog(const std::string& catalog_file)
+Mag18CatalogFile::Mag18CatalogFile(const std::string& catalog_file)
     : catalog_file_(catalog_file), loaded_(false), gz_file_(nullptr) {
     loaded_ = loadHeader();
 }
 
-GaiaMag18Catalog::~GaiaMag18Catalog() {
+Mag18CatalogFile::~Mag18CatalogFile() {
     if (gz_file_) {
         gzclose(gz_file_);
         gz_file_ = nullptr;
     }
 }
 
-bool GaiaMag18Catalog::loadHeader() {
+bool Mag18CatalogFile::loadHeader() {
     gz_file_ = gzopen(catalog_file_.c_str(), "rb");
     if (!gz_file_) return false;
     const int bytes_read = gzread(gz_file_, &header_, sizeof(header_));
@@ -97,7 +93,7 @@ bool GaiaMag18Catalog::loadHeader() {
     return is_valid;
 }
 
-GaiaMag18Catalog::Statistics GaiaMag18Catalog::getStatistics() const {
+GaiaMag18Catalog::Statistics Mag18CatalogFile::getStatistics() const {
     Statistics stats;
     stats.total_stars = header_.total_stars;
     stats.mag_limit = header_.mag_limit;
@@ -114,7 +110,7 @@ GaiaMag18Catalog::Statistics GaiaMag18Catalog::getStatistics() const {
     return stats;
 }
 
-std::optional<Mag18Record> GaiaMag18Catalog::readRecord(uint64_t index) const {
+std::optional<Mag18Record> Mag18CatalogFile::readRecord(uint64_t index) const {
     if (!loaded_ || !gz_file_ || index >= header_.total_stars)
         return std::nullopt;
     z_off_t pos = header_.data_offset + (index * sizeof(Mag18Record));

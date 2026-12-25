@@ -36,12 +36,17 @@ CATALOGO_STELLE = os.path.expanduser(
     "~/.catalog/crossreference/gaia_dr3_occult_pro.db")
 
 
-def eta_file(path):
-    """Eta' del file in giorni; None se non esiste."""
+def eta_file_al(path, istante):
+    """Eta' del file in giorni all'istante dato (secondi Unix); None se il
+    file non esiste."""
     if not os.path.exists(path):
         return None
-    giorni = (time.time() - os.path.getmtime(path)) / SECONDI_PER_GIORNO
-    return giorni
+    return (istante - os.path.getmtime(path)) / SECONDI_PER_GIORNO
+
+
+def eta_file(path):
+    """Eta' del file in giorni, adesso; None se non esiste."""
+    return eta_file_al(path, time.time())
 
 
 # ---------------------------------------------------------------- osservatori

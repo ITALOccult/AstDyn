@@ -34,6 +34,14 @@ ChordStrip chord_strip(double centre_km, double radius_km,
     return {centre_km, width_km / 2.0};
 }
 
+/// Strip of the satellite drawn at @p draw from a primary at
+/// @p primary_offset_km.
+auto satellite_strip(double primary_offset_km, const SatelliteDraw& draw,
+                     double minimum_chord_km) {
+    return chord_strip(primary_offset_km + draw.offset_km, draw.radius_km,
+                       minimum_chord_km);
+}
+
 }  // namespace
 
 std::vector<SatelliteDraw> draw_satellite(const BodyKnowledge& satellite,
@@ -58,10 +66,9 @@ std::vector<Scenario> draw_scenarios(
         scenarios[i].primary = chord_strip(body.offset_km, body.radius_km,
                                            options.minimum_chord_km);
         if (satellite_draws.empty()) continue;
-        const auto& draw = satellite_draws[i % satellite_draws.size()];
-        scenarios[i].satellite =
-            chord_strip(body.offset_km + draw.offset_km, draw.radius_km,
-                        options.minimum_chord_km);
+        scenarios[i].satellite = satellite_strip(
+            body.offset_km, satellite_draws[i % satellite_draws.size()],
+            options.minimum_chord_km);
     }
     return scenarios;
 }

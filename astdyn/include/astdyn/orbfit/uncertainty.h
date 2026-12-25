@@ -100,9 +100,9 @@ inline Matrix inverse_jacobian_at(const State6& y, double t) {
 
 /// Element covariance @p C_in at the epoch of @p el propagated to
 /// @p t_prop through the STM: C_out = Phi C Phi^T in Cartesian space.
-inline Matrix propagate_covariance(const Matrix& C_in,
-                                   const OrbitalElements& el, double t_prop,
-                                   const IntegratorOptions& iopt = {}) {
+inline Matrix propagate_covariance(
+    const Matrix& C_in, const OrbitalElements& el, double t_prop,
+    const IntegratorOptions& iopt = IntegratorOptions{}) {
     const StateSTM stm =
         propagate_stm(elements_to_state(el, el.epoch), t_prop, iopt);
     const Matrix J = elements_jacobian(el, el.epoch);

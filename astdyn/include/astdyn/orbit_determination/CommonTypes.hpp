@@ -12,12 +12,16 @@
 
 namespace astdyn::orbit_determination {
 
-struct Observation {
+/// Time, place and sigmas of an observation.
+struct ObservedDirection {
     time::EpochUTC time;
     double ra_deg;
     double dec_deg;
     double ra_sigma_arcsec;
     double dec_sigma_arcsec;
+};
+
+struct Observation : ObservedDirection {
     std::string observatory_code;
     double weight;
     bool rejected;

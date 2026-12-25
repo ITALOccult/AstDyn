@@ -50,6 +50,15 @@ double curvature_step(const Eigen::VectorXd& q, const AASSettings& settings) {
                               MIN_GRADIENT_FLOOR));
 }
 
+/// Harmonic mean of the metric at @p q and after a step at velocity @p p.
+static double averaged_step(const Eigen::VectorXd& q, const Eigen::VectorXd& p,
+                            const AASSettings& settings) {
+    const double g_n = curvature_step(q, settings);
+    const Eigen::VectorXd q_next = q + p * g_n;
+    const double g_p = curvature_step(q_next, settings);
+    return 2.0 * g_n * g_p / (g_n + g_p);
+}
+
 }  // namespace
 
 double force_gradient(const Eigen::VectorXd& q, const AASCentralField& field) {
@@ -84,11 +93,8 @@ double estimate_step_size(const Eigen::VectorXd& q, const Eigen::VectorXd& p,
         return std::min(settings.fixed_step_days, target_dt);
     const double min_r_au = smallest_distance_au(q, settings.field.n_bodies);
     if (!std::isfinite(min_r_au)) return MIN_STEP_SIZE_DAYS;
-    const double g_n = curvature_step(q, settings);
-    const Eigen::VectorXd q_next = q + p * g_n;
-    const double g_p = curvature_step(q_next, settings);
-    const double g_avg = 2.0 * g_n * g_p / (g_n + g_p);
-    return std::min(limited_step(g_avg, min_r_au, settings.field.gms[0]),
+    return std::min(limited_step(averaged_step(q, p, settings), min_r_au,
+                                 settings.field.gms[0]),
                     target_dt);
 }
 

@@ -34,6 +34,34 @@
 namespace astdyn {
 namespace ephemeris {
 
+/** @brief The provider of the positions, own or shared. */
+class EphemerisSource {
+public:
+    /**
+     * @brief Construct ephemeris gateway with a provider
+     * @param provider Shared pointer to high-precision provider
+     */
+    explicit EphemerisSource(
+        std::shared_ptr<EphemerisProvider> provider = nullptr);
+
+    /**
+     * @brief Set the global ephemeris provider for the current thread
+     */
+    static void setGlobalProvider(std::shared_ptr<EphemerisProvider> provider);
+
+    /**
+     * @return Global provider for the current thread
+     */
+    static std::shared_ptr<EphemerisProvider> getGlobalProvider();
+
+    void setProvider(std::shared_ptr<EphemerisProvider> provider);
+    std::shared_ptr<EphemerisProvider> getProvider() const { return provider_; }
+
+protected:
+    std::shared_ptr<EphemerisProvider> provider_;
+    static thread_local std::shared_ptr<EphemerisProvider> global_provider_;
+};
+
 /**
  * @brief Planetary ephemeris gateway (DEPRECATED: internal analytical models)
  *
@@ -43,14 +71,9 @@ namespace ephemeris {
  * (VSOP87). It acts as a gateway for high-precision providers (DE441/Horizons).
  * Call PlanetaryEphemeris::setProvider() before any query.
  */
-class PlanetaryEphemeris {
+class PlanetaryEphemeris : public EphemerisSource {
 public:
-    /**
-     * @brief Construct ephemeris gateway with a provider
-     * @param provider Shared pointer to high-precision provider
-     */
-    explicit PlanetaryEphemeris(
-        std::shared_ptr<EphemerisProvider> provider = nullptr);
+    using EphemerisSource::EphemerisSource;
 
     /**
      * @param body Celestial body
@@ -91,19 +114,6 @@ public:
         time::EpochTDB t) const;
 
     /**
-     * @brief Set the global ephemeris provider for the current thread
-     */
-    static void setGlobalProvider(std::shared_ptr<EphemerisProvider> provider);
-
-    /**
-     * @return Global provider for the current thread
-     */
-    static std::shared_ptr<EphemerisProvider> getGlobalProvider();
-
-    void setProvider(std::shared_ptr<EphemerisProvider> provider);
-    std::shared_ptr<EphemerisProvider> getProvider() const { return provider_; }
-
-    /**
      * @brief Get gravitational parameter of a planet in AU^3/day^2
      */
     static double planet_gm(CelestialBody body) {
@@ -113,9 +123,6 @@ public:
     }
 
 private:
-    std::shared_ptr<EphemerisProvider> provider_;
-    static thread_local std::shared_ptr<EphemerisProvider> global_provider_;
-
     /**
      * @brief Compute Julian centuries from J2000.0
      * @param jd_tdb Julian Date in TDB

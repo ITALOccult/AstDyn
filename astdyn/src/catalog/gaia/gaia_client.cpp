@@ -19,16 +19,15 @@ void initialize_curl_once() {
 
 }  // namespace
 
-GaiaClientSettings::GaiaClientSettings(GaiaRelease release)
+GaiaClientSession::GaiaClientSession(GaiaRelease release)
     : session_(std::make_unique<GaiaTapSession>(release)) {
     initialize_curl_once();
 }
 
-GaiaClientSettings::~GaiaClientSettings() = default;
-GaiaClientSettings::GaiaClientSettings(GaiaClientSettings&&) noexcept =
+GaiaClientSession::~GaiaClientSession() = default;
+GaiaClientSession::GaiaClientSession(GaiaClientSession&&) noexcept = default;
+GaiaClientSession& GaiaClientSession::operator=(GaiaClientSession&&) noexcept =
     default;
-GaiaClientSettings& GaiaClientSettings::operator=(
-    GaiaClientSettings&&) noexcept = default;
 
 void GaiaClientSettings::setRateLimit(int queries_per_minute) {
     session_->rate_limiter.set_rate(queries_per_minute);
@@ -58,7 +57,7 @@ std::string GaiaClientSettings::getTableName() const {
     return adql::table_name(session_->release);
 }
 
-std::vector<GaiaStar> GaiaClientSettings::stars_of_query(
+std::vector<GaiaStar> GaiaClientSession::stars_of_query(
     const std::string& adql) {
     return session_->stars_of_query(adql);
 }

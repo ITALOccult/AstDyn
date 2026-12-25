@@ -55,9 +55,20 @@ physics::CartesianStateTyped<core::GCRF> equatorial_state(
     return {s.epoch, p_g, v_g, s.gm};
 }
 
+/// Epochs from @p start to @p end, every @p step_days.
+static std::vector<time::EpochTDB> regular_epochs(time::EpochTDB start,
+                                                  time::EpochTDB end,
+                                                  double step_days) {
+    std::vector<time::EpochTDB> epochs;
+    for (time::EpochTDB t = start; t <= end;
+         t += time::TimeDuration::from_days(step_days))
+        epochs.push_back(t);
+    return epochs;
+}
+
 }  // namespace
 
-int AstDynEngine::load_observations(const std::string& filename) {
+int EngineFitInputs::load_observations(const std::string& filename) {
     const int count = looks_like_rwo(filename)
                           ? obs_context_.load_rwo(filename)
                           : obs_context_.load_mpc(filename);
@@ -73,19 +84,19 @@ int AstDynEngine::load_observations(const std::string& filename) {
            static_cast<int>(gaia.replaced_count);
 }
 
-void AstDynEngine::add_observation(
+void EngineObservations::add_observation(
     const observations::OpticalObservation& obs) {
     obs_context_.add(obs);
 }
 
-void AstDynEngine::set_initial_orbit_ecl(
+void EngineOrbit::set_initial_orbit_ecl(
     const physics::KeplerianStateTyped<core::ECLIPJ2000>& elements) {
     current_orbit_ = elements;
     has_orbit_ = true;
 }
 
 physics::KeplerianStateTyped<core::ECLIPJ2000>
-AstDynEngine::initial_orbit_determination() {
+EngineFit::initial_orbit_determination() {
     if (obs_context_.observations().size() < IOD_OBSERVATIONS)
         throw std::runtime_error("Insufficient observations for IOD (need 3)");
     orbit_determination::GaussIOD iod(ephemeris_);
@@ -99,23 +110,19 @@ AstDynEngine::initial_orbit_determination() {
 }
 
 std::vector<physics::CartesianStateTyped<core::GCRF>>
-AstDynEngine::compute_ephemeris(time::EpochTDB start_time,
-                                time::EpochTDB end_time, double step_days) {
+EngineQueries::compute_ephemeris(time::EpochTDB start_time,
+                                 time::EpochTDB end_time, double step_days) {
     if (!has_orbit_) throw std::runtime_error("No orbit available");
-    std::vector<time::EpochTDB> times;
-    for (time::EpochTDB t = start_time; t <= end_time;
-         t += time::TimeDuration::from_days(step_days))
-        times.push_back(t);
     auto res_ecl = propagator_->propagate_ephemeris(
         propagation::keplerian_to_cartesian<core::ECLIPJ2000>(current_orbit_),
-        times);
+        regular_epochs(start_time, end_time, step_days));
     std::vector<physics::CartesianStateTyped<core::GCRF>> res_gcrf;
     res_gcrf.reserve(res_ecl.size());
     for (const auto& s : res_ecl) res_gcrf.push_back(equatorial_state(s));
     return res_gcrf;
 }
 
-physics::KeplerianStateTyped<core::ECLIPJ2000> AstDynEngine::propagate_to(
+physics::KeplerianStateTyped<core::ECLIPJ2000> EngineQueries::propagate_to(
     time::EpochTDB target_time) {
     if (!has_orbit_) throw std::runtime_error("No orbit available");
     auto cart0 =

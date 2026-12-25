@@ -19,17 +19,20 @@ bool has_suffix(const std::string& text, const std::string& suffix) {
                0;
 }
 
-FallbackCovariance covariance_from_eq1(const std::string& path) {
-    const auto raw_orbit = io::CovarianceIO::read_eq1(path);
-    auto orbit = raw_orbit;
-    io::CovarianceIO::to_si(orbit);  // a -> km, lambda -> rad
-    const auto& elements = orbit.elements;
-    coordinates::EquinoctialElements equinoctial(
+coordinates::EquinoctialElements equinoctial_of(
+    const Eigen::Matrix<double, STATE_SIZE, 1>& elements) {
+    return coordinates::EquinoctialElements(
         coordinates::EquinoctialElementValues{
             elements(0), elements(1), elements(2),
             elements(EQUINOCTIAL_P_INDEX), elements(EQUINOCTIAL_Q_INDEX),
             elements(MEAN_LONGITUDE_INDEX)});
-    const auto state_km = equinoctial.to_cartesian();
+}
+
+FallbackCovariance covariance_from_eq1(const std::string& path) {
+    const auto raw_orbit = io::CovarianceIO::read_eq1(path);
+    auto orbit = raw_orbit;
+    io::CovarianceIO::to_si(orbit);  // a -> km, lambda -> rad
+    const auto state_km = equinoctial_of(orbit.elements).to_cartesian();
     const auto epoch =
         time::to_tdb(time::EpochTT::from_mjd(orbit.epoch_mjd_tt));
     const Eigen::Vector3d position_m =

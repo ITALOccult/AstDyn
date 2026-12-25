@@ -23,6 +23,7 @@
 #include "astdyn/core/physics_types.hpp"
 #include "astdyn/core/frame_tags.hpp"
 #include "astdyn/core/units.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 #include <string>
 #include <map>
 #include <optional>
@@ -32,37 +33,34 @@
 namespace astdyn {
 namespace observations {
 
-/**
- * @brief Observatory location data
- */
-struct Observatory {
+/// Code, name and geodetic place of an observatory.
+struct ObservatoryPlace {
     std::string code;  ///< MPC 3-character code (e.g., "568")
     std::string name;  ///< Observatory name
 
     // Geodetic coordinates
-    double longitude;  ///< East longitude [radians]
-    double latitude;   ///< Latitude [radians] (geodetic)
-    double altitude;   ///< Altitude above sea level [meters]
+    double longitude = 0.0;  ///< East longitude [radians]
+    double latitude = 0.0;   ///< Latitude [radians] (geodetic)
+    double altitude = 0.0;   ///< Altitude above sea level [meters]
+};
 
+/**
+ * @brief Observatory location data
+ */
+struct Observatory : ObservatoryPlace {
     // Geocentric coordinates (cached)
-    math::Vector3<core::ITRF, physics::Distance>
-        position;  ///< Geocentric position (ITRF)
+    math::Vector3<core::ITRF, physics::Distance> position =
+        math::Vector3<core::ITRF, physics::Distance>::from_si(
+            0, 0, 0);  ///< Geocentric position (ITRF)
 
     // Parallax constants (for speed)
-    double rho_cos_phi;  ///< ρ cos φ' (geocentric)
-    double rho_sin_phi;  ///< ρ sin φ' (geocentric)
+    double rho_cos_phi = 0.0;  ///< ρ cos φ' (geocentric)
+    double rho_sin_phi = 0.0;  ///< ρ sin φ' (geocentric)
 
     /**
      * @brief Default constructor
      */
-    Observatory()
-        : longitude(0.0),
-          latitude(0.0),
-          altitude(0.0),
-          position(
-              math::Vector3<core::ITRF, physics::Distance>::from_si(0, 0, 0)),
-          rho_cos_phi(0.0),
-          rho_sin_phi(0.0) {}
+    Observatory() = default;
 
     /**
      * @brief Compute geocentric Cartesian coordinates
@@ -81,32 +79,9 @@ struct Observatory {
         time::EpochUTC t) const;
 };
 
-/**
- * @brief Database of observatories
- *
- * Singleton pattern for global access to observatory data.
- */
-class ObservatoryDatabase {
+/** @brief The observatories known, by MPC code. */
+class ObservatoryTable {
 public:
-    /**
-     * @brief Get singleton instance
-     */
-    static ObservatoryDatabase& getInstance();
-
-    /**
-     * @brief Load observatories from MPC ObsCodes.txt file
-     * @param filepath Path to ObsCodes.txt
-     * @return Number of observatories loaded
-     */
-    size_t loadFromMPCFile(const std::string& filepath);
-
-    /**
-     * @brief Load observatories from embedded default data
-     *
-     * Loads a subset of most common observatories.
-     */
-    void loadDefaultObservatories();
-
     /**
      * @brief Get observatory by code
      * @param code MPC 3-character code
@@ -139,13 +114,43 @@ public:
      */
     void clear() { observatories_.clear(); }
 
+protected:
+    std::map<std::string, Observatory> observatories_;
+};
+
+/**
+ * @brief Database of observatories
+ *
+ * Singleton pattern for global access to observatory data.
+ */
+class ObservatoryDatabase : public ObservatoryTable {
+public:
+    /**
+     * @brief Get singleton instance
+     */
+    static ObservatoryDatabase& getInstance();
+
+    /**
+     * @brief Load observatories from MPC ObsCodes.txt file
+     * @param filepath Path to ObsCodes.txt
+     * @return Number of observatories loaded
+     */
+    size_t loadFromMPCFile(const std::string& filepath);
+
+    /**
+     * @brief Load observatories from embedded default data
+     *
+     * Loads a subset of most common observatories.
+     */
+    void loadDefaultObservatories();
+
 private:
     // Singleton - private constructor
+    template <typename State>
+    friend State& core::process_wide();
     ObservatoryDatabase() = default;
     ObservatoryDatabase(const ObservatoryDatabase&) = delete;
     ObservatoryDatabase& operator=(const ObservatoryDatabase&) = delete;
-
-    std::map<std::string, Observatory> observatories_;
 };
 
 /**

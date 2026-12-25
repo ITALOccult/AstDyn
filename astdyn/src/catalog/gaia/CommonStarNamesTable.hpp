@@ -26,13 +26,17 @@ inline constexpr std::size_t CONSTELLATION_FIELD = 6;
 inline constexpr std::size_t NOTES_FIELD = 7;
 inline constexpr std::size_t REQUIRED_FIELDS = NOTES_FIELD;
 
-struct EmbeddedStar {
+/// Names of an embedded star in the catalogues.
+struct EmbeddedDesignations {
     std::uint64_t source_id;
     const char* name;
     const char* sao;
     const char* hd;
     const char* hip;
     const char* tycho2;
+};
+
+struct EmbeddedStar : EmbeddedDesignations {
     const char* constellation;
     const char* notes;
 };

@@ -3,6 +3,7 @@
 #include "gaia_types_constants.h"
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 #include <chrono>
@@ -19,24 +20,24 @@ enum class GaiaRelease {
     DR3    ///< Gaia Data Release 3 (2022)
 };
 
-/**
- * Gaia star data structure
- * Contains all essential fields from Gaia DR3
- */
-struct GaiaStar {
-    int64_t source_id;  ///< Unique Gaia source identifier
+/// Identifier, position and parallax of a Gaia star.
+struct GaiaStarPosition {
+    int64_t source_id = 0;  ///< Unique Gaia source identifier
 
     // Astrometric data (ICRS, Epoch 2016.0)
-    double ra;              ///< Right Ascension [degrees]
-    double dec;             ///< Declination [degrees]
-    double parallax;        ///< Parallax [mas]
-    double parallax_error;  ///< Parallax standard error [mas]
+    double ra = 0.0;              ///< Right Ascension [degrees]
+    double dec = 0.0;             ///< Declination [degrees]
+    double parallax = 0.0;        ///< Parallax [mas]
+    double parallax_error = 0.0;  ///< Parallax standard error [mas]
+};
 
+/// Proper motion, errors and parameters solved.
+struct GaiaStarMotion {
     // Proper motion
-    double pmra;         ///< Proper motion in RA * cos(dec) [mas/yr]
-    double pmdec;        ///< Proper motion in Dec [mas/yr]
-    double pmra_error;   ///< PM RA standard error [mas/yr]
-    double pmdec_error;  ///< PM Dec standard error [mas/yr]
+    double pmra = 0.0;         ///< Proper motion in RA * cos(dec) [mas/yr]
+    double pmdec = 0.0;        ///< Proper motion in Dec [mas/yr]
+    double pmra_error = 0.0;   ///< PM RA standard error [mas/yr]
+    double pmdec_error = 0.0;  ///< PM Dec standard error [mas/yr]
 
     // Position errors (ra_error is alpha* = ra*cos(dec), as Gaia publishes)
     double ra_error = 0.0;   ///< RA (alpha*) standard error [mas]
@@ -45,7 +46,10 @@ struct GaiaStar {
     /// Astrometric solution size: 2 = position only, 5 = full, 6 =
     /// +pseudocolour. Correlations below are meaningful only when this is >= 5.
     int astrometric_params_solved = 0;
+};
 
+/// Correlations of the position in the Gaia solution.
+struct GaiaStarPositionCorrelations {
     /// The ten Gaia correlation coefficients, dimensionless in [-1, 1], in the
     /// parameter order (alpha*, delta, parallax, pmra*, pmdec).
     double ra_dec_corr = 0.0;
@@ -55,22 +59,43 @@ struct GaiaStar {
     double dec_parallax_corr = 0.0;
     double dec_pmra_corr = 0.0;
     double dec_pmdec_corr = 0.0;
+};
+
+/// Correlations of parallax and motion.
+struct GaiaStarMotionCorrelations {
     double parallax_pmra_corr = 0.0;
     double parallax_pmdec_corr = 0.0;
     double pmra_pmdec_corr = 0.0;
+};
 
+/// Mean magnitudes and colour.
+struct GaiaStarPhotometry {
     // Photometry
-    double phot_g_mean_mag;   ///< G-band mean magnitude [mag]
-    double phot_bp_mean_mag;  ///< BP-band mean magnitude [mag]
-    double phot_rp_mean_mag;  ///< RP-band mean magnitude [mag]
-    double bp_rp;             ///< BP-RP color [mag]
+    double phot_g_mean_mag = 0.0;   ///< G-band mean magnitude [mag]
+    double phot_bp_mean_mag = 0.0;  ///< BP-band mean magnitude [mag]
+    double phot_rp_mean_mag = 0.0;  ///< RP-band mean magnitude [mag]
+    double bp_rp = 0.0;             ///< BP-RP color [mag]
+};
 
+/// Quality indicators of the astrometric solution.
+struct GaiaStarQuality {
     // Quality flags
-    double astrometric_excess_noise;
-    double astrometric_chi2_al;
-    int visibility_periods_used;
-    double ruwe;  ///< Renormalized Unit Weight Error
+    double astrometric_excess_noise = 0.0;
+    double astrometric_chi2_al = 0.0;
+    int visibility_periods_used = 0;
+    double ruwe = 0.0;  ///< Renormalized Unit Weight Error
+};
 
+/**
+ * Gaia star data structure
+ * Contains all essential fields from Gaia DR3
+ */
+struct GaiaStar : GaiaStarPosition,
+                  GaiaStarMotion,
+                  GaiaStarPositionCorrelations,
+                  GaiaStarMotionCorrelations,
+                  GaiaStarPhotometry,
+                  GaiaStarQuality {
     // Cross-match identifiers
     std::string sao_designation;     ///< SAO catalog designation
     std::string tycho2_designation;  ///< Tycho-2 catalog designation
@@ -82,6 +107,7 @@ struct GaiaStar {
     GaiaStar();
 
     // Utility methods
+    [[deprecated("use checked(); will be removed by 2027-03-01")]]
     bool isValid() const;
     double getBpRpColor() const;
     std::string getDesignation() const;
@@ -178,6 +204,17 @@ struct CelestialPoint {
     CelestialPoint(double ra_, double dec_) : ra(ra_), dec(dec_) {}
 };
 
+struct CorridorQueryParams;
+struct OrbitQueryParams;
+
+/// The parameters, when the path has two points or more and width and
+/// magnitude are positive.
+std::optional<CorridorQueryParams> checked(const CorridorQueryParams& params);
+
+/// The parameters, when the interval is not empty, the width is positive and
+/// there is a polynomial.
+std::optional<OrbitQueryParams> checked(const OrbitQueryParams& params);
+
 /**
  * Parameters for corridor/polyline query
  * Searches for stars within a specified width along a path defined by multiple
@@ -225,8 +262,10 @@ struct CorridorQueryParams {
     /**
      * Validate parameters
      */
+    [[deprecated("use checked(); will be removed by 2027-03-01")]]
+    // uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
     bool isValid() const {
-        return path.size() >= 2 && width > 0 && max_magnitude > 0;
+        return checked(*this).has_value();
     }
 
     /**
@@ -273,8 +312,10 @@ struct OrbitQueryParams {
           max_magnitude(type_constants::DEFAULT_MAX_G_MAG),
           step_size(0) {}
 
+    [[deprecated("use checked(); will be removed by 2027-03-01")]]
+    // uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
     bool isValid() const {
-        return t_end > t_start && !polynomials.empty() && width > 0;
+        return checked(*this).has_value();
     }
 };
 
@@ -356,18 +397,43 @@ double angularDistance(const EquatorialCoordinates& c1,
                        const EquatorialCoordinates& c2);
 
 /**
+ * The star, when it has a source_id, a position on the sky, a plausible
+ * magnitude and no negative parallax error.
+ */
+std::optional<GaiaStar> checked(const GaiaStar& star);
+
+/**
+ * The coordinates, when they are on the sky.
+ */
+std::optional<EquatorialCoordinates> checked(
+    const EquatorialCoordinates& coord);
+
+/**
+ * The parameters, when radius, magnitude and centre are in their ranges.
+ */
+std::optional<QueryParams> checked(const QueryParams& params);
+
+/**
+ * The box, when its limits are on the sky and in order.
+ */
+std::optional<BoxRegion> checked(const BoxRegion& box);
+
+/**
  * Validate coordinate ranges
  */
+[[deprecated("use checked(); will be removed by 2027-03-01")]]
 bool isValidCoordinate(const EquatorialCoordinates& coord);
 
 /**
  * Validate query parameters
  */
+[[deprecated("use checked(); will be removed by 2027-03-01")]]
 bool isValidQueryParams(const QueryParams& params);
 
 /**
  * Validate box region
  */
+[[deprecated("use checked(); will be removed by 2027-03-01")]]
 bool isValidBoxRegion(const BoxRegion& box);
 
 }  // namespace gaia

@@ -59,6 +59,14 @@ Transport transport(const UncertaintyInputs& inputs, time::EpochTDB t_ca,
     return tr;
 }
 
+/// Direction of @p star at @p t, on equatorial axes.
+Vector3d star_direction_eq(const catalog::Star& star, const time::EpochTDB& t) {
+    const auto place = star.predict_at(t);
+    const double ra = place.ra().to_rad(), dec = place.dec().to_rad();
+    return {std::cos(dec) * std::cos(ra), std::cos(dec) * std::sin(ra),
+            std::sin(dec)};
+}
+
 /// PlanetaryEphemeris states are J2000 EQUATORIAL while the tensor works in
 /// the ecliptic: once stripped to bare Eigen a mixed subtraction compiles,
 /// and it once scaled the whole ellipse by 1.6. Rotating the EQUATORIAL POLE
@@ -76,11 +84,7 @@ UncertaintyGeometry event_geometry(const Transport& tr,
     g.r_ast = x_ast.head<SPACE_DIMENSIONS>();
     g.v_ast = x_ast.tail<SPACE_DIMENSIONS>();
     g.r_obs = g.eq2ecl * earth.to_eigen_au_aud().head<SPACE_DIMENSIONS>();
-    const auto star_ep = star.predict_at(params.t_ca);
-    const double sa = star_ep.ra().to_rad(), sd = star_ep.dec().to_rad();
-    const Vector3d s_eq(std::cos(sd) * std::cos(sa),
-                        std::cos(sd) * std::sin(sa), std::sin(sd));
-    g.s_hat = g.eq2ecl * s_eq;
+    g.s_hat = g.eq2ecl * star_direction_eq(star, params.t_ca);
     g.basis = tangent_basis(g.s_hat, g.eq2ecl * Vector3d::UnitZ());
     return g;
 }
@@ -131,8 +135,8 @@ void set_plane_of_sky_errors(OccultationParameters& params,
                              const EventCovariances& covariances,
                              const UncertaintyGeometry& g,
                              const Transport& tr) {
-    const auto pm = projection_maps(g.r_ast, g.basis, g.r_obs);
-    const auto cm = composite_map(pm, tr.phi, tr.psi);
+    const auto cm = composite_map(projection_maps(g.r_ast, g.basis, g.r_obs),
+                                  tr.phi, tr.psi);
     const auto m = moments(cm, covariances.orbit_t0);
     Eigen::Matrix2d c_total = m.C_xi;
     if (covariances.star) c_total += *covariances.star;

@@ -27,6 +27,107 @@
 
 namespace astdyn::propagation {
 
+/** @brief Integrator, ephemeris and settings of the propagation. */
+class PropagatorConfiguration {
+public:
+    /**
+     * @brief Construct propagator
+     *
+     * @param integrator Numerical integrator (RK4, RKF78, etc.)
+     * @param ephemeris Planetary ephemeris for perturbations
+     * @param settings Propagation settings
+     */
+    PropagatorConfiguration(
+        std::shared_ptr<Integrator> integrator,
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
+        const PropagatorSettings& settings = PropagatorSettings());
+
+    /**
+     * @brief Update propagation settings (invalidates force field cache)
+     */
+    void set_settings(const PropagatorSettings& settings) {
+        settings_ = settings;
+        force_field_.reset();  // Rebuild on next compute_derivatives()
+    }
+
+    const PropagatorSettings& settings() const { return settings_; }
+    PropagatorSettings& settings() { return settings_; }
+
+    /// A1, A2, A3 [au/day^2] of the non-gravitational acceleration from now
+    /// on, as an orbit fit moves them: the perturbers stay loaded.
+    void set_nongrav(const Eigen::Vector3d& a_au_d2) {
+        settings_.include_yarkovsky = true;
+        settings_.yarkovsky_a1 = a_au_d2(0);
+        settings_.yarkovsky_a2 = a_au_d2(1);
+        settings_.yarkovsky_a3 = a_au_d2(2);
+        if (force_field_) force_field_->update_settings(settings_);
+    }
+
+    /**
+     * @brief Get the underlying integrator
+     */
+    std::shared_ptr<Integrator> get_integrator() const { return integrator_; }
+
+    /**
+     * @brief Get the ephemeris provider
+     */
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> get_ephemeris() const {
+        return ephemeris_;
+    }
+
+protected:
+    std::shared_ptr<Integrator> integrator_;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
+    std::shared_ptr<ForceField>
+        force_field_;  ///< Persistent force field (avoids re-loading asteroid
+                       ///< files)
+    PropagatorSettings settings_;
+};
+
+/** @brief Equations of motion and their integration in AU and AU/day. */
+class RawPropagation : public PropagatorConfiguration {
+public:
+    using PropagatorConfiguration::PropagatorConfiguration;
+
+    /**
+     * @brief Get integrator statistics from last propagation
+     */
+    const IntegrationStatistics& statistics() const {
+        return integrator_->statistics();
+    }
+
+    /// The force model of compute_derivatives(), built on first use: the
+    /// state transition matrix differentiates exactly these forces.
+    const ForceField& force_field();
+
+    /**
+     * @brief Compute accelerations for equations of motion
+     *
+     * Computes d²r/dt² from gravitational forces.
+     * Exposed for use in State Transition Matrix calculations.
+     *
+     * @param t Time (MJD TDB)
+     * @param state State vector [x, y, z, vx, vy, vz] in AU, AU/day
+     * @return Derivative [vx, vy, vz, ax, ay, az]
+     */
+    Eigen::VectorXd compute_derivatives(time::EpochTDB t,
+                                        const Eigen::VectorXd& state);
+
+    /**
+     * @brief Raw core integration using untyped Eigen arrays.
+     *
+     * State is strictly maintained in AU and AU/day to ensure integrator
+     * precision and preventing floating point tolerance blowups seen with
+     * meters.
+     */
+    Eigen::VectorXd integrate_raw_au(const Eigen::VectorXd& y0_au,
+                                     double t0_mjd, double tf_mjd);
+
+    std::vector<Eigen::VectorXd> integrate_raw_au_batch(
+        const Eigen::VectorXd& y0_au, double t0_mjd,
+        const std::vector<double>& tf_mjds);
+};
+
 /**
  * @brief Orbital propagator class
  *
@@ -47,18 +148,9 @@ namespace astdyn::propagation {
  *   KeplerianElements final = prop.propagate_keplerian(initial, target_mjd);
  * @endcode
  */
-class Propagator {
+class Propagator : public RawPropagation {
 public:
-    /**
-     * @brief Construct propagator
-     *
-     * @param integrator Numerical integrator (RK4, RKF78, etc.)
-     * @param ephemeris Planetary ephemeris for perturbations
-     * @param settings Propagation settings
-     */
-    Propagator(std::shared_ptr<Integrator> integrator,
-               std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
-               const PropagatorSettings& settings = PropagatorSettings());
+    using RawPropagation::RawPropagation;
 
     /**
      * @brief Propagate Keplerian state
@@ -90,77 +182,6 @@ public:
         const physics::CartesianStateTyped<Frame>& initial,
         const std::vector<time::EpochTDB>& target_times);
 
-    /**
-     * @brief Get integrator statistics from last propagation
-     */
-    const IntegrationStatistics& statistics() const {
-        return integrator_->statistics();
-    }
-
-    /**
-     * @brief Update propagation settings (invalidates force field cache)
-     */
-    void set_settings(const PropagatorSettings& settings) {
-        settings_ = settings;
-        force_field_.reset();  // Rebuild on next compute_derivatives()
-    }
-
-    const PropagatorSettings& settings() const { return settings_; }
-    PropagatorSettings& settings() { return settings_; }
-
-    /// A1, A2, A3 [au/day^2] of the non-gravitational acceleration from now
-    /// on, as an orbit fit moves them: the perturbers stay loaded.
-    void set_nongrav(const Eigen::Vector3d& a_au_d2) {
-        settings_.include_yarkovsky = true;
-        settings_.yarkovsky_a1 = a_au_d2(0);
-        settings_.yarkovsky_a2 = a_au_d2(1);
-        settings_.yarkovsky_a3 = a_au_d2(2);
-        if (force_field_) force_field_->update_settings(settings_);
-    }
-
-    /**
-     * @brief Get the underlying integrator
-     */
-    std::shared_ptr<Integrator> get_integrator() const { return integrator_; }
-
-    /// The force model of compute_derivatives(), built on first use: the
-    /// state transition matrix differentiates exactly these forces.
-    const ForceField& force_field();
-
-    /**
-     * @brief Get the ephemeris provider
-     */
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> get_ephemeris() const {
-        return ephemeris_;
-    }
-
-    /**
-     * @brief Compute accelerations for equations of motion
-     *
-     * Computes d²r/dt² from gravitational forces.
-     * Exposed for use in State Transition Matrix calculations.
-     *
-     * @param t Time (MJD TDB)
-     * @param state State vector [x, y, z, vx, vy, vz] in AU, AU/day
-     * @return Derivative [vx, vy, vz, ax, ay, az]
-     */
-    Eigen::VectorXd compute_derivatives(time::EpochTDB t,
-                                        const Eigen::VectorXd& state);
-
-    /**
-     * @brief Raw core integration using untyped Eigen arrays.
-     *
-     * State is strictly maintained in AU and AU/day to ensure integrator
-     * precision and preventing floating point tolerance blowups seen with
-     * meters.
-     */
-    Eigen::VectorXd integrate_raw_au(const Eigen::VectorXd& y0_au,
-                                     double t0_mjd, double tf_mjd);
-
-    std::vector<Eigen::VectorXd> integrate_raw_au_batch(
-        const Eigen::VectorXd& y0_au, double t0_mjd,
-        const std::vector<double>& tf_mjds);
-
 private:
     /// States at @p times, from ecliptic AU/day vectors, in @p Frame.
     template <typename Frame>
@@ -168,45 +189,16 @@ private:
         const std::vector<time::EpochTDB>& times,
         const std::vector<Eigen::VectorXd>& states_au,
         physics::GravitationalParameter gm);
-
-    void update_force_cache(time::EpochTDB t);
-
-    void setup_asteroid_perturbations();
-
-    Eigen::Vector3d compute_n_body_acceleration(
-        const Eigen::Vector3d& position);
-
-    Eigen::Vector3d compute_harmonic_acceleration(
-        const Eigen::Vector3d& position, time::EpochTDB t);
-    Eigen::Vector3d compute_earth_j2(const Eigen::Vector3d& pos,
-                                     time::EpochTDB t);
-    Eigen::Vector3d compute_sun_j2(const Eigen::Vector3d& pos);
-
-    Eigen::Vector3d compute_non_gravitational_acceleration(
-        const Eigen::Vector3d& position, const Eigen::Vector3d& velocity,
-        time::EpochTDB t);
-
-    Eigen::Vector3d relativistic_correction(
-        const Eigen::Vector3d& position, const Eigen::Vector3d& velocity) const;
-
-    std::shared_ptr<Integrator> integrator_;
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
-    std::shared_ptr<ForceField>
-        force_field_;  ///< Persistent force field (avoids re-loading asteroid
-                       ///< files)
-    PropagatorSettings settings_;
-    Eigen::Matrix3d mat_ecl_;  ///< Cached rotation matrix J2000 -> Ecliptic
-
-    // Cache for force evaluations
-    time::EpochTDB last_t_cache_;
-    Eigen::Vector3d last_sun_pos_bary_cache_;
-    struct PlanetStateCache {
-        ephemeris::CelestialBody body;
-        Eigen::Vector3d pos_bary_au;
-    };
-    PlanetStateCache planet_cache_[PLANET_CACHE_SLOTS];  // no allocations
 };
+
+/// Mean motion sqrt(gm / a^3) of an elliptic orbit [rad/day].
+template <typename Frame>
+[[nodiscard]] double mean_motion_rad_day(
+    const physics::KeplerianStateTyped<Frame>& orbit) {
+    const double a_au = orbit.a.to_au();
+    const double gm_au3_d2 = orbit.gm.to_au3_d2();
+    return std::sqrt(gm_au3_d2 / (a_au * a_au * a_au));
+}
 
 class TwoBodyPropagator {
 public:
@@ -221,14 +213,9 @@ public:
     static physics::KeplerianStateTyped<Frame> propagate(
         const physics::KeplerianStateTyped<Frame>& initial,
         time::EpochTDB target_time) {
-        double dt_days = target_time.mjd() - initial.epoch.mjd();
-        double a_au = initial.a.to_au();
-        double mu_au_d2 = initial.gm.to_au3_d2();
-
-        // n = sqrt(mu / a^3) in rad/day
-        double n = std::sqrt(mu_au_d2 / (a_au * a_au * a_au));
-
-        double m_new = initial.M.to_rad() + n * dt_days;
+        const double dt_days = target_time.mjd() - initial.epoch.mjd();
+        double m_new =
+            initial.M.to_rad() + mean_motion_rad_day(initial) * dt_days;
 
         // Normalize M to [0, 2pi]
         m_new = std::fmod(m_new, constants::TWO_PI);

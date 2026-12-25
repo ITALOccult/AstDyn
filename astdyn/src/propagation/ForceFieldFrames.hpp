@@ -5,6 +5,7 @@
 #ifndef ASTDYN_SRC_PROPAGATION_FORCE_FIELD_FRAMES_HPP
 #define ASTDYN_SRC_PROPAGATION_FORCE_FIELD_FRAMES_HPP
 
+#include "astdyn/ephemeris/AsteroidPerturbations.hpp"
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
 #include "astdyn/propagation/PropagatorSettings.hpp"
 #include "astdyn/time/epoch.hpp"
@@ -24,9 +25,27 @@ struct PlanetPosition {
 Eigen::Matrix3d work_rotation(const PropagatorSettings& settings,
                               time::EpochTDB t);
 
+/// Axes of the working frame, as the asteroid perturbations name them.
+inline ephemeris::PerturbationFrame perturbation_frame(
+    const PropagatorSettings& settings) {
+    return settings.integrate_in_ecliptic
+               ? ephemeris::PerturbationFrame::ECLIPTIC
+               : ephemeris::PerturbationFrame::EQUATORIAL;
+}
+
 /// Barycentric position of the Sun, J2000 equatorial [AU].
 Eigen::Vector3d sun_barycentric_au(
     const ephemeris::PlanetaryEphemeris& ephemeris, time::EpochTDB t);
+
+/// Working frame at an epoch: its rotation and where the Sun is in it.
+struct WorkFrame {
+    Eigen::Matrix3d rotation;
+    Eigen::Vector3d sun_ssb;  ///< barycentric [AU]
+};
+
+WorkFrame work_frame(const PropagatorSettings& settings,
+                     const ephemeris::PlanetaryEphemeris& ephemeris,
+                     time::EpochTDB t);
 
 /// Barycentric positions of the planets switched on by the perturb_* flags
 /// (and of the Moon when included), rotated by R_work into the working frame.

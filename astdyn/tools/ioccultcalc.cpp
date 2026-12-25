@@ -46,20 +46,19 @@ void shift_stars_in_ra(std::vector<Candidate>& candidates, double offset_mas) {
 std::vector<Candidate> searched_candidates(const Prediction& prediction,
                                            double mag_limit) {
     Session& session = prediction.session;
-    const Targets& targets = prediction.targets;
     const SearchSettings settings = requested_search_settings(
         prediction.cli, session.config().occultation_settings, mag_limit);
     const std::vector<std::string> naif_ids =
-        parse_asteroid_list(targets.system_ids);
+        parse_asteroid_list(prediction.targets.system_ids);
     const bool is_system_search =
-        !targets.system_kernel.empty() && !naif_ids.empty();
+        !prediction.targets.system_kernel.empty() && !naif_ids.empty();
     std::cout << "[ioccultcalc] Ricerca occultazioni con magnitudine < "
               << settings.max_mag_star << "..." << std::endl;
     std::vector<Candidate> candidates =
         is_system_search
             ? find_spk_system_occultations(
-                  {naif_ids, targets.system_kernel, prediction.bodies.window(),
-                   settings},
+                  {naif_ids, prediction.targets.system_kernel,
+                   prediction.bodies.window(), settings},
                   session.engine())
             : find_occultations(prediction.bodies, settings, session.engine());
     std::cout << "[ioccultcalc] Trovate " << candidates.size()
@@ -110,7 +109,7 @@ SessionOptions offline_aware_session_options(const CommandLine& cli) {
     if (session_settings.is_offline)
         std::cout
             << "[ioccultcalc] modalita' off-line: nessun accesso alla rete\n";
-    io::set_offline_mode(session_settings.is_offline);
+    io::set_offline_mode(core::Switch{session_settings.is_offline});
     return session_settings;
 }
 

@@ -54,7 +54,8 @@ bool draws_second_interval(const SatelliteModel& model, std::mt19937_64& rng) {
 }
 
 /// Size ratio of the chosen interval, else of the other one, else 0.
-double size_ratio_of(const SatelliteModel& model, bool is_second_interval) {
+double size_ratio_of(const SatelliteModel& model, int interval) {
+    const bool is_second_interval = interval == 2;
     const auto& own_ratio =
         is_second_interval ? model.size_ratio2 : model.size_ratio1;
     const auto& other_ratio =
@@ -71,11 +72,11 @@ OrbitDraw draw_orbit(const SatelliteModel& model, double sigma_scale,
             "Gaia satellite model: no separation interval");
     const SeparationInterval widened{sep->mean_rel,
                                      sep->sigma_rel * sigma_scale};
-    return {truncated_normal(widened,
-                             {model.min_rel_separation,
-                              model.max_rel_separation},
-                             rng),
-            size_ratio_of(model, use_second), use_second ? 2 : 1};
+    const int interval = use_second ? 2 : 1;
+    return {
+        truncated_normal(
+            widened, {model.min_rel_separation, model.max_rel_separation}, rng),
+        size_ratio_of(model, interval), interval};
 }
 
 Eigen::Vector3d random_unit_vector(std::mt19937_64& rng) {
@@ -149,10 +150,21 @@ struct OffsetSampler {
             draw_orbit(model, options.separation_sigma_scale, rng);
         const double orbit_radius_km =
             orbit.separation_rel * event.primary_radius_km;
-        const Eigen::Vector3d offset_km =
+        OffsetSample sample = projected(
             orbit_radius_km *
-            point_on_orbit(orbit_pole(model, options.isotropic_fraction, rng),
-                           rng);
+                point_on_orbit(
+                    orbit_pole(model, options.isotropic_fraction, rng), rng),
+            rng);
+        sample.satellite_radius_km = orbit.size_ratio * event.primary_radius_km;
+        sample.orbit_radius_km = orbit_radius_km;
+        sample.interval_index = orbit.interval_index;
+        return sample;
+    }
+
+    /// The offset on the fundamental plane, with the error of the path of
+    /// the primary added across the track.
+    OffsetSample projected(const Eigen::Vector3d& offset_km,
+                           std::mt19937_64& rng) {
         OffsetSample sample;
         sample.xi_km = offset_km.dot(basis.east);
         sample.eta_km = offset_km.dot(basis.north);
@@ -160,9 +172,6 @@ struct OffsetSampler {
             basis.cross_track.dot(
                 Eigen::Vector2d(sample.xi_km, sample.eta_km)) +
             (options.primary_path_sigma_km > 0.0 ? path_error_km(rng) : 0.0);
-        sample.satellite_radius_km = orbit.size_ratio * event.primary_radius_km;
-        sample.orbit_radius_km = orbit_radius_km;
-        sample.interval_index = orbit.interval_index;
         return sample;
     }
 };
@@ -194,8 +203,8 @@ std::vector<OffsetSample> sample_satellite_offsets(
     sampler.basis = plane_basis(event);
     std::vector<OffsetSample> samples(
         static_cast<std::size_t>(options.sample_count));
-    for (auto& sample : samples)
-        sample = sampler.draw(models[choose_model(rng)], rng);
+    std::generate(samples.begin(), samples.end(),
+                  [&] { return sampler.draw(models[choose_model(rng)], rng); });
     return samples;
 }
 

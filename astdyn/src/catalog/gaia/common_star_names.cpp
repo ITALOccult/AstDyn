@@ -148,39 +148,39 @@ bool CommonStarNames::loadDefaultDatabase() {
     return !source_id_to_info_.empty();
 }
 
-std::optional<CrossMatchInfo> CommonStarNames::getCrossMatch(
+std::optional<CrossMatchInfo> CommonStarIndex::getCrossMatch(
     uint64_t source_id) const {
     const auto it = source_id_to_info_.find(source_id);
     if (it == source_id_to_info_.end()) return std::nullopt;
     return it->second;
 }
 
-std::optional<uint64_t> CommonStarNames::findByName(
+std::optional<uint64_t> CommonStarLookup::findByName(
     const std::string& name) const {
     return find_in(indices_.name, to_lower(name));
 }
 
-std::optional<uint64_t> CommonStarNames::findBySAO(
+std::optional<uint64_t> CommonStarLookup::findBySAO(
     const std::string& sao_number) const {
     return find_in(indices_.sao, sao_number);
 }
 
-std::optional<uint64_t> CommonStarNames::findByHD(
+std::optional<uint64_t> CommonStarLookup::findByHD(
     const std::string& hd_number) const {
     return find_in(indices_.hd, hd_number);
 }
 
-std::optional<uint64_t> CommonStarNames::findByHipparcos(
+std::optional<uint64_t> CommonStarLookup::findByHipparcos(
     const std::string& hip_number) const {
     return find_in(indices_.hip, hip_number);
 }
 
-std::optional<uint64_t> CommonStarNames::findByTycho2(
+std::optional<uint64_t> CommonStarLookup::findByTycho2(
     const std::string& tycho2_id) const {
     return find_in(indices_.tycho2, tycho2_id);
 }
 
-std::vector<uint64_t> CommonStarNames::getConstellationStars(
+std::vector<uint64_t> CommonStarIndex::getConstellationStars(
     const std::string& constellation) const {
     const auto it = indices_.constellation.find(to_lower(constellation));
     if (it == indices_.constellation.end()) return {};
@@ -188,7 +188,7 @@ std::vector<uint64_t> CommonStarNames::getConstellationStars(
 }
 
 /// Names in their original case, sorted.
-std::vector<std::string> CommonStarNames::getAllNames() const {
+std::vector<std::string> CommonStarIndex::getAllNames() const {
     std::vector<std::string> names;
     names.reserve(indices_.name.size());
     for (const auto& [name, source_id] : indices_.name) {
@@ -200,7 +200,7 @@ std::vector<std::string> CommonStarNames::getAllNames() const {
     return names;
 }
 
-void CommonStarNames::addToIndices(uint64_t source_id,
+void CommonStarIndex::addToIndices(uint64_t source_id,
                                    const CrossMatchInfo& info) {
     indices_.add(source_id, info);
 }

@@ -13,13 +13,14 @@
 #include "StmConstants.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
+#include "astdyn/core/Instantiation.hpp"
 
 namespace astdyn::orbit_determination {
 
 using namespace astdyn::propagation;
 
 template <typename Frame>
-StateTransitionMatrix<Frame>::StateTransitionMatrix(
+StmConfiguration<Frame>::StmConfiguration(
     std::shared_ptr<propagation::Propagator> propagator,
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem)
     : propagator_(propagator), ephemeris_(ephem) {
@@ -58,34 +59,26 @@ StateTransitionMatrix<Frame>::compute_batch(
     const std::vector<math::Vector3<core::GCRF, physics::Distance>>&
         observer_positions) {
     if (target_times.empty()) return {};
-
-    // 1. Bulk propagate STM (Φ(t_i, t_0))
     auto stm_results = propagate_with_stm_batch(initial, target_times);
-
-    // 2. Compute observation partials at each point
     std::vector<ObservationPartials> results;
     results.reserve(target_times.size());
-
     for (size_t i = 0; i < target_times.size(); ++i) {
         auto obs_partials = compute_observation_partials(
             stm_results[i].final_state, observer_positions[i]);
-
         results.push_back(
             {stm_results[i].phi, obs_partials, stm_results[i].final_state});
     }
-
     return results;
 }
 
 template <typename Frame>
-Eigen::VectorXd StateTransitionMatrix<Frame>::augmented_derivative(
+Eigen::VectorXd StmDynamics<Frame>::augmented_derivative(
     double t_val, const Eigen::VectorXd& y) {
     const auto t_tdb = time::EpochTDB::from_mjd(t_val);
     const Eigen::VectorXd state = y.head<STATE_SIZE>();
     const astdyn::Matrix6d phi = stm::phi_of(y);
     Eigen::VectorXd f_state = propagator_->compute_derivatives(t_tdb, state);
-    astdyn::Matrix6d A = compute_jacobian(t_tdb, state);
-    astdyn::Matrix6d phi_dot = A * phi;
+    astdyn::Matrix6d phi_dot = compute_jacobian(t_tdb, state) * phi;
     return stm::augmented_derivative_of(f_state, phi_dot);
 }
 
@@ -107,23 +100,30 @@ STMResult<Frame> StateTransitionMatrix<Frame>::propagate_with_stm(
     return stm::stm_result_of(yf, target_time, initial, frame);
 }
 
+namespace {
+
+static std::vector<double> mjds_of(const std::vector<time::EpochTDB>& epochs) {
+    std::vector<double> mjds;
+    mjds.reserve(epochs.size());
+    for (const auto& t : epochs) mjds.push_back(t.mjd());
+    return mjds;
+}
+
+}  // namespace
+
 template <typename Frame>
 std::vector<STMResult<Frame>>
 StateTransitionMatrix<Frame>::propagate_with_stm_batch(
     const physics::CartesianStateTyped<Frame>& initial,
     const std::vector<time::EpochTDB>& target_times) {
     const auto frame = stm::integration_frame_of(propagator_);
-    const Eigen::VectorXd y0 =
-        stm::augmented_initial(stm::state_in(initial, frame));
     auto f_augmented = [this](double t_val,
                               const Eigen::VectorXd& y) -> Eigen::VectorXd {
         return augmented_derivative(t_val, y);
     };
-    std::vector<double> mjd_targets;
-    mjd_targets.reserve(target_times.size());
-    for (const auto& t : target_times) mjd_targets.push_back(t.mjd());
     std::vector<Eigen::VectorXd> y_results = integrator_->integrate_at(
-        f_augmented, y0, initial.epoch.mjd(), mjd_targets);
+        f_augmented, stm::augmented_initial(stm::state_in(initial, frame)),
+        initial.epoch.mjd(), mjds_of(target_times));
     std::vector<STMResult<Frame>> results;
     results.reserve(y_results.size());
     for (size_t i = 0; i < y_results.size(); ++i)
@@ -133,7 +133,7 @@ StateTransitionMatrix<Frame>::propagate_with_stm_batch(
 }
 
 template <typename Frame>
-astdyn::Matrix6d StateTransitionMatrix<Frame>::compute_jacobian(
+astdyn::Matrix6d StmDynamics<Frame>::compute_jacobian(
     time::EpochTDB t, const Eigen::VectorXd& state) {
     if (use_numerical_jacobian_)
         return stm::numerical_jacobian(*propagator_, t, state, diff_step_);
@@ -144,7 +144,7 @@ astdyn::Matrix6d StateTransitionMatrix<Frame>::compute_jacobian(
 
 // Analytical gravity Jacobian (legacy AstDyn behavior).
 template <typename Frame>
-astdyn::Matrix6d StateTransitionMatrix<Frame>::analytical_jacobian(
+astdyn::Matrix6d StmDynamics<Frame>::analytical_jacobian(
     time::EpochTDB t, const Eigen::VectorXd& state) {
     astdyn::Matrix6d A = astdyn::Matrix6d::Zero();
     A.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(0, SPACE_DIMENSIONS) =
@@ -161,20 +161,23 @@ astdyn::Matrix6d StateTransitionMatrix<Frame>::analytical_jacobian(
 }
 
 template <typename Frame>
-void StateTransitionMatrix<Frame>::add_planetary_partials(
-    astdyn::Matrix6d& A, time::EpochTDB t, const Eigen::Vector3d& r_ast) {
+void StmDynamics<Frame>::add_planetary_partials(astdyn::Matrix6d& A,
+                                                time::EpochTDB t,
+                                                const Eigen::Vector3d& r_ast) {
     auto actual_ephem = ephemeris_
                             ? ephemeris_
                             : std::make_shared<ephemeris::PlanetaryEphemeris>();
-    auto provider = actual_ephem->getProvider();
-    const auto& s = propagator_->settings();
     const Eigen::Vector3d sun_pos_bary_au = stm::integration_position_au(
-        actual_ephem->getSunBarycentricPosition(t).to_eigen_si(), s);
+        actual_ephem->getSunBarycentricPosition(t).to_eigen_si(),
+        propagator_->settings());
     for (const auto& planet : stm::PLANET_PARTIALS) {
-        if (!(s.*planet.is_enabled)) continue;
-        const Eigen::Vector3d p_pos_bary_au = stm::integration_position_au(
-            provider->getPosition(planet.body, t).to_eigen_si(), s);
-        Eigen::Vector3d r_planet_helio = p_pos_bary_au - sun_pos_bary_au;
+        if (!(propagator_->settings().*planet.is_enabled)) continue;
+        const Eigen::Vector3d r_planet_helio =
+            stm::integration_position_au(actual_ephem->getProvider()
+                                             ->getPosition(planet.body, t)
+                                             .to_eigen_si(),
+                                         propagator_->settings()) -
+            sun_pos_bary_au;
         A.block<SPACE_DIMENSIONS, SPACE_DIMENSIONS>(SPACE_DIMENSIONS, 0) +=
             compute_acceleration_position_partial(r_ast - r_planet_helio,
                                                   planet.gm_au3_d2);
@@ -182,8 +185,7 @@ void StateTransitionMatrix<Frame>::add_planetary_partials(
 }
 
 template <typename Frame>
-Eigen::Matrix3d
-StateTransitionMatrix<Frame>::compute_acceleration_position_partial(
+Eigen::Matrix3d StmDynamics<Frame>::compute_acceleration_position_partial(
     const astdyn::Vector3d& r, double mu) const {
     return stm::point_mass_gradient(r, mu);
 }
@@ -209,14 +211,17 @@ StateTransitionMatrix<Frame>::compute_observation_partials(
     // Position partials: [rad/m] * [m/AU] = [rad/AU]
     partial_radec_state_au.block<2, SPACE_DIMENSIONS>(0, 0) =
         d_radec_d_pos_frame * stm::METERS_PER_AU;
-    // Velocity partials: zero for a geometric observation
     partial_radec_state_au.block<2, SPACE_DIMENSIONS>(0, SPACE_DIMENSIONS)
         .setZero();
     return partial_radec_state_au;
 }
 
 // Explicit instantiations
-template class StateTransitionMatrix<core::GCRF>;
-template class StateTransitionMatrix<core::ECLIPJ2000>;
+ASTDYN_INSTANTIATE_CLASS(StateTransitionMatrix<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(StmConfiguration<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(StmDynamics<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(StateTransitionMatrix<core::ECLIPJ2000>);
+ASTDYN_INSTANTIATE_CLASS(StmConfiguration<core::ECLIPJ2000>);
+ASTDYN_INSTANTIATE_CLASS(StmDynamics<core::ECLIPJ2000>);
 
 }  // namespace astdyn::orbit_determination

@@ -143,8 +143,10 @@ TEST(AsteroidPerturbationsTest, AccelerationCalculation) {
     Eigen::Vector3d sun_pos_bary_au(0.0, 0.0, 0.0);
     
     // Compute perturbation (analytical fallback since no SPK loaded here)
-    Eigen::Vector3d acc = ast.computePerturbationRaw(pos_au, mjd, sun_pos_bary_au, true);
-    
+    Eigen::Vector3d acc = ast.computePerturbationRaw(
+        pos_au, mjd, sun_pos_bary_au,
+        astdyn::ephemeris::PerturbationFrame::ECLIPTIC);
+
     // Acceleration should be non-zero
     EXPECT_GT(acc.norm(), 0.0);
     

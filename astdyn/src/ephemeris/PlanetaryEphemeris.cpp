@@ -28,12 +28,10 @@ using namespace astdyn::core;
 // Public Interface
 // ============================================================================
 
-PlanetaryEphemeris::PlanetaryEphemeris(
-    std::shared_ptr<EphemerisProvider> provider)
+EphemerisSource::EphemerisSource(std::shared_ptr<EphemerisProvider> provider)
     : provider_(provider ? provider : global_provider_) {}
 
-void PlanetaryEphemeris::setProvider(
-    std::shared_ptr<EphemerisProvider> provider) {
+void EphemerisSource::setProvider(std::shared_ptr<EphemerisProvider> provider) {
     provider_ = provider;
 }
 
@@ -109,14 +107,14 @@ PlanetaryEphemeris::heliocentricToBarycentric(
 }
 
 thread_local std::shared_ptr<EphemerisProvider>
-    PlanetaryEphemeris::global_provider_ = nullptr;
+    EphemerisSource::global_provider_ = nullptr;
 
-void PlanetaryEphemeris::setGlobalProvider(
+void EphemerisSource::setGlobalProvider(
     std::shared_ptr<EphemerisProvider> provider) {
     global_provider_ = provider;
 }
 
-std::shared_ptr<EphemerisProvider> PlanetaryEphemeris::getGlobalProvider() {
+std::shared_ptr<EphemerisProvider> EphemerisSource::getGlobalProvider() {
     return global_provider_;
 }
 

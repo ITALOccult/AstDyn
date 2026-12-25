@@ -9,13 +9,35 @@
 
 namespace orbfit {
 
+/** @brief Three Cartesian components, reached by name or by index. */
+struct Components3 {
+    double x, y, z;
+
+    Components3(double x = 0, double y = 0, double z = 0) : x(x), y(y), z(z) {}
+
+    double dot(const Components3& o) const {
+        return x * o.x + y * o.y + z * o.z;
+    }
+    double norm() const { return std::sqrt(x * x + y * y + z * z); }
+    double norm2() const { return x * x + y * y + z * z; }
+
+    double& operator[](int i) {
+        if (i == 0) return x;
+        if (i == 1) return y;
+        return z;
+    }
+    double operator[](int i) const {
+        if (i == 0) return x;
+        if (i == 1) return y;
+        return z;
+    }
+};
+
 // ─────────────────────────────────────────────────────────────
 //  3-vector
 // ─────────────────────────────────────────────────────────────
-struct Vec3 {
-    double x, y, z;
-
-    Vec3(double x = 0, double y = 0, double z = 0) : x(x), y(y), z(z) {}
+struct Vec3 : public Components3 {
+    using Components3::Components3;
 
     Vec3& operator+=(const Vec3& o) {
         x += o.x;
@@ -29,27 +51,12 @@ struct Vec3 {
         z -= o.z;
         return *this;
     }
-
-    double dot(const Vec3& o) const { return x * o.x + y * o.y + z * o.z; }
     Vec3 cross(const Vec3& o) const {
         return {y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x};
     }
-    double norm() const { return std::sqrt(x * x + y * y + z * z); }
-    double norm2() const { return x * x + y * y + z * z; }
     Vec3 unit() const {
         double n = norm();
         return (n > 0) ? Vec3{x / n, y / n, z / n} : Vec3{};
-    }
-
-    double& operator[](int i) {
-        if (i == 0) return x;
-        if (i == 1) return y;
-        return z;
-    }
-    double operator[](int i) const {
-        if (i == 0) return x;
-        if (i == 1) return y;
-        return z;
     }
 };
 
@@ -67,20 +74,37 @@ inline Vec3 operator/(const Vec3& v, double s) {
 }
 inline Vec3 operator*(double s, const Vec3& v) { return v * s; }
 
-// ─────────────────────────────────────────────────────────────
-//  Dense matrix (row-major)
-// ─────────────────────────────────────────────────────────────
-class Matrix {
+/** @brief Elements of a dense matrix, stored by rows. */
+class MatrixStorage {
 public:
     int rows, cols;
     std::vector<double> data;
 
-    Matrix() : rows(0), cols(0) {}
-    Matrix(int r, int c, double val = 0.0)
+    MatrixStorage() : rows(0), cols(0) {}
+    MatrixStorage(int r, int c, double val = 0.0)
         : rows(r), cols(c), data(r * c, val) {}
 
     double& operator()(int i, int j) { return data[i * cols + j]; }
     double operator()(int i, int j) const { return data[i * cols + j]; }
+
+    void print(const char* name = "") const {
+        std::cout << name << " (" << rows << "x" << cols << "):\n";
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++)
+                std::cout << std::setw(PRINT_WIDTH) << std::scientific
+                          << std::setprecision(PRINT_PRECISION)
+                          << (*this)(i, j);
+            std::cout << "\n";
+        }
+    }
+};
+
+// ─────────────────────────────────────────────────────────────
+//  Dense matrix (row-major)
+// ─────────────────────────────────────────────────────────────
+class Matrix : public MatrixStorage {
+public:
+    using MatrixStorage::MatrixStorage;
 
     Matrix operator+(const Matrix& o) const {
         Matrix r(rows, cols);
@@ -119,18 +143,15 @@ public:
         for (int i = 0; i < n; i++) I(i, i) = 1.0;
         return I;
     }
-
-    void print(const char* name = "") const {
-        std::cout << name << " (" << rows << "x" << cols << "):\n";
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++)
-                std::cout << std::setw(PRINT_WIDTH) << std::scientific
-                          << std::setprecision(PRINT_PRECISION)
-                          << (*this)(i, j);
-            std::cout << "\n";
-        }
-    }
 };
+
+/// A(i, j) less the products of the first j columns of @p L.
+inline double cholesky_remainder(const Matrix& A, const Matrix& L, int i,
+                                 int j) {
+    double s = A(i, j);
+    for (int k = 0; k < j; k++) s -= L(i, k) * L(j, k);
+    return s;
+}
 
 // ─────────────────────────────────────────────────────────────
 //  Cholesky decomposition  (A = L L^T,  A symmetric positive definite)
@@ -140,18 +161,12 @@ inline Matrix cholesky(const Matrix& A) {
     int n = A.rows;
     Matrix L(n, n, 0.0);
     for (int i = 0; i < n; i++) {
-        for (int j = 0; j <= i; j++) {
-            double s = A(i, j);
-            for (int k = 0; k < j; k++) s -= L(i, k) * L(j, k);
-            if (i == j) {
-                if (s <= 0.0)
-                    throw std::runtime_error(
-                        "Cholesky: matrix not positive definite");
-                L(i, j) = std::sqrt(s);
-            } else {
-                L(i, j) = s / L(j, j);
-            }
-        }
+        for (int j = 0; j < i; j++)
+            L(i, j) = cholesky_remainder(A, L, i, j) / L(j, j);
+        const double s = cholesky_remainder(A, L, i, i);
+        if (s <= 0.0)
+            throw std::runtime_error("Cholesky: matrix not positive definite");
+        L(i, i) = std::sqrt(s);
     }
     return L;
 }

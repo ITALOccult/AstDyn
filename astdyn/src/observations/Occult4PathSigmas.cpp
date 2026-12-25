@@ -16,17 +16,26 @@ bool is_measured(const PathEllipse& ellipse) {
     return ellipse.along_mas > 0.0 && ellipse.across_mas > 0.0;
 }
 
+namespace {
+
+/// Covariance of an error of @p sigma along @p direction only.
+static Eigen::Matrix2d spread_along(const Eigen::Vector2d& direction,
+                                    double sigma) {
+    return sigma * sigma * direction * direction.transpose();
+}
+
+}  // namespace
+
 Eigen::Matrix2d path_covariance_mas2(const PathEllipse& ellipse,
                                      const Eigen::Vector2d& star_mas,
                                      double floor_mas) {
     const Eigen::Vector2d across(std::sin(ellipse.angle_rad),
                                  std::cos(ellipse.angle_rad));
     const Eigen::Vector2d along(across.y(), -across.x());
-    const double along_floored = std::max(ellipse.along_mas, floor_mas);
-    const double across_floored = std::max(ellipse.across_mas, floor_mas);
+
     Eigen::Matrix2d covariance = star_mas.cwiseAbs2().asDiagonal();
-    covariance += along_floored * along_floored * along * along.transpose();
-    covariance += across_floored * across_floored * across * across.transpose();
+    covariance += spread_along(along, std::max(ellipse.along_mas, floor_mas));
+    covariance += spread_along(across, std::max(ellipse.across_mas, floor_mas));
     return covariance;
 }
 

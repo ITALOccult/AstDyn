@@ -256,14 +256,24 @@ double condition_number(const MatrixXd& matrix);
  */
 inline double mean(const VectorXd& vector) { return vector.mean(); }
 
+/// Whether the values are the whole population (divisor n) or a sample of it
+/// (n - 1).
+enum class Deviation { POPULATION, SAMPLE };
+
 /**
  * @brief Compute standard deviation of vector elements
  *
  * @param vector Input vector
- * @param sample Use sample standard deviation (n-1) if true
+ * @param kind Deviation of a sample (default) or of a population
  * @return Standard deviation
  */
-double standard_deviation(const VectorXd& vector, bool sample = true);
+double standard_deviation(const VectorXd& vector,
+                          Deviation kind = Deviation::SAMPLE);
+/// As above; @p sample: Deviation::SAMPLE.
+[[deprecated(
+    "use standard_deviation(vector, Deviation); will be removed by "
+    "2027-03-01")]]
+double standard_deviation(const VectorXd& vector, bool sample);
 
 /**
  * @brief Compute median of vector elements

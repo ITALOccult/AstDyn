@@ -69,22 +69,22 @@ std::optional<GaiaStar> UnifiedCatalogLookups::queryBySourceId(
     return state().star_by_source_id(source_id);
 }
 
-std::optional<GaiaStar> UnifiedCatalogLookups::queryBySAO(
+std::optional<GaiaStar> UnifiedCatalogDesignations::queryBySAO(
     const std::string& sao_number) const {
     return state().star_by_designation(Designation::SAO, sao_number);
 }
 
-std::optional<GaiaStar> UnifiedCatalogLookups::queryByTycho2(
+std::optional<GaiaStar> UnifiedCatalogDesignations::queryByTycho2(
     const std::string& tycho2_designation) const {
     return state().star_by_designation(Designation::TYC, tycho2_designation);
 }
 
-std::optional<GaiaStar> UnifiedCatalogLookups::queryByHD(
+std::optional<GaiaStar> UnifiedCatalogDesignations::queryByHD(
     const std::string& hd_number) const {
     return state().star_by_designation(Designation::HD, hd_number);
 }
 
-std::optional<GaiaStar> UnifiedCatalogLookups::queryByHipparcos(
+std::optional<GaiaStar> UnifiedCatalogDesignations::queryByHipparcos(
     const std::string& hip_number) const {
     return state().star_by_designation(Designation::HIP, hip_number);
 }
@@ -137,19 +137,19 @@ bool UnifiedGaiaCatalog::reconfigure(const std::string& json_config) {
     return initialize(json_config);
 }
 
-std::vector<GaiaStar> UnifiedGaiaCatalog::queryCone(
+std::vector<GaiaStar> UnifiedCatalogQueries::queryCone(
     const QueryParams& params) const {
     return state().cone(params);
 }
 
-std::future<std::vector<GaiaStar>> UnifiedGaiaCatalog::queryAsync(
+std::future<std::vector<GaiaStar>> UnifiedCatalogQueries::queryAsync(
     const QueryParams& params, ProgressCallback progress_callback) const {
     return async_with_progress([this, params] { return queryCone(params); },
                                progress_callback, "Starting query...",
                                "Query completed");
 }
 
-std::vector<std::vector<GaiaStar>> UnifiedGaiaCatalog::batchQuery(
+std::vector<std::vector<GaiaStar>> UnifiedCatalogQueries::batchQuery(
     const std::vector<QueryParams>& param_list) const {
     std::vector<std::vector<GaiaStar>> results;
     results.reserve(param_list.size());
@@ -157,21 +157,21 @@ std::vector<std::vector<GaiaStar>> UnifiedGaiaCatalog::batchQuery(
     return results;
 }
 
-std::vector<GaiaStar> UnifiedGaiaCatalog::queryCorridor(
+std::vector<GaiaStar> UnifiedCatalogQueries::queryCorridor(
     const CorridorQueryParams& params) const {
     UnifiedCatalogState& catalog = state();
-    if (!params.isValid()) {
+    if (!checked(params)) {
         throw std::runtime_error("Invalid corridor query parameters");
     }
     return unified::stars_in_corridor(catalog, params);
 }
 
-std::vector<GaiaStar> UnifiedGaiaCatalog::queryCorridorJSON(
+std::vector<GaiaStar> UnifiedCatalogQueries::queryCorridorJSON(
     const std::string& json_config) const {
     return queryCorridor(CorridorQueryParams::fromJSON(json_config));
 }
 
-std::future<std::vector<GaiaStar>> UnifiedGaiaCatalog::queryCorridorAsync(
+std::future<std::vector<GaiaStar>> UnifiedCatalogQueries::queryCorridorAsync(
     const CorridorQueryParams& params,
     ProgressCallback progress_callback) const {
     return async_with_progress(
@@ -179,9 +179,9 @@ std::future<std::vector<GaiaStar>> UnifiedGaiaCatalog::queryCorridorAsync(
         "Starting corridor query...", "Corridor query completed");
 }
 
-std::vector<GaiaStar> UnifiedGaiaCatalog::queryOrbit(
+std::vector<GaiaStar> UnifiedCatalogQueries::queryOrbit(
     const OrbitQueryParams& params) const {
-    if (!params.isValid()) {
+    if (!checked(params)) {
         throw std::runtime_error("Invalid orbit query parameters");
     }
     CorridorQueryParams corridor;

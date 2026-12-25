@@ -41,8 +41,8 @@ double mean_anomaly_rad(double lambda_deg, double perihelion_longitude_rad) {
 }  // namespace
 
 physics::KeplerianStateTyped<core::ECLIPJ2000>
-AstDysOrbitFitter::equinoctial_to_keplerian(const AstDysEquinoctial& elements,
-                                            time::EpochTDB epoch) {
+AstDysFitData::equinoctial_to_keplerian(const AstDysEquinoctial& elements,
+                                        time::EpochTDB epoch) {
     const double e =
         std::sqrt(elements.h * elements.h + elements.k * elements.k);
     const auto angles = angles_of(elements);

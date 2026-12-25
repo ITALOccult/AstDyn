@@ -11,6 +11,7 @@
 #include "astdyn/catalog/UCAC4Catalog.hpp"
 #include "astdyn/catalog/Tycho2Catalog.hpp"
 #include "astdyn/catalog/HipparcosCatalog.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 #include <memory>
 #include <string>
 #include <map>
@@ -23,8 +24,7 @@ namespace astdyn::catalog {
 class CatalogManager {
 public:
     static CatalogManager& instance() {
-        static CatalogManager manager;
-        return manager;
+        return core::process_wide<CatalogManager>();
     }
 
     /**
@@ -49,6 +49,8 @@ private:
         }
     }
 
+    template <typename State>
+    friend State& core::process_wide();
     CatalogManager() = default;
 };
 

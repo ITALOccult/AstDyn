@@ -70,7 +70,8 @@ struct StarDetails {
     std::optional<double> radial_velocity_error_km_s;
 };
 
-struct Star {
+/// Identifiers of a star in the catalogues.
+struct StarNames {
     // --- Identification ---
     int64_t source_id = 0;           ///< Gaia DR3 source identifier
     std::string common_name;         ///< IAU common name (if assigned)
@@ -78,7 +79,10 @@ struct Star {
     std::string hip_designation;     ///< Hipparcos catalog number
     std::string tycho2_designation;  ///< Tycho-2 designation
     std::string sao_designation;     ///< SAO catalog number
+};
 
+/// Position and parallax of a star, with their errors.
+struct StarPosition {
     // --- Astrometry (ICRS, epoch J2016.0) ---
     RightAscension ra;  ///< Right Ascension
     Declination dec;    ///< Declination
@@ -88,6 +92,10 @@ struct Star {
     double dec_error_mas = 0.0;
     Parallax parallax;  ///< Parallax (mas)
     double parallax_error_mas = 0.0;
+};
+
+/// Proper motion of a star and parameters of its solution.
+struct StarMotion {
     ProperMotion pm_ra_cosdec;  ///< Proper motion in RA * cos(dec)
     ProperMotion pm_dec;        ///< Proper motion in Dec
     double pmra_error_mas_yr = 0.0;
@@ -101,7 +109,10 @@ struct Star {
     /// correlation of 0.0 from a 2-parameter source is not "uncorrelated", it
     /// is "never measured", and the two must not be confused.
     int astrometric_params_solved = 0;
+};
 
+/// Correlations of the position in the Gaia solution.
+struct StarPositionCorrelations {
     /// The ten Gaia correlation coefficients, dimensionless, in [-1, 1], in the
     /// parameter order (alpha*, delta, parallax, pmra*, pmdec). Gaia publishes
     /// all ten precisely because ignoring them misstates the error ellipse;
@@ -113,16 +124,30 @@ struct Star {
     double dec_parallax_corr = 0.0;
     double dec_pmra_corr = 0.0;
     double dec_pmdec_corr = 0.0;
+};
+
+/// Correlations of parallax and motion.
+struct StarMotionCorrelations {
     double parallax_pmra_corr = 0.0;
     double parallax_pmdec_corr = 0.0;
     double pmra_pmdec_corr = 0.0;
+};
 
+/// Gaia magnitudes and colour.
+struct StarMagnitudes {
     // --- Photometry ---
     double g_mag = MISSING_MAGNITUDE;   ///< Gaia G-band magnitude
     double bp_mag = MISSING_MAGNITUDE;  ///< Gaia BP-band magnitude
     double rp_mag = MISSING_MAGNITUDE;  ///< Gaia RP-band magnitude
     double bp_rp = 0.0;                 ///< BP-RP color index
+};
 
+struct Star : StarNames,
+              StarPosition,
+              StarMotion,
+              StarPositionCorrelations,
+              StarMotionCorrelations,
+              StarMagnitudes {
     // --- Quality ---
     double ruwe = 0.0;  ///< Renormalised unit weight error
     double astrometric_excess_noise = 0.0;
@@ -186,6 +211,27 @@ struct CorridorQuery {
         DEFAULT_CORRIDOR_MAX_RESULTS;  ///< Maximum number of returned stars
 };
 
+/// Chebyshev polynomials T_k and their derivatives U_k at one point.
+struct ChebyshevBasis {
+    std::vector<double> values;
+    std::vector<double> rates;
+};
+
+/// The first @p n (at least 2) polynomials and derivatives at @p tau.
+inline ChebyshevBasis chebyshev_basis(size_t n, double tau) {
+    ChebyshevBasis basis{std::vector<double>(n), std::vector<double>(n)};
+    auto& [T, U] = basis;
+    T[0] = 1.0;
+    U[0] = 0.0;
+    T[1] = tau;
+    U[1] = 1.0;
+    for (size_t k = 2; k < n; ++k) {
+        T[k] = 2.0 * tau * T[k - 1] - T[k - 2];
+        U[k] = 2.0 * tau * U[k - 1] - U[k - 2] + 2.0 * T[k - 1];
+    }
+    return basis;
+}
+
 /**
  * @brief Value and time derivative of a Chebyshev series at @p tau.
  *
@@ -197,23 +243,11 @@ inline std::pair<double, double> chebyshev_value_and_rate(
     const std::vector<double>& cs, double tau, double dtau_dt) {
     if (cs.empty()) return {0.0, 0.0};
     if (cs.size() == 1) return {cs[0], 0.0};
-    size_t n = cs.size();
-    std::vector<double> T(n), U(n);
-    T[0] = 1.0;
-    U[0] = 0.0;
-    if (n > 1) {
-        T[1] = tau;
-        U[1] = 1.0;
-    }
-    for (size_t k = 2; k < n; ++k) {
-        T[k] = 2.0 * tau * T[k - 1] - T[k - 2];
-        U[k] = 2.0 * tau * U[k - 1] - U[k - 2] + 2.0 * T[k - 1];
-    }
-
+    const ChebyshevBasis basis = chebyshev_basis(cs.size(), tau);
     double p = 0.0, v = 0.0;
-    for (size_t k = 0; k < n; ++k) {
-        p += cs[k] * T[k];
-        v += cs[k] * U[k];
+    for (size_t k = 0; k < cs.size(); ++k) {
+        p += cs[k] * basis.values[k];
+        v += cs[k] * basis.rates[k];
     }
     return {p, v * dtau_dt};
 }
@@ -258,23 +292,22 @@ struct ChebyshevSegment {
         if (ra_coeffs.empty() || dec_coeffs.empty()) {
             return {{0, 0, 0}, {0, 0, 0}};
         }
+        const auto ra = value_and_rate(ra_coeffs, jd);
+        const auto dec = value_and_rate(dec_coeffs, jd);
+        const auto dist = dist_coeffs.empty()
+                              ? std::make_pair(DEFAULT_SEGMENT_DISTANCE_AU, 0.0)
+                              : value_and_rate(dist_coeffs, jd);
+        return {{ra.first, dec.first, dist.first},
+                {ra.second, dec.second, dist.second}};
+    }
 
-        double dt = t_end - t_start;
-        double tau = (2.0 * jd - (t_end + t_start)) / dt;
-        double dtau_dt = 2.0 / dt;
-
-        auto eval = [&](const std::vector<double>& cs) {
-            return chebyshev_value_and_rate(cs, tau, dtau_dt);
-        };
-
-        auto [ra, vra] = eval(ra_coeffs);
-        auto [dec, vdec] = eval(dec_coeffs);
-        auto [dist, vdist] =
-            dist_coeffs.empty()
-                ? std::make_pair(DEFAULT_SEGMENT_DISTANCE_AU, 0.0)
-                : eval(dist_coeffs);
-
-        return {{ra, dec, dist}, {vra, vdec, vdist}};
+    /// Value and derivative per day at @p jd of the polynomial @p coeffs of
+    /// this segment.
+    [[nodiscard]] std::pair<double, double> value_and_rate(
+        const std::vector<double>& coeffs, double jd) const {
+        const double dt = t_end - t_start;
+        const double tau = (2.0 * jd - (t_end + t_start)) / dt;
+        return chebyshev_value_and_rate(coeffs, tau, 2.0 / dt);
     }
 
     /// Backwards compatibility for RA/Dec only

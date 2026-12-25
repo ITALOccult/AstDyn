@@ -46,15 +46,7 @@ public:
      * @param target_time Target epoch (TDB).
      */
     void propagate(time::EpochTDB target_time) {
-        // 1. Compute state and STM from t0 (initial) to t (target)
-        auto stm_res = stm_engine_.compute(initial_state_, target_time);
-
-        // 2. Update internal state
-        current_state_ = stm_res.final_state;
-        current_stm_ = stm_res.phi;
-
-        // 3. Map covariance: P(t) = Φ(t, t0) * P(t0) * Φ(t, t0)ᵀ
-        current_covariance_ = stm_res.map_covariance(initial_covariance_);
+        store(stm_engine_.compute(initial_state_, target_time));
     }
 
     /**
@@ -75,6 +67,14 @@ public:
     Matrix6d get_stm() const { return current_stm_; }
 
 private:
+    /// Takes the state and the matrix of @p result, and maps the covariance:
+    /// P(t) = Phi(t, t0) P(t0) Phi(t, t0)^T.
+    void store(const STMResult<Frame>& result) {
+        current_state_ = result.final_state;
+        current_stm_ = result.phi;
+        current_covariance_ = result.map_covariance(initial_covariance_);
+    }
+
     StateTransitionMatrix<Frame> stm_engine_;
     physics::CartesianStateTyped<Frame> initial_state_;
     physics::CartesianStateTyped<Frame> current_state_;

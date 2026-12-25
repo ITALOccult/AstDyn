@@ -5,14 +5,18 @@
 
 namespace astdyn::ephemeris::perturber_tables {
 
-/// One perturber as tabulated: heliocentric ecliptic J2000 elements.
-struct AsteroidElementsRecord {
+/// Name, mass, size and shape of the orbit.
+struct AsteroidOrbitShape {
     int number;
     const char* name;
     double gm_km3_s2;
     double a_au;
     double eccentricity;
     double inclination_deg;
+};
+
+/// One perturber as tabulated: heliocentric ecliptic J2000 elements.
+struct AsteroidElementsRecord : AsteroidOrbitShape {
     double arg_perihelion_deg;
     double node_deg;
     double mean_anomaly_deg;

@@ -12,6 +12,7 @@
 #include "astdyn/propagation/RadauIntegrator.hpp"
 #include "astdyn/propagation/saba4_integrator.hpp"
 #include "astdyn/io/PathUtils.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -32,15 +33,10 @@ struct ProviderCache {
     std::shared_ptr<ephemeris::EphemerisProvider> provider;
 };
 
-ProviderCache& provider_cache() {
-    static ProviderCache cache;
-    return cache;
-}
-
 /// The DE provider of path, from the cache or opened; null if unreadable.
 std::shared_ptr<ephemeris::EphemerisProvider> shared_provider(
     const std::string& path) {
-    ProviderCache& cache = provider_cache();
+    ProviderCache& cache = core::process_wide<ProviderCache>();
     std::lock_guard lock(cache.mutex);
     if (cache.path == path) return cache.provider;
     try {
@@ -71,17 +67,15 @@ std::string resolve_default_ephemeris_path() {
     return "de441.bsp";
 }
 
-AstDynEngine::AstDynEngine() : config_() {
+AstDynEngine::AstDynEngine() : AstDynEngine(AstDynConfig{}) {}
+
+AstDynEngine::AstDynEngine(const AstDynConfig& config) {
+    config_ = config;
     ephemeris_ = std::make_shared<ephemeris::PlanetaryEphemeris>();
     update_propagator();
 }
 
-AstDynEngine::AstDynEngine(const AstDynConfig& config) : config_(config) {
-    ephemeris_ = std::make_shared<ephemeris::PlanetaryEphemeris>();
-    update_propagator();
-}
-
-std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
+std::unique_ptr<Integrator> EngineIntegration::create_integrator() {
     const double step = config_.initial_step_size;
     const double tolerance = config_.tolerance;
     switch (config_.integrator_type) {
@@ -105,15 +99,15 @@ std::unique_ptr<Integrator> AstDynEngine::create_integrator() {
     }
 }
 
-std::unique_ptr<Integrator> AstDynEngine::create_aas_integrator() const {
+std::unique_ptr<Integrator> EngineIntegration::create_aas_integrator() const {
     auto aas = std::make_unique<AASIntegrator>(
         config_.aas_precision,
         std::vector<double>{config_.propagator_settings.central_body_gm});
-    aas->set_time_symmetric_step(config_.aas_time_symmetric);
+    aas->set_time_symmetric_step(core::Switch{config_.aas_time_symmetric});
     return aas;
 }
 
-void AstDynEngine::load_ephemeris_provider() {
+void EngineIntegration::load_ephemeris_provider() {
     const bool is_de_file = config_.ephemeris_type == EphemerisType::DE441 &&
                             !config_.ephemeris_file.empty();
     const auto provider =
@@ -131,7 +125,7 @@ void AstDynEngine::load_ephemeris_provider() {
     ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
 }
 
-void AstDynEngine::update_propagator() {
+void EngineOrbit::update_propagator() {
     load_ephemeris_provider();
     // The top-level field only overrides when set: callers that configure the
     // SPK directly in propagator_settings (the app bridge does) must not have

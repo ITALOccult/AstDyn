@@ -8,16 +8,20 @@
 
 namespace ioc::gaia {
 
-/**
- * @brief Cross-match information for a star
- */
-struct CrossMatchInfo {
+/// Names of a star in the catalogues.
+struct CatalogueDesignations {
     std::string common_name;
     std::string sao_designation;
     std::string hd_designation;
     std::string hip_designation;
     std::string tycho2_designation;
     std::string constellation;
+};
+
+/**
+ * @brief Cross-match information for a star
+ */
+struct CrossMatchInfo : CatalogueDesignations {
     std::string notes;
 
     // IAU designation fields
@@ -28,72 +32,15 @@ struct CrossMatchInfo {
     bool has_bayer = false;         ///< True if star has Bayer designation
 };
 
-/**
- * @brief Common star names and cross-match database
- *
- * Provides lookup functionality for:
- * - Common star names (Sirius, Vega, etc.)
- * - Cross-catalog identifiers (SAO, HD, HIP, TYC)
- * - Constellation information
- * - Historical notes
- */
-class CommonStarNames {
+/** @brief The cross matches loaded and the indices that reach them. */
+class CommonStarIndex {
 public:
-    /**
-     * @brief Load star names database from file
-     * @param database_path Path to CSV file with star names
-     * @return true if loaded successfully
-     */
-    bool loadDatabase(const std::string& database_path);
-
-    /**
-     * @brief Load default embedded database
-     * @return true if loaded successfully
-     */
-    bool loadDefaultDatabase();
-
     /**
      * @brief Get cross-match info by Gaia source ID
      * @param source_id Gaia DR3 source identifier
      * @return Cross-match information if available
      */
     std::optional<CrossMatchInfo> getCrossMatch(uint64_t source_id) const;
-
-    /**
-     * @brief Find star by common name
-     * @param name Common star name (case-insensitive)
-     * @return Gaia source ID if found
-     */
-    std::optional<uint64_t> findByName(const std::string& name) const;
-
-    /**
-     * @brief Find star by SAO designation
-     * @param sao_number SAO catalog number
-     * @return Gaia source ID if found
-     */
-    std::optional<uint64_t> findBySAO(const std::string& sao_number) const;
-
-    /**
-     * @brief Find star by HD designation
-     * @param hd_number HD catalog number
-     * @return Gaia source ID if found
-     */
-    std::optional<uint64_t> findByHD(const std::string& hd_number) const;
-
-    /**
-     * @brief Find star by Hipparcos designation
-     * @param hip_number Hipparcos catalog number
-     * @return Gaia source ID if found
-     */
-    std::optional<uint64_t> findByHipparcos(
-        const std::string& hip_number) const;
-
-    /**
-     * @brief Find star by Tycho-2 designation
-     * @param tycho2_id Tycho-2 designation
-     * @return Gaia source ID if found
-     */
-    std::optional<uint64_t> findByTycho2(const std::string& tycho2_id) const;
 
     /**
      * @brief Get all stars in a constellation
@@ -134,7 +81,7 @@ public:
      */
     void addToIndices(uint64_t source_id, const CrossMatchInfo& info);
 
-private:
+protected:
     /// Reverse lookups: lower-case name and constellation, catalog numbers.
     struct NameIndices {
         std::unordered_map<std::string, uint64_t> name;
@@ -151,6 +98,71 @@ private:
     // Primary storage: source_id -> cross-match info
     std::unordered_map<uint64_t, CrossMatchInfo> source_id_to_info_;
     NameIndices indices_;
+};
+
+/** @brief Gaia identifier of a star from any of its designations. */
+class CommonStarLookup : public CommonStarIndex {
+public:
+    /**
+     * @brief Find star by common name
+     * @param name Common star name (case-insensitive)
+     * @return Gaia source ID if found
+     */
+    std::optional<uint64_t> findByName(const std::string& name) const;
+
+    /**
+     * @brief Find star by SAO designation
+     * @param sao_number SAO catalog number
+     * @return Gaia source ID if found
+     */
+    std::optional<uint64_t> findBySAO(const std::string& sao_number) const;
+
+    /**
+     * @brief Find star by HD designation
+     * @param hd_number HD catalog number
+     * @return Gaia source ID if found
+     */
+    std::optional<uint64_t> findByHD(const std::string& hd_number) const;
+
+    /**
+     * @brief Find star by Hipparcos designation
+     * @param hip_number Hipparcos catalog number
+     * @return Gaia source ID if found
+     */
+    std::optional<uint64_t> findByHipparcos(
+        const std::string& hip_number) const;
+
+    /**
+     * @brief Find star by Tycho-2 designation
+     * @param tycho2_id Tycho-2 designation
+     * @return Gaia source ID if found
+     */
+    std::optional<uint64_t> findByTycho2(const std::string& tycho2_id) const;
+};
+
+/**
+ * @brief Common star names and cross-match database
+ *
+ * Provides lookup functionality for:
+ * - Common star names (Sirius, Vega, etc.)
+ * - Cross-catalog identifiers (SAO, HD, HIP, TYC)
+ * - Constellation information
+ * - Historical notes
+ */
+class CommonStarNames : public CommonStarLookup {
+public:
+    /**
+     * @brief Load star names database from file
+     * @param database_path Path to CSV file with star names
+     * @return true if loaded successfully
+     */
+    bool loadDatabase(const std::string& database_path);
+
+    /**
+     * @brief Load default embedded database
+     * @return true if loaded successfully
+     */
+    bool loadDefaultDatabase();
 };
 
 }  // namespace ioc::gaia

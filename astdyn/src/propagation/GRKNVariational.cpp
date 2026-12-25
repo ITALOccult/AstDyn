@@ -14,10 +14,10 @@ using RowMajor66 =
 /// Matrix rows at stage @p i: Nystrom positions, first-order velocities,
 /// as rkn_step does for the state.
 Mat66 stage_matrix(const Mat66& phi, const StepPair& pair, int i, double h) {
-    const Variation dr0 = phi.topRows<SPACE_DIMENSIONS>();
     const Variation dv0 = phi.bottomRows<SPACE_DIMENSIONS>();
     Mat66 stage;
-    stage.topRows<SPACE_DIMENSIONS>() = dr0 + C[i] * h * dv0;
+    stage.topRows<SPACE_DIMENSIONS>() =
+        phi.topRows<SPACE_DIMENSIONS>() + C[i] * h * dv0;
     for (int j = 0; j < i; ++j)
         stage.topRows<SPACE_DIMENSIONS>() += h * h * A[i][j] * pair.k_phi[j];
     stage.bottomRows<SPACE_DIMENSIONS>() =
@@ -32,32 +32,69 @@ struct RadialPowers {
     double r9;
 };
 
+double kronecker(int i, int j) { return (i == j) ? 1.0 : 0.0; }
+
 /// Element (i, j) of the J2 Hessian without the factor mu J2 Re^2 / 2.
 double j2_element(const Vec3& q, int i, int j, const RadialPowers& p) {
     const double z = q[2];
-    const double z2 = z * z;
-    const double delta_ij = (i == j) ? 1.0 : 0.0;
-    const double delta_iz = (i == 2) ? 1.0 : 0.0;
-    const double delta_jz = (j == 2) ? 1.0 : 0.0;
-    const double term1 =
-        (J2_DIAGONAL_Z2 * z2 / p.r7 - J2_DIAGONAL / p.r5) * delta_ij;
-    const double term2 =
-        q[i] * (J2_CROSS_Z * z * delta_jz / p.r7 -
-                J2_CROSS_Z2 * z2 * q[j] / p.r9 + J2_CROSS * q[j] / p.r7);
-    const double term3 = -J2_POLAR * delta_iz *
-                         (delta_jz / p.r5 - J2_POLAR_Z * z * q[j] / p.r7);
-    return term1 + term2 + term3;
+    const double cross =
+        q[i] * (J2_CROSS_Z * z * kronecker(j, 2) / p.r7 -
+                J2_CROSS_Z2 * (z * z) * q[j] / p.r9 + J2_CROSS * q[j] / p.r7);
+    const double polar =
+        -J2_POLAR * kronecker(i, 2) *
+        (kronecker(j, 2) / p.r5 - J2_POLAR_Z * z * q[j] / p.r7);
+    return (J2_DIAGONAL_Z2 * (z * z) / p.r7 - J2_DIAGONAL / p.r5) *
+               kronecker(i, j) +
+           cross + polar;
 }
 
 Mat3 j2_hessian(const Vec3& q, const GRKNCentralBody& body,
                 const RadialPowers& p) {
-    const double req2 = body.equatorial_radius_au * body.equatorial_radius_au;
-    const double c = J2_HALF * body.gm_au3_day2 * body.j2 * req2;
+    const double c = J2_HALF * body.gm_au3_day2 * body.j2 *
+                     (body.equatorial_radius_au * body.equatorial_radius_au);
     Mat3 h_j2;
     for (int i = 0; i < SPACE_DIMENSIONS; ++i)
         for (int j = 0; j < SPACE_DIMENSIONS; ++j)
             h_j2(i, j) = c * j2_element(q, i, j, p);
     return h_j2;
+}
+
+using StageHessians = std::array<Mat3, STAGES>;
+
+static StageHessians stage_hessians(const TakenStep& step,
+                                    const GRKNCentralBody& body) {
+    StageHessians hessians;
+    for (int i = 0; i < STAGES; ++i)
+        hessians[i] = potential_hessian(stage_position(step, i), body);
+    return hessians;
+}
+
+/// Position rows of the matrix at each stage of a step of length @p h.
+static std::array<Variation, STAGES> stage_variations(
+    const Mat66& phi, const StageHessians& hessians, double h) {
+    std::array<Variation, STAGES> dr;
+    for (int i = 0; i < STAGES; ++i) {
+        dr[i] =
+            phi.block<SPACE_DIMENSIONS, STATE_SIZE>(0, 0) +
+            C[i] * h *
+                phi.block<SPACE_DIMENSIONS, STATE_SIZE>(SPACE_DIMENSIONS, 0);
+        for (int j = 0; j < i; ++j)
+            dr[i] += h * h * A[i][j] * hessians[j] * dr[j];
+    }
+    return dr;
+}
+
+/// The 42-component state at stage @p i of a step of length @p h.
+static Eigen::VectorXd stage_state_of(const Orbit& orbit, const StepPair& pair,
+                                      int i, double h) {
+    const Phase& start = orbit.phase;
+    Eigen::VectorXd state(STATE_WITH_STM_SIZE);
+    state.head<SPACE_DIMENSIONS>() = stage_position({start, h, pair.k}, i);
+    state.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS) =
+        (i == 0) ? start.v : Vec3(start.v + C[i] * h * pair.k[0]);
+    Eigen::Map<RowMajor66>(state.data() + STATE_SIZE) =
+        stage_matrix(orbit.phi, pair, i, h);
+    return state;
 }
 
 }  // namespace
@@ -67,35 +104,24 @@ Mat3 potential_hessian(const Vec3& q, const GRKNCentralBody& body) {
     const double r2 = r * r;
     const double r3 = r2 * r;
     const double r5 = r3 * r2;
-    const double mu = body.gm_au3_day2;
-    Mat3 hessian = (-mu / r3) * Mat3::Identity() +
-                   (KEPLER_HESSIAN_FACTOR * mu / r5) * (q * q.transpose());
-    if (body.j2 != 0.0) {
-        const double r7 = r5 * r2;
-        hessian += j2_hessian(q, body, {r5, r7, r7 * r2});
-    }
+    Mat3 hessian =
+        (-body.gm_au3_day2 / r3) * Mat3::Identity() +
+        (KEPLER_HESSIAN_FACTOR * body.gm_au3_day2 / r5) * (q * q.transpose());
+    if (body.j2 != 0.0)
+        hessian += j2_hessian(q, body, {r5, r5 * r2, r5 * r2 * r2});
     return hessian;
 }
 
 void propagate_stm(Mat66& phi, const TakenStep& step,
                    const GRKNCentralBody& body) {
-    std::array<Mat3, STAGES> hessians;
-    for (int i = 0; i < STAGES; ++i)
-        hessians[i] = potential_hessian(stage_position(step, i), body);
-    const Variation dr0 = phi.block<SPACE_DIMENSIONS, STATE_SIZE>(0, 0);
-    const Variation dv0 =
-        phi.block<SPACE_DIMENSIONS, STATE_SIZE>(SPACE_DIMENSIONS, 0);
+    const StageHessians hessians = stage_hessians(step, body);
     const double h = step.h;
-    const double h2 = h * h;
-    std::array<Variation, STAGES> dr;
-    for (int i = 0; i < STAGES; ++i) {
-        dr[i] = dr0 + C[i] * h * dv0;
-        for (int j = 0; j < i; ++j) dr[i] += h2 * A[i][j] * hessians[j] * dr[j];
-    }
-    phi.block<SPACE_DIMENSIONS, STATE_SIZE>(0, 0) += h * dv0;
+    const auto dr = stage_variations(phi, hessians, h);
+    phi.block<SPACE_DIMENSIONS, STATE_SIZE>(0, 0) +=
+        h * phi.block<SPACE_DIMENSIONS, STATE_SIZE>(SPACE_DIMENSIONS, 0);
     for (int i = 0; i < STAGES; ++i) {
         phi.block<SPACE_DIMENSIONS, STATE_SIZE>(0, 0) +=
-            h2 * BHAT[i] * hessians[i] * dr[i];
+            h * h * BHAT[i] * hessians[i] * dr[i];
         phi.block<SPACE_DIMENSIONS, STATE_SIZE>(SPACE_DIMENSIONS, 0) +=
             h * BHATD[i] * hessians[i] * dr[i];
     }
@@ -104,21 +130,14 @@ void propagate_stm(Mat66& phi, const TakenStep& step,
 StepPair rkn_step_with_matrix(const DerivativeFunction& f, double t,
                               const Orbit& orbit, double h) {
     StepPair pair;
-    const Phase& start = orbit.phase;
     for (int i = 0; i < STAGES; ++i) {
-        Eigen::VectorXd stage_state(STATE_WITH_STM_SIZE);
-        stage_state.head<SPACE_DIMENSIONS>() =
-            stage_position({start, h, pair.k}, i);
-        stage_state.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS) =
-            (i == 0) ? start.v : Vec3(start.v + C[i] * h * pair.k[0]);
-        Eigen::Map<RowMajor66>(stage_state.data() + STATE_SIZE) =
-            stage_matrix(orbit.phi, pair, i, h);
-        const Eigen::VectorXd d = f(t + C[i] * h, stage_state);
+        const Eigen::VectorXd d =
+            f(t + C[i] * h, stage_state_of(orbit, pair, i, h));
         pair.k[i] = d.segment<SPACE_DIMENSIONS>(SPACE_DIMENSIONS);
         pair.k_phi[i] = Eigen::Map<const RowMajor66>(d.data() + STATE_SIZE)
                             .bottomRows<SPACE_DIMENSIONS>();
     }
-    combine_stages(pair, start, h);
+    combine_stages(pair, orbit.phase, h);
     return pair;
 }
 

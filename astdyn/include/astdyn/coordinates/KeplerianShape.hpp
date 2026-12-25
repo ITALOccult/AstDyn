@@ -15,21 +15,10 @@
 
 namespace astdyn::coordinates {
 
-/**
- * @brief Size, period, energy and anomalies of the orbit.
- */
+/** @brief Period and energy of the orbit, from the elements of Derived. */
 template <typename Derived>
-class KeplerianShape {
+class KeplerianMotion {
 public:
-    /** @brief Periapsis distance q = a(1 - e) [km]. */
-    double periapsis_distance() const { return shape_a() * (1.0 - shape_e()); }
-
-    /** @brief Apoapsis distance a(1 + e) [km]; infinite if e >= 1. */
-    double apoapsis_distance() const {
-        if (shape_e() >= 1.0) return std::numeric_limits<double>::infinity();
-        return shape_a() * (1.0 + shape_e());
-    }
-
     /** @brief Orbital period [s]; infinite for open orbits. */
     double period() const {
         if (shape_e() >= 1.0 || shape_a() <= 0.0)
@@ -45,6 +34,33 @@ public:
 
     /** @brief Specific orbital energy -mu / 2a [km^2/s^2]. */
     double specific_energy() const { return -shape_mu() / (2.0 * shape_a()); }
+
+protected:
+    const Derived& self() const { return static_cast<const Derived&>(*this); }
+    double shape_a() const { return self().semi_major_axis(); }
+    double shape_e() const { return self().eccentricity(); }
+    double shape_mu() const { return self().mu(); }
+};
+
+/**
+ * @brief Size, period, energy and anomalies of the orbit.
+ */
+template <typename Derived>
+class KeplerianShape : public KeplerianMotion<Derived> {
+protected:
+    using KeplerianMotion<Derived>::self;
+    using KeplerianMotion<Derived>::shape_a;
+    using KeplerianMotion<Derived>::shape_e;
+
+public:
+    /** @brief Periapsis distance q = a(1 - e) [km]. */
+    double periapsis_distance() const { return shape_a() * (1.0 - shape_e()); }
+
+    /** @brief Apoapsis distance a(1 + e) [km]; infinite if e >= 1. */
+    double apoapsis_distance() const {
+        if (shape_e() >= 1.0) return std::numeric_limits<double>::infinity();
+        return shape_a() * (1.0 + shape_e());
+    }
 
     /** @brief Semi-latus rectum p = a(1 - e^2) [km]. */
     double semi_latus_rectum() const {
@@ -62,12 +78,6 @@ public:
         return KeplerAnomaly::mean_to_true_anomaly(self().mean_anomaly(),
                                                    shape_e());
     }
-
-private:
-    const Derived& self() const { return static_cast<const Derived&>(*this); }
-    double shape_a() const { return self().semi_major_axis(); }
-    double shape_e() const { return self().eccentricity(); }
-    double shape_mu() const { return self().mu(); }
 };
 
 /**

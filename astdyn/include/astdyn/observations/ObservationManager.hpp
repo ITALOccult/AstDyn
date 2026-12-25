@@ -9,26 +9,9 @@
 
 namespace astdyn::observations {
 
-/**
- * @brief Manages a collection of astronomical observations.
- *
- * Handles loading from MPC/RWO formats, sorting by time,
- * and applying catalog bias corrections.
- */
-class ObservationManager {
+/** @brief The observations loaded, in memory. */
+class ObservationStore {
 public:
-    ObservationManager() = default;
-
-    /**
-     * @brief Load observations from MPC format file
-     */
-    int load_mpc(const std::string& filename);
-
-    /**
-     * @brief Load observations from an OrbFit .rwo file
-     */
-    int load_rwo(const std::string& filename);
-
     /**
      * @brief Add a single observation
      */
@@ -51,6 +34,30 @@ public:
      */
     void sort_by_time();
 
+protected:
+    std::vector<OpticalObservation> observations_;
+};
+
+/**
+ * @brief Manages a collection of astronomical observations.
+ *
+ * Handles loading from MPC/RWO formats, sorting by time,
+ * and applying catalog bias corrections.
+ */
+class ObservationManager : public ObservationStore {
+public:
+    ObservationManager() = default;
+
+    /**
+     * @brief Load observations from MPC format file
+     */
+    int load_mpc(const std::string& filename);
+
+    /**
+     * @brief Load observations from an OrbFit .rwo file
+     */
+    int load_rwo(const std::string& filename);
+
     /**
      * @brief Load catalog biases from CSV (Code, RA_bias, Dec_bias)
      */
@@ -67,7 +74,6 @@ public:
     void filter_outliers(double sigma_threshold);
 
 private:
-    std::vector<OpticalObservation> observations_;
     std::map<std::string, std::pair<astrometry::Angle, astrometry::Angle>>
         catalog_biases_;  // Code -> {RA, Dec} biases
 };

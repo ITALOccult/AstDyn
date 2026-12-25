@@ -25,22 +25,30 @@ std::optional<double> jd_of_date(const std::string& date) {
         field(DATE_DAY_START, DATE_FIELD_LENGTH)));
 }
 
-/// CONTOUR_POINTS points equally spaced along a closed contour.
-std::vector<PlanePoint> resampled(const std::vector<PlanePoint>& contour) {
-    const auto side = [&](std::size_t i) -> Eigen::Vector2d {
-        return contour[(i + 1) % contour.size()] - contour[i];
-    };
+/// Side of the closed @p contour that starts at its point @p i.
+Eigen::Vector2d side_of(const std::vector<PlanePoint>& contour, std::size_t i) {
+    return contour[(i + 1) % contour.size()] - contour[i];
+}
+
+double perimeter_of(const std::vector<PlanePoint>& contour) {
     double perimeter = 0.0;
     for (std::size_t i = 0; i < contour.size(); ++i)
-        perimeter += side(i).norm();
+        perimeter += side_of(contour, i).norm();
+    return perimeter;
+}
+
+/// CONTOUR_POINTS points equally spaced along a closed contour.
+std::vector<PlanePoint> resampled(const std::vector<PlanePoint>& contour) {
+    const double perimeter = perimeter_of(contour);
     std::vector<PlanePoint> points;
     double walked = 0.0;
     for (std::size_t i = 0; i < contour.size(); ++i) {
-        const double length = side(i).norm();
+        const double length = side_of(contour, i).norm();
         for (double next = perimeter * points.size() / CONTOUR_POINTS;
              next < walked + length && points.size() < CONTOUR_POINTS;
              next = perimeter * points.size() / CONTOUR_POINTS)
-            points.push_back(contour[i] + side(i) * (next - walked) / length);
+            points.push_back(contour[i] +
+                             side_of(contour, i) * (next - walked) / length);
         walked += length;
     }
     return points;
@@ -66,22 +74,26 @@ double change_km(const SizedBody& body, const Viewpoint& viewpoint,
     return HALF * (departure(angle_deg) + departure(-angle_deg));
 }
 
+/// A rotation and the change of the silhouette it makes.
+struct TurnedChange {
+    double angle_deg = 0.0;
+    double change_km = 0.0;
+};
+
 /// First rotation at which the change reaches that of the circle.
 std::optional<double> phase_threshold_deg(const SizedBody& body,
                                           const Viewpoint& viewpoint) {
     const auto nominal = outline(projected(body, viewpoint));
     const double circle_km = contour_departure_km(
         nominal, circle(mean_projected_diameter(body.mesh_km)));
-    double angle_before = 0.0;
-    double change_before = 0.0;
+    TurnedChange before;
     for (const double angle : PHASE_STEPS_DEG) {
         const double change = change_km(body, viewpoint, nominal, angle);
         if (change >= circle_km)
-            return angle_before + (angle - angle_before) *
-                                      (circle_km - change_before) /
-                                      (change - change_before);
-        angle_before = angle;
-        change_before = change;
+            return before.angle_deg + (angle - before.angle_deg) *
+                                          (circle_km - before.change_km) /
+                                          (change - before.change_km);
+        before = {angle, change};
     }
     return std::nullopt;
 }

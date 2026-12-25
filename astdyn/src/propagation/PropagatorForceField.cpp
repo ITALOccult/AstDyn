@@ -7,7 +7,7 @@
 namespace astdyn::propagation {
 
 // Built lazily, as in compute_derivatives(): set_settings() drops it.
-const ForceField& Propagator::force_field() {
+const ForceField& RawPropagation::force_field() {
     if (!force_field_)
         force_field_ = std::make_shared<ForceField>(settings_, ephemeris_);
     return *force_field_;

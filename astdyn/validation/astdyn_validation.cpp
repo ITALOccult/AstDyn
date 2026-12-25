@@ -132,31 +132,41 @@ struct InitialCovariance {
     EclipticState state;
 };
 
+/// The equinoctial elements of @p orbit, in SI units.
+template <typename Orbit>
+coordinates::EquinoctialElements equinoctial_of(const Orbit& orbit) {
+    return coordinates::EquinoctialElements(
+        coordinates::EquinoctialElementValues{
+            orbit.elements(0), orbit.elements(1), orbit.elements(2),
+            orbit.elements(EQUINOCTIAL_P_INDEX),
+            orbit.elements(EQUINOCTIAL_Q_INDEX),
+            orbit.elements(MEAN_LONGITUDE_INDEX)});
+}
+
+Eigen::VectorXd state_in_au_day(const coordinates::CartesianState& state_km) {
+    Eigen::VectorXd state(STATE_SIZE);
+    state << state_km.position() / constants::AU,
+        state_km.velocity() * constants::SECONDS_PER_DAY / constants::AU;
+    return state;
+}
+
 // The .eq1 covariance is in equinoctial elements: through the Jacobian to the
 // Cartesian state, then from km and km/s to AU and AU/day, as the application
 // does.
 InitialCovariance astdys_covariance(const std::string& eq1_path) {
     auto orbit = io::CovarianceIO::read_eq1(eq1_path);
     io::CovarianceIO::to_si(orbit);
-    const coordinates::EquinoctialElements equinoctial(
-        coordinates::EquinoctialElementValues{
-            orbit.elements(0), orbit.elements(1), orbit.elements(2),
-            orbit.elements(EQUINOCTIAL_P_INDEX),
-            orbit.elements(EQUINOCTIAL_Q_INDEX),
-            orbit.elements(MEAN_LONGITUDE_INDEX)});
+    const auto equinoctial = equinoctial_of(orbit);
     const Matrix6d jacobian = equinoctial.jacobian_to_cartesian();
     Vector6d km_to_au_day;
     km_to_au_day << Eigen::Vector3d::Constant(1.0 / constants::AU),
         Eigen::Vector3d::Constant(constants::SECONDS_PER_DAY / constants::AU);
-    const auto state_km = equinoctial.to_cartesian();
-    Eigen::VectorXd state_au_day(STATE_SIZE);
-    state_au_day << state_km.position() / constants::AU,
-        state_km.velocity() * constants::SECONDS_PER_DAY / constants::AU;
     const auto epoch =
         time::EpochTDB::from_mjd(time::tt_to_tdb(orbit.epoch_mjd_tt));
     return {km_to_au_day.asDiagonal() * jacobian * orbit.covariance *
                 jacobian.transpose() * km_to_au_day.asDiagonal(),
-            EclipticState::from_au_aud(epoch, state_au_day)};
+            EclipticState::from_au_aud(
+                epoch, state_in_au_day(equinoctial.to_cartesian()))};
 }
 
 struct EventRequest {

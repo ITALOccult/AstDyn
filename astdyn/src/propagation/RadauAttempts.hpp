@@ -21,6 +21,12 @@ struct Attempts {
     int consecutive_rejections = 0;
 };
 
+/// An integration towards a list of targets.
+struct TargetWalk {
+    Walk walk;
+    Attempts attempts;
+};
+
 /// Counts an attempt of step @p walk.h; throws std::runtime_error past the
 /// limits of attempts or of consecutive rejections.
 void count_attempt(Attempts& attempts, const Walk& walk);
@@ -28,9 +34,16 @@ void count_attempt(Attempts& attempts, const Walk& walk);
 /// Step to try next: the pending one after a rejection, else the working one.
 double candidate_step(const Attempts& attempts);
 
+/// Whether a step has the size of the error control or was shortened to
+/// reach the target.
+enum class StepSize { CONTROLLED, SHORTENED };
+
+/// Sets @p walk.h to @p candidate, shortened when it would pass @p tf.
+StepSize step_size_to(double tf, Walk& walk, double candidate);
+
 /// Bookkeeping after an accepted step; a step shortened to reach the target
 /// does not change the working step.
-void record_accepted(Attempts& attempts, double h, bool is_clamped);
+void record_accepted(Attempts& attempts, double h, StepSize size);
 
 /// Bookkeeping after a rejected step: retry with @p h.
 void record_rejected(Attempts& attempts, double h);

@@ -13,12 +13,16 @@ using namespace astdyn::observations;
 
 enum class OrbitalElementSubType { OSCULATING, MEAN, PROPER };
 
-struct OrbitalElementFile {
+/// Object, epoch and frame of an element file.
+struct OrbitalElementHeader {
     std::string object_name;
     std::string element_format;  // e.g. "KEP", "EQ1"
     double epoch_mjd;
     std::string time_scale;       // TDB, UTC
     std::string reference_frame;  // ECLM J2000, EQUA J2000
+};
+
+struct OrbitalElementFile : OrbitalElementHeader {
     OrbitalElementSubType element_type;
     KeplerianElements keplerian;
     bool has_covariance = false;
@@ -61,7 +65,24 @@ private:
     static std::string formatLine(const RWOObservation& obs);
 };
 
-class AstDynConfigManager {
+/** @brief Orbit and observations read from the files of an object. */
+class AstDynConfigFiles {
+public:
+    KeplerianElements getOsculatingElements() const;
+    KeplerianElements getOriginalElements() const;
+    std::vector<OpticalObservation> getValidObservations() const;
+
+protected:
+    std::string object_name_;
+    OrbitalElementFile oef_data_;
+    std::vector<RWOObservation> observations_;
+
+    bool loadOEF(const std::string& filename);
+    bool loadRWO(const std::string& filename);
+    bool loadOBS(const std::string& filename);
+};
+
+class AstDynConfigManager : public AstDynConfigFiles {
 public:
     AstDynConfigManager() = default;
 
@@ -70,21 +91,8 @@ public:
     bool saveConfiguration(const std::string& base_path,
                            const std::string& object_name) const;
 
-    KeplerianElements getOsculatingElements() const;
-    KeplerianElements getOriginalElements() const;
-    std::vector<OpticalObservation> getValidObservations() const;
-
     bool exportForLegacyFortran(const std::string& output_dir,
                                 const std::string& object_name) const;
-
-private:
-    std::string object_name_;
-    OrbitalElementFile oef_data_;
-    std::vector<RWOObservation> observations_;
-
-    bool loadOEF(const std::string& filename);
-    bool loadRWO(const std::string& filename);
-    bool loadOBS(const std::string& filename);
 };
 
 }  // namespace astdyn::config

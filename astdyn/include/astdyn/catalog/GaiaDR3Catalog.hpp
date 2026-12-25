@@ -22,6 +22,7 @@
 #ifndef ASTDYN_CATALOG_GAIADR3CATALOG_HPP
 #define ASTDYN_CATALOG_GAIADR3CATALOG_HPP
 
+#include "astdyn/core/NonCopyable.hpp"
 #include "astdyn/catalog/StellarCatalog.hpp"
 #include <string>
 #include <vector>
@@ -67,21 +68,30 @@ struct CatalogStats {
 // Astrometric error model (fetched online per event star, cached locally)
 // ============================================================================
 
-/// The full Gaia astrometric uncertainty for one star: 5 formal errors plus
-/// the 10 correlations. Populated from an online per-source_id query when the
-/// local (geometry-only) catalogue lacks them, then cached on disk. ra_error
-/// is alpha* (Gaia convention); correlations are meaningful only when
-/// params_solved >= 5.
-struct StarAstrometricErrors {
+/// Errors of the Gaia five-parameter solution.
+struct StarFiveParameterErrors {
     double ra_error_mas = 0.0;
     double dec_error_mas = 0.0;
     double parallax_error_mas = 0.0;
     double pmra_error_mas_yr = 0.0;
     double pmdec_error_mas_yr = 0.0;
     int astrometric_params_solved = 0;
+};
+
+/// Correlations of the position in the Gaia solution.
+struct StarErrorPositionCorrelations {
     double ra_dec_corr = 0.0, ra_parallax_corr = 0.0, ra_pmra_corr = 0.0,
            ra_pmdec_corr = 0.0;
     double dec_parallax_corr = 0.0, dec_pmra_corr = 0.0, dec_pmdec_corr = 0.0;
+};
+
+/// The full Gaia astrometric uncertainty for one star: 5 formal errors plus
+/// the 10 correlations. Populated from an online per-source_id query when the
+/// local (geometry-only) catalogue lacks them, then cached on disk. ra_error
+/// is alpha* (Gaia convention); correlations are meaningful only when
+/// params_solved >= 5.
+struct StarAstrometricErrors : StarFiveParameterErrors,
+                               StarErrorPositionCorrelations {
     double parallax_pmra_corr = 0.0, parallax_pmdec_corr = 0.0,
            pmra_pmdec_corr = 0.0;
 };
@@ -101,7 +111,7 @@ struct StarPhotometry {
  * @brief State shared by the GaiaDR3Catalog layers: initialization flags
  * and diagnostics of the backing catalogue.
  */
-class GaiaDR3CatalogBase : public StellarCatalog {
+class GaiaDR3CatalogBase : public StellarCatalog, private core::NonCopyable {
 public:
     [[nodiscard]] bool is_initialized() const noexcept;
 
@@ -111,8 +121,6 @@ public:
     [[nodiscard]] CatalogStats statistics() const noexcept;
     void clear_cache() noexcept;
 
-    GaiaDR3CatalogBase(const GaiaDR3CatalogBase&) = delete;
-    GaiaDR3CatalogBase& operator=(const GaiaDR3CatalogBase&) = delete;
 
 protected:
     GaiaDR3CatalogBase();
@@ -122,19 +130,22 @@ protected:
     std::unique_ptr<Impl> impl_;
 };
 
-/**
- * @brief Designation lookups, error model and photometry of single stars;
- * base of GaiaDR3Catalog.
- */
-class GaiaDR3StarData : public GaiaDR3CatalogBase {
+/** @brief Stars found by their number in the historical catalogues. */
+class GaiaDR3Designations : public GaiaDR3CatalogBase {
 public:
     [[nodiscard]] std::optional<Star> by_hd(const std::string& hd_number) const;
     [[nodiscard]] std::optional<Star> by_hipparcos(
         const std::string& hip_number) const;
     [[nodiscard]] std::optional<Star> by_tycho2(
         const std::string& tycho2_id) const;
+};
 
-
+/**
+ * @brief Designation lookups, error model and photometry of single stars;
+ * base of GaiaDR3Catalog.
+ */
+class GaiaDR3StarData : public GaiaDR3Designations {
+public:
     /**
      * @brief Full astrometric error model for one star (5 errors + 10 corr).
      *
@@ -176,50 +187,9 @@ protected:
     ~GaiaDR3StarData() override = default;
 };
 
-/**
- * @brief Thread-safe singleton interface to the Gaia DR3 local catalog.
- *
- * Backed by IOC_GaiaLib's UnifiedGaiaCatalog. Supports multiple catalog
- * backends (multifile HEALPix, SQLite, online ESA/VizieR) configured via JSON.
- */
-class GaiaDR3Catalog : public GaiaDR3StarData {
+/** @brief Stars found by region of the sky, identifier or name. */
+class GaiaDR3Queries : public GaiaDR3StarData {
 public:
-    // -----------------------------------------------------------------------
-    // Lifecycle
-    // -----------------------------------------------------------------------
-
-    /**
-     * @brief Initialize the catalog from a JSON configuration file.
-     *
-     * Must be called once before any query. Subsequent calls reconfigure.
-     *
-     * @param json_config_path Path to the IOC_GaiaLib JSON config file.
-     * @throws CatalogError on failure to load or parse the catalog.
-     */
-    static void initialize(const std::string& json_config_path);
-
-    /**
-     * @brief Initialize the catalog with a fixed list of stars, held in memory.
-     *
-     * Used when the caller supplies the stars itself (ioccultcalc --star
-     * <file.csv>): every query is answered from this list, by the same
-     * corridor geometry as the full catalogue, and the error model and
-     * photometry come from the list too, so no catalogue file and no network
-     * access is ever needed.
-     */
-    static void initialize_from_stars(std::vector<Star> stars);
-
-    /**
-     * @brief Access the singleton instance.
-     * @throws CatalogNotInitialized if initialize() was not called.
-     */
-    static GaiaDR3Catalog& instance();
-
-    /**
-     * @brief Release catalog resources. Safe to call multiple times.
-     */
-    static void shutdown() noexcept;
-
     // -----------------------------------------------------------------------
     // Spatial queries
     // -----------------------------------------------------------------------
@@ -266,6 +236,51 @@ public:
         int64_t source_id) const override;
     [[nodiscard]] std::optional<Star> by_name(
         const std::string& common_name) const override;
+};
+
+/**
+ * @brief Thread-safe singleton interface to the Gaia DR3 local catalog.
+ *
+ * Backed by IOC_GaiaLib's UnifiedGaiaCatalog. Supports multiple catalog
+ * backends (multifile HEALPix, SQLite, online ESA/VizieR) configured via JSON.
+ */
+class GaiaDR3Catalog : public GaiaDR3Queries {
+public:
+    // -----------------------------------------------------------------------
+    // Lifecycle
+    // -----------------------------------------------------------------------
+
+    /**
+     * @brief Initialize the catalog from a JSON configuration file.
+     *
+     * Must be called once before any query. Subsequent calls reconfigure.
+     *
+     * @param json_config_path Path to the IOC_GaiaLib JSON config file.
+     * @throws CatalogError on failure to load or parse the catalog.
+     */
+    static void initialize(const std::string& json_config_path);
+
+    /**
+     * @brief Initialize the catalog with a fixed list of stars, held in memory.
+     *
+     * Used when the caller supplies the stars itself (ioccultcalc --star
+     * <file.csv>): every query is answered from this list, by the same
+     * corridor geometry as the full catalogue, and the error model and
+     * photometry come from the list too, so no catalogue file and no network
+     * access is ever needed.
+     */
+    static void initialize_from_stars(std::vector<Star> stars);
+
+    /**
+     * @brief Access the singleton instance.
+     * @throws CatalogNotInitialized if initialize() was not called.
+     */
+    static GaiaDR3Catalog& instance();
+
+    /**
+     * @brief Release catalog resources. Safe to call multiple times.
+     */
+    static void shutdown() noexcept;
 
     ~GaiaDR3Catalog() override;
 

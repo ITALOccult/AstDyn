@@ -9,6 +9,7 @@
 #include <cmath>
 #include <functional>
 #include <stdexcept>
+#include <set>
 
 namespace ioc::gaia {
 
@@ -91,10 +92,26 @@ bool visit_chunk(MultiFileChunkCache& cache, uint64_t chunk_id,
     return true;
 }
 
+/// Up to @p max_results stars of @p window in @p chunks; 0 means all.
+std::vector<GaiaStar> stars_in_window(MultiFileChunkCache& cache,
+                                      const std::set<uint32_t>& chunks,
+                                      const ConeWindow& window,
+                                      size_t max_results) {
+    std::vector<GaiaStar> results;
+    const auto take = [&](const Mag18RecordV2& record) {
+        if (!is_inside(window, record)) return true;
+        results.push_back(star_of(record));
+        return max_results == 0 || results.size() < max_results;
+    };
+    for (uint32_t chunk_id : chunks)
+        if (!visit_chunk(cache, chunk_id, take)) break;
+    return results;
+}
+
 }  // namespace
 
-ConcurrentMultiFileCatalogV2::ConcurrentMultiFileCatalogV2(
-    const std::string& catalog_dir, size_t max_cached_chunks) {
+ConcurrentCatalogFiles::ConcurrentCatalogFiles(const std::string& catalog_dir,
+                                               size_t max_cached_chunks) {
     auto index = MultiFileIndex::loaded(catalog_dir);
     if (!index)
         throw std::runtime_error("Failed to load catalog metadata from: " +
@@ -104,23 +121,15 @@ ConcurrentMultiFileCatalogV2::ConcurrentMultiFileCatalogV2(
         catalog_dir, index_->header().total_chunks, max_cached_chunks});
 }
 
-ConcurrentMultiFileCatalogV2::~ConcurrentMultiFileCatalogV2() = default;
+ConcurrentCatalogFiles::~ConcurrentCatalogFiles() = default;
 
 std::vector<GaiaStar> ConcurrentMultiFileCatalogV2::queryCone(
     double ra, double dec, double radius, size_t max_results) {
     const ReaderGuard reader(active_readers_);
-    const ConeWindow window = window_of(ra, dec, radius);
-    std::vector<GaiaStar> results;
-    const auto take = [&](const Mag18RecordV2& record) {
-        if (!is_inside(window, record)) return true;
-        results.push_back(star_of(record));
-        return max_results == 0 || results.size() < max_results;
-    };
-    for (uint32_t chunk_id : index_->chunks_for_cone(ra, dec, radius)) {
-        if (chunk_id >= getNumChunks()) continue;
-        if (!visit_chunk(*cache_, chunk_id, take)) break;
-    }
-    return results;
+    std::set<uint32_t> chunks = index_->chunks_for_cone(ra, dec, radius);
+    std::erase_if(chunks, [&](uint32_t id) { return id >= getNumChunks(); });
+    return stars_in_window(*cache_, chunks, window_of(ra, dec, radius),
+                           max_results);
 }
 
 std::optional<GaiaStar> ConcurrentMultiFileCatalogV2::queryBySourceId(
@@ -136,19 +145,19 @@ std::optional<GaiaStar> ConcurrentMultiFileCatalogV2::queryBySourceId(
     return found;
 }
 
-uint64_t ConcurrentMultiFileCatalogV2::getTotalStars() const {
+uint64_t ConcurrentCatalogFiles::getTotalStars() const {
     return index_->header().total_stars;
 }
 
-uint64_t ConcurrentMultiFileCatalogV2::getNumChunks() const {
+uint64_t ConcurrentCatalogFiles::getNumChunks() const {
     return index_->header().total_chunks;
 }
 
-uint32_t ConcurrentMultiFileCatalogV2::getNumPixels() const {
+uint32_t ConcurrentCatalogFiles::getNumPixels() const {
     return index_->header().num_healpix_pixels;
 }
 
-double ConcurrentMultiFileCatalogV2::getMagLimit() const {
+double ConcurrentCatalogFiles::getMagLimit() const {
     return index_->header().mag_limit;
 }
 

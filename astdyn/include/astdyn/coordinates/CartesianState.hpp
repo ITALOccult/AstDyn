@@ -28,14 +28,11 @@
 namespace astdyn {
 namespace coordinates {
 
-/**
- * @brief Stored position, velocity and gravitational parameter, with read
- *        access.
- */
-class CartesianValues {
+/** @brief Position, velocity and gravitational parameter of a state. */
+class CartesianVectors {
 public:
     /** @brief Zero state around the Sun. */
-    CartesianValues()
+    CartesianVectors()
         : position_(Vector3d::Zero()),
           velocity_(Vector3d::Zero()),
           mu_(constants::GM_SUN) {}
@@ -44,20 +41,20 @@ public:
      * @brief Construct from position [km] and velocity [km/s]; mu in
      *        km^3/s^2 (default: Sun).
      */
-    CartesianValues(const Vector3d& position, const Vector3d& velocity,
-                    double mu = constants::GM_SUN)
+    CartesianVectors(const Vector3d& position, const Vector3d& velocity,
+                     double mu = constants::GM_SUN)
         : position_(position), velocity_(velocity), mu_(mu) {}
 
     /** @brief Construct from strong-typed vectors. */
     template <typename Frame, typename Unit1, typename Unit2>
-    CartesianValues(const math::Vector3<Frame, Unit1>& pos,
-                    const math::Vector3<Frame, Unit2>& vel,
-                    double mu = constants::GM_SUN)
+    CartesianVectors(const math::Vector3<Frame, Unit1>& pos,
+                     const math::Vector3<Frame, Unit2>& vel,
+                     double mu = constants::GM_SUN)
         : position_(pos.to_eigen_si()), velocity_(vel.to_eigen_si()), mu_(mu) {}
 
     /** @brief Construct from the 6D vector [rx, ry, rz, vx, vy, vz]. */
-    explicit CartesianValues(const Vector6d& state,
-                             double mu = constants::GM_SUN)
+    explicit CartesianVectors(const Vector6d& state,
+                              double mu = constants::GM_SUN)
         : position_(state.head<SPACE_DIMENSIONS>()),
           velocity_(state.tail<SPACE_DIMENSIONS>()),
           mu_(mu) {}
@@ -67,6 +64,23 @@ public:
 
     /** @brief Velocity vector [km/s]. */
     const Vector3d& velocity() const { return velocity_; }
+
+    /** @brief Gravitational parameter [km^3/s^2]. */
+    double mu() const { return mu_; }
+
+protected:
+    Vector3d position_;  ///< Position vector [km]
+    Vector3d velocity_;  ///< Velocity vector [km/s]
+    double mu_;          ///< Gravitational parameter [km³/s²]
+};
+
+/**
+ * @brief Stored position, velocity and gravitational parameter, with read
+ *        access.
+ */
+class CartesianValues : public CartesianVectors {
+public:
+    using CartesianVectors::CartesianVectors;
 
     /** @brief Position as a strong-typed vector. */
     template <typename Frame = core::GCRF, typename Unit = core::Meter>
@@ -82,20 +96,12 @@ public:
                                                    velocity_.z());
     }
 
-    /** @brief Gravitational parameter [km^3/s^2]. */
-    double mu() const { return mu_; }
-
     /** @brief 6D vector [rx, ry, rz, vx, vy, vz]. */
     Vector6d state_vector() const {
         Vector6d state;
         state << position_, velocity_;
         return state;
     }
-
-protected:
-    Vector3d position_;  ///< Position vector [km]
-    Vector3d velocity_;  ///< Velocity vector [km/s]
-    double mu_;          ///< Gravitational parameter [km³/s²]
 };
 
 /**
@@ -117,10 +123,8 @@ public:
     void convert_velocity_units(double factor) { velocity_ *= factor; }
 };
 
-/**
- * @brief Osculating orbit quantities of the state.
- */
-class CartesianOrbit : public CartesianSetters {
+/** @brief Speed, angular momentum and energy of the motion. */
+class CartesianMotion : public CartesianSetters {
 public:
     using CartesianSetters::CartesianSetters;
 
@@ -152,6 +156,14 @@ public:
             return std::numeric_limits<double>::infinity();
         return -mu_ / (2.0 * energy);
     }
+};
+
+/**
+ * @brief Osculating orbit quantities of the state.
+ */
+class CartesianOrbit : public CartesianMotion {
+public:
+    using CartesianMotion::CartesianMotion;
 
     /** @brief Eccentricity vector (v × h)/mu - r̂. */
     Vector3d eccentricity_vector() const {

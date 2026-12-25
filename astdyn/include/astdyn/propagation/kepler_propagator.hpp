@@ -47,12 +47,10 @@ public:
         const double dt_days = target_time.mjd() - initial.instant.mjd();
         if (dt_days < 0.0) return std::nullopt;
 
-        const double dt_sec = dt_days * constants::SECONDS_PER_DAY;
-        const double a = initial.state.a();
-        const double n = compute_mean_motion(a, gravitational_parameter_);
-
-        const double m_new =
-            update_anomaly(initial.state.m_anomaly(), n, dt_sec);
+        const double n =
+            compute_mean_motion(initial.state.a(), gravitational_parameter_);
+        const double m_new = update_anomaly(
+            initial.state.m_anomaly(), n, dt_days * constants::SECONDS_PER_DAY);
         const auto new_data = rebuild_data(initial.state.raw_values(), m_new);
 
         return TimedState<Frame, KeplerianTag>(

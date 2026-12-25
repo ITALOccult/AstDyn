@@ -32,8 +32,10 @@ struct ValueAndSlope {
 // interval that holds et (SPICE spkr13).
 int first_of_window(const std::vector<double>& epochs, double et,
                     int window) {
-    const auto after = std::upper_bound(epochs.begin(), epochs.end(), et);
-    int low = static_cast<int>(std::distance(epochs.begin(), after)) - 1;
+    const int low = static_cast<int>(std::distance(
+                        epochs.begin(),
+                        std::upper_bound(epochs.begin(), epochs.end(), et))) -
+                    1;
     const int count = static_cast<int>(epochs.size());
     int first = low - window / 2 + 1;
     if (window % 2 == 1) {
@@ -84,28 +86,50 @@ HermiteSamples samples_of(const std::vector<double>& states,
     return samples;
 }
 
+/// Consecutive records of a type 13 segment.
+struct RecordSpan {
+    int first = 0;
+    int count = 0;
+};
+
+static std::vector<double> states_of(std::istream& file,
+                                     const SPKReader::SPKSegment& seg,
+                                     const RecordSpan& span,
+                                     daf::ByteOrder order) {
+    std::vector<double> states(span.count * TYPE13_RECORD_SIZE);
+    daf::read_doubles(file,
+                      seg.start_addr - 1 + span.first * TYPE13_RECORD_SIZE,
+                      states, order);
+    return states;
+}
+
+/// Position and velocity at @p et through @p states at @p epochs.
+static StateVector interpolated_state(const std::vector<double>& states,
+                                      const std::vector<double>& epochs,
+                                      double et) {
+    StateVector state;
+    for (int axis = 0; axis < AXES; ++axis) {
+        const ValueAndSlope fit =
+            hermite_at(samples_of(states, epochs, axis), et);
+        state[axis] = fit.value;
+        state[axis + AXES] = fit.slope;
+    }
+    return state;
+}
+
 }  // namespace
 
 StateVector type13_state(std::istream& file, const SPKReader::SPKSegment& seg,
                          double et, daf::ByteOrder order) {
     const EpochTrailer trailer = trailer_of(file, seg, order);
-    const EpochLayout layout{TYPE13_RECORD_SIZE, trailer.count};
-    const std::vector<double> epochs = epochs_of(file, seg, layout, order);
-    const int window = std::min(trailer.size + 1, trailer.count);
-    const int first = first_of_window(epochs, et, window);
-    std::vector<double> states(window * TYPE13_RECORD_SIZE);
-    daf::read_doubles(file, seg.start_addr - 1 + first * TYPE13_RECORD_SIZE,
-                      states, order);
-    const std::vector<double> window_epochs(epochs.begin() + first,
-                                            epochs.begin() + first + window);
-    StateVector state;
-    for (int axis = 0; axis < AXES; ++axis) {
-        const ValueAndSlope fit =
-            hermite_at(samples_of(states, window_epochs, axis), et);
-        state[axis] = fit.value;
-        state[axis + AXES] = fit.slope;
-    }
-    return state;
+    const std::vector<double> epochs =
+        epochs_of(file, seg, {TYPE13_RECORD_SIZE, trailer.count}, order);
+    RecordSpan span{0, std::min(trailer.size + 1, trailer.count)};
+    span.first = first_of_window(epochs, et, span.count);
+    return interpolated_state(
+        states_of(file, seg, span, order),
+        {epochs.begin() + span.first, epochs.begin() + span.first + span.count},
+        et);
 }
 
 }  // namespace astdyn::io::spk

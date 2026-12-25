@@ -6,9 +6,53 @@
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
 #include "astdyn/observations/Observation.hpp"
 #include "astdyn/core/physics_state.hpp"
+#include "astdyn/core/Switch.hpp"
 #include <memory>
 
 namespace astdyn::orbit_determination {
+
+/// Corrections of the computed places, handed to the residual calculator.
+template <typename Frame>
+class OrbitFitterCorrections {
+public:
+    void set_corrections(core::Switch aberration, core::Switch light_time) {
+        auto rc = corrector_->get_residual_calculator();
+        if (rc) {
+            rc->set_aberration_correction(aberration);
+            rc->set_light_time_correction(light_time);
+        }
+    }
+    [[deprecated(
+        "use set_corrections(core::Switch, core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_corrections(bool aberration, bool light_time) {
+        set_corrections(core::Switch{aberration}, core::Switch{light_time});
+    }
+
+    /// Solar deflection of the computed Gaia positions.
+    void set_gaia_light_deflection(core::Switch deflection) {
+        corrector_->get_residual_calculator()->set_gaia_light_deflection(
+            deflection);
+    }
+    [[deprecated(
+        "use set_gaia_light_deflection(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_gaia_light_deflection(bool enable) {
+        set_gaia_light_deflection(core::Switch{enable});
+    }
+
+    /// Computed Gaia positions at the photocentre of a sphere of this radius
+    /// [m]; 0: at the centre.
+    void set_gaia_photocentre_radius(double radius_m) {
+        corrector_->get_residual_calculator()->set_gaia_photocentre_radius(
+            radius_m);
+    }
+
+protected:
+    std::unique_ptr<DifferentialCorrector<Frame>> corrector_;
+};
 
 /**
  * @brief High-level service for orbit fitting.
@@ -17,7 +61,7 @@ namespace astdyn::orbit_determination {
  * DifferentialCorrector.
  */
 template <typename Frame>
-class OrbitFitter {
+class OrbitFitter : public OrbitFitterCorrections<Frame> {
 public:
     OrbitFitter(std::shared_ptr<ephemeris::PlanetaryEphemeris> eph,
                 std::shared_ptr<propagation::Propagator> prop)
@@ -30,26 +74,7 @@ public:
             residual_calc, stm_);
     }
 
-    void set_corrections(bool aberration, bool light_time) {
-        auto rc = corrector_->get_residual_calculator();
-        if (rc) {
-            rc->set_aberration_correction(aberration);
-            rc->set_light_time_correction(light_time);
-        }
-    }
 
-    /// Solar deflection of the computed Gaia positions.
-    void set_gaia_light_deflection(bool enable) {
-        corrector_->get_residual_calculator()->set_gaia_light_deflection(
-            enable);
-    }
-
-    /// Computed Gaia positions at the photocentre of a sphere of this radius
-    /// [m]; 0: at the centre.
-    void set_gaia_photocentre_radius(double radius_m) {
-        corrector_->get_residual_calculator()->set_gaia_photocentre_radius(
-            radius_m);
-    }
 
     /**
      * @brief How the partial derivatives are integrated.
@@ -83,10 +108,10 @@ public:
     }
 
 private:
+    using OrbitFitterCorrections<Frame>::corrector_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
     std::shared_ptr<propagation::Propagator> propagator_;
     std::shared_ptr<StateTransitionMatrix<Frame>> stm_;
-    std::unique_ptr<DifferentialCorrector<Frame>> corrector_;
 };
 
 }  // namespace astdyn::orbit_determination

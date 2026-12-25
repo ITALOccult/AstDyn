@@ -66,6 +66,14 @@ double mjd_in_scale(double mjd_utc, TimeScale time_scale) {
     }
 }
 
+/// UTC MJD of a clock reading, to the second.
+double mjd_of(std::chrono::system_clock::time_point instant) {
+    const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(
+                             instant.time_since_epoch())
+                             .count();
+    return UNIX_EPOCH_MJD + seconds / constants::SECONDS_PER_DAY;
+}
+
 ClockTime clock_of(double fraction) {
     const double hours_fraction = fraction * HOURS_PER_DAY;
     const int hours = static_cast<int>(hours_fraction);
@@ -101,13 +109,7 @@ std::string format_time(double mjd, TimeScale /*time_scale*/,
 }
 
 double now(TimeScale time_scale) {
-    const auto since_epoch =
-        std::chrono::system_clock::now().time_since_epoch();
-    const auto seconds =
-        std::chrono::duration_cast<std::chrono::seconds>(since_epoch).count();
-    const double mjd_utc =
-        UNIX_EPOCH_MJD + seconds / constants::SECONDS_PER_DAY;
-    return mjd_in_scale(mjd_utc, time_scale);
+    return mjd_in_scale(mjd_of(std::chrono::system_clock::now()), time_scale);
 }
 
 }  // namespace astdyn::time

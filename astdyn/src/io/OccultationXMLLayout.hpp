@@ -10,6 +10,7 @@
 #define ASTDYN_IO_OCCULTATION_XML_LAYOUT_HPP
 
 #include "astdyn/astrometry/OccultationEvent.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 #include <span>
 #include <string>
@@ -20,9 +21,10 @@ namespace astdyn::io::occelmnt {
 using astdyn::astrometry::OccultationEvent;
 
 /// The event member a comma-separated field is read into.
-using EventMember =
-    std::variant<double OccultationEvent::*, int OccultationEvent::*,
-                 std::string OccultationEvent::*, bool OccultationEvent::*>;
+using EventMember = std::variant<MemberPointer<OccultationEvent, double>,
+                                 MemberPointer<OccultationEvent, int>,
+                                 MemberPointer<OccultationEvent, std::string>,
+                                 MemberPointer<OccultationEvent, bool>>;
 
 /// One field of a tag: where it goes and its value when missing.
 struct FieldSpec {

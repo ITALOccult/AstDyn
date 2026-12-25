@@ -86,9 +86,8 @@ time::EpochUTC rwo_date(const std::string& line) {
     date_iss >> year >> month >> day;
     int day_int = static_cast<int>(day);
     double fraction = day - day_int;
-    double mjd_val =
-        astdyn::time::calendar_to_mjd(year, month, day_int, fraction);
-    return time::EpochUTC::from_mjd(mjd_val);
+    return time::EpochUTC::from_mjd(
+        astdyn::time::calendar_to_mjd(year, month, day_int, fraction));
 }
 
 /// "HH MM SS.sss".
@@ -299,18 +298,18 @@ bool AstDynConfigManager::loadConfiguration(const std::string& base_path,
     return true;
 }
 
-KeplerianElements AstDynConfigManager::getOsculatingElements() const {
+KeplerianElements AstDynConfigFiles::getOsculatingElements() const {
     if (oef_data_.element_type == OrbitalElementSubType::MEAN) {
         return OEFFileHandler::meanToOsculating(oef_data_.keplerian);
     }
     return oef_data_.keplerian;
 }
 
-KeplerianElements AstDynConfigManager::getOriginalElements() const {
+KeplerianElements AstDynConfigFiles::getOriginalElements() const {
     return oef_data_.keplerian;
 }
 
-std::vector<OpticalObservation> AstDynConfigManager::getValidObservations()
+std::vector<OpticalObservation> AstDynConfigFiles::getValidObservations()
     const {
     std::vector<OpticalObservation> valid_obs;
     for (const auto& rwo : observations_) {
@@ -345,7 +344,7 @@ bool AstDynConfigManager::exportForLegacyFortran(
     return saveConfiguration(output_dir, object_name);
 }
 
-bool AstDynConfigManager::loadOEF(const std::string& filename) {
+bool AstDynConfigFiles::loadOEF(const std::string& filename) {
     try {
         oef_data_ = OEFFileHandler::read(filename);
         return true;
@@ -355,7 +354,7 @@ bool AstDynConfigManager::loadOEF(const std::string& filename) {
     }
 }
 
-bool AstDynConfigManager::loadRWO(const std::string& filename) {
+bool AstDynConfigFiles::loadRWO(const std::string& filename) {
     try {
         observations_ = RWOFileHandler::read(filename);
         return true;
@@ -364,7 +363,7 @@ bool AstDynConfigManager::loadRWO(const std::string& filename) {
     }
 }
 
-bool AstDynConfigManager::loadOBS(const std::string& filename) {
+bool AstDynConfigFiles::loadOBS(const std::string& filename) {
     try {
         // Load standard MPC observations
         auto mpc_obs = MPCReader::readFile(filename);

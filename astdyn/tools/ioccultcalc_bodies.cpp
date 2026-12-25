@@ -19,9 +19,8 @@ struct AsteroidSources {
 };
 
 OrbitFiles requested_orbit_files(const CommandLine& cli,
-                                 std::size_t asteroid_count, bool is_offline) {
+                                 std::size_t asteroid_count) {
     OrbitFiles files;
-    files.is_offline = is_offline;
     files.elements_dir =
         option_or_key(cli, {"elements-dir", "objects.elements_dir"});
     if (!cli.vm.count("eq1")) return files;
@@ -44,11 +43,10 @@ std::string fit_observations_dir(const core::IOCConfig& config) {
 }
 
 void requested_asteroid_sources(const CommandLine& cli,
-                                std::size_t asteroid_count, bool is_offline,
+                                std::size_t asteroid_count,
                                 AsteroidSources& sources) {
-    sources.orbit_files =
-        requested_orbit_files(cli, asteroid_count, is_offline);
-    sources.is_offline = is_offline;
+    sources.orbit_files = requested_orbit_files(cli, asteroid_count);
+    sources.orbit_files.is_offline = sources.is_offline;
     sources.info = requested_asteroid_info(cli);
     sources.observations_dir = fit_observations_dir(cli.config);
 }
@@ -117,8 +115,9 @@ void add_asteroids(const std::vector<std::string>& ids,
 void load_bodies(const Prediction& prediction) {
     const Targets& targets = prediction.targets;
     AsteroidSources sources;
+    sources.is_offline = prediction.session.is_offline();
     requested_asteroid_sources(prediction.cli, targets.asteroid_ids.size(),
-                               prediction.session.is_offline(), sources);
+                               sources);
     add_asteroids(targets.asteroid_ids, sources, prediction.bodies,
                   prediction.session.config());
     add_system_bodies(prediction);

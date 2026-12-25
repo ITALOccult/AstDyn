@@ -18,6 +18,7 @@
 #include <iostream>
 
 #include "astdyn_convert_constants.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 using namespace astdyn;
 using namespace astdyn::config;
@@ -38,13 +39,13 @@ struct ProgramOptions {
 /// An option followed by its value.
 struct ValueOption {
     const char* name;
-    std::string ProgramOptions::*field;
+    MemberPointer<ProgramOptions, std::string> field;
 };
 
 /// An option that switches something on.
 struct FlagOption {
     const char* name;
-    bool ProgramOptions::*field;
+    MemberPointer<ProgramOptions, bool> field;
 };
 
 const ValueOption VALUE_OPTIONS[] = {

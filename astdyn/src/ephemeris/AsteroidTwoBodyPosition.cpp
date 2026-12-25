@@ -4,6 +4,7 @@
 
 #include "AsteroidPerturbationConstants.hpp"
 #include "astdyn/coordinates/ReferenceFrame.hpp"
+#include "astdyn/math/CosSin.hpp"
 
 namespace astdyn::ephemeris {
 namespace {
@@ -38,26 +39,19 @@ OrbitPlacement place_on_orbit(double a_au, double e, double mean_anomaly_rad) {
 /// Orbital plane -> ecliptic J2000, then -> equatorial J2000 [AU].
 Eigen::Vector3d equatorial_position_au(const AsteroidData& asteroid,
                                        const OrbitPlacement& placement) {
-    const double x_orb =
-        placement.radius_au * std::cos(placement.true_anomaly_rad);
-    const double y_orb =
-        placement.radius_au * std::sin(placement.true_anomaly_rad);
-    const double cos_omega = std::cos(asteroid.omega.to_rad());
-    const double sin_omega = std::sin(asteroid.omega.to_rad());
-    const double cos_Omega = std::cos(asteroid.Omega.to_rad());
-    const double sin_Omega = std::sin(asteroid.Omega.to_rad());
-    const double cos_i = std::cos(asteroid.i.to_rad());
-    const double sin_i = std::sin(asteroid.i.to_rad());
+    const Eigen::Vector2d orb(
+        placement.radius_au * std::cos(placement.true_anomaly_rad),
+        placement.radius_au * std::sin(placement.true_anomaly_rad));
+    const auto w = math::cos_sin(asteroid.omega.to_rad());
+    const auto O = math::cos_sin(asteroid.Omega.to_rad());
+    const auto i = math::cos_sin(asteroid.i.to_rad());
     Eigen::Vector3d pos_ecliptic;
-    pos_ecliptic[0] =
-        (cos_Omega * cos_omega - sin_Omega * sin_omega * cos_i) * x_orb +
-        (-cos_Omega * sin_omega - sin_Omega * cos_omega * cos_i) * y_orb;
-    pos_ecliptic[1] =
-        (sin_Omega * cos_omega + cos_Omega * sin_omega * cos_i) * x_orb +
-        (-sin_Omega * sin_omega + cos_Omega * cos_omega * cos_i) * y_orb;
-    pos_ecliptic[2] = (sin_omega * sin_i) * x_orb + (cos_omega * sin_i) * y_orb;
-    const Eigen::Matrix3d R = ReferenceFrame::ecliptic_to_j2000();
-    return R * pos_ecliptic;
+    pos_ecliptic[0] = (O.cos * w.cos - O.sin * w.sin * i.cos) * orb.x() +
+                      (-O.cos * w.sin - O.sin * w.cos * i.cos) * orb.y();
+    pos_ecliptic[1] = (O.sin * w.cos + O.cos * w.sin * i.cos) * orb.x() +
+                      (-O.sin * w.sin + O.cos * w.cos * i.cos) * orb.y();
+    pos_ecliptic[2] = (w.sin * i.sin) * orb.x() + (w.cos * i.sin) * orb.y();
+    return ReferenceFrame::ecliptic_to_j2000() * pos_ecliptic;
 }
 
 }  // namespace

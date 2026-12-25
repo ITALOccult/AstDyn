@@ -353,23 +353,22 @@ ReferenceFrame::get_rotation<core::ITRF, core::ECLIPJ2000>(time::EpochTDB t) {
 // Velocity specializations for ITRF (adds Coriolis term)
 // ============================================================================
 
+/// Velocity omega x r that the rotation of the Earth gives to @p pos.
+template <typename Frame>
+[[nodiscard]] math::Vector3<Frame, physics::Velocity> earth_rotation_velocity(
+    const math::Vector3<Frame, physics::Distance>& pos) {
+    constexpr double omega_earth = frame_constants::EARTH_ROTATION_RAD_S;
+    return math::Vector3<Frame, physics::Velocity>::from_si(
+        -omega_earth * pos.y_si(), omega_earth * pos.x_si(), 0.0);
+}
+
 template <>
 inline math::Vector3<core::ITRF, physics::Velocity>
 ReferenceFrame::transform_vel<core::GCRF, core::ITRF>(
     const math::Vector3<core::GCRF, physics::Distance>& pos,
     const math::Vector3<core::GCRF, physics::Velocity>& vel, time::EpochTDB t) {
-    auto R = get_rotation<core::GCRF, core::ITRF>(t);
-    auto vel_rotated = R * vel;
-    auto pos_rotated = R * pos;
-
-    // ω_earth cross r (in ITRF)
-    constexpr double omega_earth = frame_constants::EARTH_ROTATION_RAD_S;
-    // ω = (0, 0, ω_earth) cross pos_rotated
-    double wx = -omega_earth * pos_rotated.y_si();
-    double wy = omega_earth * pos_rotated.x_si();
-
-    return vel_rotated -
-           math::Vector3<core::ITRF, physics::Velocity>::from_si(wx, wy, 0.0);
+    const auto R = get_rotation<core::GCRF, core::ITRF>(t);
+    return R * vel - earth_rotation_velocity(R * pos);
 }
 
 template <>
@@ -377,17 +376,8 @@ inline math::Vector3<core::GCRF, physics::Velocity>
 ReferenceFrame::transform_vel<core::ITRF, core::GCRF>(
     const math::Vector3<core::ITRF, physics::Distance>& pos,
     const math::Vector3<core::ITRF, physics::Velocity>& vel, time::EpochTDB t) {
-    auto R = get_rotation<core::ITRF, core::GCRF>(t);
-    auto vel_rotated = R * vel;
-    auto pos_rotated = R * pos;
-
-    // ω_earth cross r (in GCRF)
-    constexpr double omega_earth = frame_constants::EARTH_ROTATION_RAD_S;
-    double wx = -omega_earth * pos_rotated.y_si();
-    double wy = omega_earth * pos_rotated.x_si();
-
-    return vel_rotated +
-           math::Vector3<core::GCRF, physics::Velocity>::from_si(wx, wy, 0.0);
+    const auto R = get_rotation<core::ITRF, core::GCRF>(t);
+    return R * vel + earth_rotation_velocity(R * pos);
 }
 
 }  // namespace coordinates

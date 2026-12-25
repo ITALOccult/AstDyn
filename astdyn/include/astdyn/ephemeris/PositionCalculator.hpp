@@ -16,6 +16,7 @@
 #include "astdyn/core/frame_tags.hpp"
 #include "astdyn/core/units.hpp"
 #include "astdyn/core/physics_types.hpp"
+#include "astdyn/math/CosSin.hpp"
 #include <Eigen/Dense>
 #include <cmath>
 #include <string>
@@ -24,8 +25,8 @@
 namespace astdyn {
 namespace ephemeris {
 
-// Simple struct for Keplerian elements (mean values).
-struct KeplerianElements {
+/// Keplerian elements without their epoch.
+struct KeplerianAngles {
     double a;  // semi‑major axis (AU or meters depending on context, using AU
                // here as it was)
     double e;  // eccentricity
@@ -33,18 +34,26 @@ struct KeplerianElements {
     double Omega;          // longitude of ascending node (rad)
     double omega;          // argument of periapsis (rad)
     double M;              // mean anomaly at epoch (rad)
+};
+
+// Simple struct for Keplerian elements (mean values).
+struct KeplerianElements : KeplerianAngles {
     time::EpochTDB epoch;  // epoch of elements
     // Optional: flag indicating whether the elements are expressed in the
     // equatorial J2000 frame. If false they are assumed to be ecliptic J2000.
     bool equatorial = false;
 };
 
-class PositionCalculator {
+/// Frame of the positions PositionCalculator returns.
+enum class OutputFrame { ECLIPTIC, EQUATORIAL };
+
+/// Two-body positions, with the frame named at the call.
+class TwoBodyPositions {
 public:
     // Compute heliocentric position (m) at a given Epoch.
     static math::Vector3<core::GCRF, physics::Distance> computePosition(
         const KeplerianElements& elem, time::EpochTDB target_time,
-        bool outputEquatorial = true) {
+        OutputFrame frame = OutputFrame::EQUATORIAL) {
         const double M = propagated_mean_anomaly(elem, target_time);
         Eigen::Vector3d pos = orbit_position_au(elem, M);
         // The library works internally in the ecliptic frame.
@@ -53,7 +62,7 @@ public:
                 coordinates::ReferenceFrame::j2000_to_ecliptic(target_time);
             pos = R * pos;  // convert equatorial -> ecliptic
         }
-        if (outputEquatorial) {
+        if (frame == OutputFrame::EQUATORIAL) {
             auto R =
                 coordinates::ReferenceFrame::ecliptic_to_j2000(target_time);
             pos = R * pos;  // ecliptic -> equatorial
@@ -95,15 +104,15 @@ public:
     // Compute position directly from a Cartesian state vector.
     static math::Vector3<core::GCRF, physics::Distance>
     computePositionFromState(const Eigen::VectorXd& state,
-                             bool outputEquatorial = true) {
+                             OutputFrame frame = OutputFrame::EQUATORIAL) {
         // Ensure the state has at least 3 components.
         assert(state.size() >= SPACE_DIMENSIONS &&
                "State vector must contain at least 3 elements (x, y, z)");
         Eigen::Vector3d pos = state.head<SPACE_DIMENSIONS>();
-        if (outputEquatorial) {
-            auto R = coordinates::ReferenceFrame::
-                ecliptic_to_j2000();  // Assume J2000 if no time context
-            pos = R * pos;            // ecliptic -> equatorial
+        if (frame == OutputFrame::EQUATORIAL) {
+            // Assume J2000 if no time context
+            auto R = coordinates::ReferenceFrame::ecliptic_to_j2000();
+            pos = R * pos;  // ecliptic -> equatorial
         }
         // Convert to meters (assuming input state was in AU)
         using namespace astdyn::constants;
@@ -129,19 +138,47 @@ public:
     static Eigen::Vector3d orbitalToInertial(double x_orb, double y_orb,
                                              const KeplerianElements& elem) {
         // Rotation matrices (3‑1‑3 sequence)
-        double cosO = std::cos(elem.Omega);
-        double sinO = std::sin(elem.Omega);
-        double cosi = std::cos(elem.i);
-        double sini = std::sin(elem.i);
-        double cosw = std::cos(elem.omega);
-        double sinw = std::sin(elem.omega);
+        const math::CosSin O = math::cos_sin(elem.Omega);
+        const math::CosSin i = math::cos_sin(elem.i);
+        const math::CosSin w = math::cos_sin(elem.omega);
         Eigen::Matrix3d R;
-        R << cosO * cosw - sinO * sinw * cosi,
-            -cosO * sinw - sinO * cosw * cosi, sinO * sini,
-            sinO * cosw + cosO * sinw * cosi, -sinO * sinw + cosO * cosw * cosi,
-            -cosO * sini, sinw * sini, cosw * sini, cosi;
-        Eigen::Vector3d vec_orb(x_orb, y_orb, 0.0);
-        return R * vec_orb;
+        R << O.cos * w.cos - O.sin * w.sin * i.cos,
+            -O.cos * w.sin - O.sin * w.cos * i.cos, O.sin * i.sin,
+            O.sin * w.cos + O.cos * w.sin * i.cos,
+            -O.sin * w.sin + O.cos * w.cos * i.cos, -O.cos * i.sin,
+            w.sin * i.sin, w.cos * i.sin, i.cos;
+        return R * Eigen::Vector3d(x_orb, y_orb, 0.0);
+    }
+};
+
+/// TwoBodyPositions with the signatures that take a bool.
+class PositionCalculator : public TwoBodyPositions {
+public:
+    using TwoBodyPositions::computePosition;
+    using TwoBodyPositions::computePositionFromState;
+
+    [[deprecated(
+        "use computePosition(elem, target_time, OutputFrame); will be removed "
+        "by 2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    static math::Vector3<core::GCRF, physics::Distance> computePosition(
+        const KeplerianElements& elem, time::EpochTDB target_time,
+        bool outputEquatorial) {
+        return computePosition(
+            elem, target_time,
+            outputEquatorial ? OutputFrame::EQUATORIAL : OutputFrame::ECLIPTIC);
+    }
+
+    [[deprecated(
+        "use computePositionFromState(state, OutputFrame); will be removed by "
+        "2027-03-01")]]
+    static math::Vector3<core::GCRF, physics::Distance>
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    computePositionFromState(const Eigen::VectorXd& state,
+                             bool outputEquatorial) {
+        return computePositionFromState(state, outputEquatorial
+                                                   ? OutputFrame::EQUATORIAL
+                                                   : OutputFrame::ECLIPTIC);
     }
 };
 

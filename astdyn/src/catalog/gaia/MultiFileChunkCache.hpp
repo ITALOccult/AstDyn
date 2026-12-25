@@ -53,15 +53,19 @@ public:
     void clear();
 
 private:
-    std::shared_ptr<MultiFileChunk> cached(uint64_t chunk_id);
+    /// The chunk in memory, marked as just used; null when it is not there.
+    std::shared_ptr<MultiFileChunk> cached(uint64_t chunk_id) const;
+    void keep(const std::shared_ptr<MultiFileChunk>& loaded);
     std::shared_ptr<MultiFileChunk> read_file(uint64_t chunk_id) const;
-    void evict_oldest();
+
+    using Chunks =
+        std::unordered_map<uint64_t, std::shared_ptr<MultiFileChunk>>;
 
     ChunkStore store_;
     mutable std::shared_mutex mutex_;
-    std::unordered_map<uint64_t, std::shared_ptr<MultiFileChunk>> chunks_;
-    std::atomic<size_t> hits_{0};
-    std::atomic<size_t> misses_{0};
+    Chunks chunks_;
+    mutable std::atomic<size_t> hits_{0};
+    mutable std::atomic<size_t> misses_{0};
 };
 
 }  // namespace ioc::gaia

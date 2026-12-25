@@ -32,10 +32,8 @@ struct SimpleKeplerianElements {
     time::EpochTDB epoch;  // Epoch of elements
 };
 
-/**
- * @brief Configuration for the propagation engine.
- */
-struct EngineConfig {
+/// Ephemerides and tables of the propagation engine.
+struct EngineEphemerides {
     std::string ephemeris_file;
     std::string asteroid_ephemeris_file;
     std::string catalog_bias_file;  // path to CSV file
@@ -43,26 +41,48 @@ struct EngineConfig {
     // Asteroid Model Mode: "none", "major_17" (Internal/Analytical), "full_300"
     // (External SPK)
     std::string asteroid_mode = "major_17";
+};
 
+/// Kinds of perturbations of the propagation engine.
+struct EngineForces {
     bool include_planets = true;
     bool include_relativity = false;  // GR
     bool include_moon = true;
+};
 
+/// Inner planets that perturb, if include_planets is true.
+struct EngineInnerPlanets {
     // Detailed Planetary Perturbations (if include_planets is true)
     bool perturb_mercury = true;
     bool perturb_venus = true;
     bool perturb_earth = true;
     bool perturb_mars = true;
+};
+
+/// Outer planets that perturb, if include_planets is true.
+struct EngineOuterPlanets {
     bool perturb_jupiter = true;
     bool perturb_saturn = true;
     bool perturb_uranus = true;
     bool perturb_neptune = true;
     bool perturb_pluto = false;
+};
 
+/// Integrator of the propagation engine.
+struct EngineIntegration {
     std::string integrator_type = "RKF78";
     double initial_step_size = FIT_INITIAL_STEP_DAYS;
     double tolerance = FIT_TOLERANCE;
+};
 
+/**
+ * @brief Configuration for the propagation engine.
+ */
+struct EngineConfig : EngineEphemerides,
+                      EngineForces,
+                      EngineInnerPlanets,
+                      EngineOuterPlanets,
+                      EngineIntegration {
     // Non-Gravitational Forces
     bool include_yarkovsky = false;
     double yarkovsky_a2 = 0.0;
@@ -72,10 +92,8 @@ struct EngineConfig {
     double outlier_min_sigma = FIT_OUTLIER_MIN_SIGMA;
 };
 
-/**
- * @brief Configuration for the high‑precision asteroid fitting workflow.
- */
-struct AsteroidFitConfig {
+/// Files and addresses read and written by an asteroid fit.
+struct AsteroidFitFiles {
     // Local file paths (optional). Empty string means not provided.
     std::string eq1_file;
     std::string rwo_file;
@@ -87,7 +105,12 @@ struct AsteroidFitConfig {
 
     // Output file (optional) for saving results
     std::string output_file;
+};
 
+/**
+ * @brief Configuration for the high‑precision asteroid fitting workflow.
+ */
+struct AsteroidFitConfig : AsteroidFitFiles {
     // Engine configuration (overrides defaults and oop_file if specified)
     EngineConfig engine_config;
 

@@ -77,7 +77,7 @@ private:
 TEST(UnifiedOnlineSettings, TimeoutBoundsTheWaitForASilentServer) {
     // The client must reach the network even if an earlier test in this
     // process left offline mode on.
-    astdyn::io::set_offline_mode(false);
+    astdyn::io::set_offline_mode(astdyn::core::Switch::Off);
     SilentServer server;
     ioc::gaia::UnifiedCatalogState state;
     Fields fields = online_fields(server.url(), "1");

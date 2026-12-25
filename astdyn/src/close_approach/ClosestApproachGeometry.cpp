@@ -4,6 +4,7 @@
 
 #include "ClosestApproachConstants.hpp"
 #include "astdyn/core/Constants.hpp"
+#include "astdyn/math/CosSin.hpp"
 
 namespace astdyn::close_approach::closest {
 
@@ -51,28 +52,25 @@ std::pair<double, double> separation_and_rate(const MovingDirection& asteroid,
                                               const SkyAngles& star) {
     const Vec3 p = versor(asteroid.at);
     const Vec3 s = versor(star);
-    const double c = dot(p, s);
     const Vec3 pxs = cross(p, s);
     const double cross_norm =
         std::sqrt(pxs.x * pxs.x + pxs.y * pxs.y + pxs.z * pxs.z);
-    const double theta = std::atan2(cross_norm, c);
     const Vec3 dp = versor_rate(asteroid);
-    const double dc_dt = dot(dp, s);
-    if (!(cross_norm > MIN_CROSS_NORM)) return {theta, -dc_dt};
-    const double dcross_dt = dot(pxs, cross(dp, s)) / cross_norm;
-    return {theta, c * dcross_dt - cross_norm * dc_dt};
+    if (!(cross_norm > MIN_CROSS_NORM))
+        return {std::atan2(cross_norm, dot(p, s)), -dot(dp, s)};
+    return {std::atan2(cross_norm, dot(p, s)),
+            dot(p, s) * (dot(pxs, cross(dp, s)) / cross_norm) -
+                cross_norm * dot(dp, s)};
 }
 
 double position_angle_deg(const SkyAngles& asteroid_rad,
                           const SkyAngles& star_rad) {
     const double dra = star_rad.ra - asteroid_rad.ra;
-    const double cos_ds = std::cos(star_rad.dec);
-    const double sin_ds = std::sin(star_rad.dec);
-    const double cos_da = std::cos(asteroid_rad.dec);
-    const double sin_da = std::sin(asteroid_rad.dec);
-    const double pa_rad =
-        std::atan2(std::sin(dra) * cos_ds,
-                   cos_da * sin_ds - sin_da * cos_ds * std::cos(dra));
+    const auto star = math::cos_sin(star_rad.dec);
+    const auto asteroid = math::cos_sin(asteroid_rad.dec);
+    const double pa_rad = std::atan2(
+        std::sin(dra) * star.cos,
+        asteroid.cos * star.sin - asteroid.sin * star.cos * std::cos(dra));
     return std::fmod(pa_rad * RAD_TO_DEG + DEGREES_PER_TURN, DEGREES_PER_TURN);
 }
 

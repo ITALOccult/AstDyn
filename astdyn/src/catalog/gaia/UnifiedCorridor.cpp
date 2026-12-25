@@ -50,13 +50,20 @@ private:
         if (seg_len <= radius_) return;
         int steps = static_cast<int>(
             seg_len / (radius_ * INTERPOLATION_STEP_PER_RADIUS));
-        // Along the shorter arc: a segment from 358 to 2 deg crosses 0h.
-        double delta_ra_deg = std::remainder(to.ra - from.ra, FULL_TURN_DEG);
         for (int k = 1; k < steps; ++k) {
-            double t = static_cast<double>(k) / steps;
-            cover(from.ra + t * delta_ra_deg,
-                  from.dec + t * (to.dec - from.dec));
+            const CelestialPoint p =
+                point_between(from, to, static_cast<double>(k) / steps);
+            cover(p.ra, p.dec);
         }
+    }
+
+    /// The point at the fraction @p t of the segment, along the shorter
+    /// arc: a segment from 358 to 2 deg crosses 0h.
+    static CelestialPoint point_between(const CelestialPoint& from,
+                                        const CelestialPoint& to, double t) {
+        const double delta_ra_deg =
+            std::remainder(to.ra - from.ra, FULL_TURN_DEG);
+        return {from.ra + t * delta_ra_deg, from.dec + t * (to.dec - from.dec)};
     }
 
     const CorridorQueryParams& params_;

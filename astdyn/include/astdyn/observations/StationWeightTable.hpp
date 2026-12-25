@@ -63,21 +63,9 @@ struct StationSigmas {
     double dec_arcsec = 0.0;
 };
 
-/**
- * @brief Weight table that keeps its sums, so new residuals update it
- *        without the old ones.
- *
- * For every object it remembers the time of the last observation already
- * counted: adding the same file again adds only what is newer.
- */
-class StationWeightTable {
+/** @brief Sums of the residuals of every station and year. */
+class StationResidualTable {
 public:
-    /// The table written by write(); a missing file gives an empty table.
-    /// @throws std::runtime_error when the file is not a table of this kind.
-    static StationWeightTable read(const std::string& path);
-    /// Writes beside @p path and renames, so a failure leaves the old file.
-    [[nodiscard]] bool write(const std::string& path) const;
-
     /// Counts one residual of @p station in @p year (O - C, arcseconds).
     void add_residual(const std::string& station, int year, double ra_arcsec,
                       double dec_arcsec);
@@ -91,6 +79,27 @@ public:
     /// Time (MJD UTC) of the last observation of @p object already counted.
     [[nodiscard]] double last_counted_mjd(const std::string& object) const;
     void set_last_counted_mjd(const std::string& object, double mjd_utc);
+    [[nodiscard]] std::size_t residual_count() const;
+
+protected:
+    std::map<std::pair<std::string, int>, ResidualSums> cells_;
+    std::map<std::string, double> last_counted_mjd_;
+};
+
+/**
+ * @brief Weight table that keeps its sums, so new residuals update it
+ *        without the old ones.
+ *
+ * For every object it remembers the time of the last observation already
+ * counted: adding the same file again adds only what is newer.
+ */
+class StationWeightTable : public StationResidualTable {
+public:
+    /// The table written by write(); a missing file gives an empty table.
+    /// @throws std::runtime_error when the file is not a table of this kind.
+    static StationWeightTable read(const std::string& path);
+    /// Writes beside @p path and renames, so a failure leaves the old file.
+    [[nodiscard]] bool write(const std::string& path) const;
 
     /// The station's sigmas for @p year, or for all years when that year has
     /// too few residuals; nothing when the station has too few.
@@ -104,11 +113,6 @@ public:
     /// station and year times @p sigma_factor; returns how many changed.
     std::size_t apply(std::vector<OpticalObservation>& observations,
                       double sigma_factor) const;
-    [[nodiscard]] std::size_t residual_count() const;
-
-private:
-    std::map<std::pair<std::string, int>, ResidualSums> cells_;
-    std::map<std::string, double> last_counted_mjd_;
 };
 
 /// Calendar year (UTC) of an observation time.

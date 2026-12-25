@@ -1,6 +1,7 @@
 #pragma once
 #include "constants.h"
 #include "linalg.h"
+#include "astdyn/math/CosSin.hpp"
 #include <cmath>
 #include <stdexcept>
 
@@ -38,6 +39,15 @@ struct StateVector {
     double epoch;  // [JD]
 };
 
+/// Halley correction to the eccentric anomaly @p E of Kepler's equation.
+inline double halley_correction(double E, double M, double e) {
+    double sinE = std::sin(E);
+    double f = E - e * sinE - M;
+    double fp = 1.0 - e * std::cos(E);
+    double fpp = e * sinE;
+    return -f * fp / (fp * fp - f * fpp / 2.0);
+}
+
 // ─────────────────────────────────────────────────────────────
 //  Solve Kepler's equation  M = E - e sin E  for E
 //  Uses Halley's method — converges in ~3 iterations
@@ -52,12 +62,7 @@ inline double solve_kepler(double M, double e,
     double E = (e < KEPLER_HIGH_ECCENTRICITY) ? M : M_PI;
 
     for (int it = 0; it < KEPLER_MAX_ITERATIONS; it++) {
-        double sinE = std::sin(E);
-        double cosE = std::cos(E);
-        double f = E - e * sinE - M;
-        double fp = 1.0 - e * cosE;
-        double fpp = e * sinE;
-        double dE = -f * fp / (fp * fp - f * fpp / 2.0);  // Halley
+        double dE = halley_correction(E, M, e);
         E += dE;
         if (std::abs(dE) < tol) break;
     }
@@ -89,22 +94,15 @@ inline Vec3 from_perifocal(const PerifocalAxes& axes, double x, double y) {
 //  Keplerian elements → state vector
 // ─────────────────────────────────────────────────────────────
 inline StateVector elements_to_state(const OrbitalElements& el, double t) {
-    double dt = t - el.epoch;
-    double M = el.M0 + el.n() * dt;
-    double E = solve_kepler(M, el.e);
-
-    double sinE = std::sin(E);
-    double cosE = std::cos(E);
+    const double M = el.M0 + el.n() * (t - el.epoch);
+    const auto E = astdyn::math::cos_sin(solve_kepler(M, el.e));
     double sqrt1e2 = std::sqrt(1.0 - el.e * el.e);
     // Velocity factor in the orbital plane
-    double fac = el.a * el.n() / (1.0 - el.e * cosE);
+    double fac = el.a * el.n() / (1.0 - el.e * E.cos);
 
     const PerifocalAxes axes = perifocal_axes(el);
-    StateVector sv;
-    sv.epoch = t;
-    sv.pos = from_perifocal(axes, el.a * (cosE - el.e), el.a * sqrt1e2 * sinE);
-    sv.vel = from_perifocal(axes, -fac * sinE, fac * sqrt1e2 * cosE);
-    return sv;
+    return {from_perifocal(axes, el.a * (E.cos - el.e), el.a * sqrt1e2 * E.sin),
+            from_perifocal(axes, -fac * E.sin, fac * sqrt1e2 * E.cos), t};
 }
 
 /// acos of @p x clamped to [-1, 1].
@@ -112,10 +110,27 @@ inline double clamped_acos(double x) {
     return std::acos(std::max(-1.0, std::min(1.0, x)));
 }
 
-/// Angle in [0, 2pi) from its cosine, mirrored when @p is_negative_side.
-inline double full_turn_angle(double cosine, bool is_negative_side) {
+/// Which half turn an angle is in: [0, pi], or its mirror image.
+enum class HalfTurn { FIRST, SECOND };
+
+/// The second half turn for a negative @p side, else the first.
+inline HalfTurn half_turn_of(double side) {
+    return side < 0 ? HalfTurn::SECOND : HalfTurn::FIRST;
+}
+
+/// Angle in [0, 2pi) from its cosine and its half turn.
+inline double full_turn_angle(double cosine, HalfTurn half) {
     const double angle = clamped_acos(cosine);
-    return is_negative_side ? 2.0 * M_PI - angle : angle;
+    return half == HalfTurn::SECOND ? 2.0 * M_PI - angle : angle;
+}
+
+/// Angle in [0, 2pi) from its cosine, mirrored when @p is_negative_side.
+[[deprecated(
+    "use full_turn_angle(cosine, HalfTurn); will be removed by 2027-03-01")]]
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+inline double full_turn_angle(double cosine, bool is_negative_side) {
+    return full_turn_angle(
+        cosine, is_negative_side ? HalfTurn::SECOND : HalfTurn::FIRST);
 }
 
 /// Eccentricity vector and the angles measured from it and from the node.
@@ -130,15 +145,16 @@ inline OrbitOrientation orientation_of(const StateVector& sv, const Vec3& h,
     const Vec3 N = Vec3(0, 0, 1).cross(h);  // node vector
     const double Nabs = N.norm();
     const double e = ecc.norm();
-    const bool has_node = Nabs > NODE_THRESHOLD;
-    const bool is_eccentric = e > CIRCULAR_THRESHOLD;
     OrbitOrientation o;
-    if (has_node) o.Omega = full_turn_angle(N.x / Nabs, N.y < 0);
-    if (has_node && is_eccentric)
-        o.omega = full_turn_angle(N.dot(ecc) / (Nabs * e), ecc.z < 0);
-    if (is_eccentric)
+    if (Nabs > NODE_THRESHOLD) {
+        o.Omega = full_turn_angle(N.x / Nabs, half_turn_of(N.y));
+        if (e > CIRCULAR_THRESHOLD)
+            o.omega =
+                full_turn_angle(N.dot(ecc) / (Nabs * e), half_turn_of(ecc.z));
+    }
+    if (e > CIRCULAR_THRESHOLD)
         o.f = full_turn_angle(ecc.dot(sv.pos) / (e * sv.pos.norm()),
-                              sv.pos.dot(sv.vel) < 0);
+                              half_turn_of(sv.pos.dot(sv.vel)));
     return o;
 }
 
@@ -150,22 +166,30 @@ inline double mean_from_true_anomaly(double f, double e) {
     return E - e * std::sin(E);
 }
 
+/// Eccentricity vector of the orbit through @p sv.
+inline Vec3 eccentricity_vector(const StateVector& sv) {
+    const Vec3& r = sv.pos;
+    const Vec3& v = sv.vel;
+    const double vv = v.norm();
+    return (r * (vv * vv - GM_SUN / r.norm()) - v * (r.dot(v))) / GM_SUN;
+}
+
+/// Energy per unit mass of the orbit through @p sv.
+inline double specific_energy(const StateVector& sv) {
+    const double vv = sv.vel.norm();
+    return vv * vv / 2.0 - GM_SUN / sv.pos.norm();
+}
+
 // ─────────────────────────────────────────────────────────────
 //  State vector → Keplerian elements  (two-body, heliocentric)
 // ─────────────────────────────────────────────────────────────
 inline OrbitalElements state_to_elements(const StateVector& sv) {
-    const Vec3& r = sv.pos;
-    const Vec3& v = sv.vel;
-    double rv = r.norm();
-    double vv = v.norm();
-    Vec3 h = r.cross(v);  // angular momentum
-    double mu = GM_SUN;
-    Vec3 ecc = (r * (vv * vv - mu / rv) - v * (r.dot(v))) / mu;
-    double xi = vv * vv / 2.0 - mu / rv;  // specific energy
+    const Vec3 h = sv.pos.cross(sv.vel);  // angular momentum
+    const Vec3 ecc = eccentricity_vector(sv);
     const OrbitOrientation o = orientation_of(sv, h, ecc);
 
     OrbitalElements el;
-    el.a = -mu / 2.0 / xi;
+    el.a = -GM_SUN / 2.0 / specific_energy(sv);
     el.e = ecc.norm();
     el.i = clamped_acos(h.z / h.norm());
     el.Omega = o.Omega;

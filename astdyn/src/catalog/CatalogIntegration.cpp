@@ -52,6 +52,17 @@ SkyTrack segment_samples(const SkyTrack& track, double seg_start,
     return pts;
 }
 
+/// Segment from @p start_jd to @p end_jd through the samples @p points.
+ChebyshevSegment segment_through(const SkyTrack& points, double start_jd,
+                                 double end_jd, int degree) {
+    ChebyshevSegment seg;
+    seg.t_start = start_jd;
+    seg.t_end = end_jd;
+    seg.ra_coeffs = cheby_fit(points.jd, points.ra_deg, degree);
+    seg.dec_coeffs = cheby_fit(points.jd, points.dec_deg, degree);
+    return seg;
+}
+
 std::vector<ChebyshevSegment> track_segments(const SkyTrack& track,
                                              const OrbitQueryWindow& window) {
     std::vector<ChebyshevSegment> segments;
@@ -60,19 +71,19 @@ std::vector<ChebyshevSegment> track_segments(const SkyTrack& track,
     while (seg_start < jd1) {
         double seg_end = std::min(seg_start + window.segment_days, jd1);
         const SkyTrack pts = segment_samples(track, seg_start, seg_end);
-        if (pts.jd.size() >= MIN_SEGMENT_SAMPLES) {
-            ChebyshevSegment seg;
-            seg.t_start = seg_start;
-            seg.t_end = seg_end;
-            seg.ra_coeffs =
-                cheby_fit(pts.jd, pts.ra_deg, window.chebyshev_degree);
-            seg.dec_coeffs =
-                cheby_fit(pts.jd, pts.dec_deg, window.chebyshev_degree);
-            segments.push_back(std::move(seg));
-        }
+        if (pts.jd.size() >= MIN_SEGMENT_SAMPLES)
+            segments.push_back(segment_through(pts, seg_start, seg_end,
+                                               window.chebyshev_degree));
         seg_start = seg_end;
     }
     return segments;
+}
+
+/// Moves @p star to its place at @p epoch.
+static void move_to_epoch(Star& star, const time::EpochTDB& epoch) {
+    const auto sky = star.predict_at(epoch);
+    star.ra = sky.ra();
+    star.dec = sky.dec();
 }
 
 }  // namespace
@@ -119,15 +130,11 @@ std::vector<Star> find_occultation_candidates(const GaiaDR3Catalog& catalog,
                                               const GcrfStates& body_states,
                                               const GcrfStates& earth_states,
                                               const OrbitQueryWindow& window) {
-    OrbitQuery oq = make_orbit_query(body_states, earth_states, window);
-    std::vector<Star> candidates = catalog.query_orbit(oq);
-    time::EpochTDB mid_epoch = time::EpochTDB::from_jd(
+    std::vector<Star> candidates = catalog.query_orbit(
+        make_orbit_query(body_states, earth_states, window));
+    const time::EpochTDB mid_epoch = time::EpochTDB::from_jd(
         (window.t_start.jd() + window.t_end.jd()) / 2.0);
-    for (auto& star : candidates) {
-        auto sky = star.predict_at(mid_epoch);
-        star.ra = sky.ra();
-        star.dec = sky.dec();
-    }
+    for (auto& star : candidates) move_to_epoch(star, mid_epoch);
     return candidates;
 }
 

@@ -15,6 +15,7 @@
 #include "CatalogDebiasingConstants.hpp"
 #include "astdyn/core/Constants.hpp"
 #include "astdyn/observations/HealpixRing.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 namespace astdyn::observations {
 
@@ -81,12 +82,21 @@ void JplCatalogDebiasing::verify(const std::string& path) const {
         throw std::runtime_error("tabella di debiasing non valida: " + path);
 }
 
+namespace {
+
+/// The tables already read, by path.
+struct ReadTables {
+    std::mutex guard;
+    std::map<std::string, std::unique_ptr<JplCatalogDebiasing>> by_path;
+};
+
+}  // namespace
+
 const JplCatalogDebiasing& JplCatalogDebiasing::cached(
     const std::string& path) {
-    static std::mutex guard;
-    static std::map<std::string, std::unique_ptr<JplCatalogDebiasing>> tables;
-    const std::lock_guard<std::mutex> lock(guard);
-    auto& table = tables[path];
+    auto& tables = core::process_wide<ReadTables>();
+    const std::lock_guard<std::mutex> lock(tables.guard);
+    auto& table = tables.by_path[path];
     if (!table) table = std::make_unique<JplCatalogDebiasing>(read(path));
     return *table;
 }
@@ -95,9 +105,10 @@ std::optional<CatalogCorrection> JplCatalogDebiasing::correction(
     char letter, double ra_rad, double dec_rad, double mjd) const {
     const auto column = letters_.find(letter);
     if (letter == ' ' || column == std::string::npos) return std::nullopt;
-    const std::size_t pixel = healpix::ring_pixel(nside_, ra_rad, dec_rad);
-    const float* v =
-        &values_[(pixel * letters_.size() + column) * VALUES_PER_CATALOG];
+    const float* v = &values_[(healpix::ring_pixel(nside_, ra_rad, dec_rad) *
+                                   letters_.size() +
+                               column) *
+                              VALUES_PER_CATALOG];
     const double years = years_from_j2000(mjd);
     return CatalogCorrection{
         v[RA_OFFSET] + years * v[RA_DRIFT] / MAS_PER_ARCSEC,

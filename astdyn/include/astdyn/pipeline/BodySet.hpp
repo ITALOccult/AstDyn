@@ -35,8 +35,8 @@ using CartesianState = physics::CartesianStateTyped<core::ECLIPJ2000>;
 /// Orbit of a satellite around its primary (km, degrees, days).
 using MutualOrbit = astrometry::OrbitingChebyshevEphemeris::OrbitaMutua;
 
-/// What the later phases know about one body of the set.
-struct PreparedBody {
+/// Name, size and orbit of a body.
+struct BodyOrbit {
     std::string id;
     AsteroidPhysics physics;
     std::optional<KeplerianElements>
@@ -45,9 +45,38 @@ struct PreparedBody {
         initial_state;  ///< state at the elements' epoch
     std::optional<astdyn::Matrix6d>
         covariance_au_day;  ///< at initial_state's epoch
+};
+
+/// What the later phases know about one body of the set.
+struct PreparedBody : BodyOrbit {
     std::string orbit_source = DEFAULT_ORBIT_SOURCE;  ///< named in the outputs
     bool is_gaia_fpr_missing = false;  ///< see LoadedOrbit
     astrometry::OrbitUsed fit;         ///< see LoadedOrbit
+};
+
+/** @brief The bodies prepared for the search and their ephemerides. */
+class BodyRegistry {
+public:
+    BodyRegistry(const AstDynConfig& engine_config, const TimeWindow& window);
+
+    /// Identifiers in the order the bodies were added.
+    [[nodiscard]] const std::vector<std::string>& ids() const { return ids_; }
+    /// The body @p id, or nullptr.
+    [[nodiscard]] const PreparedBody* find(const std::string& id) const;
+    [[nodiscard]] bool has_any_covariance() const;
+    [[nodiscard]] const TimeWindow& window() const { return window_; }
+    /// The Chebyshev ephemerides, as OccultationLogic wants them.
+    [[nodiscard]] astrometry::ChebyshevEphemerisManager& ephemerides() {
+        return ephemerides_;
+    }
+
+protected:
+    void remember(PreparedBody body);
+
+    TimeWindow window_;
+    astrometry::ChebyshevEphemerisManager ephemerides_;
+    std::vector<std::string> ids_;
+    std::map<std::string, PreparedBody> bodies_;
 };
 
 /**
@@ -56,9 +85,9 @@ struct PreparedBody {
  * Adding a body computes its Chebyshev ephemeris over the window, which is
  * the expensive step (a numerical integration per asteroid).
  */
-class BodySet {
+class BodySet : public BodyRegistry {
 public:
-    BodySet(const AstDynConfig& engine_config, const TimeWindow& window);
+    using BodyRegistry::BodyRegistry;
 
     /// Integrates @p orbit over the window. @throws std::exception if the
     /// propagation fails.
@@ -79,24 +108,7 @@ public:
                        const MutualOrbit& orbit,
                        const AsteroidPhysics& physics);
 
-    /// Identifiers in the order the bodies were added.
-    [[nodiscard]] const std::vector<std::string>& ids() const { return ids_; }
-    /// The body @p id, or nullptr.
-    [[nodiscard]] const PreparedBody* find(const std::string& id) const;
-    [[nodiscard]] bool has_any_covariance() const;
-    [[nodiscard]] const TimeWindow& window() const { return window_; }
-    /// The Chebyshev ephemerides, as OccultationLogic wants them.
-    [[nodiscard]] astrometry::ChebyshevEphemerisManager& ephemerides() {
-        return ephemerides_;
-    }
-
 private:
-    void remember(PreparedBody body);
-
-    TimeWindow window_;
-    astrometry::ChebyshevEphemerisManager ephemerides_;
-    std::vector<std::string> ids_;
-    std::map<std::string, PreparedBody> bodies_;
     std::vector<std::shared_ptr<io::SPKReader>> kernels_;
 };
 

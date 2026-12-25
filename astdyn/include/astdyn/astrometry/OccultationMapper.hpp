@@ -28,10 +28,8 @@ struct TimeMarker {
     std::string label;
 };
 
-/**
- * @brief Representation of a predicted occultation path on a map.
- */
-struct OccultationPath {
+/// Centre line and limits of a shadow on the ground.
+struct ShadowLimitLines {
     std::vector<GeoPoint> center_line;   ///< Path of the shadow center
     std::vector<GeoPoint> shadow_north;  ///< Northern shadow boundary
     std::vector<GeoPoint> shadow_south;  ///< Southern shadow boundary
@@ -39,6 +37,12 @@ struct OccultationPath {
         sigma1_north;  ///< Northern 1-sigma boundary (shadow + uncertainty)
     std::vector<GeoPoint>
         sigma1_south;  ///< Southern 1-sigma boundary (shadow + uncertainty)
+};
+
+/**
+ * @brief Representation of a predicted occultation path on a map.
+ */
+struct OccultationPath : ShadowLimitLines {
     std::vector<TimeMarker> markers;  ///< Time markers (TCA, +/- sigma)
     physics::Distance shadow_width;   ///< Width of the asteroid shadow
     /// Instant of closest approach: the day/night terminator of the map is
@@ -148,7 +152,7 @@ public:
     static bool export_global_svg(
         const MapLayers& layers, const std::string& filename,
         std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
-        const GlobalMapView& view = {});
+        const GlobalMapView& view = GlobalMapView{});
 
     /**
      * @brief Generates a KML file for Google Earth.
@@ -176,7 +180,7 @@ public:
     static PathVisibility assess_visibility(
         const OccultationParameters& params, const SkyDirection& star,
         std::shared_ptr<astdyn::ephemeris::PlanetaryEphemeris> ephem,
-        const VisibilityLimits& limits = {});
+        const VisibilityLimits& limits = VisibilityLimits{});
 };
 
 }  // namespace astdyn::astrometry

@@ -26,11 +26,11 @@ int ObservationManager::load_rwo(const std::string& filename) {
     return static_cast<int>(new_obs.size());
 }
 
-void ObservationManager::add(const OpticalObservation& obs) {
+void ObservationStore::add(const OpticalObservation& obs) {
     observations_.push_back(obs);
 }
 
-void ObservationManager::sort_by_time() {
+void ObservationStore::sort_by_time() {
     std::sort(observations_.begin(), observations_.end(),
               [](const OpticalObservation& a, const OpticalObservation& b) {
                   return a.time.mjd() < b.time.mjd();

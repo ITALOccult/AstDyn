@@ -16,6 +16,24 @@ void drop_stars(std::vector<GaiaStar>& stars, Rejected is_rejected) {
                 stars.end());
 }
 
+/// Adds the time from its construction to its destruction to the counters.
+class QueryTimer {
+public:
+    explicit QueryTimer(UnifiedQueryCounters& counters)
+        : counters_(counters), start_(Clock::now()) {}
+    ~QueryTimer() {
+        using std::chrono::milliseconds;
+        const auto elapsed =
+            std::chrono::duration_cast<milliseconds>(Clock::now() - start_);
+        counters_.add_time(elapsed.count());
+    }
+
+private:
+    using Clock = std::chrono::high_resolution_clock;
+    UnifiedQueryCounters& counters_;
+    Clock::time_point start_;
+};
+
 }  // namespace
 
 void UnifiedQueryCounters::add_time(double duration_ms) {
@@ -43,8 +61,7 @@ std::vector<GaiaStar> UnifiedCatalogState::filtered_cone(
 }
 
 std::vector<GaiaStar> UnifiedCatalogState::cone(const QueryParams& params) {
-    using std::chrono::milliseconds;
-    auto start_time = std::chrono::high_resolution_clock::now();
+    const QueryTimer timer(counters);
     counters.total_queries++;
     std::vector<GaiaStar> stars;
     try {
@@ -52,10 +69,7 @@ std::vector<GaiaStar> UnifiedCatalogState::cone(const QueryParams& params) {
     } catch (const std::exception& error) {
         std::cerr << "Query failed: " << error.what() << std::endl;
     }
-    auto duration = std::chrono::duration_cast<milliseconds>(
-        std::chrono::high_resolution_clock::now() - start_time);
-    double duration_ms = duration.count();
-    counters.add_time(duration_ms);
+
     counters.total_stars_returned += stars.size();
     return stars;
 }
@@ -70,10 +84,8 @@ std::optional<GaiaStar> UnifiedCatalogState::star_by_source_id(
 
 std::optional<GaiaStar> UnifiedCatalogState::star_by_designation(
     unified::Designation kind, const std::string& text) const {
-    bool is_sqlite = config.catalog_type ==
-                         GaiaCatalogConfig::CatalogType::SQLITE_DR3 &&
-                     backends.sqlite;
-    if (is_sqlite) {
+    if (config.catalog_type == GaiaCatalogConfig::CatalogType::SQLITE_DR3 &&
+        backends.sqlite) {
         auto star = backends.sqlite->queryByDesignation(
             unified::designation_key(kind), text);
         if (star) return star;

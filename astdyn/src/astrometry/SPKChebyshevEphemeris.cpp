@@ -11,10 +11,7 @@ namespace astdyn::astrometry {
 SPKChebyshevEphemeris::SPKChebyshevEphemeris(int naif_id, io::SPKReader& reader,
                                              const ChebyshevWindow& window,
                                              const AstDynConfig& config)
-    : start_epoch_(window.start), end_epoch_(window.end) {
-    jd_start_ = window.start.jd();
-    jd_end_ = window.end.jd();
-
+    : ChebyshevSegmentSeries(window) {
     // Daily segments centred on midnight, one day long, until the window end
     // is covered: the last one must reach jd_end_, or a search that walks
     // the window segment by segment never gets there.
@@ -32,17 +29,6 @@ double SPKChebyshevEphemeris::first_segment_start() const {
     using constants::JD_MIDNIGHT_OFFSET;
     return std::floor(jd_start_ - JD_MIDNIGHT_OFFSET) + JD_MIDNIGHT_OFFSET -
            DAILY_SEGMENT_HALF_SPAN_DAYS;
-}
-
-std::tuple<double, double, double> SPKChebyshevEphemeris::evaluate(
-    time::EpochTDB epoch) const {
-    return get_segment(epoch).evaluate_all(epoch.jd());
-}
-
-std::pair<std::tuple<double, double, double>,
-          std::tuple<double, double, double>>
-SPKChebyshevEphemeris::evaluate_full(time::EpochTDB epoch) const {
-    return get_segment(epoch).evaluate_full(epoch.jd());
 }
 
 const catalog::ChebyshevSegment& SPKChebyshevEphemeris::get_segment(

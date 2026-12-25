@@ -28,16 +28,20 @@ public:
      */
     static size_t getLoadedStarsCount() { return loaded_stars_count_; }
 
-    /**
-     * @brief Get statistics about loaded catalog
-     */
-    struct CatalogStats {
+    /// How many stars have each designation.
+    struct DesignationStats {
         size_t total_stars = 0;
         size_t stars_with_hr = 0;
         size_t stars_with_hd = 0;
         size_t stars_with_hip = 0;
         size_t stars_with_flamsteed = 0;
         size_t stars_with_bayer = 0;
+    };
+
+    /**
+     * @brief Get statistics about loaded catalog
+     */
+    struct CatalogStats : DesignationStats {
         size_t stars_with_proper_names = 0;
         size_t exoplanet_host_stars = 0;
     };

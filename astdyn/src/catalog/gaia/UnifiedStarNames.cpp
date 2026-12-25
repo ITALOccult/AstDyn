@@ -33,8 +33,7 @@ std::string common_names_path() {
          "astdyn/data/common_star_names.csv"});
 }
 
-using Finder = std::optional<uint64_t> (CommonStarNames::*)(
-    const std::string&) const;
+using Finder = decltype(&CommonStarNames::findByName);
 
 Finder finder_of(Designation kind) {
     switch (kind) {

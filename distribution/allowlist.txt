@@ -894,3 +894,12 @@ astdyn/tests/test_spk_chebyshev.cpp
 astdyn/tests/test_unified_compressed_v1.cpp
 astdyn/tests/test_unified_corridor_seam.cpp
 astdyn/tests/test_unified_statistics.cpp
+astdyn/include/astdyn/astrometry/ChebyshevSegmentSeries.hpp
+astdyn/include/astdyn/core/Instantiation.hpp
+astdyn/include/astdyn/core/MemberPointer.hpp
+astdyn/include/astdyn/core/NonCopyable.hpp
+astdyn/include/astdyn/core/ProcessWide.hpp
+astdyn/include/astdyn/core/Switch.hpp
+astdyn/include/astdyn/math/CosSin.hpp
+astdyn/include/astdyn/math/Haversine.hpp
+astdyn/include/astdyn/orbit_determination/DifferentialCorrectorModel.hpp

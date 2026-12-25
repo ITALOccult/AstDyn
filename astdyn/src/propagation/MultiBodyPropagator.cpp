@@ -37,6 +37,34 @@ Eigen::Vector3d relativistic_correction_1pn(const Eigen::Vector3d& r_au,
            (term1 * r_au + term2 * v_au_d);
 }
 
+/// @p r divided by the cube of its length.
+static Eigen::Vector3d over_cube(const Eigen::Vector3d& r) {
+    const double r_norm = r.norm();
+    return r / (r_norm * r_norm * r_norm);
+}
+
+/// State vectors [AU, AU/day] of @p states, one after the other.
+static Eigen::VectorXd stacked_state(
+    const std::vector<MultiBodyState>& states) {
+    Eigen::VectorXd y(states.size() * STATE_SIZE);
+    for (size_t i = 0; i < states.size(); ++i)
+        y.segment<STATE_SIZE>(i * STATE_SIZE) =
+            state_vector_au(states[i].position, states[i].velocity);
+    return y;
+}
+
+/// The bodies of @p initial_states at the state vectors stacked in @p y.
+static std::vector<MultiBodyState> unstacked_states(
+    const std::vector<MultiBodyState>& initial_states,
+    const Eigen::VectorXd& y) {
+    std::vector<MultiBodyState> results;
+    results.reserve(initial_states.size());
+    for (size_t i = 0; i < initial_states.size(); ++i)
+        results.push_back(body_state_from_au(
+            initial_states[i], y.segment<STATE_SIZE>(i * STATE_SIZE)));
+    return results;
+}
+
 }  // namespace
 
 MultiBodyPropagator::MultiBodyPropagator(
@@ -68,8 +96,8 @@ void MultiBodyPropagator::Dynamics::add_mutual(
     math::CompensatedSum& acc) const {
     for (size_t j = 0; j < n_bodies; ++j) {
         if (i == j) continue;
-        const Eigen::Vector3d r2 = y.segment<SPACE_DIMENSIONS>(j * STATE_SIZE);
-        const Eigen::Vector3d dist = r1 - r2;
+        const Eigen::Vector3d dist =
+            r1 - y.segment<SPACE_DIMENSIONS>(j * STATE_SIZE);
         const double d_norm = dist.norm();
         if (d_norm > MIN_BODY_SEPARATION_AU)
             acc.add(-gms[j] * dist / (d_norm * d_norm * d_norm));
@@ -79,16 +107,9 @@ void MultiBodyPropagator::Dynamics::add_mutual(
 void MultiBodyPropagator::Dynamics::add_planetary(
     const Eigen::Vector3d& r1, const std::vector<Eigen::Vector3d>& planet_pos,
     math::CompensatedSum& acc) const {
-    for (size_t p = 0; p < planet_pos.size(); ++p) {
-        const double gm_p =
-            ephemeris::PlanetaryEphemeris::planet_gm(kPerturbingBodies[p]);
-        const Eigen::Vector3d rp = planet_pos[p];
-        const Eigen::Vector3d r1p = r1 - rp;
-        const double r1p_norm = r1p.norm();
-        const double rp_norm = rp.norm();
-        acc.add(gm_p * (-r1p / (r1p_norm * r1p_norm * r1p_norm) -
-                        rp / (rp_norm * rp_norm * rp_norm)));
-    }
+    for (size_t p = 0; p < planet_pos.size(); ++p)
+        acc.add(ephemeris::PlanetaryEphemeris::planet_gm(kPerturbingBodies[p]) *
+                (-over_cube(r1 - planet_pos[p]) - over_cube(planet_pos[p])));
 }
 
 Eigen::Vector3d MultiBodyPropagator::Dynamics::acceleration(
@@ -131,25 +152,16 @@ std::vector<MultiBodyState> MultiBodyPropagator::propagate(
     const std::vector<MultiBodyState>& initial_states,
     time::EpochTDB start_time, time::EpochTDB target_time) {
     if (initial_states.empty()) return {};
-    const size_t n_bodies = initial_states.size();
-    Eigen::VectorXd y0(n_bodies * STATE_SIZE);
-    Dynamics dynamics{constants::GMS, {}, n_bodies, start_time, ephemeris_};
-    dynamics.gms.reserve(n_bodies);
-    for (size_t i = 0; i < n_bodies; ++i) {
-        y0.segment<STATE_SIZE>(i * STATE_SIZE) = state_vector_au(
-            initial_states[i].position, initial_states[i].velocity);
-        dynamics.gms.push_back(initial_states[i].gm.to_au3_d2());
-    }
+    Dynamics dynamics{
+        constants::GMS, {}, initial_states.size(), start_time, ephemeris_};
+    for (const auto& body : initial_states)
+        dynamics.gms.push_back(body.gm.to_au3_d2());
     const double tf_sec =
         (target_time.mjd() - start_time.mjd()) * constants::SECONDS_PER_DAY;
-    const Eigen::VectorXd yf =
-        integrator_->integrate(dynamics, y0, 0.0, tf_sec);
-    std::vector<MultiBodyState> results;
-    results.reserve(n_bodies);
-    for (size_t i = 0; i < n_bodies; ++i)
-        results.push_back(body_state_from_au(
-            initial_states[i], yf.segment<STATE_SIZE>(i * STATE_SIZE)));
-    return results;
+    return unstacked_states(
+        initial_states,
+        integrator_->integrate(dynamics, stacked_state(initial_states), 0.0,
+                               tf_sec));
 }
 
 }  // namespace astdyn::propagation
