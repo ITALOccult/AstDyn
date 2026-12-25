@@ -19,9 +19,11 @@ public:
         std::vector<OpticalObservation> out;
         for (const auto& obs : observations::RWOReader::readFile(filepath)) {
             if (max_count != 0 && out.size() >= max_count) break;
-            out.push_back({obs.object_designation, obs.time, obs.ra.to_rad(),
-                           obs.dec.to_rad(), obs.magnitude.value_or(0.0),
-                           obs.observatory_code, obs.sigma_ra.to_arcsec(),
+            out.push_back({{obs.object_designation, obs.time, obs.ra.to_rad(),
+                            obs.dec.to_rad()},
+                           obs.magnitude.value_or(0.0),
+                           obs.observatory_code,
+                           obs.sigma_ra.to_arcsec(),
                            obs.sigma_dec.to_arcsec()});
         }
         return out;

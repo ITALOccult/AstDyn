@@ -16,9 +16,11 @@ void BodySet::add_asteroid(const std::string& id, const LoadedOrbit& orbit,
     const auto own_config = with_nongrav(ephemerides_.config(), orbit.nongrav);
     ephemerides_.add_asteroid(id, orbit.elements,
                               {window_.start, window_.end}, &own_config);
-    PreparedBody body{id, physics, orbit.elements, std::nullopt,
-                      orbit.covariance_au_day, orbit.source,
-                      orbit.is_gaia_fpr_missing, orbit.fit};
+    PreparedBody body{
+        {id, physics, orbit.elements, std::nullopt, orbit.covariance_au_day},
+        orbit.source,
+        orbit.is_gaia_fpr_missing,
+        orbit.fit};
     body.initial_state = propagation::keplerian_to_cartesian(orbit.elements);
     remember(std::move(body));
 }
@@ -30,7 +32,7 @@ void BodySet::add_spk_body(const std::string& id, int naif_id,
                                  {window_.start, window_.end});
     kernels_.push_back(std::move(kernel));
     remember(
-        PreparedBody{id, physics, std::nullopt, std::nullopt, std::nullopt});
+        PreparedBody{{id, physics, std::nullopt, std::nullopt, std::nullopt}});
 }
 
 void BodySet::add_satellite(const std::string& id,
@@ -48,7 +50,7 @@ void BodySet::add_satellite(const std::string& id,
     ephemerides_.add_orbiting_body(id, *primary->elements, orbit,
                                    {window_.start, window_.end});
     remember(
-        PreparedBody{id, physics, std::nullopt, std::nullopt, std::nullopt});
+        PreparedBody{{id, physics, std::nullopt, std::nullopt, std::nullopt}});
 }
 
 const PreparedBody* BodyRegistry::find(const std::string& id) const {

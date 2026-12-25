@@ -42,10 +42,12 @@ struct PlanetLongitudes : InnerPlanetLongitudes {
 };
 
 PlanetLongitudes planet_longitudes(double t) {
-    return {linear_rad(t, MERCURY_LONGITUDE), linear_rad(t, VENUS_LONGITUDE),
-            linear_rad(t, EARTH_LONGITUDE),   linear_rad(t, MARS_LONGITUDE),
-            linear_rad(t, JUPITER_LONGITUDE), linear_rad(t, SATURN_LONGITUDE),
-            linear_rad(t, URANUS_LONGITUDE),  linear_rad(t, NEPTUNE_LONGITUDE)};
+    return {{linear_rad(t, MERCURY_LONGITUDE), linear_rad(t, VENUS_LONGITUDE),
+             linear_rad(t, EARTH_LONGITUDE), linear_rad(t, MARS_LONGITUDE)},
+            linear_rad(t, JUPITER_LONGITUDE),
+            linear_rad(t, SATURN_LONGITUDE),
+            linear_rad(t, URANUS_LONGITUDE),
+            linear_rad(t, NEPTUNE_LONGITUDE)};
 }
 
 /// Fundamental arguments of the luni-solar series [rad].

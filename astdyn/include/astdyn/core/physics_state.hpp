@@ -169,9 +169,7 @@ struct KeplerianStateTyped : KeplerianShapeAtEpoch {
         time::EpochTDB t, const TraditionalElements& elements,
         GravitationalParameter gm_val = GravitationalParameter::sun()) {
         return KeplerianStateTyped{
-            t,
-            Distance::from_au(elements.a_au),
-            elements.e,
+            {t, Distance::from_au(elements.a_au), elements.e},
             astrometry::Angle::from_deg(elements.i_deg),
             astrometry::Angle::from_deg(elements.node_deg),
             astrometry::Angle::from_deg(elements.omega_deg),

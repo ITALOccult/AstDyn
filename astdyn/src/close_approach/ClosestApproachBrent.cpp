@@ -77,10 +77,7 @@ void choose_step(BrentState& st, double xm, double tol1) {
 
 double brent_root(const std::function<double(double)>& f, Bracket bracket,
                   double tol) {
-    BrentState st{bracket.ja,
-                  bracket.fa,
-                  bracket.jb,
-                  bracket.fb,
+    BrentState st{{bracket.ja, bracket.fa, bracket.jb, bracket.fb},
                   bracket.ja,
                   bracket.fa,
                   bracket.jb - bracket.ja,

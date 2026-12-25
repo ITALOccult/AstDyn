@@ -25,8 +25,8 @@ struct PredictedEvent : PredictedCandidate {
 
 PredictedEvent predicted_event(const Candidate& candidate,
                                const BodySet& bodies, Session& session) {
-    PredictedEvent event{candidate, AsteroidPhysics{}, KeplerianElements{},
-                         ShadowPath{}};
+    PredictedEvent event{
+        {candidate, AsteroidPhysics{}, KeplerianElements{}, ShadowPath{}}};
     event.physics.diameter_km = kDefaultAsteroidDiameterKm;
     if (const PreparedBody* body = bodies.find(candidate.asteroid_id)) {
         event.physics = body->physics;

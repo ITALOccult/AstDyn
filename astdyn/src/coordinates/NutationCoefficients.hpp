@@ -53,7 +53,15 @@ struct CioTerm {
     double s, c;
 };
 
+// The rows are copied from ERFA as they are, without the inner braces.
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wmissing-braces"
+#endif
 #include "iau2000a_tables.inc"
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 inline constexpr std::size_t LUNI_SOLAR_TERM_COUNT = 678;
 inline constexpr std::size_t PLANETARY_TERM_COUNT = 687;
