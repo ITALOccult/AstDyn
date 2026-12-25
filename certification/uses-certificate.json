@@ -17836,7 +17836,8 @@
                   "threshold": false,
                   "operator": "==",
                   "line": 267,
-                  "suppressed": true
+                  "suppressed": true,
+                  "deprecated_until": "2027-03-01"
                 }
               ],
               "score": 100,
@@ -18072,7 +18073,8 @@
                   "threshold": false,
                   "operator": "==",
                   "line": 317,
-                  "suppressed": true
+                  "suppressed": true,
+                  "deprecated_until": "2027-03-01"
                 }
               ],
               "score": 98,
@@ -131121,7 +131123,8 @@
               "threshold": false,
               "operator": "==",
               "line": 83,
-              "suppressed": true
+              "suppressed": true,
+              "deprecated_until": "2027-03-01"
             }
           ],
           "score": 100,
@@ -131712,7 +131715,8 @@
               "threshold": false,
               "operator": "==",
               "line": 225,
-              "suppressed": true
+              "suppressed": true,
+              "deprecated_until": "2027-03-01"
             }
           ],
           "score": 100,
@@ -131761,7 +131765,8 @@
               "threshold": false,
               "operator": "==",
               "line": 230,
-              "suppressed": true
+              "suppressed": true,
+              "deprecated_until": "2027-03-01"
             }
           ],
           "score": 100,
@@ -131810,7 +131815,8 @@
               "threshold": false,
               "operator": "==",
               "line": 235,
-              "suppressed": true
+              "suppressed": true,
+              "deprecated_until": "2027-03-01"
             }
           ],
           "score": 100,
@@ -161442,7 +161448,7 @@
         1,
         140
       ],
-      "sha256": "edd6562d53da3616eed5998a11f8e62d3a3065d0def5b502e30597d47217cd80",
+      "sha256": "cebe2e12994586be13dea684359ddd10432d0c0b597a8fe343b5702655e57514",
       "metrics": {
         "length_lines": 140,
         "max_line_width": 80,
@@ -161455,7 +161461,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "1786-9ED8-8A96-C9A6",
+      "stamp": "61D0-4F8C-8F3C-EEFE",
       "children": [
         {
           "kind": "class",
@@ -161497,14 +161503,14 @@
         },
         {
           "kind": "class",
-          "name": "astdyn::math::LambertSolver::Geometry",
+          "name": "astdyn::math::LambertIteration::Geometry",
           "path": "astdyn/src/math/LambertSolver.cpp",
           "language": "cpp",
           "lines": [
             26,
             31
           ],
-          "sha256": "3c284dd29c21967981aa4c49e9352334ce94521097b480b45f9b8f757dabf891",
+          "sha256": "8c2ce712fc94c1904cae9c2ac8350f4bbf3f0f02487e617aca8952f5827cca19",
           "metrics": {
             "field_count": 5,
             "method_count": 0,
@@ -161530,19 +161536,19 @@
           "score": 98,
           "level": "gold",
           "certified": true,
-          "stamp": "B523-DB1A-4137-2E5E",
+          "stamp": "D101-6CDB-05A3-E8EE",
           "children": []
         },
         {
           "kind": "class",
-          "name": "astdyn::math::LambertSolver::PsiBracket",
+          "name": "astdyn::math::LambertIteration::PsiBracket",
           "path": "astdyn/src/math/LambertSolver.cpp",
           "language": "cpp",
           "lines": [
             34,
             36
           ],
-          "sha256": "e28ebd54d081734a9d5778c81ff3fbd8a7ec73d8e5ac97be4fe271fdb9c2fa8f",
+          "sha256": "29a0b124f823619c824a0a72d725703ea50ff6c2e209edf041d28eadc9f56b15",
           "metrics": {
             "field_count": 3,
             "method_count": 0,
@@ -161568,7 +161574,7 @@
           "score": 98,
           "level": "gold",
           "certified": true,
-          "stamp": "CCF2-32CA-A1DD-46F7",
+          "stamp": "DF32-4A94-5E27-61EE",
           "children": []
         },
         {
@@ -237871,5 +237877,49 @@
       "children": []
     }
   ],
-  "certificate_id": "952D-3E42-A444-5BC0"
+  "deprecated": [
+    {
+      "path": "astdyn/include/astdyn/catalog/gaia/types.h",
+      "kind": "function",
+      "name": "ioc::gaia::CorridorQueryParams::isValid",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    },
+    {
+      "path": "astdyn/include/astdyn/catalog/gaia/types.h",
+      "kind": "function",
+      "name": "ioc::gaia::OrbitQueryParams::isValid",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    },
+    {
+      "path": "astdyn/src/catalog/gaia/types.cpp",
+      "kind": "function",
+      "name": "ioc::gaia::GaiaStar::isValid",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    },
+    {
+      "path": "astdyn/src/catalog/gaia/types.cpp",
+      "kind": "function",
+      "name": "ioc::gaia::isValidCoordinate",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    },
+    {
+      "path": "astdyn/src/catalog/gaia/types.cpp",
+      "kind": "function",
+      "name": "ioc::gaia::isValidQueryParams",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    },
+    {
+      "path": "astdyn/src/catalog/gaia/types.cpp",
+      "kind": "function",
+      "name": "ioc::gaia::isValidBoxRegion",
+      "rule": "CTF-011",
+      "until": "2027-03-01"
+    }
+  ],
+  "certificate_id": "63AA-CF59-8DA3-6ACF"
 }

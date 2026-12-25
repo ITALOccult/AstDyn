@@ -23,7 +23,7 @@ struct LambertSolver::Transfer {
 };
 
 /// Canonical (AU, day) quantities of the transfer.
-struct LambertSolver::Geometry {
+struct LambertIteration::Geometry {
     double r1_au, r2_au;
     double A;
     double mu_au;
@@ -31,7 +31,7 @@ struct LambertSolver::Geometry {
 };
 
 /// Current psi and its bisection bracket.
-struct LambertSolver::PsiBracket {
+struct LambertIteration::PsiBracket {
     double psi, up, low;
 };
 
