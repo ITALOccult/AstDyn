@@ -102,7 +102,7 @@ inline std::vector<CloseApproach> scan_close_approaches(
 /// Close approaches of the orbit @p el to a planet within @p window.
 inline std::vector<CloseApproach> find_close_approaches(
     const OrbitalElements& el, const CloseApproachWindow& window,
-    const CloseApproachOptions& opt = {}) {
+    const CloseApproachOptions& opt = CloseApproachOptions{}) {
     return scan_close_approaches({elements_to_state(el, el.epoch),
                                   opt.planet_id, opt.alert_dist, opt.iopt},
                                  window);

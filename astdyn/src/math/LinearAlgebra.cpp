@@ -117,24 +117,30 @@ EigenDecomposition eigen_general(const MatrixXd& matrix) {
     return result;
 }
 
+namespace {
+
+/// Rayleigh quotient of the unit vector @p v and its next iterate.
+static std::pair<double, VectorXd> power_step(const MatrixXd& matrix,
+                                              const VectorXd& v) {
+    VectorXd next = matrix * v;
+    const double eigenvalue = v.dot(next);
+    next.normalize();
+    return {eigenvalue, next};
+}
+
+}  // namespace
+
 std::optional<std::pair<double, VectorXd>> power_iteration(
     const MatrixXd& matrix, int max_iterations, double tolerance) {
     if (matrix.rows() != matrix.cols()) {
         return std::nullopt;
     }
-    int n = matrix.rows();
-    VectorXd v = VectorXd::Random(n);
-    v.normalize();
-    double eigenvalue = 0.0;
+    std::pair<double, VectorXd> current{0.0, VectorXd::Random(matrix.rows())};
+    current.second.normalize();
     for (int iter = 0; iter < max_iterations; ++iter) {
-        VectorXd v_new = matrix * v;
-        const double prev_eigenvalue = eigenvalue;
-        eigenvalue = v.dot(v_new);
-        v_new.normalize();
-        v = v_new;
-        if (std::abs(eigenvalue - prev_eigenvalue) < tolerance) {
-            return std::make_pair(eigenvalue, v);
-        }
+        auto next = power_step(matrix, current.second);
+        if (std::abs(next.first - current.first) < tolerance) return next;
+        current = std::move(next);
     }
     return std::nullopt;  // Did not converge
 }

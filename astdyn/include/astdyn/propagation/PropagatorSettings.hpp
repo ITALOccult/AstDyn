@@ -9,27 +9,42 @@
 
 namespace astdyn::propagation {
 
-struct PropagatorSettings {
+/// Which bodies pull besides the Sun.
+struct PerturberSettings {
     bool include_planets = true;
     bool include_moon = true;
     bool include_asteroids = true;
     std::vector<int> include_asteroids_list = {};
     std::vector<int> exclude_asteroids_list = {};
+};
+
+/// Which set of asteroids pulls when no list is given.
+struct AsteroidSetSettings {
     /// > 0: the N most massive DE441 perturbers (De441Perturbers.hpp) instead
     /// of the default set; ignored when include_asteroids_list is given.
     int asteroid_count = 0;
     bool use_default_asteroid_set = true;
     bool use_default_30_set = false;
+};
 
+/// Inner planets of the N-body perturbation.
+struct InnerPlanetSwitches {
     bool perturb_mercury = true;
     bool perturb_venus = true;
     bool perturb_earth = true;
     bool perturb_mars = true;
+};
+
+/// Outer planets of the N-body perturbation.
+struct OuterPlanetSwitches {
     bool perturb_jupiter = true;
     bool perturb_saturn = true;
     bool perturb_uranus = true;
     bool perturb_neptune = true;
+};
 
+/// Central body, post-Newtonian terms and oblateness.
+struct RelativitySettings {
     double central_body_gm = constants::GMS;
 
     bool include_relativity = true;
@@ -38,11 +53,17 @@ struct PropagatorSettings {
 
     bool include_earth_j2 = true;
     bool include_sun_j2 = true;
+};
 
+/// Asteroid ephemeris and frame of the integration.
+struct IntegrationFrameSettings {
     std::string asteroid_ephemeris_file = "";
 
     bool integrate_in_ecliptic = true;
+};
 
+/// Accelerations A1, A2, A3 of the Yarkovsky effect.
+struct NonGravitationalSettings {
     /// Non-gravitational acceleration in the Marsden form used by JPL
     /// Horizons/SBDB: a = g(r) (A1 r_hat + A2 t_hat + A3 n_hat), A1..A3 in
     /// AU/day^2, g(r) = ALN (r/R0)^-NM (1 + (r/R0)^NN)^-NK. The defaults are
@@ -52,12 +73,25 @@ struct PropagatorSettings {
     double yarkovsky_a1 = 0.0;
     double yarkovsky_a2 = 0.0;
     double yarkovsky_a3 = 0.0;
+};
+
+/// Law g(r) of Marsden for A1, A2, A3.
+struct NonGravitationalLaw {
     double nongrav_r0_au = 1.0;
     double nongrav_aln = 1.0;
     double nongrav_nm = 2.0;
     double nongrav_nn = 0.0;
     double nongrav_nk = 0.0;
+};
 
+struct PropagatorSettings : PerturberSettings,
+                            AsteroidSetSettings,
+                            InnerPlanetSwitches,
+                            OuterPlanetSwitches,
+                            RelativitySettings,
+                            IntegrationFrameSettings,
+                            NonGravitationalSettings,
+                            NonGravitationalLaw {
     /// Solar radiation pressure, radial: a = Cr * (A/m) * P(1 AU) * (1 AU /
     /// r)^2. Horizons' AMRAT assumes total absorption (Cr = 1); with
     /// reflectivity rho, Cr = 1 + rho.

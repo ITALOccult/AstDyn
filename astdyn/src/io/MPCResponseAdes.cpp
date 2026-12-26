@@ -17,17 +17,23 @@ namespace {
 
 using nlohmann::json;
 
-/// MJD UTC of an ADES time, "2025-07-20T08:10:13.9Z".
-std::optional<double> mjd_of_ades_time(const std::string& text) {
+/// The fields of an ADES time.
+struct AdesTime {
     int year = 0, month = 0, day = 0, hour = 0, minute = 0;
     double second = 0.0;
-    const int fields = std::sscanf(text.c_str(), "%d-%d-%dT%d:%d:%lf", &year,
-                                   &month, &day, &hour, &minute, &second);
+};
+
+/// MJD UTC of an ADES time, "2025-07-20T08:10:13.9Z".
+std::optional<double> mjd_of_ades_time(const std::string& text) {
+    AdesTime t;
+    const int fields =
+        std::sscanf(text.c_str(), "%d-%d-%dT%d:%d:%lf", &t.year, &t.month,
+                    &t.day, &t.hour, &t.minute, &t.second);
     if (fields != ADES_TIME_FIELDS) return std::nullopt;
-    const double seconds_of_day = hour * constants::SECONDS_PER_HOUR +
-                                  minute * constants::SECONDS_PER_MINUTE +
-                                  second;
-    return time::calendar_to_mjd(year, month, day,
+    const double seconds_of_day = t.hour * constants::SECONDS_PER_HOUR +
+                                  t.minute * constants::SECONDS_PER_MINUTE +
+                                  t.second;
+    return time::calendar_to_mjd(t.year, t.month, t.day,
                                  seconds_of_day / constants::SECONDS_PER_DAY);
 }
 

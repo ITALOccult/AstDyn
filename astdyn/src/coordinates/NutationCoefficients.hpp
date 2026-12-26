@@ -14,20 +14,54 @@ namespace astdyn::coordinates::nutation {
 /// Fundamental arguments in a CIO series term (l, l', F, D, Om, Ve, E, pA).
 inline constexpr std::size_t CIO_ARGUMENTS = 8;
 
-struct LuniSolarTerm {
+/// Multipliers of l, l', F, D and Om.
+struct LuniSolarMultipliers {
     int nl, nlp, nf, nd, nom;
+};
+
+/// Term of the luni-solar nutation.
+struct LuniSolarTerm : LuniSolarMultipliers {
     double sp, spt, cp, ce, cet, se;
 };
-struct PlanetaryTerm {
-    int nl, nf, nd, nom, nme, nve, nea, nma, nju, nsa, nur, nne, npa;
+
+/// Multipliers of l, F, D and Om.
+struct PlanetaryMoonMultipliers {
+    int nl, nf, nd, nom;
+};
+
+/// Multipliers of the longitudes of the inner planets.
+struct InnerPlanetMultipliers {
+    int nme, nve, nea, nma;
+};
+
+/// Multipliers of the longitudes of the outer planets and of the general
+/// precession.
+struct OuterPlanetMultipliers {
+    int nju, nsa, nur, nne, npa;
+};
+
+/// Term of the planetary nutation.
+struct PlanetaryTerm : PlanetaryMoonMultipliers,
+                       InnerPlanetMultipliers,
+                       OuterPlanetMultipliers {
     int sp, cp, se, ce;
 };
+
+/// Term of a CIO locator series.
 struct CioTerm {
     int nfa[CIO_ARGUMENTS];
     double s, c;
 };
 
+// The rows are copied from ERFA as they are, without the inner braces.
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wmissing-braces"
+#endif
 #include "iau2000a_tables.inc"
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 inline constexpr std::size_t LUNI_SOLAR_TERM_COUNT = 678;
 inline constexpr std::size_t PLANETARY_TERM_COUNT = 687;

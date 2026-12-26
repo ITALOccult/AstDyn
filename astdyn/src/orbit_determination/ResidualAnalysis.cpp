@@ -73,6 +73,19 @@ OrbitValidationSummary empty_summary() {
     return summary;
 }
 
+/// Writes a row for each residual and returns their RMS.
+OrbitValidationSummary write_rows(
+    std::stringstream& ss, const std::vector<ObservationResidual>& residuals) {
+    double sum_sq_ra = 0.0, sum_sq_dec = 0.0;
+    for (std::size_t i = 0; i < residuals.size(); ++i) {
+        const ArcsecResidual r = arcsec_of(residuals[i]);
+        write_row(ss, i, time::to_tdb(residuals[i].time).mjd(), r);
+        sum_sq_ra += r.ra * r.ra;
+        sum_sq_dec += r.dec * r.dec;
+    }
+    return rms_summary(sum_sq_ra, sum_sq_dec, residuals.size());
+}
+
 /// Computes the places as the fit with @p config does.
 ResidualCalculator<core::GCRF> calculator_for(
     const std::shared_ptr<propagation::Propagator>& propagator,
@@ -80,7 +93,8 @@ ResidualCalculator<core::GCRF> calculator_for(
     const std::vector<observations::OpticalObservation>& obs) {
     ResidualCalculator<core::GCRF> calculator(propagator->get_ephemeris(),
                                               propagator);
-    calculator.set_gaia_light_deflection(config.fit_gaia_light_deflection);
+    calculator.set_gaia_light_deflection(
+        core::Switch{config.fit_gaia_light_deflection});
     calculator.set_gaia_photocentre_radius(
         gaia_photocentre_radius_m(config, obs));
     return calculator;
@@ -101,15 +115,7 @@ OrbitValidationSummary ResidualAnalysis::analyze_orbit(
     std::stringstream ss = report_header();
     const auto residuals = calculator_for(propagator, config, obs)
                                .compute_residuals(obs, state);
-    double sum_sq_ra = 0.0, sum_sq_dec = 0.0;
-    for (std::size_t i = 0; i < residuals.size(); ++i) {
-        const ArcsecResidual r = arcsec_of(residuals[i]);
-        write_row(ss, i, time::to_tdb(residuals[i].time).mjd(), r);
-        sum_sq_ra += r.ra * r.ra;
-        sum_sq_dec += r.dec * r.dec;
-    }
-    OrbitValidationSummary summary =
-        rms_summary(sum_sq_ra, sum_sq_dec, residuals.size());
+    OrbitValidationSummary summary = write_rows(ss, residuals);
     write_footer(ss, summary);
     summary.report_text = ss.str();
     return summary;

@@ -71,6 +71,12 @@ const EclipticRotation& ecliptic_rotation() {
     return rotation;
 }
 
+/// @p state with @p step added to its component @p j.
+static Eigen::VectorXd stepped(Eigen::VectorXd state, int j, double step) {
+    state[j] += step;
+    return state;
+}
+
 // Numerical Jacobian (matching OrbFit behavior): A = df/dy by central
 // finite differences.
 astdyn::Matrix6d numerical_jacobian(propagation::Propagator& propagator,
@@ -78,14 +84,11 @@ astdyn::Matrix6d numerical_jacobian(propagation::Propagator& propagator,
                                     const Eigen::VectorXd& state, double step) {
     astdyn::Matrix6d A = astdyn::Matrix6d::Zero();
     for (int j = 0; j < STATE_SIZE; j++) {
-        Eigen::VectorXd yp = state;
-        Eigen::VectorXd ym = state;
-        yp[j] += step;
-        ym[j] -= step;
-        Eigen::VectorXd fp = propagator.compute_derivatives(t, yp);
-        Eigen::VectorXd fm = propagator.compute_derivatives(t, ym);
-        for (int i = 0; i < STATE_SIZE; i++)
-            A(i, j) = (fp[i] - fm[i]) / (2.0 * step);
+        const Eigen::VectorXd after =
+            propagator.compute_derivatives(t, stepped(state, j, step));
+        A.col(j) = (after - propagator.compute_derivatives(
+                                t, stepped(state, j, -step))) /
+                   (2.0 * step);
     }
     return A;
 }

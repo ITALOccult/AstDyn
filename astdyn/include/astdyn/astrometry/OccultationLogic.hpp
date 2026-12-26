@@ -70,13 +70,18 @@ struct EventDirections {
     AsteroidSighting asteroid;
 };
 
-struct OccultationParameters {
+/// Shadow axis on the fundamental plane at closest approach.
+struct ShadowAtClosestApproach {
     physics::Distance xi_ca;
     physics::Distance eta_ca;
     physics::Distance impact_parameter;
     physics::Velocity shadow_velocity;
     physics::Velocity dxi_dt;
     physics::Velocity deta_dt;
+};
+
+/// Second and third order of the shadow motion.
+struct ShadowCurvature {
     /// Termini di ordine superiore del moto dell'asse dell'ombra sul piano
     /// fondamentale, in m/s^2 e m/s^3. Il moto NON e' rettilineo: su due ore
     /// l'approssimazione lineare sbaglia di un centinaio di chilometri.
@@ -84,9 +89,17 @@ struct OccultationParameters {
     /// t^3/6
     double d2xi_dt2 = 0.0, d2eta_dt2 = 0.0;
     double d3xi_dt3 = 0.0, d3eta_dt3 = 0.0;
+};
+
+/// Direction, speed and time of closest approach.
+struct EventGeometry {
     Angle position_angle;
     physics::Velocity relative_velocity_mag;
     time::EpochTDB t_ca;
+};
+
+/// Sun, Moon, shadow centre and sub-star point.
+struct EventSky {
     Angle sun_altitude;
     Angle moon_altitude;
     Angle moon_dist;
@@ -99,6 +112,10 @@ struct OccultationParameters {
     /// which is the convention Occult4 uses in <Earth>.
     Angle substar_lat;
     Angle substar_lon;
+};
+
+/// Star seen from the moving Earth, and sub-solar point.
+struct EventApparentStar {
     /// The star as seen from the moving Earth (GCRS, annual aberration
     /// applied). The shadow falls along this direction: (xi, eta) are free of
     /// aberration, which shifts star and asteroid alike, but orienting the
@@ -111,10 +128,18 @@ struct OccultationParameters {
     /// so that the day/night terminator can be drawn.
     Angle subsolar_lat;
     Angle subsolar_lon;
+};
+
+/// Magnitudes, daylight and apparent rate.
+struct EventBrightness {
     double star_mag = 0.0;
     double mag_drop = 0.0;
     bool is_daylight = false;
     double total_apparent_rate = 0.0;  // arcsec/hr
+};
+
+/// Distances, phase and hourly rates of the object.
+struct EventDistances {
     /// Geocentric distance of the occulting object at t_ca.
     physics::Distance geocentric_distance;
     /// Heliocentric distance and Sun-object-Earth phase angle at t_ca. Both are
@@ -127,12 +152,19 @@ struct OccultationParameters {
     /// dRA there is in SECONDS OF TIME per hour, not arcsec.
     double d_ra_arcsec_hr = 0.0;
     double d_dec_arcsec_hr = 0.0;
+};
+
+/// Duration, star, Moon phase and cross-track error.
+struct EventCircumstances {
     time::TimeDuration max_duration;
     std::string star_id;
     double moon_phase = 0.0;  // 0.0 (new) to 1.0 (full)
 
     physics::Distance cross_track_uncertainty;
+};
 
+/// Error ellipse and second-order bias in the plane of sky.
+struct EventSkyError {
     // ---- SCOPE: plane-of-sky uncertainty at the event ----
     /// A priori nonlinearity index N (Eq. 18): RMS of the second-order term
     /// over RMS of the first. Available WITHOUT a Monte Carlo. Around 1e-7 for
@@ -147,6 +179,17 @@ struct OccultationParameters {
     /// linear theory predicts exactly zero, so this is a pure second-order
     /// term.
     physics::Distance bias_cross_track;
+};
+
+struct OccultationParameters : ShadowAtClosestApproach,
+                               ShadowCurvature,
+                               EventGeometry,
+                               EventSky,
+                               EventApparentStar,
+                               EventBrightness,
+                               EventDistances,
+                               EventCircumstances,
+                               EventSkyError {
     Eigen::Vector3d shadow_velocity_vector;
     physics::Velocity shadow_velocity_fundamental_plane;
 };
@@ -172,29 +215,45 @@ struct OccultationSystemCandidate {
 using star::LightDeflectionModel;
 using star::light_deflection_model_named;
 
-struct OccultationConfig {
+/// Limits on the star and on the sky of an event.
+struct EventVisibilityLimits {
     double max_mag_star = 14.0;
     double min_mag_drop = 0.05;
     double min_sun_altitude = -6.0;
     double min_moon_dist = 5.0;
     double min_object_altitude = 10.0;
+};
+
+/// How the star is propagated and which shadows are kept.
+struct EventStarHandling {
     bool use_proper_motion = true;
     bool use_parallax = true;
     bool filter_daylight = true;
     physics::Distance max_shadow_distance = physics::Distance::from_km(10000.0);
     bool compute_uncertainty = true;
+};
 
+/// Limits on the duration and on the asteroid.
+struct EventSizeLimits {
     // Advanced Scientific Filters
     double min_duration_s = 0.0;
     double min_asteroid_diameter_km = 0.0;
     double max_asteroid_diameter_km = 0.0;  // 0 = disabilitato; esclude i corpi
                                             // grandi (path lunghi, molti coni)
+};
 
+/// Observer the events are searched for.
+struct EventSiteLimits {
     // Site-Specific Proximity Filters
     double obs_lat = 0.0;
     double obs_lon = 0.0;
     double max_obs_dist_km = 0.0;  // 0.0 = disabled
+};
 
+struct OccultationConfig : EventVisibilityLimits,
+                           EventStarHandling,
+                           EventSizeLimits,
+                           EventSiteLimits {
     // Scientific Quality Filters
     double max_gaia_ruwe =
         99.0;  // Rejects targets with RUWE > limit (e.g. 1.4)

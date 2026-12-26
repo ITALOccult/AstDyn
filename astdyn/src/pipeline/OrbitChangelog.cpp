@@ -64,12 +64,13 @@ OrbitChange orbit_change(const LoadedOrbit& previous,
     const auto propagated = engine.propagate_to(current.elements.epoch);
     const Vector6d delta =
         au_state(current.elements) - au_state(propagated);
-    const double au_day_to_km_s = constants::AU / constants::SECONDS_PER_DAY;
-    OrbitChange change{
-        delta.head<SPACE_DIMENSIONS>().norm() * constants::AU,
-        delta.tail<SPACE_DIMENSIONS>().norm() * au_day_to_km_s * MM_PER_KM,
-        sigma_distance(delta.head<SPACE_DIMENSIONS>(),
-                       current.covariance_au_day)};
+
+    OrbitChange change{delta.head<SPACE_DIMENSIONS>().norm() * constants::AU,
+                       delta.tail<SPACE_DIMENSIONS>().norm() *
+                           (constants::AU / constants::SECONDS_PER_DAY) *
+                           MM_PER_KM,
+                       sigma_distance(delta.head<SPACE_DIMENSIONS>(),
+                                      current.covariance_au_day)};
     add_element_change(change, propagated, current.elements);
     return change;
 }

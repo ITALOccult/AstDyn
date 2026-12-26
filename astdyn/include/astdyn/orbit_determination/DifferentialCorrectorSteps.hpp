@@ -23,26 +23,34 @@
 
 namespace astdyn::orbit_determination {
 
-/// Outcome of a differential correction.
-template <typename Frame>
-struct DifferentialCorrectorResult {
-    physics::CartesianStateTyped<Frame> final_state;
+/// Residuals of a differential correction and how it went.
+struct CorrectionHistory {
     std::vector<ObservationResidual> residuals;
     ResidualStatistics statistics;
     bool converged = false;
     int iterations = 0;
     std::vector<double> rms_history;
+    std::vector<double> correction_norm;
+    std::string rejection_reason;
+};
+
+/// Parameters fitted with the state, and the covariances.
+struct CorrectionParameters {
     /// A1, A2, A3 of the fit [au/day^2] (settings.nongrav_parameters).
     Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
     /// With fitted A_k: covariance of the state (as @c covariance) and of
     /// the fitted A_k [au/day^2], in this order.
     Eigen::MatrixXd nongrav_covariance;
-    std::vector<double> correction_norm;
     astdyn::Matrix6d covariance = astdyn::Matrix6d::Zero();
     /// RA and Dec bias of each fitted sector, and their sigmas [rad].
     Eigen::VectorXd bias;
     Eigen::VectorXd bias_sigma;
-    std::string rejection_reason;
+};
+
+/// Outcome of a differential correction.
+template <typename Frame>
+struct DifferentialCorrectorResult : CorrectionHistory, CorrectionParameters {
+    physics::CartesianStateTyped<Frame> final_state;
 
     /// Status, iterations and final RMS on standard output.
     void print() const {
@@ -62,19 +70,23 @@ namespace differential_correction {
 
 using Observations = std::vector<observations::OpticalObservation>;
 
+/// Parameters fitted besides the state.
+struct ExtraParameters {
+    /// RA and Dec bias of each sector in settings.bias_groups [rad].
+    Eigen::VectorXd bias = Eigen::VectorXd();
+    /// A1, A2, A3 the propagation uses [au/day^2].
+    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
+};
+
 /// A fit in progress: observations, current state, outlier threshold.
 template <typename Frame>
-struct FitRun {
+struct FitRun : ExtraParameters {
     const Observations observations;
     const DifferentialCorrectorSettings& settings;
     physics::CartesianStateTyped<Frame> state;
     double outlier_sigma;
     double previous_rms_arcsec;
     DifferentialCorrectorResult<Frame> result;
-    /// RA and Dec bias of each sector in settings.bias_groups [rad].
-    Eigen::VectorXd bias = Eigen::VectorXd();
-    /// A1, A2, A3 the propagation uses [au/day^2].
-    Eigen::Vector3d nongrav_au_d2 = Eigen::Vector3d::Zero();
 };
 
 /// The observations in time order.

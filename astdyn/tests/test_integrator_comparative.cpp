@@ -407,7 +407,7 @@ double aas_energy_error(bool is_time_symmetric, double orbits) {
     s.include_planets = s.include_moon = s.include_relativity = false;
     s.include_earth_j2 = s.include_sun_j2 = s.include_asteroids = false;
     auto aas = std::make_shared<propagation::AASIntegrator>(0.08);
-    aas->set_time_symmetric_step(is_time_symmetric);
+    aas->set_time_symmetric_step(astdyn::core::Switch{is_time_symmetric});
     propagation::Propagator prop(aas, std::make_shared<ephemeris::PlanetaryEphemeris>(), s);
     const double a = 2.5;
     const double period = 2.0 * M_PI * std::sqrt(a * a * a / constants::GMS);

@@ -89,21 +89,38 @@ void print_iteration(int i, double tau, const Eigen::Vector3d& p_ast,
               << "     rho              " << g.norm() / M_PER_AU << " AU\n";
 }
 
+/// The asteroid of a request, propagated to the times its light may have
+/// left it.
+struct EmittingBody {
+    const LightTimeRequest& request;
+    std::shared_ptr<ephemeris::DE441Provider> de441;
+    std::shared_ptr<propagation::Propagator> propagator;
+    physics::CartesianStateTyped<core::ECLIPJ2000> initial;
+
+    /// Heliocentric ecliptic position [m] @p tau_days before the
+    /// observation, from where the Sun is at the observation.
+    Eigen::Vector3d position_before(double tau_days) const {
+        const auto t_emit = time::EpochTDB::from_mjd(
+            request.epochs.observation.mjd() - tau_days);
+        const auto emitted = propagator->propagate_cartesian(initial, t_emit);
+        return emitted.position.to_eigen_si() +
+               sun_motion_during_light_time_ecl_m(de441, t_emit,
+                                                  request.epochs.observation);
+    }
+};
+
 }  // namespace
 
 Eigen::Vector3d light_time_corrected_position(
     const LightTimeRequest& request, const AstDynConfig& cfg,
     const std::shared_ptr<ephemeris::DE441Provider>& de441) {
-    auto cart0 = propagation::keplerian_to_cartesian(request.initial);
-    auto propagator = make_propagator(cfg, de441);
-    const auto& t_obs = request.epochs.observation;
+    const EmittingBody body{
+        request, de441, make_propagator(cfg, de441),
+        propagation::keplerian_to_cartesian(request.initial)};
     double tau = 0.0;
     Eigen::Vector3d p_ast;
     for (int i = 0; i < LIGHT_TIME_ITERATIONS; ++i) {
-        time::EpochTDB t_emit = time::EpochTDB::from_mjd(t_obs.mjd() - tau);
-        auto cart_emit = propagator->propagate_cartesian(cart0, t_emit);
-        p_ast = cart_emit.position.to_eigen_si() +
-                sun_motion_during_light_time_ecl_m(de441, t_emit, t_obs);
+        p_ast = body.position_before(tau);
         tau = (p_ast - request.observer_helio_ecl_m).norm() /
               LIGHT_METERS_PER_DAY;
         if (std::getenv("ASTDYN_LT_DEBUG"))

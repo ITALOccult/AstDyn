@@ -35,13 +35,8 @@ struct DerivativeAU {
     }
 };
 
-/**
- * @brief High-precision Cartesian state in AU and AU/day.
- * Specifically designed for numerical integration and differential correction.
- * Forced to ECLIPJ2000 frame for mathematical consistency in the core.
- */
-template <typename Frame = core::ECLIPJ2000>
-struct CartesianStateAU {
+/// Epoch, position [AU] and velocity [AU/day], whatever the frame.
+struct StateComponentsAU {
     time::EpochTDB epoch;
 
     // Position [AU]
@@ -49,6 +44,21 @@ struct CartesianStateAU {
     // Velocity [AU/day]
     double vx, vy, vz;
 
+    /// Export to raw Eigen vector [x, y, z, vx, vy, vz] for integrators
+    Eigen::VectorXd to_eigen() const {
+        Eigen::VectorXd res(STATE_SIZE);
+        res << x, y, z, vx, vy, vz;
+        return res;
+    }
+};
+
+/**
+ * @brief High-precision Cartesian state in AU and AU/day.
+ * Specifically designed for numerical integration and differential correction.
+ * Forced to ECLIPJ2000 frame for mathematical consistency in the core.
+ */
+template <typename Frame = core::ECLIPJ2000>
+struct CartesianStateAU : StateComponentsAU {
     GravitationalParameter gm;
 
     // Vector space operations: State + (Derivative * dt)
@@ -128,13 +138,6 @@ struct CartesianStateAU {
             {x * au_m, y * au_m, z * au_m, vx * aud_ms, vy * aud_ms,
              vz * aud_ms},
             physics::GravitationalParameter::from_si(gm.to_m3_s2()));
-    }
-
-    /// Export to raw Eigen vector [x, y, z, vx, vy, vz] for integrators
-    Eigen::VectorXd to_eigen() const {
-        Eigen::VectorXd res(STATE_SIZE);
-        res << x, y, z, vx, vy, vz;
-        return res;
     }
 
     /// Import from raw Eigen vector [AU, AU/day]

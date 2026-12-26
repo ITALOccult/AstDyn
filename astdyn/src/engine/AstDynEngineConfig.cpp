@@ -16,76 +16,6 @@ namespace astdyn {
 
 namespace defaults = engine_defaults;
 
-void AstDynEngine::load_integrator_settings(const core::IOCConfig& ioc) {
-    config_.integrator_type =
-        string_to_integrator(ioc.get<std::string>("integrator.type", "RK4"));
-    config_.initial_step_size =
-        ioc.get<double>("integrator.step_size", defaults::STEP_SIZE_DAYS);
-    config_.tolerance =
-        ioc.get<double>("integrator.tolerance", defaults::TOLERANCE);
-    config_.aas_precision =
-        ioc.get<double>("integrator.aas_precision", defaults::AAS_PRECISION);
-    config_.aas_time_symmetric =
-        ioc.get<bool>("integrator.aas_time_symmetric", false);
-}
-
-void AstDynEngine::load_physics_settings(const core::IOCConfig& ioc) {
-    config_.propagator_settings =
-        propagation::PropagatorSettings::from_config(ioc);
-    // Legacy key of the default asteroid set (separate from use_30_set).
-    config_.propagator_settings.use_default_asteroid_set =
-        ioc.get<bool>("physics.asteroids.use_default_17",
-                      config_.propagator_settings.use_default_asteroid_set);
-    config_.ephemeris_type =
-        string_to_ephemeris(ioc.get<std::string>("ephemeris.type", "DE441"));
-    config_.ephemeris_file =
-        ioc.get<std::string>("ephemeris.file", config_.ephemeris_file);
-    config_.asteroid_ephemeris_file =
-        ioc.get<std::string>("ephemeris.asteroid_file", "");
-}
-
-void AstDynEngine::load_fitting_settings(const core::IOCConfig& ioc) {
-    auto& c = config_;
-    c.max_iterations = ioc.get<int>("diffcorr.max_iter", c.max_iterations);
-    c.convergence_threshold =
-        ioc.get<double>("diffcorr.convergence", c.convergence_threshold);
-    c.outlier_sigma =
-        ioc.get<double>("diffcorr.outlier_sigma", c.outlier_sigma);
-    c.outlier_max_sigma =
-        ioc.get<double>("diffcorr.outlier_max_sigma", c.outlier_max_sigma);
-    c.outlier_min_sigma =
-        ioc.get<double>("diffcorr.outlier_min_sigma", c.outlier_min_sigma);
-    c.light_time_correction =
-        ioc.get<bool>("diffcorr.light_time", c.light_time_correction);
-    c.aberrazione_differenziale =
-        ioc.get<bool>("diffcorr.aberration", c.aberrazione_differenziale);
-    c.deflessione_relativistica =
-        ioc.get<bool>("diffcorr.light_deflection", c.deflessione_relativistica);
-    load_fit_options(ioc);
-}
-
-void AstDynEngine::load_fit_options(const core::IOCConfig& ioc) {
-    auto& c = config_;
-    c.fit_enabled = ioc.get<bool>("diffcorr.enabled", c.fit_enabled);
-    // Arc of the fit: canonical key diffcorr.window_days (days, as written by
-    // the IOccultCalc app); diffcorr.obs_years (years) is still read, and
-    // window_days wins when both are present.
-    c.fit_obs_years = ioc.get<double>("diffcorr.obs_years", c.fit_obs_years);
-    if (ioc.has("diffcorr.window_days")) {
-        c.fit_obs_years = ioc.get<double>("diffcorr.window_days", 0.0) /
-                          constants::DAYS_PER_YEAR;
-    }
-    c.fit_tolerance = ioc.get<double>("diffcorr.tolerance", c.fit_tolerance);
-    c.fit_batch_deweighting =
-        ioc.get<bool>("diffcorr.batch_deweighting", c.fit_batch_deweighting);
-    c.fit_station_weights =
-        ioc.get<bool>("diffcorr.station_weights", c.fit_station_weights);
-    c.fit_use_rwo_selection =
-        ioc.get<bool>("diffcorr.use_rwo_selection", c.fit_use_rwo_selection);
-    load_observation_weight_options(ioc);
-    load_stm_options(ioc);
-}
-
 namespace {
 
 /// Source and cache of the Gaia FPR astrometry (diffcorr.gaia_fpr*).
@@ -179,9 +109,55 @@ void read_fit_choices(const core::IOCConfig& ioc, AstDynConfig& c) {
     load_observation_treatment_options(ioc, c);
 }
 
-void AstDynEngine::load_observation_weight_options(
-    const core::IOCConfig& ioc) {
-    auto& c = config_;
+namespace {
+
+/// Method, step and tolerance (integrator.*).
+void load_integrator_settings(const core::IOCConfig& ioc,
+                              AstDynConfig& config) {
+    config.integrator_type =
+        string_to_integrator(ioc.get<std::string>("integrator.type", "RK4"));
+    config.initial_step_size =
+        ioc.get<double>("integrator.step_size", defaults::STEP_SIZE_DAYS);
+    config.tolerance =
+        ioc.get<double>("integrator.tolerance", defaults::TOLERANCE);
+    config.aas_precision =
+        ioc.get<double>("integrator.aas_precision", defaults::AAS_PRECISION);
+    config.aas_time_symmetric =
+        ioc.get<bool>("integrator.aas_time_symmetric", false);
+}
+
+/// Forces and ephemeris files (physics.*, ephemeris.*).
+void load_physics_settings(const core::IOCConfig& ioc, AstDynConfig& config) {
+    config.propagator_settings =
+        propagation::PropagatorSettings::from_config(ioc);
+    // Legacy key of the default asteroid set (separate from use_30_set).
+    config.propagator_settings.use_default_asteroid_set =
+        ioc.get<bool>("physics.asteroids.use_default_17",
+                      config.propagator_settings.use_default_asteroid_set);
+    config.ephemeris_type =
+        string_to_ephemeris(ioc.get<std::string>("ephemeris.type", "DE441"));
+    config.ephemeris_file =
+        ioc.get<std::string>("ephemeris.file", config.ephemeris_file);
+    config.asteroid_ephemeris_file =
+        ioc.get<std::string>("ephemeris.asteroid_file", "");
+}
+
+/// State transition matrix (stm.*).
+void load_stm_options(const core::IOCConfig& ioc, AstDynConfig& config) {
+    if (ioc.has("stm.jacobian"))
+        orbit_determination::select_stm_jacobian(
+            config.stm, ioc.get<std::string>("stm.jacobian", ""));
+    if (ioc.has("stm.integrator"))
+        orbit_determination::select_stm_integrator(
+            config.stm, ioc.get<std::string>("stm.integrator", ""));
+    if (ioc.has("stm.transport"))
+        orbit_determination::select_stm_transport(
+            config.stm, ioc.get<std::string>("stm.transport", ""));
+}
+
+/// Weights of the observations (diffcorr.*).
+void load_observation_weight_options(const core::IOCConfig& ioc,
+                                     AstDynConfig& c) {
     c.fit_use_reported_uncertainties =
         ioc.get<bool>("diffcorr.reported_uncertainties",
                       c.fit_use_reported_uncertainties);
@@ -193,20 +169,68 @@ void AstDynEngine::load_observation_weight_options(
     read_fit_choices(ioc, c);
 }
 
-void AstDynEngine::load_stm_options(const core::IOCConfig& ioc) {
-    if (ioc.has("stm.jacobian"))
-        orbit_determination::select_stm_jacobian(
-            config_.stm, ioc.get<std::string>("stm.jacobian", ""));
-    if (ioc.has("stm.integrator"))
-        orbit_determination::select_stm_integrator(
-            config_.stm, ioc.get<std::string>("stm.integrator", ""));
-    if (ioc.has("stm.transport"))
-        orbit_determination::select_stm_transport(
-            config_.stm, ioc.get<std::string>("stm.transport", ""));
+/// Arc, tolerance and weights of the fit (diffcorr.*).
+void load_fit_options(const core::IOCConfig& ioc, AstDynConfig& c) {
+    c.fit_enabled = ioc.get<bool>("diffcorr.enabled", c.fit_enabled);
+    // Arc of the fit: canonical key diffcorr.window_days (days, as written by
+    // the IOccultCalc app); diffcorr.obs_years (years) is still read, and
+    // window_days wins when both are present.
+    c.fit_obs_years = ioc.get<double>("diffcorr.obs_years", c.fit_obs_years);
+    if (ioc.has("diffcorr.window_days")) {
+        c.fit_obs_years = ioc.get<double>("diffcorr.window_days", 0.0) /
+                          constants::DAYS_PER_YEAR;
+    }
+    c.fit_tolerance = ioc.get<double>("diffcorr.tolerance", c.fit_tolerance);
+    c.fit_batch_deweighting =
+        ioc.get<bool>("diffcorr.batch_deweighting", c.fit_batch_deweighting);
+    c.fit_station_weights =
+        ioc.get<bool>("diffcorr.station_weights", c.fit_station_weights);
+    c.fit_use_rwo_selection =
+        ioc.get<bool>("diffcorr.use_rwo_selection", c.fit_use_rwo_selection);
+    load_observation_weight_options(ioc, c);
+    load_stm_options(ioc, c);
 }
 
-void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {
-    auto& occ = config_.occultation_settings;
+/// Iterations, rejection and corrections of the fit (diffcorr.*).
+void load_fitting_settings(const core::IOCConfig& ioc, AstDynConfig& c) {
+    c.max_iterations = ioc.get<int>("diffcorr.max_iter", c.max_iterations);
+    c.convergence_threshold =
+        ioc.get<double>("diffcorr.convergence", c.convergence_threshold);
+    c.outlier_sigma =
+        ioc.get<double>("diffcorr.outlier_sigma", c.outlier_sigma);
+    c.outlier_max_sigma =
+        ioc.get<double>("diffcorr.outlier_max_sigma", c.outlier_max_sigma);
+    c.outlier_min_sigma =
+        ioc.get<double>("diffcorr.outlier_min_sigma", c.outlier_min_sigma);
+    c.light_time_correction =
+        ioc.get<bool>("diffcorr.light_time", c.light_time_correction);
+    c.aberrazione_differenziale =
+        ioc.get<bool>("diffcorr.aberration", c.aberrazione_differenziale);
+    c.deflessione_relativistica =
+        ioc.get<bool>("diffcorr.light_deflection", c.deflessione_relativistica);
+    load_fit_options(ioc, c);
+}
+
+/// Limits on events, site and star (occultation.*).
+void load_occultation_limits(const core::IOCConfig& ioc, AstDynConfig& config) {
+    auto& occ = config.occultation_settings;
+    occ.min_duration_s = ioc.get<double>("occultation.min_duration", 0.0);
+    occ.min_asteroid_diameter_km =
+        ioc.get<double>("occultation.min_diameter", 0.0);
+    occ.max_obs_dist_km = ioc.get<double>("occultation.max_dist_km", 0.0);
+    occ.obs_lat = ioc.get<double>("occultation.lat", 0.0);
+    occ.obs_lon = ioc.get<double>("occultation.lon", 0.0);
+    occ.max_gaia_ruwe =
+        ioc.get<double>("occultation.max_ruwe", defaults::MAX_GAIA_RUWE);
+    occ.max_moon_phase =
+        ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
+    occ.star_options = star::star_options_from(ioc);
+}
+
+/// Filters of the occultation search (occultation.*).
+void load_occultation_settings(const core::IOCConfig& ioc,
+                               AstDynConfig& config) {
+    auto& occ = config.occultation_settings;
     occ.min_sun_altitude = ioc.get<double>("occultation.min_sun_alt",
                                            defaults::MIN_SUN_ALTITUDE_DEG);
     occ.min_object_altitude = ioc.get<double>(
@@ -223,39 +247,27 @@ void AstDynEngine::load_occultation_settings(const core::IOCConfig& ioc) {
     occ.use_parallax = ioc.get<bool>("occultation.use_parallax", true);
     occ.max_shadow_distance = physics::Distance::from_km(ioc.get<double>(
         "occultation.max_shadow_dist", defaults::MAX_SHADOW_DISTANCE_KM));
-    load_occultation_limits(ioc);
+    load_occultation_limits(ioc, config);
 }
 
-void AstDynEngine::load_occultation_limits(const core::IOCConfig& ioc) {
-    auto& occ = config_.occultation_settings;
-    occ.min_duration_s = ioc.get<double>("occultation.min_duration", 0.0);
-    occ.min_asteroid_diameter_km =
-        ioc.get<double>("occultation.min_diameter", 0.0);
-    occ.max_obs_dist_km = ioc.get<double>("occultation.max_dist_km", 0.0);
-    occ.obs_lat = ioc.get<double>("occultation.lat", 0.0);
-    occ.obs_lon = ioc.get<double>("occultation.lon", 0.0);
-    occ.max_gaia_ruwe =
-        ioc.get<double>("occultation.max_ruwe", defaults::MAX_GAIA_RUWE);
-    occ.max_moon_phase =
-        ioc.get<double>("occultation.max_moon_phase", defaults::MAX_MOON_PHASE);
-    occ.star_options = star::star_options_from(ioc);
+/// File of the Earth orientation parameters.
+void load_earth_orientation(const core::IOCConfig& ioc, AstDynConfig& config) {
+    config.eop_file = ioc.get<std::string>("earth_orientation.file", "");
+    if (!config.eop_file.empty()) time::require_eop_file(config.eop_file);
 }
 
-void AstDynEngine::load_earth_orientation(const core::IOCConfig& ioc) {
-    config_.eop_file = ioc.get<std::string>("earth_orientation.file", "");
-    if (!config_.eop_file.empty()) time::require_eop_file(config_.eop_file);
-}
+}  // namespace
 
-void AstDynEngine::load_config(const std::string& config_file) {
+void EngineOrbit::load_config(const std::string& config_file) {
     if (config_.verbose)
         std::cout << "Loading configuration from: " << config_file << "\n";
     core::IOCConfig ioc;
     if (!ioc.load(config_file)) return;
-    load_integrator_settings(ioc);
-    load_physics_settings(ioc);
-    load_fitting_settings(ioc);
-    load_occultation_settings(ioc);
-    load_earth_orientation(ioc);
+    load_integrator_settings(ioc, config_);
+    load_physics_settings(ioc, config_);
+    load_fitting_settings(ioc, config_);
+    load_occultation_settings(ioc, config_);
+    load_earth_orientation(ioc, config_);
     config_.verbose = ioc.get<bool>("verbose", true);
     update_propagator();
 }

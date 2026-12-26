@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <sstream>
 #include <vector>
+#include <astdyn/math/Haversine.hpp>
 
 namespace ioc {
 namespace gaia {
@@ -41,36 +42,44 @@ std::string joined(const std::vector<std::string>& parts) {
     return result;
 }
 
+/// Calendar day without the time.
+struct CalendarDay {
+    int year;
+    int month;
+    int day;
+};
+
+/// Calendar day that starts at the midnight numbered @p a (Meeus).
+static CalendarDay calendar_day(int a) {
+    const int b = a + k::CALENDAR_B_OFFSET;
+    const int c = (b - k::CALENDAR_C_OFFSET) / k::DAYS_PER_JULIAN_YEAR;
+    const int d = k::DAYS_PER_JULIAN_YEAR * c;
+    const int e = (b - d) / k::MEAN_MONTH_DAYS;
+    const int month =
+        e - (e < k::FIRST_MONTH_OF_NEXT_YEAR ? 1 : k::MONTH_SHIFT_LATE);
+    return {c - (month > k::JANUARY_FEBRUARY_END ? k::YEAR_OFFSET_EARLY
+                                                 : k::YEAR_OFFSET_LATE),
+            month, b - d - static_cast<int>(k::MEAN_MONTH_DAYS * e)};
+}
+
 }  // namespace
 
 // =============================================================================
 // GaiaStar Implementation
 // =============================================================================
 
-GaiaStar::GaiaStar()
-    : source_id(0),
-      ra(0.0),
-      dec(0.0),
-      parallax(0.0),
-      parallax_error(0.0),
-      pmra(0.0),
-      pmdec(0.0),
-      pmra_error(0.0),
-      pmdec_error(0.0),
-      phot_g_mean_mag(0.0),
-      phot_bp_mean_mag(0.0),
-      phot_rp_mean_mag(0.0),
-      bp_rp(0.0),
-      astrometric_excess_noise(0.0),
-      astrometric_chi2_al(0.0),
-      visibility_periods_used(0),
-      ruwe(0.0) {}
+GaiaStar::GaiaStar() = default;
 
-bool GaiaStar::isValid() const {
-    return source_id > 0 && !is_outside_sky(ra, dec) &&
-           !is_implausible_magnitude(phot_g_mean_mag) &&
-           !(parallax_error < 0.0);
+std::optional<GaiaStar> checked(const GaiaStar& star) {
+    if (star.source_id <= 0 || is_outside_sky(star.ra, star.dec))
+        return std::nullopt;
+    if (is_implausible_magnitude(star.phot_g_mean_mag) ||
+        star.parallax_error < 0.0)
+        return std::nullopt;
+    return star;
 }
+
+std::optional<GaiaStar> GaiaStar::isValid() const { return checked(*this); }
 
 double GaiaStar::getBpRpColor() const {
     if (std::isnan(phot_bp_mean_mag) || std::isnan(phot_rp_mean_mag)) {
@@ -119,25 +128,21 @@ JulianDate JulianDate::fromCalendar(int year, int month, int day, double ut) {
     int a = (k::MEEUS_MONTH_SHIFT - month) / k::MONTHS_PER_YEAR;
     int y = year + k::MEEUS_YEAR_OFFSET - a;
     int m = month + k::MONTHS_PER_YEAR * a - k::MEEUS_MARCH_OFFSET;
-    double jd = day + (k::MEEUS_MONTH_DAYS * m + 2) / k::MEEUS_MONTH_DIVISOR +
-                k::DAYS_PER_YEAR * y + y / k::LEAP_YEAR_EVERY - y / k::CENTURY +
-                y / k::GREGORIAN_CYCLE - k::MEEUS_DAY_OFFSET;
-    jd += (ut / k::HOURS_PER_DAY) - k::HALF_DAY;
-    return JulianDate(jd);
+    return JulianDate(
+        static_cast<double>(
+            day + (k::MEEUS_MONTH_DAYS * m + 2) / k::MEEUS_MONTH_DIVISOR +
+            k::DAYS_PER_YEAR * y + y / k::LEAP_YEAR_EVERY - y / k::CENTURY +
+            y / k::GREGORIAN_CYCLE - k::MEEUS_DAY_OFFSET) +
+        ((ut / k::HOURS_PER_DAY) - k::HALF_DAY));
 }
 
 void JulianDate::toCalendar(int& year, int& month, int& day, double& ut) const {
-    double jd_midnight = jd + k::HALF_DAY;
-    int a = static_cast<int>(jd_midnight);
-    int b = a + k::CALENDAR_B_OFFSET;
-    int c = (b - k::CALENDAR_C_OFFSET) / k::DAYS_PER_JULIAN_YEAR;
-    int d = k::DAYS_PER_JULIAN_YEAR * c;
-    int e = (b - d) / k::MEAN_MONTH_DAYS;
-    day = b - d - static_cast<int>(k::MEAN_MONTH_DAYS * e);
-    month = e - (e < k::FIRST_MONTH_OF_NEXT_YEAR ? 1 : k::MONTH_SHIFT_LATE);
-    year = c - (month > k::JANUARY_FEBRUARY_END ? k::YEAR_OFFSET_EARLY
-                                                : k::YEAR_OFFSET_LATE);
-    ut = (jd_midnight - a) * k::HOURS_PER_DAY;
+    const double jd_midnight = jd + k::HALF_DAY;
+    const CalendarDay date = calendar_day(static_cast<int>(jd_midnight));
+    year = date.year;
+    month = date.month;
+    day = date.day;
+    ut = (jd_midnight - static_cast<int>(jd_midnight)) * k::HOURS_PER_DAY;
 }
 
 // =============================================================================
@@ -169,37 +174,71 @@ std::string releaseToString(GaiaRelease release) {
 double angularDistance(const EquatorialCoordinates& c1,
                        const EquatorialCoordinates& c2) {
     constexpr double DEG_TO_RAD = M_PI / k::HALF_TURN_DEG;
-    double ra1 = c1.ra * DEG_TO_RAD;
-    double dec1 = c1.dec * DEG_TO_RAD;
-    double ra2 = c2.ra * DEG_TO_RAD;
-    double dec2 = c2.dec * DEG_TO_RAD;
-    double dra = ra2 - ra1;
-    double ddec = dec2 - dec1;
-    double a = std::sin(ddec / 2.0) * std::sin(ddec / 2.0) +
-               std::cos(dec1) * std::cos(dec2) * std::sin(dra / 2.0) *
-                   std::sin(dra / 2.0);
-    double c = 2.0 * std::atan2(std::sqrt(a), std::sqrt(1.0 - a));
-    return c / DEG_TO_RAD;
+    const double dec1 = c1.dec * DEG_TO_RAD;
+    const double dec2 = c2.dec * DEG_TO_RAD;
+    return astdyn::math::haversine_rad(
+               {c2.ra * DEG_TO_RAD - c1.ra * DEG_TO_RAD, dec2 - dec1}, dec1,
+               dec2) /
+           DEG_TO_RAD;
 }
 
-bool isValidCoordinate(const EquatorialCoordinates& coord) {
-    return is_in_sky(coord.ra, coord.dec);
+std::optional<EquatorialCoordinates> checked(
+    const EquatorialCoordinates& coord) {
+    if (!is_in_sky(coord.ra, coord.dec)) return std::nullopt;
+    return coord;
 }
 
-bool isValidQueryParams(const QueryParams& params) {
-    if (params.radius <= 0.0 || params.radius > k::HALF_TURN_DEG) return false;
+std::optional<QueryParams> checked(const QueryParams& params) {
+    if (params.radius <= 0.0 || params.radius > k::HALF_TURN_DEG)
+        return std::nullopt;
     if (params.max_magnitude < 0.0 || params.max_magnitude > k::FAINTEST_G_MAG)
-        return false;
-    EquatorialCoordinates center(params.ra_center, params.dec_center);
-    return isValidCoordinate(center);
+        return std::nullopt;
+    if (!is_in_sky(params.ra_center, params.dec_center)) return std::nullopt;
+    return params;
 }
 
-bool isValidBoxRegion(const BoxRegion& box) {
-    if (box.ra_min < 0.0 || box.ra_max > k::FULL_TURN_DEG) return false;
+// Written so that NaN limits pass, as they always did.
+std::optional<BoxRegion> checked(const BoxRegion& box) {
+    if (box.ra_min < 0.0 || box.ra_max > k::FULL_TURN_DEG) return std::nullopt;
     if (box.dec_min < -k::POLE_DEC_DEG || box.dec_max > k::POLE_DEC_DEG)
-        return false;
-    // Written as negations so that NaN limits pass, as they always did.
-    return !(box.ra_min >= box.ra_max) && !(box.dec_min >= box.dec_max);
+        return std::nullopt;
+    if (box.ra_min >= box.ra_max || box.dec_min >= box.dec_max)
+        return std::nullopt;
+    return box;
+}
+
+std::optional<CorridorQueryParams> checked(const CorridorQueryParams& params) {
+    if (params.path.size() >= 2 && params.width > 0 && params.max_magnitude > 0)
+        return params;
+    return std::nullopt;
+}
+
+std::optional<OrbitQueryParams> checked(const OrbitQueryParams& params) {
+    if (params.t_end > params.t_start && !params.polynomials.empty() &&
+        params.width > 0)
+        return params;
+    return std::nullopt;
+}
+
+std::optional<EquatorialCoordinates> isValidCoordinate(
+    const EquatorialCoordinates& coord) {
+    return checked(coord);
+}
+
+std::optional<QueryParams> isValidQueryParams(const QueryParams& params) {
+    return checked(params);
+}
+
+std::optional<BoxRegion> isValidBoxRegion(const BoxRegion& box) {
+    return checked(box);
+}
+
+std::optional<CorridorQueryParams> CorridorQueryParams::isValid() const {
+    return checked(*this);
+}
+
+std::optional<OrbitQueryParams> OrbitQueryParams::isValid() const {
+    return checked(*this);
 }
 
 }  // namespace gaia

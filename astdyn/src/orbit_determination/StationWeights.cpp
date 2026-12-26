@@ -19,10 +19,9 @@ double median(std::vector<double> values) {
     return *mid;
 }
 
-}  // namespace
-
-std::map<std::string, double> station_sigma_factors(
-    const std::vector<ObservationResidual>& residuals, double factor_min) {
+/// Squares of the normalised residuals not rejected, by station.
+static std::map<std::string, std::vector<double>> squares_by_station(
+    const std::vector<ObservationResidual>& residuals) {
     std::map<std::string, std::vector<double>> z_squared;
     for (const auto& r : residuals) {
         if (r.outlier) continue;
@@ -31,8 +30,15 @@ std::map<std::string, double> station_sigma_factors(
         z_squared[r.observatory_code].push_back(r.normalized_dec *
                                                 r.normalized_dec);
     }
+    return z_squared;
+}
+
+}  // namespace
+
+std::map<std::string, double> station_sigma_factors(
+    const std::vector<ObservationResidual>& residuals, double factor_min) {
     std::map<std::string, double> factors;
-    for (const auto& [code, values] : z_squared) {
+    for (const auto& [code, values] : squares_by_station(residuals)) {
         if (values.size() < 2 * STATION_WEIGHT_MIN_OBSERVATIONS) continue;
         const double factor = std::sqrt(median(values) / CHI2_ONE_DOF_MEDIAN);
         factors[code] =

@@ -34,15 +34,20 @@ States states_over(AstDynEngine& engine, double first_mjd, double last_mjd) {
         gaia_size::DISTANCE_STEP_DAYS);
 }
 
+/// Index of the state of @p states, one every DISTANCE_STEP_DAYS, nearest
+/// to @p mjd.
+std::size_t nearest_state_index(const States& states, double mjd) {
+    const double first_mjd = states.front().epoch.mjd();
+    return std::min<std::size_t>(
+        states.size() - 1,
+        static_cast<std::size_t>(
+            std::lround((mjd - first_mjd) / gaia_size::DISTANCE_STEP_DAYS)));
+}
+
 /// Apparent diameter [mas] at the state nearest to @p mjd.
 double apparent_diameter_mas(AstDynEngine& engine, const States& states,
                              double mjd, double diameter_km) {
-    const double first_mjd = states.front().epoch.mjd();
-    const auto index = std::min<std::size_t>(
-        states.size() - 1,
-        static_cast<std::size_t>(std::lround(
-            (mjd - first_mjd) / gaia_size::DISTANCE_STEP_DAYS)));
-    const auto& state = states[index];
+    const auto& state = states[nearest_state_index(states, mjd)];
     const Eigen::Vector3d earth_m =
         engine.getEphemeris()
             ->getPosition(ephemeris::CelestialBody::EARTH, state.epoch)
@@ -66,6 +71,15 @@ void widen(OpticalObservation& obs, double extra_mas) {
     obs.sigma_dec = astrometry::Angle::from_arcsec(std::sqrt(cov(1, 1)));
 }
 
+/// Heliocentric states over the epochs of the Gaia observations of @p all.
+static States states_over_gaia(AstDynEngine& engine,
+                               const std::vector<OpticalObservation>& all) {
+    const auto [first, last] = std::ranges::minmax(
+        all | std::views::filter(is_gaia) |
+        std::views::transform([](const auto& obs) { return obs.time.mjd(); }));
+    return states_over(engine, first, last);
+}
+
 }  // namespace
 
 AstDynConfig with_target_diameter(
@@ -78,21 +92,19 @@ AstDynConfig with_target_diameter(
 std::size_t widen_gaia_for_size(std::vector<OpticalObservation>& all,
                                 const LoadedOrbit& orbit,
                                 const AstDynConfig& config) {
-    const double factor = config.fit_gaia_fpr_size_factor;
-    const double diameter_km = config.fit_target_diameter_km;
-    auto gaia = std::views::filter(all, is_gaia);
-    if (factor <= 0.0 || diameter_km <= 0.0 || gaia.empty()) return 0;
-    const auto [first, last] = std::ranges::minmax(
-        gaia | std::views::transform(
-                   [](const auto& obs) { return obs.time.mjd(); }));
+    if (config.fit_gaia_fpr_size_factor <= 0.0 ||
+        config.fit_target_diameter_km <= 0.0 ||
+        std::ranges::none_of(all, is_gaia))
+        return 0;
     AstDynEngine engine;
     engine.set_config(config);
     engine.set_initial_orbit(orbit.elements);
-    const States states = states_over(engine, first, last);
+    const States states = states_over_gaia(engine, all);
     std::size_t widened = 0;
-    for (auto& obs : gaia) {
-        widen(obs, factor * apparent_diameter_mas(engine, states,
-                                                  obs.time.mjd(), diameter_km));
+    for (auto& obs : std::views::filter(all, is_gaia)) {
+        widen(obs, config.fit_gaia_fpr_size_factor *
+                       apparent_diameter_mas(engine, states, obs.time.mjd(),
+                                             config.fit_target_diameter_km));
         ++widened;
     }
     std::cout << "[fit] sigma di " << widened

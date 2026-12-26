@@ -40,16 +40,24 @@ struct EmbeddedStep;
 using DerivativeFunction =
     std::function<Eigen::VectorXd(double t, const Eigen::VectorXd& y)>;
 
-/**
- * @brief Integration statistics and diagnostics
- */
-struct IntegrationStatistics {
+/// Steps and evaluations of an integration.
+struct StepCounts {
     int num_steps = 0;                      ///< Total steps taken
     int num_function_evals = 0;             ///< Total function evaluations
     int num_rejected_steps = 0;             ///< Steps rejected (adaptive only)
+};
+
+/// Steps used and time reached.
+struct StepSizes {
     double min_step_size = 0.0;             ///< Minimum step size used
     double max_step_size = 0.0;             ///< Maximum step size used
     double final_time = 0.0;                ///< Actual final time reached
+};
+
+/**
+ * @brief Integration statistics and diagnostics
+ */
+struct IntegrationStatistics : StepCounts, StepSizes {
     double hamiltonian_drift = 0.0;         ///< drift di H reale (oscilla)
     double shadow_hamiltonian_drift = 0.0;  ///< drift di H̃ (quasi-conservato)
 
@@ -82,9 +90,10 @@ struct StepHistory {
     std::vector<Eigen::VectorXd> y;
 };
 
-class Integrator {
+/** @brief What an integrator supports, and its tolerance. */
+class IntegratorCapabilities {
 public:
-    virtual ~Integrator() = default;
+    virtual ~IntegratorCapabilities() = default;
 
     /**
      * @brief L'integratore ha una tolleranza d'errore regolabile?
@@ -121,6 +130,11 @@ public:
      * the matrix at all.
      */
     virtual void enable_variational_equations() {}
+};
+
+class Integrator : public IntegratorCapabilities {
+public:
+    using IntegratorCapabilities::IntegratorCapabilities;
 
     /**
      * @brief Integrate from t0 to tf
@@ -174,6 +188,23 @@ protected:
     IntegrationStatistics stats_;
 };
 
+/** @brief The fixed step of the integration. */
+class RK4Configuration : public Integrator {
+public:
+    /**
+     * @brief Construct RK4 integrator
+     *
+     * @param step_size Fixed integration step size [same units as time]
+     */
+    explicit RK4Configuration(double step_size);
+
+    void set_step_size(double h) { h_ = h; }
+    double step_size() const { return h_; }
+
+protected:
+    double h_;  ///< Fixed step size
+};
+
 /**
  * @brief Classic 4th-order Runge-Kutta integrator (fixed step)
  *
@@ -187,14 +218,9 @@ protected:
  *   k4 = f(t + h, y + h*k3)
  *   y(t+h) = y(t) + h*(k1 + 2*k2 + 2*k3 + k4)/6
  */
-class RK4Integrator : public Integrator {
+class RK4Integrator : public RK4Configuration {
 public:
-    /**
-     * @brief Construct RK4 integrator
-     *
-     * @param step_size Fixed integration step size [same units as time]
-     */
-    explicit RK4Integrator(double step_size);
+    using RK4Configuration::RK4Configuration;
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -219,15 +245,73 @@ public:
     Eigen::VectorXd step(const DerivativeFunction& f, double t,
                          const Eigen::VectorXd& y, double h);
 
-    void set_step_size(double h) { h_ = h; }
-    double step_size() const { return h_; }
-
 private:
     /// Fixed steps from walk.t to tf, recorded in history if not null.
     void advance(const DerivativeFunction& f, explicit_rk::Walk& walk,
                  double tf, StepHistory* history);
+};
 
-    double h_;  ///< Fixed step size
+/** @brief Tolerance and step limits of the integration. */
+class RKF78Configuration : public Integrator {
+public:
+    /**
+     * @brief Construct RKF78 integrator
+     * @param initial_step Initial step size guess
+     * @param tolerance Relative error tolerance (default 1e-12)
+     * @param min_step Minimum allowed step size (default 1e-6 days, ~0.1
+     * seconds)
+     * @param max_step Maximum allowed step size (default 100.0 days)
+     */
+    explicit RKF78Configuration(double initial_step,
+                                double tolerance = RKF78_DEFAULT_TOLERANCE,
+                                double min_step = RKF78_DEFAULT_MIN_STEP_DAYS,
+                                double max_step = DEFAULT_MAX_STEP_DAYS);
+
+    bool supports_tolerance() const override { return true; }
+    void set_tolerance(double tol) override { tolerance_ = tol; }
+    double tolerance() const override { return tolerance_; }
+    /// Explicit RK on the whole vector: the STM is integrated like the state.
+    bool integrates_variational_equations() const override { return true; }
+
+    void set_min_step(double h_min) { h_min_ = h_min; }
+    void set_max_step(double h_max) { h_max_ = h_max; }
+
+protected:
+    double h_initial_;
+    double tolerance_;
+    double h_min_;
+    double h_max_;
+};
+
+/** @brief One adaptive step of the embedded pair. */
+class RKF78Stepper : public RKF78Configuration {
+public:
+    using RKF78Configuration::RKF78Configuration;
+
+    /**
+     * @brief Adaptive RKF78 step with error control
+     *
+     * @param f Derivative function
+     * @param t Current time [in/out]
+     * @param y Current state [in/out]
+     * @param h Current step size [in/out]; on return the next step
+     * @return true if step accepted, false if rejected
+     *
+     * A step at the minimum size is accepted whatever its error.
+     */
+    bool adaptive_step(const DerivativeFunction& f, double& t,
+                       Eigen::VectorXd& y, double& h);
+
+protected:
+    std::vector<Eigen::VectorXd> stages(const DerivativeFunction& f,
+                                        double t, const Eigen::VectorXd& y,
+                                        double h);
+    explicit_rk::EmbeddedStep embedded_pair(const DerivativeFunction& f,
+                                            double t,
+                                            const Eigen::VectorXd& y,
+                                            double h);
+    double rejected_step(double h, double rel_err);
+    double accepted_step(double h, double rel_err);
 };
 
 /**
@@ -244,20 +328,9 @@ private:
  *
  * Reference: Fehlberg (1968) NASA TR R-287
  */
-class RKF78Integrator : public Integrator {
+class RKF78Integrator : public RKF78Stepper {
 public:
-    /**
-     * @brief Construct RKF78 integrator
-     * @param initial_step Initial step size guess
-     * @param tolerance Relative error tolerance (default 1e-12)
-     * @param min_step Minimum allowed step size (default 1e-6 days, ~0.1
-     * seconds)
-     * @param max_step Maximum allowed step size (default 100.0 days)
-     */
-    explicit RKF78Integrator(double initial_step,
-                             double tolerance = RKF78_DEFAULT_TOLERANCE,
-                             double min_step = RKF78_DEFAULT_MIN_STEP_DAYS,
-                             double max_step = DEFAULT_MAX_STEP_DAYS);
+    using RKF78Stepper::RKF78Stepper;
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -270,39 +343,7 @@ public:
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
         const std::vector<double>& t_targets) override;
 
-    /**
-     * @brief Adaptive RKF78 step with error control
-     *
-     * @param f Derivative function
-     * @param t Current time [in/out]
-     * @param y Current state [in/out]
-     * @param h Current step size [in/out]; on return the next step
-     * @return true if step accepted, false if rejected
-     *
-     * A step at the minimum size is accepted whatever its error.
-     */
-    bool adaptive_step(const DerivativeFunction& f, double& t,
-                       Eigen::VectorXd& y, double& h);
-
-    bool supports_tolerance() const override { return true; }
-    void set_tolerance(double tol) override { tolerance_ = tol; }
-    double tolerance() const override { return tolerance_; }
-    /// Explicit RK on the whole vector: the STM is integrated like the state.
-    bool integrates_variational_equations() const override { return true; }
-
-    void set_min_step(double h_min) { h_min_ = h_min; }
-    void set_max_step(double h_max) { h_max_ = h_max; }
-
 private:
-    std::vector<Eigen::VectorXd> stages(const DerivativeFunction& f,
-                                        double t, const Eigen::VectorXd& y,
-                                        double h);
-    explicit_rk::EmbeddedStep embedded_pair(const DerivativeFunction& f,
-                                            double t,
-                                            const Eigen::VectorXd& y,
-                                            double h);
-    double rejected_step(double h, double rel_err);
-    double accepted_step(double h, double rel_err);
     void advance(const DerivativeFunction& f, explicit_rk::Walk& walk,
                  double tf, StepHistory* history);
     void collect_segments(const DerivativeFunction& f,
@@ -310,11 +351,6 @@ private:
                           std::vector<explicit_rk::Segment>& segments);
     void try_dense_step(const DerivativeFunction& f, explicit_rk::Walk& walk,
                         double h, std::vector<explicit_rk::Segment>& segments);
-
-    double h_initial_;
-    double tolerance_;
-    double h_min_;
-    double h_max_;
 };
 
 }  // namespace astdyn::propagation

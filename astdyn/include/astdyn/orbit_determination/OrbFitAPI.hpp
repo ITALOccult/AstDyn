@@ -19,10 +19,8 @@
 namespace astdyn {
 namespace orbit_determination {
 
-/**
- * @brief Result structure for OrbFitAPI
- */
-struct OrbFitResult {
+/// State and RMS of a fit.
+struct OrbFitOutcome {
     bool success = false;
     std::string message;
 
@@ -34,6 +32,12 @@ struct OrbFitResult {
     core::MilliArcSecond rms_ra = core::MilliArcSecond(0.0);
     core::MilliArcSecond rms_dec = core::MilliArcSecond(0.0);
     int iterations = 0;
+};
+
+/**
+ * @brief Result structure for OrbFitAPI
+ */
+struct OrbFitResult : OrbFitOutcome {
     int num_observations = 0;
     int num_outliers = 0;
     bool converged = false;

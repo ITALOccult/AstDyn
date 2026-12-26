@@ -95,7 +95,7 @@ const std::pair<const char*, IntegratorFactory> FACTORIES[] = {
 
 }  // namespace
 
-std::shared_ptr<propagation::Integrator> Configurator::createIntegrator(
+std::shared_ptr<propagation::Integrator> DynamicsConfigurator::createIntegrator(
     const json& j) {
     if (!j.contains("integrator"))
         return std::make_shared<propagation::RKF78Integrator>(

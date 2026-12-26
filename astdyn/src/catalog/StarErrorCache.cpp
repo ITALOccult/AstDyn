@@ -1,5 +1,7 @@
+#include "astdyn/core/NonCopyable.hpp"
 #include "StarErrorCache.hpp"
 #include "astdyn/io/PathUtils.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 #include "GaiaDR3CatalogConstants.hpp"
 
@@ -41,18 +43,19 @@ const char* const INSERT_PHOTOMETRY =
     "INSERT OR REPLACE INTO star_photometry VALUES(?,?,?,?);";
 
 /// Columns after sid: the five errors, params_solved, the correlations.
-const auto ERROR_COLUMNS = std::to_array<double Errors::*>({
-    &Errors::ra_error_mas, &Errors::dec_error_mas, &Errors::parallax_error_mas,
-    &Errors::pmra_error_mas_yr, &Errors::pmdec_error_mas_yr});
+const auto ERROR_COLUMNS = std::to_array<MemberPointer<Errors, double>>(
+    {&Errors::ra_error_mas, &Errors::dec_error_mas, &Errors::parallax_error_mas,
+     &Errors::pmra_error_mas_yr, &Errors::pmdec_error_mas_yr});
 const int PARAMS_SOLVED_COLUMN = static_cast<int>(ERROR_COLUMNS.size());
-const auto CORRELATION_COLUMNS = std::to_array<double Errors::*>({
-    &Errors::ra_dec_corr,        &Errors::ra_parallax_corr,
-    &Errors::ra_pmra_corr,       &Errors::ra_pmdec_corr,
-    &Errors::dec_parallax_corr,  &Errors::dec_pmra_corr,
-    &Errors::dec_pmdec_corr,     &Errors::parallax_pmra_corr,
-    &Errors::parallax_pmdec_corr, &Errors::pmra_pmdec_corr});
-const auto PHOTOMETRY_COLUMNS = std::to_array<double StarPhotometry::*>({
-    &StarPhotometry::g_mag, &StarPhotometry::bp_mag, &StarPhotometry::rp_mag});
+const auto CORRELATION_COLUMNS = std::to_array<MemberPointer<Errors, double>>(
+    {&Errors::ra_dec_corr, &Errors::ra_parallax_corr, &Errors::ra_pmra_corr,
+     &Errors::ra_pmdec_corr, &Errors::dec_parallax_corr, &Errors::dec_pmra_corr,
+     &Errors::dec_pmdec_corr, &Errors::parallax_pmra_corr,
+     &Errors::parallax_pmdec_corr, &Errors::pmra_pmdec_corr});
+const auto PHOTOMETRY_COLUMNS =
+    std::to_array<MemberPointer<StarPhotometry, double>>(
+        {&StarPhotometry::g_mag, &StarPhotometry::bp_mag,
+         &StarPhotometry::rp_mag});
 
 /// Column of a value in a SELECT is its parameter index minus 2 in the
 /// INSERT (sid is parameter 1).
@@ -65,7 +68,7 @@ std::string cache_path() {
 }
 
 /// A prepared statement bound to one source_id; finalized on destruction.
-class Statement {
+class Statement : private core::NonCopyable {
 public:
     Statement(sqlite3* db, const char* sql, int64_t source_id) {
         if (!db) return;
@@ -75,8 +78,6 @@ public:
         sqlite3_bind_int64(statement_, 1, source_id);
     }
     ~Statement() { sqlite3_finalize(statement_); }
-    Statement(const Statement&) = delete;
-    Statement& operator=(const Statement&) = delete;
 
     bool is_ready() const { return statement_ != nullptr; }
     bool has_row() { return sqlite3_step(statement_) == SQLITE_ROW; }

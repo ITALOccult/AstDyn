@@ -6,7 +6,7 @@
 #include <sqlite3.h>
 
 #include <iostream>
-#include <mutex>  // std::call_once
+#include <map>
 #include <stdexcept>
 #include <tuple>
 
@@ -64,22 +64,23 @@ AsteroidPhysics physics_from_local_sources(const std::string& id,
 
 /// Copies from @p properties what @p body still lacks.
 void fill_empty_fields(const io::PhysicalProperties& properties,
-                       bool has_h_and_g, AsteroidPhysics& body) {
+                       const PhysicsSources& sources, AsteroidPhysics& body) {
     if (body.name.empty()) body.name = properties.name;
     if (body.diameter_km <= 0.0 && properties.diameter_km > 0.0)
         body.diameter_km = properties.diameter_km;
-    if (!has_h_and_g) body.h_mag = properties.h_mag;
+    if (!sources.h_and_g) body.h_mag = properties.h_mag;
 }
 
 /// Horizons fills only what the local sources left empty.
-void complete_from_horizons(const std::string& id, bool has_h_and_g,
+void complete_from_horizons(const std::string& id,
+                            const PhysicsSources& sources,
                             io::HorizonsClient& horizons,
                             AsteroidPhysics& body) {
     const bool is_complete =
-        !body.name.empty() && body.diameter_km > 0.0 && has_h_and_g;
+        !body.name.empty() && body.diameter_km > 0.0 && sources.h_and_g;
     if (is_complete) return;
     const auto properties = horizons.query_physical_properties(id);
-    if (properties) fill_empty_fields(*properties, has_h_and_g, body);
+    if (properties) fill_empty_fields(*properties, sources, body);
 }
 
 }  // namespace
@@ -94,7 +95,7 @@ AsteroidPhysics resolve_asteroid_physics(const std::string& id,
                                          io::HorizonsClient& horizons) {
     AsteroidPhysics body = physics_from_local_sources(id, sources);
     if (!sources.is_offline)
-        complete_from_horizons(id, sources.h_and_g.has_value(), horizons, body);
+        complete_from_horizons(id, sources, horizons, body);
     if (sources.is_offline && body.diameter_km <= 0.0)
         throw std::runtime_error(
             "diameter of '" + id +
@@ -108,9 +109,8 @@ AsteroidPhysics resolve_asteroid_physics(const std::string& id,
 }
 
 std::string catalog_asteroid_name(const std::string& number) {
-    static std::once_flag once;
-    static std::map<std::string, std::string> names;
-    std::call_once(once, [] { names = read_catalog_names(); });
+    static const std::map<std::string, std::string> names =
+        read_catalog_names();
     const auto found = names.find(number);
     return (found != names.end()) ? found->second : std::string();
 }

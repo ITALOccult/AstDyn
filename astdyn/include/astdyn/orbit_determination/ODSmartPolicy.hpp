@@ -45,16 +45,19 @@
 
 namespace astdyn::orbit_determination {
 
-// ---------------------------------------------------------------------------
-// Keplerian element summary derived from a Cartesian state
-// ---------------------------------------------------------------------------
-struct KeplerianElements {
+/// Elements that decide the class of an orbit.
+struct OrbitSizeAndShape {
     double a_au = 0.0;   ///< Semi-major axis [AU]
     double e = 0.0;      ///< Eccentricity
     double i_deg = 0.0;  ///< Inclination [deg]
     double q_au = 0.0;   ///< Perihelion distance [AU]
     double Q_au = 0.0;   ///< Aphelion distance [AU]
+};
 
+// ---------------------------------------------------------------------------
+// Keplerian element summary derived from a Cartesian state
+// ---------------------------------------------------------------------------
+struct KeplerianElements : OrbitSizeAndShape {
     bool is_neo = false;    ///< Near-Earth Object: q < 1.3 AU
     bool is_mba = false;    ///< Main-belt asteroid: 2.0 < a < 3.3 AU
     bool is_comet = false;  ///< e >= 1 or q < 0.3 AU
@@ -132,7 +135,8 @@ public:
     /// Select force model based on orbital class and arc length.
     static ForceModelPolicy select_force_model(
         const KeplerianElements& el, const ArcInfo& arc,
-        const propagation::PropagatorSettings& base = {});
+        const propagation::PropagatorSettings& base =
+            propagation::PropagatorSettings{});
 
     // -----------------------------------------------------------------------
     // Full combined analysis
@@ -143,7 +147,8 @@ public:
     static ODPolicyAnalysis analyze(
         const physics::CartesianStateTyped<core::GCRF>& iod_state,
         const std::vector<observations::OpticalObservation>& obs,
-        const propagation::PropagatorSettings& base_settings = {});
+        const propagation::PropagatorSettings& base_settings =
+            propagation::PropagatorSettings{});
 
     // -----------------------------------------------------------------------
     // Rule 3 — Dynamic observation weighting

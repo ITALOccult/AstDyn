@@ -34,6 +34,21 @@ double centre_distance_rad(const healpix::SphericalAngles& centre,
     return acos(std::max(-1.0, std::min(1.0, cos_dist)));
 }
 
+/// Pixels whose centre is within @p radius_rad of @p centre, plus the size
+/// of a pixel.
+static std::vector<uint32_t> pixels_around(
+    uint32_t nside, const healpix::SphericalAngles& centre, double radius_rad) {
+    const uint32_t npix = BASE_PIXELS * nside * nside;
+    const double pixel_size =
+        sqrt(FULL_SPHERE_FACTOR * PI / npix) * PIXEL_SIZE_MARGIN;
+    std::vector<uint32_t> pixels;
+    for (uint32_t pix = 0; pix < npix; ++pix)
+        if (centre_distance_rad(centre, healpix::pix2ang_nest(nside, pix)) <=
+            radius_rad + pixel_size)
+            pixels.push_back(pix);
+    return pixels;
+}
+
 }  // namespace
 
 Mag18V2Parallelism::Mag18V2Parallelism()
@@ -64,19 +79,9 @@ uint32_t Mag18V2Layout::getHEALPixPixel(double ra, double dec) const {
 
 std::vector<uint32_t> Mag18V2Layout::getPixelsInCone(double ra, double dec,
                                                      double radius) const {
-    const uint32_t nside = header_.healpix_nside;
-    const uint32_t npix = BASE_PIXELS * nside * nside;
-    const healpix::SphericalAngles centre{(RIGHT_ANGLE_DEG - dec) * DEG2RAD,
-                                          ra * DEG2RAD};
-    const double pixel_size =
-        sqrt(FULL_SPHERE_FACTOR * PI / npix) * PIXEL_SIZE_MARGIN;
-    std::vector<uint32_t> pixels;
-    for (uint32_t pix = 0; pix < npix; ++pix) {
-        const double dist = centre_distance_rad(
-            centre, healpix::pix2ang_nest(nside, pix));
-        if (dist <= radius * DEG2RAD + pixel_size) pixels.push_back(pix);
-    }
-    return pixels;
+    return pixels_around(header_.healpix_nside,
+                         {(RIGHT_ANGLE_DEG - dec) * DEG2RAD, ra * DEG2RAD},
+                         radius * DEG2RAD);
 }
 
 }  // namespace ioc::gaia

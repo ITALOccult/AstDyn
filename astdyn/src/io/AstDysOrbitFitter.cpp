@@ -60,7 +60,7 @@ AstDysFitResult result_of(const OrbitDeterminationResult& fit) {
 AstDysFitResult run_differential_correction(const FitInputs& inputs) {
     AstDynEngine engine;
     if (inputs.config.has_value()) engine.set_config(*inputs.config);
-    engine.set_verbose(inputs.is_verbose);
+    engine.set_verbose(core::Switch{inputs.is_verbose});
     for (const auto& observation : inputs.observations) {
         engine.add_observation(observation);
     }
@@ -101,10 +101,8 @@ void print_fit_summary(const AstDysFitResult& result) {
 
 }  // namespace
 
-AstDysOrbitFitter::AstDysOrbitFitter() : verbose_(false) {}
-
-void AstDysOrbitFitter::set_observations_file(const std::string& filename,
-                                              const std::string& format) {
+void AstDysFitData::set_observations_file(const std::string& filename,
+                                          const std::string& format) {
     const std::string actual = astdys::resolved_format(filename, format);
     observations_ = astdys::read_observations(filename, actual);
     if (verbose_) {
@@ -113,7 +111,7 @@ void AstDysOrbitFitter::set_observations_file(const std::string& filename,
     }
 }
 
-void AstDysOrbitFitter::set_observations(
+void AstDysFitData::set_observations(
     const std::vector<observations::OpticalObservation>& observations) {
     observations_ = observations;
     if (verbose_) {
@@ -122,8 +120,8 @@ void AstDysOrbitFitter::set_observations(
     }
 }
 
-void AstDysOrbitFitter::set_elements_file(const std::string& filename,
-                                          const std::string& format) {
+void AstDysFitData::set_elements_file(const std::string& filename,
+                                      const std::string& format) {
     const std::string actual = astdys::resolved_format(filename, format);
     initial_elements_ = astdys::read_elements(filename, actual);
     if (verbose_) {
@@ -132,14 +130,14 @@ void AstDysOrbitFitter::set_elements_file(const std::string& filename,
     }
 }
 
-void AstDysOrbitFitter::set_elements(const Elements& elements) {
+void AstDysFitData::set_elements(const Elements& elements) {
     initial_elements_ = elements;
     if (verbose_) {
         std::cout << "Set orbital elements directly\n";
     }
 }
 
-void AstDysOrbitFitter::set_config_file(const std::string& filename) {
+void AstDysFitOptions::set_config_file(const std::string& filename) {
     auto file = astdys::open_config(filename);
     // A file that cannot be parsed leaves the default configuration.
     config_ = AstDynConfig();
@@ -149,7 +147,7 @@ void AstDysOrbitFitter::set_config_file(const std::string& filename) {
     }
 }
 
-void AstDysOrbitFitter::set_reference_orbit(const Elements& elements) {
+void AstDysFitOptions::set_reference_orbit(const Elements& elements) {
     reference_orbit_ = elements;
 }
 

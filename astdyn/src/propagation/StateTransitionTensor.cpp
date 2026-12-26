@@ -27,8 +27,8 @@ using astdyn::math::Tensor3;
 using astdyn::math::Tensor6;
 using namespace stt;
 
-StateTransitionTensor::StateTransitionTensor(
-    std::shared_ptr<const ForceField> force, double precision)
+TensorTransport::TensorTransport(std::shared_ptr<const ForceField> force,
+                                 double precision)
     : force_(std::move(force)), precision_(precision) {
     const double k = std::pow(2.0, CUBE_ROOT_EXPONENT);
     const double w1 = 1.0 / (2.0 - k);
@@ -39,8 +39,8 @@ StateTransitionTensor::StateTransitionTensor(
     c2_ = (w1 + w0) / 2.0;
 }
 
-double StateTransitionTensor::metric_step(const Vector3d& q, const Vector3d& p,
-                                          time::EpochTDB t) const {
+double TensorTransport::metric_step(const Vector3d& q, const Vector3d& p,
+                                    time::EpochTDB t) const {
     const double sp = precision_ * STEP_PRECISION_SCALE;
     const double g_n =
         sp / std::sqrt(std::max(force_->gradient_spectral_radius(t, q),
@@ -53,9 +53,9 @@ double StateTransitionTensor::metric_step(const Vector3d& q, const Vector3d& p,
 }
 
 // --- AAS force-gradient metric: max local |2 mu / r^3| (+ J2), all bodies -
-double StateTransitionTensor::estimate_step(const Vector3d& q,
-                                            const Vector3d& p, double target_dt,
-                                            time::EpochTDB t) const {
+double TensorTransport::estimate_step(const Vector3d& q, const Vector3d& p,
+                                      double target_dt,
+                                      time::EpochTDB t) const {
     // Clamp di sicurezza sul passo: distanza dal corpo centrale (termine
     // dominante). I perturbatori entrano nella metrica via
     // gradient_spectral_radius.
@@ -69,30 +69,51 @@ double StateTransitionTensor::estimate_step(const Vector3d& q,
     return std::min(g_avg, target_dt);
 }
 
-// --- Kick K(h): p += h a; momentum-row STM/STT updates (Eqs. B7-B8)
-void StateTransitionTensor::kick(Transport& transport, double h,
-                                 time::EpochTDB t) const {
-    // ForceField restituisce gia dA/dr = -U_ij e dA/dr2 = -U_ijk
-    // (validato via differenze finite): nessuna negazione qui.
-    const Vector3d& q = transport.q;
-    const Matrix3d G = force_->acceleration_gradient(t, q, transport.p);
-    const Tensor3 T3 = force_->acceleration_second_gradient(t, q, transport.p);
-    transport.p += h * force_->compute_acceleration(t, q, transport.p);
+namespace {
 
-    const Eigen::Matrix<double, SPACE_DIMENSIONS, STATE_SIZE> Phi_pos =
-        transport.phi.topRows<SPACE_DIMENSIONS>();
-    transport.phi.bottomRows<SPACE_DIMENSIONS>() += h * (G * Phi_pos);  // B7
-    for (int i = 0; i < SPACE_DIMENSIONS; ++i) {                        // B8
+/// Position rows of the state transition matrix.
+using PositionRows = Eigen::Matrix<double, SPACE_DIMENSIONS, STATE_SIZE>;
+
+/// First and second derivatives of the acceleration in the position.
+struct AccelerationGradients {
+    Matrix3d first;
+    Tensor3 second;
+};
+
+/// Velocity slices of the STT after a kick of length @p h (Eq. B8).
+static void kick_tensor(astdyn::math::Tensor6& psi, double h,
+                        const AccelerationGradients& gradients,
+                        const PositionRows& Phi_pos) {
+    for (int i = 0; i < SPACE_DIMENSIONS; ++i) {
         Matrix6d gpsi = Matrix6d::Zero();
         for (int j = 0; j < SPACE_DIMENSIONS; ++j)
-            gpsi += G(i, j) * transport.psi.slice(j);
-        const Matrix6d src = T3.contract_bilinear<STATE_SIZE>(i, Phi_pos);
-        transport.psi.slice(SPACE_DIMENSIONS + i) += h * (gpsi + src);
+            gpsi += gradients.first(i, j) * psi.slice(j);
+        psi.slice(SPACE_DIMENSIONS + i) +=
+            h * (gpsi + Matrix6d(gradients.second.contract_bilinear<STATE_SIZE>(
+                            i, Phi_pos)));
     }
 }
 
+}  // namespace
+
+// --- Kick K(h): p += h a; momentum-row STM/STT updates (Eqs. B7-B8)
+void TensorTransport::kick(Transport& transport, double h,
+                           time::EpochTDB t) const {
+    // ForceField restituisce gia dA/dr = -U_ij e dA/dr2 = -U_ijk
+    // (validato via differenze finite): nessuna negazione qui.
+    const Vector3d& q = transport.q;
+    const AccelerationGradients gradients{
+        force_->acceleration_gradient(t, q, transport.p),
+        force_->acceleration_second_gradient(t, q, transport.p)};
+    transport.p += h * force_->compute_acceleration(t, q, transport.p);
+    const PositionRows Phi_pos = transport.phi.topRows<SPACE_DIMENSIONS>();
+    transport.phi.bottomRows<SPACE_DIMENSIONS>() +=
+        h * (gradients.first * Phi_pos);  // B7
+    kick_tensor(transport.psi, h, gradients, Phi_pos);
+}
+
 // --- Drift D(h): q += h p; position-row STM/STT updates (Eqs. B10-B11)
-void StateTransitionTensor::drift(Transport& transport, double h) const {
+void TensorTransport::drift(Transport& transport, double h) const {
     transport.q += h * transport.p;
     transport.phi.topRows<SPACE_DIMENSIONS>() +=
         h * transport.phi.bottomRows<SPACE_DIMENSIONS>();  // (B10)
@@ -101,8 +122,8 @@ void StateTransitionTensor::drift(Transport& transport, double h) const {
 }
 
 // --- one seven-stage Yoshida-4 macro-step (Eq. B12) --------------------------
-void StateTransitionTensor::step(Transport& transport, double dt,
-                                 time::EpochTDB t) const {
+void TensorTransport::step(Transport& transport, double dt,
+                           time::EpochTDB t) const {
     drift(transport, c1_ * dt);
     kick(transport, d1_ * dt, t);
     drift(transport, c2_ * dt);
@@ -126,7 +147,7 @@ StateTransitionTensor::State StateTransitionTensor::to_state(
     return State(t, pos, vel, gm);
 }
 
-StateTransitionTensor::Transport StateTransitionTensor::start(const State& x0) {
+StateTransitionTensor::Transport TensorTransport::start(const State& x0) {
     const Eigen::Matrix<double, STATE_SIZE, 1> y0 = x0.to_eigen_au_aud();
     // psi is zero-initialised.
     return Transport{y0.head<SPACE_DIMENSIONS>(), y0.tail<SPACE_DIMENSIONS>(),
@@ -135,20 +156,20 @@ StateTransitionTensor::Transport StateTransitionTensor::start(const State& x0) {
 
 StateTransitionTensor::StepReport StateTransitionTensor::advance(
     Transport& transport, const State& x0, double span_days) const {
-    const double total = std::abs(span_days);
+    using time::TimeDuration;
     const double dir = (span_days >= 0.0) ? 1.0 : -1.0;
     StepReport report{0, STEP_REPORT_START_DAYS, 0.0};
     double elapsed = 0.0;
-    while (elapsed < total - END_TOLERANCE_DAYS) {
-        const auto t_now =
-            x0.epoch + time::TimeDuration::from_days(dir * elapsed);
+    while (elapsed < std::abs(span_days) - END_TOLERANCE_DAYS) {
         // Passo stimato con i perturbatori a inizio passo; la forza li valuta
         // a META PASSO: errore del secondo ordine invece del primo (Giove fa
         // ~11 Mkm in 10 giorni).
-        const double g =
-            estimate_step(transport.q, transport.p, total - elapsed, t_now);
-        const auto t_mid = t_now + time::TimeDuration::from_days(dir * g / 2.0);
-        step(transport, dir * g, t_mid);
+        const double g = estimate_step(
+            transport.q, transport.p, std::abs(span_days) - elapsed,
+            x0.epoch + TimeDuration::from_days(dir * elapsed));
+        step(transport, dir * g,
+             x0.epoch + TimeDuration::from_days(dir * elapsed) +
+                 TimeDuration::from_days(dir * g / 2.0));
         elapsed += g;
         ++report.n_steps;
         report.g_min_days = std::min(report.g_min_days, g);
@@ -178,9 +199,9 @@ StateTransitionTensor::Result StateTransitionTensor::propagate_fixed(
     const State& x0, time::EpochTDB t1, int n_steps) const {
     Transport transport = start(x0);
     const double dt = (t1 - x0.epoch).to_days() / static_cast<double>(n_steps);
-    const auto t0f = x0.epoch;
+
     for (int i = 0; i < n_steps; ++i) {
-        const auto ti = t0f + time::TimeDuration::from_days(dt * i);
+        const auto ti = x0.epoch + time::TimeDuration::from_days(dt * i);
         step(transport, dt, ti);
     }
     return Result{to_state(transport.q, transport.p, t1, x0.gm), transport.phi,

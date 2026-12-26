@@ -91,7 +91,7 @@ double condition_number(const MatrixXd& matrix) {
 // Statistical Functions
 // ============================================================================
 
-double standard_deviation(const VectorXd& vector, bool sample) {
+double standard_deviation(const VectorXd& vector, Deviation kind) {
     if (vector.size() <= 1) {
         return 0.0;
     }
@@ -99,9 +99,16 @@ double standard_deviation(const VectorXd& vector, bool sample) {
     double mean_val = vector.mean();
     double variance = (vector.array() - mean_val).square().sum();
 
-    int divisor = sample ? (vector.size() - 1) : vector.size();
+    int divisor =
+        kind == Deviation::SAMPLE ? (vector.size() - 1) : vector.size();
 
     return std::sqrt(variance / divisor);
+}
+
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+double standard_deviation(const VectorXd& vector, bool sample) {
+    return standard_deviation(
+        vector, sample ? Deviation::SAMPLE : Deviation::POPULATION);
 }
 
 double median(VectorXd vector) {
@@ -137,8 +144,8 @@ double covariance(const VectorXd& x, const VectorXd& y) {
 
 double correlation(const VectorXd& x, const VectorXd& y) {
     double cov = covariance(x, y);
-    double std_x = standard_deviation(x, false);
-    double std_y = standard_deviation(y, false);
+    double std_x = standard_deviation(x, Deviation::POPULATION);
+    double std_y = standard_deviation(y, Deviation::POPULATION);
 
     if (std_x < SINGULARITY_THRESHOLD || std_y < SINGULARITY_THRESHOLD) {
         return std::numeric_limits<double>::quiet_NaN();

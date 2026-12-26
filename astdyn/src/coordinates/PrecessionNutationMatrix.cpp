@@ -40,9 +40,10 @@ Eigen::Matrix3d bpn_matrix(double jd_tt) {
 EquatorOfDatePlace apparent_place(time::EpochTT tt, astrometry::Angle ra_icrs,
                                   astrometry::Angle dec_icrs) {
     const double a = ra_icrs.to_rad(), d = dec_icrs.to_rad();
-    const Eigen::Vector3d v(std::cos(d) * std::cos(a),
-                            std::cos(d) * std::sin(a), std::sin(d));
-    const Eigen::Vector3d w = bpn_matrix(tt.jd()) * v;
+    const Eigen::Vector3d w =
+        bpn_matrix(tt.jd()) * Eigen::Vector3d(std::cos(d) * std::cos(a),
+                                              std::cos(d) * std::sin(a),
+                                              std::sin(d));
     double ra = std::atan2(w.y(), w.x());
     if (ra < 0.0) ra += TWO_PI;
     return {

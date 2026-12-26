@@ -33,18 +33,20 @@ struct StarAtEpoch {
 /// Without the Earth there is no correction: the place is barycentric.
 StarPosition position_of(const StarAtEpoch& request,
                          const std::optional<ObserverGeometry>& geometry) {
-    const auto& [star, options, epoch] = request;
-    StarPosition position{
-        catalog_place(star),
-        parts::propagated_place(star, epoch, geometry, options), {}, {}};
+    StarPosition position{catalog_place(request.star),
+                          parts::propagated_place(request.star, request.epoch,
+                                                  geometry, request.options),
+                          {},
+                          {}};
     const auto& propagated = position.propagated;
     position.final_place = {propagated.ra_deg, propagated.dec_deg};
     if (!geometry) return position;
     const auto sky = astrometry::SkyCoord<core::GCRF>::from_deg(
         propagated.ra_deg, propagated.dec_deg);
-    const parts::CorrectionContext context{star, epoch, *geometry, options};
+    const parts::CorrectionContext context{request.star, request.epoch,
+                                           *geometry, request.options};
     position.corrections = parts::correction_rows(sky, context);
-    position.final_place = parts::corrected(sky, context, options);
+    position.final_place = parts::corrected(sky, context, request.options);
     return position;
 }
 

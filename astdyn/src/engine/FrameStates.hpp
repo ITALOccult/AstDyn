@@ -35,8 +35,10 @@ template <typename Fitter>
 void use_astrometric_places(
     Fitter& fitter, const AstDynConfig& config,
     const std::vector<observations::OpticalObservation>& observations) {
-    fitter.set_corrections(false, config.light_time_correction);
-    fitter.set_gaia_light_deflection(config.fit_gaia_light_deflection);
+    fitter.set_corrections(core::Switch::Off,
+                           core::Switch{config.light_time_correction});
+    fitter.set_gaia_light_deflection(
+        core::Switch{config.fit_gaia_light_deflection});
     fitter.set_gaia_photocentre_radius(
         gaia_photocentre_radius_m(config, observations));
 }

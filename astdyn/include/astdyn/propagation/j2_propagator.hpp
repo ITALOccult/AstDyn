@@ -12,6 +12,14 @@ namespace astdyn::propagation {
 using types::KeplerianTag;
 namespace constants = ::astdyn::constants;
 
+/** @brief Common factor of the secular rates, from the mean motion @p n. */
+[[nodiscard]] constexpr double j2_rate_factor(const double a, const double e,
+                                              const double n) noexcept {
+    const double p = a * (1.0 - e * e);
+    return J2_RATE_FACTOR * constants::EARTH_J2 *
+           std::pow(constants::R_EARTH_EQUATORIAL / p, 2.0) * n;
+}
+
 /**
  * @brief Secular drift rates for J2 perturbation.
  * CTFYH: Extracted logic for readability and complexity reduction.
@@ -24,23 +32,14 @@ struct J2Rates {
     /** @brief Computes secular rates based on Earth J2 model. */
     static constexpr J2Rates compute(const double a, const double e,
                                      const double i, const double mu) noexcept {
-        const double J2 = constants::EARTH_J2;
-        const double RE = constants::R_EARTH_EQUATORIAL;
-
-        const double p = a * (1.0 - e * e);
         const double n = std::sqrt(mu / (a * a * a));
-        const double factor = J2_RATE_FACTOR * J2 * std::pow(RE / p, 2.0) * n;
-
+        const double factor = j2_rate_factor(a, e, n);
         const double cos_i = std::cos(i);
-        const double rdot = -2.0 * factor * cos_i;  // RAAN dot
-        const double wdot = factor * (J2_PERIAPSIS_COEFFICIENT * cos_i * cos_i -
-                                      1.0);  // Argument of Periapsis dot
-        const double mdot =
+        return J2Rates{
+            -2.0 * factor * cos_i,
+            factor * (J2_PERIAPSIS_COEFFICIENT * cos_i * cos_i - 1.0),
             n + factor * std::sqrt(1.0 - e * e) *
-                    (J2_MEAN_ANOMALY_COEFFICIENT * cos_i * cos_i -
-                     1.0);  // Mean Anomaly dot
-
-        return J2Rates{rdot, wdot, mdot};
+                    (J2_MEAN_ANOMALY_COEFFICIENT * cos_i * cos_i - 1.0)};
     }
 };
 

@@ -69,8 +69,8 @@ struct KeplerBracket {
         bracket.lo = E_val;
     const double f_prime = 1.0 - e_val * std::cos(E_val);
     const double next = E_val - f_val / f_prime;
-    const bool is_root = next == E_val;
-    return is_root || bracket.contains(next) ? next : bracket.midpoint();
+    if (next == E_val || bracket.contains(next)) return next;
+    return bracket.midpoint();
 }
 
 /// One last Newton step: quadratic convergence takes the residual from
@@ -80,6 +80,27 @@ struct KeplerBracket {
                                              double e_val) noexcept {
     const double f_val = E_val - e_val * std::sin(E_val) - M_val;
     return E_val - f_val / (1.0 - e_val * std::cos(E_val));
+}
+
+/// Root of Kepler's equation from @p E_val, by Newton steps kept in
+/// @p bracket.
+[[nodiscard]] constexpr double bracketed_root(
+    double E_val, double M_val, const KeplerSolverOptions& options,
+    KeplerBracket bracket) noexcept {
+    // Bisection halves the bracket at least every other step: 200 steps cover
+    // 2pi down to far below double precision whatever max_iterations says.
+    const int max_steps = options.max_iterations > KEPLER_MIN_BRACKET_STEPS
+                              ? options.max_iterations
+                              : KEPLER_MIN_BRACKET_STEPS;
+    for (int iter = 0; iter < max_steps; ++iter) {
+        const double next =
+            bracketed_newton(E_val, M_val, options.eccentricity, bracket);
+        if (std::abs(next - E_val) < options.tolerance ||
+            bracket.hi - bracket.lo < options.tolerance)
+            return polished_root(next, M_val, options.eccentricity);
+        E_val = next;
+    }
+    return E_val;
 }
 
 /**
@@ -103,20 +124,8 @@ struct KeplerBracket {
     if (!(e_val >= 0.0 && e_val < 1.0)) return std::nullopt;
 
     KeplerBracket bracket{0.0, constants::TWO_PI};
-    double E_val = danby_start(M_val, e_val, bracket);
-    // Bisection halves the bracket at least every other step: 200 steps cover
-    // 2pi down to far below double precision whatever max_iterations says.
-    const int max_steps = options.max_iterations > KEPLER_MIN_BRACKET_STEPS
-                              ? options.max_iterations
-                              : KEPLER_MIN_BRACKET_STEPS;
-    for (int iter = 0; iter < max_steps; ++iter) {
-        const double next = bracketed_newton(E_val, M_val, e_val, bracket);
-        if (std::abs(next - E_val) < options.tolerance ||
-            bracket.hi - bracket.lo < options.tolerance)
-            return Radian(polished_root(next, M_val, e_val));
-        E_val = next;
-    }
-    return Radian(E_val);
+    const double E_val = danby_start(M_val, e_val, bracket);
+    return Radian(bracketed_root(E_val, M_val, options, bracket));
 }
 
 /// Initial guess: for small |Mh|, H = Mh/(e-1); for large |Mh|,
@@ -147,11 +156,10 @@ struct KeplerBracket {
 
     double H = hyperbolic_start(Mh, e);
     for (int iter = 0; iter < options.max_iterations; ++iter) {
-        const double f = e * std::sinh(H) - H - Mh;
         const double f_prime = e * std::cosh(H) - 1.0;
         if (std::abs(f_prime) < SINGULARITY_THRESHOLD)
             return std::nullopt;  // Degenerate
-        const double delta = -f / f_prime;
+        const double delta = -(e * std::sinh(H) - H - Mh) / f_prime;
         H += delta;
         if (std::abs(delta) < options.tolerance) {
             return H;

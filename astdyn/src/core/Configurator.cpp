@@ -70,7 +70,7 @@ void read_outlier_rejection(
 
 }  // namespace
 
-propagation::PropagatorSettings Configurator::parsePropagatorSettings(
+propagation::PropagatorSettings DynamicsConfigurator::parsePropagatorSettings(
     const json& j) {
     propagation::PropagatorSettings s;
     if (!j.contains("propagator")) return s;
@@ -83,7 +83,7 @@ propagation::PropagatorSettings Configurator::parsePropagatorSettings(
 }
 
 orbit_determination::DifferentialCorrectorSettings
-Configurator::parseDifferentialCorrectorSettings(const json& j) {
+OrbitFitConfigurator::parseDifferentialCorrectorSettings(const json& j) {
     orbit_determination::DifferentialCorrectorSettings s;
     if (!j.contains("differential_corrector")) return s;
     const json& d = j["differential_corrector"];
@@ -102,15 +102,15 @@ Configurator::parseDifferentialCorrectorSettings(const json& j) {
     return s;
 }
 
-std::shared_ptr<propagation::Propagator> Configurator::createPropagator(
+std::shared_ptr<propagation::Propagator> DynamicsConfigurator::createPropagator(
     const json& j, std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem) {
     auto integr = createIntegrator(j);
     auto settings = parsePropagatorSettings(j);
     return std::make_shared<propagation::Propagator>(integr, ephem, settings);
 }
 
-orbit_determination::GaussIODSettings Configurator::parseGaussIODSettings(
-    const json& j) {
+orbit_determination::GaussIODSettings
+OrbitFitConfigurator::parseGaussIODSettings(const json& j) {
     orbit_determination::GaussIODSettings s;
     if (!j.contains("gauss_iod")) return s;
     const json& g = j["gauss_iod"];
@@ -129,8 +129,8 @@ orbit_determination::GaussIODSettings Configurator::parseGaussIODSettings(
     return s;
 }
 
-close_approach::CloseApproachSettings Configurator::parseCloseApproachSettings(
-    const json& j) {
+close_approach::CloseApproachSettings
+DynamicsConfigurator::parseCloseApproachSettings(const json& j) {
     close_approach::CloseApproachSettings s;
     if (!j.contains("close_approach")) return s;
     const json& ca = j["close_approach"];
@@ -146,8 +146,8 @@ close_approach::CloseApproachSettings Configurator::parseCloseApproachSettings(
     return s;
 }
 
-orbit_determination::GoodingIOD::Settings Configurator::parseGoodingIODSettings(
-    const json& j) {
+orbit_determination::GoodingIOD::Settings
+OrbitFitConfigurator::parseGoodingIODSettings(const json& j) {
     orbit_determination::GoodingIOD::Settings s;
     if (!j.contains("gooding_iod")) return s;
     const json& g = j["gooding_iod"];
@@ -158,7 +158,7 @@ orbit_determination::GoodingIOD::Settings Configurator::parseGoodingIODSettings(
 }
 
 orbit_determination::ExtendedKalmanFilter::Settings
-Configurator::parseEKFSettings(const json& j) {
+OrbitFitConfigurator::parseEKFSettings(const json& j) {
     orbit_determination::ExtendedKalmanFilter::Settings s;
     if (j.contains("ekf")) {
         auto e = j["ekf"];
@@ -188,7 +188,8 @@ astrometry::AstrometricSettings Configurator::parseAstrometricSettings(
     return s;
 }
 
-orbit_determination::STMSettings Configurator::parseSTMSettings(const json& j) {
+orbit_determination::STMSettings DynamicsConfigurator::parseSTMSettings(
+    const json& j) {
     orbit_determination::STMSettings s;
     if (j.contains("stm")) {
         auto stm = j["stm"];

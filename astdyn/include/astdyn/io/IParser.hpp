@@ -14,11 +14,15 @@ namespace io {
  */
 class IOrbitParser {
 public:
-    struct OrbitalElements {
+    /// Object, epoch, size and shape of an orbit.
+    struct OrbitShape {
         std::string object_name;
         time::EpochTDB epoch;
         double semi_major_axis;  // AU
         double eccentricity;
+    };
+
+    struct OrbitalElements : OrbitShape {
         double inclination;          // radianti
         double longitude_asc_node;   // Ω (radianti)
         double argument_perihelion;  // ω (radianti)
@@ -38,10 +42,14 @@ public:
  */
 class IObservationParser {
 public:
-    struct OpticalObservation {
+    /// Object, time and place of an observation.
+    struct ObservedPlace {
         std::string object_name;
         time::EpochUTC time;
         double ra, dec;  // radianti
+    };
+
+    struct OpticalObservation : ObservedPlace {
         double mag;
         std::string obs_code;
         double sigma_ra, sigma_dec;  // arcsec

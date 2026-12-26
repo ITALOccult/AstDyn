@@ -6,21 +6,9 @@
 
 namespace astdyn::math {
 
-// ============================================================================
-// Strongly-Typed Frame Vector
-// ============================================================================
-template <typename Frame, typename PhysUnit>
-class Vector3 {
+/// Three components in the SI unit of the physical quantity they describe.
+class SiComponents {
 public:
-    // Constructors
-    constexpr Vector3() noexcept : x_(0.0), y_(0.0), z_(0.0) {}
-
-    // Factory method (expecting standard SI parameters of PhysUnit)
-    [[nodiscard]] static constexpr Vector3 from_si(double x, double y,
-                                                   double z) noexcept {
-        return Vector3(x, y, z);
-    }
-
     // Extraction methods
     [[nodiscard]] constexpr double x_si() const noexcept { return x_; }
     [[nodiscard]] constexpr double y_si() const noexcept { return y_; }
@@ -36,6 +24,31 @@ public:
     [[nodiscard]] constexpr double squared_norm_si() const noexcept {
         return x_ * x_ + y_ * y_ + z_ * z_;
     }
+
+protected:
+    constexpr SiComponents() noexcept = default;
+    explicit constexpr SiComponents(double x, double y, double z) noexcept
+        : x_(x), y_(y), z_(z) {}
+    double x_ = 0.0;
+    double y_ = 0.0;
+    double z_ = 0.0;
+};
+
+// ============================================================================
+// Strongly-Typed Frame Vector
+// ============================================================================
+template <typename Frame, typename PhysUnit>
+class Vector3 : public SiComponents {
+public:
+    // Constructors
+    constexpr Vector3() noexcept = default;
+
+    // Factory method (expecting standard SI parameters of PhysUnit)
+    [[nodiscard]] static constexpr Vector3 from_si(double x, double y,
+                                                   double z) noexcept {
+        return Vector3(x, y, z);
+    }
+
     [[nodiscard]] PhysUnit norm() const noexcept {
         return PhysUnit::from_si(std::sqrt(squared_norm_si()));
     }
@@ -55,9 +68,7 @@ public:
 
 private:
     explicit constexpr Vector3(double x, double y, double z) noexcept
-        : x_(x), y_(y), z_(z) {}
-    double x_, y_,
-        z_;  // Internal representation is always SI units matching PhysUnit
+        : SiComponents(x, y, z) {}
 };
 
 // Arithmetic is defined only between vectors of the SAME Frame and SAME Unit:

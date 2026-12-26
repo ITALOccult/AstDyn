@@ -50,10 +50,8 @@ struct GaussIODSettings {
     bool verbose = false;
 };
 
-/**
- * @brief Result from Gauss IOD
- */
-struct GaussIODResult {
+/// State found by the method of Gauss, and its ranges.
+struct GaussIODSolution {
     bool success = false;
     std::string error_message;
 
@@ -66,6 +64,12 @@ struct GaussIODResult {
     physics::Distance slant_range_1;  ///< Distance to object at obs 1
     physics::Distance slant_range_2;  ///< Distance to object at obs 2
     physics::Distance slant_range_3;  ///< Distance to object at obs 3
+};
+
+/**
+ * @brief Result from Gauss IOD
+ */
+struct GaussIODResult : GaussIODSolution {
     int iterations = 0;               ///< Iterations required
 
     // Indices of observations used
@@ -84,20 +88,59 @@ struct GaussGeometry;
 struct SlantRanges;
 }  // namespace gauss_iod
 
+/** @brief Directions, observer positions and settings of the method. */
+class GaussIODGeometry {
+public:
+    /**
+     * @brief Constructor
+     */
+    explicit GaussIODGeometry(
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr,
+        const GaussIODSettings& settings = GaussIODSettings());
+
+    /**
+     * @brief Get/set settings
+     */
+    const GaussIODSettings& settings() const { return settings_; }
+    void set_settings(const GaussIODSettings& s) { settings_ = s; }
+
+protected:
+    GaussIODSettings settings_;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
+
+    /**
+     * @brief Compute line-of-sight unit vector
+     *
+     * @param ra Right ascension [rad]
+     * @param dec Declination [rad]
+     * @return Unit vector in equatorial frame
+     */
+    Eigen::Vector3d compute_line_of_sight(astrometry::RightAscension ra,
+                                          astrometry::Declination dec) const;
+
+    using ObserverPosition = math::Vector3<core::GCRF, physics::Distance>;
+    using ObservationTriple =
+        std::array<const observations::OpticalObservation*, IOD_OBSERVATIONS>;
+    using ObserverTriple = std::array<ObserverPosition, IOD_OBSERVATIONS>;
+
+    /// Observer position; throws without an ephemeris.
+    ObserverPosition observer_position(
+        const observations::OpticalObservation& obs) const;
+
+    /// Time intervals, lines of sight and observer positions [AU].
+    gauss_iod::GaussGeometry geometry_of(const ObservationTriple& obs,
+                                         const ObserverTriple& observers) const;
+};
+
 /**
  * @brief Gauss method for Initial Orbit Determination
  *
  * Determines a preliminary orbit from three optical observations using
  * the classical Gauss method with 8th order polynomial refinement.
  */
-class GaussIOD {
+class GaussIOD : public GaussIODGeometry {
 public:
-    /**
-     * @brief Constructor
-     */
-    explicit GaussIOD(
-        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr,
-        const GaussIODSettings& settings = GaussIODSettings());
+    using GaussIODGeometry::GaussIODGeometry;
 
     /**
      * @brief Determine orbit from observations
@@ -124,16 +167,7 @@ public:
         const observations::OpticalObservation& obs2,
         const observations::OpticalObservation& obs3);
 
-    /**
-     * @brief Get/set settings
-     */
-    const GaussIODSettings& settings() const { return settings_; }
-    void set_settings(const GaussIODSettings& s) { settings_ = s; }
-
 private:
-    GaussIODSettings settings_;
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-
     /**
      * @brief Select three optimal observations
      *
@@ -144,29 +178,6 @@ private:
      */
     std::optional<std::array<int, IOD_OBSERVATIONS>> select_observations(
         const std::vector<observations::OpticalObservation>& observations);
-
-    /**
-     * @brief Compute line-of-sight unit vector
-     *
-     * @param ra Right ascension [rad]
-     * @param dec Declination [rad]
-     * @return Unit vector in equatorial frame
-     */
-    Eigen::Vector3d compute_line_of_sight(astrometry::RightAscension ra,
-                                          astrometry::Declination dec) const;
-
-    using ObserverPosition = math::Vector3<core::GCRF, physics::Distance>;
-    using ObservationTriple =
-        std::array<const observations::OpticalObservation*, IOD_OBSERVATIONS>;
-    using ObserverTriple = std::array<ObserverPosition, IOD_OBSERVATIONS>;
-
-    /// Observer position; throws without an ephemeris.
-    ObserverPosition observer_position(
-        const observations::OpticalObservation& obs) const;
-
-    /// Time intervals, lines of sight and observer positions [AU].
-    gauss_iod::GaussGeometry geometry_of(const ObservationTriple& obs,
-                                         const ObserverTriple& observers) const;
 
     /// Fills ranges, iterations and the middle state of a converged solve.
     void fill_solution(GaussIODResult& result,

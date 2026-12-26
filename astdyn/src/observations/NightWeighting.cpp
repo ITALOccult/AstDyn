@@ -92,6 +92,15 @@ bool raise_to_floor(OpticalObservation& obs,
     return true;
 }
 
+/// Applies floors and night factors to @p obs, one of @p count of its
+/// night; true when a sigma grew.
+static bool is_reweighted(OpticalObservation& obs, int count,
+                          const NightWeighting& weighting) {
+    const bool is_raised = raise_to_floor(obs, weighting.floors);
+    const bool is_inflated = inflate(obs, factors_of(obs, count, weighting));
+    return is_raised || is_inflated;
+}
+
 }  // namespace
 
 NightWeightingModel night_weighting_model_named(const std::string& name) {
@@ -124,12 +133,9 @@ int apply_night_weighting(std::vector<OpticalObservation>& observations,
     const auto per_night = observations_per_night(observations, clock);
     int inflated = 0;
     for (auto& obs : observations) {
-        const int count = per_night.at(
-            night_of({obs.observatory_code, obs.time.mjd()}, clock));
-        const bool is_raised = raise_to_floor(obs, weighting.floors);
-        const bool is_inflated =
-            inflate(obs, factors_of(obs, count, weighting));
-        if (is_raised || is_inflated) ++inflated;
+        const auto night =
+            night_of({obs.observatory_code, obs.time.mjd()}, clock);
+        if (is_reweighted(obs, per_night.at(night), weighting)) ++inflated;
     }
     return inflated;
 }

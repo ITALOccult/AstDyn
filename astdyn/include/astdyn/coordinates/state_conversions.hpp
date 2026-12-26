@@ -46,9 +46,8 @@ template <typename Frame>
                                                               double mu) {
     const double nu = math::eccentric_to_true_anomaly(Radian(E), e).value;
     const double r = a * (1.0 - e * std::cos(E)), v_f = std::sqrt(mu * a) / r;
-    const double cos_n = std::cos(nu), sin_n = std::sin(nu);
     using Vector = math::Vector3<Frame, core::Meter>;
-    return {Vector::from_si(r * cos_n, r * sin_n, 0.0),
+    return {Vector::from_si(r * std::cos(nu), r * std::sin(nu), 0.0),
             Vector::from_si(-v_f * std::sin(E),
                             v_f * std::sqrt(1.0 - e * e) * std::cos(E), 0.0)};
 }

@@ -11,7 +11,7 @@ namespace astdyn {
 
 template <typename Frame>
 std::vector<orbit_determination::ObservationResidual>
-AstDynEngine::residuals_in_frame() {
+EngineFit::residuals_in_frame() {
     orbit_determination::OrbitFitter<Frame> fitter(ephemeris_, propagator_);
     use_astrometric_places(fitter, config_, obs_context_.observations());
     const auto state = state_in_frame<Frame>(
@@ -20,7 +20,7 @@ AstDynEngine::residuals_in_frame() {
 }
 
 std::vector<orbit_determination::ObservationResidual>
-AstDynEngine::orbit_residuals() {
+EngineFit::orbit_residuals() {
     if (!has_orbit_)
         throw std::runtime_error("No orbit for the residuals");
     return propagator_->settings().integrate_in_ecliptic

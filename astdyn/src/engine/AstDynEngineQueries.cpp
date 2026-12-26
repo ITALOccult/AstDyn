@@ -33,13 +33,13 @@ propagation::KeplerianElements legacy_elements(
 
 }  // namespace
 
-std::vector<close_approach::CloseApproach> AstDynEngine::find_close_approaches(
+std::vector<close_approach::CloseApproach> EngineQueries::find_close_approaches(
     time::EpochTDB start_time, time::EpochTDB end_time) {
     if (!has_orbit_) throw std::runtime_error("No orbit available");
     return ca_detector_->detect(current_orbit_, start_time, end_time);
 }
 
-double AstDynEngine::compute_moid(ephemeris::CelestialBody planet) {
+double EngineQueries::compute_moid(ephemeris::CelestialBody planet) {
     if (!has_orbit_) return engine_defaults::NO_ORBIT_MOID;
     const auto b_type = close_approach::body_type_of(planet);
     if (!b_type) throw std::invalid_argument("MOID: the Sun has no mean orbit");
@@ -47,7 +47,7 @@ double AstDynEngine::compute_moid(ephemeris::CelestialBody planet) {
         legacy_elements(current_orbit_), *b_type);
 }
 
-ApparentPlace AstDynEngine::compute_asteroid_apparent_place(
+ApparentPlace EngineQueries::compute_asteroid_apparent_place(
     time::EpochTDB t_occult, const std::string& observatory_code) {
     if (!has_orbit_)
         throw std::runtime_error("No orbit available for apparent place");
@@ -62,14 +62,14 @@ ApparentPlace AstDynEngine::compute_asteroid_apparent_place(
     return {t_occult, obs_res->ra, obs_res->dec, obs_res->distance};
 }
 
-ApparentPlace AstDynEngine::compute_star_apparent_place(
+ApparentPlace EngineQueries::compute_star_apparent_place(
     const catalog::Star& star, time::EpochTDB t, const std::string& obs_code) {
     const Eigen::Vector3d obs_pos_gcrf =
         astrometry::AstrometryReducer::observatory_offset_gcrf(obs_code, t);
     std::optional<Eigen::Vector3d> observer_bary = std::nullopt;
     if (ephemeris_) {
-        auto earth_h = ephemeris_->getState(ephemeris::CelestialBody::EARTH, t);
-        auto earth_b = ephemeris_->heliocentricToBarycentric(earth_h, t);
+        auto earth_b = ephemeris_->heliocentricToBarycentric(
+            ephemeris_->getState(ephemeris::CelestialBody::EARTH, t), t);
         observer_bary = earth_b.position.to_eigen_si() + obs_pos_gcrf;
     }
     auto star_at_t = star.predict_at(t, observer_bary);
@@ -77,14 +77,14 @@ ApparentPlace AstDynEngine::compute_star_apparent_place(
             physics::Distance::from_au(engine_defaults::STAR_DISTANCE_AU)};
 }
 
-double AstDynEngine::shadow_hamiltonian_drift() const {
+double EngineDynamics::shadow_hamiltonian_drift() const {
     if (propagator_) {
         return propagator_->statistics().shadow_hamiltonian_drift;
     }
     return 0.0;
 }
 
-long AstDynEngine::total_force_evaluations() const {
+long EngineDynamics::total_force_evaluations() const {
     if (propagator_) {
         return static_cast<long>(propagator_->statistics().num_function_evals);
     }

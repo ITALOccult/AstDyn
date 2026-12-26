@@ -22,23 +22,31 @@ namespace {
 
 using EphemerisPtr = std::shared_ptr<ephemeris::PlanetaryEphemeris>;
 
+/// Heliocentric GCRF position of the observer of @p o at @p t_tdb.
+math::Vector3<core::GCRF, physics::Distance> observer_position_gcrf(
+    const observations::OpticalObservation& o, const EphemerisPtr& ephemeris,
+    time::EpochTDB t_tdb) {
+    auto actual_ephem = ephemeris
+                            ? ephemeris
+                            : std::make_shared<ephemeris::PlanetaryEphemeris>();
+    math::Vector3<core::GCRF, physics::Distance> R =
+        actual_ephem->getState(ephemeris::CelestialBody::EARTH, t_tdb).position;
+    if (auto info =
+            observations::ObservatoryDatabase::getInstance().getObservatory(
+                o.observatory_code)) {
+        auto topo = info->getPositionGCRF(o.time);
+        R = R + math::Vector3<core::GCRF, physics::Distance>::from_si(
+                    topo.x_si(), topo.y_si(), topo.z_si());
+    }
+    return R;
+}
+
 /// Observer position (Earth + station) in heliocentric ecliptic AU.
 orbfit::Vec3 observer_position_au(const observations::OpticalObservation& o,
                                   const EphemerisPtr& ephemeris) {
     // UTC taken as TDB: good enough for an initial orbit.
     auto t_tdb = astdyn::time::EpochTDB::from_mjd(o.time.mjd());
-    auto actual_ephem = ephemeris
-                            ? ephemeris
-                            : std::make_shared<ephemeris::PlanetaryEphemeris>();
-    auto earth = actual_ephem->getState(ephemeris::CelestialBody::EARTH, t_tdb);
-    math::Vector3<core::GCRF, physics::Distance> R = earth.position;
-    const auto& obs_db = observations::ObservatoryDatabase::getInstance();
-    if (auto info = obs_db.getObservatory(o.observatory_code)) {
-        auto topo = info->getPositionGCRF(o.time);
-        R = R + math::Vector3<core::GCRF, physics::Distance>::from_si(
-                    topo.x_si(), topo.y_si(), topo.z_si());
-    }
-
+    const auto R = observer_position_gcrf(o, ephemeris, t_tdb);
     auto dummy_state = physics::CartesianStateTyped<core::GCRF>::from_si(
         t_tdb, {R.x_si(), R.y_si(), R.z_si(), 0.0, 0.0, 0.0});
     auto r_eclip = dummy_state.cast_frame<core::ECLIPJ2000>().position;
@@ -123,8 +131,8 @@ GaussIODResult OrbFitIOD::compute_from_three(
 
     GaussIODResult result;
     try {
-        time::TimeDuration dt13 = (obs3.time - obs1.time);
-        orbfit::GaussSolution sol = solve_iod(o, dt13.to_days());
+        orbfit::GaussSolution sol =
+            solve_iod(o, (obs3.time - obs1.time).to_days());
         result.success = sol.converged;
         store_solution(sol, o, result);
     } catch (const std::exception& e) {

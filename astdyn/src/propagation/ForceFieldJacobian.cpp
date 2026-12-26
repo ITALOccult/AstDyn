@@ -37,22 +37,19 @@ struct RelativityTerms {
 
 RelativityTerms relativity_terms(const PhaseSpacePoint& x,
                                  const PropagatorSettings& s) {
-    const Eigen::Vector3d& r = x.pos_au;
-    const Eigen::Vector3d& v = x.vel_au_d;
     const double mu = s.central_body_gm;
-    const double r_mag = r.norm();
+    const double r_mag = x.pos_au.norm();
     const double r3 = r_mag * r_mag * r_mag;
-    const double c2 = constants::SPEED_OF_LIGHT_AU_PER_DAY *
-                      constants::SPEED_OF_LIGHT_AU_PER_DAY;
     const double beta_gamma = PPN_FACTOR * (s.ppn_beta + s.ppn_gamma);
     const double one_gamma = PPN_FACTOR * (1.0 + s.ppn_gamma);
-    return {beta_gamma * mu / r_mag - s.ppn_gamma * v.squaredNorm(),
-            one_gamma * r.dot(v),
-            mu / (c2 * r3),
-            -beta_gamma * mu / r3 * r,
-            one_gamma * v,
-            -PPN_FACTOR * s.ppn_gamma * v,
-            one_gamma * r};
+    return {beta_gamma * mu / r_mag - s.ppn_gamma * x.vel_au_d.squaredNorm(),
+            one_gamma * x.pos_au.dot(x.vel_au_d),
+            mu / (constants::SPEED_OF_LIGHT_AU_PER_DAY *
+                  constants::SPEED_OF_LIGHT_AU_PER_DAY * r3),
+            -beta_gamma * mu / r3 * x.pos_au,
+            one_gamma * x.vel_au_d,
+            -PPN_FACTOR * s.ppn_gamma * x.vel_au_d,
+            one_gamma * x.pos_au};
 }
 
 /// Jacobian of ForceField::relativistic_correction.
@@ -61,15 +58,15 @@ AccelerationJacobian relativity_jacobian(const PhaseSpacePoint& x,
     const Eigen::Vector3d& r = x.pos_au;
     const Eigen::Vector3d& v = x.vel_au_d;
     const RelativityTerms k = relativity_terms(x, s);
-    const Eigen::Matrix3d I = Eigen::Matrix3d::Identity();
     const Eigen::Vector3d bracket = k.t1 * r + k.t2 * v;
     const double d_inverse_cube =
         -force_field::INVERSE_CUBE_DERIVATIVE / r.squaredNorm();
     return {k.k_over_r3 * (d_inverse_cube * bracket * r.transpose() +
-                           k.t1 * I + r * k.dt1_dr.transpose() +
-                           v * k.dt2_dr.transpose()),
-            k.k_over_r3 * (r * k.dt1_dv.transpose() + k.t2 * I +
-                           v * k.dt2_dv.transpose())};
+                           k.t1 * Eigen::Matrix3d::Identity() +
+                           r * k.dt1_dr.transpose() + v * k.dt2_dr.transpose()),
+            k.k_over_r3 *
+                (r * k.dt1_dv.transpose() + k.t2 * Eigen::Matrix3d::Identity() +
+                 v * k.dt2_dv.transpose())};
 }
 
 /// Columns of d term / d x by central differences, step relative to |x|.
@@ -97,20 +94,20 @@ void add_jacobian(AccelerationJacobian& total,
 
 }  // namespace
 
-AccelerationJacobian ForceField::acceleration_jacobian(
+AccelerationJacobian ForceFieldJacobian::acceleration_jacobian(
     time::EpochTDB t, const Eigen::Vector3d& pos_au,
     const Eigen::Vector3d& vel_au_d) const {
     AccelerationJacobian jacobian{gravity_position_jacobian(t, pos_au),
                                   Eigen::Matrix3d::Zero()};
     if (settings_.include_asteroids && asteroids_ && ephemeris_)
         jacobian.d_position += asteroids_->perturbationGradientRaw(
-            pos_au, t.mjd(), settings_.integrate_in_ecliptic);
+            pos_au, t.mjd(), force_field::perturbation_frame(settings_));
     add_small_terms_jacobian(t, {pos_au, vel_au_d}, jacobian);
     return jacobian;
 }
 
 // Same switches as total_acceleration().
-void ForceField::add_small_terms_jacobian(
+void ForceFieldJacobian::add_small_terms_jacobian(
     time::EpochTDB t, const PhaseSpacePoint& point,
     AccelerationJacobian& jacobian) const {
     if (settings_.include_relativity)
@@ -123,7 +120,7 @@ void ForceField::add_small_terms_jacobian(
 
 // Same branches as central_acceleration(), n_body_perturbation() and
 // sun_j2_acceleration().
-Eigen::Matrix3d ForceField::gravity_position_jacobian(
+Eigen::Matrix3d ForceFieldJacobian::gravity_position_jacobian(
     time::EpochTDB t, const Eigen::Vector3d& pos_au) const {
     Eigen::Matrix3d d_position;
     if (settings_.baricentric_integration && ephemeris_)
@@ -142,24 +139,23 @@ Eigen::Matrix3d ForceField::gravity_position_jacobian(
 
 // The indirect term of the heliocentric case does not depend on the
 // asteroid's position.
-Eigen::Matrix3d ForceField::planets_position_jacobian(
+Eigen::Matrix3d ForceFieldJacobian::planets_position_jacobian(
     time::EpochTDB t, const Eigen::Vector3d& pos_au) const {
     Eigen::Matrix3d d_position = Eigen::Matrix3d::Zero();
     auto provider = ephemeris_->getProvider();
     if (!provider) return d_position;
-    const Eigen::Matrix3d R_work = force_field::work_rotation(settings_, t);
-    const Eigen::Vector3d sun_ssb =
-        R_work * force_field::sun_barycentric_au(*ephemeris_, t);
-    const Eigen::Vector3d origin =
-        settings_.baricentric_integration ? Eigen::Vector3d::Zero() : sun_ssb;
+    const auto frame = force_field::work_frame(settings_, *ephemeris_, t);
+    const Eigen::Vector3d origin = settings_.baricentric_integration
+                                       ? Eigen::Vector3d::Zero()
+                                       : frame.sun_ssb;
     for (const auto& planet :
-         force_field::planet_positions(settings_, *provider, t, R_work))
+         force_field::planet_positions(settings_, *provider, t, frame.rotation))
         d_position +=
             point_mass_jacobian(pos_au - (planet.pos_au - origin), planet.gm);
     return d_position;
 }
 
-Eigen::Matrix3d ForceField::earth_j2_jacobian(
+Eigen::Matrix3d ForceFieldJacobian::earth_j2_jacobian(
     time::EpochTDB t, const Eigen::Vector3d& pos_au) const {
     return central_differences(
         [&](const Eigen::Vector3d& r) {
@@ -170,7 +166,7 @@ Eigen::Matrix3d ForceField::earth_j2_jacobian(
         pos_au);
 }
 
-AccelerationJacobian ForceField::nongravitational_jacobian(
+AccelerationJacobian ForceFieldJacobian::nongravitational_jacobian(
     time::EpochTDB t, const PhaseSpacePoint& point) const {
     auto acceleration = [&](const Eigen::Vector3d& r,
                             const Eigen::Vector3d& v) {

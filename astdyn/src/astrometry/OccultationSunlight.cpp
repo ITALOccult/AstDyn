@@ -45,15 +45,15 @@ double wrapped_longitude_rad(double lon) {
 /// reaches it.
 void add_terminator_crossings(std::vector<GeoPoint>& points, double phi,
                               const Eigen::Vector3d& sun, double era_rad) {
-    const double radius = std::sqrt(sun.x() * sun.x() + sun.y() * sun.y());
-    const double cos_val = -sun.z() * std::tan(phi) / radius;
+    const double cos_val = -sun.z() * std::tan(phi) /
+                           std::sqrt(sun.x() * sun.x() + sun.y() * sun.y());
     if (!(std::abs(cos_val) <= 1.0)) return;
-    const double d_theta = std::acos(cos_val);
-    const double alpha = std::atan2(sun.y(), sun.x());
+
     for (double sign : {1.0, -1.0}) {
-        const double lon = wrapped_longitude_rad(alpha + sign * d_theta -
-                                                 era_rad);
-        points.push_back({Angle::from_rad(phi), Angle::from_rad(lon)});
+        const Angle lon = Angle::from_rad(
+            wrapped_longitude_rad(std::atan2(sun.y(), sun.x()) +
+                                  sign * std::acos(cos_val) - era_rad));
+        points.push_back({Angle::from_rad(phi), lon});
     }
 }
 
@@ -78,14 +78,13 @@ std::optional<PathSample> sample_at(const OccultationParameters& params,
     const auto pt = map_geometry::geopoint_at(
         params, star, {dt, physics::Distance::zero()});
     if (!pt) return std::nullopt;
-    const double era_rad = map_geometry::earth_rotation_angle_rad(
-        (time::to_utc(params.t_ca) + dt).mjd());
-    const Eigen::Vector3d zenith =
-        unit_vector(pt->lon.to_rad() + era_rad, pt->lat.to_rad());
-    const Eigen::Vector3d star_dir =
-        unit_vector(star.ra.to_rad(), star.dec.to_rad());
+    const Eigen::Vector3d zenith = unit_vector(
+        pt->lon.to_rad() + map_geometry::earth_rotation_angle_rad(
+                               (time::to_utc(params.t_ca) + dt).mjd()),
+        pt->lat.to_rad());
     return PathSample{
-        *pt, altitude_deg(zenith, star_dir),
+        *pt,
+        altitude_deg(zenith, unit_vector(star.ra.to_rad(), star.dec.to_rad())),
         altitude_deg(zenith, sun_direction(ephem, params.t_ca + dt))};
 }
 

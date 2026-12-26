@@ -10,11 +10,12 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <span>
 
 namespace astdyn::propagation {
 
-RKF78Integrator::RKF78Integrator(double initial_step, double tolerance,
-                                 double min_step, double max_step)
+RKF78Configuration::RKF78Configuration(double initial_step, double tolerance,
+                                       double min_step, double max_step)
     : h_initial_(initial_step),
       tolerance_(tolerance),
       h_min_(min_step),
@@ -27,36 +28,43 @@ RKF78Integrator::RKF78Integrator(double initial_step, double tolerance,
     }
 }
 
-std::vector<Eigen::VectorXd> RKF78Integrator::stages(
-    const DerivativeFunction& f, double t, const Eigen::VectorXd& y,
-    double h) {
+namespace {
+
+/// @p y plus @p h times the slopes @p k with the first weights @p weights.
+static Eigen::VectorXd combined(Eigen::VectorXd y, double h,
+                                const std::vector<Eigen::VectorXd>& k,
+                                std::span<const double> weights) {
+    for (std::size_t i = 0; i < weights.size(); ++i) y += h * weights[i] * k[i];
+    return y;
+}
+
+}  // namespace
+
+std::vector<Eigen::VectorXd> RKF78Stepper::stages(const DerivativeFunction& f,
+                                                  double t,
+                                                  const Eigen::VectorXd& y,
+                                                  double h) {
     std::vector<Eigen::VectorXd> k(rkf78::STAGES);
     k[0] = f(t, y);
     stats_.num_function_evals++;
     for (int i = 1; i < rkf78::STAGES; ++i) {
-        Eigen::VectorXd y_tmp = y;
-        for (int j = 0; j < i; ++j) y_tmp += h * rkf78::A[i][j] * k[j];
-        k[i] = f(t + rkf78::C[i] * h, y_tmp);
+        k[i] = f(t + rkf78::C[i] * h,
+                 combined(y, h, k, std::span(rkf78::A[i]).first(i)));
         stats_.num_function_evals++;
     }
     return k;
 }
 
-explicit_rk::EmbeddedStep RKF78Integrator::embedded_pair(
-    const DerivativeFunction& f, double t, const Eigen::VectorXd& y,
-    double h) {
+explicit_rk::EmbeddedStep RKF78Stepper::embedded_pair(
+    const DerivativeFunction& f, double t, const Eigen::VectorXd& y, double h) {
     const std::vector<Eigen::VectorXd> k = stages(f, t, y, h);
-    Eigen::VectorXd y7 = y, y8 = y;
-    for (int i = 0; i < rkf78::STAGES; ++i) {
-        y7 += h * rkf78::B7[i] * k[i];
-        y8 += h * rkf78::B8[i] * k[i];
-    }
-    const double rel_err = explicit_rk::error_norm(y, y7, y8);
-    return {y8, rel_err};
+    const Eigen::VectorXd y7 = combined(y, h, k, rkf78::B7);
+    const Eigen::VectorXd y8 = combined(y, h, k, rkf78::B8);
+    return {y8, explicit_rk::error_norm(y, y7, y8)};
 }
 
-bool RKF78Integrator::adaptive_step(const DerivativeFunction& f, double& t,
-                                    Eigen::VectorXd& y, double& h) {
+bool RKF78Stepper::adaptive_step(const DerivativeFunction& f, double& t,
+                                 Eigen::VectorXd& y, double& h) {
     const explicit_rk::EmbeddedStep trial = embedded_pair(f, t, y, h);
     // At the minimum step the error is accepted: rejecting forever at the
     // same step would deadlock.
@@ -70,14 +78,14 @@ bool RKF78Integrator::adaptive_step(const DerivativeFunction& f, double& t,
     return true;
 }
 
-double RKF78Integrator::rejected_step(double h, double rel_err) {
+double RKF78Stepper::rejected_step(double h, double rel_err) {
     stats_.num_rejected_steps++;
     const double dir = (h >= 0.0) ? 1.0 : -1.0;
     return dir * std::max(h_min_, explicit_rk::scaled_step(
                                       std::abs(h), tolerance_ / rel_err));
 }
 
-double RKF78Integrator::accepted_step(double h, double rel_err) {
+double RKF78Stepper::accepted_step(double h, double rel_err) {
     stats_.num_steps++;
     stats_.min_step_size = std::min(stats_.min_step_size, std::abs(h));
     stats_.max_step_size = std::max(stats_.max_step_size, std::abs(h));

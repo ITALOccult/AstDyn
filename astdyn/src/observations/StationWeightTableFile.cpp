@@ -52,6 +52,17 @@ void read_object(std::istringstream& fields, StationWeightTable& table) {
         table.set_last_counted_mjd(object, mjd_utc);
 }
 
+/// Writes the line of one cell of the table.
+static void write_cell(std::ostream& file,
+                       const std::pair<std::string, int>& station_and_year,
+                       const ResidualSums& sums) {
+    file << CELL_TAG << ' ' << station_and_year.first << ' '
+         << station_and_year.second << ' ' << sums.count << ' '
+         << std::setprecision(SUM_DECIMALS) << sums.ra_arcsec2 << ' '
+         << sums.dec_arcsec2 << ' ' << sums.pair_count << ' '
+         << sums.ra_pairs_arcsec2 << ' ' << sums.dec_pairs_arcsec2 << '\n';
+}
+
 }  // namespace
 
 StationWeightTable StationWeightTable::read(const std::string& path) {
@@ -78,12 +89,7 @@ bool StationWeightTable::write(const std::string& path) const {
          << " products> <sum of their Dec products>, arcsec^2\n"
          << COMMENT << " object <id> <MJD UTC of the last one counted>\n"
          << std::fixed;
-    for (const auto& [key, sums] : cells_)
-        file << CELL_TAG << ' ' << key.first << ' ' << key.second << ' '
-             << sums.count << ' ' << std::setprecision(SUM_DECIMALS)
-             << sums.ra_arcsec2 << ' ' << sums.dec_arcsec2 << ' '
-             << sums.pair_count << ' ' << sums.ra_pairs_arcsec2 << ' '
-             << sums.dec_pairs_arcsec2 << '\n';
+    for (const auto& cell : cells_) write_cell(file, cell.first, cell.second);
     for (const auto& [object, mjd_utc] : last_counted_mjd_)
         file << OBJECT_TAG << ' ' << object << ' '
              << std::setprecision(MJD_DECIMALS) << mjd_utc << '\n';

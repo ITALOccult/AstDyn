@@ -10,51 +10,41 @@ namespace {
 /// braces that are inside strings.
 class JsonObjectScanner {
 public:
-    /// The object that this character completes, if any.
-    std::optional<std::string> feed(char c) {
-        if (consume_escape(c)) return std::nullopt;
-        if (c == '"') in_string_ = !in_string_;
-        if (!in_string_ && closes_object(c)) {
-            current_ += c;
-            std::string object = std::move(current_);
-            current_.clear();
-            return object;
-        }
+    void feed(char c) {
+        const bool is_escape_text = is_escaped_ || c == '\\';
         current_ += c;
-        return std::nullopt;
+        is_escaped_ = is_escape_text && !is_escaped_;
+        if (is_escape_text) return;
+        if (c == '"') in_string_ = !in_string_;
+        if (!in_string_) follow_brace(c);
     }
 
+    /// The objects completed so far.
+    const std::vector<std::string>& objects() const { return objects_; }
+
 private:
+    std::vector<std::string> objects_;
     std::string current_;
     int brace_count_ = 0;
     bool in_string_ = false;
     bool is_escaped_ = false;
 
-    bool consume_escape(char c) {
-        const bool is_consumed = is_escaped_ || c == '\\';
-        if (is_consumed) {
-            is_escaped_ = !is_escaped_;
-            current_ += c;
-        }
-        return is_consumed;
-    }
-
-    bool closes_object(char c) {
+    void follow_brace(char c) {
         if (c == '{') ++brace_count_;
-        if (c != '}') return false;
+        if (c != '}') return;
         --brace_count_;
-        return brace_count_ == 0;
+        if (brace_count_ != 0) return;
+        objects_.push_back(std::move(current_));
+        current_.clear();
     }
 };
 
 }  // namespace
 
 std::vector<std::string> json_objects(const std::string& array_text) {
-    std::vector<std::string> objects;
     JsonObjectScanner scanner;
-    for (const char c : array_text)
-        if (auto object = scanner.feed(c)) objects.push_back(*object);
-    return objects;
+    for (const char c : array_text) scanner.feed(c);
+    return scanner.objects();
 }
 
 std::optional<std::string> json_array_text(std::istream& file) {

@@ -36,11 +36,15 @@ namespace gaia {
  * Total: 84 bytes per star (with 4-byte alignment)
  */
 #pragma pack(push, 4)
-struct Mag18RecordV2 {
+/// Bytes 0-23: star and place.
+struct Mag18RecordPlace {
     uint64_t source_id;  // 8 bytes - Gaia DR3 source_id
     double ra;           // 8 bytes - Right Ascension (degrees)
     double dec;          // 8 bytes - Declination (degrees)
+};
 
+/// Bytes 24-51: magnitudes, errors and colour.
+struct Mag18RecordPhotometry {
     // Photometry (28 bytes)
     float g_mag;         // 4 bytes - G magnitude
     float bp_mag;        // 4 bytes - BP magnitude
@@ -49,14 +53,21 @@ struct Mag18RecordV2 {
     float bp_mag_error;  // 4 bytes - BP magnitude error
     float rp_mag_error;  // 4 bytes - RP magnitude error
     float bp_rp;         // 4 bytes - BP-RP color
+};
 
+/// Bytes 52-71: parallax and proper motion.
+struct Mag18RecordAstrometry {
     // Astrometry (20 bytes)
     float parallax;        // 4 bytes - Parallax (mas)
     float parallax_error;  // 4 bytes - Parallax error (mas)
     float pmra;            // 4 bytes - Proper motion RA (mas/yr)
     float pmdec;           // 4 bytes - Proper motion Dec (mas/yr)
     float pmra_error;      // 4 bytes - PM RA error (mas/yr)
+};
 
+struct Mag18RecordV2 : Mag18RecordPlace,
+                       Mag18RecordPhotometry,
+                       Mag18RecordAstrometry {
     // Quality (8 bytes)
     float ruwe;              // 4 bytes - Renormalized Unit Weight Error
     uint16_t phot_bp_n_obs;  // 2 bytes - Number of BP observations
@@ -122,7 +133,8 @@ struct ChunkInfo {
  * Total: 268 bytes (with 4-byte alignment)
  */
 #pragma pack(push, 4)
-struct Mag18CatalogHeaderV2 {
+/// Bytes 0-39: format and sizes.
+struct Mag18HeaderCounts {
     char magic[8];          // "GAIA18V2"
     uint32_t version;       // Version number (2)
     uint32_t format_flags;  // Format options bitfield
@@ -131,11 +143,17 @@ struct Mag18CatalogHeaderV2 {
     uint64_t total_chunks;     // Number of compressed chunks
     uint32_t stars_per_chunk;  // Stars per chunk (1,000,000)
     uint32_t healpix_nside;    // HEALPix NSIDE (64)
+};
 
+/// Bytes 40-79: magnitude and sky limits.
+struct Mag18HeaderBounds {
     double mag_limit;         // Maximum G magnitude (18.0)
     double ra_min, ra_max;    // RA bounds
     double dec_min, dec_max;  // Dec bounds
+};
 
+/// Where the HEALPix index and the chunk index are.
+struct Mag18HeaderIndexes {
     uint64_t header_size;           // Size of this header (268)
     uint64_t healpix_index_offset;  // Offset to HEALPix index
     uint64_t healpix_index_size;    // Size of HEALPix index (bytes)
@@ -143,10 +161,18 @@ struct Mag18CatalogHeaderV2 {
 
     uint64_t chunk_index_offset;  // Offset to chunk index
     uint64_t chunk_index_size;    // Size of chunk index (bytes)
+};
 
+/// Where the star data are.
+struct Mag18HeaderData {
     uint64_t data_offset;  // Offset to compressed star data
     uint64_t data_size;    // Total size of compressed data
+};
 
+struct Mag18CatalogHeaderV2 : Mag18HeaderCounts,
+                              Mag18HeaderBounds,
+                              Mag18HeaderIndexes,
+                              Mag18HeaderData {
     char creation_date[32];   // ISO 8601 date
     char source_catalog[32];  // Source catalog name (GRAPPA3E)
     char reserved[64];        // Reserved for future use

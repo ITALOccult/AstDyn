@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
 
     orbit_determination::ResidualCalculator<core::ECLIPJ2000> rc(engine.getEphemeris(),
                                                                  engine.propagator());
-    rc.set_light_time_correction(use_lt);
+    rc.set_light_time_correction(astdyn::core::Switch{use_lt});
     auto ours = rc.compute_residuals(obs, cart0);
     std::cout << "light-time: " << (use_lt ? "ON" : "OFF") << "\n\n";
 

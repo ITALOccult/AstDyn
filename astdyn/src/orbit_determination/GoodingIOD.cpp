@@ -85,6 +85,20 @@ std::optional<gooding_iod::RangePair> converged_ranges(
     return std::nullopt;
 }
 
+template <typename Solution>
+GoodingIODResult solved_result(const Solution& solution) {
+    GoodingIODResult result;
+    result.success = true;
+    result.solutions.push_back(solution);
+    return result;
+}
+
+GoodingIODResult failed_result() {
+    GoodingIODResult result;
+    result.error_message = "Gooding method failed to converge.";
+    return result;
+}
+
 }  // namespace
 
 GoodingIOD::GoodingIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem,
@@ -95,19 +109,13 @@ GoodingIODResult GoodingIOD::compute(const Observation& obs1,
                                      const Observation& obs2,
                                      const Observation& obs3,
                                      const GoodingRangeGuess& guess) {
-    GoodingIODResult result;
     const auto geometry = geometry_of(*ephem_, {&obs1, &obs2, &obs3});
     if (settings_.verbose) print_geometry(geometry);
     const gooding_iod::GoodingSolver solver(geometry, settings_);
     const auto rho =
         converged_ranges(solver, {guess.rho1.to_au(), guess.rho3.to_au()});
-    if (!rho) {
-        result.error_message = "Gooding method failed to converge.";
-        return result;
-    }
-    result.success = true;
-    result.solutions.push_back(solution_of(solver, geometry, *rho));
-    return result;
+    if (!rho) return failed_result();
+    return solved_result(solution_of(solver, geometry, *rho));
 }
 
 }  // namespace astdyn::orbit_determination

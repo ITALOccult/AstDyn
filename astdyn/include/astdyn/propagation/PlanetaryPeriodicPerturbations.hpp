@@ -18,11 +18,8 @@
 
 namespace astdyn::propagation {
 
-/**
- * @brief Integer representation of a Hamiltonian term for direct perturbations
- * Corresponds to the 17-integer record in OrbFit's hamil.dir
- */
-struct DirectHamTerm {
+/// Coefficient and powers of a direct term.
+struct DirectHamPowers {
     int mul;       ///< Multiplier (ih(m,1))
     int div;       ///< Divisor (ih(m,2))
     int i_lev;     ///< Index for Leverrier coefficient (ih(m,3))
@@ -30,21 +27,29 @@ struct DirectHamTerm {
     int i_pow;     ///< Power of i (ih(m,5))
     int e_pow;     ///< Power of asteroid eccentricity (ih(m,6))
     int ep_pow;    ///< Power of planetary eccentricity (ih(m,7))
+};
+
+/// Powers of the inclinations and mean motions.
+struct DirectHamInclinations {
     int s_pow;     ///< Power of asteroid sine inclination (ih(m,8))
     int sp_pow;    ///< Power of planetary sine inclination (ih(m,9))
     int si2_pow;   ///< Power of asteroid sin(i/2)^2 (ih(m,10))
     int si2p_pow;  ///< Power of planetary sin(i/2)^2 (ih(m,11))
     int k_p;       ///< Coefficient for planetary mean motion in div (ih(m,12))
+};
+
+/**
+ * @brief Integer representation of a Hamiltonian term for direct perturbations
+ * Corresponds to the 17-integer record in OrbFit's hamil.dir
+ */
+struct DirectHamTerm : DirectHamPowers, DirectHamInclinations {
     int k_a;       ///< Coefficient for asteroid mean motion in div (ih(m,13))
     int m1, m2, m3,
         m4;  ///< Coefficients for longitudes in argument (ih(m,14-17))
 };
 
-/**
- * @brief Integer representation of a Hamiltonian term for indirect
- * perturbations Corresponds to the 15-integer record in OrbFit's hamil.ind
- */
-struct IndirectHamTerm {
+/// Coefficient and powers of an indirect term.
+struct IndirectHamPowers {
     int mul;       ///< Multiplier (ihi(m,1))
     int div;       ///< Divisor (ihi(m,2))
     int sign_pow;  ///< Power of -1 (ihi(m,3))
@@ -52,10 +57,21 @@ struct IndirectHamTerm {
     int ep_pow;    ///< Power of planetary eccentricity (ihi(m,5))
     int s_pow;     ///< Power of asteroid sine inclination (ihi(m,6))
     int sp_pow;    ///< Power of planetary sine inclination (ihi(m,7))
+};
+
+/// Powers of the inclinations and mean motions.
+struct IndirectHamInclinations {
     int si2_pow;   ///< Power of asteroid sin(i/2)^2 (ihi(m,8))
     int si2p_pow;  ///< Power of planetary sin(i/2)^2 (ihi(m,9))
     int k_p;       ///< Coefficient for planetary mean motion (ihi(m,10))
     int k_a;       ///< Coefficient for asteroid mean motion (ihi(m,11))
+};
+
+/**
+ * @brief Integer representation of a Hamiltonian term for indirect
+ * perturbations Corresponds to the 15-integer record in OrbFit's hamil.ind
+ */
+struct IndirectHamTerm : IndirectHamPowers, IndirectHamInclinations {
     int m1, m2, m3,
         m4;  ///< Coefficients for longitudes in argument (ihi(m,12-15))
 };

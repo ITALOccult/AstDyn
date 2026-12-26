@@ -38,6 +38,12 @@ void apply_ephemeris_overrides(const SessionOptions& options,
     engine.set_config(config);
 }
 
+void use_fit_options(const FitOptions& options, AstDynEngine& engine) {
+    AstDynConfig config = engine.config();
+    apply_fit_options(options, config);
+    engine.set_config(config);
+}
+
 std::string find_observatory_catalog() {
     const std::string home = io::home_directory();
     const std::vector<std::string> candidates = {
@@ -51,15 +57,15 @@ std::string find_observatory_catalog() {
 
 }  // namespace
 
-Session::Session(const SessionOptions& options)
+SessionEngine::SessionEngine(const SessionOptions& options)
     : is_offline_(options.is_offline) {
-    io::set_offline_mode(is_offline_);
+    io::set_offline_mode(core::Switch{is_offline_});
     if (options.config_file.empty())
         engine_.set_config(engine_config_without_file(options));
     else
         engine_.load_config(options.config_file);
     apply_ephemeris_overrides(options, engine_);
-    if (options.fit) set_fit_options(*options.fit);
+    if (options.fit) use_fit_options(*options.fit, engine_);
     if (is_offline_) {
         require_readable_file(engine_.config().ephemeris_file,
                               "planetary ephemeris");
@@ -74,9 +80,7 @@ Session::Session(const SessionOptions& options)
 }
 
 void Session::set_fit_options(const FitOptions& options) {
-    AstDynConfig config = engine_.config();
-    apply_fit_options(options, config);
-    engine_.set_config(config);
+    use_fit_options(options, engine_);
 }
 
 void Session::set_star_options(const star::StarAnalysisOptions& options) {

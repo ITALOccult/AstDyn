@@ -17,15 +17,27 @@ bool is_marker_time(double secs) {
            static_cast<int>(std::abs(secs) + HALF) % MARKER_INTERVAL_S == 0;
 }
 
+/// Hours and minutes of a day.
+struct ClockTime {
+    int hour = 0;
+    int minute = 0;
+};
+
+ClockTime clock_time(double fraction_of_day) {
+    return {
+        static_cast<int>(static_cast<size_t>(fraction_of_day * HOURS_PER_DAY) %
+                         HOURS_PER_CLOCK),
+        static_cast<int>(
+            static_cast<size_t>(fraction_of_day * MINUTES_PER_DAY) %
+            MINUTES_PER_HOUR)};
+}
+
 std::string clock_label(const time::EpochUTC& t) {
     const auto [year, month, day, fraction] = time::mjd_to_calendar(t.mjd());
-    const int hour =
-        static_cast<size_t>(fraction * HOURS_PER_DAY) % HOURS_PER_CLOCK;
-    const int minute =
-        static_cast<size_t>(fraction * MINUTES_PER_DAY) % MINUTES_PER_HOUR;
+    const ClockTime clock = clock_time(fraction);
     std::stringstream label;
-    label << std::setfill('0') << std::setw(2) << hour << ":" << std::setw(2)
-          << minute;
+    label << std::setfill('0') << std::setw(2) << clock.hour << ":"
+          << std::setw(2) << clock.minute;
     return label.str();
 }
 
@@ -74,14 +86,15 @@ void add_silhouette_limits(OccultationPath& path,
                            const time::TimeDuration& dt) {
     const ShadowLimits limits = request.limits_at(dt);
     const double sigma = params.cross_track_uncertainty.to_m();
-    const Eigen::Vector2d& left = limits.left_normal;
     const auto at = [&](const PlaneOffset& offset) {
         return displaced_geopoint_at(params, request.star, dt, offset);
     };
     add_if_on_earth(path.shadow_north, at(limits.right));
     add_if_on_earth(path.shadow_south, at(limits.left));
-    add_if_on_earth(path.sigma1_north, at(widened(limits.right, left, -sigma)));
-    add_if_on_earth(path.sigma1_south, at(widened(limits.left, left, sigma)));
+    add_if_on_earth(path.sigma1_north,
+                    at(widened(limits.right, limits.left_normal, -sigma)));
+    add_if_on_earth(path.sigma1_south,
+                    at(widened(limits.left, limits.left_normal, sigma)));
 }
 
 }  // namespace

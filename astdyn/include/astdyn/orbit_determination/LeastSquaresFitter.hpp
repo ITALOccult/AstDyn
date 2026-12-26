@@ -25,13 +25,12 @@
 #include <functional>
 #include "astdyn/orbit_determination/Residuals.hpp"
 #include "astdyn/time/epoch.hpp"
+#include "astdyn/core/Switch.hpp"
 
 namespace astdyn::orbit_determination {
 
-/**
- * @brief Least squares fit result
- */
-struct FitResult {
+/// State, covariance and residuals of a fit.
+struct FitStateAndCounts {
     physics::CartesianStateTyped<core::GCRF> state;  ///< Fitted state [r, v]
     astdyn::Matrix6d
         covariance;  ///< Covariance matrix (SI units: m^2, m^2/s, etc.)
@@ -40,7 +39,12 @@ struct FitResult {
     int num_iterations;
     int num_observations;
     int num_rejected;
+};
 
+/**
+ * @brief Least squares fit result
+ */
+struct FitResult : FitStateAndCounts {
     astrometry::Angle rms_ra;
     astrometry::Angle rms_dec;
     astrometry::Angle rms_total;
@@ -66,37 +70,9 @@ struct LineSearchStep {
     double scale = 1.0;
 };
 
-/**
- * @brief Least squares orbit fitter
- */
-class LeastSquaresFitter {
+/** @brief Tolerance, iterations and rejection of the fit. */
+class LeastSquaresOptions {
 public:
-    /**
-     * @brief Residual function signature
-     */
-    using ResidualFunction = std::function<std::vector<ObservationResidual>(
-        const physics::CartesianStateTyped<core::GCRF>&, time::EpochTDB)>;
-
-    /**
-     * @brief STM function signature
-     */
-    using STMFunction = std::function<
-        std::pair<physics::CartesianStateTyped<core::GCRF>, astdyn::Matrix6d>(
-            const physics::CartesianStateTyped<core::GCRF>&, time::EpochTDB,
-            time::EpochTDB)>;
-
-    /**
-     * @brief Construct fitter
-     */
-    LeastSquaresFitter();
-
-    /**
-     * @brief Fit orbit to observations
-     */
-    FitResult fit(const physics::CartesianStateTyped<core::GCRF>& initial_state,
-                  time::EpochTDB epoch, ResidualFunction residual_func,
-                  STMFunction stm_func);
-
     /**
      * @brief Set convergence tolerance
      */
@@ -115,14 +91,43 @@ public:
     /**
      * @brief Enable/disable outlier rejection
      */
-    void set_outlier_rejection(bool enable) { outlier_rejection_ = enable; }
+    void set_outlier_rejection(core::Switch rejection) {
+        outlier_rejection_ = core::is_on(rejection);
+    }
+    /// As above, from a bool.
+    [[deprecated(
+        "use set_outlier_rejection(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_outlier_rejection(bool enable) {
+        set_outlier_rejection(core::Switch{enable});
+    }
 
-private:
+protected:
     double tolerance_ = LSQ_TOLERANCE;
     int max_iterations_ = LSQ_MAX_ITERATIONS;
     double outlier_threshold_ = LSQ_OUTLIER_SIGMA;
     bool outlier_rejection_ = true;
+};
 
+/** @brief Linear algebra and rejection of a single iteration. */
+class LeastSquaresSteps : public LeastSquaresOptions {
+public:
+    /**
+     * @brief Residual function signature
+     */
+    using ResidualFunction = std::function<std::vector<ObservationResidual>(
+        const physics::CartesianStateTyped<core::GCRF>&, time::EpochTDB)>;
+
+    /**
+     * @brief STM function signature
+     */
+    using STMFunction = std::function<
+        std::pair<physics::CartesianStateTyped<core::GCRF>, astdyn::Matrix6d>(
+            const physics::CartesianStateTyped<core::GCRF>&, time::EpochTDB,
+            time::EpochTDB)>;
+
+protected:
     /**
      * @brief Build design matrix A = ∂ρ/∂x₀
      *
@@ -152,14 +157,6 @@ private:
                                                  const STMFunction& stm_func,
                                                  astdyn::Matrix6d& covariance);
 
-    /**
-     * @brief Halve the correction until the RMS decreases; nullopt when no
-     *        step of the line search does.
-     */
-    std::optional<LineSearchStep> line_search(
-        const FitIterate& current, const Eigen::Vector<double, STATE_SIZE>& dx,
-        time::EpochTDB epoch, const ResidualFunction& residual_func);
-
     /** @brief Epoch and model functions of one fit. */
     struct FitProblem {
         time::EpochTDB epoch;
@@ -169,6 +166,33 @@ private:
 
     /** @brief Re-apply outlier rejection and refresh the iterate's RMS. */
     void refresh_rejections(FitIterate& current);
+};
+
+/**
+ * @brief Least squares orbit fitter
+ */
+class LeastSquaresFitter : public LeastSquaresSteps {
+public:
+    /**
+     * @brief Construct fitter
+     */
+    LeastSquaresFitter();
+
+    /**
+     * @brief Fit orbit to observations
+     */
+    FitResult fit(const physics::CartesianStateTyped<core::GCRF>& initial_state,
+                  time::EpochTDB epoch, ResidualFunction residual_func,
+                  STMFunction stm_func);
+
+private:
+    /**
+     * @brief Halve the correction until the RMS decreases; nullopt when no
+     *        step of the line search does.
+     */
+    std::optional<LineSearchStep> line_search(
+        const FitIterate& current, const Eigen::Vector<double, STATE_SIZE>& dx,
+        time::EpochTDB epoch, const ResidualFunction& residual_func);
 
     /**
      * @brief Advance the iterate by one corrected step; true when the fit

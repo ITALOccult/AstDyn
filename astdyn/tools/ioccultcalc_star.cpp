@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <algorithm>
+#include <iterator>
 
 #include "astdyn/star/StarAnalysisReport.hpp"
 #include "astdyn/star/StarRecords.hpp"
@@ -71,8 +73,11 @@ int star_analysis_exit_code(const CommandLine& cli, Session& session) {
     const star::EphemerisStarDataProvider provider(
         session.planetary_ephemeris());
     std::vector<star::StarAnalysis> analyses;
-    for (const auto& record : requested_records(selection))
-        analyses.push_back(star::analyze(record, options, epoch, provider));
+    std::ranges::transform(
+        requested_records(selection), std::back_inserter(analyses),
+        [&](const auto& record) {
+            return star::analyze(record, options, epoch, provider);
+        });
     write_reports(cli, {analyses, options});
     shutdown_stars();
     return 0;

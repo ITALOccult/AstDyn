@@ -27,6 +27,7 @@ constexpr bool PropagatorSettings::*const PLANET_SWITCHES[] = {
 bool is_perturber_enabled(const PropagatorSettings& settings, int index) {
     return index >= PLANET_COUNT || settings.*PLANET_SWITCHES[index];
 }
+
 }  // namespace
 
 Eigen::Matrix3d work_rotation(const PropagatorSettings& settings,
@@ -51,16 +52,20 @@ std::vector<PlanetPosition> planet_positions(
     std::vector<PlanetPosition> planets;
     for (int i = 0; i < count; ++i) {
         if (!is_perturber_enabled(settings, i)) continue;
-        const double gm =
-            ephemeris::PlanetaryEphemeris::planet_gm(PERTURBERS[i]);
-        const Eigen::Vector3d p_ssb =
-            R_work *
-            Eigen::Vector3d(provider.getPosition(PERTURBERS[i], t)
-                                .to_eigen_si() /
-                            AU_M);
-        planets.push_back({gm, p_ssb});
+        planets.push_back(
+            {ephemeris::PlanetaryEphemeris::planet_gm(PERTURBERS[i]),
+             R_work * Eigen::Vector3d(
+                          provider.getPosition(PERTURBERS[i], t).to_eigen_si() /
+                          AU_M)});
     }
     return planets;
+}
+
+WorkFrame work_frame(const PropagatorSettings& settings,
+                     const ephemeris::PlanetaryEphemeris& ephemeris,
+                     time::EpochTDB t) {
+    const Eigen::Matrix3d rotation = work_rotation(settings, t);
+    return {rotation, rotation * sun_barycentric_au(ephemeris, t)};
 }
 
 }  // namespace astdyn::propagation::force_field

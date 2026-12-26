@@ -4,6 +4,8 @@
  */
 #include "RadauAttempts.hpp"
 
+#include <cmath>
+
 #include "astdyn/propagation/RadauCoefficients.hpp"
 
 #include <stdexcept>
@@ -32,10 +34,16 @@ double candidate_step(const Attempts& attempts) {
     return attempts.has_pending ? attempts.pending_h : attempts.work_h;
 }
 
-void record_accepted(Attempts& attempts, double h, bool is_clamped) {
+StepSize step_size_to(double tf, Walk& walk, double candidate) {
+    const bool is_clamped = std::abs(tf - walk.t) < std::abs(candidate);
+    walk.h = is_clamped ? (tf - walk.t) : candidate;
+    return is_clamped ? StepSize::SHORTENED : StepSize::CONTROLLED;
+}
+
+void record_accepted(Attempts& attempts, double h, StepSize size) {
     attempts.consecutive_rejections = 0;
     attempts.has_pending = false;
-    if (!is_clamped) attempts.work_h = h;
+    if (size == StepSize::CONTROLLED) attempts.work_h = h;
 }
 
 void record_rejected(Attempts& attempts, double h) {

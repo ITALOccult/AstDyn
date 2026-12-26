@@ -12,6 +12,13 @@
 
 namespace astdyn::coordinates {
 
+/// Newton correction to the eccentric anomaly @p E of the elliptic equation.
+inline double elliptic_newton_correction(double E, double M, double e) {
+    const double f = E - e * std::sin(E) - M;
+    const double fp = 1.0 - e * std::cos(E);
+    return f / fp;
+}
+
 /**
  * @brief Anomaly conversions of elliptic orbits (angles in radians).
  */
@@ -24,9 +31,7 @@ struct KeplerAnomaly {
         int max_iter = keplerian::KEPLER_MAX_ITERATIONS) {
         double E = M;  // Initial guess
         for (int i = 0; i < max_iter; ++i) {
-            double f = E - e * std::sin(E) - M;
-            double fp = 1.0 - e * std::cos(E);
-            double delta = f / fp;
+            const double delta = elliptic_newton_correction(E, M, e);
             E -= delta;
             if (std::abs(delta) < tolerance) break;
         }

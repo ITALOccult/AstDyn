@@ -45,14 +45,14 @@ std::vector<int64_t> uncached_source_ids(
 
 }  // namespace
 
-std::optional<Star> GaiaDR3StarData::by_hd(const std::string& hd) const {
+std::optional<Star> GaiaDR3Designations::by_hd(const std::string& hd) const {
     if (impl_->star_list) return std::nullopt;
     return upstream_star([&hd](const UnifiedCatalog& catalog) {
         return catalog.queryByHD(hd);
     });
 }
 
-std::optional<Star> GaiaDR3StarData::by_hipparcos(
+std::optional<Star> GaiaDR3Designations::by_hipparcos(
     const std::string& hip) const {
     if (impl_->star_list) return std::nullopt;
     return upstream_star([&hip](const UnifiedCatalog& catalog) {
@@ -60,7 +60,8 @@ std::optional<Star> GaiaDR3StarData::by_hipparcos(
     });
 }
 
-std::optional<Star> GaiaDR3StarData::by_tycho2(const std::string& tyc) const {
+std::optional<Star> GaiaDR3Designations::by_tycho2(
+    const std::string& tyc) const {
     if (impl_->star_list) return std::nullopt;
     return upstream_star([&tyc](const UnifiedCatalog& catalog) {
         return catalog.queryByTycho2(tyc);

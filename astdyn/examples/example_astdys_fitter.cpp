@@ -35,7 +35,7 @@ int main(int argc, char* argv[]) {
 
         // Create fitter
         astdyn::io::AstDysOrbitFitter fitter;
-        fitter.set_verbose(true);
+        fitter.set_verbose(astdyn::core::Switch::On);
 
         // Step 1: Load observations
         std::cout << "1. Loading observations...\n";

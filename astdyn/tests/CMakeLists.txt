@@ -90,6 +90,7 @@ add_executable(astdyn_unit_tests
     test_close_approach.cpp
     test_gauss_iod.cpp
     test_gooding_iod.cpp
+    test_deprecated_api.cpp
 )
 
 target_link_libraries(astdyn_unit_tests

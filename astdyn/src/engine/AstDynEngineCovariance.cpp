@@ -10,7 +10,7 @@ namespace astdyn {
 // As in the occultation uncertainty since 3.x: the top-level SPK only
 // overrides when set, and the variational equations are heliocentric
 // ecliptic.
-propagation::PropagatorSettings AstDynEngine::covariance_forces() const {
+propagation::PropagatorSettings EngineDynamics::covariance_forces() const {
     propagation::PropagatorSettings settings = config_.propagator_settings;
     if (!config_.asteroid_ephemeris_file.empty())
         settings.asteroid_ephemeris_file = config_.asteroid_ephemeris_file;
@@ -20,7 +20,7 @@ propagation::PropagatorSettings AstDynEngine::covariance_forces() const {
 }
 
 orbit_determination::STMResult<core::ECLIPJ2000>
-AstDynEngine::transition_matrix(
+EngineDynamics::transition_matrix(
     const physics::CartesianStateTyped<core::ECLIPJ2000>& x0,
     time::EpochTDB t) {
     std::shared_ptr<propagation::Integrator> integrator = create_integrator();

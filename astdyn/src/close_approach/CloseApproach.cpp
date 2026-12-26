@@ -29,30 +29,36 @@ struct Interval {
     double b;
 };
 
+/// Interval of a golden-section search with its two inner points.
+struct GoldenSection {
+    double a, b;
+    double x1, x2;
+    double f1, f2;
+};
+
+double lower_point(double a, double b) { return b - (b - a) / GOLDEN_RATIO; }
+double upper_point(double a, double b) { return a + (b - a) / GOLDEN_RATIO; }
+
+GoldenSection narrowed(const std::function<double(double)>& f,
+                       const GoldenSection& s) {
+    if (s.f1 < s.f2) {
+        const double x1 = lower_point(s.a, s.x2);
+        return {s.a, s.x2, x1, s.x1, f(x1), s.f1};
+    }
+    const double x2 = upper_point(s.x1, s.b);
+    return {s.x1, s.b, s.x2, x2, s.f2, f(x2)};
+}
+
 /// Golden-section minimum of f inside the bracket: midpoint of the last
 /// bracket.
 double golden_section_minimum(const std::function<double(double)>& f,
                               Interval bracket, double tol, int max_iter) {
-    const double PHI = GOLDEN_RATIO;
-    double a = bracket.a, b = bracket.b;
-    double x1 = b - (b - a) / PHI, x2 = a + (b - a) / PHI;
-    double f1 = f(x1), f2 = f(x2);
-    for (int i = 0; i < max_iter && std::abs(b - a) > tol; ++i) {
-        if (f1 < f2) {
-            b = x2;
-            x2 = x1;
-            f2 = f1;
-            x1 = b - (b - a) / PHI;
-            f1 = f(x1);
-        } else {
-            a = x1;
-            x1 = x2;
-            f1 = f2;
-            x2 = a + (b - a) / PHI;
-            f2 = f(x2);
-        }
-    }
-    return (a + b) / 2.0;
+    const double x1 = lower_point(bracket.a, bracket.b);
+    const double x2 = upper_point(bracket.a, bracket.b);
+    GoldenSection s{bracket.a, bracket.b, x1, x2, f(x1), f(x2)};
+    for (; max_iter > 0 && std::abs(s.b - s.a) > tol; --max_iter)
+        s = narrowed(f, s);
+    return (s.a + s.b) / 2.0;
 }
 
 std::vector<BodyType> bodies_to_scan(const CloseApproachSettings& settings) {
@@ -100,7 +106,7 @@ std::pair<Eigen::Vector3d, Eigen::Vector3d> b_plane_axes(
 
 }  // namespace
 
-CloseApproachDetector::CloseApproachDetector(
+CloseApproachGeometry::CloseApproachGeometry(
     std::shared_ptr<Propagator> propagator,
     std::shared_ptr<PlanetaryEphemeris> ephemeris,
     const CloseApproachSettings& settings)
@@ -110,7 +116,7 @@ CloseApproachDetector::CloseApproachDetector(
     }
 }
 
-CloseApproachDetector::BodyDistances CloseApproachDetector::distances_at(
+CloseApproachDetector::BodyDistances CloseApproachGeometry::distances_at(
     time::EpochTDB t, const GcrfState& state,
     const std::vector<BodyType>& bodies) const {
     BodyDistances distances;
@@ -124,24 +130,30 @@ std::vector<CloseApproach> CloseApproachDetector::detect(
     time::EpochTDB t_end) {
     require_forward_window(t_start, t_end);
     std::vector<CloseApproach> approaches;
-    const std::vector<BodyType> bodies = bodies_to_scan(settings_);
-    double t = t_start.mjd();
-    GcrfState prev_state = initial_state;
-    BodyDistances prev_distances = distances_at(t_start, prev_state, bodies);
-    while (t < t_end.mjd()) {
-        double t_next_val = std::min(t + SEARCH_STEP_DAYS, t_end.mjd());
-        time::EpochTDB t_next = time::EpochTDB::from_mjd(t_next_val);
-        auto current_state =
-            propagator_->propagate_cartesian(prev_state, t_next);
-        const ScanStep step{std::max(t - SEARCH_STEP_DAYS, t_start.mjd()), t,
-                            t_next, prev_state, current_state};
-        for (auto b : bodies)
-            check_body_approaches(b, step, prev_distances, approaches);
-        t = t_next_val;
-        prev_state = current_state;
-    }
+    const auto bodies = bodies_to_scan(settings_);
+    ScanState scan{t_start, t_start, initial_state,
+                   distances_at(t_start, initial_state, bodies)};
+    while (scan.t.mjd() < t_end.mjd())
+        advance_scan(scan,
+                     time::EpochTDB::from_mjd(std::min(
+                         scan.t.mjd() + SEARCH_STEP_DAYS, t_end.mjd())),
+                     approaches);
     sort_by_time(approaches);
     return approaches;
+}
+
+void CloseApproachDetector::advance_scan(
+    ScanState& scan, time::EpochTDB t_next,
+    std::vector<CloseApproach>& approaches) {
+    const auto current_state =
+        propagator_->propagate_cartesian(scan.state, t_next);
+    const ScanStep step{
+        std::max(scan.t.mjd() - SEARCH_STEP_DAYS, scan.t_start.mjd()),
+        scan.t.mjd(), t_next, scan.state, current_state};
+    for (auto b : bodies_to_scan(settings_))
+        check_body_approaches(b, step, scan.distances, approaches);
+    scan.t = t_next;
+    scan.state = current_state;
 }
 
 // A local minimum: the distance, decreasing until the previous step, grows
@@ -154,12 +166,11 @@ void CloseApproachDetector::check_body_approaches(
     const double d_curr =
         compute_distance(step.t_next, step.current_state, body);
     const BodyTrend previous = prev_distances[body];
-    const bool is_growing = d_curr > previous.distance_m;
-    if (is_growing && previous.is_approaching &&
+    if (d_curr > previous.distance_m && previous.is_approaching &&
         previous.distance_m < settings_.detection_distance) {
         if (auto ca = approach_in(step, body)) approaches.push_back(*ca);
     }
-    prev_distances[body] = {d_curr, !is_growing};
+    prev_distances[body] = {d_curr, !(d_curr > previous.distance_m)};
 }
 
 std::optional<CloseApproach> CloseApproachDetector::approach_in(
@@ -187,7 +198,7 @@ std::vector<CloseApproach> CloseApproachDetector::detect(
     return detect(cart_gcrf, t_start, t_end);
 }
 
-double CloseApproachDetector::compute_distance(time::EpochTDB t,
+double CloseApproachGeometry::compute_distance(time::EpochTDB t,
                                                const GcrfState& state,
                                                BodyType body) const {
     auto planet_pos = ephemeris_or_default(ephemeris_)
@@ -208,7 +219,7 @@ time::EpochTDB CloseApproachDetector::detect_approach_time(
         settings_.max_refinement_iter));
 }
 
-CloseApproach CloseApproachDetector::build_approach(time::EpochTDB t,
+CloseApproach CloseApproachGeometry::build_approach(time::EpochTDB t,
                                                     const GcrfState& state,
                                                     BodyType body) const {
     CloseApproach ca;
@@ -230,13 +241,12 @@ CloseApproach CloseApproachDetector::build_approach(time::EpochTDB t,
 }
 
 // b points from the focus to the closest point, projected on the axes.
-BPlaneCoordinates CloseApproachDetector::compute_b_plane(
+BPlaneCoordinates CloseApproachGeometry::compute_b_plane(
     const CloseApproach& ca) const {
     Eigen::Vector3d v_rel = ca.rel_velocity.to_eigen_si();
     Eigen::Vector3d r_rel = ca.rel_position.to_eigen_si();
-    double v_norm = v_rel.norm();
-    if (v_norm < MIN_RELATIVE_SPEED) return zero_b_plane();
-    Eigen::Vector3d k_hat = v_rel / v_norm;
+    if (v_rel.norm() < MIN_RELATIVE_SPEED) return zero_b_plane();
+    Eigen::Vector3d k_hat = v_rel / v_rel.norm();
     if (r_rel.cross(v_rel).norm() < MIN_ANGULAR_MOMENTUM) return zero_b_plane();
     const auto [x_hat, y_hat] = b_plane_axes(k_hat);
     BPlaneCoordinates b_plane;

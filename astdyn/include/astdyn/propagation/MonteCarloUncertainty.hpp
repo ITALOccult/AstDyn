@@ -20,7 +20,8 @@
 
 namespace astdyn::propagation {
 
-class MonteCarloUncertainty {
+/** @brief Drawing of the samples and statistics of an ensemble. */
+class OrbitEnsemble {
 public:
     struct Sample {
         physics::KeplerianStateTyped<core::ECLIPJ2000> elements;
@@ -34,29 +35,11 @@ public:
         double velocity_rms_ms;  // from CovarianceMatrixAU::sigma_vel_ms()
     };
 
-    [[nodiscard]] static MonteCarloUncertainty make(
-        std::shared_ptr<Propagator> propagator);
-
-    // Samples from N(nominal, P) using Cholesky; each sample converted to
-    // Keplerian
-    [[nodiscard]] std::vector<Sample> generate_samples(
-        const physics::CartesianStateAU<core::ECLIPJ2000>& nominal,
-        const physics::CovarianceMatrixAU<core::ECLIPJ2000>& covariance,
-        size_t n_samples = 10000, uint64_t seed = 42);
-
-    // Propagates ensemble in parallel if OpenMP is available.
-    // NOTE: requires the Propagator to be thread-safe for OpenMP execution.
-    [[nodiscard]] std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>
-    propagate_ensemble(const std::vector<Sample>& samples,
-                       time::EpochTDB target_epoch, Propagator& propagator);
-
     [[nodiscard]] Statistics compute_statistics(
         const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
             ensemble);
 
-private:
-    explicit MonteCarloUncertainty(std::shared_ptr<Propagator> propagator);
-
+protected:
     [[nodiscard]] static Matrix6d compute_cholesky_factor(
         const physics::CovarianceMatrixAU<core::ECLIPJ2000>& covariance);
 
@@ -78,6 +61,28 @@ private:
         const std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>&
             ensemble,
         const physics::CartesianStateAU<core::ECLIPJ2000>& mean_au);
+};
+
+class MonteCarloUncertainty : public OrbitEnsemble {
+public:
+    [[nodiscard]] static MonteCarloUncertainty make(
+        std::shared_ptr<Propagator> propagator);
+
+    // Samples from N(nominal, P) using Cholesky; each sample converted to
+    // Keplerian
+    [[nodiscard]] std::vector<Sample> generate_samples(
+        const physics::CartesianStateAU<core::ECLIPJ2000>& nominal,
+        const physics::CovarianceMatrixAU<core::ECLIPJ2000>& covariance,
+        size_t n_samples = 10000, uint64_t seed = 42);
+
+    // Propagates ensemble in parallel if OpenMP is available.
+    // NOTE: requires the Propagator to be thread-safe for OpenMP execution.
+    [[nodiscard]] std::vector<physics::CartesianStateTyped<core::ECLIPJ2000>>
+    propagate_ensemble(const std::vector<Sample>& samples,
+                       time::EpochTDB target_epoch, Propagator& propagator);
+
+private:
+    explicit MonteCarloUncertainty(std::shared_ptr<Propagator> propagator);
 
     std::shared_ptr<Propagator> propagator_;
 };

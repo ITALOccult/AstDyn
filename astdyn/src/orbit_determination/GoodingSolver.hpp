@@ -28,15 +28,11 @@ struct RangePair {
     double rho3_au;
 };
 
-/// Solves for the ranges whose Lambert arc passes through the middle
-/// line of sight.
-class GoodingSolver {
+/** @brief Positions of the object along the lines of sight. */
+class GoodingRays {
 public:
-    GoodingSolver(const GoodingGeometry& geometry,
-                  const GoodingIOD::Settings& settings);
-
-    /// Converged ranges from a starting pair; nullopt on failure.
-    std::optional<RangePair> converged(RangePair start) const;
+    GoodingRays(const GoodingGeometry& geometry,
+                const GoodingIOD::Settings& settings);
 
     /// Heliocentric state at t1 for converged ranges.
     physics::CartesianStateTyped<core::GCRF> state_at_t1(RangePair rho) const;
@@ -46,7 +42,7 @@ public:
         physics::Distance rho1,
         const physics::CartesianStateTyped<core::GCRF>& state) const;
 
-private:
+protected:
     const GoodingGeometry& geometry_;
     const GoodingIOD::Settings& settings_;
     Eigen::Vector3d observer2_au_;
@@ -54,6 +50,18 @@ private:
     double dec2_obs_;
 
     iod::ObserverPosition object_position(int index, double rho_au) const;
+};
+
+/// Solves for the ranges whose Lambert arc passes through the middle
+/// line of sight.
+class GoodingSolver : public GoodingRays {
+public:
+    using GoodingRays::GoodingRays;
+
+    /// Converged ranges from a starting pair; nullopt on failure.
+    std::optional<RangePair> converged(RangePair start) const;
+
+private:
     std::optional<Eigen::Vector3d> predicted_middle_au(RangePair rho) const;
     std::optional<Eigen::Vector2d> residual(RangePair rho) const;
     std::optional<Eigen::Matrix2d> jacobian_at(

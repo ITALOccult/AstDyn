@@ -46,14 +46,14 @@ std::string shape_txt_location(const std::string& page) {
 
 }  // namespace
 
-DamitArchive::DamitArchive(const std::string& directory, std::string url)
+DamitFiles::DamitFiles(const std::string& directory, std::string url)
     : directory_(io::expand_home(directory)), url_(std::move(url)) {}
 
-std::string DamitArchive::model_directory(const std::string& model_id) const {
+std::string DamitFiles::model_directory(const std::string& model_id) const {
     return directory_ + "/models/" + model_id;
 }
 
-void DamitArchive::complete_tables() const {
+void DamitFiles::complete_tables() const {
     for (const std::string name :
          {"asteroids", "asteroid_models", "references",
           "asteroid_models_references"}) {
@@ -67,7 +67,7 @@ void DamitArchive::complete_tables() const {
     }
 }
 
-void DamitArchive::complete_model(const std::string& model_id) const {
+void DamitFiles::complete_model(const std::string& model_id) const {
     const std::string spin_path = model_directory(model_id) + "/spin.txt";
     if (!exists(spin_path))
         store_checked(spin_path,
@@ -80,7 +80,7 @@ void DamitArchive::complete_model(const std::string& model_id) const {
 
 /// DAMIT cannot generate shape.obj for some models (error 500, e.g. 16321):
 /// their page links the shape.txt it would be made from.
-void DamitArchive::complete_shape(const std::string& model_id) const {
+void DamitFiles::complete_shape(const std::string& model_id) const {
     const std::string path = model_directory(model_id) + "/shape";
     if (exists(path + ".obj") || exists(path + ".txt")) return;
     std::string obj_text;

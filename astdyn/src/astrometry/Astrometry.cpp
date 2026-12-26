@@ -16,6 +16,7 @@
 #include "astdyn/ephemeris/PlanetaryEphemeris.hpp"
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/time/TimeScale.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 namespace astdyn::astrometry {
 
@@ -53,23 +54,42 @@ Eigen::Vector3d cross_track_direction(const FundamentalPlane& plane,
     return plane.s_hat.cross(v_path_fp).normalized();
 }
 
+/// Equatorial vector from the observer of @p request to the asteroid, at
+/// the time its light left.
+Eigen::Vector3d topocentric_rho_eq(
+    const light_time::LightTimeRequest& request, const AstDynConfig& engine_cfg,
+    const std::shared_ptr<ephemeris::DE441Provider>& de441) {
+    const Eigen::Vector3d ast_pos_helio =
+        light_time_corrected_position(request, engine_cfg, de441);
+    const auto rho_ecl = places::topocentric_rho_ecl(
+        ast_pos_helio, request.observer_helio_ecl_m);
+    const auto rho_eq = places::equatorial_of(rho_ecl);
+    if (engine_cfg.verbose) places::print_direction(rho_ecl, rho_eq);
+    return rho_eq;
+}
+
+/// The DE files already opened, by path.
+struct OpenedEphemerides {
+    std::mutex mutex;
+    std::unordered_map<std::string, std::shared_ptr<ephemeris::DE441Provider>>
+        by_path;
+};
+
+std::shared_ptr<ephemeris::DE441Provider> opened_ephemeris(
+    const std::string& path) {
+    auto& opened = core::process_wide<OpenedEphemerides>();
+    std::lock_guard lock(opened.mutex);
+    if (!opened.by_path.contains(path))
+        opened.by_path[path] = std::make_shared<ephemeris::DE441Provider>(path);
+    return opened.by_path[path];
+}
+
 }  // namespace
 
 std::shared_ptr<::astdyn::ephemeris::DE441Provider>
 AstrometryReducer::sync_ephemeris(const std::string& path) {
     if (path.empty()) return nullptr;
-    static std::mutex mtx;
-    static std::unordered_map<
-        std::string, std::shared_ptr<::astdyn::ephemeris::DE441Provider>>
-        cache;
-    std::shared_ptr<::astdyn::ephemeris::DE441Provider> provider;
-    {
-        std::lock_guard lock(mtx);
-        if (!cache.contains(path))
-            cache[path] =
-                std::make_shared<::astdyn::ephemeris::DE441Provider>(path);
-        provider = cache[path];
-    }
+    const auto provider = opened_ephemeris(path);
     // Set global provider outside the cache lock. Callers should prefer using
     // the returned provider directly rather than relying on the global state.
     ::astdyn::ephemeris::PlanetaryEphemeris::setGlobalProvider(provider);
@@ -98,13 +118,13 @@ AstrometryReducer::compute_observation(
     const AstrometricSettings& a_cfg) {
     auto de441 = sync_ephemeris(e_cfg.ephemeris_file);
     if (!de441) return std::unexpected(AstrometryError::EphemerisUnavailable);
-    const auto& t_obs = epochs.observation;
-    Eigen::Vector3d earth_helio = compute_earth_helio(de441, t_obs);
-    Eigen::Vector3d ast_pos = light_time_corrected_position(
+    const Eigen::Vector3d earth_helio =
+        compute_earth_helio(de441, epochs.observation);
+    const Eigen::Vector3d ast_pos = light_time_corrected_position(
         {initial, epochs, earth_helio}, e_cfg, de441);
-    const Eigen::Vector3d rho_eq = places::equatorial_of(ast_pos - earth_helio);
-    return finalize_observation(
-        places::geocentric_corrected(rho_eq, *de441, t_obs, a_cfg));
+    return finalize_observation(places::geocentric_corrected(
+        places::equatorial_of(ast_pos - earth_helio), *de441,
+        epochs.observation, a_cfg));
 }
 
 std::expected<AstrometricObservation, AstrometryError>
@@ -121,12 +141,12 @@ AstrometryReducer::compute_observation_from_cartesian(
         initial.position, initial.velocity);
     auto cart_ecl = physics::CartesianStateTyped<core::ECLIPJ2000>(
         epochs.elements, pos_ecl, vel_ecl, initial.gm);
-    auto initial_kep =
-        propagation::cartesian_to_keplerian<core::ECLIPJ2000>(cart_ecl);
-    return compute_observation(initial_kep, epochs, e_cfg, a_cfg);
+    return compute_observation(
+        propagation::cartesian_to_keplerian<core::ECLIPJ2000>(cart_ecl), epochs,
+        e_cfg, a_cfg);
 }
 
-Eigen::Vector3d AstrometryReducer::observatory_offset_gcrf(
+Eigen::Vector3d TopocentricCorrections::observatory_offset_gcrf(
     const std::string& obs_code, time::EpochTDB t) {
     if (obs_code.empty() || obs_code == reduction::GEOCENTRE_CODE ||
         obs_code == reduction::BARYCENTRE_CODE)
@@ -144,24 +164,20 @@ AstrometryReducer::compute_topocentric_observation(
     const AstDynConfig& engine_cfg) {
     auto de441 = sync_ephemeris(engine_cfg.ephemeris_file);
     if (!de441) return std::unexpected(AstrometryError::EphemerisUnavailable);
-    const auto& t_obs = epochs.observation;
     const auto place = places::observer_place(
-        *de441, t_obs, observatory_offset_gcrf(obs_code, t_obs));
+        *de441, epochs.observation,
+        observatory_offset_gcrf(obs_code, epochs.observation));
     const Eigen::Vector3d observer = places::observer_helio_ecl_m(place);
     if (engine_cfg.verbose) places::print_observer(place, observer);
-    Eigen::Vector3d ast_pos_helio = light_time_corrected_position(
-        {initial, epochs, observer}, engine_cfg, de441);
-    const auto rho_ecl = places::topocentric_rho_ecl(ast_pos_helio, observer);
-    const auto rho_eq = places::equatorial_of(rho_ecl);
-    if (engine_cfg.verbose) places::print_direction(rho_ecl, rho_eq);
-    Eigen::Vector3d v_earth =
-        de441->getVelocity(ephemeris::CelestialBody::EARTH, t_obs)
-            .to_eigen_si();
-    return finalize_observation(
-        places::topocentric_corrected(rho_eq, place, v_earth, engine_cfg));
+    return finalize_observation(places::topocentric_corrected(
+        topocentric_rho_eq({initial, epochs, observer}, engine_cfg, de441),
+        place,
+        de441->getVelocity(ephemeris::CelestialBody::EARTH, epochs.observation)
+            .to_eigen_si(),
+        engine_cfg));
 }
 
-Eigen::Vector3d AstrometryReducer::aberrazione_differenziale(
+Eigen::Vector3d TopocentricCorrections::aberrazione_differenziale(
     const Eigen::Vector3d& rho_eq, const Eigen::Vector3d& earth_vel_eq) {
     return ::astdyn::astrometry::aberrazione_differenziale(rho_eq,
                                                            earth_vel_eq);
@@ -169,7 +185,7 @@ Eigen::Vector3d AstrometryReducer::aberrazione_differenziale(
 
 // sigma^2 = n^T P n, with P the position block of the covariance (km^2)
 // and n the cross-track direction.
-double AstrometryReducer::compute_cross_track_uncertainty(
+double TopocentricCorrections::compute_cross_track_uncertainty(
     const Covariance6& covariance_eq, const Eigen::Vector3d&,
     const Eigen::Vector3d& velocity_eq, const StarDirectionRad& star) {
     const Eigen::Vector3d cross_track_dir =
@@ -180,7 +196,7 @@ double AstrometryReducer::compute_cross_track_uncertainty(
     return std::sqrt(sigma2);
 }
 
-Eigen::Vector3d AstrometryReducer::deflessione_relativistica(
+Eigen::Vector3d TopocentricCorrections::deflessione_relativistica(
     const Eigen::Vector3d& rho_eq, const Eigen::Vector3d& earth_to_sun_eq) {
     return ::astdyn::astrometry::deflessione_relativistica(rho_eq,
                                                            earth_to_sun_eq);

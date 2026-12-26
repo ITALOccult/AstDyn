@@ -13,6 +13,38 @@
 
 namespace astdyn::astrometry {
 
+/** @brief The segments of the bodies already prepared, by identifier. */
+class ChebyshevEphemerisStore {
+public:
+    ChebyshevEphemerisStore(const AstDynConfig& config) : config_(config) {}
+
+    /**
+     * @brief Evaluate position and velocity for a specific body.
+     */
+    std::pair<std::tuple<double, double, double>,
+              std::tuple<double, double, double>>
+    evaluate_full(const std::string& id, time::EpochTDB t) const;
+
+    /**
+     * @brief Check if a body is managed.
+     */
+    bool has_body(const std::string& id) const {
+        return ephemerides_.find(id) != ephemerides_.end();
+    }
+
+    void clear() { ephemerides_.clear(); }
+    size_t size() const { return ephemerides_.size(); }
+
+    /**
+     * @brief Get underlying ephemeris.
+     */
+    const IChebyshevEphemeris& get_ephemeris(const std::string& id) const;
+
+protected:
+    const AstDynConfig& config_;
+    std::map<std::string, std::unique_ptr<IChebyshevEphemeris>> ephemerides_;
+};
+
 /**
  * @brief High-level manager to handle Chebyshev polynomials for a collection of
  * asteroids.
@@ -21,9 +53,9 @@ namespace astdyn::astrometry {
  * multiple bodies (from Keplerian elements or SPK files), optimizing the
  * transition from numerical propagation to analytical interpolation.
  */
-class ChebyshevEphemerisManager {
+class ChebyshevEphemerisManager : public ChebyshevEphemerisStore {
 public:
-    ChebyshevEphemerisManager(const AstDynConfig& config) : config_(config) {}
+    using ChebyshevEphemerisStore::ChebyshevEphemerisStore;
 
     /// The configuration every body is propagated with, unless its own.
     const AstDynConfig& config() const { return config_; }
@@ -67,28 +99,6 @@ public:
         const ChebyshevWindow& window);
 
     /**
-     * @brief Evaluate position and velocity for a specific body.
-     */
-    std::pair<std::tuple<double, double, double>,
-              std::tuple<double, double, double>>
-    evaluate_full(const std::string& id, time::EpochTDB t) const;
-
-    /**
-     * @brief Check if a body is managed.
-     */
-    bool has_body(const std::string& id) const {
-        return ephemerides_.find(id) != ephemerides_.end();
-    }
-
-    void clear() { ephemerides_.clear(); }
-    size_t size() const { return ephemerides_.size(); }
-
-    /**
-     * @brief Get underlying ephemeris.
-     */
-    const IChebyshevEphemeris& get_ephemeris(const std::string& id) const;
-
-    /**
      * @brief Set body diameter.
      */
     void set_diameter(const std::string& id, double diameter_km) {
@@ -105,8 +115,6 @@ public:
     }
 
 private:
-    const AstDynConfig& config_;
-    std::map<std::string, std::unique_ptr<IChebyshevEphemeris>> ephemerides_;
     std::map<std::string, double> diameters_km_;
 };
 

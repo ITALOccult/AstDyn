@@ -1,5 +1,6 @@
 #pragma once
 
+#include "astdyn/core/NonCopyable.hpp"
 #include "gaia_catalog_defaults.h"
 #include "types.h"
 #include <string>
@@ -11,25 +12,39 @@ struct sqlite3;
 
 namespace ioc::gaia {
 
-/**
- * @brief Catalog implementation using an SQLite database with R*Tree indexing
- */
-class GaiaSqliteCatalog {
+/** @brief Owner of the connection to the SQLite catalogue. */
+class GaiaSqliteDatabase : private astdyn::core::NonCopyable {
 public:
     /**
      * @brief Construct a new Gaia SQLite Catalog
      * @param db_path Path to the SQLite database file
      */
-    explicit GaiaSqliteCatalog(const std::string& db_path);
+    explicit GaiaSqliteDatabase(const std::string& db_path);
 
     /**
      * @brief Destroy the Gaia SQLite Catalog
      */
-    ~GaiaSqliteCatalog();
+    ~GaiaSqliteDatabase();
 
-    // Disable copy
-    GaiaSqliteCatalog(const GaiaSqliteCatalog&) = delete;
-    GaiaSqliteCatalog& operator=(const GaiaSqliteCatalog&) = delete;
+    /**
+     * @brief Check if the database is opened successfully
+     */
+    bool isOpen() const { return db_ != nullptr; }
+
+protected:
+    sqlite3* db_ = nullptr;
+    std::string db_path_;
+
+    void openDatabase();
+    void closeDatabase();
+};
+
+/**
+ * @brief Catalog implementation using an SQLite database with R*Tree indexing
+ */
+class GaiaSqliteCatalog : public GaiaSqliteDatabase {
+public:
+    using GaiaSqliteDatabase::GaiaSqliteDatabase;
 
     /**
      * @brief Query stars in a cone
@@ -55,15 +70,7 @@ public:
      */
     size_t getTotalStars() const;
 
-    /**
-     * @brief Check if the database is opened successfully
-     */
-    bool isOpen() const { return db_ != nullptr; }
-
 private:
-    sqlite3* db_ = nullptr;
-    std::string db_path_;
-
     // Cache dell'ultima fascia di declinazione interrogata quando la ricerca
     // e' polare (l'AR copre tutto il cielo): in quel caso l'R*Tree deve
     // scorrere l'intera fascia e ripeterlo per ogni segmento del corridoio
@@ -82,9 +89,6 @@ private:
     const std::vector<GaiaStar>* cachedPolarBand(double dec_min,
                                                  double dec_max,
                                                  double max_mag) const;
-
-    void openDatabase();
-    void closeDatabase();
 };
 
 }  // namespace ioc::gaia

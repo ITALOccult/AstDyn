@@ -73,10 +73,10 @@ Mesh read_shape_txt(std::istream& input, const std::string& source_name) {
     const std::size_t fields = fields_per_face(numbers, counts);
     if (fields == 0) throw malformed(source_name, "truncated or not a mesh");
     Mesh mesh{vertices_in(numbers, counts.vertices), {}};
-    const std::size_t first_vertex =
-        counts.face_start() + fields - VERTICES_PER_FACE;
     for (std::size_t i = 0; i < counts.faces; ++i)
-        mesh.faces.push_back(face_at(numbers, first_vertex + fields * i));
+        mesh.faces.push_back(face_at(
+            numbers,
+            counts.face_start() + fields - VERTICES_PER_FACE + fields * i));
     return checked(std::move(mesh), source_name);
 }
 

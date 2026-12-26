@@ -14,9 +14,13 @@ namespace satellite_band {
 using nlohmann::json;
 using namespace astdyn::astrometry::satellite;
 
-/// The parsed command line.
-struct Arguments {
+/// Files read and written.
+struct FileArguments {
     std::string models_path, events_path, json_output, samples_output;
+};
+
+/// The parsed command line.
+struct Arguments : FileArguments {
     int event_index = 0, station_count = DEFAULT_STATION_COUNT;
     double radius_km = 0.0, minimum_chord_km = DEFAULT_MINIMUM_CHORD_KM;
     RegionOptions region;

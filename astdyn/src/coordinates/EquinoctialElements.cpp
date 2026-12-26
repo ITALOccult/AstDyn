@@ -9,13 +9,14 @@
 #include <array>
 
 #include "astdyn/core/Dimensions.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 namespace astdyn {
 namespace coordinates {
 
 namespace {
 
-using EquinoctialField = double EquinoctialElementValues::*;
+using EquinoctialField = MemberPointer<EquinoctialElementValues, double>;
 
 /// Elements in the order of the Jacobian columns (a, h, k, p, q, λ).
 constexpr std::array<EquinoctialField, STATE_SIZE> EQUINOCTIAL_FIELDS = {
@@ -54,7 +55,7 @@ Vector6d central_difference(const CartesianState& plus,
 
 }  // namespace
 
-KeplerianElements EquinoctialElements::to_keplerian() const {
+KeplerianElements EquinoctialConversions::to_keplerian() const {
     return KeplerianElements(KeplerianElementValues{
         values_.a, eccentricity(), inclination(),
         KeplerAnomaly::normalized_angle(RAAN()),
@@ -75,7 +76,7 @@ EquinoctialElements EquinoctialElements::from_keplerian(
 
 // Central differences in the equinoctial elements stay well defined for
 // e = 0 and i = 0, where the Keplerian Jacobian is singular.
-Matrix6d EquinoctialElements::jacobian_to_cartesian() const {
+Matrix6d EquinoctialConversions::jacobian_to_cartesian() const {
     Matrix6d J = Matrix6d::Zero();
     const std::array<double, STATE_SIZE> steps = equinoctial_steps(values_.a);
     for (int j = 0; j < STATE_SIZE; ++j) {

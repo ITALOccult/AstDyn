@@ -9,9 +9,13 @@ namespace astdyn::close_approach::closest {
 
 namespace {
 
-/// Bracket, contrapoint c and the last two steps d and e.
-struct BrentState {
+/// Ends of the bracket and the values of f there.
+struct BrentBracket {
     double ja, fa, jb, fb;
+};
+
+/// Bracket, contrapoint c and the last two steps d and e.
+struct BrentState : BrentBracket {
     double c, fc;
     double d, e;
 };
@@ -73,10 +77,7 @@ void choose_step(BrentState& st, double xm, double tol1) {
 
 double brent_root(const std::function<double(double)>& f, Bracket bracket,
                   double tol) {
-    BrentState st{bracket.ja,
-                  bracket.fa,
-                  bracket.jb,
-                  bracket.fb,
+    BrentState st{{bracket.ja, bracket.fa, bracket.jb, bracket.fb},
                   bracket.ja,
                   bracket.fa,
                   bracket.jb - bracket.ja,

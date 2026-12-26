@@ -109,37 +109,29 @@ bool IOCConfig::load_yaml_string(const std::string& content) {
 
 namespace {
 
-/// The child @p segment of @p node, created as an empty object when
-/// @p create is set, otherwise nullptr when it is missing.
-nlohmann::json* child_node(nlohmann::json& node, const std::string& segment,
-                           bool create) {
-    if (!node.is_object()) {
-        if (!create) return nullptr;
-        node = nlohmann::json::object();
-    }
-    if (!node.contains(segment)) {
-        if (!create) return nullptr;
-        node[segment] = nlohmann::json::object();
-    }
+/// The child @p segment of @p node, created as an empty object when missing.
+nlohmann::json* created_child(nlohmann::json& node,
+                              const std::string& segment) {
+    if (!node.is_object()) node = nlohmann::json::object();
+    if (!node.contains(segment)) node[segment] = nlohmann::json::object();
     return &node[segment];
 }
 
 }  // namespace
 
-nlohmann::json* IOCConfig::find_node(const std::string& path, bool create) {
+nlohmann::json* ConfigTree::created_node(const std::string& path) {
     std::stringstream ss(path);
     std::string segment;
     nlohmann::json* current = &data_;
 
     while (std::getline(ss, segment, '.')) {
         if (segment.empty()) continue;
-        current = child_node(*current, segment, create);
-        if (current == nullptr) return nullptr;
+        current = created_child(*current, segment);
     }
     return current;
 }
 
-const nlohmann::json* IOCConfig::find_node(const std::string& path) const {
+const nlohmann::json* ConfigTree::find_node(const std::string& path) const {
     std::stringstream ss(path);
     std::string segment;
     const nlohmann::json* current = &data_;
@@ -154,11 +146,11 @@ const nlohmann::json* IOCConfig::find_node(const std::string& path) const {
     return current;
 }
 
-bool IOCConfig::has(const std::string& path) const {
+bool ConfigTree::has(const std::string& path) const {
     return find_node(path) != nullptr;
 }
 
-std::vector<std::string> IOCConfig::get_keys(const std::string& path) const {
+std::vector<std::string> ConfigTree::get_keys(const std::string& path) const {
     std::vector<std::string> chiavi;
     const nlohmann::json* node = find_node(path);
     if (!node || !node->is_object()) return chiavi;
@@ -173,16 +165,17 @@ std::string IOCConfig::to_json_string(int indent) const {
 }
 
 // Explicit instantiations
-template std::string IOCConfig::get<std::string>(const std::string&,
-                                                 const std::string&) const;
-template double IOCConfig::get<double>(const std::string&, const double&) const;
-template int IOCConfig::get<int>(const std::string&, const int&) const;
-template bool IOCConfig::get<bool>(const std::string&, const bool&) const;
+template std::string ConfigTree::get<std::string>(const std::string&,
+                                                  const std::string&) const;
+template double ConfigTree::get<double>(const std::string&,
+                                        const double&) const;
+template int ConfigTree::get<int>(const std::string&, const int&) const;
+template bool ConfigTree::get<bool>(const std::string&, const bool&) const;
 
-template void IOCConfig::set<std::string>(const std::string&,
-                                          const std::string&);
-template void IOCConfig::set<double>(const std::string&, const double&);
-template void IOCConfig::set<int>(const std::string&, const int&);
-template void IOCConfig::set<bool>(const std::string&, const bool&);
+template void ConfigTree::set<std::string>(const std::string&,
+                                           const std::string&);
+template void ConfigTree::set<double>(const std::string&, const double&);
+template void ConfigTree::set<int>(const std::string&, const int&);
+template void ConfigTree::set<bool>(const std::string&, const bool&);
 
 }  // namespace astdyn::core

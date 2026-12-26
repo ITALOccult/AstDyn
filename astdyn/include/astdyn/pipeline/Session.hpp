@@ -50,20 +50,10 @@ struct SessionOptions {
     std::optional<FitOptions> fit;
 };
 
-/**
- * @brief Engine, configuration and planetary ephemeris shared by all phases.
- *
- * Construction installs the planetary ephemeris as the process-wide provider
- * (ephemeris::PlanetaryEphemeris::setGlobalProvider) and sets the off-line
- * mode (io::set_offline_mode): there should be one Session per process.
- *
- * @throws std::runtime_error in off-line mode when the planetary ephemeris
- *         file or the Earth orientation file (time::require_eop_file) is
- *         missing or unreadable, or when the ephemeris cannot be opened.
- */
-class Session {
+/** @brief The engine and the ephemerides opened for the session. */
+class SessionEngine {
 public:
-    explicit Session(const SessionOptions& options);
+    explicit SessionEngine(const SessionOptions& options);
 
     [[nodiscard]] AstDynEngine& engine() { return engine_; }
     [[nodiscard]] const AstDynConfig& config() const {
@@ -75,6 +65,27 @@ public:
     }
     [[nodiscard]] bool is_offline() const { return is_offline_; }
 
+protected:
+    AstDynEngine engine_;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris_;
+    bool is_offline_ = false;
+};
+
+/**
+ * @brief Engine, configuration and planetary ephemeris shared by all phases.
+ *
+ * Construction installs the planetary ephemeris as the process-wide provider
+ * (ephemeris::PlanetaryEphemeris::setGlobalProvider) and sets the off-line
+ * mode (io::set_offline_mode): there should be one Session per process.
+ *
+ * @throws std::runtime_error in off-line mode when the planetary ephemeris
+ *         file or the Earth orientation file (time::require_eop_file) is
+ *         missing or unreadable, or when the ephemeris cannot be opened.
+ */
+class Session : public SessionEngine {
+public:
+    using SessionEngine::SessionEngine;
+
     /// Replaces every choice of the orbit fit (see FitOptions).
     void set_fit_options(const FitOptions& options);
     [[nodiscard]] FitOptions fit_options() const {
@@ -82,11 +93,6 @@ public:
     }
     /// Replaces the corrections of the occulted star (keys star.*).
     void set_star_options(const star::StarAnalysisOptions& options);
-
-private:
-    AstDynEngine engine_;
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> planetary_ephemeris_;
-    bool is_offline_ = false;
 };
 
 /**
@@ -109,7 +115,7 @@ private:
  *              ~/.ioccultcalc/observatories/, ~/.ioccultcalc/, current dir.
  * @return number of codes loaded, 0 when no catalogue was found or readable.
  */
-std::size_t load_observatory_codes(const std::string& file = {});
+std::size_t load_observatory_codes(const std::string& file = std::string{});
 
 /// Throws std::runtime_error naming @p what when @p path cannot be read.
 void require_readable_file(const std::string& path, const std::string& what);

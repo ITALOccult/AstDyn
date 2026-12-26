@@ -53,15 +53,23 @@ double union_length_km(std::vector<Interval>& intervals) {
     return length_km;
 }
 
+/// @p points seen from the line along @p along at @p offset_km.
+static std::vector<LinePoint> line_points(
+    const std::vector<Eigen::Vector2d>& points_km, const Eigen::Vector2d& along,
+    double offset_km) {
+    const Eigen::Vector2d left = left_of(along);
+    std::vector<LinePoint> points;
+    points.reserve(points_km.size());
+    for (const auto& point : points_km)
+        points.push_back({point.dot(along), point.dot(left) - offset_km});
+    return points;
+}
+
 }  // namespace
 
 double chord_km(const ProjectedMesh& mesh, const Eigen::Vector2d& along,
                 double offset_km) {
-    const Eigen::Vector2d left = left_of(along);
-    std::vector<LinePoint> points;
-    points.reserve(mesh.points_km.size());
-    for (const auto& point : mesh.points_km)
-        points.push_back({point.dot(along), point.dot(left) - offset_km});
+    const auto points = line_points(mesh.points_km, along, offset_km);
     std::vector<Interval> intervals;
     for (const auto& face : mesh.faces) {
         const Interval interval = covered_by(face, points);

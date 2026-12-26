@@ -12,12 +12,27 @@ namespace gaia {
 
 class GaiaTapSession;
 
+/** @brief Owner of the TAP session that runs the queries. */
+class GaiaClientSession {
+protected:
+    explicit GaiaClientSession(GaiaRelease release);
+    ~GaiaClientSession();
+    GaiaClientSession(GaiaClientSession&&) noexcept;
+    GaiaClientSession& operator=(GaiaClientSession&&) noexcept;
+
+    /// Runs an ADQL query with rate limiting and retries.
+    std::vector<GaiaStar> stars_of_query(const std::string& adql);
+    std::unique_ptr<GaiaTapSession> session_;
+};
+
 /**
  * Connection settings shared by every GaiaClient query: data release,
  * rate limit, timeout and retries. The queries live in GaiaClient.
  */
-class GaiaClientSettings {
+class GaiaClientSettings : public GaiaClientSession {
 public:
+    using GaiaClientSession::GaiaClientSession;
+
     /**
      * Set rate limiting (queries per minute)
      * Default: 10 queries/minute (Gaia Archive limit)
@@ -66,18 +81,6 @@ public:
      * @return Table name (e.g., "gaiadr3.gaia_source")
      */
     std::string getTableName() const;
-
-protected:
-    explicit GaiaClientSettings(GaiaRelease release);
-    ~GaiaClientSettings();
-    GaiaClientSettings(GaiaClientSettings&&) noexcept;
-    GaiaClientSettings& operator=(GaiaClientSettings&&) noexcept;
-
-    /// Runs an ADQL query with rate limiting and retries.
-    std::vector<GaiaStar> stars_of_query(const std::string& adql);
-
-private:
-    std::unique_ptr<GaiaTapSession> session_;
 };
 
 /**

@@ -34,6 +34,13 @@ ItrfBasis fundamental_basis_itrf(const Direction<GCRF>& star_dir,
     return {C * i, C * j, C * k};
 }
 
+/// Larger root of A x^2 + B x + C; nothing without real roots.
+std::optional<double> larger_root(double A, double B, double C) {
+    const double disc = B * B - c2t::DISCRIMINANT_FACTOR * A * C;
+    if (disc < 0.0 || A <= 0.0) return std::nullopt;
+    return (-B + std::sqrt(disc)) / (2.0 * A);
+}
+
 /// Distance [m] along k from the fundamental plane to the star-facing
 /// intersection with the ellipsoid; nothing when the axis misses the Earth.
 std::optional<double> axis_distance_m(const ShadowAxis& axis,
@@ -47,12 +54,9 @@ std::optional<double> axis_distance_m(const ShadowAxis& axis,
     const Eigen::Vector3d Ks = sc(basis.k.eigen());
     const Eigen::Vector3d Q0 = axis.xi.to_m() * sc(basis.i.eigen()) +
                                axis.eta.to_m() * sc(basis.j.eigen());
-    const double A = Ks.dot(Ks);
-    const double B = 2.0 * Q0.dot(Ks);
-    const double Cc = Q0.dot(Q0) - E.a_m() * E.a_m();
-    const double disc = B * B - c2t::DISCRIMINANT_FACTOR * A * Cc;
-    if (disc < 0.0 || A <= 0.0) return std::nullopt;
-    return (-B + std::sqrt(disc)) / (2.0 * A);  // star-facing root
+    // The larger root is the star-facing one.
+    return larger_root(Ks.dot(Ks), 2.0 * Q0.dot(Ks),
+                       Q0.dot(Q0) - E.a_m() * E.a_m());
 }
 
 /// Geocentric first -- that is what the geometry gives -- then an explicit,
@@ -71,6 +75,14 @@ std::pair<Eigen::Vector3d, Eigen::Vector3d> east_north(
     const Eigen::Vector3d& s, const Eigen::Vector3d& pole) {
     const Eigen::Vector3d north = (pole - pole.dot(s) * s).normalized();
     return {north.cross(s), north};
+}
+
+/// Direction of the pole of date (CIP) in the GCRS.
+static Eigen::Vector3d pole_of_date(time::EpochTT tt) {
+    astrometry::Angle cip_x, cip_y;
+    cip_xy(tt, cip_x, cip_y);
+    const double x = cip_x.to_rad(), y = cip_y.to_rad();
+    return {x, y, std::sqrt(1.0 - x * x - y * y)};
 }
 
 }  // namespace
@@ -100,16 +112,11 @@ Eigen::Matrix2d fundamental_plane_j2000_to_date(time::EpochTT tt, double ra_rad,
     const Eigen::Vector3d s(std::cos(dec_rad) * std::cos(ra_rad),
                             std::cos(dec_rad) * std::sin(ra_rad),
                             std::sin(dec_rad));
-    astrometry::Angle cip_x, cip_y;
-    cip_xy(tt, cip_x, cip_y);
-    const double x = cip_x.to_rad(), y = cip_y.to_rad();
-    const Eigen::Vector3d pole_date(x, y, std::sqrt(1.0 - x * x - y * y));
-    const auto [east_j2000, north_j2000] =
-        east_north(s, Eigen::Vector3d::UnitZ());
-    const auto [east_date, north_date] = east_north(s, pole_date);
+    const auto j2000 = east_north(s, Eigen::Vector3d::UnitZ());
+    const auto date = east_north(s, pole_of_date(tt));
     Eigen::Matrix2d m;
-    m << east_j2000.dot(east_date), north_j2000.dot(east_date),
-        east_j2000.dot(north_date), north_j2000.dot(north_date);
+    m << j2000.first.dot(date.first), j2000.second.dot(date.first),
+        j2000.first.dot(date.second), j2000.second.dot(date.second);
     return m;
 }
 

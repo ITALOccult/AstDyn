@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cmath>
 #include <functional>
+#include <astdyn/math/Haversine.hpp>
 
 namespace ioc::gaia::mag18_v2 {
 
@@ -13,13 +14,10 @@ namespace {
 
 double angular_distance_deg(double ra1, double dec1, double ra2,
                             double dec2) {
-    const double dra = (ra2 - ra1) * DEG2RAD;
-    const double ddec = (dec2 - dec1) * DEG2RAD;
-    const double a = sin(ddec / 2) * sin(ddec / 2) +
-                     cos(dec1 * DEG2RAD) * cos(dec2 * DEG2RAD) *
-                         sin(dra / 2) * sin(dra / 2);
-    const double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    return c * RAD2DEG;
+    return astdyn::math::haversine_rad(
+               {(ra2 - ra1) * DEG2RAD, (dec2 - dec1) * DEG2RAD}, dec1 * DEG2RAD,
+               dec2 * DEG2RAD) *
+           RAD2DEG;
 }
 
 bool is_selected(const Mag18RecordV2& record, const MagnitudeCone& cone) {
@@ -66,6 +64,22 @@ std::vector<GaiaStar> truncated(std::vector<GaiaStar> stars,
     return stars;
 }
 
+/// Stars found by this thread in its share of @p pixels, until
+/// @p limit_reached is set; call it inside a parallel region.
+static std::vector<GaiaStar> stars_of_thread(
+    Mag18V2Store& store, const std::vector<uint32_t>& pixels,
+    const MagnitudeCone& cone, const std::atomic<bool>& limit_reached) {
+    std::vector<GaiaStar> stars;
+    const auto take = [&](const Mag18RecordV2& record) {
+        stars.push_back(star_of(record));
+        return !limit_reached.load();
+    };
+#pragma omp for schedule(dynamic)
+    for (size_t p = 0; p < pixels.size(); ++p)
+        if (!limit_reached.load()) scan_pixel(store, pixels[p], cone, take);
+    return stars;
+}
+
 }  // namespace
 
 GaiaStar star_of(const Mag18RecordV2& record) {
@@ -107,14 +121,8 @@ std::vector<GaiaStar> scanned_stars_in_parallel(
     std::atomic<bool> limit_reached(false);
 #pragma omp parallel
     {
-        std::vector<GaiaStar> thread_results;
-        const auto take = [&](const Mag18RecordV2& record) {
-            thread_results.push_back(star_of(record));
-            return !limit_reached.load();
-        };
-#pragma omp for schedule(dynamic)
-        for (size_t p = 0; p < pixels.size(); ++p)
-            if (!limit_reached.load()) scan_pixel(store, pixels[p], cone, take);
+        std::vector<GaiaStar> thread_results =
+            stars_of_thread(store, pixels, cone, limit_reached);
         if (!thread_results.empty()) {
 #pragma omp critical
             if (merged(results, thread_results, max_results))

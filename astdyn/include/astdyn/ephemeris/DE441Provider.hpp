@@ -28,16 +28,8 @@ class SPKReader;
 
 namespace astdyn::ephemeris {
 
-/**
- * @brief JPL DE441 ephemeris provider (Native Implementation)
- *
- * Ultra-precise planetary ephemerides from JPL.
- * Uses native specific SPK reader (Dependency-Free).
- *
- * Accuracy: ~cm level
- * Speed: Fast (direct access)
- */
-class DE441Provider : public EphemerisProvider {
+/** @brief Barycentric states read from the JPL kernel. */
+class DE441States : public EphemerisProvider {
 public:
     /**
      * @brief Construct DE441 provider
@@ -45,22 +37,12 @@ public:
      * @param bsp_file Path to de441.bsp file
      * @throws std::runtime_error if file cannot be loaded
      */
-    explicit DE441Provider(const std::string& bsp_file);
+    explicit DE441States(const std::string& bsp_file);
 
-    ~DE441Provider() override;
-
-    math::Vector3<core::GCRF, physics::Distance> getPosition(
-        CelestialBody body, time::EpochTDB t) override;
-    math::Vector3<core::GCRF, physics::Velocity> getVelocity(
-        CelestialBody body, time::EpochTDB t) override;
-    physics::CartesianStateTyped<core::GCRF> getState(
-        CelestialBody body, time::EpochTDB t) override;
-
-    std::string getName() const override { return "JPL DE441 (Native)"; }
-    double getAccuracy() const override { return DE441_ACCURACY_ARCSEC; }
+    ~DE441States() override;
     bool isAvailable() const override { return loaded_; }
 
-private:
+protected:
     bool loaded_ = false;
     std::string bsp_file_;
     std::unique_ptr<io::SPKReader> reader_;
@@ -82,6 +64,30 @@ private:
      */
     Eigen::Matrix<double, STATE_SIZE, 1> barycentre_relative_state(
         int target, double et_s) const;
+};
+
+/**
+ * @brief JPL DE441 ephemeris provider (Native Implementation)
+ *
+ * Ultra-precise planetary ephemerides from JPL.
+ * Uses native specific SPK reader (Dependency-Free).
+ *
+ * Accuracy: ~cm level
+ * Speed: Fast (direct access)
+ */
+class DE441Provider : public DE441States {
+public:
+    using DE441States::DE441States;
+
+    math::Vector3<core::GCRF, physics::Distance> getPosition(
+        CelestialBody body, time::EpochTDB t) override;
+    math::Vector3<core::GCRF, physics::Velocity> getVelocity(
+        CelestialBody body, time::EpochTDB t) override;
+    physics::CartesianStateTyped<core::GCRF> getState(
+        CelestialBody body, time::EpochTDB t) override;
+
+    std::string getName() const override { return "JPL DE441 (Native)"; }
+    double getAccuracy() const override { return DE441_ACCURACY_ARCSEC; }
 };
 
 }  // namespace astdyn::ephemeris

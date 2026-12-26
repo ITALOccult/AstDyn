@@ -26,27 +26,15 @@ struct StepStart;
 struct SplittingScheme;
 }  // namespace saba4
 
-class SABA4Integrator : public Integrator {
+/** @brief Split step of the method and control of its length. */
+class SABA4Steps : public Integrator {
 public:
-    SABA4Integrator(double initial_step = SABA4_DEFAULT_INITIAL_STEP_DAYS,
-                    double tolerance = SABA4_DEFAULT_TOLERANCE,
-                    double min_step = SABA4_DEFAULT_MIN_STEP_DAYS,
-                    double max_step = DEFAULT_MAX_STEP_DAYS);
+    SABA4Steps(double initial_step = SABA4_DEFAULT_INITIAL_STEP_DAYS,
+               double tolerance = SABA4_DEFAULT_TOLERANCE,
+               double min_step = SABA4_DEFAULT_MIN_STEP_DAYS,
+               double max_step = DEFAULT_MAX_STEP_DAYS);
 
-    Eigen::VectorXd integrate(const DerivativeFunction& f,
-                              const Eigen::VectorXd& y0, double t0,
-                              double tf) override;
-
-    void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
-                         IntegrationSpan span, StepHistory& out) override;
-
-    std::vector<Eigen::VectorXd> integrate_at(
-        const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
-        const std::vector<double>& t_targets) override;
-
-    // Use base class statistics() and reset_statistics()
-
-private:
+protected:
     /// Force minus the central two-body term (the part integrated by the
     /// kicks).
     Eigen::VectorXd perturbing_force(const DerivativeFunction& f,
@@ -62,14 +50,32 @@ private:
                        double h) const;
     /// Counts an accepted step of size h and moves walk past it.
     void accept_step(saba4::StepStart& walk, double h, double err);
-    Eigen::VectorXd advance(const DerivativeFunction& f,
-                            const Eigen::VectorXd& y, saba4::StepStart& walk,
-                            double target);
 
     double h_initial_;
     double tolerance_;
     double h_min_;
     double h_max_;
+};
+
+class SABA4Integrator : public SABA4Steps {
+public:
+    using SABA4Steps::SABA4Steps;
+
+    Eigen::VectorXd integrate(const DerivativeFunction& f,
+                              const Eigen::VectorXd& y0, double t0,
+                              double tf) override;
+
+    void integrate_steps(const DerivativeFunction& f, const Eigen::VectorXd& y0,
+                         IntegrationSpan span, StepHistory& out) override;
+
+    std::vector<Eigen::VectorXd> integrate_at(
+        const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
+        const std::vector<double>& t_targets) override;
+
+private:
+    Eigen::VectorXd advance(const DerivativeFunction& f,
+                            const Eigen::VectorXd& y, saba4::StepStart& walk,
+                            double target);
 };
 
 }  // namespace astdyn::propagation

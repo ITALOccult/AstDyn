@@ -69,6 +69,20 @@ physics::CartesianStateTyped<core::ECLIPJ2000> state_in_ecliptic(
     }
 }
 
+/// Weights each observatory by the spread of its own residuals.
+void reweight_stations(
+    std::vector<OpticalObservation>& obs,
+    const std::vector<orbit_determination::ObservationResidual>& residuals,
+    const FitOptions& options) {
+    const auto factors = orbit_determination::station_sigma_factors(
+        residuals, options.station_weight_min);
+    const int rescaled =
+        orbit_determination::apply_station_factors(obs, factors);
+    if (options.is_verbose)
+        std::cout << "Pesi per stazione: " << factors.size() << " osservatori, "
+                  << rescaled << " osservazioni ripesate\n";
+}
+
 /// Fit, then a second pass with each observatory weighted by the spread
 /// of its own residuals (what a station table, Veres 2017, encodes).
 template <typename Fitter, typename State>
@@ -78,14 +92,7 @@ auto fit_with_station_weights(Fitter& fitter,
                               const FitOptions& options) {
     auto result_dc = fitter.fit(obs, initial, options.dc);
     if (!options.has_station_weights || !result_dc.converged) return result_dc;
-    const auto factors =
-        orbit_determination::station_sigma_factors(result_dc.residuals,
-                                                   options.station_weight_min);
-    const int rescaled =
-        orbit_determination::apply_station_factors(obs, factors);
-    if (options.is_verbose)
-        std::cout << "Pesi per stazione: " << factors.size()
-                  << " osservatori, " << rescaled << " osservazioni ripesate\n";
+    reweight_stations(obs, result_dc.residuals, options);
     auto second = fitter.fit(obs, result_dc.final_state, options.dc);
     if (second.converged) result_dc = std::move(second);
     return result_dc;
@@ -190,7 +197,7 @@ std::string unknown_observatory_codes(
 }
 
 orbit_determination::DifferentialCorrectorSettings
-AstDynEngine::fit_settings() const {
+EngineFitInputs::fit_settings() const {
     orbit_determination::DifferentialCorrectorSettings dc;
     dc.max_iterations = config_.max_iterations;
     dc.convergence_tolerance =
@@ -213,7 +220,7 @@ AstDynEngine::fit_settings() const {
 // used: a shorter arc fits faster but constrains the orbit less.
 // The A_k move the propagator of the fit itself: its perturbers stay
 // loaded. Without fitted A_k nothing is set, and the fit is as before.
-void AstDynEngine::set_nongrav_fit(
+void EngineFitInputs::set_nongrav_fit(
     orbit_determination::DifferentialCorrectorSettings& dc) const {
     if (config_.fit_nongrav_parameters.empty() || !propagator_) return;
     const auto& settings = propagator_->settings();
@@ -226,7 +233,8 @@ void AstDynEngine::set_nongrav_fit(
     };
 }
 
-std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
+std::vector<OpticalObservation> EngineFitInputs::observations_in_window()
+    const {
     const auto all = observation_treatment::treated(
         obs_context_.observations(), config_);
     if (!(config_.fit_obs_years > 0.0)) return all;
@@ -245,7 +253,7 @@ std::vector<OpticalObservation> AstDynEngine::observations_in_window() const {
 // Scatter of the residuals of each station for the starting orbit: the floor
 // of the sigmas when a model removes AstDyS's night factor. Empty for veres,
 // which keeps the .rwo sigmas.
-observations::StationWeightTable AstDynEngine::station_scatter() {
+observations::StationWeightTable EngineFit::station_scatter() {
     observations::StationWeightTable scatter;
     if (!config_.fit_station_floor ||
         !observation_treatment::uses_station_sigmas(config_) ||
@@ -259,7 +267,7 @@ observations::StationWeightTable AstDynEngine::station_scatter() {
     return scatter;
 }
 
-std::vector<OpticalObservation> AstDynEngine::selected_observations() const {
+std::vector<OpticalObservation> EngineFitInputs::selected_observations() const {
     std::vector<OpticalObservation> used = observations_in_window();
     if (config_.fit_use_rwo_selection) {
         std::erase_if(used, [](const auto& o) {
@@ -272,7 +280,7 @@ std::vector<OpticalObservation> AstDynEngine::selected_observations() const {
 // The block modes measure the error shared inside a night, so they start
 // from the station sigmas with the floor but without the night factor that
 // assumed it; the K mode corrects the sigmas of the first fit.
-std::vector<OpticalObservation> AstDynEngine::group_base_observations(
+std::vector<OpticalObservation> EngineFitInputs::group_base_observations(
     const std::vector<OpticalObservation>& fitted,
     const observations::StationWeightTable& floors) const {
     using orbit_determination::GroupWeightingMode;
@@ -286,7 +294,7 @@ std::vector<OpticalObservation> AstDynEngine::group_base_observations(
     return base;
 }
 
-std::vector<OpticalObservation> AstDynEngine::fit_observations(
+std::vector<OpticalObservation> EngineFitInputs::fit_observations(
     const observations::StationWeightTable& floors) const {
     std::vector<OpticalObservation> used = selected_observations();
     if (config_.fit_batch_deweighting) {
@@ -307,7 +315,7 @@ std::vector<OpticalObservation> AstDynEngine::fit_observations(
 // A new instance of the propagation's integrator, at the fit tolerance like
 // the propagator (TolleranzaTemporanea), so that the partials and the
 // residuals come from the same method.
-std::shared_ptr<propagation::Integrator> AstDynEngine::stm_integrator() {
+std::shared_ptr<propagation::Integrator> EngineDynamics::stm_integrator() {
     if (!config_.stm.use_propagator_integrator) return nullptr;
     std::shared_ptr<propagation::Integrator> integrator = create_integrator();
     integrator->enable_variational_equations();
@@ -317,7 +325,7 @@ std::shared_ptr<propagation::Integrator> AstDynEngine::stm_integrator() {
 }
 
 template <typename Frame>
-OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
+OrbitDeterminationResult EngineFit::run_fit_in_frame() {
     // The partial derivatives do not need the precision of the final
     // propagation; with fit_tolerance = 0 the current tolerance stays.
     TolleranzaTemporanea guardia(
@@ -341,7 +349,7 @@ OrbitDeterminationResult AstDynEngine::run_fit_in_frame() {
     return fit_summary<Frame>(result_dc, current_orbit_);
 }
 
-OrbitDeterminationResult AstDynEngine::fit_orbit() {
+OrbitDeterminationResult EngineFit::fit_orbit() {
     if (!has_orbit_ || obs_context_.observations().empty())
         throw std::runtime_error("No orbit or observations for fitting");
     if (config_.verbose)

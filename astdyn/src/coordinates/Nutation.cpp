@@ -31,29 +31,47 @@ double general_precession(double t) {
     return (GENERAL_PRECESSION.c0_rad + GENERAL_PRECESSION.rate_rad * t) * t;
 }
 
-struct PlanetLongitudes {
-    double mercury, venus, earth, mars, jupiter, saturn, uranus, neptune;
+/// Mean longitudes of the inner planets [rad].
+struct InnerPlanetLongitudes {
+    double mercury, venus, earth, mars;
+};
+
+/// Mean longitudes of the planets [rad].
+struct PlanetLongitudes : InnerPlanetLongitudes {
+    double jupiter, saturn, uranus, neptune;
 };
 
 PlanetLongitudes planet_longitudes(double t) {
-    return {linear_rad(t, MERCURY_LONGITUDE), linear_rad(t, VENUS_LONGITUDE),
-            linear_rad(t, EARTH_LONGITUDE),   linear_rad(t, MARS_LONGITUDE),
-            linear_rad(t, JUPITER_LONGITUDE), linear_rad(t, SATURN_LONGITUDE),
-            linear_rad(t, URANUS_LONGITUDE),  linear_rad(t, NEPTUNE_LONGITUDE)};
+    return {{linear_rad(t, MERCURY_LONGITUDE), linear_rad(t, VENUS_LONGITUDE),
+             linear_rad(t, EARTH_LONGITUDE), linear_rad(t, MARS_LONGITUDE)},
+            linear_rad(t, JUPITER_LONGITUDE),
+            linear_rad(t, SATURN_LONGITUDE),
+            linear_rad(t, URANUS_LONGITUDE),
+            linear_rad(t, NEPTUNE_LONGITUDE)};
+}
+
+/// Fundamental arguments of the luni-solar series [rad].
+struct LuniSolarArguments {
+    double l, lp, f, d, om;
+};
+
+LuniSolarArguments luni_solar_arguments(double t) {
+    return {polynomial_arcsec_to_rad(t, MOON_MEAN_ANOMALY),
+            polynomial_arcsec_to_rad(t, MHB_SUN_MEAN_ANOMALY),
+            polynomial_arcsec_to_rad(t, MOON_ARGUMENT_OF_LATITUDE),
+            polynomial_arcsec_to_rad(t, MHB_MOON_ELONGATION),
+            polynomial_arcsec_to_rad(t, MOON_NODE)};
 }
 
 NutationAngles luni_solar_nutation(double t) {
-    const double l = polynomial_arcsec_to_rad(t, MOON_MEAN_ANOMALY),
-                 f = polynomial_arcsec_to_rad(t, MOON_ARGUMENT_OF_LATITUDE),
-                 om = polynomial_arcsec_to_rad(t, MOON_NODE);
-    const double lp = polynomial_arcsec_to_rad(t, MHB_SUN_MEAN_ANOMALY);
-    const double d = polynomial_arcsec_to_rad(t, MHB_MOON_ELONGATION);
+    const LuniSolarArguments a = luni_solar_arguments(t);
     double dpsi = 0.0, deps = 0.0;
     for (auto it = std::rbegin(LUNI_SOLAR_TERMS);
          it != std::rend(LUNI_SOLAR_TERMS); ++it) {
-        const double arg = std::fmod(
-            it->nl * l + it->nlp * lp + it->nf * f + it->nd * d + it->nom * om,
-            TWO_PI);
+        const double arg =
+            std::fmod(it->nl * a.l + it->nlp * a.lp + it->nf * a.f +
+                          it->nd * a.d + it->nom * a.om,
+                      TWO_PI);
         dpsi += (it->sp + it->spt * t) * std::sin(arg) + it->cp * std::cos(arg);
         deps += (it->ce + it->cet * t) * std::cos(arg) + it->se * std::sin(arg);
     }
@@ -79,10 +97,15 @@ double planetary_argument(const PlanetaryTerm& term,
                      TWO_PI);
 }
 
-NutationAngles planetary_nutation(double t) {
+DelaunayArguments planetary_delaunay(double t) {
     DelaunayArguments moon{};
     for (std::size_t k = 0; k < moon.size(); ++k)
         moon[k] = linear_rad(t, MHB_PLANETARY_DELAUNAY[k]);
+    return moon;
+}
+
+NutationAngles planetary_nutation(double t) {
+    const DelaunayArguments moon = planetary_delaunay(t);
     const PlanetaryArguments arguments{planet_longitudes(t),
                                        general_precession(t)};
     double dpsi = 0.0, deps = 0.0;
@@ -107,6 +130,19 @@ double cio_series(std::span<const CioTerm> terms,
     return sum;
 }
 
+/// Arguments of the CIO locator series [rad].
+static std::array<double, CIO_ARGUMENTS> cio_arguments(double t) {
+    const PlanetLongitudes planets = planet_longitudes(t);
+    return {polynomial_arcsec_to_rad(t, MOON_MEAN_ANOMALY),
+            polynomial_arcsec_to_rad(t, SUN_MEAN_ANOMALY),
+            polynomial_arcsec_to_rad(t, MOON_ARGUMENT_OF_LATITUDE),
+            polynomial_arcsec_to_rad(t, MOON_ELONGATION),
+            polynomial_arcsec_to_rad(t, MOON_NODE),
+            planets.venus,
+            planets.earth,
+            general_precession(t)};
+}
+
 }  // namespace
 
 NutationAngles nutation_iau2000a(double t_centuries) {
@@ -124,23 +160,13 @@ NutationAngles nutation_iau2006a(double t_centuries) {
 }
 
 double cio_locator_rad(double t_centuries, double x_rad, double y_rad) {
-    const double t = t_centuries;
-    const PlanetLongitudes planets = planet_longitudes(t);
-    const std::array<double, CIO_ARGUMENTS> arguments = {
-        polynomial_arcsec_to_rad(t, MOON_MEAN_ANOMALY),
-        polynomial_arcsec_to_rad(t, SUN_MEAN_ANOMALY),
-        polynomial_arcsec_to_rad(t, MOON_ARGUMENT_OF_LATITUDE),
-        polynomial_arcsec_to_rad(t, MOON_ELONGATION),
-        polynomial_arcsec_to_rad(t, MOON_NODE),
-        planets.venus,
-        planets.earth,
-        general_precession(t)};
+    const auto arguments = cio_arguments(t_centuries);
     // Horner from the highest power, whose coefficient has no series.
     double s_arcsec = CIO_POLYNOMIAL_ARCSEC[std::size(CIO_TERMS_BY_ORDER)];
     for (std::size_t k = std::size(CIO_TERMS_BY_ORDER); k-- > 0;)
         s_arcsec = (CIO_POLYNOMIAL_ARCSEC[k] +
                     cio_series(CIO_TERMS_BY_ORDER[k], arguments)) +
-                   s_arcsec * t;
+                   s_arcsec * t_centuries;
     return s_arcsec * ARCSEC_TO_RAD - x_rad * y_rad / 2.0;
 }
 

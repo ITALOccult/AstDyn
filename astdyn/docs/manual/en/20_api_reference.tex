@@ -565,7 +565,7 @@ public:
     math::Vector3<Frame, physics::Acceleration> computePerturbation(
         const physics::CartesianStateTyped<Frame>& state, /* sun_pos_bary */ ...) const;
 
-    void setAsteroidEnabled(int number, bool enabled);
+    void setAsteroidEnabled(int number, core::Switch state);
     double getTotalMass() const;
 };
 \end{lstlisting}

@@ -31,12 +31,28 @@ struct AsteroidShapes {
     std::vector<std::string> notes;
 };
 
-class DamitArchive {
+/** @brief Local copy of the archive, completed from the network. */
+class DamitFiles {
 public:
     /// @p directory: the local copy, "~" allowed. @p url: the DAMIT site, or
     /// a file:// copy of it.
-    explicit DamitArchive(const std::string& directory,
-                          std::string url = DAMIT_URL);
+    explicit DamitFiles(const std::string& directory,
+                        std::string url = DAMIT_URL);
+
+protected:
+    void complete_tables() const;
+    void complete_model(const std::string& model_id) const;
+    void complete_shape(const std::string& model_id) const;
+    [[nodiscard]] std::string model_directory(
+        const std::string& model_id) const;
+
+    std::string directory_;
+    std::string url_;
+};
+
+class DamitArchive : public DamitFiles {
+public:
+    using DamitFiles::DamitFiles;
 
     /// Every model of @p asteroid_number, none chosen. Never throws for a
     /// missing or malformed model: it says so in the notes.
@@ -44,17 +60,9 @@ public:
         const std::string& asteroid_number) const;
 
 private:
-    void complete_tables() const;
-    void complete_model(const std::string& model_id) const;
-    void complete_shape(const std::string& model_id) const;
     [[nodiscard]] ShapeModel read_model(const std::string& model_id) const;
     void add_listed_shapes(const std::string& asteroid_number,
                            AsteroidShapes& shapes) const;
-    [[nodiscard]] std::string model_directory(
-        const std::string& model_id) const;
-
-    std::string directory_;
-    std::string url_;
 };
 
 }  // namespace astdyn::shape

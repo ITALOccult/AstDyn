@@ -183,8 +183,8 @@ std::string fake_site(const std::filesystem::path& root) {
 }
 
 struct OfflineGuard {
-    OfflineGuard() { io::set_offline_mode(true); }
-    ~OfflineGuard() { io::set_offline_mode(false); }
+    OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::On); }
+    ~OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::Off); }
 };
 
 }  // namespace

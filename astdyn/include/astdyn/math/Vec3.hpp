@@ -23,9 +23,23 @@ namespace astdyn::math {
 template <class Frame>
 class Vec3;
 
+/// The components of a dimensionless vector.
+class DirectionComponents {
+public:
+    [[nodiscard]] const Eigen::Vector3d& eigen() const noexcept { return v_; }
+    [[nodiscard]] double x() const noexcept { return v_.x(); }
+    [[nodiscard]] double y() const noexcept { return v_.y(); }
+    [[nodiscard]] double z() const noexcept { return v_.z(); }
+
+protected:
+    DirectionComponents() = default;
+    explicit DirectionComponents(const Eigen::Vector3d& v) : v_(v) {}
+    Eigen::Vector3d v_{0, 0, 0};
+};
+
 /// Dimensionless unit vector expressed in @c Frame.
 template <class Frame>
-class Direction {
+class Direction : public DirectionComponents {
 public:
     Direction() = default;
 
@@ -36,11 +50,6 @@ public:
     [[nodiscard]] static Direction from_xyz(double x, double y, double z) {
         return from_eigen(Eigen::Vector3d(x, y, z));
     }
-
-    [[nodiscard]] const Eigen::Vector3d& eigen() const noexcept { return v_; }
-    [[nodiscard]] double x() const noexcept { return v_.x(); }
-    [[nodiscard]] double y() const noexcept { return v_.y(); }
-    [[nodiscard]] double z() const noexcept { return v_.z(); }
 
     /// Dot product is only defined between directions in the SAME frame.
     [[nodiscard]] double dot(const Direction& o) const noexcept {
@@ -54,18 +63,30 @@ public:
     [[nodiscard]] Vec3<Frame> operator*(double metres) const;
 
 private:
-    explicit Direction(const Eigen::Vector3d& v) : v_(v) {}
+    explicit Direction(const Eigen::Vector3d& v) : DirectionComponents(v) {}
     template <class, class>
     friend class Rotation;
+};
+
+/// The components, in metres, of a position or displacement.
+class MetreComponents {
+public:
+    [[nodiscard]] const Eigen::Vector3d& to_m() const noexcept { return v_; }
+    [[nodiscard]] double x_m() const noexcept { return v_.x(); }
+    [[nodiscard]] double y_m() const noexcept { return v_.y(); }
+    [[nodiscard]] double z_m() const noexcept { return v_.z(); }
+    [[nodiscard]] double norm_m() const noexcept { return v_.norm(); }
+
+protected:
+    MetreComponents() = default;
+    explicit MetreComponents(const Eigen::Vector3d& v) noexcept : v_(v) {}
     Eigen::Vector3d v_{0, 0, 0};
 };
 
 /// Position or displacement in @c Frame, stored in metres.
 template <class Frame>
-class Vec3 {
+class Vec3 : public MetreComponents {
 public:
-    Vec3() = default;
-
     [[nodiscard]] static Vec3 from_m(const Eigen::Vector3d& v) noexcept {
         return Vec3(v);
     }
@@ -75,12 +96,6 @@ public:
     [[nodiscard]] static Vec3 zero() noexcept {
         return Vec3(Eigen::Vector3d::Zero());
     }
-
-    [[nodiscard]] const Eigen::Vector3d& to_m() const noexcept { return v_; }
-    [[nodiscard]] double x_m() const noexcept { return v_.x(); }
-    [[nodiscard]] double y_m() const noexcept { return v_.y(); }
-    [[nodiscard]] double z_m() const noexcept { return v_.z(); }
-    [[nodiscard]] double norm_m() const noexcept { return v_.norm(); }
 
     [[nodiscard]] double dot(const Vec3& o) const noexcept {
         return v_.dot(o.v_);
@@ -94,10 +109,9 @@ public:
     }
 
 private:
-    explicit Vec3(const Eigen::Vector3d& v) noexcept : v_(v) {}
+    using MetreComponents::MetreComponents;
     template <class, class>
     friend class Rotation;
-    Eigen::Vector3d v_{0, 0, 0};
 };
 
 /// Same-frame arithmetic only: Vec3<GCRF> + Vec3<ITRF> does not compile.

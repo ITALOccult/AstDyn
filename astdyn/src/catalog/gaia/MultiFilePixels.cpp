@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <astdyn/math/Haversine.hpp>
 
 namespace ioc::gaia::multifile {
 
@@ -11,29 +12,37 @@ namespace {
 
 // The unsigned NSIDE in mixed arithmetic is kept on purpose: the numbers
 // must be those of the index builder.
-uint32_t equatorial_pixel(uint32_t nside, double z, double phi) {
-    const double TWOPI = 2.0 * M_PI;
-    const double temp1 = nside * (HALF + phi / TWOPI);
-    const double temp2 = nside * z * EQUATORIAL_Z_SCALE;
-    const auto jp = static_cast<int32_t>(temp1 - temp2);
-    const auto jm = static_cast<int32_t>(temp1 + temp2);
+/// Pixel where the rising edge @p jp crosses the falling edge @p jm.
+uint32_t equatorial_crossing(uint32_t nside, int32_t jp, int32_t jm) {
     const int32_t ir = nside + 1 + jp - jm;
-    const int32_t kshift = 1 - (ir & 1);
-    const int32_t ip = (jp + jm - nside + kshift + 1) / 2;
+    const int32_t ip = (jp + jm - nside + (1 - (ir & 1)) + 1) / 2;
     const int32_t iphi = ip % (RING_PIXELS_FACTOR * nside);
     return (ir - 1) * RING_PIXELS_FACTOR * nside + iphi;
 }
+uint32_t equatorial_pixel(uint32_t nside, double z, double phi) {
+    const double temp1 = nside * (HALF + phi / (2.0 * M_PI));
+    const double temp2 = nside * z * EQUATORIAL_Z_SCALE;
+    return equatorial_crossing(nside, static_cast<int32_t>(temp1 - temp2),
+                               static_cast<int32_t>(temp1 + temp2));
+}
+
+/// Whole steps along an edge of a polar face, inside the face.
+int32_t capped_step(double steps, uint32_t nside) {
+    return std::min(static_cast<int32_t>(steps),
+                    static_cast<int32_t>(nside - 1));
+}
+
+int32_t polar_face(double z, double phi) {
+    const int32_t face = static_cast<int32_t>(phi * 2.0 / M_PI);
+    return z > 0 ? face : face + SOUTH_FACE_OFFSET;
+}
 
 uint32_t polar_pixel(uint32_t nside, double z, double phi) {
-    const double HALFPI = M_PI / 2.0;
-    const double tp = phi / HALFPI;
+    const double tp = phi / (M_PI / 2.0);
     const double tmp = nside * sqrt(CAP_AREA_FACTOR * (1.0 - fabs(z)));
-    const auto last = static_cast<int32_t>(nside - 1);
-    const int32_t jp = std::min(static_cast<int32_t>(tp * tmp), last);
-    const int32_t jm = std::min(static_cast<int32_t>((1.0 - tp) * tmp), last);
-    int32_t face = static_cast<int32_t>(phi * 2.0 / M_PI);
-    if (!(z > 0)) face += SOUTH_FACE_OFFSET;
-    return face * nside * nside + jp * nside + jm;
+    const int32_t jp = capped_step(tp * tmp, nside);
+    const int32_t jm = capped_step((1.0 - tp) * tmp, nside);
+    return polar_face(z, phi) * nside * nside + jp * nside + jm;
 }
 
 /// Pixel of the colatitude theta and longitude phi, radians.
@@ -87,12 +96,10 @@ void add_ring_samples(std::vector<uint32_t>& pixels, const Cone& cone,
 double angular_distance_deg(double ra1, double dec1, double ra2,
                             double dec2) {
     const double deg2rad = M_PI / HALF_CIRCLE_DEG;
-    const double dra = (ra2 - ra1) * deg2rad;
-    const double ddec = (dec2 - dec1) * deg2rad;
-    const double a = std::sin(ddec / 2) * std::sin(ddec / 2) +
-                     std::cos(dec1 * deg2rad) * std::cos(dec2 * deg2rad) *
-                         std::sin(dra / 2) * std::sin(dra / 2);
-    return 2.0 * std::atan2(std::sqrt(a), std::sqrt(1 - a)) / deg2rad;
+    return astdyn::math::haversine_rad(
+               {(ra2 - ra1) * deg2rad, (dec2 - dec1) * deg2rad}, dec1 * deg2rad,
+               dec2 * deg2rad) /
+           deg2rad;
 }
 
 uint32_t pixel_of(uint32_t nside, double ra, double dec) {

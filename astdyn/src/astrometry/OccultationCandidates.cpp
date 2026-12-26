@@ -67,6 +67,12 @@ void set_max_duration(OccultationParameters& params, double diameter_km) {
     }
 }
 
+/// The two angles of @p place.
+template <typename Frame>
+SkyDirection direction_of(const SkyCoord<Frame>& place) {
+    return {place.ra(), place.dec()};
+}
+
 std::optional<OccultationParameters> evaluate_approach(
     const ClosestApproachResult& approach,
     const catalog::ChebyshevSegment& segment, const catalog::Star& star,
@@ -74,9 +80,8 @@ std::optional<OccultationParameters> evaluate_approach(
     if (is_beyond_shadow_distance(approach, segment, search.config))
         return std::nullopt;
     const auto body = sighting_at(segment, approach.t_ca.jd());
-    const auto sky = star_at_event(
-        star, {approach.t_ca, body.distance, search.config}, search.engine);
-    const SkyDirection star_dir{sky.ra(), sky.dec()};
+    const SkyDirection star_dir = direction_of(star_at_event(
+        star, {approach.t_ca, body.distance, search.config}, search.engine));
     auto params = event_parameters({star_dir, body}, approach.t_ca,
                                    search.engine.getEphemeris().get());
     // The shadow axis is curved: without the higher-order terms the track

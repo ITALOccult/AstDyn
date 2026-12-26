@@ -11,40 +11,11 @@
 
 namespace astdyn::core {
 
-/**
- * @brief Advanced configuration manager supporting JSON, YAML, and OOP-style
- * formats. Designed after IOC_Config pattern.
- */
-class IOCConfig {
+/** @brief The configuration values, reached by dotted path. */
+class ConfigTree {
 public:
     using ConfigValue =
         std::variant<std::string, double, int, bool, nlohmann::json>;
-
-    IOCConfig() = default;
-
-    /**
-     * @brief Load from file (auto-detects format)
-     */
-    bool load(const std::string& filename);
-
-    /**
-     * @brief Load from JSON format
-     */
-    bool load_json(const std::string& filename);
-
-    /**
-     * @brief Load a real YAML file.
-     *
-     * Was a misnomer: the previous load_yaml() parsed OrbFit's OOP format
-     * (key = value, brace scopes) and quietly ignored anything written as
-     * actual YAML, returning true with an empty configuration -- so the program
-     * ran on defaults while appearing to have read the file. Real YAML now.
-     */
-    bool load_yaml(const std::string& filename);
-
-    /// Parse a YAML string. Throws on malformed input rather than half-reading
-    /// it.
-    bool load_yaml_string(const std::string& content);
 
     /**
      * @brief Get value with path-style key (e.g., "integrator.step_size")
@@ -87,11 +58,53 @@ public:
      */
     template <typename T>
     void set(const std::string& path, const T& value) {
-        nlohmann::json* node = find_node(path, true);
-        if (node) {
-            *node = value;
-        }
+        *created_node(path) = value;
     }
+
+    /**
+     * @brief Access internal JSON data
+     */
+    const nlohmann::json& data() const { return data_; }
+
+protected:
+    nlohmann::json data_ = nlohmann::json::object();
+
+    // Helper for hierarchical access
+    nlohmann::json* created_node(const std::string& path);
+    const nlohmann::json* find_node(const std::string& path) const;
+};
+
+/**
+ * @brief Advanced configuration manager supporting JSON, YAML, and OOP-style
+ * formats. Designed after IOC_Config pattern.
+ */
+class IOCConfig : public ConfigTree {
+public:
+    IOCConfig() = default;
+
+    /**
+     * @brief Load from file (auto-detects format)
+     */
+    bool load(const std::string& filename);
+
+    /**
+     * @brief Load from JSON format
+     */
+    bool load_json(const std::string& filename);
+
+    /**
+     * @brief Load a real YAML file.
+     *
+     * Was a misnomer: the previous load_yaml() parsed OrbFit's OOP format
+     * (key = value, brace scopes) and quietly ignored anything written as
+     * actual YAML, returning true with an empty configuration -- so the program
+     * ran on defaults while appearing to have read the file. Real YAML now.
+     */
+    bool load_yaml(const std::string& filename);
+
+    /// Parse a YAML string. Throws on malformed input rather than half-reading
+    /// it.
+    bool load_yaml_string(const std::string& content);
 
     /**
      * @brief Clear all data
@@ -102,18 +115,6 @@ public:
      * @brief Export current config as JSON string
      */
     std::string to_json_string(int indent = CONFIG_JSON_INDENT) const;
-
-    /**
-     * @brief Access internal JSON data
-     */
-    const nlohmann::json& data() const { return data_; }
-
-private:
-    nlohmann::json data_ = nlohmann::json::object();
-
-    // Helper for hierarchical access
-    nlohmann::json* find_node(const std::string& path, bool create = false);
-    const nlohmann::json* find_node(const std::string& path) const;
 };
 
 }  // namespace astdyn::core

@@ -66,6 +66,18 @@ std::array<ObserverPosition, IOD_OBSERVATIONS> object_positions(
     return radius;
 }
 
+/// How far [days] the middle epoch is from the centre of the arc; nothing
+/// when it is closer than @p min_separation to one of its ends.
+static std::optional<double> centre_distance_days(
+    const std::array<time::EpochUTC, IOD_OBSERVATIONS>& epochs,
+    time::TimeDuration min_separation) {
+    const time::TimeDuration before = epochs[1] - epochs[0];
+    const time::TimeDuration after = epochs[2] - epochs[1];
+    if (before < min_separation || after < min_separation) return std::nullopt;
+    const double arc_days = epochs[2].mjd() - epochs[0].mjd();
+    return std::abs(before.to_days() - arc_days / 2.0);
+}
+
 }  // namespace
 
 void GaussIODResult::print_summary() const {
@@ -85,8 +97,9 @@ void GaussIODResult::print_summary() const {
     print_state(state);
 }
 
-GaussIOD::GaussIOD(std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem,
-                   const GaussIODSettings& settings)
+GaussIODGeometry::GaussIODGeometry(
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem,
+    const GaussIODSettings& settings)
     : settings_(settings), ephemeris_(ephem) {}
 
 GaussIODResult GaussIOD::compute(const std::vector<Observation>& observations) {
@@ -111,7 +124,8 @@ GaussIODResult GaussIOD::compute(const std::vector<Observation>& observations) {
 
 // BUG-4: a default PlanetaryEphemeris() has no data loaded, so it gives
 // garbage Earth positions: a valid ephemeris must come from the constructor.
-ObserverPosition GaussIOD::observer_position(const Observation& obs) const {
+ObserverPosition GaussIODGeometry::observer_position(
+    const Observation& obs) const {
     if (!ephemeris_)
         throw std::runtime_error(
             "GaussIOD: a valid ephemeris is required — set it via the "
@@ -119,7 +133,7 @@ ObserverPosition GaussIOD::observer_position(const Observation& obs) const {
     return iod::observer_position(*ephemeris_, obs);
 }
 
-gauss_iod::GaussGeometry GaussIOD::geometry_of(
+gauss_iod::GaussGeometry GaussIODGeometry::geometry_of(
     const std::array<const Observation*, IOD_OBSERVATIONS>& obs,
     const std::array<ObserverPosition, IOD_OBSERVATIONS>& observers) const {
     gauss_iod::GaussGeometry geometry{(obs[0]->time - obs[1]->time).to_days(),
@@ -174,18 +188,14 @@ void GaussIOD::fill_solution(
 // min_separation from both ends.
 std::optional<int> GaussIOD::middle_observation(
     const std::vector<Observation>& observations, int i, int k) const {
-    const double total_arc =
-        observations[k].time.mjd() - observations[i].time.mjd();
     std::optional<int> j_best;
     double min_diff = gauss_iod::NO_CENTRE_DISTANCE_DAYS;
     for (int j = i + 1; j < k; ++j) {
-        time::TimeDuration sep1 = observations[j].time - observations[i].time;
-        time::TimeDuration sep2 = observations[k].time - observations[j].time;
-        if (sep1 < settings_.min_separation || sep2 < settings_.min_separation)
-            continue;
-        double diff = std::abs(sep1.to_days() - total_arc / 2.0);
-        if (diff < min_diff) {
-            min_diff = diff;
+        const auto diff = centre_distance_days(
+            {observations[i].time, observations[j].time, observations[k].time},
+            settings_.min_separation);
+        if (diff && *diff < min_diff) {
+            min_diff = *diff;
             j_best = j;
         }
     }
@@ -212,7 +222,7 @@ std::optional<std::array<int, IOD_OBSERVATIONS>> GaussIOD::select_observations(
     return std::nullopt;
 }
 
-Eigen::Vector3d GaussIOD::compute_line_of_sight(
+Eigen::Vector3d GaussIODGeometry::compute_line_of_sight(
     astrometry::RightAscension ra, astrometry::Declination dec) const {
     return iod::line_of_sight(ra, dec);
 }

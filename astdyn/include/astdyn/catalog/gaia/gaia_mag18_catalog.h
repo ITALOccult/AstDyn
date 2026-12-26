@@ -38,6 +38,69 @@ struct Mag18ConeQuery {
     double mag_max;
 };
 
+/** @brief The compressed catalogue file: header, records and figures. */
+class Mag18CatalogFile {
+public:
+    /**
+     * @brief Catalog statistics
+     */
+    struct Statistics {
+        uint64_t total_stars;
+        double mag_limit;
+        size_t file_size;
+        size_t uncompressed_size;
+        double compression_ratio;
+    };
+
+    /**
+     * @brief Constructor
+     * @param catalog_file Path to compressed catalog file (.gz)
+     */
+    explicit Mag18CatalogFile(const std::string& catalog_file);
+
+    /**
+     * @brief Destructor
+     */
+    ~Mag18CatalogFile();
+
+    /**
+     * @brief Check if catalog is loaded
+     * @return true if catalog is ready to use
+     */
+    bool isLoaded() const { return loaded_; }
+
+    /**
+     * @brief Get catalog statistics
+     * @return Statistics structure with catalog info
+     */
+    Statistics getStatistics() const;
+
+    /**
+     * @brief Get catalog file path
+     * @return Path to catalog file
+     */
+    std::string getCatalogPath() const { return catalog_file_; }
+
+protected:
+    /**
+     * @brief Load catalog header and prepare for queries
+     * @return true if successful
+     */
+    bool loadHeader();
+
+    /**
+     * @brief Read record at specific index
+     * @param index Record index (0-based)
+     * @return Record data if successful
+     */
+    std::optional<Mag18Record> readRecord(uint64_t index) const;
+
+    std::string catalog_file_;
+    bool loaded_;
+    Mag18CatalogHeader header_;
+    mutable gzFile gz_file_;
+};
+
 /**
  * @brief Reader for compressed Gaia mag≤18 catalog
  *
@@ -59,41 +122,9 @@ struct Mag18ConeQuery {
  * std::cout << "Total stars: " << stats.total_stars << std::endl;
  * @endcode
  */
-class GaiaMag18Catalog {
+class GaiaMag18Catalog : public Mag18CatalogFile {
 public:
-    /**
-     * @brief Catalog statistics
-     */
-    struct Statistics {
-        uint64_t total_stars;
-        double mag_limit;
-        size_t file_size;
-        size_t uncompressed_size;
-        double compression_ratio;
-    };
-
-    /**
-     * @brief Constructor
-     * @param catalog_file Path to compressed catalog file (.gz)
-     */
-    explicit GaiaMag18Catalog(const std::string& catalog_file);
-
-    /**
-     * @brief Destructor
-     */
-    ~GaiaMag18Catalog();
-
-    /**
-     * @brief Check if catalog is loaded
-     * @return true if catalog is ready to use
-     */
-    bool isLoaded() const { return loaded_; }
-
-    /**
-     * @brief Get catalog statistics
-     * @return Statistics structure with catalog info
-     */
-    Statistics getStatistics() const;
+    using Mag18CatalogFile::Mag18CatalogFile;
 
     /**
      * @brief Query star by Gaia source_id
@@ -151,37 +182,13 @@ public:
      */
     size_t countInCone(double ra, double dec, double radius) const;
 
-    /**
-     * @brief Get catalog file path
-     * @return Path to catalog file
-     */
-    std::string getCatalogPath() const { return catalog_file_; }
-
 private:
-    /**
-     * @brief Load catalog header and prepare for queries
-     * @return true if successful
-     */
-    bool loadHeader();
-
-    /**
-     * @brief Read record at specific index
-     * @param index Record index (0-based)
-     * @return Record data if successful
-     */
-    std::optional<Mag18Record> readRecord(uint64_t index) const;
-
     /**
      * @brief Stars of the loaded catalog that match the query, in file
      * order, stopping at max_results (0 = unlimited).
      */
     std::vector<ioc::gaia::GaiaStar> matchingStars(const Mag18ConeQuery& query,
                                                    size_t max_results) const;
-
-    std::string catalog_file_;
-    bool loaded_;
-    Mag18CatalogHeader header_;
-    mutable gzFile gz_file_;
 };
 
 }  // namespace ioc_gaialib

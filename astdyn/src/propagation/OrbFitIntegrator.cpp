@@ -17,9 +17,14 @@ struct StepPoint {
     double h;
 };
 
+/// The first four slopes of one Dormand-Prince step.
+struct DpFirstSlopes {
+    Eigen::VectorXd k1, k2, k3, k4;
+};
+
 /// The seven slopes of one Dormand-Prince step and its 5th-order result.
-struct DpTrial {
-    Eigen::VectorXd k1, k2, k3, k4, k5, k6, k7;
+struct DpTrial : DpFirstSlopes {
+    Eigen::VectorXd k5, k6, k7;
     Eigen::VectorXd y5;
 };
 
@@ -90,12 +95,11 @@ Eigen::VectorXd OrbFitIntegratorBase::integrate(const DerivativeFunction& f,
 }
 
 std::vector<Eigen::VectorXd> OrbFitIntegratorBase::integrate_at(
-    const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
+    const DerivativeFunction& f, const Eigen::VectorXd& y0, double t,
     const std::vector<double>& t_targets) {
     std::vector<Eigen::VectorXd> results;
     results.reserve(t_targets.size());
     Eigen::VectorXd y = y0;
-    double t = t0;
     for (double target_time : t_targets) {
         if (!(std::abs(target_time - t) < ORBFIT_SAME_TIME_DAYS)) {
             y = integrate(f, y, t, target_time);
@@ -173,14 +177,20 @@ void OrbFitDPIntegrator::integrate_steps(const DerivativeFunction& f,
 
 namespace {
 
+/// Where the fixed-step integration is, and its next step.
+struct Rk4Walk {
+    Eigen::VectorXd y;
+    double t;
+    double h;
+};
+
 /// State after one RK4 step of size @p h from @p y at @p t.
 Eigen::VectorXd rk4_advance(const DerivativeFunction& f, StepPoint p) {
-    const auto& [y, t, h] = p;
-    const Eigen::VectorXd k1 = f(t, y);
-    const Eigen::VectorXd k2 = f(t + h / 2.0, y + h * k1 / 2.0);
-    const Eigen::VectorXd k3 = f(t + h / 2.0, y + h * k2 / 2.0);
-    const Eigen::VectorXd k4 = f(t + h, y + h * k3);
-    return y + (h / RK4_DENOMINATOR) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+    const Eigen::VectorXd k1 = f(p.t, p.y);
+    const Eigen::VectorXd k2 = f(p.t + p.h / 2.0, p.y + p.h * k1 / 2.0);
+    const Eigen::VectorXd k3 = f(p.t + p.h / 2.0, p.y + p.h * k2 / 2.0);
+    const Eigen::VectorXd k4 = f(p.t + p.h, p.y + p.h * k3);
+    return p.y + (p.h / RK4_DENOMINATOR) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
 }
 
 }  // namespace
@@ -190,24 +200,22 @@ void OrbFitRK4Integrator::integrate_steps(const DerivativeFunction& f,
                                           IntegrationSpan span,
                                           StepHistory& out) {
     stats_.reset();
-    Eigen::VectorXd y = y0;
-    double t = span.t0;
-    const double sign = direction(t, span.tf);
-    double h = sign * std::abs(h_);
-    out.t.push_back(t);
-    out.y.push_back(y);
+    const double sign = direction(span.t0, span.tf);
+    Rk4Walk c{y0, span.t0, sign * std::abs(h_)};
+    out.t.push_back(c.t);
+    out.y.push_back(c.y);
     for (int step = 0; step < ORBFIT_MAX_STEPS; step++) {
-        if (sign * (span.tf - t) <= 0.0) break;
-        h = clipped_step(h, t, span.tf);
-        y = rk4_advance(f, {y, t, h});
-        t += h;
+        if (sign * (span.tf - c.t) <= 0.0) break;
+        c.h = clipped_step(c.h, c.t, span.tf);
+        c.y = rk4_advance(f, {c.y, c.t, c.h});
+        c.t += c.h;
         stats_.num_function_evals += RK4_EVALUATIONS_PER_STEP;
-        record_accepted_step(h);
-        out.t.push_back(t);
-        out.y.push_back(y);
+        record_accepted_step(c.h);
+        out.t.push_back(c.t);
+        out.y.push_back(c.y);
     }
-    stats_.final_time = t;
-    require_reached(t, span.tf, sign);
+    stats_.final_time = c.t;
+    require_reached(c.t, span.tf, sign);
 }
 
 }  // namespace astdyn::propagation

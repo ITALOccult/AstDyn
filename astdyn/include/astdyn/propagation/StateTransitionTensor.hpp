@@ -30,44 +30,20 @@
 
 namespace astdyn::propagation {
 
-/**
- * @brief Second-order variational propagator (STM + STT) with AAS step control.
- */
-class StateTransitionTensor {
+/** @brief One symplectic step of state, matrix and tensor. */
+class TensorTransport {
 public:
     using Frame = astdyn::core::ECLIPJ2000;
     using State = astdyn::physics::CartesianStateTyped<Frame>;
-
-    /// Optional hook to refresh perturber positions at a given epoch
-
-    struct Result {
-        State final_state;          ///< propagated mean state at t1
-        astdyn::Matrix6d phi;       ///< STM  Phi(t1, t0)   [6x6]
-        astdyn::math::Tensor6 psi;  ///< STT  Psi(t1, t0)   [6x6x6]
-    };
 
     /**
      * @param model     force model (central GM, J2, perturbers) in au/day units
      * @param precision AAS step-metric precision (as in AASIntegrator)
      */
-    explicit StateTransitionTensor(std::shared_ptr<const ForceField> force,
-                                   double precision = stt::DEFAULT_PRECISION);
+    explicit TensorTransport(std::shared_ptr<const ForceField> force,
+                             double precision = stt::DEFAULT_PRECISION);
 
-    /**
-     * @brief Propagate (state, Phi, Psi) from x0.epoch to t1 (forward in time).
-     * @param refresh optional per-step ephemeris update of the perturbers.
-     */
-    [[nodiscard]] Result propagate(const State& x0, time::EpochTDB t1) const;
-
-    /**
-     * @brief Fixed-step variant (uniform n_steps, no adaptive metric).
-     * Reproducible discrete map — used for the finite-difference validation
-     * of Phi and Psi (the nominal and perturbed flows share the same steps).
-     */
-    [[nodiscard]] Result propagate_fixed(const State& x0, time::EpochTDB t1,
-                                         int n_steps) const;
-
-private:
+protected:
     /// State, STM and STT carried together through the steps.
     struct Transport {
         astdyn::Vector3d q;  ///< position [AU]
@@ -76,22 +52,7 @@ private:
         astdyn::math::Tensor6 psi;
     };
 
-    /// Number and range of the adaptive steps, for ASTDYN_STT_STEPS.
-    struct StepReport {
-        long n_steps = 0;
-        double g_min_days;
-        double g_max_days = 0.0;
-    };
-
     [[nodiscard]] static Transport start(const State& x0);
-
-    [[nodiscard]] State to_state(
-        const astdyn::Vector3d& q, const astdyn::Vector3d& p, time::EpochTDB t,
-        const astdyn::physics::GravitationalParameter& gm) const;
-
-    /// Adaptive steps over @p span_days from the epoch of @p x0.
-    StepReport advance(Transport& transport, const State& x0,
-                       double span_days) const;
 
     // one macro-step (7-stage Yoshida DKD) advancing dt days
     void step(Transport& transport, double dt, time::EpochTDB t) const;
@@ -112,6 +73,52 @@ private:
     std::shared_ptr<const ForceField> force_;
     double precision_;
     double c1_, c2_, d1_, d2_;  ///< Yoshida-4 drift and kick coefficients
+};
+
+/**
+ * @brief Second-order variational propagator (STM + STT) with AAS step control.
+ */
+class StateTransitionTensor : public TensorTransport {
+public:
+    using TensorTransport::TensorTransport;
+
+    /// Optional hook to refresh perturber positions at a given epoch
+
+    struct Result {
+        State final_state;          ///< propagated mean state at t1
+        astdyn::Matrix6d phi;       ///< STM  Phi(t1, t0)   [6x6]
+        astdyn::math::Tensor6 psi;  ///< STT  Psi(t1, t0)   [6x6x6]
+    };
+
+    /**
+     * @brief Propagate (state, Phi, Psi) from x0.epoch to t1 (forward in time).
+     * @param refresh optional per-step ephemeris update of the perturbers.
+     */
+    [[nodiscard]] Result propagate(const State& x0, time::EpochTDB t1) const;
+
+    /**
+     * @brief Fixed-step variant (uniform n_steps, no adaptive metric).
+     * Reproducible discrete map — used for the finite-difference validation
+     * of Phi and Psi (the nominal and perturbed flows share the same steps).
+     */
+    [[nodiscard]] Result propagate_fixed(const State& x0, time::EpochTDB t1,
+                                         int n_steps) const;
+
+private:
+    /// Number and range of the adaptive steps, for ASTDYN_STT_STEPS.
+    struct StepReport {
+        long n_steps = 0;
+        double g_min_days;
+        double g_max_days = 0.0;
+    };
+
+    [[nodiscard]] State to_state(
+        const astdyn::Vector3d& q, const astdyn::Vector3d& p, time::EpochTDB t,
+        const astdyn::physics::GravitationalParameter& gm) const;
+
+    /// Adaptive steps over @p span_days from the epoch of @p x0.
+    StepReport advance(Transport& transport, const State& x0,
+                       double span_days) const;
 };
 
 }  // namespace astdyn::propagation

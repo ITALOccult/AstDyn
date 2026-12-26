@@ -22,6 +22,14 @@ namespace {
 using namespace occult4;
 using Fields = std::vector<std::string>;
 
+Fields split_fields(const std::string& content) {
+    std::stringstream text(content);
+    Fields fields;
+    for (std::string field; std::getline(text, field, '|');)
+        fields.push_back(field);
+    return fields;
+}
+
 /// The pipe-separated values of the first <tag>...</tag> of @p event.
 std::optional<Fields> fields_of(const std::string& event,
                                 const std::string& tag) {
@@ -29,12 +37,8 @@ std::optional<Fields> fields_of(const std::string& event,
     const auto start = event.find(open);
     if (start == std::string::npos) return std::nullopt;
     const auto end = event.find("</" + tag + ">", start);
-    std::stringstream text(
+    return split_fields(
         event.substr(start + open.size(), end - start - open.size()));
-    Fields fields;
-    for (std::string field; std::getline(text, field, '|');)
-        fields.push_back(field);
-    return fields;
 }
 
 double number(const Fields& fields, std::size_t index) {
@@ -68,11 +72,10 @@ time::EpochUTC reference_time(const Fields& reference) {
 void place(OpticalObservation& obs, const Fields& star, const Fields& body,
            double floor_mas) {
     const double dec_deg = number(star, STAR_DEC_DEG);
-    const double ra_offset_deg = number(body, BODY_DRA_COSDEC_ARCSEC) /
-                                 ARCSEC_PER_DEG /
-                                 std::cos(dec_deg * constants::DEG_TO_RAD);
     obs.ra = astrometry::RightAscension::from_deg(
-        number(star, STAR_RA_HOURS) * DEG_PER_HOUR + ra_offset_deg);
+        number(star, STAR_RA_HOURS) * DEG_PER_HOUR +
+        number(body, BODY_DRA_COSDEC_ARCSEC) / ARCSEC_PER_DEG /
+            std::cos(dec_deg * constants::DEG_TO_RAD));
     obs.dec = astrometry::Declination::from_deg(
         dec_deg + number(body, BODY_DDEC_ARCSEC) / ARCSEC_PER_DEG);
     const double ra_mas = quadrature_mas(number(body, BODY_RA_SIGMA_ARCSEC),
@@ -136,25 +139,34 @@ std::optional<OpticalObservation> observation_of(
     return obs;
 }
 
+static std::string text_of(const std::string& path) {
+    std::ifstream file(path);
+    if (!file) throw std::runtime_error("Occult4: cannot open " + path);
+    std::stringstream content;
+    content << file.rdbuf();
+    return content.str();
+}
+
+/// The events of @p text, each from its opening tag to the next one.
+static std::vector<std::string> events_in(const std::string& text) {
+    const std::string separator = "<Event>";
+    std::vector<std::string> events;
+    for (auto start = text.find(separator); start != std::string::npos;) {
+        const auto next = text.find(separator, start + separator.size());
+        events.push_back(text.substr(start, next - start));
+        start = next;
+    }
+    return events;
+}
+
 }  // namespace
 
 std::vector<OpticalObservation> read_occult4_astrometry(
     const std::string& path, const Occult4Selection& selection) {
-    std::ifstream file(path);
-    if (!file)
-        throw std::runtime_error("Occult4: cannot open " + path);
-    std::stringstream content;
-    content << file.rdbuf();
-    const std::string text = content.str();
     std::vector<OpticalObservation> observations;
-    const std::string separator = "<Event>";
-    for (auto start = text.find(separator); start != std::string::npos;) {
-        const auto next = text.find(separator, start + separator.size());
-        const auto event = text.substr(start, next - start);
+    for (const auto& event : events_in(text_of(path)))
         if (auto obs = observation_of(event, selection))
             observations.push_back(*obs);
-        start = next;
-    }
     return observations;
 }
 

@@ -139,24 +139,52 @@ inline void remove_sector_biases(
     }
 }
 
+/// Whether the Carpino rejection may set the Gaia FPR observations aside.
+enum class GaiaFprRejection { ALLOWED, EXEMPT };
+
+/// The treatment that carpino_keeps_gaia_fpr of the settings asks for.
+inline GaiaFprRejection gaia_fpr_rejection(
+    const DifferentialCorrectorSettings& settings) {
+    return settings.carpino_keeps_gaia_fpr ? GaiaFprRejection::EXEMPT
+                                           : GaiaFprRejection::ALLOWED;
+}
+
+/// Chi-square over which an observation is an outlier: CARPINO_REJECT_CHI2,
+/// or CARPINO_RECOVER_CHI2 for one that already was.
+inline double carpino_limit(const ObservationResidual& previous) {
+    return previous.outlier ? group_weighting::CARPINO_RECOVER_CHI2
+                            : group_weighting::CARPINO_REJECT_CHI2;
+}
+
 /// Carpino et al. (2003): reject over CARPINO_REJECT_CHI2, take back a
 /// rejected observation under CARPINO_RECOVER_CHI2; the gap between the
-/// two keeps an observation from flipping at every iteration. With
-/// @p keeps_gaia_fpr the Gaia FPR observations are never rejected.
+/// two keeps an observation from flipping at every iteration. The Gaia FPR
+/// observations are never rejected when they are EXEMPT.
 inline void flag_carpino_outliers(
     std::vector<ObservationResidual>& residuals,
-    const std::vector<ObservationResidual>& previous, bool keeps_gaia_fpr) {
+    const std::vector<ObservationResidual>& previous,
+    GaiaFprRejection gaia_fpr) {
     const bool has_previous = previous.size() == residuals.size();
     for (size_t i = 0; i < residuals.size(); ++i) {
-        const bool was_rejected = has_previous && previous[i].outlier;
-        const double limit = was_rejected
-                                 ? group_weighting::CARPINO_RECOVER_CHI2
+        const double limit = has_previous
+                                 ? carpino_limit(previous[i])
                                  : group_weighting::CARPINO_REJECT_CHI2;
         const bool is_exempt =
-            keeps_gaia_fpr &&
+            gaia_fpr == GaiaFprRejection::EXEMPT &&
             residuals[i].observatory_code == observations::GAIA_FPR_STATION;
         residuals[i].outlier = !is_exempt && residuals[i].chi_squared > limit;
     }
+}
+
+/// Deprecated form of flag_carpino_outliers with a GaiaFprRejection.
+[[deprecated("use GaiaFprRejection; will be removed by 2027-03-01")]]
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+inline void flag_carpino_outliers(
+    std::vector<ObservationResidual>& residuals,
+    const std::vector<ObservationResidual>& previous, bool keeps_gaia_fpr) {
+    flag_carpino_outliers(
+        residuals, previous,
+        keeps_gaia_fpr ? GaiaFprRejection::EXEMPT : GaiaFprRejection::ALLOWED);
 }
 
 }  // namespace astdyn::orbit_determination::differential_correction

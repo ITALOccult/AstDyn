@@ -66,33 +66,39 @@ public:
             res.der[i] = (der[i] * o.val - val * o.der[i]) / o2;
         return res;
     }
-
-    // Scalar arithmetic
-    constexpr DualV operator+(double v) const {
-        DualV r = *this;
-        r.val += v;
-        return r;
-    }
-    constexpr DualV operator-(double v) const {
-        DualV r = *this;
-        r.val -= v;
-        return r;
-    }
-    constexpr DualV operator*(double v) const {
-        DualV r = *this;
-        r.val *= v;
-        for (auto& d : r.der) d *= v;
-        return r;
-    }
-    constexpr DualV operator/(double v) const {
-        DualV r = *this;
-        r.val /= v;
-        for (auto& d : r.der) d /= v;
-        return r;
-    }
 };
 
-// Scalar-first arithmetic and elementary functions (chain rule).
+// Arithmetic with a scalar and elementary functions (chain rule).
+
+template <int N>
+constexpr DualV<N> operator+(const DualV<N>& d, double v) {
+    DualV<N> r = d;
+    r.val += v;
+    return r;
+}
+
+template <int N>
+constexpr DualV<N> operator-(const DualV<N>& d, double v) {
+    DualV<N> r = d;
+    r.val -= v;
+    return r;
+}
+
+template <int N>
+constexpr DualV<N> operator*(const DualV<N>& d, double v) {
+    DualV<N> r = d;
+    r.val *= v;
+    for (auto& derivative : r.der) derivative *= v;
+    return r;
+}
+
+template <int N>
+constexpr DualV<N> operator/(const DualV<N>& d, double v) {
+    DualV<N> r = d;
+    r.val /= v;
+    for (auto& derivative : r.der) derivative /= v;
+    return r;
+}
 
 template <int N>
 constexpr DualV<N> operator+(double v, const DualV<N>& d) { return d + v; }

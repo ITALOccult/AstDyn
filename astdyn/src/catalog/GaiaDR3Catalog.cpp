@@ -10,6 +10,7 @@
 #include "GaiaDR3Upstream.hpp"
 #include "GaiaStarList.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 #include <atomic>
 #include <memory>
@@ -23,9 +24,14 @@ namespace {
 using namespace gaia_dr3;
 using UnifiedCatalog = ioc::gaia::UnifiedGaiaCatalog;
 
-std::mutex g_mutex;
-std::atomic<bool> g_initialized{false};
-std::unique_ptr<GaiaDR3Catalog> g_instance;
+/// The catalogue in use, replaced by initialize() and shutdown().
+struct CurrentCatalog {
+    std::mutex mutex;
+    std::atomic<bool> is_initialized{false};
+    std::unique_ptr<GaiaDR3Catalog> instance;
+};
+
+CurrentCatalog& current() { return core::process_wide<CurrentCatalog>(); }
 
 /// The online backends swallow network errors into empty results, which in
 /// off-line mode would look like "no star on the path".
@@ -77,49 +83,52 @@ GaiaDR3Catalog::GaiaDR3Catalog() = default;
 GaiaDR3Catalog::~GaiaDR3Catalog() = default;
 
 void GaiaDR3Catalog::initialize(const std::string& json_config_path) {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::mutex> lock(current().mutex);
     refuse_online_when_offline(json_config_path);
     if (!UnifiedCatalog::initialize(json_config_path)) {
         throw CatalogError(
             "GaiaDR3Catalog: failed to initialize from config: " +
             json_config_path);
     }
-    if (!g_instance) g_instance.reset(new GaiaDR3Catalog());
-    g_instance->impl_->initialized = true;
-    g_instance->impl_->star_list.reset();
-    g_initialized.store(true, std::memory_order_release);
+    auto& instance = current().instance;
+    if (!instance) instance.reset(new GaiaDR3Catalog());
+    instance->impl_->initialized = true;
+    instance->impl_->star_list.reset();
+    current().is_initialized.store(true, std::memory_order_release);
 }
 
 void GaiaDR3Catalog::initialize_from_stars(std::vector<Star> stars) {
-    std::lock_guard<std::mutex> lock(g_mutex);
-    if (!g_instance) g_instance.reset(new GaiaDR3Catalog());
-    g_instance->impl_->initialized = true;
-    g_instance->impl_->star_list = std::move(stars);
-    g_initialized.store(true, std::memory_order_release);
+    std::lock_guard<std::mutex> lock(current().mutex);
+    auto& instance = current().instance;
+    if (!instance) instance.reset(new GaiaDR3Catalog());
+    instance->impl_->initialized = true;
+    instance->impl_->star_list = std::move(stars);
+    current().is_initialized.store(true, std::memory_order_release);
 }
 
 GaiaDR3Catalog& GaiaDR3Catalog::instance() {
-    if (!g_initialized.load(std::memory_order_acquire))
+    if (!current().is_initialized.load(std::memory_order_acquire))
         throw CatalogNotInitialized{};
-    std::lock_guard<std::mutex> lock(g_mutex);
-    if (!g_instance) throw CatalogNotInitialized{};
-    return *g_instance;
+    std::lock_guard<std::mutex> lock(current().mutex);
+    if (!current().instance) throw CatalogNotInitialized{};
+    return *current().instance;
 }
 
 void GaiaDR3Catalog::shutdown() noexcept {
-    std::lock_guard<std::mutex> lock(g_mutex);
-    if (!g_instance) return;
+    std::lock_guard<std::mutex> lock(current().mutex);
+    auto& instance = current().instance;
+    if (!instance) return;
     // Uninitialized before destruction, against concurrent access.
-    g_initialized.store(false, std::memory_order_release);
-    if (!g_instance->impl_->star_list) UnifiedCatalog::shutdown();
-    g_instance.reset();
+    current().is_initialized.store(false, std::memory_order_release);
+    if (!instance->impl_->star_list) UnifiedCatalog::shutdown();
+    instance.reset();
 }
 
 // ---------------------------------------------------------------------------
 // Spatial queries and lookups
 // ---------------------------------------------------------------------------
 
-std::vector<Star> GaiaDR3Catalog::query_cone(const ConeQuery& params) const {
+std::vector<Star> GaiaDR3Queries::query_cone(const ConeQuery& params) const {
     if (impl_->star_list) {
         PathBand band{{{params.ra.to_deg(), params.dec.to_deg()}},
                       params.radius.to_deg(),
@@ -129,7 +138,7 @@ std::vector<Star> GaiaDR3Catalog::query_cone(const ConeQuery& params) const {
     return stars_from_gaia(upstream().queryCone(to_gaia(params)));
 }
 
-std::vector<Star> GaiaDR3Catalog::query_corridor(
+std::vector<Star> GaiaDR3Queries::query_corridor(
     const CorridorQuery& params) const {
     if (impl_->star_list) {
         PathBand band{corridor_path(params), params.width.to_deg(),
@@ -139,7 +148,7 @@ std::vector<Star> GaiaDR3Catalog::query_corridor(
     return stars_from_gaia(upstream().queryCorridor(to_gaia(params)));
 }
 
-std::vector<Star> GaiaDR3Catalog::query_orbit(
+std::vector<Star> GaiaDR3Queries::query_orbit(
     const OrbitQuery& params, ProgressCallback /*progress*/) const {
     if (impl_->star_list) {
         PathBand band{ioc::gaia::sampleOrbitPath(to_gaia(params)),
@@ -149,7 +158,7 @@ std::vector<Star> GaiaDR3Catalog::query_orbit(
     return stars_from_gaia(upstream().queryOrbit(to_gaia(params)));
 }
 
-std::optional<Star> GaiaDR3Catalog::by_source_id(int64_t source_id) const {
+std::optional<Star> GaiaDR3Queries::by_source_id(int64_t source_id) const {
     if (impl_->star_list) {
         if (const Star* star = find_in_list(*impl_->star_list, source_id))
             return *star;
@@ -160,7 +169,7 @@ std::optional<Star> GaiaDR3Catalog::by_source_id(int64_t source_id) const {
     });
 }
 
-std::optional<Star> GaiaDR3Catalog::by_name(const std::string& name) const {
+std::optional<Star> GaiaDR3Queries::by_name(const std::string& name) const {
     if (impl_->star_list) return std::nullopt;
     return upstream_star([&name](const UnifiedCatalog& catalog) {
         return catalog.queryByName(name);

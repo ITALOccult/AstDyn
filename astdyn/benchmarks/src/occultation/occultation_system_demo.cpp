@@ -15,7 +15,7 @@ using namespace astdyn::astrometry;
 
 int main() {
     AstDynEngine engine;
-    engine.set_verbose(true);
+    engine.set_verbose(astdyn::core::Switch::On);
 
     // Window: March 2026
     time::EpochTDB start = time::EpochTDB::from_jd(time::calendar_to_mjd(2026, 3, 1, 0) + 2400000.5);

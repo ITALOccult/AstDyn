@@ -76,11 +76,19 @@ StarJacobian jacobian_star(double dt_years, const ParallaxFactors& pf) {
 }
 
 Eigen::Matrix2d stellar_covariance(const Matrix5d& c5, double dt_years,
-                                   const ParallaxFactors& pf, bool to_rad) {
+                                   const ParallaxFactors& pf,
+                                   CovarianceUnit unit) {
     const auto J = jacobian_star(dt_years, pf);
     Eigen::Matrix2d C = J * c5 * J.transpose();  // mas^2
-    if (to_rad) C *= kMasToRad * kMasToRad;      // rad^2
+    if (unit == CovarianceUnit::RAD2) C *= kMasToRad * kMasToRad;  // rad^2
     return (C + C.transpose()) / 2.0;            // symmetrise against round-off
+}
+
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+Eigen::Matrix2d stellar_covariance(const Matrix5d& c5, double dt_years,
+                                   const ParallaxFactors& pf, bool to_rad) {
+    return stellar_covariance(
+        c5, dt_years, pf, to_rad ? CovarianceUnit::RAD2 : CovarianceUnit::MAS2);
 }
 
 }  // namespace astdyn::astrometry

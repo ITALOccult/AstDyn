@@ -60,11 +60,11 @@ void set_b_terms(const HarmonicB& h, double pai, std::vector<double>& cl) {
 
 void set_c_terms(const LaplaceSeries& c, int i, double alpha,
                  std::vector<double>& cl) {
-    const double pai = constants::PI;
     const double di = static_cast<double>(i);
     const int j1 = std::abs(i - 1), j2 = std::abs(i + 1);
-    cl[CL11] = -alpha * pai / QUARTER_DIVISOR * (c.value[j1] + c.value[j2]);
-    cl[CL12] = alpha * pai *
+    cl[CL11] =
+        -alpha * constants::PI / QUARTER_DIVISOR * (c.value[j1] + c.value[j2]);
+    cl[CL12] = alpha * constants::PI *
                ((di * di - CL12_I2) * (c.value[j1] + c.value[j2]) -
                 (c.d1[j1] + c.d1[j2]) - CL12_C2 * (c.d2[j1] + c.d2[j2]));
 }

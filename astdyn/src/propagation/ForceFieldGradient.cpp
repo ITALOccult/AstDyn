@@ -32,12 +32,10 @@ std::vector<force_field::PlanetPosition> nbody_perturbers(
     if (!st.include_planets || !eph) return out;
     auto provider = eph->getProvider();
     if (!provider) return out;
-    const Eigen::Matrix3d R_work = force_field::work_rotation(st, t);
-    const Eigen::Vector3d sun_ssb =
-        R_work * force_field::sun_barycentric_au(*eph, t);
+    const auto frame = force_field::work_frame(st, *eph, t);
     for (const auto& planet :
-         force_field::planet_positions(st, *provider, t, R_work))
-        out.push_back({planet.gm, planet.pos_au - sun_ssb});
+         force_field::planet_positions(st, *provider, t, frame.rotation))
+        out.push_back({planet.gm, planet.pos_au - frame.sun_ssb});
     return out;
 }
 

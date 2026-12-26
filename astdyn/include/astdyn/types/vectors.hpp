@@ -7,24 +7,20 @@
 
 namespace astdyn::types {
 
-/**
- * @brief Strong-typed 3D Vector with Reference Frame and Physical Unit tagging.
- * @tparam Frame Reference frame tag (e.g., core::GCRF, core::ITRF).
- * @tparam Unit Physical unit tag (e.g., core::Meter).
- */
+/** @brief Components of a vector and their norm. */
 template <typename Frame, typename Unit>
-struct Vector3 {
+struct FramedComponents {
     double x = 0.0;
     double y = 0.0;
     double z = 0.0;
 
-    constexpr Vector3() noexcept = default;
-    explicit constexpr Vector3(const double v1, const double v2,
-                               const double v3) noexcept
+    constexpr FramedComponents() noexcept = default;
+    explicit constexpr FramedComponents(const double v1, const double v2,
+                                        const double v3) noexcept
         : x(v1), y(v2), z(v3) {}
 
     /** @brief Construct from Eigen vector. */
-    explicit Vector3(const Eigen::Vector3d& v) noexcept
+    explicit FramedComponents(const Eigen::Vector3d& v) noexcept
         : x(v.x()), y(v.y()), z(v.z()) {}
 
     /** @brief Convert to Eigen vector. */
@@ -33,15 +29,9 @@ struct Vector3 {
     }
 
     /** @brief Dot product. */
-    [[nodiscard]] constexpr double dot(const Vector3& other) const noexcept {
+    [[nodiscard]] constexpr double dot(
+        const FramedComponents& other) const noexcept {
         return (x * other.x) + (y * other.y) + (z * other.z);
-    }
-
-    /** @brief Cross product. */
-    [[nodiscard]] constexpr Vector3 cross(const Vector3& other) const noexcept {
-        return Vector3((y * other.z) - (z * other.y),
-                       (z * other.x) - (x * other.z),
-                       (x * other.y) - (y * other.x));
     }
 
     /** @brief Vector norm (magnitude). */
@@ -52,6 +42,29 @@ struct Vector3 {
     /** @brief Squared norm. */
     [[nodiscard]] constexpr double squaredNorm() const noexcept {
         return x * x + y * y + z * z;
+    }
+};
+
+/**
+ * @brief Strong-typed 3D Vector with Reference Frame and Physical Unit tagging.
+ * @tparam Frame Reference frame tag (e.g., core::GCRF, core::ITRF).
+ * @tparam Unit Physical unit tag (e.g., core::Meter).
+ */
+template <typename Frame, typename Unit>
+struct Vector3 : public FramedComponents<Frame, Unit> {
+    using FramedComponents<Frame, Unit>::FramedComponents;
+
+public:
+    using FramedComponents<Frame, Unit>::x;
+    using FramedComponents<Frame, Unit>::y;
+    using FramedComponents<Frame, Unit>::z;
+    using FramedComponents<Frame, Unit>::norm;
+
+    /** @brief Cross product. */
+    [[nodiscard]] constexpr Vector3 cross(const Vector3& other) const noexcept {
+        return Vector3((y * other.z) - (z * other.y),
+                       (z * other.x) - (x * other.z),
+                       (x * other.y) - (y * other.x));
     }
 
     /** @brief Normalized vector (unit vector). */

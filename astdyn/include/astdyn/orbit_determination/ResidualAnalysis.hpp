@@ -15,10 +15,14 @@
 
 namespace astdyn::orbit_determination {
 
-/** @brief Detailed information for a single measurement residual. */
-struct ResidualReport {
+/// Time and right ascension of a residual.
+struct RightAscensionResidual {
     time::EpochUTC time;
     double ra_obs, ra_calc, ra_resid;     // arcsec
+};
+
+/** @brief Detailed information for a single measurement residual. */
+struct ResidualReport : RightAscensionResidual {
     double dec_obs, dec_calc, dec_resid;  // arcsec
     double total_resid;                   // arcsec
     double pos_error_km = -1.0;           // If truth available
@@ -53,7 +57,7 @@ public:
         const physics::CartesianStateTyped<core::GCRF>& initial_state,
         const std::vector<observations::OpticalObservation>& obs,
         std::shared_ptr<propagation::Propagator> propagator,
-        const AstDynConfig& config = {});
+        const AstDynConfig& config = AstDynConfig{});
 };
 
 }  // namespace astdyn::orbit_determination

@@ -23,27 +23,42 @@ inline double quarter_turns(double phi_rad) {
            constants::HALF_PI;
 }
 
-/// Pixel of the equatorial belt.
-inline int equatorial_pixel(int nside, double z, double turns) {
+/// How many pixel edges, going up and going down in longitude, precede a
+/// direction: they locate its pixel.
+struct PixelEdges {
+    int up = 0;
+    int down = 0;
+};
+
+/// Edges before a direction of the equatorial belt.
+inline PixelEdges equatorial_edges(int nside, double z, double turns) {
     const double base = nside * (HALF_PIXEL + turns);
     const double slope = nside * z * EQUATORIAL_SLOPE;
-    const int up = static_cast<int>(base - slope);
-    const int down = static_cast<int>(base + slope);
+    return {static_cast<int>(base - slope), static_cast<int>(base + slope)};
+}
+
+/// Edges before a direction of a polar cap.
+inline PixelEdges polar_edges(int nside, double z, double turns) {
+    const double fraction = turns - static_cast<int>(turns);
+    const double extent =
+        nside * std::sqrt(CAP_AREA_FACTOR * (1.0 - std::abs(z)));
+    return {static_cast<int>(fraction * extent),
+            static_cast<int>((1.0 - fraction) * extent)};
+}
+
+/// Pixel of the equatorial belt.
+inline int equatorial_pixel(int nside, double z, double turns) {
+    const auto [up, down] = equatorial_edges(nside, z, turns);
     const int ring = nside + 1 + up - down;
-    const int shift = 1 - (ring & 1);
-    const int ring_length = BASE_PIXELS_PER_RING * nside;
-    const int in_ring = ((up + down - nside + shift + 1) / 2) % ring_length;
-    const int cap_pixels = 2 * nside * (nside - 1);
-    return cap_pixels + (ring - 1) * ring_length + in_ring;
+    // Every other ring starts half a pixel later.
+    const int along = (up + down - nside + (1 - (ring & 1)) + 1) / 2;
+    return 2 * nside * (nside - 1) + (ring - 1) * BASE_PIXELS_PER_RING * nside +
+           along % (BASE_PIXELS_PER_RING * nside);
 }
 
 /// Pixel of a polar cap.
 inline int polar_pixel(int nside, double z, double turns) {
-    const double fraction = turns - static_cast<int>(turns);
-    const double extent =
-        nside * std::sqrt(CAP_AREA_FACTOR * (1.0 - std::abs(z)));
-    const int up = static_cast<int>(fraction * extent);
-    const int down = static_cast<int>((1.0 - fraction) * extent);
+    const auto [up, down] = polar_edges(nside, z, turns);
     const int ring = up + down + 1;
     const int in_ring =
         static_cast<int>(turns * ring) % (BASE_PIXELS_PER_RING * ring);

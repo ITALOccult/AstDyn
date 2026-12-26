@@ -29,38 +29,57 @@ using namespace astdyn_main;
 
 namespace {
 
-/// Command line of the program.
-struct ProgramOptions {
+/// Files read and written.
+struct FileOptions {
     std::string obs_file;                  ///< Observations file
     std::string output_prefix = "astdyn";  ///< Output file prefix
-
-    // Initial orbit (if provided)
-    bool have_initial_orbit = false;
-    double epoch_mjd = DEFAULT_EPOCH_MJD;
-    double a = DEFAULT_A_AU;
-    double e = DEFAULT_E;
-    double i_deg = DEFAULT_I_DEG;
-    double omega_deg = DEFAULT_OMEGA_DEG;
-    double Omega_deg = DEFAULT_NODE_DEG;
-    double M_deg = DEFAULT_M_DEG;
-
-    // Settings
-    bool compute_ephemeris = true;
-    double ephem_start = 0.0;
-    double ephem_end = 0.0;
-    double ephem_step = DEFAULT_EPHEMERIS_STEP_DAYS;
-
-    bool find_close_approaches = true;
-    double ca_start = 0.0;
-    double ca_end = 0.0;
-
-    bool compute_moid = false;
-    int moid_planet = DEFAULT_MOID_PLANET;
-
-    bool verbose = true;
-    int max_iterations = DEFAULT_MAX_ITERATIONS;
-    double tolerance = DEFAULT_TOLERANCE;
 };
+
+    /// Initial orbit: epoch, size and shape.
+    struct OrbitOptions {
+        bool have_initial_orbit = false;
+        double epoch_mjd = DEFAULT_EPOCH_MJD;
+        double a = DEFAULT_A_AU;
+        double e = DEFAULT_E;
+    };
+
+    /// Initial orbit: orientation and anomaly.
+    struct OrbitAngleOptions {
+        double i_deg = DEFAULT_I_DEG;
+        double omega_deg = DEFAULT_OMEGA_DEG;
+        double Omega_deg = DEFAULT_NODE_DEG;
+        double M_deg = DEFAULT_M_DEG;
+    };
+
+    /// Ephemeris to compute.
+    struct EphemerisOptions {
+        // Settings
+        bool compute_ephemeris = true;
+        double ephem_start = 0.0;
+        double ephem_end = 0.0;
+        double ephem_step = DEFAULT_EPHEMERIS_STEP_DAYS;
+    };
+
+    /// Close approaches and MOID.
+    struct ApproachOptions {
+        bool find_close_approaches = true;
+        double ca_start = 0.0;
+        double ca_end = 0.0;
+
+        bool compute_moid = false;
+        int moid_planet = DEFAULT_MOID_PLANET;
+    };
+
+    /// Command line of the program.
+    struct ProgramOptions : FileOptions,
+                            OrbitOptions,
+                            OrbitAngleOptions,
+                            EphemerisOptions,
+                            ApproachOptions {
+        bool verbose = true;
+        int max_iterations = DEFAULT_MAX_ITERATIONS;
+        double tolerance = DEFAULT_TOLERANCE;
+    };
 
 /// An option followed by value_count values.
 struct ValueOption {

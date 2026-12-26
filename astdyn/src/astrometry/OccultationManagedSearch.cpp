@@ -77,6 +77,22 @@ void print_segment(const catalog::ChebyshevSegment& segment, double dist_au,
               << "\"  mag_max=" << max_mag << "\n";
 }
 
+/// Catalogue stars around the track of @p segment at @p jd_eval.
+std::vector<catalog::Star> stars_near_track(
+    const catalog::ChebyshevSegment& segment, double jd_eval, double dist_au,
+    const OccultationConfig& config) {
+    const Angle radius =
+        search_cone(segment, jd_eval, config, SEARCH_RADIUS_MARGIN);
+    print_segment(segment, dist_au, radius, config.max_mag_star);
+    auto stars =
+        catalog::find_stars_near_segment(catalog::GaiaDR3Catalog::instance(),
+                                         segment, radius, config.max_mag_star);
+    if (is_debug_enabled())
+        std::cerr << "[DBG]   stelle restituite dal catalogo: " << stars.size()
+                  << "\n";
+    return stars;
+}
+
 /// Searches the segment containing `jd`; returns where the next one starts.
 /// Names every new candidate: a star can be approached twice per segment.
 double scan_segment(std::vector<OccultationCandidate>& results,
@@ -86,17 +102,8 @@ double scan_segment(std::vector<OccultationCandidate>& results,
     const double jd_eval = std::clamp(jd, segment.t_start, segment.t_end);
     const double dist_au = std::get<2>(segment.evaluate_all(jd_eval));
     if (dist_au < MIN_GEOCENTRIC_DISTANCE_AU) return segment.t_end;
-    const auto& config = scan.candidates.config;
-    const Angle radius =
-        search_cone(segment, jd_eval, config, SEARCH_RADIUS_MARGIN);
-    print_segment(segment, dist_au, radius, config.max_mag_star);
-    const auto stars =
-        catalog::find_stars_near_segment(catalog::GaiaDR3Catalog::instance(),
-                                         segment, radius, config.max_mag_star);
-    if (is_debug_enabled())
-        std::cerr << "[DBG]   stelle restituite dal catalogo: " << stars.size()
-                  << "\n";
-    for (const auto& star : stars) {
+    for (const auto& star :
+         stars_near_track(segment, jd_eval, dist_au, scan.candidates.config)) {
         append_candidates(results, segment, star, scan.candidates);
         name_unnamed(results, scan.id);
     }
@@ -117,6 +124,14 @@ double scan_segment_reporting(std::vector<OccultationCandidate>& results,
     }
 }
 
+/// Scans the whole window of @p search, one segment after the other.
+void scan_window(std::vector<OccultationCandidate>& results,
+                 const ManagedBodiesSearch& search, const BodyScan& scan) {
+    double jd = search.start.jd();
+    while (jd < search.end.jd() - WINDOW_END_TOLERANCE_DAYS)
+        jd = scan_segment_reporting(results, scan, jd);
+}
+
 void scan_body(std::vector<OccultationCandidate>& results,
                const ManagedBodiesSearch& search, const AstDynEngine& engine,
                const std::string& id) {
@@ -126,9 +141,7 @@ void scan_body(std::vector<OccultationCandidate>& results,
     const CandidateSearch candidates{search.config, engine, search.start.jd(),
                                      search.end.jd(), diameter_km};
     const BodyScan scan{id, search.manager.get_ephemeris(id), candidates};
-    double jd = search.start.jd();
-    while (jd < search.end.jd() - WINDOW_END_TOLERANCE_DAYS)
-        jd = scan_segment_reporting(results, scan, jd);
+    scan_window(results, search, scan);
 }
 
 }  // namespace

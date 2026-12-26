@@ -16,24 +16,24 @@ bool is_brighter(const GaiaStar& a, const GaiaStar& b) {
 
 }  // namespace
 
-Mag18CatalogV2::Mag18CatalogV2() = default;
+Mag18V2Access::Mag18V2Access() = default;
 
-Mag18CatalogV2::Mag18CatalogV2(const std::string& catalog_path)
-    : Mag18CatalogV2() {
+Mag18V2Access::Mag18V2Access(const std::string& catalog_path)
+    : Mag18V2Access() {
     if (!open(catalog_path))
         throw std::runtime_error("Failed to open catalog: " + catalog_path);
 }
 
-Mag18CatalogV2::~Mag18CatalogV2() = default;
+Mag18V2Access::~Mag18V2Access() = default;
 
-bool Mag18CatalogV2::open(const std::string& catalog_path) {
+bool Mag18V2Access::open(const std::string& catalog_path) {
     store_ = Mag18V2Store::opened(catalog_path, header_);
     return store_ != nullptr;
 }
 
-void Mag18CatalogV2::close() { store_.reset(); }
+void Mag18V2Access::close() { store_.reset(); }
 
-std::optional<Mag18RecordV2> Mag18CatalogV2::getExtendedRecord(
+std::optional<Mag18RecordV2> Mag18V2Access::getExtendedRecord(
     uint64_t source_id) {
     if (!store_) return std::nullopt;
     return store_->record_of(source_id);

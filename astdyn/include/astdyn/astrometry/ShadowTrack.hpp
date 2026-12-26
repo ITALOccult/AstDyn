@@ -61,10 +61,30 @@ struct MeridianCrossing {
     double hours = 0.0;
 };
 
-/// Geometry of one event on the ground.
-class ShadowTrack {
+/** @brief Motion of the shadow axis and of a site on the fundamental plane. */
+class ShadowAxisMotion {
 public:
-    explicit ShadowTrack(const BesselianElements& elements);
+    explicit ShadowAxisMotion(const BesselianElements& elements);
+
+protected:
+    [[nodiscard]] time::EpochUTC epoch_at(double hours) const;
+    /// Shadow axis on the fundamental plane of date [km].
+    [[nodiscard]] Eigen::Vector2d axis_km(double hours) const;
+    /// Unit vector to the left of the shadow motion, on the same plane.
+    [[nodiscard]] Eigen::Vector2d left_of_motion(double hours) const;
+    /// Site relative to the shadow axis, on the plane of date [km].
+    [[nodiscard]] Eigen::Vector2d site_offset_km(const Site& site,
+                                                 double hours) const;
+
+    BesselianElements elements_;
+    Eigen::Vector3d star_icrf_;      ///< apparent direction, GCRF axes
+    Eigen::Matrix2d plane_to_date_;  ///< (xi, eta) of J2000 to of date
+};
+
+/// Geometry of one event on the ground.
+class ShadowTrack : public ShadowAxisMotion {
+public:
+    using ShadowAxisMotion::ShadowAxisMotion;
 
     /// Place of @p line at @p hours from the reference; nothing off the Earth.
     [[nodiscard]] std::optional<Site> ground_point(const TrackLine& line,
@@ -80,22 +100,10 @@ public:
     [[nodiscard]] SitePass site_pass(const Site& site) const;
 
 private:
-    [[nodiscard]] time::EpochUTC epoch_at(double hours) const;
-    /// Shadow axis on the fundamental plane of date [km].
-    [[nodiscard]] Eigen::Vector2d axis_km(double hours) const;
-    /// Unit vector to the left of the shadow motion, on the same plane.
-    [[nodiscard]] Eigen::Vector2d left_of_motion(double hours) const;
-    /// Site relative to the shadow axis, on the plane of date [km].
-    [[nodiscard]] Eigen::Vector2d site_offset_km(const Site& site,
-                                                 double hours) const;
     /// Longitude of @p line minus @p longitude, in (-180, 180] degrees.
     [[nodiscard]] std::optional<double> longitude_gap_deg(const TrackLine& line,
                                                           Angle longitude,
                                                           double hours) const;
-
-    BesselianElements elements_;
-    Eigen::Vector3d star_icrf_;      ///< apparent direction, GCRF axes
-    Eigen::Matrix2d plane_to_date_;  ///< (xi, eta) of J2000 to of date
 };
 
 }  // namespace astdyn::astrometry::shadow_track

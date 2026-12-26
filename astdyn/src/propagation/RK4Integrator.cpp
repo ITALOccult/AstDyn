@@ -12,7 +12,7 @@
 
 namespace astdyn::propagation {
 
-RK4Integrator::RK4Integrator(double step_size) : h_(step_size) {
+RK4Configuration::RK4Configuration(double step_size) : h_(step_size) {
     if (h_ <= 0.0) {
         throw std::invalid_argument("Step size must be positive");
     }
@@ -25,9 +25,9 @@ Eigen::VectorXd RK4Integrator::step(const DerivativeFunction& f, double t,
         f(t + rk4::HALF_STEP * h, y + rk4::HALF_STEP * h * k1);
     const Eigen::VectorXd k3 =
         f(t + rk4::HALF_STEP * h, y + rk4::HALF_STEP * h * k2);
-    const Eigen::VectorXd k4 = f(t + h, y + h * k3);
     stats_.num_function_evals += RK4_EVALUATIONS_PER_STEP;
-    return y + (h / rk4::WEIGHT_DIVISOR) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+    return y + (h / rk4::WEIGHT_DIVISOR) *
+                   (k1 + 2.0 * k2 + 2.0 * k3 + f(t + h, y + h * k3));
 }
 
 void RK4Integrator::advance(const DerivativeFunction& f,

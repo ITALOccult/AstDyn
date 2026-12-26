@@ -14,7 +14,7 @@
 
 namespace astdyn::propagation {
 
-AASIntegrator::AASIntegrator(double precision, std::vector<double> gms)
+AASConfiguration::AASConfiguration(double precision, std::vector<double> gms)
     : settings_{precision,
                 AAS_DEFAULT_ORDER,
                 0.0,
@@ -22,7 +22,7 @@ AASIntegrator::AASIntegrator(double precision, std::vector<double> gms)
                 {gms, gms.size(), 0.0, SUN_EQUATORIAL_RADIUS_AU},
                 false} {}
 
-void AASIntegrator::set_order(int order) {
+void AASConfiguration::set_order(int order) {
     if (order != aas::ORDER_FOUR && order != aas::ORDER_SIX)
         throw std::invalid_argument("AASIntegrator: order must be 4 or 6");
     settings_.order = order;

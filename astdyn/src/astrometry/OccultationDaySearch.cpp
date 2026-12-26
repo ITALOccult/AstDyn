@@ -62,14 +62,13 @@ std::optional<DaySegment> fit_day(const OccultationSearchRequest& request,
 void append_day(std::vector<OccultationCandidate>& found, const DaySegment& day,
                 const OccultationSearchRequest& request,
                 const AstDynEngine& engine) {
-    const auto& config = request.config;
     const auto stars = catalog::find_stars_near_segment(
         catalog::GaiaDR3Catalog::instance(), day.segment,
-        occultation::search_cone(day.segment, day.jd_mid, config,
+        occultation::search_cone(day.segment, day.jd_mid, request.config,
                                  occultation::SEARCH_RADIUS_MARGIN),
-        config.max_mag_star);
+        request.config.max_mag_star);
     const occultation::CandidateSearch search{
-        config, engine, request.start.jd(), request.end.jd(), 0.0};
+        request.config, engine, request.start.jd(), request.end.jd(), 0.0};
     for (const auto& star : stars) {
         occultation::append_candidates(found, day.segment, star, search);
         occultation::name_unnamed(found, request.asteroid_id);

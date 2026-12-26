@@ -32,7 +32,7 @@ class OfflineModeRestorer {
 public:
     OfflineModeRestorer() : was_offline_(io::is_offline_mode()) {}
     ~OfflineModeRestorer() {
-        io::set_offline_mode(was_offline_);
+        io::set_offline_mode(astdyn::core::Switch{was_offline_});
         time::load_dut1_data("");
     }
 

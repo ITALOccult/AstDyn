@@ -8,6 +8,7 @@
 #include "astdyn/star/StarAnalysisConstants.hpp"
 
 #include "OccultationGeometry.hpp"
+#include "astdyn/math/CosSin.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -97,12 +98,13 @@ FrameOffsetArcsec gaia_frame_offset(const BrightStar& star,
     if (star.g_mag >= GAIA_FRAME_FAINT_LIMIT_MAG || star.g_mag < 0.0)
         return {0.0, 0.0};
     const auto& w = frame_spin(star.g_mag);
-    const double sd = std::sin(star.dec_rad), cd = std::cos(star.dec_rad);
-    const double sa = std::sin(star.ra_rad), ca = std::cos(star.ra_rad);
-    const double a =
-        (-sd * ca * w.omega_x - sd * sa * w.omega_y + cd * w.omega_z) /
-        MICRO_PER_MILLI;
-    const double b = (sa * w.omega_x - ca * w.omega_y) / MICRO_PER_MILLI;
+    const auto dec = math::cos_sin(star.dec_rad);
+    const auto ra = math::cos_sin(star.ra_rad);
+    const double a = (-dec.sin * ra.cos * w.omega_x -
+                      dec.sin * ra.sin * w.omega_y + dec.cos * w.omega_z) /
+                     MICRO_PER_MILLI;
+    const double b =
+        (ra.sin * w.omega_x - ra.cos * w.omega_y) / MICRO_PER_MILLI;
     return {-years_since_2016 * a / MICRO_PER_MILLI,
             -years_since_2016 * b / MICRO_PER_MILLI};
 }

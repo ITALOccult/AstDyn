@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
+#include <array>
 
 namespace astdyn::astrometry::stations {
 
@@ -64,6 +65,19 @@ std::vector<double> sorted_edges_km(const std::vector<Scenario>& scenarios) {
     return edges_km;
 }
 
+/// Adds to @p differences the gain of a station at every offset that sees
+/// the primary, the satellite or both in @p scenario.
+void add_gains(std::vector<double>& differences, const Scenario& scenario,
+               const ChordCountTable& table, const OffsetGrid& grid) {
+    const auto primary = candidates_inside(scenario.primary, grid);
+    const auto satellite = candidates_inside(scenario.satellite, grid);
+    const std::array<double, 2> alone{table.gain({1, 0}), table.gain({0, 1})};
+    add_over(differences, primary, alone[0]);
+    add_over(differences, satellite, alone[1]);
+    add_over(differences, intersection(primary, satellite),
+             table.gain({1, 1}) - alone[0] - alone[1]);
+}
+
 }  // namespace
 
 bool is_clear_of(const std::vector<Station>& stations, double offset_km,
@@ -113,17 +127,8 @@ std::vector<double> StationSearch::gain_by_offset(
     const std::vector<Station>& stations) const {
     const auto tables = chord_tables(scenarios_, stations, options_.goal);
     std::vector<double> differences(grid_.count + 1, 0.0);
-    for (std::size_t i = 0; i < tables.size(); ++i) {
-        const auto primary = candidates_inside(scenarios_[i].primary, grid_);
-        const auto satellite =
-            candidates_inside(scenarios_[i].satellite, grid_);
-        const double primary_gain = tables[i].gain({1, 0});
-        const double satellite_gain = tables[i].gain({0, 1});
-        add_over(differences, primary, primary_gain);
-        add_over(differences, satellite, satellite_gain);
-        add_over(differences, intersection(primary, satellite),
-                 tables[i].gain({1, 1}) - primary_gain - satellite_gain);
-    }
+    for (std::size_t i = 0; i < tables.size(); ++i)
+        add_gains(differences, scenarios_[i], tables[i], grid_);
     std::partial_sum(differences.begin(), differences.end(),
                      differences.begin());
     return differences;
@@ -135,12 +140,12 @@ std::optional<double> StationSearch::best_offset_km(
     std::optional<double> best_km;
     double best_gain = MINIMUM_GAIN;
     for (std::size_t i = 0; i < grid_.count; ++i) {
-        const double offset_km = grid_.offset_km(i);
         if (gains[i] <= best_gain) continue;
-        if (!is_clear_of(stations, offset_km, options_.minimum_separation_km))
+        if (!is_clear_of(stations, grid_.offset_km(i),
+                         options_.minimum_separation_km))
             continue;
         best_gain = gains[i];
-        best_km = offset_km;
+        best_km = grid_.offset_km(i);
     }
     return best_km;
 }

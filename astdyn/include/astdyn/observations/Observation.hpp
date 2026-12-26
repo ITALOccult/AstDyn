@@ -42,13 +42,8 @@ enum class ObservationType {
     ROVING_OBSERVER     ///< Roving observer (mobile telescope)
 };
 
-/**
- * @brief Optical astrometric observation
- *
- * Standard format for optical positional observations.
- * Coordinates can be equatorial (RA/Dec) or horizontal (Az/El).
- */
-struct OpticalObservation {
+/// Object, station, time and place of an optical observation.
+struct ObservedPlaceAndTime {
     // Identification
     std::string
         object_designation;  ///< Object designation (provisional, number, etc.)
@@ -56,27 +51,40 @@ struct OpticalObservation {
         observatory_code;  ///< MPC observatory code (e.g., "568" = Mauna Kea)
 
     // Time
-    time::EpochUTC time;  ///< Time of observation (UTC)
+    time::EpochUTC time =
+        time::EpochUTC::from_mjd(0.0);  ///< Time of observation (UTC)
 
     // Astrometry
     astrometry::RightAscension ra;  ///< Right Ascension
     astrometry::Declination dec;    ///< Declination
-    astrometry::Angle sigma_ra;     ///< RA uncertainty, σ_α*cos(δ)
-    astrometry::Angle sigma_dec;    ///< Dec uncertainty
+};
+
+/// Sigmas and brightness of an optical observation.
+struct ObservationErrors {
+    astrometry::Angle sigma_ra = astrometry::Angle::from_arcsec(
+        DEFAULT_SIGMA_ARCSEC);  ///< RA uncertainty, σ_α*cos(δ)
+    astrometry::Angle sigma_dec = astrometry::Angle::from_arcsec(
+        DEFAULT_SIGMA_ARCSEC);  ///< Dec uncertainty
 
     // Photometry (optional)
     std::optional<double> magnitude;  ///< Apparent magnitude
     std::optional<char> mag_band;     ///< Magnitude band (V, R, etc.)
+};
 
+/// Catalogue, MPC notes and flags.
+struct ObservationNotes {
     // Metadata
-    CatalogCode catalog;  ///< Star catalog used
+    CatalogCode catalog = CatalogCode::UNKNOWN;  ///< Star catalog used
     std::string note1;    ///< MPC note1 field (discovery, etc.)
     std::string note2;    ///< MPC note2 field (program code)
 
     // Quality flags
-    bool is_discovery;  ///< Discovery observation flag
-    bool is_offset;     ///< Offset observation (from nearby reference)
+    bool is_discovery = false;  ///< Discovery observation flag
+    bool is_offset = false;     ///< Offset observation (from nearby reference)
+};
 
+/// Observer in space, full covariance, AstDyS selection.
+struct ObservationDetails {
     /// Geocentric position, GCRF, of a space-based observer (TESS, WISE, ...)
     /// or of a roving one (codes 247 and 270). Absent for the stations with
     /// coordinates in the MPC catalogue.
@@ -94,7 +102,10 @@ struct OpticalObservation {
     /// Astrometry selection flag of an OrbFit .rwo line (column "A": true =
     /// used by AstDyS's own fit, false = rejected). Absent for other formats.
     std::optional<bool> astdys_selected;
+};
 
+/// Groups of observations with shared errors (-1: none).
+struct ObservationGroups {
     /// Block of the group weighting whose errors share one variance
     /// (DifferentialCorrectorSettings::block_variances); -1: none.
     int correlation_block = -1;
@@ -105,7 +116,19 @@ struct OpticalObservation {
     /// Group left out together in the jackknife covariance (station and
     /// year, TESS by sector); -1: always kept.
     int jackknife_group = -1;
+};
 
+/**
+ * @brief Optical astrometric observation
+ *
+ * Standard format for optical positional observations.
+ * Coordinates can be equatorial (RA/Dec) or horizontal (Az/El).
+ */
+struct OpticalObservation : ObservedPlaceAndTime,
+                            ObservationErrors,
+                            ObservationNotes,
+                            ObservationDetails,
+                            ObservationGroups {
     /// MPC letter of the star catalogue of the reduction (' ': unknown).
     char catalog_letter = ' ';
     /// Catalogue bias already subtracted (FCCT14 from the .rwo), in
@@ -116,23 +139,11 @@ struct OpticalObservation {
     /**
      * @brief Default constructor
      */
-    OpticalObservation()
-        : time(time::EpochUTC::from_mjd(0.0)),
-          ra(),
-          dec(),
-          sigma_ra(astrometry::Angle::from_arcsec(DEFAULT_SIGMA_ARCSEC)),
-          sigma_dec(astrometry::Angle::from_arcsec(DEFAULT_SIGMA_ARCSEC)),
-          catalog(CatalogCode::UNKNOWN),
-          is_discovery(false),
-          is_offset(false) {}
+    OpticalObservation() = default;
 };
 
-/**
- * @brief Radar observation
- *
- * Range and/or Doppler measurements from radar facilities.
- */
-struct RadarObservation {
+/// Object, stations, time and kind of a radar measurement.
+struct RadarSetup {
     // Identification
     std::string object_designation;
     std::string
@@ -140,35 +151,65 @@ struct RadarObservation {
     std::string receiver_code;  ///< Receiving station (can differ from TX)
 
     // Time
-    time::EpochUTC time;  ///< Time of observation
+    time::EpochUTC time =
+        time::EpochUTC::from_mjd(0.0);  ///< Time of observation
 
     // Measurement type
-    ObservationType type;  ///< RADAR_RANGE, RADAR_DOPPLER, or RADAR_RANGE_RATE
+    ObservationType type =
+        ObservationType::RADAR_RANGE;  ///< RADAR_RANGE, RADAR_DOPPLER, or
+                                       ///< RADAR_RANGE_RATE
+};
 
+/// Range of a radar measurement.
+struct RadarRange {
     // Range measurement
     std::optional<physics::Distance>
         range;  ///< Range [m] (round-trip time / 2c)
     std::optional<physics::Distance> sigma_range;  ///< Range uncertainty [m]
+};
 
+/// Doppler shift of a radar measurement.
+struct RadarDoppler {
     // Doppler measurement
     std::optional<double> doppler;        ///< Doppler shift [Hz]
     std::optional<double> sigma_doppler;  ///< Doppler uncertainty [Hz]
+};
 
+/**
+ * @brief Radar observation
+ *
+ * Range and/or Doppler measurements from radar facilities.
+ */
+struct RadarObservation : RadarSetup, RadarRange, RadarDoppler {
     // Range-rate measurement
     std::optional<physics::Velocity> range_rate;  ///< Range rate [m/s]
     std::optional<physics::Velocity>
         sigma_range_rate;  ///< Range rate uncertainty [m/s]
 
     // Frequency
-    double frequency_mhz;  ///< Radar frequency [MHz]
+    double frequency_mhz = 0.0;  ///< Radar frequency [MHz]
 
     /**
      * @brief Default constructor
      */
-    RadarObservation()
-        : time(time::EpochUTC::from_mjd(0.0)),
-          type(ObservationType::RADAR_RANGE),
-          frequency_mhz(0.0) {}
+    RadarObservation() = default;
+};
+
+/// Object, station, time and magnitude.
+struct PhotometricMeasurement {
+    // Identification
+    std::string object_designation;
+    std::string observatory_code;
+
+    // Time
+    time::EpochUTC time =
+        time::EpochUTC::from_mjd(0.0);  ///< Time of observation
+
+    // Photometry
+    double magnitude = 0.0;  ///< Apparent magnitude
+    double sigma_magnitude =
+        DEFAULT_SIGMA_MAGNITUDE;  ///< Magnitude uncertainty
+    char band = 'V';              ///< Photometric band (U, B, V, R, I, etc.)
 };
 
 /**
@@ -176,19 +217,7 @@ struct RadarObservation {
  *
  * Brightness measurement without positional information.
  */
-struct PhotometricObservation {
-    // Identification
-    std::string object_designation;
-    std::string observatory_code;
-
-    // Time
-    time::EpochUTC time;  ///< Time of observation
-
-    // Photometry
-    double magnitude;        ///< Apparent magnitude
-    double sigma_magnitude;  ///< Magnitude uncertainty
-    char band;               ///< Photometric band (U, B, V, R, I, etc.)
-
+struct PhotometricObservation : PhotometricMeasurement {
     // Phase information (for lightcurve analysis)
     std::optional<double> phase_angle;            ///< Phase angle [degrees]
     std::optional<double> heliocentric_distance;  ///< r [m]
@@ -197,11 +226,29 @@ struct PhotometricObservation {
     /**
      * @brief Default constructor
      */
-    PhotometricObservation()
-        : time(time::EpochUTC::from_mjd(0.0)),
-          magnitude(0.0),
-          sigma_magnitude(DEFAULT_SIGMA_MAGNITUDE),
-          band('V') {}
+    PhotometricObservation() = default;
+};
+
+/// Object and place of the observer of an occultation.
+struct OccultationObserver {
+    // Identification
+    std::string object_designation;
+    std::string observer_name;
+
+    // Location (can be mobile)
+    double longitude = 0.0;  ///< Observer longitude [radians]
+    double latitude = 0.0;   ///< Observer latitude [radians]
+    double altitude = 0.0;   ///< Observer altitude [m]
+};
+
+/// Times of an occultation.
+struct OccultationTiming {
+    // Timing
+    time::EpochUTC time_start =
+        time::EpochUTC::from_mjd(0.0);  ///< Immersion time
+    time::EpochUTC time_end = time::EpochUTC::from_mjd(0.0);  ///< Emersion time
+    double sigma_time =
+        DEFAULT_SIGMA_TIMING_S;  ///< Timing uncertainty [seconds]
 };
 
 /**
@@ -209,21 +256,7 @@ struct PhotometricObservation {
  *
  * Timing of stellar occultation events.
  */
-struct OccultationObservation {
-    // Identification
-    std::string object_designation;
-    std::string observer_name;
-
-    // Location (can be mobile)
-    double longitude;  ///< Observer longitude [radians]
-    double latitude;   ///< Observer latitude [radians]
-    double altitude;   ///< Observer altitude [m]
-
-    // Timing
-    time::EpochUTC time_start;  ///< Immersion time
-    time::EpochUTC time_end;    ///< Emersion time
-    double sigma_time;          ///< Timing uncertainty [seconds]
-
+struct OccultationObservation : OccultationObserver, OccultationTiming {
     // Star information
     std::string star_designation;
     astrometry::RightAscension star_ra;  ///< Star RA
@@ -232,15 +265,7 @@ struct OccultationObservation {
     /**
      * @brief Default constructor
      */
-    OccultationObservation()
-        : longitude(0.0),
-          latitude(0.0),
-          altitude(0.0),
-          time_start(time::EpochUTC::from_mjd(0.0)),
-          time_end(time::EpochUTC::from_mjd(0.0)),
-          sigma_time(DEFAULT_SIGMA_TIMING_S),
-          star_ra(),
-          star_dec() {}
+    OccultationObservation() = default;
 };
 
 /**

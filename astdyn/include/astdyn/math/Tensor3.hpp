@@ -18,16 +18,10 @@
 
 namespace astdyn::math {
 
-/**
- * @brief Fully symmetric rank-3 spatial tensor T_ijk (i,j,k in {0,1,2}).
- *
- * Stored slice-wise: slice(i)(j,k) = T_ijk.  The bilinear contraction
- * T_ijk B_ja B_kb (used by the STT Kick source) is a per-slice
- * congruence B^T slice(i) B and is provided directly.
- */
-class Tensor3 {
+/** @brief The three matrices of the tensor and access to them. */
+class Tensor3Slices {
 public:
-    Tensor3() { setZero(); }
+    Tensor3Slices() { setZero(); }
 
     void setZero() {
         for (auto& s : slices_) s.setZero();
@@ -38,6 +32,22 @@ public:
 
     const astdyn::Matrix3d& slice(int i) const { return slices_[i]; }
     astdyn::Matrix3d& slice(int i) { return slices_[i]; }
+
+protected:
+    std::array<astdyn::Matrix3d, SPACE_DIMENSIONS>
+        slices_;  ///< slice(i)(j,k) = T_ijk
+};
+
+/**
+ * @brief Fully symmetric rank-3 spatial tensor T_ijk (i,j,k in {0,1,2}).
+ *
+ * Stored slice-wise: slice(i)(j,k) = T_ijk.  The bilinear contraction
+ * T_ijk B_ja B_kb (used by the STT Kick source) is a per-slice
+ * congruence B^T slice(i) B and is provided directly.
+ */
+class Tensor3 : public Tensor3Slices {
+public:
+    using Tensor3Slices::Tensor3Slices;
 
     Tensor3& operator+=(const Tensor3& o) {
         for (int i = 0; i < SPACE_DIMENSIONS; ++i) slices_[i] += o.slices_[i];
@@ -59,10 +69,6 @@ public:
         int i, const Eigen::Matrix<double, SPACE_DIMENSIONS, N>& B) const {
         return B.transpose() * slices_[i] * B;
     }
-
-private:
-    std::array<astdyn::Matrix3d, SPACE_DIMENSIONS>
-        slices_;  ///< slice(i)(j,k) = T_ijk
 };
 
 /**

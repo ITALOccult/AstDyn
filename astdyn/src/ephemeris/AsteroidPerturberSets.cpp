@@ -40,8 +40,13 @@ std::vector<AsteroidData> to_asteroids(
 /// A DE441 body without tabulated elements: only an SPK can place it.
 AsteroidData spk_only(const de441::PerturberRecord& record) {
     AsteroidData asteroid = to_asteroid_data(
-        {record.number, record.name, record.gm_km3_s2, 0.0, 0.0, 0.0, 0.0, 0.0,
-         0.0, perturber_tables::SPK_ONLY_EPOCH_MJD, 0.0, record.spice_id});
+        {{record.number, record.name, record.gm_km3_s2, 0.0, 0.0, 0.0},
+         0.0,
+         0.0,
+         0.0,
+         perturber_tables::SPK_ONLY_EPOCH_MJD,
+         0.0,
+         record.spice_id});
     asteroid.has_analytic_elements = false;
     return asteroid;
 }

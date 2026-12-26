@@ -60,29 +60,28 @@ private:
         if (is_variational_from_field_ && target_.walk.phi.size() > 0)
             return kick_with_field_matrix(h);
         Walk& walk = target_.walk;
-        const auto n3 = static_cast<Eigen::Index>(n_bodies_ * D);
-        const Eigen::VectorXd force_start =
-            target_.f(stage_time_, join_state(walk.q, walk.p, n_bodies_))
-                .tail(n3);
-        const Eigen::VectorXd p_mid = walk.p + KICK_MIDPOINT * h * force_start;
-        const Eigen::VectorXd force =
-            target_.f(stage_time_, join_state(walk.q, p_mid, n_bodies_))
-                .tail(n3);
+        const Eigen::VectorXd p_mid =
+            walk.p + KICK_MIDPOINT * h * force_with(walk.p);
+        const Eigen::VectorXd force = force_with(p_mid);
         target_.stats.num_function_evals++;
         compensated_add(walk.p, target_.compensation.p, force * h);
         if (walk.phi.size() > 0) kick_matrix(h);
         target_.stats.num_function_evals++;
     }
 
+    /// Force at the positions of the walk and velocities @p p.
+    Eigen::VectorXd force_with(const Eigen::VectorXd& p) const {
+        return target_.f(stage_time_, join_state(target_.walk.q, p, n_bodies_))
+            .tail(static_cast<Eigen::Index>(n_bodies_ * D));
+    }
+
     void kick_matrix(double h) {
         Walk& walk = target_.walk;
-        const std::size_t n3 = n_bodies_ * D;
-        const std::size_t n6 = n_bodies_ * STATE_SIZE;
         for (std::size_t i = 0; i < n_bodies_; ++i) {
             const Eigen::Matrix3d jf =
                 primary_hessian(walk.q.segment<D>(i * D), gm_primary_);
-            walk.phi.block(n3 + i * D, 0, D, n6) +=
-                h * jf * walk.phi.block(i * D, 0, D, n6);
+            walk.phi.block((n_bodies_ + i) * D, 0, D, walk.phi.cols()) +=
+                h * jf * walk.phi.block(i * D, 0, D, walk.phi.cols());
         }
     }
 

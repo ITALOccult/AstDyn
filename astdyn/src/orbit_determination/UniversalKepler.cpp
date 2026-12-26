@@ -68,8 +68,8 @@ double universal_anomaly(const KeplerStart& start, const UniversalOrbit& orbit,
     double chi = first_guess(start, orbit, dt_days);
     for (int iter = 0; iter < KEPLER_MAX_ITERATIONS; ++iter) {
         double r_mag = radius_at(orbit, chi);
-        double t_pred = time_at(orbit, chi);
-        double dchi = (dt_days - t_pred) * std::sqrt(orbit.mu) / r_mag;
+        double dchi =
+            (dt_days - time_at(orbit, chi)) * std::sqrt(orbit.mu) / r_mag;
         chi += dchi;
         if (std::abs(dchi) < KEPLER_TOLERANCE) break;
     }
@@ -102,11 +102,12 @@ std::optional<Eigen::Vector3d> kepler_position(const KeplerStart& start,
     const UniversalOrbit orbit = universal_orbit(start, mu);
     const double chi = universal_anomaly(start, orbit, dt_days);
     double psi = chi * chi * orbit.alpha;
-    double c = stumpff_c(psi), s = stumpff_s(psi);
     if (radius_at(orbit, chi) < MIN_RADIUS_AU) return std::nullopt;
-    double f = 1.0 - chi * chi * c / orbit.r0_mag;
-    double g = dt_days - chi * chi * chi * s / std::sqrt(mu);
-    return Eigen::Vector3d(f * start.position_au + g * start.velocity_au_d);
+    const double f = 1.0 - chi * chi * stumpff_c(psi) / orbit.r0_mag;
+    return Eigen::Vector3d(
+        f * start.position_au +
+        (dt_days - chi * chi * chi * stumpff_s(psi) / std::sqrt(mu)) *
+            start.velocity_au_d);
 }
 
 }  // namespace astdyn::orbit_determination::gooding_iod

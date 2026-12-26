@@ -11,7 +11,7 @@
 
 namespace astdyn::propagation {
 
-ForceField::HeliocentricState ForceField::heliocentric_state(
+ForceField::HeliocentricState NonGravitationalTerms::heliocentric_state(
     time::EpochTDB t, const Eigen::Vector3d& pos_au,
     const Eigen::Vector3d& vel_au_d) const {
     HeliocentricState helio{pos_au, vel_au_d};
@@ -33,7 +33,7 @@ ForceField::HeliocentricState ForceField::heliocentric_state(
 
 // g(r) of the JPL non-gravitational model (Marsden et al. 1973; Horizons
 // manual): ALN (r/R0)^-NM (1 + (r/R0)^NN)^-NK.
-double ForceField::nongrav_g(double dist_au) const {
+double NonGravitationalTerms::nongrav_g(double dist_au) const {
     const double scaled = dist_au / settings_.nongrav_r0_au;
     return settings_.nongrav_aln * std::pow(scaled, -settings_.nongrav_nm) *
            std::pow(1.0 + std::pow(scaled, settings_.nongrav_nn),
@@ -42,7 +42,7 @@ double ForceField::nongrav_g(double dist_au) const {
 
 // a = g(r) (A1 r_hat + A2 t_hat + A3 n_hat), r and v heliocentric; t_hat lies
 // in the orbital plane, perpendicular to r_hat, on the side of the motion.
-Eigen::Vector3d ForceField::yarkovsky_acceleration(
+Eigen::Vector3d NonGravitationalTerms::yarkovsky_acceleration(
     const HeliocentricState& helio) const {
     const double dist_au = helio.pos_au.norm();
     const Eigen::Vector3d radial_dir = helio.pos_au / dist_au;
@@ -56,7 +56,7 @@ Eigen::Vector3d ForceField::yarkovsky_acceleration(
 
 // Radial push away from the Sun: Cr (A/m) P(1 AU) (1 AU / r)^2, converted from
 // m/s^2 to AU/day^2.
-Eigen::Vector3d ForceField::radiation_pressure_acceleration(
+Eigen::Vector3d NonGravitationalTerms::radiation_pressure_acceleration(
     const HeliocentricState& helio) const {
     const double dist_au = helio.pos_au.norm();
     const double accel_1au_m_s2 = settings_.srp_reflectivity_coefficient *

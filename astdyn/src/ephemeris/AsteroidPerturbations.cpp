@@ -55,9 +55,7 @@ void add_perturber_pull(Eigen::Vector3d& total_acc_au_d2,
     Eigen::Vector3d delta = perturber_au - target_au;
     double d_norm = delta.norm();
     if (d_norm < MIN_PERTURBER_DISTANCE_AU) return;
-    double d_norm2 = d_norm * d_norm;
-    double d3 = d_norm2 * d_norm;
-    total_acc_au_d2 += gm_au_d2 * delta / d3;
+    total_acc_au_d2 += gm_au_d2 * delta / (d_norm * d_norm * d_norm);
     double r_ast = perturber_au.norm();
     total_acc_au_d2 -= gm_au_d2 * perturber_au / (r_ast * r_ast * r_ast);
 }
@@ -80,23 +78,23 @@ AsteroidPerturbations::AsteroidPerturbations() = default;
 
 AsteroidPerturbations::~AsteroidPerturbations() = default;
 
-void AsteroidPerturbations::loadDefault30Asteroids() {
+void AsteroidSet::loadDefault30Asteroids() {
     asteroids_ = perturber_sets::default_30();
     enabled_flags_.assign(asteroids_.size(), true);
 }
 
-void AsteroidPerturbations::loadAstDynDefaultSet() {
+void AsteroidSet::loadAstDynDefaultSet() {
     asteroids_ = perturber_sets::astdyn_default_set();
     enabled_flags_.assign(asteroids_.size(), true);
 }
 
-void AsteroidPerturbations::loadSelection(int most_massive_count,
-                                          const std::vector<int>& numbers) {
+void AsteroidSet::loadSelection(int most_massive_count,
+                                const std::vector<int>& numbers) {
     asteroids_ = perturber_sets::de441_selection(most_massive_count, numbers);
     enabled_flags_.assign(asteroids_.size(), true);
 }
 
-int AsteroidPerturbations::dropBodiesWithoutPositions() {
+int AsteroidPositions::dropBodiesWithoutPositions() {
     std::vector<int> spk_ids;
     if (spk_reader_) spk_ids = spk_reader_->getAvailableIDs();
     const auto has_spk = [&](const AsteroidData& a) {
@@ -117,7 +115,7 @@ int AsteroidPerturbations::dropBodiesWithoutPositions() {
     return dropped;
 }
 
-void AsteroidPerturbations::loadSPK(const std::string& filename) {
+void AsteroidPositions::loadSPK(const std::string& filename) {
     try {
         spk_reader_ = std::make_unique<io::SPKReader>(filename);
     } catch (const std::exception& e) {
@@ -127,8 +125,8 @@ void AsteroidPerturbations::loadSPK(const std::string& filename) {
 }
 
 math::Vector3<core::ECLIPJ2000, physics::Distance>
-AsteroidPerturbations::getPosition(const AsteroidData& asteroid,
-                                   time::EpochTDB t) const {
+AsteroidPositions::getPosition(const AsteroidData& asteroid,
+                               time::EpochTDB t) const {
     // SPK by NAIF id, then by plain number for kernels that use it, then the
     // two-body elements.
     if (spk_reader_) {
@@ -138,7 +136,7 @@ AsteroidPerturbations::getPosition(const AsteroidData& asteroid,
     return two_body_position(asteroid, t);
 }
 
-void AsteroidPerturbations::refreshPositionCache(double mjd) const {
+void AsteroidPositions::refreshPositionCache(double mjd) const {
     const bool is_stale =
         std::abs(mjd - last_mjd_cached_) > SAME_EPOCH_TOLERANCE_DAYS ||
         pos_cache_ecl_au_.size() != asteroids_.size();
@@ -156,13 +154,13 @@ void AsteroidPerturbations::refreshPositionCache(double mjd) const {
 
 Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
     const Eigen::Vector3d& pos_au, double mjd,
-    const Eigen::Vector3d& /*sun_pos_bary_au*/, bool in_ecliptic) const {
+    const Eigen::Vector3d& /*sun_pos_bary_au*/, PerturbationFrame frame) const {
     Eigen::Vector3d total_acc_au_d2 = Eigen::Vector3d::Zero();
     refreshPositionCache(mjd);
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (!enabled_flags_[i]) continue;
         Eigen::Vector3d ast_pos_frame_au = pos_cache_ecl_au_[i];
-        if (!in_ecliptic) {
+        if (frame == PerturbationFrame::EQUATORIAL) {
             ast_pos_frame_au =
                 coordinates::ReferenceFrame::ecliptic_to_j2000() *
                 ast_pos_frame_au;
@@ -174,13 +172,13 @@ Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
 }
 
 Eigen::Matrix3d AsteroidPerturbations::perturbationGradientRaw(
-    const Eigen::Vector3d& pos_au, double mjd, bool in_ecliptic) const {
+    const Eigen::Vector3d& pos_au, double mjd, PerturbationFrame frame) const {
     Eigen::Matrix3d gradient = Eigen::Matrix3d::Zero();
     refreshPositionCache(mjd);
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (!enabled_flags_[i]) continue;
         Eigen::Vector3d ast_pos_frame_au = pos_cache_ecl_au_[i];
-        if (!in_ecliptic)
+        if (frame == PerturbationFrame::EQUATORIAL)
             ast_pos_frame_au =
                 coordinates::ReferenceFrame::ecliptic_to_j2000() *
                 ast_pos_frame_au;
@@ -190,16 +188,38 @@ Eigen::Matrix3d AsteroidPerturbations::perturbationGradientRaw(
     return gradient;
 }
 
-void AsteroidPerturbations::setAsteroidEnabled(int number, bool enabled) {
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
+    const Eigen::Vector3d& pos_au, double mjd,
+    const Eigen::Vector3d& sun_pos_bary_au, bool in_ecliptic) const {
+    return computePerturbationRaw(pos_au, mjd, sun_pos_bary_au,
+                                  in_ecliptic ? PerturbationFrame::ECLIPTIC
+                                              : PerturbationFrame::EQUATORIAL);
+}
+
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+Eigen::Matrix3d AsteroidPerturbations::perturbationGradientRaw(
+    const Eigen::Vector3d& pos_au, double mjd, bool in_ecliptic) const {
+    return perturbationGradientRaw(pos_au, mjd,
+                                   in_ecliptic ? PerturbationFrame::ECLIPTIC
+                                               : PerturbationFrame::EQUATORIAL);
+}
+
+// uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+void AsteroidSet::setAsteroidEnabled(int number, bool enabled) {
+    setAsteroidEnabled(number, core::Switch{enabled});
+}
+
+void AsteroidSet::setAsteroidEnabled(int number, core::Switch state) {
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (asteroids_[i].number == number) {
-            enabled_flags_[i] = enabled;
+            enabled_flags_[i] = core::is_on(state);
             return;
         }
     }
 }
 
-bool AsteroidPerturbations::isAsteroidEnabled(int number) const {
+bool AsteroidSet::isAsteroidEnabled(int number) const {
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (asteroids_[i].number == number) {
             return enabled_flags_[i];

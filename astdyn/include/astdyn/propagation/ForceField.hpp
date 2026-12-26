@@ -122,14 +122,131 @@ public:
     }
 };
 
+/** @brief Settings of the force field and its perturbing bodies. */
+class ForceFieldBodies : public ForceModel {
+public:
+    explicit ForceFieldBodies(
+        const PropagatorSettings& settings,
+        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr);
+
+    const PropagatorSettings& settings() const { return settings_; }
+    /// The asteroid perturbers in use (nullptr when include_asteroids is off).
+    const ephemeris::AsteroidPerturbations* asteroid_perturbations() const {
+        return asteroids_.get();
+    }
+    void update_settings(const PropagatorSettings& s) { settings_ = s; }
+
+protected:
+    PropagatorSettings settings_;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
+    std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
+
+    void load_asteroid_perturbers();
+    void select_asteroid_set();
+    void report_asteroid_perturbers() const;
+};
+
+/** @brief Attraction of the Sun, the planets and the asteroids. */
+class GravityTerms : public ForceFieldBodies {
+public:
+    using ForceFieldBodies::ForceFieldBodies;
+
+protected:
+    Eigen::Vector3d central_acceleration(time::EpochTDB t,
+                                         const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d asteroid_acceleration(time::EpochTDB t,
+                                          const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d n_body_perturbation(time::EpochTDB t,
+                                        const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d planet_term(const force_field::PlanetPosition& planet,
+                                const Eigen::Vector3d& pos_au,
+                                const Eigen::Vector3d& sun_ssb) const;
+    Eigen::Vector3d earth_position_au(time::EpochTDB t) const;
+};
+
+/** @brief Relativistic and oblateness corrections. */
+class SmallGravityTerms : public GravityTerms {
+public:
+    using GravityTerms::GravityTerms;
+
+protected:
+    Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r,
+                                            const Eigen::Vector3d& v) const;
+    Eigen::Vector3d j2_correction(time::EpochTDB t,
+                                  const Eigen::Vector3d& pos_au) const;
+    Eigen::Vector3d sun_j2_acceleration(const Eigen::Vector3d& pos_au) const;
+    void add_earth_j2(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                      Eigen::Vector3d& acc_j2) const;
+};
+
+/** @brief Yarkovsky effect and radiation pressure. */
+class NonGravitationalTerms : public SmallGravityTerms {
+public:
+    using SmallGravityTerms::SmallGravityTerms;
+
+protected:
+    struct HeliocentricState {
+        Eigen::Vector3d pos_au;
+        Eigen::Vector3d vel_au_d;
+    };
+    /// Adds Yarkovsky and radiation pressure, when enabled, to acc.
+    void add_nongravitational(time::EpochTDB t, const Eigen::Vector3d& pos_au,
+                              const Eigen::Vector3d& vel_au_d,
+                              Eigen::Vector3d& acc) const;
+    HeliocentricState heliocentric_state(time::EpochTDB t,
+                                         const Eigen::Vector3d& pos_au,
+                                         const Eigen::Vector3d& vel_au_d) const;
+    double nongrav_g(double dist_au) const;
+    Eigen::Vector3d yarkovsky_acceleration(
+        const HeliocentricState& helio) const;
+    Eigen::Vector3d radiation_pressure_acceleration(
+        const HeliocentricState& helio) const;
+};
+
+/** @brief Partial derivatives of the acceleration. */
+class ForceFieldJacobian : public NonGravitationalTerms {
+public:
+    using NonGravitationalTerms::NonGravitationalTerms;
+
+    /**
+     * @brief Jacobian of total_acceleration(), term by term with the same
+     *        switches, so that a covariance sees exactly the forces of the
+     *        trajectory.
+     *
+     * Unlike acceleration_gradient() (Kepler, solar J2, planets: what the
+     * state transition tensor was validated with), this one also carries the
+     * asteroid perturbers, relativity (with dA/dv), the Earth's J2 and the
+     * non-gravitational terms.
+     */
+    [[nodiscard]] AccelerationJacobian acceleration_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au,
+        const Eigen::Vector3d& vel_au_d) const;
+
+protected:
+    /// Analytic dA/dr of the central body, the planets and the solar J2.
+    Eigen::Matrix3d gravity_position_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
+    /// Analytic dA/dr of the planets, as n_body_perturbation() sums them.
+    Eigen::Matrix3d planets_position_jacobian(
+        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
+    /// Adds relativity, the Earth's J2 and the non-gravitational terms.
+    void add_small_terms_jacobian(time::EpochTDB t,
+                                  const PhaseSpacePoint& point,
+                                  AccelerationJacobian& jacobian) const;
+    /// dA/dr of the Earth's J2, by central differences.
+    Eigen::Matrix3d earth_j2_jacobian(time::EpochTDB t,
+                                      const Eigen::Vector3d& pos_au) const;
+    /// Yarkovsky and radiation pressure, by central differences.
+    AccelerationJacobian nongravitational_jacobian(
+        time::EpochTDB t, const PhaseSpacePoint& point) const;
+};
+
 /**
  * @brief Standard Force Field aggregator
  */
-class ForceField : public ForceModel {
+class ForceField : public ForceFieldJacobian {
 public:
-    explicit ForceField(
-        const PropagatorSettings& settings,
-        std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem = nullptr);
+    using ForceFieldJacobian::ForceFieldJacobian;
 
     /**
      * @brief Compute total acceleration including all active models
@@ -162,88 +279,6 @@ public:
 
     [[nodiscard]] double gradient_spectral_radius(
         time::EpochTDB t, const Eigen::Vector3d& pos_au) const override;
-
-    /**
-     * @brief Jacobian of total_acceleration(), term by term with the same
-     *        switches, so that a covariance sees exactly the forces of the
-     *        trajectory.
-     *
-     * Unlike acceleration_gradient() (Kepler, solar J2, planets: what the
-     * state transition tensor was validated with), this one also carries the
-     * asteroid perturbers, relativity (with dA/dv), the Earth's J2 and the
-     * non-gravitational terms.
-     */
-    [[nodiscard]] AccelerationJacobian acceleration_jacobian(
-        time::EpochTDB t, const Eigen::Vector3d& pos_au,
-        const Eigen::Vector3d& vel_au_d) const;
-
-    const PropagatorSettings& settings() const { return settings_; }
-    /// The asteroid perturbers in use (nullptr when include_asteroids is off).
-    const ephemeris::AsteroidPerturbations* asteroid_perturbations() const {
-        return asteroids_.get();
-    }
-    void update_settings(const PropagatorSettings& s) { settings_ = s; }
-
-private:
-    PropagatorSettings settings_;
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
-
-    void load_asteroid_perturbers();
-    void select_asteroid_set();
-    void report_asteroid_perturbers() const;
-
-    Eigen::Vector3d central_acceleration(time::EpochTDB t,
-                                         const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d asteroid_acceleration(time::EpochTDB t,
-                                          const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d n_body_perturbation(time::EpochTDB t,
-                                        const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d planet_term(const force_field::PlanetPosition& planet,
-                                const Eigen::Vector3d& pos_au,
-                                const Eigen::Vector3d& sun_ssb) const;
-    Eigen::Vector3d relativistic_correction(const Eigen::Vector3d& r,
-                                            const Eigen::Vector3d& v) const;
-    Eigen::Vector3d j2_correction(time::EpochTDB t,
-                                  const Eigen::Vector3d& pos_au) const;
-    Eigen::Vector3d sun_j2_acceleration(const Eigen::Vector3d& pos_au) const;
-    void add_earth_j2(time::EpochTDB t, const Eigen::Vector3d& pos_au,
-                      Eigen::Vector3d& acc_j2) const;
-    Eigen::Vector3d earth_position_au(time::EpochTDB t) const;
-
-    /// Analytic dA/dr of the central body, the planets and the solar J2.
-    Eigen::Matrix3d gravity_position_jacobian(
-        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
-    /// Analytic dA/dr of the planets, as n_body_perturbation() sums them.
-    Eigen::Matrix3d planets_position_jacobian(
-        time::EpochTDB t, const Eigen::Vector3d& pos_au) const;
-    /// Adds relativity, the Earth's J2 and the non-gravitational terms.
-    void add_small_terms_jacobian(time::EpochTDB t,
-                                  const PhaseSpacePoint& point,
-                                  AccelerationJacobian& jacobian) const;
-    /// dA/dr of the Earth's J2, by central differences.
-    Eigen::Matrix3d earth_j2_jacobian(time::EpochTDB t,
-                                      const Eigen::Vector3d& pos_au) const;
-    /// Yarkovsky and radiation pressure, by central differences.
-    AccelerationJacobian nongravitational_jacobian(
-        time::EpochTDB t, const PhaseSpacePoint& point) const;
-
-    struct HeliocentricState {
-        Eigen::Vector3d pos_au;
-        Eigen::Vector3d vel_au_d;
-    };
-    /// Adds Yarkovsky and radiation pressure, when enabled, to acc.
-    void add_nongravitational(time::EpochTDB t, const Eigen::Vector3d& pos_au,
-                              const Eigen::Vector3d& vel_au_d,
-                              Eigen::Vector3d& acc) const;
-    HeliocentricState heliocentric_state(time::EpochTDB t,
-                                         const Eigen::Vector3d& pos_au,
-                                         const Eigen::Vector3d& vel_au_d) const;
-    double nongrav_g(double dist_au) const;
-    Eigen::Vector3d yarkovsky_acceleration(
-        const HeliocentricState& helio) const;
-    Eigen::Vector3d radiation_pressure_acceleration(
-        const HeliocentricState& helio) const;
 };
 
 }  // namespace astdyn::propagation

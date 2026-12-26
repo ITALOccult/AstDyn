@@ -23,7 +23,7 @@
 
 namespace astdyn::propagation {
 
-GaussIntegrator::GaussIntegrator(const GaussSettings& settings)
+GaussConfiguration::GaussConfiguration(const GaussSettings& settings)
     : settings_(settings) {
     if (settings.tolerance <= 0.0) {
         throw std::invalid_argument("Tolerance must be positive");
@@ -145,8 +145,8 @@ void GaussIntegrator::take_target_step(const DerivativeFunction& f,
              walk.direction;
 }
 
-void GaussIntegrator::throw_not_reached(double t, double target,
-                                        const char* reason) const {
+void GaussConfiguration::throw_not_reached(double t, double target,
+                                           const char* reason) const {
     throw std::runtime_error(std::string("GaussIntegrator: ") + reason +
                              " at t = " + std::to_string(t) +
                              " before t = " + std::to_string(target));

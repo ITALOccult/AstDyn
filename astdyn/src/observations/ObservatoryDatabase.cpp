@@ -11,6 +11,7 @@
 #include "astdyn/coordinates/ReferenceFrame.hpp"
 #include "astdyn/coordinates/CelestialToTerrestrial.hpp"
 #include "astdyn/time/TimeScale.hpp"
+#include "astdyn/math/CosSin.hpp"
 #include <fstream>
 #include <sstream>
 #include <cmath>
@@ -114,8 +115,7 @@ math::Vector3<core::GCRF, physics::Distance> Observatory::getPositionGCRF(
 // ============================================================================
 
 ObservatoryDatabase& ObservatoryDatabase::getInstance() {
-    static ObservatoryDatabase instance;
-    return instance;
+    return core::process_wide<ObservatoryDatabase>();
 }
 
 size_t ObservatoryDatabase::loadFromMPCFile(const std::string& filepath) {
@@ -151,7 +151,7 @@ void ObservatoryDatabase::loadDefaultObservatories() {
     }
 }
 
-std::optional<Observatory> ObservatoryDatabase::getObservatory(
+std::optional<Observatory> ObservatoryTable::getObservatory(
     const std::string& code) const {
     auto it = observatories_.find(code);
     if (it != observatories_.end()) {
@@ -160,15 +160,15 @@ std::optional<Observatory> ObservatoryDatabase::getObservatory(
     return std::nullopt;
 }
 
-bool ObservatoryDatabase::hasObservatory(const std::string& code) const {
+bool ObservatoryTable::hasObservatory(const std::string& code) const {
     return observatories_.find(code) != observatories_.end();
 }
 
-void ObservatoryDatabase::addObservatory(const Observatory& obs) {
+void ObservatoryTable::addObservatory(const Observatory& obs) {
     observatories_[obs.code] = obs;
 }
 
-std::vector<std::string> ObservatoryDatabase::getAllCodes() const {
+std::vector<std::string> ObservatoryTable::getAllCodes() const {
     std::vector<std::string> codes;
     codes.reserve(observatories_.size());
     for (const auto& pair : observatories_) {
@@ -183,45 +183,25 @@ std::vector<std::string> ObservatoryDatabase::getAllCodes() const {
 
 math::Vector3<core::ITRF, physics::Distance> geodeticToGeocentric(
     double lon_geodetic, double lat_geodetic, double alt_meters) {
-    constexpr double a = WGS84_A;
-    constexpr double f = WGS84_F;
-    constexpr double e2 = 2.0 * f - f * f;
-
-    const double sin_lat = std::sin(lat_geodetic);
-    const double cos_lat = std::cos(lat_geodetic);
-    const double sin_lon = std::sin(lon_geodetic);
-    const double cos_lon = std::cos(lon_geodetic);
-
-    const double N = a / std::sqrt(1.0 - e2 * sin_lat * sin_lat);
-
-    const double x = (N + alt_meters) * cos_lat * cos_lon;
-    const double y = (N + alt_meters) * cos_lat * sin_lon;
-    const double z = (N * (1.0 - e2) + alt_meters) * sin_lat;
-
-    return math::Vector3<core::ITRF, physics::Distance>::from_si(x, y, z);
+    constexpr double e2 = 2.0 * WGS84_F - WGS84_F * WGS84_F;
+    const auto lat = math::cos_sin(lat_geodetic);
+    const auto lon = math::cos_sin(lon_geodetic);
+    const double N = WGS84_A / std::sqrt(1.0 - e2 * lat.sin * lat.sin);
+    return math::Vector3<core::ITRF, physics::Distance>::from_si(
+        (N + alt_meters) * lat.cos * lon.cos,
+        (N + alt_meters) * lat.cos * lon.sin,
+        (N * (1.0 - e2) + alt_meters) * lat.sin);
 }
 
 void computeParallaxConstants(double lat_geodetic, double alt_meters,
                               double& rho_cos_phi, double& rho_sin_phi) {
-    // WGS84 parameters
-    double f = WGS84_F;
-
-    double sin_lat = std::sin(lat_geodetic);
-    double cos_lat = std::cos(lat_geodetic);
-
-    // Height above ellipsoid in units of Earth radii
-    double h_earth_radii = alt_meters / WGS84_A;
-
+    const double h_earth_radii = alt_meters / WGS84_A;
     // Geocentric latitude (phi prime)
-    double tan_phi_prime = (1.0 - f) * (1.0 - f) * std::tan(lat_geodetic);
-    double phi_prime = std::atan(tan_phi_prime);
-
-    // Parallax constants (dimensionless, relative to Earth radius)
-    double sin_phi_prime = std::sin(phi_prime);
-    double cos_phi_prime = std::cos(phi_prime);
-
-    rho_sin_phi = sin_phi_prime + h_earth_radii * sin_lat;
-    rho_cos_phi = cos_phi_prime + h_earth_radii * cos_lat;
+    const double phi_prime =
+        std::atan((1.0 - WGS84_F) * (1.0 - WGS84_F) * std::tan(lat_geodetic));
+    // Dimensionless, relative to the Earth radius
+    rho_sin_phi = std::sin(phi_prime) + h_earth_radii * std::sin(lat_geodetic);
+    rho_cos_phi = std::cos(phi_prime) + h_earth_radii * std::cos(lat_geodetic);
 }
 
 }  // namespace observations

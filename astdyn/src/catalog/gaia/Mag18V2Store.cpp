@@ -67,10 +67,10 @@ std::optional<std::vector<Mag18RecordV2>> decompressed(
 
 }  // namespace
 
-Mag18V2Store::Mag18V2Store(FILE* file, const Mag18CatalogHeaderV2& header)
+Mag18V2File::Mag18V2File(FILE* file, const Mag18CatalogHeaderV2& header)
     : file_(file), header_(header) {}
 
-Mag18V2Store::~Mag18V2Store() { fclose(file_); }
+Mag18V2File::~Mag18V2File() { fclose(file_); }
 
 std::unique_ptr<Mag18V2Store> Mag18V2Store::opened(
     const std::string& path, Mag18CatalogHeaderV2& header) {
@@ -89,7 +89,7 @@ std::unique_ptr<Mag18V2Store> Mag18V2Store::opened(
     return store;
 }
 
-bool Mag18V2Store::load_indices() {
+bool Mag18V2File::load_indices() {
     if (header_.num_healpix_pixels == 0) {
         std::cerr << "No HEALPix pixels in catalog\n";
         return false;
@@ -107,7 +107,7 @@ bool Mag18V2Store::load_indices() {
                       "chunk index");
 }
 
-std::optional<std::vector<uint8_t>> Mag18V2Store::compressed_bytes(
+std::optional<std::vector<uint8_t>> Mag18V2File::compressed_bytes(
     const ChunkInfo& info) {
     std::vector<uint8_t> compressed(info.compressed_size);
     std::lock_guard<std::mutex> lock(file_mutex_);

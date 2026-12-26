@@ -128,10 +128,9 @@ std::expected<ObserverValues, HorizonsError> observer_values(
     size_t start = result.find("$$SOE");
     if (start == std::string::npos)
         return std::unexpected(HorizonsError::TargetNotFound);
-    size_t line_start = result.find('\n', start);
-    std::istringstream iss(result.substr(line_start + 1));
-    std::string date, time;
-    iss >> date >> time;
+    std::istringstream iss(result.substr(result.find('\n', start) + 1));
+    std::string date_or_time;
+    iss >> date_or_time >> date_or_time;
     const Sexagesimal ra = read_sexagesimal(iss);
     const Sexagesimal dec = read_sexagesimal(iss);
     double delta;

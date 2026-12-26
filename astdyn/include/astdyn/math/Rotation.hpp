@@ -25,8 +25,19 @@
 
 namespace astdyn::math {
 
+/// The matrix behind a rotation; the identity unless given.
+class OrthogonalMatrix {
+public:
+    [[nodiscard]] const Eigen::Matrix3d& matrix() const noexcept { return m_; }
+
+protected:
+    OrthogonalMatrix() = default;
+    explicit OrthogonalMatrix(const Eigen::Matrix3d& m) noexcept : m_(m) {}
+    Eigen::Matrix3d m_{Eigen::Matrix3d::Identity()};
+};
+
 template <class From, class To>
-class Rotation {
+class Rotation : public OrthogonalMatrix {
 public:
     /**
      * @brief Wrap a raw matrix. Reserved for implementing frame transforms.
@@ -42,8 +53,6 @@ public:
     [[nodiscard]] static Rotation identity() noexcept {
         return Rotation(Eigen::Matrix3d::Identity());
     }
-
-    [[nodiscard]] const Eigen::Matrix3d& matrix() const noexcept { return m_; }
 
     /// Apply to a position: Vec3<From> -> Vec3<To>.
     [[nodiscard]] Vec3<To> operator*(const Vec3<From>& v) const noexcept {
@@ -68,8 +77,8 @@ public:
     }
 
 private:
-    explicit Rotation(const Eigen::Matrix3d& m) noexcept : m_(m) {}
-    Eigen::Matrix3d m_{Eigen::Matrix3d::Identity()};
+    explicit Rotation(const Eigen::Matrix3d& m) noexcept
+        : OrthogonalMatrix(m) {}
 };
 
 }  // namespace astdyn::math

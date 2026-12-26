@@ -67,6 +67,13 @@ std::map<observations::NightKey, NightResiduals> by_night(
     return nights;
 }
 
+static double latest_mjd(
+    const std::vector<observations::OpticalObservation>& observations) {
+    double latest = observations.front().time.mjd();
+    for (const auto& o : observations) latest = std::max(latest, o.time.mjd());
+    return latest;
+}
+
 }  // namespace
 
 std::size_t add_to_weight_table(observations::StationWeightTable& table,
@@ -75,12 +82,10 @@ std::size_t add_to_weight_table(observations::StationWeightTable& table,
                                 const AstDynConfig& config) {
     const auto observations = uncounted_observations(table, source);
     if (observations.empty()) return 0;
-    const auto nights = by_night(residuals_of(observations, orbit, config));
-    for (const auto& [key, night] : nights)
+    for (const auto& [key, night] :
+         by_night(residuals_of(observations, orbit, config)))
         table.add_night(key.first, night.year, night.residuals);
-    const auto latest = std::ranges::max(
-        observations, {}, [](const auto& o) { return o.time.mjd(); });
-    table.set_last_counted_mjd(source.id, latest.time.mjd());
+    table.set_last_counted_mjd(source.id, latest_mjd(observations));
     return observations.size();
 }
 

@@ -5,6 +5,7 @@
 #include "astdyn/io/LocalAsteroidCatalog.hpp"
 
 #include "astdyn/io/PathUtils.hpp"
+#include "astdyn/core/ProcessWide.hpp"
 
 #include <sqlite3.h>
 
@@ -17,6 +18,15 @@ namespace {
 
 using Diameters = std::map<std::string, std::pair<double, double>>;
 
+/// Says that the measured diameters are missing: built once per process.
+struct MissingDiametersNotice {
+    MissingDiametersNotice() {
+        std::cout << "[diametri] il catalogo non contiene i diametri "
+                     "misurati; eseguire tools/ioccultcalc_setup.py "
+                     "--diameters\n";
+    }
+};
+
 Diameters read_diameters() {
     Diameters diameters;
     const bool is_read = query_local_asteroid_catalog(
@@ -26,18 +36,21 @@ Diameters read_diameters() {
             diameters[std::to_string(sqlite3_column_int64(row, 0))] = {
                 sqlite3_column_double(row, 1), sqlite3_column_double(row, 2)};
         });
-    static std::once_flag once;
-    if (!is_read && !local_asteroid_catalog_path().empty())
-        std::call_once(once, [] {
-            std::cout << "[diametri] il catalogo non contiene i diametri "
-                         "misurati; eseguire tools/ioccultcalc_setup.py "
-                         "--diameters\n";
-        });
+    if (!is_read && !local_asteroid_catalog_path().empty()) {
+        static const MissingDiametersNotice notice;
+    }
     if (!diameters.empty())
         std::cout << "[diametri] " << diameters.size()
                   << " diametri misurati dal catalogo\n";
     return diameters;
 }
+
+/// The diameters of the catalogue last read.
+struct MeasuredDiameters {
+    std::mutex mutex;
+    Diameters by_number;
+    std::string path_read;
+};
 
 }  // namespace
 
@@ -72,13 +85,13 @@ bool query_local_asteroid_catalog(
 // and downloads allnum.db after the start.
 std::pair<double, double> measured_asteroid_diameter(
     const std::string& number) {
-    static std::mutex mutex;
-    static Diameters diameters;
-    static std::string path_read;
-    const std::lock_guard<std::mutex> lock(mutex);
+    auto& measured = core::process_wide<MeasuredDiameters>();
+    Diameters& diameters = measured.by_number;
+    const std::lock_guard<std::mutex> lock(measured.mutex);
     const std::string path = local_asteroid_catalog_path();
-    if (diameters.empty() || path != path_read) diameters = read_diameters();
-    path_read = path;
+    if (diameters.empty() || path != measured.path_read)
+        diameters = read_diameters();
+    measured.path_read = path;
     const auto found = diameters.find(number);
     return found != diameters.end() ? found->second : std::make_pair(0.0, 0.0);
 }

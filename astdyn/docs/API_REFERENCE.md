@@ -152,7 +152,7 @@ using astdyn::propagation::KeplerianElements;
 
 // 1. Inizializzare Motore
 AstDynEngine engine;
-engine.set_verbose(true);
+engine.set_verbose(core::Switch::On);
 
 // 2. Elementi di Partenza
 KeplerianElements initial_state;

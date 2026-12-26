@@ -18,8 +18,10 @@ using namespace astdyn::io::horizons;
 
 namespace {
 
-std::once_flag curl_init_flag;
-void global_curl_init() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+/// Initializes libcurl, once per process: see its only (static) object.
+struct CurlLibrary {
+    CurlLibrary() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+};
 
 size_t write_callback(void* contents, size_t size, size_t nmemb,
                       void* userp) {
@@ -75,13 +77,13 @@ double center_gm_km3_s2(const std::string& center) {
 
 }  // namespace
 
-HorizonsClient::HorizonsClient(const Config& config) : config_(config) {
-    std::call_once(curl_init_flag, global_curl_init);
+HorizonsRequests::HorizonsRequests(const Config& config) : config_(config) {
+    static const CurlLibrary initialized;
 }
 
-HorizonsClient::~HorizonsClient() {}
+HorizonsRequests::~HorizonsRequests() {}
 
-std::expected<std::string, HorizonsError> HorizonsClient::fetch_url(
+std::expected<std::string, HorizonsError> HorizonsRequests::fetch_url(
     const std::string& url) {
     require_network_access("JPL Horizons");
     CURL* curl = curl_easy_init();
@@ -171,24 +173,24 @@ HorizonsClient::query_physical_properties(const std::string& target) {
 
 // --- URL Builders ---
 
-std::string HorizonsClient::format_julian_date(double julian_date) {
+std::string HorizonsRequests::format_julian_date(double julian_date) {
     std::ostringstream ss;
     ss << "JD" << std::fixed << std::setprecision(JULIAN_DATE_DIGITS)
        << julian_date;
     return ss.str();
 }
 
-std::string HorizonsClient::build_elements_url(const std::string& target,
-                                               const time::EpochTDB& epoch) {
+std::string HorizonsRequests::build_elements_url(const std::string& target,
+                                                 const time::EpochTDB& epoch) {
     return command_query(config_.base_url, target) +
            "&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='ELEMENTS'"
            "&CENTER='500@10'" +
            time_window(epoch.mjd()) + "&STEP_SIZE='1d'&OUT_UNITS='AU-D'";
 }
 
-std::string HorizonsClient::build_vectors_url(const std::string& target,
-                                              const time::EpochTDB& epoch,
-                                              const std::string& center) {
+std::string HorizonsRequests::build_vectors_url(const std::string& target,
+                                                const time::EpochTDB& epoch,
+                                                const std::string& center) {
     std::string url = command_query(config_.base_url, target) +
                       "&OBJ_DATA='YES'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'" +
                       "&CENTER='" + url_encode(center) + "'" +
@@ -199,9 +201,9 @@ std::string HorizonsClient::build_vectors_url(const std::string& target,
     return url;
 }
 
-std::string HorizonsClient::build_observer_url(const std::string& target,
-                                               const time::EpochTDB& epoch,
-                                               const std::string& observer) {
+std::string HorizonsRequests::build_observer_url(const std::string& target,
+                                                 const time::EpochTDB& epoch,
+                                                 const std::string& observer) {
     auto epoch_utc = time::to_utc(epoch);
     return command_query(config_.base_url, target) +
            "&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='" +

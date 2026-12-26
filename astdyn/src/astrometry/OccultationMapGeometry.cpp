@@ -61,8 +61,6 @@ void displace_across_track(PlanePoint& point,
 std::optional<GeoPoint> projected_on_earth(const PlanePoint& point,
                                            const SkyDirection& star,
                                            const time::EpochUTC& t) {
-    const time::EpochTT tt = time::to_tt(t);
-    const time::EpochUT1 ut1 = time::to_ut1(t);
     // The star direction is tagged GCRF, so shadow_point() can only
     // compose it with the full W*R*Q chain; ERA alone would not bind.
     const double a = star.ra.to_rad(), d = star.dec.to_rad();
@@ -71,7 +69,7 @@ std::optional<GeoPoint> projected_on_earth(const PlanePoint& point,
     const auto sp = coordinates::shadow_point(
         {physics::Distance::from_m(point.xi_m),
          physics::Distance::from_m(point.eta_m), star_dir},
-        tt, ut1);
+        time::to_tt(t), time::to_ut1(t));
     if (!sp) return std::nullopt;
     return GeoPoint{sp->lat.angle(), sp->lon};
 }

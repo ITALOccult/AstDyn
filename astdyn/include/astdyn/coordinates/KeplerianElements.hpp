@@ -45,17 +45,30 @@ struct KeplerianElementValues {
     double mu = constants::GM_SUN;
 };
 
+/** @brief Owner of the values of a set of Keplerian elements. */
+class KeplerianRecord {
+public:
+    /** @brief Elements of a circular equatorial orbit at 1 AU. */
+    KeplerianRecord() : values_{constants::AU, 0.0, 0.0, 0.0, 0.0, 0.0} {}
+
+    /** @brief Elements as given. */
+    explicit KeplerianRecord(const KeplerianElementValues& values)
+        : values_(values) {}
+    /** @brief Gravitational parameter [km³/s²]. */
+    double mu() const { return values_.mu; }
+    /** @brief All the elements at once. */
+    const KeplerianElementValues& values() const { return values_; }
+
+protected:
+    KeplerianElementValues values_;
+};
+
 /**
  * @brief Read access to the stored elements.
  */
-class KeplerianValues {
+class KeplerianValues : public KeplerianRecord {
 public:
-    /** @brief Elements of a circular equatorial orbit at 1 AU. */
-    KeplerianValues() : values_{constants::AU, 0.0, 0.0, 0.0, 0.0, 0.0} {}
-
-    /** @brief Elements as given. */
-    explicit KeplerianValues(const KeplerianElementValues& values)
-        : values_(values) {}
+    using KeplerianRecord::KeplerianRecord;
 
     /** @brief Semi-major axis [km]. */
     double semi_major_axis() const { return values_.a; }
@@ -69,13 +82,6 @@ public:
     double argument_of_periapsis() const { return values_.omega; }
     /** @brief Mean anomaly [rad]. */
     double mean_anomaly() const { return values_.M; }
-    /** @brief Gravitational parameter [km³/s²]. */
-    double mu() const { return values_.mu; }
-    /** @brief All the elements at once. */
-    const KeplerianElementValues& values() const { return values_; }
-
-protected:
-    KeplerianElementValues values_;
 };
 
 /**

@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <optional>
 #include <sstream>
+#include <astdyn/math/Haversine.hpp>
 
 namespace ioc::gaia {
 
@@ -94,13 +95,10 @@ std::vector<CelestialPoint> extractPath(const std::string& json) {
 
 double angularDistancePoints(double ra1, double dec1, double ra2, double dec2) {
     constexpr double DEG_TO_RAD = M_PI / k::HALF_TURN_DEG;
-    double dra = (ra2 - ra1) * DEG_TO_RAD;
-    double ddec = (dec2 - dec1) * DEG_TO_RAD;
-    double a = std::sin(ddec / 2.0) * std::sin(ddec / 2.0) +
-               std::cos(dec1 * DEG_TO_RAD) * std::cos(dec2 * DEG_TO_RAD) *
-                   std::sin(dra / 2.0) * std::sin(dra / 2.0);
-    double c = 2.0 * std::atan2(std::sqrt(a), std::sqrt(1.0 - a));
-    return c / DEG_TO_RAD;
+    return astdyn::math::haversine_rad(
+               {(ra2 - ra1) * DEG_TO_RAD, (dec2 - dec1) * DEG_TO_RAD},
+               dec1 * DEG_TO_RAD, dec2 * DEG_TO_RAD) /
+           DEG_TO_RAD;
 }
 
 void read_number(const std::string& json, const std::string& key,

@@ -16,8 +16,10 @@ namespace astdyn::io {
 
 namespace {
 
-std::once_flag mpc_curl_init_flag;
-void global_mpc_curl_init() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+/// Initializes libcurl, once per process: see its only (static) object.
+struct CurlLibrary {
+    CurlLibrary() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+};
 
 size_t append_to_string(void* contents, size_t size, size_t count,
                         void* text) {
@@ -97,7 +99,7 @@ std::string describe(MPCError error) {
 }
 
 MPCClient::MPCClient(const MPCServices& services) : services_(services) {
-    std::call_once(mpc_curl_init_flag, global_mpc_curl_init);
+    static const CurlLibrary initialized;
 }
 
 MPCClient::Result<std::string> MPCClient::fetch_answer(

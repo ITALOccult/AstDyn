@@ -35,8 +35,8 @@ void ChebyshevEphemerisManager::add_orbiting_body(
 
 std::pair<std::tuple<double, double, double>,
           std::tuple<double, double, double>>
-ChebyshevEphemerisManager::evaluate_full(const std::string& id,
-                                         time::EpochTDB t) const {
+ChebyshevEphemerisStore::evaluate_full(const std::string& id,
+                                       time::EpochTDB t) const {
     auto it = ephemerides_.find(id);
     if (it == ephemerides_.end()) {
         throw std::out_of_range("Body " + id +
@@ -46,7 +46,7 @@ ChebyshevEphemerisManager::evaluate_full(const std::string& id,
     return it->second->evaluate_full(t);
 }
 
-const IChebyshevEphemeris& ChebyshevEphemerisManager::get_ephemeris(
+const IChebyshevEphemeris& ChebyshevEphemerisStore::get_ephemeris(
     const std::string& id) const {
     auto it = ephemerides_.find(id);
     if (it == ephemerides_.end()) {

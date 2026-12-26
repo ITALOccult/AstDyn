@@ -1,4 +1,5 @@
 #include "GaiaTapCsv.hpp"
+#include "astdyn/core/MemberPointer.hpp"
 
 #include <array>
 #include <optional>
@@ -11,8 +12,9 @@ namespace ioc::gaia::tap {
 
 namespace {
 
-using StarField = std::variant<int64_t GaiaStar::*, double GaiaStar::*,
-                               int GaiaStar::*>;
+using StarField = std::variant<astdyn::MemberPointer<GaiaStar, int64_t>,
+                               astdyn::MemberPointer<GaiaStar, double>,
+                               astdyn::MemberPointer<GaiaStar, int>>;
 
 /// Column order of BASIC_COLUMNS followed by ERROR_MODEL_COLUMNS.
 const auto CSV_COLUMNS = std::to_array<StarField>({
@@ -98,8 +100,8 @@ std::vector<GaiaStar> stars_from_csv(const std::string& csv_text) {
     if (!std::getline(lines, line)) return stars;
     while (std::getline(lines, line)) {
         if (!is_data_line(line)) continue;
-        GaiaStar star = star_from_line(line);
-        if (star.isValid()) stars.push_back(star);
+        if (const auto star = checked(star_from_line(line)))
+            stars.push_back(*star);
     }
     return stars;
 }

@@ -49,8 +49,8 @@ std::vector<catalog::Star> one_star() {
 
 /// Restores the global switch whatever the test does.
 struct OfflineGuard {
-    OfflineGuard() { io::set_offline_mode(true); }
-    ~OfflineGuard() { io::set_offline_mode(false); }
+    OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::On); }
+    ~OfflineGuard() { io::set_offline_mode(astdyn::core::Switch::Off); }
 };
 
 } // namespace
@@ -269,11 +269,11 @@ TEST(OfflinePhotometry, LocalCatalogStarWithoutColoursStaysOffline) {
     const std::string config = std::string(R"({"catalog_type":"sqlite_dr3","sqlite_file_path":")") +
                                db.string() + R"("})";
     catalog::GaiaDR3Catalog::initialize(config);
-    io::set_offline_mode(true);
+    io::set_offline_mode(astdyn::core::Switch::On);
     std::optional<catalog::StarPhotometry> photometry;
     EXPECT_NO_THROW(photometry = catalog::GaiaDR3Catalog::instance().fetch_photometry(3363101199707149440LL));
     EXPECT_FALSE(photometry.has_value());
-    io::set_offline_mode(false);
+    io::set_offline_mode(astdyn::core::Switch::Off);
     catalog::GaiaDR3Catalog::shutdown();
     if (old_home) set_env("HOME", saved_home.c_str());
     std::filesystem::remove_all(home);

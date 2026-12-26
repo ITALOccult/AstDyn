@@ -171,19 +171,12 @@ MatrixXd block_diagonal(const std::vector<MatrixXd>& blocks) {
 }
 
 MatrixXd kronecker_product(const MatrixXd& A, const MatrixXd& B) {
-    int m = A.rows();
-    int n = A.cols();
-    int p = B.rows();
-    int q = B.cols();
-
-    MatrixXd result(m * p, n * q);
-
-    for (int i = 0; i < m; ++i) {
-        for (int j = 0; j < n; ++j) {
+    const int p = B.rows();
+    const int q = B.cols();
+    MatrixXd result(A.rows() * p, A.cols() * q);
+    for (int i = 0; i < A.rows(); ++i)
+        for (int j = 0; j < A.cols(); ++j)
             result.block(i * p, j * q, p, q) = A(i, j) * B;
-        }
-    }
-
     return result;
 }
 

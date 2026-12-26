@@ -28,6 +28,37 @@
 
 namespace astdyn::propagation {
 
+/// Epoch and the six Keplerian elements.
+struct KeplerianVector {
+    time::EpochTDB epoch;             ///< Epoch (EpochTDB)
+    double semi_major_axis;           ///< Semi-major axis [AU]
+    double eccentricity;              ///< Eccentricity [dimensionless]
+    double inclination;               ///< Inclination [rad]
+    double longitude_ascending_node;  ///< Longitude of ascending node (Ω) [rad]
+    double argument_perihelion;       ///< Argument of perihelion (ω) [rad]
+    double mean_anomaly;              ///< Mean anomaly (M) [rad]
+};
+
+/** @brief Kind of conic described by the eccentricity. */
+struct KeplerianConic : KeplerianVector {
+    /**
+     * @brief Check if orbit is hyperbolic
+     */
+    bool is_hyperbolic() const { return eccentricity >= 1.0; }
+
+    /**
+     * @brief Check if orbit is parabolic
+     */
+    bool is_parabolic() const {
+        return std::abs(eccentricity - 1.0) < PARABOLIC_ECCENTRICITY_TOLERANCE;
+    }
+
+    /**
+     * @brief Check if orbit is elliptic
+     */
+    bool is_elliptic() const { return eccentricity < 1.0; }
+};
+
 /**
  * @brief Keplerian orbital elements — internal propagation representation.
  *
@@ -38,15 +69,7 @@ namespace astdyn::propagation {
  * typed template converters keplerian_to_cartesian<Frame> /
  * cartesian_to_keplerian<Frame> declared below.
  */
-struct KeplerianElements {
-    time::EpochTDB epoch;             ///< Epoch (EpochTDB)
-    double semi_major_axis;           ///< Semi-major axis [AU]
-    double eccentricity;              ///< Eccentricity [dimensionless]
-    double inclination;               ///< Inclination [rad]
-    double longitude_ascending_node;  ///< Longitude of ascending node (Ω) [rad]
-    double argument_perihelion;       ///< Argument of perihelion (ω) [rad]
-    double mean_anomaly;              ///< Mean anomaly (M) [rad]
-
+struct KeplerianElements : public KeplerianConic {
     double gravitational_parameter =
         constants::GMS;  ///< GM of central body [AU³/day²]
 
@@ -78,23 +101,6 @@ struct KeplerianElements {
      * @return Q = a(1+e) [AU]
      */
     double aphelion_distance() const;
-
-    /**
-     * @brief Check if orbit is hyperbolic
-     */
-    bool is_hyperbolic() const { return eccentricity >= 1.0; }
-
-    /**
-     * @brief Check if orbit is parabolic
-     */
-    bool is_parabolic() const {
-        return std::abs(eccentricity - 1.0) < PARABOLIC_ECCENTRICITY_TOLERANCE;
-    }
-
-    /**
-     * @brief Check if orbit is elliptic
-     */
-    bool is_elliptic() const { return eccentricity < 1.0; }
 };
 
 /**
@@ -147,13 +153,8 @@ struct CartesianElements {
     double speed() const { return velocity.norm().to_au_d(); }
 };
 
-/**
- * @brief Equinoctial orbital elements (singularity-free)
- *
- * Useful for near-circular and near-equatorial orbits.
- * See Walker et al. (1985) Celestial Mechanics.
- */
-struct EquinoctialElements {
+/// Epoch and the six equinoctial elements.
+struct EquinoctialVector {
     time::EpochTDB epoch;  ///< Epoch (EpochTDB)
     double a;              ///< Semi-major axis [AU]
     double h;              ///< h = e sin(ω + Ω)
@@ -161,12 +162,31 @@ struct EquinoctialElements {
     double p;              ///< p = tan(i/2) sin(Ω)
     double q;              ///< q = tan(i/2) cos(Ω)
     double lambda;         ///< Mean longitude λ = M + ω + Ω [rad]
+};
 
+/**
+ * @brief Equinoctial orbital elements (singularity-free)
+ *
+ * Useful for near-circular and near-equatorial orbits.
+ * See Walker et al. (1985) Celestial Mechanics.
+ */
+struct EquinoctialElements : EquinoctialVector {
     double gravitational_parameter = constants::GMS;
 
     std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;
 
     EquinoctialElements() = default;
+};
+
+/// Epoch and the six cometary elements.
+struct CometaryVector {
+    time::EpochTDB epoch;             ///< Epoch (EpochTDB)
+    double perihelion_distance;       ///< q [AU]
+    double eccentricity;              ///< e [dimensionless]
+    double inclination;               ///< i [rad]
+    double longitude_ascending_node;  ///< Ω [rad]
+    double argument_perihelion;       ///< ω [rad]
+    time::EpochTDB time_perihelion;   ///< Tp (EpochTDB)
 };
 
 /**
@@ -175,15 +195,7 @@ struct EquinoctialElements {
  * Defined by perihelion distance instead of semi-major axis.
  * Useful for parabolic/hyperbolic orbits.
  */
-struct CometaryElements {
-    time::EpochTDB epoch;             ///< Epoch (EpochTDB)
-    double perihelion_distance;       ///< q [AU]
-    double eccentricity;              ///< e [dimensionless]
-    double inclination;               ///< i [rad]
-    double longitude_ascending_node;  ///< Ω [rad]
-    double argument_perihelion;       ///< ω [rad]
-    time::EpochTDB time_perihelion;   ///< Tp (EpochTDB)
-
+struct CometaryElements : CometaryVector {
     double gravitational_parameter = constants::GMS;  ///< GM [AU³/day²]
 
     std::optional<Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>> covariance;

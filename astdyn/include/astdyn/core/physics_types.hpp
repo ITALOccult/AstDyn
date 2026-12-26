@@ -7,12 +7,30 @@
 
 namespace astdyn::physics {
 
+/// The number behind a quantity, ordered only against quantities of the same
+/// class: Derived keeps a distance from being compared with a velocity.
+template <typename Derived>
+class StoredScalar {
+public:
+    /// Equality and ordering are those of the stored number.
+    [[nodiscard]] constexpr auto operator<=>(
+        const StoredScalar&) const noexcept = default;
+
+protected:
+    constexpr StoredScalar() noexcept = default;
+    explicit constexpr StoredScalar(double value) noexcept : value_(value) {}
+    /// The stored number, in the unit of the derived class.
+    [[nodiscard]] constexpr double value() const noexcept { return value_; }
+
+    double value_ = 0.0;
+};
+
 /**
- * @brief Sum, difference, scaling and ordering of a quantity stored as one
+ * @brief Sum, difference and scaling of a quantity stored as one
  * double in a fixed unit (the unit is the one of the derived class).
  */
 template <typename Derived>
-class ScalarQuantity {
+class ScalarQuantity : public StoredScalar<Derived> {
 public:
     [[nodiscard]] constexpr Derived operator+(
         const Derived& other) const noexcept {
@@ -36,16 +54,10 @@ public:
         value_ -= other.value();
         return static_cast<Derived&>(*this);
     }
-    [[nodiscard]] constexpr bool operator==(
-        const ScalarQuantity&) const noexcept = default;
-    [[nodiscard]] constexpr auto operator<=>(
-        const ScalarQuantity&) const noexcept = default;
-
 protected:
-    constexpr ScalarQuantity() noexcept = default;
-    explicit constexpr ScalarQuantity(double value) noexcept : value_(value) {}
-    /// The stored number, in the unit of the derived class.
-    [[nodiscard]] constexpr double value() const noexcept { return value_; }
+    using StoredScalar<Derived>::StoredScalar;
+    using StoredScalar<Derived>::value;
+    using StoredScalar<Derived>::value_;
 
 private:
     static constexpr Derived made(double value) noexcept {
@@ -53,14 +65,31 @@ private:
         static_cast<ScalarQuantity&>(quantity).value_ = value;
         return quantity;
     }
-    double value_ = 0.0;
 };
 
 // ============================================================================
 // Distance
 // ============================================================================
+class Distance;
+
+/// Readings of a distance in the units in use.
+class DistanceReadings : public ScalarQuantity<Distance> {
+public:
+    [[nodiscard]] constexpr double to_m() const noexcept { return value(); }
+    [[nodiscard]] constexpr double to_km() const noexcept {
+        return value() / constants::METERS_PER_KM;
+    }
+    [[nodiscard]] constexpr double to_au() const noexcept {
+        return value() / (constants::AU * constants::METERS_PER_KM);
+    }
+
+protected:
+    using ScalarQuantity::ScalarQuantity;
+    constexpr DistanceReadings() noexcept = default;
+};
+
 /// Distance, stored in meters (SI).
-class Distance : public ScalarQuantity<Distance> {
+class Distance : public DistanceReadings {
 public:
     constexpr Distance() noexcept = default;
 
@@ -80,16 +109,8 @@ public:
         return Distance(0.0);
     }
 
-    [[nodiscard]] constexpr double to_m() const noexcept { return value(); }
-    [[nodiscard]] constexpr double to_km() const noexcept {
-        return value() / constants::METERS_PER_KM;
-    }
-    [[nodiscard]] constexpr double to_au() const noexcept {
-        return value() / (constants::AU * constants::METERS_PER_KM);
-    }
-
 private:
-    explicit constexpr Distance(double m) noexcept : ScalarQuantity(m) {}
+    explicit constexpr Distance(double m) noexcept : DistanceReadings(m) {}
 };
 
 /**
@@ -118,8 +139,27 @@ private:
 // ============================================================================
 // Velocity
 // ============================================================================
+class Velocity;
+
+/// Readings of a velocity in the units in use.
+class VelocityReadings : public ScalarQuantity<Velocity> {
+public:
+    [[nodiscard]] constexpr double to_ms() const noexcept { return value(); }
+    [[nodiscard]] constexpr double to_km_s() const noexcept {
+        return value() / constants::METERS_PER_KM;
+    }
+    [[nodiscard]] constexpr double to_au_d() const noexcept {
+        return value() * constants::SECONDS_PER_DAY /
+               (constants::AU * constants::METERS_PER_KM);
+    }
+
+protected:
+    using ScalarQuantity::ScalarQuantity;
+    constexpr VelocityReadings() noexcept = default;
+};
+
 /// Velocity, stored in m/s (SI).
-class Velocity : public ScalarQuantity<Velocity> {
+class Velocity : public VelocityReadings {
 public:
     constexpr Velocity() noexcept = default;
 
@@ -140,17 +180,8 @@ public:
         return Velocity(0.0);
     }
 
-    [[nodiscard]] constexpr double to_ms() const noexcept { return value(); }
-    [[nodiscard]] constexpr double to_km_s() const noexcept {
-        return value() / constants::METERS_PER_KM;
-    }
-    [[nodiscard]] constexpr double to_au_d() const noexcept {
-        return value() * constants::SECONDS_PER_DAY /
-               (constants::AU * constants::METERS_PER_KM);
-    }
-
 private:
-    explicit constexpr Velocity(double ms) noexcept : ScalarQuantity(ms) {}
+    explicit constexpr Velocity(double ms) noexcept : VelocityReadings(ms) {}
 };
 
 /**
@@ -178,8 +209,25 @@ private:
 // ============================================================================
 // Acceleration
 // ============================================================================
+class Acceleration;
+
+/// Readings of an acceleration in the units in use.
+class AccelerationReadings : public ScalarQuantity<Acceleration> {
+public:
+    [[nodiscard]] constexpr double to_ms2() const noexcept { return value(); }
+    [[nodiscard]] constexpr double to_au_d2() const noexcept {
+        return value() /
+               ((constants::AU * constants::METERS_PER_KM) /
+                (constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY));
+    }
+
+protected:
+    using ScalarQuantity::ScalarQuantity;
+    constexpr AccelerationReadings() noexcept = default;
+};
+
 /// Acceleration, stored in m/s^2 (SI).
-class Acceleration : public ScalarQuantity<Acceleration> {
+class Acceleration : public AccelerationReadings {
 public:
     constexpr Acceleration() noexcept = default;
 
@@ -199,16 +247,9 @@ public:
         return Acceleration(0.0);
     }
 
-    [[nodiscard]] constexpr double to_ms2() const noexcept { return value(); }
-    [[nodiscard]] constexpr double to_au_d2() const noexcept {
-        return value() /
-               ((constants::AU * constants::METERS_PER_KM) /
-                (constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY));
-    }
-
 private:
     explicit constexpr Acceleration(double ms2) noexcept
-        : ScalarQuantity(ms2) {}
+        : AccelerationReadings(ms2) {}
 };
 
 /**
@@ -237,10 +278,36 @@ private:
 // ============================================================================
 // Gravitational Parameter (GM)
 // ============================================================================
-/// Gravitational parameter, stored in m^3/s^2 (SI).
-class GravitationalParameter {
+/// Readings of a gravitational parameter in the units in use.
+class GravitationalParameterReadings {
 public:
-    constexpr GravitationalParameter() noexcept : value_m3s2_(0.0) {}
+    [[nodiscard]] constexpr double to_m3_s2() const noexcept {
+        return value_m3s2_;
+    }
+    [[nodiscard]] constexpr double to_km3_s2() const noexcept {
+        return value_m3s2_ / constants::M3_PER_KM3;
+    }
+    [[nodiscard]] constexpr double to_au3_d2() const noexcept {
+        return value_m3s2_ / m3_s2_per_au3_d2();
+    }
+
+protected:
+    constexpr GravitationalParameterReadings() noexcept = default;
+    explicit constexpr GravitationalParameterReadings(double m3s2) noexcept
+        : value_m3s2_(m3s2) {}
+    /// 1 AU^3/day^2 in m^3/s^2.
+    static constexpr double m3_s2_per_au3_d2() noexcept {
+        constexpr double au_m = constants::AU * constants::METERS_PER_KM;
+        return (au_m * au_m * au_m) /
+               (constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY);
+    }
+    double value_m3s2_ = 0.0;  // always m^3/s^2 (SI)
+};
+
+/// Gravitational parameter, stored in m^3/s^2 (SI).
+class GravitationalParameter : public GravitationalParameterReadings {
+public:
+    constexpr GravitationalParameter() noexcept = default;
 
     [[nodiscard]] static constexpr GravitationalParameter from_si(
         double m3s2) noexcept {
@@ -259,16 +326,6 @@ public:
         return GravitationalParameter(au3d2 * m3_s2_per_au3_d2());
     }
 
-    [[nodiscard]] constexpr double to_m3_s2() const noexcept {
-        return value_m3s2_;
-    }
-    [[nodiscard]] constexpr double to_km3_s2() const noexcept {
-        return value_m3s2_ / constants::M3_PER_KM3;
-    }
-    [[nodiscard]] constexpr double to_au3_d2() const noexcept {
-        return value_m3s2_ / m3_s2_per_au3_d2();
-    }
-
     // Built-in standard GMs
     [[nodiscard]] static constexpr GravitationalParameter sun() noexcept {
         return from_km3_s2(constants::GM_SUN);  // DE440, see Constants.hpp
@@ -276,14 +333,7 @@ public:
 
 private:
     explicit constexpr GravitationalParameter(double m3s2) noexcept
-        : value_m3s2_(m3s2) {}
-    /// 1 AU^3/day^2 in m^3/s^2.
-    static constexpr double m3_s2_per_au3_d2() noexcept {
-        constexpr double au_m = constants::AU * constants::METERS_PER_KM;
-        return (au_m * au_m * au_m) /
-               (constants::SECONDS_PER_DAY * constants::SECONDS_PER_DAY);
-    }
-    double value_m3s2_;  // Internal representation is always m³/s² (SI)
+        : GravitationalParameterReadings(m3s2) {}
 };
 
 // ============================================================================

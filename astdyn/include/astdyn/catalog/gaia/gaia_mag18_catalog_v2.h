@@ -74,19 +74,13 @@ protected:
     Mag18CatalogHeaderV2 header_{};
 };
 
-/**
- * @brief Gaia Mag18 Catalog V2 Reader with spatial indexing
- * @deprecated Use UnifiedGaiaCatalog with "compressed_v2" configuration
- * instead.
- */
-class [[deprecated("Use UnifiedGaiaCatalog instead")]] Mag18CatalogV2
-    : public Mag18V2Parallelism,
-      public Mag18V2Layout {
+/** @brief Opening and closing of the catalogue and its raw records. */
+class Mag18V2Access : public Mag18V2Parallelism, public Mag18V2Layout {
 public:
-    Mag18CatalogV2();
+    Mag18V2Access();
     /// Opens @p catalog_path; throws std::runtime_error when it cannot.
-    explicit Mag18CatalogV2(const std::string& catalog_path);
-    ~Mag18CatalogV2();
+    explicit Mag18V2Access(const std::string& catalog_path);
+    ~Mag18V2Access();
 
     /**
      * @brief Open and load catalog with indices
@@ -97,6 +91,23 @@ public:
      * @brief Close catalog and free resources (the header stays readable)
      */
     void close();
+
+    /// Full record (with errors and observation counts) by source_id.
+    std::optional<Mag18RecordV2> getExtendedRecord(uint64_t source_id);
+
+protected:
+    std::unique_ptr<Mag18V2Store> store_;
+};
+
+/**
+ * @brief Gaia Mag18 Catalog V2 Reader with spatial indexing
+ * @deprecated Use UnifiedGaiaCatalog with "compressed_v2" configuration
+ * instead.
+ */
+class [[deprecated("Use UnifiedGaiaCatalog instead")]] Mag18CatalogV2
+    : public Mag18V2Access {
+public:
+    using Mag18V2Access::Mag18V2Access;
 
     /// Star by Gaia source_id (binary search: the file is sorted by it).
     std::optional<GaiaStar> queryBySourceId(uint64_t source_id);
@@ -115,12 +126,6 @@ public:
 
     /// Stars within the cone.
     size_t countInCone(double ra, double dec, double radius);
-
-    /// Full record (with errors and observation counts) by source_id.
-    std::optional<Mag18RecordV2> getExtendedRecord(uint64_t source_id);
-
-private:
-    std::unique_ptr<Mag18V2Store> store_;
 };
 
 }  // namespace gaia

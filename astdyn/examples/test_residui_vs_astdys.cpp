@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
                                                                  engine.propagator());
     // argv[2] = "nolt" -> disattiva la correzione di tempo-luce (esperimento)
     bool use_lt = !(argc > 2 && std::string(argv[2]) == "nolt");
-    rc.set_light_time_correction(use_lt);
+    rc.set_light_time_correction(astdyn::core::Switch{use_lt});
     std::cout << "light-time correction: " << (use_lt ? "ON" : "OFF") << "\n";
     auto ours = rc.compute_residuals(obs, cart0);   // residui SENZA fit, orbita AstDyS
 

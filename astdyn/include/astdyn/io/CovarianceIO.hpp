@@ -12,15 +12,8 @@
 
 namespace astdyn::io {
 
-/**
- * @brief An AstDyS orbit: equinoctial elements, their covariance, and the
- * epoch.
- *
- * Units are as published by AstDyS, NOT as AstDyn's EquinoctialElements wants
- * them: a is in AU and lambda in degrees, so both the elements and the
- * covariance must be rescaled before use. See to_si().
- */
-struct AstDysOrbit {
+/// Elements, covariance and magnitude of an .eq1 file.
+struct AstDysElementsAndMagnitude {
     /// a [AU], h, k, p, q [-], lambda [deg] -- ECLM J2000.
     Eigen::Matrix<double, 6, 1> elements = Eigen::Matrix<double, 6, 1>::Zero();
     /// Covariance in the same units as @c elements.
@@ -32,6 +25,17 @@ struct AstDysOrbit {
     double h_mag = 0.0, g_slope = 0.15;
     /// True when the file has a MAG record (h_mag and g_slope come from it).
     bool has_magnitude = false;
+};
+
+/**
+ * @brief An AstDyS orbit: equinoctial elements, their covariance, and the
+ * epoch.
+ *
+ * Units are as published by AstDyS, NOT as AstDyn's EquinoctialElements wants
+ * them: a is in AU and lambda in degrees, so both the elements and the
+ * covariance must be rescaled before use. See to_si().
+ */
+struct AstDysOrbit : AstDysElementsAndMagnitude {
     /// Non-gravitational model of OrbFit (LSP record): 0 none, 1 area to
     /// mass ratio [m^2/t] and Yarkovsky A2 [1e-10 au/day^2] (NGR record).
     int nongrav_model = 0;

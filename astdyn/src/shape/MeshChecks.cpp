@@ -9,7 +9,8 @@ namespace astdyn::shape {
 
 namespace {
 
-bool has_valid_vertices(const Face& face, std::size_t vertex_count) {
+/// Whether every corner of @p face is one of the vertices of the mesh.
+bool is_on_existing_vertices(const Face& face, std::size_t vertex_count) {
     return std::all_of(face.begin(), face.end(), [&](int vertex) {
         return vertex >= 0 && static_cast<std::size_t>(vertex) < vertex_count;
     });
@@ -21,11 +22,10 @@ bool is_consistent(const Mesh& mesh) {
         mesh.vertices.begin(), mesh.vertices.end(),
         [](const Eigen::Vector3d& vertex) { return vertex.allFinite(); });
     return has_numbers &&
-           std::all_of(mesh.faces.begin(), mesh.faces.end(),
-                       [&](const Face& face) {
-                           return has_valid_vertices(face,
-                                                     mesh.vertices.size());
-                       });
+           std::all_of(
+               mesh.faces.begin(), mesh.faces.end(), [&](const Face& face) {
+                   return is_on_existing_vertices(face, mesh.vertices.size());
+               });
 }
 
 }  // namespace

@@ -3,6 +3,7 @@
 #ifndef IOC_GAIALIB_UNIFIED_CATALOG_H
 #define IOC_GAIALIB_UNIFIED_CATALOG_H
 
+#include "astdyn/core/NonCopyable.hpp"
 #include <string>
 #include <vector>
 #include <memory>
@@ -19,10 +20,8 @@ namespace ioc::gaia {
 struct GaiaStar;
 // Use existing QueryParams from types.h
 
-/**
- * @brief Configuration for Gaia catalog access
- */
-struct GaiaCatalogConfig {
+/// Kind, cache and local files of the catalogue.
+struct GaiaCatalogFiles {
     enum class CatalogType {
         MULTIFILE_V2,   // Local multi-file V2 catalog
         COMPRESSED_V2,  // Local compressed V2 catalog
@@ -47,13 +46,19 @@ struct GaiaCatalogConfig {
     std::string sqlite_file_path;
     // Required for MULTIFILE_V2
     std::string compressed_file_path;  // Required for COMPRESSED_V2
+};
 
+/// Where the catalogue is: files or servers.
+struct GaiaCatalogSource : GaiaCatalogFiles {
     // Online configuration
     // TAP sync URL (optional; empty = ESA Gaia Archive)
     std::string server_url;
     int timeout_seconds = 30;  // Network timeout of each request
     std::string api_key;       // API key if required
+};
 
+/// Limits of the requests and of the caches.
+struct GaiaCatalogCache {
     // Performance settings
     size_t max_cached_chunks = 50;       // Memory cache size (~4GB)
     size_t max_concurrent_requests = 8;  // Max parallel requests
@@ -63,9 +68,14 @@ struct GaiaCatalogConfig {
     std::string cache_directory = "~/.cache/gaia_catalog";
     size_t max_cache_size_gb = 10;  // Max disk cache size
     int cache_expiry_days = 30;     // Cache expiration
+};
 
-    // Logging
+/**
+ * @brief Configuration for Gaia catalog access
+ */
+struct GaiaCatalogConfig : GaiaCatalogSource, GaiaCatalogCache {
     enum class LogLevel { SILENT, ERROR, WARNING, INFO, DEBUG };
+
     LogLevel log_level = LogLevel::WARNING;
     std::string log_file;  // Optional log file path
 };
@@ -108,7 +118,7 @@ class UnifiedCatalogState;
  * @brief Description, statistics and cache of the configured catalogue;
  * base of UnifiedGaiaCatalog.
  */
-class UnifiedCatalogAccess {
+class UnifiedCatalogAccess : private astdyn::core::NonCopyable {
 public:
     /**
      * @brief Check if catalog is properly initialized
@@ -130,8 +140,6 @@ public:
 protected:
     UnifiedCatalogAccess();
     ~UnifiedCatalogAccess();
-    UnifiedCatalogAccess(const UnifiedCatalogAccess&) = delete;
-    UnifiedCatalogAccess& operator=(const UnifiedCatalogAccess&) = delete;
 
     /// The configured state; throws when the catalogue is not initialized.
     UnifiedCatalogState& state() const;
@@ -139,18 +147,9 @@ protected:
     std::unique_ptr<UnifiedCatalogState> pimpl_;
 };
 
-/**
- * @brief Single-star lookups by source id, designation or name; base of
- * UnifiedGaiaCatalog.
- */
-class UnifiedCatalogLookups : public UnifiedCatalogAccess {
+/** @brief Stars found by their number in the historical catalogues. */
+class UnifiedCatalogDesignations : public UnifiedCatalogAccess {
 public:
-    /**
-     * @brief Query star by source ID
-     * @param source_id Gaia source identifier
-     * @return Star data if found
-     */
-    std::optional<GaiaStar> queryBySourceId(uint64_t source_id) const;
     /**
      * @brief Query star by SAO designation
      * @param sao_number SAO catalog number (e.g., "123456")
@@ -177,6 +176,20 @@ public:
      */
     std::optional<GaiaStar> queryByHipparcos(
         const std::string& hip_number) const;
+};
+
+/**
+ * @brief Single-star lookups by source id, designation or name; base of
+ * UnifiedGaiaCatalog.
+ */
+class UnifiedCatalogLookups : public UnifiedCatalogDesignations {
+public:
+    /**
+     * @brief Query star by source ID
+     * @param source_id Gaia source identifier
+     * @return Star data if found
+     */
+    std::optional<GaiaStar> queryBySourceId(uint64_t source_id) const;
     /**
      * @brief Query star by common name
      * @param common_name Star common name (e.g., "Sirius", "Polaris")
@@ -189,63 +202,9 @@ protected:
     ~UnifiedCatalogLookups() = default;
 };
 
-/**
- * @brief Unified Gaia catalog interface
- *
- * This is the ONLY API that should be used to access Gaia catalogs.
- * It replaces all previous catalog access methods and provides:
- * - JSON-based configuration
- * - Automatic optimization for concurrent access
- * - Unified interface for all catalog types
- * - Built-in caching and performance monitoring
- */
-class UnifiedGaiaCatalog : public UnifiedCatalogLookups {
+/** @brief Queries by region of the sky, one at a time or in batches. */
+class UnifiedCatalogQueries : public UnifiedCatalogLookups {
 public:
-    /**
-     * @brief Initialize the catalog with JSON configuration
-     * @param json_config JSON string with catalog configuration
-     * @return true if initialization successful
-     *
-     * Example JSON configurations:
-     *
-     * Multi-file V2 (recommended for performance):
-     * {
-     *   "catalog_type": "multifile_v2",
-     *   "multifile_directory": "/path/to/multifile/catalog",
-     *   "max_cached_chunks": 100,
-     *   "log_level": "info"
-     * }
-     *
-     * Compressed V2:
-     * {
-     *   "catalog_type": "compressed_v2",
-     *   "compressed_file_path": "/path/to/catalog.mag18v2",
-     *   "log_level": "info"
-     * }
-     *
-     * Online ESA:
-     * {
-     *   "catalog_type": "online_esa",
-     *   "timeout_seconds": 30,
-     *   "server_url": "https://gea.esac.esa.int/tap-server/tap/sync",
-     *   "log_level": "info"
-     * }
-     */
-    static bool initialize(const std::string& json_config);
-    /**
-     * @brief Get singleton instance (must call initialize first)
-     */
-    static UnifiedGaiaCatalog& getInstance();
-    /**
-     * @brief Shutdown and cleanup catalog
-     */
-    static void shutdown();
-    /**
-     * @brief Reconfigure catalog (requires reinitialization)
-     * @param json_config New configuration
-     * @return true if reconfiguration successful
-     */
-    bool reconfigure(const std::string& json_config);
     /**
      * @brief Perform cone search query
      * @param params Query parameters
@@ -320,6 +279,65 @@ public:
      * @return Vector of found stars
      */
     std::vector<GaiaStar> queryOrbit(const OrbitQueryParams& params) const;
+};
+
+/**
+ * @brief Unified Gaia catalog interface
+ *
+ * This is the ONLY API that should be used to access Gaia catalogs.
+ * It replaces all previous catalog access methods and provides:
+ * - JSON-based configuration
+ * - Automatic optimization for concurrent access
+ * - Unified interface for all catalog types
+ * - Built-in caching and performance monitoring
+ */
+class UnifiedGaiaCatalog : public UnifiedCatalogQueries {
+public:
+    /**
+     * @brief Initialize the catalog with JSON configuration
+     * @param json_config JSON string with catalog configuration
+     * @return true if initialization successful
+     *
+     * Example JSON configurations:
+     *
+     * Multi-file V2 (recommended for performance):
+     * {
+     *   "catalog_type": "multifile_v2",
+     *   "multifile_directory": "/path/to/multifile/catalog",
+     *   "max_cached_chunks": 100,
+     *   "log_level": "info"
+     * }
+     *
+     * Compressed V2:
+     * {
+     *   "catalog_type": "compressed_v2",
+     *   "compressed_file_path": "/path/to/catalog.mag18v2",
+     *   "log_level": "info"
+     * }
+     *
+     * Online ESA:
+     * {
+     *   "catalog_type": "online_esa",
+     *   "timeout_seconds": 30,
+     *   "server_url": "https://gea.esac.esa.int/tap-server/tap/sync",
+     *   "log_level": "info"
+     * }
+     */
+    static bool initialize(const std::string& json_config);
+    /**
+     * @brief Get singleton instance (must call initialize first)
+     */
+    static UnifiedGaiaCatalog& getInstance();
+    /**
+     * @brief Shutdown and cleanup catalog
+     */
+    static void shutdown();
+    /**
+     * @brief Reconfigure catalog (requires reinitialization)
+     * @param json_config New configuration
+     * @return true if reconfiguration successful
+     */
+    bool reconfigure(const std::string& json_config);
 
 private:
     // Singleton pattern

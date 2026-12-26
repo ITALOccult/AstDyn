@@ -59,25 +59,40 @@ ChebyshevSegment segment_of(double t_start, double t_end,
     return seg;
 }
 
+double start_jd(const ChebyshevFitSpan& span) {
+    return span.center_epoch.jd() - span.duration_days / 2.0;
+}
+
+double end_jd(const ChebyshevFitSpan& span) {
+    return span.center_epoch.jd() + span.duration_days / 2.0;
+}
+
+SkySamples blank_samples(int count) {
+    return {std::vector<double>(count), std::vector<double>(count),
+            std::vector<double>(count), std::vector<double>(count)};
+}
+
+void store_sample(SkySamples& samples, int i, double tau,
+                  const Observation& observed) {
+    samples.tau[i] = tau;
+    samples.ra_deg[i] = observed.ra.to_deg();
+    samples.dec_deg[i] = observed.dec.to_deg();
+    samples.dist_au[i] = observed.distance.to_au();
+}
+
 // degree + 5 samples evenly spaced over the span, ends included.
 ChebyshevSegment fit_sampled(const ChebyshevFitSpan& span,
                              const SampleObserver& observe) {
-    const double t_start = span.center_epoch.jd() - span.duration_days / 2.0;
-    const double t_end = span.center_epoch.jd() + span.duration_days / 2.0;
-    const int N = span.degree + FIT_EXTRA_SAMPLES;
-    SkySamples samples{std::vector<double>(N), std::vector<double>(N),
-                       std::vector<double>(N), std::vector<double>(N)};
-    for (int i = 0; i < N; ++i) {
-        const double tau = -1.0 + 2.0 * i / (N - 1);
-        const double jd = t_start + (tau + 1.0) * (t_end - t_start) / 2.0;
-        const Observation obs = observe(jd);
-        samples.tau[i] = tau;
-        samples.ra_deg[i] = obs.ra.to_deg();
-        samples.dec_deg[i] = obs.dec.to_deg();
-        samples.dist_au[i] = obs.distance.to_au();
+    const int count = span.degree + FIT_EXTRA_SAMPLES;
+    SkySamples samples = blank_samples(count);
+    for (int i = 0; i < count; ++i) {
+        const double tau = -1.0 + 2.0 * i / (count - 1);
+        const double jd = start_jd(span) +
+                          (tau + 1.0) * (end_jd(span) - start_jd(span)) / 2.0;
+        store_sample(samples, i, tau, observe(jd));
     }
     make_ra_continuous(samples.ra_deg);
-    return segment_of(t_start, t_end, samples, span.degree);
+    return segment_of(start_jd(span), end_jd(span), samples, span.degree);
 }
 
 // Il fornitore da' la posizione eliocentrica in km, frame eclittico. Il
@@ -88,16 +103,16 @@ physics::CartesianStateTyped<core::GCRF> provider_state(
     const double et_obs =
         (jd - astdyn::constants::JD2000) * astdyn::constants::SECONDS_PER_DAY;
     const Eigen::Vector3d r_km = posizione(et_obs);
-    const Eigen::Vector3d r_dopo = posizione(et_obs + VELOCITY_STEP_S);
-    const Eigen::Vector3d v_kms = (r_dopo - r_km) / VELOCITY_STEP_S;
-    const Eigen::Vector3d r_m = r_km * METERS_PER_KM;
-    const Eigen::Vector3d v_ms = v_kms * METERS_PER_KM;
+    const Eigen::Vector3d v_kms =
+        (posizione(et_obs + VELOCITY_STEP_S) - r_km) / VELOCITY_STEP_S;
     auto stato = physics::CartesianStateTyped<core::ECLIPJ2000>(
         time::EpochTDB::from_jd(jd),
         math::Vector3<core::ECLIPJ2000, physics::Distance>::from_si(
-            r_m.x(), r_m.y(), r_m.z()),
+            r_km.x() * METERS_PER_KM, r_km.y() * METERS_PER_KM,
+            r_km.z() * METERS_PER_KM),
         math::Vector3<core::ECLIPJ2000, physics::Velocity>::from_si(
-            v_ms.x(), v_ms.y(), v_ms.z()),
+            v_kms.x() * METERS_PER_KM, v_kms.y() * METERS_PER_KM,
+            v_kms.z() * METERS_PER_KM),
         physics::GravitationalParameter::sun());
     return stato.cast_frame<core::GCRF>();
 }

@@ -27,6 +27,23 @@ struct GaussSettings {
     double max_step_days = DEFAULT_MAX_STEP_DAYS;  ///< largest step
 };
 
+/** @brief Settings of the Gauss-Legendre integration. */
+class GaussConfiguration : public Integrator {
+public:
+    /// Throws std::invalid_argument if the tolerance is not positive.
+    explicit GaussConfiguration(const GaussSettings& settings);
+
+    bool supports_tolerance() const override { return true; }
+    void set_tolerance(double tol) override { settings_.tolerance = tol; }
+    double tolerance() const override { return settings_.tolerance; }
+
+protected:
+    [[noreturn]] void throw_not_reached(double t, double target,
+                                        const char* reason) const;
+
+    GaussSettings settings_;
+};
+
 /**
  * @brief Gauss-Legendre implicit symplectic integrator
  *
@@ -47,10 +64,9 @@ struct GaussSettings {
  * - Hairer, Lubich, Wanner (2006) "Geometric Numerical Integration"
  * - Sanz-Serna & Calvo (1994) "Numerical Hamiltonian Problems"
  */
-class GaussIntegrator : public Integrator {
+class GaussIntegrator : public GaussConfiguration {
 public:
-    /// Throws std::invalid_argument if the tolerance is not positive.
-    explicit GaussIntegrator(const GaussSettings& settings);
+    using GaussConfiguration::GaussConfiguration;
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -63,13 +79,7 @@ public:
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
         const std::vector<double>& t_targets) override;
 
-    bool supports_tolerance() const override { return true; }
-    void set_tolerance(double tol) override { settings_.tolerance = tol; }
-    double tolerance() const override { return settings_.tolerance; }
-
 private:
-    [[noreturn]] void throw_not_reached(double t, double target,
-                                        const char* reason) const;
     /// One step of integrate(): free step size, scaled with r^1.5.
     void take_free_step(const DerivativeFunction& f, gauss::Walk& walk,
                         double tf);
@@ -81,8 +91,6 @@ private:
     /// One step of integrate_at().
     void take_target_step(const DerivativeFunction& f, gauss::Walk& walk,
                           double tf);
-
-    GaussSettings settings_;
 };
 
 }  // namespace astdyn::propagation

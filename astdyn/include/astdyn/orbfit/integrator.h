@@ -16,7 +16,7 @@ namespace orbfit {
 
 /// One fixed RK4 step of size @p h from @p y at @p t.
 inline State6 rk4_step(const State6& y, double t, double h,
-                       const IntegratorOptions& opt = {}) {
+                       const IntegratorOptions& opt = IntegratorOptions{}) {
     const auto derivative = [&opt](const State6& s, double tt) {
         return eom(s, tt, opt);
     };
@@ -158,8 +158,9 @@ inline IntegrationCursor<State6> dp_attempt(IntegrationCursor<State6> c,
 }
 
 /// State of @p sv0 at @p t_end, Dormand-Prince 5(4) with adaptive step.
-inline StateVector propagate(const StateVector& sv0, double t_end,
-                             const IntegratorOptions& opt = {}) {
+inline StateVector propagate(
+    const StateVector& sv0, double t_end,
+    const IntegratorOptions& opt = IntegratorOptions{}) {
     const double sign = integration_direction(sv0.epoch, t_end);
     IntegrationCursor<State6> c{state_of(sv0), sv0.epoch, sign * opt.h_init};
     for (int step = 0; step < DP_MAX_STEPS; step++) {

@@ -23,6 +23,7 @@ namespace astdyn::propagation {
 namespace radau {
 struct Walk;
 struct Attempts;
+struct TargetWalk;
 }  // namespace radau
 
 /// Settings of RadauIntegrator.
@@ -34,6 +35,26 @@ struct RadauSettings {
     /// Newton iteration limit (clamped to 2..10); each solve allows three
     /// times as many sweeps.
     int max_newton_iterations = RADAU_DEFAULT_NEWTON_ITERATIONS;
+};
+
+/** @brief Settings of the Radau integration. */
+class RadauConfiguration : public Integrator {
+public:
+    /// Throws std::invalid_argument for a non-positive tolerance or invalid
+    /// step bounds.
+    explicit RadauConfiguration(const RadauSettings& settings);
+
+    bool supports_tolerance() const override { return true; }
+    void set_tolerance(double tol) override { settings_.tolerance = tol; }
+    double tolerance() const override { return settings_.tolerance; }
+
+    void set_max_newton_iter(int max_iter) {
+        settings_.max_newton_iterations = max_iter;
+    }
+    int max_newton_iter() const { return settings_.max_newton_iterations; }
+
+protected:
+    RadauSettings settings_;
 };
 
 /**
@@ -49,11 +70,9 @@ struct RadauSettings {
  * References:
  * - Hairer & Wanner (1996) "Solving Ordinary Differential Equations II"
  */
-class RadauIntegrator : public Integrator {
+class RadauIntegrator : public RadauConfiguration {
 public:
-    /// Throws std::invalid_argument for a non-positive tolerance or invalid
-    /// step bounds.
-    explicit RadauIntegrator(const RadauSettings& settings);
+    using RadauConfiguration::RadauConfiguration;
 
     Eigen::VectorXd integrate(const DerivativeFunction& f,
                               const Eigen::VectorXd& y0, double t0,
@@ -68,15 +87,6 @@ public:
         const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
         const std::vector<double>& t_targets) override;
 
-    bool supports_tolerance() const override { return true; }
-    void set_tolerance(double tol) override { settings_.tolerance = tol; }
-    double tolerance() const override { return settings_.tolerance; }
-
-    void set_max_newton_iter(int max_iter) {
-        settings_.max_newton_iterations = max_iter;
-    }
-    int max_newton_iter() const { return settings_.max_newton_iterations; }
-
 private:
     /// Attempts the step walk.h from walk.t; on return walk.h is the next
     /// step to try. True if the step was accepted.
@@ -86,10 +96,8 @@ private:
     void take_integrate_step(const DerivativeFunction& f, radau::Walk& walk,
                              radau::Attempts& attempts, double tf);
     /// One attempt of integrate_at().
-    void take_target_step(const DerivativeFunction& f, radau::Walk& walk,
-                          radau::Attempts& attempts, double tf);
-
-    RadauSettings settings_;
+    void take_target_step(const DerivativeFunction& f,
+                          radau::TargetWalk& target_walk, double tf);
     Eigen::MatrixXd jacobian_;  ///< Last computed Jacobian (reused)
 };
 

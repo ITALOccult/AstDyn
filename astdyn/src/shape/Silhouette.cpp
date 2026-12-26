@@ -56,6 +56,17 @@ PlaneAxes plane_axes(const astrometry::SkyDirection& star) {
              std::cos(dec)}};
 }
 
+/// Axes of the plane of the sky seen from the turned body.
+static PlaneAxes axes_in_body(const SizedBody& body, const Viewpoint& viewpoint,
+                              double extra_phase_deg) {
+    const double angle_rad = phase_rad(body.spin, viewpoint.body_jd) +
+                             extra_phase_deg * constants::DEG_TO_RAD;
+    const Eigen::Matrix3d to_body =
+        body_to_icrs(body.spin, angle_rad).transpose();
+    const PlaneAxes axes = plane_axes(viewpoint.star);
+    return {to_body * axes.east, to_body * axes.north};
+}
+
 }  // namespace
 
 SizedBody calibrated_body(const ShapeModel& model) {
@@ -69,17 +80,12 @@ SizedBody scaled_body(const ShapeModel& model, double diameter_km) {
 
 ProjectedMesh projected(const SizedBody& body, const Viewpoint& viewpoint,
                         double extra_phase_deg) {
-    const double angle_rad = phase_rad(body.spin, viewpoint.body_jd) +
-                             extra_phase_deg * constants::DEG_TO_RAD;
-    const Eigen::Matrix3d to_body =
-        body_to_icrs(body.spin, angle_rad).transpose();
-    const PlaneAxes axes = plane_axes(viewpoint.star);
-    const Eigen::Vector3d east = to_body * axes.east;
-    const Eigen::Vector3d north = to_body * axes.north;
+    const PlaneAxes axes = axes_in_body(body, viewpoint, extra_phase_deg);
     ProjectedMesh mesh{{}, body.mesh_km.faces};
     mesh.points_km.reserve(body.mesh_km.vertices.size());
     for (const auto& vertex : body.mesh_km.vertices)
-        mesh.points_km.emplace_back(vertex.dot(east), vertex.dot(north));
+        mesh.points_km.emplace_back(vertex.dot(axes.east),
+                                    vertex.dot(axes.north));
     return mesh;
 }
 

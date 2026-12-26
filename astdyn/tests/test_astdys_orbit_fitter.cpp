@@ -32,7 +32,7 @@ TEST(AstDysOrbitFitter, ReadsEveryRwoObservation) {
         astdyn::testing::test_data_file("pompeja_203_recent100.rwo");
     if (rwo.empty()) GTEST_SKIP() << "pompeja_203_recent100.rwo not found";
     AstDysOrbitFitter fitter;
-    fitter.set_verbose(true);
+    fitter.set_verbose(astdyn::core::Switch::On);
     ::testing::internal::CaptureStdout();
     fitter.set_observations_file(rwo);
     const std::string printed = ::testing::internal::GetCapturedStdout();

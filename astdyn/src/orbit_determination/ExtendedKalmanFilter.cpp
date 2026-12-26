@@ -90,21 +90,28 @@ physics::CartesianStateTyped<core::GCRF> corrected_state(
         physics::GravitationalParameter::from_si(x_pred.gm.to_m3_s2()));
 }
 
-/// Kalman gain, update, Joseph form for numerical stability/symmetry.
+/// Joseph form, for numerical stability and symmetry.
+astdyn::Matrix6d corrected_covariance(const astdyn::Matrix6d& P_pred,
+                                      const KalmanGain& K,
+                                      const ObservationPartials& H,
+                                      const Eigen::Matrix2d& R) {
+    auto IKH = astdyn::Matrix6d::Identity() - K * H;
+    return IKH * P_pred * IKH.transpose() + K * R * K.transpose();
+}
+
+/// Kalman gain and update.
 EKFResult corrected_estimate(const Prediction& predicted,
                              const ObservationPartials& H,
                              const ObservationResidual& res) {
     EKFResult result;
-    const astdyn::Matrix6d& P_pred = predicted.covariance;
     Eigen::Vector2d y;
     y << res.residual_ra.to_rad(), res.residual_dec.to_rad();
     result.innovation = y;
     const Eigen::Matrix2d R = observation_noise(res);
-    const KalmanGain K = kalman_gain(P_pred, H, R);
+    const KalmanGain K = kalman_gain(predicted.covariance, H, R);
     result.state = corrected_state(predicted.state, (K * y).head<STATE_SIZE>(),
                                    predicted.epoch);
-    auto IKH = astdyn::Matrix6d::Identity() - K * H;
-    result.covariance = IKH * P_pred * IKH.transpose() + K * R * K.transpose();
+    result.covariance = corrected_covariance(predicted.covariance, K, H, R);
     return result;
 }
 
@@ -114,20 +121,21 @@ EKFResult ExtendedKalmanFilter::update(
     const physics::CartesianStateTyped<core::GCRF>& prev_state,
     const astdyn::Matrix6d& prev_cov,
     const observations::OpticalObservation& obs) {
-    time::EpochTDB t_obs = time::to_tdb(obs.time);
 
     // 1. Prediction (Propagate state and covariance): Phi_si P Phi_si^T + Q
-    const Prediction predicted = predict(stm_engine_, {prev_state, prev_cov},
-                                         t_obs, settings_.process_noise);
-    const auto& x_pred = predicted.state;
+    const Prediction predicted =
+        predict(stm_engine_, {prev_state, prev_cov}, time::to_tdb(obs.time),
+                settings_.process_noise);
 
     // 2. Innovation y = z - h(x) and partials H [rad/m, rad/(m/s)]
-    auto res_res = residual_calc_->compute_residuals({obs}, x_pred);
+    auto res_res = residual_calc_->compute_residuals({obs}, predicted.state);
     if (res_res.empty()) return EKFResult{};
     auto obs_pos_opt = residual_calc_->get_observer_position(obs);
     if (!obs_pos_opt) return EKFResult{};
     const ObservationPartials H =
-        stm_engine_.compute_with_partials(x_pred, t_obs, *obs_pos_opt)
+        stm_engine_
+            .compute_with_partials(predicted.state, predicted.epoch,
+                                   *obs_pos_opt)
             .partial_radec;
     return corrected_estimate(predicted, H, res_res[0]);
 }

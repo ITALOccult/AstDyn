@@ -43,7 +43,7 @@ int main() {
 
     auto run = [&](bool numerical) {
         orbit_determination::StateTransitionMatrix<core::ECLIPJ2000> stm(prop, ephem);
-        stm.set_use_numerical_jacobian(numerical);
+        stm.set_use_numerical_jacobian(astdyn::core::Switch{numerical});
         auto t0 = std::chrono::high_resolution_clock::now();
         auto res = stm.compute_batch(cart0, targets, obs_pos);
         auto t1 = std::chrono::high_resolution_clock::now();

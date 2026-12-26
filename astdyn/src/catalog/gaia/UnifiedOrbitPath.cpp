@@ -13,14 +13,8 @@ namespace {
 
 using unified::POINT_WINDOW_DAYS;
 
-/// Chebyshev series at t, with t clamped to the polynomial's interval.
-double chebyshev_value(double t, const ChebyshevPolynomial& poly,
-                       const std::vector<double>& coeffs) {
-    if (coeffs.empty()) return 0.0;
-    if (std::abs(poly.t_end - poly.t_start) < POINT_WINDOW_DAYS)
-        return coeffs[0];
-    double u = 2.0 * (t - poly.t_start) / (poly.t_end - poly.t_start) - 1.0;
-    u = std::clamp(u, -1.0, 1.0);
+/// Chebyshev series of @p coeffs, not empty, at @p u in [-1, 1].
+double series_at(double u, const std::vector<double>& coeffs) {
     double t_prev = 1.0;
     double t_curr = u;
     double result = coeffs[0] * t_prev;
@@ -32,6 +26,17 @@ double chebyshev_value(double t, const ChebyshevPolynomial& poly,
         t_curr = t_next;
     }
     return result;
+}
+
+/// Chebyshev series at t, with t clamped to the polynomial's interval.
+double chebyshev_value(double t, const ChebyshevPolynomial& poly,
+                       const std::vector<double>& coeffs) {
+    if (coeffs.empty()) return 0.0;
+    if (std::abs(poly.t_end - poly.t_start) < POINT_WINDOW_DAYS)
+        return coeffs[0];
+    const double u =
+        2.0 * (t - poly.t_start) / (poly.t_end - poly.t_start) - 1.0;
+    return series_at(std::clamp(u, -1.0, 1.0), coeffs);
 }
 
 CelestialPoint position_at(double t, const ChebyshevPolynomial& poly) {

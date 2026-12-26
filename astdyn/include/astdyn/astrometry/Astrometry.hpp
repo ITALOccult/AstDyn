@@ -33,46 +33,10 @@ struct StarDirectionRad {
     double dec_rad;
 };
 
-/**
- * @brief Top-level API for computing high-precision astrometric observations.
- */
-class AstrometryReducer {
+/** @brief Corrections of a topocentric direction and its uncertainty. */
+class TopocentricCorrections {
 public:
     using Covariance6 = Eigen::Matrix<double, STATE_SIZE, STATE_SIZE>;
-
-    /**
-     * @brief Geocentric astrometric RA/Dec with light time and the
-     * corrections chosen in a_cfg.
-     *
-     * @param initial Initial orbital state (Keplerian/Ecliptic).
-     * @param epochs Epoch of the elements and of the observation.
-     * @param engine_cfg Configuration for the propagator.
-     * @param a_cfg Settings for astrometric corrections.
-     * @return AstrometricObservation or error.
-     */
-    static std::expected<AstrometricObservation, AstrometryError>
-    compute_observation(
-        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
-        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
-        const AstrometricSettings& a_cfg);
-
-    /** @brief Computes an observation starting from truth Cartesian vector
-     * (meters, m/s). */
-    static std::expected<AstrometricObservation, AstrometryError>
-    compute_observation_from_cartesian(
-        const physics::CartesianStateTyped<core::GCRF>& initial,
-        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
-        const AstrometricSettings& a_cfg);
-
-    /**
-     * @brief Computes a topocentric RA/Dec observation from an observatory
-     * code.
-     */
-    static std::expected<AstrometricObservation, AstrometryError>
-    compute_topocentric_observation(
-        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
-        const ObservationEpochs& epochs, const std::string& obs_code,
-        const AstDynConfig& engine_cfg);
 
     /// Geocentric position of the observatory [m] in GCRF; zero for the
     /// geocentre ("500"), the barycentre ("@ssb"), no code and unknown
@@ -111,6 +75,46 @@ public:
      */
     static Eigen::Vector3d deflessione_relativistica(
         const Eigen::Vector3d& rho_eq, const Eigen::Vector3d& earth_to_sun_eq);
+};
+
+/**
+ * @brief Top-level API for computing high-precision astrometric observations.
+ */
+class AstrometryReducer : public TopocentricCorrections {
+public:
+    /**
+     * @brief Geocentric astrometric RA/Dec with light time and the
+     * corrections chosen in a_cfg.
+     *
+     * @param initial Initial orbital state (Keplerian/Ecliptic).
+     * @param epochs Epoch of the elements and of the observation.
+     * @param engine_cfg Configuration for the propagator.
+     * @param a_cfg Settings for astrometric corrections.
+     * @return AstrometricObservation or error.
+     */
+    static std::expected<AstrometricObservation, AstrometryError>
+    compute_observation(
+        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
+        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
+        const AstrometricSettings& a_cfg);
+
+    /** @brief Computes an observation starting from truth Cartesian vector
+     * (meters, m/s). */
+    static std::expected<AstrometricObservation, AstrometryError>
+    compute_observation_from_cartesian(
+        const physics::CartesianStateTyped<core::GCRF>& initial,
+        const ObservationEpochs& epochs, const AstDynConfig& engine_cfg,
+        const AstrometricSettings& a_cfg);
+
+    /**
+     * @brief Computes a topocentric RA/Dec observation from an observatory
+     * code.
+     */
+    static std::expected<AstrometricObservation, AstrometryError>
+    compute_topocentric_observation(
+        const physics::KeplerianStateTyped<core::ECLIPJ2000>& initial,
+        const ObservationEpochs& epochs, const std::string& obs_code,
+        const AstDynConfig& engine_cfg);
 
 private:
     static std::shared_ptr<::astdyn::ephemeris::DE441Provider> sync_ephemeris(

@@ -51,17 +51,30 @@ struct CometaryElementValues {
     double mu = constants::GM_SUN;
 };
 
+/** @brief Owner of the values of a set of cometary elements. */
+class CometaryRecord {
+public:
+    /** @brief Parabolic comet with perihelion at 1 AU. */
+    CometaryRecord() : values_{constants::AU, 1.0, 0.0, 0.0, 0.0, 0.0} {}
+
+    /** @brief Elements as given. */
+    explicit CometaryRecord(const CometaryElementValues& values)
+        : values_(values) {}
+    /** @brief Gravitational parameter [km³/s²]. */
+    double mu() const { return values_.mu; }
+    /** @brief All the elements at once. */
+    const CometaryElementValues& values() const { return values_; }
+
+protected:
+    CometaryElementValues values_;
+};
+
 /**
  * @brief Read access to the stored elements.
  */
-class CometaryValues {
+class CometaryValues : public CometaryRecord {
 public:
-    /** @brief Parabolic comet with perihelion at 1 AU. */
-    CometaryValues() : values_{constants::AU, 1.0, 0.0, 0.0, 0.0, 0.0} {}
-
-    /** @brief Elements as given. */
-    explicit CometaryValues(const CometaryElementValues& values)
-        : values_(values) {}
+    using CometaryRecord::CometaryRecord;
 
     /** @brief Perihelion distance [km]. */
     double perihelion_distance() const { return values_.q; }
@@ -75,13 +88,6 @@ public:
     double argument_of_periapsis() const { return values_.omega; }
     /** @brief Time of perihelion passage [JD or MJD]. */
     double time_of_perihelion() const { return values_.T; }
-    /** @brief Gravitational parameter [km³/s²]. */
-    double mu() const { return values_.mu; }
-    /** @brief All the elements at once. */
-    const CometaryElementValues& values() const { return values_; }
-
-protected:
-    CometaryElementValues values_;
 };
 
 /**
@@ -175,17 +181,14 @@ public:
     }
 };
 
-/**
- * @brief Cometary orbital elements (perihelion-based): well defined for
- *        every eccentricity, as in the Minor Planet Center catalogs.
- */
-class CometaryElements : public CometaryShape {
+/** @brief Position along the orbit at a given time. */
+class CometaryMotion : public CometaryShape {
 public:
     /** @brief Parabolic comet with perihelion at 1 AU. */
-    CometaryElements() = default;
+    CometaryMotion() = default;
 
     /** @brief Elements as given. */
-    explicit CometaryElements(const CometaryElementValues& values)
+    explicit CometaryMotion(const CometaryElementValues& values)
         : CometaryShape(values) {}
 
     /**
@@ -199,12 +202,21 @@ public:
     /** @brief Keplerian elements at time t. */
     KeplerianElements to_keplerian(double t) const;
 
+    /** @brief True anomaly at time t [rad], for every regime. */
+    double true_anomaly_at_time(double t) const;
+};
+
+/**
+ * @brief Cometary orbital elements (perihelion-based): well defined for
+ *        every eccentricity, as in the Minor Planet Center catalogs.
+ */
+class CometaryElements : public CometaryMotion {
+public:
+    using CometaryMotion::CometaryMotion;
+
     /** @brief Cometary elements of Keplerian ones, perihelion at T. */
     static CometaryElements from_keplerian(const KeplerianElements& kep,
                                            double T);
-
-    /** @brief True anomaly at time t [rad], for every regime. */
-    double true_anomaly_at_time(double t) const;
 
     /**
      * @brief Cartesian state at time t; elliptic orbits go through the

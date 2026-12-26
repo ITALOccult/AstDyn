@@ -20,6 +20,7 @@
 #include "astdyn/observations/ObservatoryDatabase.hpp"
 #include "astdyn/propagation/Propagator.hpp"
 #include "astdyn/time/TimeScale.hpp"
+#include "astdyn/core/Instantiation.hpp"
 
 namespace astdyn::orbit_determination {
 
@@ -63,15 +64,31 @@ GcrfPlace gcrf_place(const physics::CartesianStateTyped<Frame>& state) {
 Eigen::Vector3d aberrated(const Eigen::Vector3d& eval_dir,
                           const Eigen::Vector3d& eval_vel) {
     const Eigen::Vector3d beta = eval_vel / (physics::SpeedOfLight::to_ms());
-    double beta_sq = beta.squaredNorm();
-    if (!(beta_sq < 1.0)) return eval_dir;
-    double gamma = 1.0 / std::sqrt(1.0 - beta_sq);
-    double beta_dot_u = beta.dot(eval_dir);
-    double factor = gamma / (1.0 + gamma);
-    const Eigen::Vector3d num =
-        (1.0 / gamma) * eval_dir + beta + (factor * beta_dot_u) * beta;
-    double den = 1.0 + beta_dot_u;
-    return (num / den).normalized();
+    if (!(beta.squaredNorm() < 1.0)) return eval_dir;
+    const double gamma = 1.0 / std::sqrt(1.0 - beta.squaredNorm());
+    const double beta_dot_u = beta.dot(eval_dir);
+    const Eigen::Vector3d num = (1.0 / gamma) * eval_dir + beta +
+                                (gamma / (1.0 + gamma) * beta_dot_u) * beta;
+    return (num / (1.0 + beta_dot_u)).normalized();
+}
+
+/// The object where it was when the light the observer sees left it, by
+/// fixed-point iteration on the light time.
+template <typename Ephemeris>
+static GcrfPlace settled_place(const LightTimeGeometry& geometry,
+                               Ephemeris& ephemeris) {
+    time::TimeDuration tau = time::TimeDuration::zero();
+    GcrfPlace retarded = geometry.object;
+    for (int iter = 0; iter < LIGHT_TIME_MAX_ITERATIONS; ++iter) {
+        const double tau_new_s =
+            light_time_s(retarded.position, geometry.observer_position);
+        if (iter > 0 &&
+            std::abs(tau_new_s - tau.to_seconds()) < LIGHT_TIME_TOLERANCE_S)
+            break;
+        tau = time::TimeDuration::from_seconds(tau_new_s);
+        retarded.position = emitted_position(geometry, ephemeris, tau);
+    }
+    return retarded;
 }
 
 }  // namespace
@@ -82,7 +99,7 @@ bool is_gaia_astrometry(const OpticalObservation& obs) {
 }
 
 template <typename Frame>
-ResidualCalculator<Frame>::ResidualCalculator(
+ResidualGeometry<Frame>::ResidualGeometry(
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
     std::shared_ptr<astdyn::propagation::Propagator> propagator)
     : ephemeris_(ephemeris), propagator_(propagator) {}
@@ -134,7 +151,7 @@ std::optional<ObservationResidual> ResidualCalculator<Frame>::compute_residual(
 // absolute, so the ~4 mas of the asteroid's own deflection stay in them. Left
 // out, they moved Jupiter Trojans by ~100 mas a few years after the Gaia arc.
 template <typename Frame>
-Eigen::Vector3d ResidualCalculator<Frame>::observed_direction(
+Eigen::Vector3d ResidualGeometry<Frame>::observed_direction(
     const OpticalObservation& obs, const Topocentric& topocentric,
     const GcrfPlace& observer) const {
     const bool has_photocentre = gaia_photocentre_radius_m_ > 0.0;
@@ -152,7 +169,7 @@ Eigen::Vector3d ResidualCalculator<Frame>::observed_direction(
 }
 
 template <typename Frame>
-std::optional<GcrfPlace> ResidualCalculator<Frame>::observer_place(
+std::optional<GcrfPlace> ResidualGeometry<Frame>::observer_place(
     const OpticalObservation& obs) const {
     auto position = get_observer_position(obs);
     if (!position) return std::nullopt;
@@ -170,29 +187,19 @@ std::optional<GcrfPlace> ResidualCalculator<Frame>::observer_place(
 // over a main-belt light time, the -12 mas common RA offset against AstDyS on
 // (3830).
 template <typename Frame>
-GcrfPlace ResidualCalculator<Frame>::retarded_place(
-    const GcrfPlace& object, const GcrfPlace& observer,
-    time::EpochTDB t_obs) const {
+GcrfPlace ResidualGeometry<Frame>::retarded_place(const GcrfPlace& object,
+                                                  const GcrfPlace& observer,
+                                                  time::EpochTDB t_obs) const {
     if (!light_time_correction_) return object;
     const auto sun_eph = ephemeris_or_default(ephemeris_);
-    const LightTimeGeometry geometry{
-        object, observer.position, t_obs,
-        sun_eph->getSunBarycentricPosition(t_obs).to_eigen_si()};
-    time::TimeDuration tau = time::TimeDuration::zero();
-    GcrfPlace retarded = object;
-    for (int iter = 0; iter < LIGHT_TIME_MAX_ITERATIONS; ++iter) {
-        double tau_new_s = light_time_s(retarded.position, observer.position);
-        if (iter > 0 &&
-            std::abs(tau_new_s - tau.to_seconds()) < LIGHT_TIME_TOLERANCE_S)
-            break;
-        tau = time::TimeDuration::from_seconds(tau_new_s);
-        retarded.position = emitted_position(geometry, *sun_eph, tau);
-    }
-    return retarded;
+    return settled_place(
+        {object, observer.position, t_obs,
+         sun_eph->getSunBarycentricPosition(t_obs).to_eigen_si()},
+        *sun_eph);
 }
 
 template <typename Frame>
-ApparentPlace ResidualCalculator<Frame>::apparent_place(
+ApparentPlace ResidualGeometry<Frame>::apparent_place(
     const Eigen::Vector3d& direction, const GcrfPlace& observer) const {
     Eigen::Vector3d eval_dir = direction;
     // Relativistic Light Bending (Sun): ERFA's form, away from the Sun by
@@ -213,7 +220,7 @@ ApparentPlace ResidualCalculator<Frame>::apparent_place(
 // observer) geocentric offset; an unknown site is reduced from the geocentre.
 template <typename Frame>
 std::optional<math::Vector3<core::GCRF, physics::Distance>>
-ResidualCalculator<Frame>::get_observer_position(
+ResidualGeometry<Frame>::get_observer_position(
     const OpticalObservation& obs) const {
     auto earth_state =
         ephemeris_or_default(ephemeris_)
@@ -232,7 +239,7 @@ ResidualCalculator<Frame>::get_observer_position(
 
 template <typename Frame>
 std::optional<math::Vector3<core::GCRF, physics::Velocity>>
-ResidualCalculator<Frame>::get_observer_velocity(
+ResidualGeometry<Frame>::get_observer_velocity(
     const OpticalObservation& obs) const {
     auto earth_state =
         ephemeris_or_default(ephemeris_)
@@ -269,7 +276,11 @@ int ResidualCalculator<Frame>::identify_outliers(
 }
 
 // Explicit instantiations
-template class ResidualCalculator<core::GCRF>;
-template class ResidualCalculator<core::ECLIPJ2000>;
+ASTDYN_INSTANTIATE_CLASS(ResidualCalculator<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(ResidualCorrections<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(ResidualGeometry<core::GCRF>);
+ASTDYN_INSTANTIATE_CLASS(ResidualCalculator<core::ECLIPJ2000>);
+ASTDYN_INSTANTIATE_CLASS(ResidualCorrections<core::ECLIPJ2000>);
+ASTDYN_INSTANTIATE_CLASS(ResidualGeometry<core::ECLIPJ2000>);
 
 }  // namespace astdyn::orbit_determination

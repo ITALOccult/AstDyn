@@ -22,6 +22,22 @@ inline bool is_bound_orbit(const OrbitalElements& el) {
     return el.a > 0 && el.e >= 0 && el.e < 1.0;
 }
 
+/// Line Of Variations: column @p column of @p vectors, @p length long on
+/// each side of the nominal orbit.
+struct LineOfVariations {
+    Matrix vectors;
+    int column = 0;
+    double length = 0.0;
+};
+
+/// Largest axis of the ellipsoid of @p covariance at @p sigma_level.
+inline LineOfVariations line_of_variations(const Matrix& covariance,
+                                           double sigma_level) {
+    const EigenSystem es = jacobi_eigen(covariance);
+    const int imax = dominant_index(es.values);
+    return {es.vectors, imax, sigma_level * std::sqrt(es.values(imax, imax))};
+}
+
 /// Confidence ellipsoid in element space: dx^T C^-1 dx <= chi2.
 struct ConfidenceEllipsoid {
     Matrix covariance;   // 6×6
@@ -32,17 +48,14 @@ struct ConfidenceEllipsoid {
     /// unbound orbits are left out.
     std::vector<OrbitalElements> lov_sample(
         const OrbitalElements& nominal, int k = LOV_DEFAULT_SAMPLES) const {
-        const EigenSystem es = jacobi_eigen(covariance);
-        const int imax = dominant_index(es.values);
-        const double lov_scale =
-            sigma_level * std::sqrt(es.values(imax, imax));
+        const auto lov = line_of_variations(covariance, sigma_level);
         std::vector<OrbitalElements> pts;
         pts.reserve(k);
         for (int j = 0; j < k; j++) {
-            const OrbitalElements el = along_column(
-                nominal, es.vectors, imax,
-                lov_scale * (-1.0 + 2.0 * j / (k - 1)));
-            if (is_bound_orbit(el)) pts.push_back(el);
+            pts.push_back(
+                along_column(nominal, lov.vectors, lov.column,
+                             lov.length * (-1.0 + 2.0 * j / (k - 1))));
+            if (!is_bound_orbit(pts.back())) pts.pop_back();
         }
         return pts;
     }

@@ -34,17 +34,15 @@ std::optional<std::pair<double, double>> lagrange_coefficients(
     double u, const GaussGeometry& g) {
     const auto [f1, g1] = fg_series(u, g.tau1_days);
     const auto [f3, g3] = fg_series(u, g.tau3_days);
-    double det = f1 * g3 - f3 * g1;
-    const double det_threshold = RELATIVE_DETERMINANT_THRESHOLD *
-                                 (std::abs(f1 * g3) + std::abs(f3 * g1));
-    if (std::abs(det) < std::max(MIN_DETERMINANT, det_threshold))
+    const double det = f1 * g3 - f3 * g1;
+    if (std::abs(det) <
+        std::max(MIN_DETERMINANT, RELATIVE_DETERMINANT_THRESHOLD *
+                                      (std::abs(f1 * g3) + std::abs(f3 * g1))))
         return std::nullopt;
-    double c1 = g3 / det;
-    double c3 = -g1 / det;
-    if (std::abs(c1) > MAX_LAGRANGE_COEFFICIENT ||
-        std::abs(c3) > MAX_LAGRANGE_COEFFICIENT)
+    if (std::abs(g3 / det) > MAX_LAGRANGE_COEFFICIENT ||
+        std::abs(-g1 / det) > MAX_LAGRANGE_COEFFICIENT)
         return std::nullopt;
-    return std::pair{c1, c3};
+    return std::pair{g3 / det, -g1 / det};
 }
 
 Eigen::Vector3d ranges_from(double c1, double c3,
@@ -63,9 +61,8 @@ std::optional<Eigen::Vector3d> gauss_step(double rho2_au,
     auto r2_vec = g.observer_au[1] + rho2_au * g.los[1];
     double r2_mag = r2_vec.norm();
     if (r2_mag < MIN_HELIOCENTRIC_DISTANCE_AU) return std::nullopt;
-    double mu_au = settings.mu.to_au3_d2();
-    double u = mu_au / (r2_mag * r2_mag * r2_mag);
-    const auto c = lagrange_coefficients(u, g);
+    const auto c = lagrange_coefficients(
+        settings.mu.to_au3_d2() / (r2_mag * r2_mag * r2_mag), g);
     if (!c) return std::nullopt;
     return ranges_from(c->first, c->second, det);
 }
@@ -77,6 +74,19 @@ std::optional<SlantRanges> converged_ranges(const Eigen::Vector3d& rho_au,
                         physics::Distance::from_au(rho_au[1]),
                         physics::Distance::from_au(rho_au[2])},
                        iterations};
+}
+
+/// Displacement per second [m] at the middle position, from the f and g
+/// series at @p u.
+static auto middle_velocity(
+    const std::array<ObserverPosition, IOD_OBSERVATIONS>& radius,
+    const GaussGeometry& geometry, double u) {
+    const auto first = fg_series(u, geometry.tau1_days);
+    const auto last = fg_series(u, geometry.tau3_days);
+    const double det_days =
+        first.first * last.second - last.first * first.second;
+    return (radius[2] * first.first - radius[0] * last.first) / det_days /
+           constants::SECONDS_PER_DAY;
 }
 
 }  // namespace
@@ -112,12 +122,7 @@ physics::CartesianStateTyped<core::GCRF> middle_state(
     time::EpochTDB t2_tdb) {
     double r2_mag_au = radius[1].norm().to_au();
     double u = settings.mu.to_au3_d2() / (r2_mag_au * r2_mag_au * r2_mag_au);
-    const auto [f1, g1] = fg_series(u, geometry.tau1_days);
-    const auto [f3, g3] = fg_series(u, geometry.tau3_days);
-    double det = f1 * g3 - f3 * g1;
-    // Velocities in m per SECOND; det is in DAYS.
-    auto v2_vec =
-        (radius[2] * f1 - radius[0] * f3) / det / constants::SECONDS_PER_DAY;
+    const auto v2_vec = middle_velocity(radius, geometry, u);
     return physics::CartesianStateTyped<core::GCRF>::from_si(
         t2_tdb,
         {radius[1].x_si(), radius[1].y_si(), radius[1].z_si(), v2_vec.x_si(),

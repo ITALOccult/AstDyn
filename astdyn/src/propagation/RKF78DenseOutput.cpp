@@ -13,23 +13,34 @@
 
 namespace astdyn::propagation {
 
+namespace {
+
+static std::vector<Eigen::VectorXd> dense_states(
+    const std::vector<explicit_rk::Segment>& segments,
+    const std::vector<double>& t_targets, const explicit_rk::Start& start) {
+    std::vector<Eigen::VectorXd> states;
+    states.reserve(t_targets.size());
+    for (double t : t_targets)
+        states.push_back(explicit_rk::dense_state(segments, t, start));
+    return states;
+}
+
+}  // namespace
+
 std::vector<Eigen::VectorXd> RKF78Integrator::integrate_at(
     const DerivativeFunction& f, const Eigen::VectorXd& y0, double t0,
     const std::vector<double>& t_targets) {
     stats_.reset();
-    std::vector<Eigen::VectorXd> results(t_targets.size());
-    if (t_targets.empty()) return results;
+    if (t_targets.empty()) return {};
     // Targets may lie on both sides of t0 and in any order: integrate
     // backward and forward to cover them all, then interpolate.
-    const auto [t_min, t_max] = explicit_rk::target_range(t0, t_targets);
+    const auto range = explicit_rk::target_range(t0, t_targets);
     const explicit_rk::Start start{t0, y0};
     std::vector<explicit_rk::Segment> segments;
-    collect_segments(f, start, t_min, segments);
-    collect_segments(f, start, t_max, segments);
-    for (size_t i = 0; i < t_targets.size(); ++i)
-        results[i] = explicit_rk::dense_state(segments, t_targets[i], start);
-    stats_.final_time = t_max;
-    return results;
+    collect_segments(f, start, range.first, segments);
+    collect_segments(f, start, range.second, segments);
+    stats_.final_time = range.second;
+    return dense_states(segments, t_targets, start);
 }
 
 void RKF78Integrator::collect_segments(
@@ -52,13 +63,14 @@ void RKF78Integrator::collect_segments(
 void RKF78Integrator::try_dense_step(
     const DerivativeFunction& f, explicit_rk::Walk& walk, double h,
     std::vector<explicit_rk::Segment>& segments) {
-    const double t_a = walk.t;
-    const Eigen::VectorXd y_a = walk.y;
-    const Eigen::VectorXd dy_a = f(t_a, y_a);
+    explicit_rk::Segment segment{walk.t, walk.t, walk.y, f(walk.t, walk.y),
+                                 {},     {}};
     const bool is_accepted = adaptive_step(f, walk.t, walk.y, h);
     if (is_accepted) {
-        const Eigen::VectorXd dy_b = f(walk.t, walk.y);
-        segments.push_back({t_a, walk.t, y_a, dy_a, walk.y, dy_b});
+        segment.tb = walk.t;
+        segment.yb = walk.y;
+        segment.dyb = f(walk.t, walk.y);
+        segments.push_back(std::move(segment));
     }
     walk.rejections = is_accepted ? 0 : walk.rejections + 1;
     walk.h = std::abs(h);

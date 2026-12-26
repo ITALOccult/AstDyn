@@ -22,6 +22,7 @@
 #include "astdyn/math/frame_algebra.hpp"
 #include "astdyn/time/epoch.hpp"
 #include "astdyn/core/frame_tags.hpp"
+#include "astdyn/core/Switch.hpp"
 #include <vector>
 #include <optional>
 #include <memory>
@@ -34,10 +35,8 @@ class Propagator;
 
 namespace astdyn::orbit_determination {
 
-/**
- * @brief Single observation residual
- */
-struct ObservationResidual {
+/// O - C of an observation and its weights.
+struct WeightedResidual {
     time::EpochUTC time;           ///< Observation epoch
     std::string observatory_code;  ///< Observatory
 
@@ -51,6 +50,12 @@ struct ObservationResidual {
 
     // Normalized residuals (dimensionless)
     double normalized_ra;   ///< (O-C) / sigma_ra
+};
+
+/**
+ * @brief Single observation residual
+ */
+struct ObservationResidual : WeightedResidual {
     double normalized_dec;  ///< (O-C) / sigma_dec
 
     // Computed values
@@ -93,10 +98,8 @@ inline std::optional<Eigen::Matrix2d> whitening_matrix(
     return Eigen::Matrix2d(llt.matrixL().solve(Eigen::Matrix2d::Identity()));
 }
 
-/**
- * @brief Statistics for residual set
- */
-struct ResidualStatistics {
+/// Counts and RMS of the residuals.
+struct ResidualRms {
     // Inizializzati: quando il ciclo di correzione esce prima di calcolare le
     // statistiche, questi campi venivano letti comunque e portavano valori
     // indeterminati fino all'export (num_observations = -156740344 su Askania).
@@ -111,7 +114,12 @@ struct ResidualStatistics {
 
     // Weighted RMS (normalized)
     double weighted_rms = 0.0;
+};
 
+/**
+ * @brief Statistics for residual set
+ */
+struct ResidualStatistics : ResidualRms {
     // Chi-squared test
     double chi_squared = 0.0;
     double reduced_chi_squared = 0.0;  ///< χ²/dof
@@ -147,23 +155,194 @@ struct Topocentric;
 [[nodiscard]] bool is_gaia_astrometry(
     const observations::OpticalObservation& obs);
 
-/**
- * @brief Residual calculator for orbit determination
- *
- * @tparam Frame Reference frame for integration
- */
+/** @brief Which corrections are applied to the computed directions. */
+class CorrectionSwitches {
+public:
+    /**
+     * @brief Enable/disable light-time correction
+     */
+    void set_light_time_correction(core::Switch correction) {
+        light_time_correction_ = core::is_on(correction);
+    }
+
+    /**
+     * @brief Enable/disable aberration correction
+     */
+    void set_aberration_correction(core::Switch correction) {
+        aberration_correction_ = core::is_on(correction);
+    }
+
+    /**
+     * @brief Enable/disable the solar light deflection of the computed position
+     */
+    void set_light_deflection(core::Switch correction) {
+        light_deflection_ = core::is_on(correction);
+    }
+
+    /**
+     * @brief Enable/disable the solar light deflection, for the asteroid at
+     *        its finite distance, of the Gaia observations alone
+     *        (is_gaia_astrometry()).
+     */
+    void set_gaia_light_deflection(core::Switch correction) {
+        gaia_light_deflection_ = core::is_on(correction);
+    }
+
+    /**
+     * @brief Radius [m] that puts the computed Gaia places at the photocentre
+     *        of the asteroid (Photocentre.hpp); 0: at its centre.
+     */
+    void set_gaia_photocentre_radius(double radius_m) {
+        gaia_photocentre_radius_m_ = radius_m;
+    }
+
+protected:
+    // Correction flags
+    // Observations are reduced against catalogue stars, which suffer the same
+    // aberration and (nearly) the same deflection: the computed position must
+    // be ASTROMETRIC. Both flags give the apparent place, for other uses.
+    // Against JPL Horizons on (3830): 0.1 mas astrometric, 12 mas with the
+    // full deflection applied to the asteroid.
+    bool light_time_correction_ = true;
+    bool aberration_correction_ = false;
+    bool light_deflection_ = false;
+    bool gaia_light_deflection_ = false;
+    double gaia_photocentre_radius_m_ = 0.0;
+};
+
+/** @brief CorrectionSwitches with the setters that take a bool. */
 template <typename Frame>
-class ResidualCalculator {
+class ResidualCorrections : public CorrectionSwitches {
+public:
+    using CorrectionSwitches::set_aberration_correction;
+    using CorrectionSwitches::set_gaia_light_deflection;
+    using CorrectionSwitches::set_light_deflection;
+    using CorrectionSwitches::set_light_time_correction;
+
+    [[deprecated(
+        "use set_light_time_correction(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_light_time_correction(bool enable) {
+        set_light_time_correction(core::Switch{enable});
+    }
+
+    [[deprecated(
+        "use set_aberration_correction(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_aberration_correction(bool enable) {
+        set_aberration_correction(core::Switch{enable});
+    }
+
+    [[deprecated(
+        "use set_light_deflection(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_light_deflection(bool enable) {
+        set_light_deflection(core::Switch{enable});
+    }
+
+    [[deprecated(
+        "use set_gaia_light_deflection(core::Switch); will be removed by "
+        "2027-03-01")]]
+    // uses-cert: ignore[CC-002] deprecated signature, removed by 2027-03-01
+    void set_gaia_light_deflection(bool enable) {
+        set_gaia_light_deflection(core::Switch{enable});
+    }
+};
+
+/** @brief Places of observer and object at the time of an observation. */
+template <typename Frame>
+class ResidualGeometry : public ResidualCorrections<Frame> {
+protected:
+    using ResidualCorrections<Frame>::light_time_correction_;
+    using ResidualCorrections<Frame>::aberration_correction_;
+    using ResidualCorrections<Frame>::light_deflection_;
+    using ResidualCorrections<Frame>::gaia_light_deflection_;
+    using ResidualCorrections<Frame>::gaia_photocentre_radius_m_;
+
 public:
     /**
      * @brief Constructor
      * @param ephemeris Planetary ephemeris for Earth position
      * @param propagator Orbit propagator (optional, for automatic propagation)
      */
-    explicit ResidualCalculator(
+    explicit ResidualGeometry(
         std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris,
         std::shared_ptr<astdyn::propagation::Propagator> propagator = nullptr);
 
+    /**
+     * @brief Get observer position at observation time
+     *
+     * @param obs Observation with time and observatory code
+     * @return Observer position (heliocentric) [m] in GCRF, or nullopt if
+     * failed
+     */
+    std::optional<math::Vector3<core::GCRF, physics::Distance>>
+    get_observer_position(
+        const astdyn::observations::OpticalObservation& obs) const;
+
+    /**
+     * @brief Get observer velocity at observation time
+     *
+     * @param obs Observation with time and observatory code
+     * @return Observer velocity (heliocentric) [m/s] in GCRF, or nullopt if
+     * failed
+     */
+    std::optional<math::Vector3<core::GCRF, physics::Velocity>>
+    get_observer_velocity(
+        const astdyn::observations::OpticalObservation& obs) const;
+
+protected:
+    /** @brief Observer position and velocity; nullopt if unavailable. */
+    std::optional<GcrfPlace> observer_place(
+        const astdyn::observations::OpticalObservation& obs) const;
+
+    /**
+     * @brief Object where it was when the observed light left it
+     *        (light-time iteration), when the correction is on.
+     */
+    GcrfPlace retarded_place(const GcrfPlace& object, const GcrfPlace& observer,
+                             time::EpochTDB t_obs) const;
+
+    /**
+     * @brief Topocentric direction in the frame @p obs is reduced to: for
+     *        Gaia, towards the photocentre and bent by the Sun, when those
+     *        corrections are on.
+     */
+    Eigen::Vector3d observed_direction(
+        const astdyn::observations::OpticalObservation& obs,
+        const Topocentric& topocentric, const GcrfPlace& observer) const;
+
+    /**
+     * @brief RA/Dec of a topocentric unit vector, with the optional light
+     *        deflection and stellar aberration.
+     */
+    ApparentPlace apparent_place(const Eigen::Vector3d& direction,
+                                 const GcrfPlace& observer) const;
+    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
+    std::shared_ptr<astdyn::propagation::Propagator> propagator_;
+};
+
+/**
+ * @brief Residual calculator for orbit determination
+ *
+ * @tparam Frame Reference frame for integration
+ */
+template <typename Frame>
+class ResidualCalculator : public ResidualGeometry<Frame> {
+public:
+    using ResidualGeometry<Frame>::ResidualGeometry;
+
+protected:
+    using ResidualGeometry<Frame>::observer_place;
+    using ResidualGeometry<Frame>::retarded_place;
+    using ResidualGeometry<Frame>::observed_direction;
+    using ResidualGeometry<Frame>::apparent_place;
+    using ResidualGeometry<Frame>::propagator_;
+
+public:
     /**
      * @brief Compute residuals for all observations
      *
@@ -221,108 +400,6 @@ public:
     static int identify_outliers(
         std::vector<ObservationResidual>& residuals,
         double sigma_threshold = RESIDUAL_OUTLIER_SIGMA);
-
-    /**
-     * @brief Enable/disable light-time correction
-     */
-    void set_light_time_correction(bool enable) {
-        light_time_correction_ = enable;
-    }
-
-    /**
-     * @brief Enable/disable aberration correction
-     */
-    void set_aberration_correction(bool enable) {
-        aberration_correction_ = enable;
-    }
-
-    /**
-     * @brief Enable/disable the solar light deflection of the computed position
-     */
-    void set_light_deflection(bool enable) { light_deflection_ = enable; }
-
-    /**
-     * @brief Enable/disable the solar light deflection, for the asteroid at
-     *        its finite distance, of the Gaia observations alone
-     *        (is_gaia_astrometry()).
-     */
-    void set_gaia_light_deflection(bool enable) {
-        gaia_light_deflection_ = enable;
-    }
-
-    /**
-     * @brief Radius [m] that puts the computed Gaia places at the photocentre
-     *        of the asteroid (Photocentre.hpp); 0: at its centre.
-     */
-    void set_gaia_photocentre_radius(double radius_m) {
-        gaia_photocentre_radius_m_ = radius_m;
-    }
-
-    /**
-     * @brief Get observer position at observation time
-     *
-     * @param obs Observation with time and observatory code
-     * @return Observer position (heliocentric) [m] in GCRF, or nullopt if
-     * failed
-     */
-    std::optional<math::Vector3<core::GCRF, physics::Distance>>
-    get_observer_position(
-        const astdyn::observations::OpticalObservation& obs) const;
-
-    /**
-     * @brief Get observer velocity at observation time
-     *
-     * @param obs Observation with time and observatory code
-     * @return Observer velocity (heliocentric) [m/s] in GCRF, or nullopt if
-     * failed
-     */
-    std::optional<math::Vector3<core::GCRF, physics::Velocity>>
-    get_observer_velocity(
-        const astdyn::observations::OpticalObservation& obs) const;
-
-private:
-    /** @brief Observer position and velocity; nullopt if unavailable. */
-    std::optional<GcrfPlace> observer_place(
-        const astdyn::observations::OpticalObservation& obs) const;
-
-    /**
-     * @brief Object where it was when the observed light left it
-     *        (light-time iteration), when the correction is on.
-     */
-    GcrfPlace retarded_place(const GcrfPlace& object, const GcrfPlace& observer,
-                             time::EpochTDB t_obs) const;
-
-    /**
-     * @brief Topocentric direction in the frame @p obs is reduced to: for
-     *        Gaia, towards the photocentre and bent by the Sun, when those
-     *        corrections are on.
-     */
-    Eigen::Vector3d observed_direction(
-        const astdyn::observations::OpticalObservation& obs,
-        const Topocentric& topocentric, const GcrfPlace& observer) const;
-
-    /**
-     * @brief RA/Dec of a topocentric unit vector, with the optional light
-     *        deflection and stellar aberration.
-     */
-    ApparentPlace apparent_place(const Eigen::Vector3d& direction,
-                                 const GcrfPlace& observer) const;
-
-private:
-    std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    std::shared_ptr<astdyn::propagation::Propagator> propagator_;
-
-    // Correction flags
-    // Observations are reduced against catalogue stars, which suffer the same
-    // aberration and (nearly) the same deflection: the computed position must
-    // be ASTROMETRIC. Both flags give the apparent place, for other uses.
-    // Against JPL Horizons on (3830): 0.1 mas astrometric, 12 mas with the
-    // full deflection applied to the asteroid.
-    bool light_time_correction_ = true;
-    bool aberration_correction_ = false;
-    bool light_deflection_ = false;
-    bool gaia_light_deflection_ = false;
-    double gaia_photocentre_radius_m_ = 0.0;
 };
 
 }  // namespace astdyn::orbit_determination

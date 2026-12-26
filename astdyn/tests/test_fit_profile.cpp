@@ -252,11 +252,14 @@ TEST(FitBehaviour, CarpinoLeavesGaiaInOnlyWhenAsked) {
     residuals[1].observatory_code = "F51";
     for (auto& r : residuals) r.chi_squared = 50.0;
     orbit_determination::differential_correction::flag_carpino_outliers(
-        residuals, {}, true);
+        residuals, {},
+        orbit_determination::differential_correction::GaiaFprRejection::EXEMPT);
     EXPECT_FALSE(residuals[0].outlier);
     EXPECT_TRUE(residuals[1].outlier);
     orbit_determination::differential_correction::flag_carpino_outliers(
-        residuals, {}, false);
+        residuals, {},
+        orbit_determination::differential_correction::GaiaFprRejection::
+            ALLOWED);
     EXPECT_TRUE(residuals[0].outlier);
 }
 
@@ -340,13 +343,13 @@ TEST(GaiaFprObservations, OfflineUsesTheCacheOrGoesOnWithoutGaia) {
     AstDynConfig config;
     config.fit_gaia_fpr = GaiaFprSource::ARCHIVE;
     config.fit_gaia_fpr_cache_dir = dir.file("cache");
-    io::set_offline_mode(true);
+    io::set_offline_mode(astdyn::core::Switch::On);
     EXPECT_EQ(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config), "");
     fs::create_directories(dir.file("cache"));
     write(dir.file("cache/316_gaia_fpr.csv"), "solution_id\n");
     EXPECT_EQ(normal(pipeline::fit_gaia_fpr_file(dir.file("316.rwo"), config)),
               normal(dir.file("cache/316_gaia_fpr.csv")));
-    io::set_offline_mode(false);
+    io::set_offline_mode(astdyn::core::Switch::Off);
 }
 
 TEST(GaiaFprObservations, FprReplacesTheSameGaiaTransitOnly) {
@@ -449,10 +452,10 @@ TEST(GaiaFprEngine, OfflineWithoutCacheTheEngineGoesOnWithoutGaia) {
     ScratchDir dir("engine_offline");
     const std::string rwo = rwo_with_cached_gaia_fpr(dir);
     fs::remove(dir.file("cache/820987_gaia_fpr.csv"));
-    io::set_offline_mode(true);
+    io::set_offline_mode(astdyn::core::Switch::On);
     AstDynEngine engine(archive_config(dir));
     engine.load_observations(rwo);
-    io::set_offline_mode(false);
+    io::set_offline_mode(astdyn::core::Switch::Off);
     EXPECT_EQ(engine.observations().size(),
               observations::RWOReader::readFile(rwo).size());
 }

@@ -86,16 +86,14 @@ STMResult<Frame> stm_result_of(const Eigen::VectorXd& y, time::EpochTDB t,
                                const physics::CartesianStateTyped<Frame>& s0,
                                IntegrationFrame frame) {
     const auto final_state = state_from<Frame>(y, t, s0.gm, frame);
-    const astdyn::Matrix6d phi_integrated = phi_of(y);
-    astdyn::Matrix6d phi = phi_integrated;
-    if (frame == IntegrationFrame::ECLIPTIC &&
-        !std::is_same_v<Frame, core::ECLIPJ2000>) {
-        // Phi_GCRF = R_E2G * Phi_ECL * R_G2E
-        const auto& rotation = ecliptic_rotation();
-        phi = rotation.ecliptic_to_gcrf * phi_integrated *
-              rotation.gcrf_to_ecliptic;
-    }
-    return {phi, final_state};
+    const astdyn::Matrix6d phi = phi_of(y);
+    if (frame != IntegrationFrame::ECLIPTIC ||
+        std::is_same_v<Frame, core::ECLIPJ2000>)
+        return {phi, final_state};
+    // Phi_GCRF = R_E2G * Phi_ECL * R_G2E
+    const auto& rotation = ecliptic_rotation();
+    return {rotation.ecliptic_to_gcrf * phi * rotation.gcrf_to_ecliptic,
+            final_state};
 }
 
 /// d(x_GCRF)/d(x_Frame).

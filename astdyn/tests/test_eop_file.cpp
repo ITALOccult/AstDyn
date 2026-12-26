@@ -43,7 +43,7 @@ protected:
     }
     void TearDown() override {
         time::load_dut1_data("");
-        io::set_offline_mode(false);
+        io::set_offline_mode(astdyn::core::Switch::Off);
         fs::remove_all(folder_);
     }
 

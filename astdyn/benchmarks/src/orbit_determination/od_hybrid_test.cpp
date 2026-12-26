@@ -149,7 +149,8 @@ int main() {
     
     auto res_calc = std::make_shared<ResidualCalculator<GCRF>>(ephem, prop);
     auto stm_comp = std::make_shared<StateTransitionMatrix<GCRF>>(prop);
-    stm_comp->set_use_numerical_jacobian(false); // ANALYTICAL (Classico)
+    stm_comp->set_use_numerical_jacobian(
+        astdyn::core::Switch::Off);  // ANALYTICAL (Classico)
 
     // Stage 1: EKF
     std::cout << "  - Initializing EKF at first observation epoch..." << std::endl;

@@ -100,15 +100,15 @@ CartesianState open_orbit_state(const CometaryElementValues& values,
     double r = p / (1.0 + e * std::cos(nu));
     double sqrt_mu_p = std::sqrt(values.mu / p);
     const PerifocalAxes axes = perifocal_axes(values);
-    Vector3d pos = along_axes(axes, r * std::cos(nu), r * std::sin(nu));
-    Vector3d vel = along_axes(axes, -sqrt_mu_p * std::sin(nu),
-                              sqrt_mu_p * (e + std::cos(nu)));
-    return CartesianState(pos, vel, values.mu);
+    return CartesianState(along_axes(axes, r * std::cos(nu), r * std::sin(nu)),
+                          along_axes(axes, -sqrt_mu_p * std::sin(nu),
+                                     sqrt_mu_p * (e + std::cos(nu))),
+                          values.mu);
 }
 
 }  // namespace
 
-double CometaryElements::mean_anomaly_at_time(double t) const {
+double CometaryMotion::mean_anomaly_at_time(double t) const {
     double dt_s = seconds_since_perihelion(values_, t);
     double a = semi_major_axis();  // negative for hyperbolic orbits
     if (values_.e < 1.0) return std::sqrt(values_.mu / (a * a * a)) * dt_s;
@@ -117,7 +117,7 @@ double CometaryElements::mean_anomaly_at_time(double t) const {
     return barker_parameter(values_, dt_s);
 }
 
-KeplerianElements CometaryElements::to_keplerian(double t) const {
+KeplerianElements CometaryMotion::to_keplerian(double t) const {
     double M = mean_anomaly_at_time(t);
     double a = semi_major_axis();
     return KeplerianElements(KeplerianElementValues{
@@ -132,7 +132,7 @@ CometaryElements CometaryElements::from_keplerian(const KeplerianElements& kep,
         CometaryElementValues{q, k.e, k.i, k.Omega, k.omega, T, k.mu});
 }
 
-double CometaryElements::true_anomaly_at_time(double t) const {
+double CometaryMotion::true_anomaly_at_time(double t) const {
     double dt_s = seconds_since_perihelion(values_, t);
     if (is_parabolic(BARKER_TOLERANCE))
         return parabolic_true_anomaly(barker_parameter(values_, dt_s));

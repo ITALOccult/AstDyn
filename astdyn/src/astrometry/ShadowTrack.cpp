@@ -103,9 +103,15 @@ double refined_crossing_h(const LongitudeGap& gap_deg, HourInterval interval) {
     return (interval.first_h + interval.last_h) / 2.0;
 }
 
+/// Hours from the approach of step @p i of the search of a meridian.
+double meridian_step_h(int i) {
+    const double step_h = 2.0 * SEARCH_HALF_WINDOW_H / MERIDIAN_STEPS;
+    return -SEARCH_HALF_WINDOW_H + i * step_h;
+}
+
 }  // namespace
 
-ShadowTrack::ShadowTrack(const BesselianElements& elements)
+ShadowAxisMotion::ShadowAxisMotion(const BesselianElements& elements)
     : elements_(elements) {
     const time::EpochTT tt = time::to_tt(elements.reference);
     const auto icrs =
@@ -115,12 +121,12 @@ ShadowTrack::ShadowTrack(const BesselianElements& elements)
         tt, icrs.ra.to_rad(), icrs.dec.to_rad());
 }
 
-time::EpochUTC ShadowTrack::epoch_at(double hours) const {
+time::EpochUTC ShadowAxisMotion::epoch_at(double hours) const {
     return time::EpochUTC::from_mjd(elements_.reference.mjd() +
                                     hours / HOURS_PER_DAY);
 }
 
-Eigen::Vector2d ShadowTrack::axis_km(double hours) const {
+Eigen::Vector2d ShadowAxisMotion::axis_km(double hours) const {
     const BesselianMotion& motion = elements_.motion;
     const Eigen::Vector2d axis_radii =
         motion.position +
@@ -128,7 +134,7 @@ Eigen::Vector2d ShadowTrack::axis_km(double hours) const {
     return axis_radii * constants::R_EARTH_EQUATORIAL;
 }
 
-Eigen::Vector2d ShadowTrack::left_of_motion(double hours) const {
+Eigen::Vector2d ShadowAxisMotion::left_of_motion(double hours) const {
     const BesselianMotion& motion = elements_.motion;
     const Eigen::Vector2d velocity =
         motion.rate + hours * (2.0 * motion.second +
@@ -165,26 +171,24 @@ std::optional<double> ShadowTrack::longitude_gap_deg(const TrackLine& line,
 
 std::optional<MeridianCrossing> ShadowTrack::crossing(const TrackLine& line,
                                                       Angle longitude) const {
-    const double step_h = 2.0 * SEARCH_HALF_WINDOW_H / MERIDIAN_STEPS;
-    double before_h = -SEARCH_HALF_WINDOW_H;
-    auto before_deg = longitude_gap_deg(line, longitude, before_h);
+    const auto gap_at = [&](double h) {
+        return longitude_gap_deg(line, longitude, h);
+    };
+    auto before_deg = gap_at(meridian_step_h(0));
     for (int i = 1; i <= MERIDIAN_STEPS; ++i) {
-        const double after_h = -SEARCH_HALF_WINDOW_H + i * step_h;
-        const auto after_deg = longitude_gap_deg(line, longitude, after_h);
+        const auto after_deg = gap_at(meridian_step_h(i));
         if (is_crossing(before_deg, after_deg)) {
             const double hours = refined_crossing_h(
-                [&](double h) { return longitude_gap_deg(line, longitude, h); },
-                {before_h, after_h});
+                gap_at, {meridian_step_h(i - 1), meridian_step_h(i)});
             return MeridianCrossing{*ground_point(line, hours), hours};
         }
-        before_h = after_h;
         before_deg = after_deg;
     }
     return std::nullopt;
 }
 
-Eigen::Vector2d ShadowTrack::site_offset_km(const Site& site,
-                                            double hours) const {
+Eigen::Vector2d ShadowAxisMotion::site_offset_km(const Site& site,
+                                                 double hours) const {
     const Eigen::Vector3d position_m =
         to_celestial(site_position_m(site), epoch_at(hours));
     const Eigen::Vector2d of_date_m =

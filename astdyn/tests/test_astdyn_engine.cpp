@@ -159,10 +159,10 @@ TEST_F(AstDynEngineTest, ComputeEphemeris) {
 
 // Test 8: Verbose mode toggle
 TEST_F(AstDynEngineTest, VerboseMode) {
-    engine->set_verbose(true);
+    engine->set_verbose(astdyn::core::Switch::On);
     EXPECT_TRUE(engine->config().verbose);
-    
-    engine->set_verbose(false);
+
+    engine->set_verbose(astdyn::core::Switch::Off);
     EXPECT_FALSE(engine->config().verbose);
 }
 

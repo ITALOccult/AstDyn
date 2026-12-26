@@ -152,6 +152,12 @@ void bind_orbfit_api(py::module_& m) {
         });
 }
 
+propagation::PropagatorSettings settings_without_planets() {
+    propagation::PropagatorSettings settings;
+    settings.include_planets = false;
+    return settings;
+}
+
 /// Residual report of an orbit with the planets switched off.
 std::string analyze_orbit(const GcrfState& state,
                           const std::vector<OpticalObservation>& obs) {
@@ -159,7 +165,7 @@ std::string analyze_orbit(const GcrfState& state,
         std::make_unique<propagation::RKF78Integrator>(
             ANALYZE_ORBIT_INITIAL_STEP_DAYS),
         std::make_shared<ephemeris::PlanetaryEphemeris>(),
-        propagation::PropagatorSettings{.include_planets = false});
+        settings_without_planets());
     return od::ResidualAnalysis::analyze_orbit(state, obs, propagator)
         .report_text;
 }

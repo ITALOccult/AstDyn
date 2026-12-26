@@ -37,28 +37,33 @@ inline double normalized_angle(double ang) {
     return ang;
 }
 
+/// The numbers of an EQU line, in the order of the file.
+struct EquinoctialLine {
+    double a = 0.0;           ///< semi-major axis [AU]
+    double h = 0.0;           ///< e sin(longitude of perihelion)
+    double k = 0.0;           ///< e cos(longitude of perihelion)
+    double p = 0.0;           ///< tan(i/2) sin(node)
+    double q = 0.0;           ///< tan(i/2) cos(node)
+    double lambda_deg = 0.0;  ///< mean longitude, in DEGREES
+};
+
+/// The numbers after the EQU keyword; empty when they are not six.
+inline std::optional<EquinoctialLine> equinoctial_line(
+    const std::string& values) {
+    std::istringstream iss(values);
+    EquinoctialLine line;
+    if (!(iss >> line.a >> line.h >> line.k >> line.p >> line.q >>
+          line.lambda_deg))
+        return std::nullopt;
+    return line;
+}
+
 }  // namespace eq1_text
 
-/**
- * @brief Parser for OrbFit .eq1 files (OEF2.0 format)
- */
-class OrbFitEQ1Parser : public IOrbitParser {
+/** @brief Reading of the single lines of an OrbFit .eq1 file. */
+class OrbFitEQ1Lines {
 public:
-    OrbitalElements parse(const std::string& filepath) override {
-        std::ifstream file(filepath);
-        if (!file.is_open())
-            throw std::runtime_error("Could not open EQ1 file: " + filepath);
-
-        OrbitalElements elem;
-        RecordState state;
-        std::string line;
-        while (std::getline(file, line))
-            read_line(eq1_text::trimmed(line), state, elem);
-        if (elem.object_name.empty()) elem.object_name = state.designation;
-        if (elem.object_name.empty())
-            elem.object_name = numeric_file_stem(filepath);
-        return elem;
-    }
+    using OrbitalElements = IOrbitParser::OrbitalElements;
 
     /// What has been seen so far in the file.
     struct RecordState {
@@ -101,27 +106,22 @@ public:
     /// Equinoctial "a h k p q lambda[deg]" to Keplerian elements.
     static void apply_equinoctial(const std::string& values,
                                   OrbitalElements& elem) {
-        std::istringstream iss(values);
-        double a, h, k, p, q, lambda;
-        if (!(iss >> a >> h >> k >> p >> q >> lambda)) return;
-        elem.semi_major_axis = a;
-        double e = std::sqrt(h * h + k * k);
-        double i = 2.0 * std::atan(std::sqrt(p * p + q * q));
-        double Omega = std::atan2(p, q);
-        double w_bar = std::atan2(h, k);
-        double omega = w_bar - Omega;
+        const auto line = eq1_text::equinoctial_line(values);
+        if (!line) return;
+        const double node = std::atan2(line->p, line->q);
+        const double w_bar = std::atan2(line->h, line->k);
+        elem.semi_major_axis = line->a;
+        elem.eccentricity = std::sqrt(line->h * line->h + line->k * line->k);
+        elem.inclination =
+            2.0 * std::atan(std::sqrt(line->p * line->p + line->q * line->q));
+        elem.longitude_asc_node = eq1_text::normalized_angle(node);
+        elem.argument_perihelion = eq1_text::normalized_angle(w_bar - node);
         // The mean longitude is in DEGREES, w_bar in radians: without the
         // conversion M was off by tens of degrees ((26224) 1997 XF2: 259.3
         // instead of 239.0) and every prediction started from another orbit.
-        double M = lambda * M_PI / constants::HALF_TURN_DEG - w_bar;
-        elem.eccentricity = e;
-        elem.inclination = i;
-        elem.longitude_asc_node = eq1_text::normalized_angle(Omega);
-        elem.argument_perihelion = eq1_text::normalized_angle(omega);
-        elem.mean_anomaly = eq1_text::normalized_angle(M);
+        elem.mean_anomaly = eq1_text::normalized_angle(
+            line->lambda_deg * M_PI / constants::HALF_TURN_DEG - w_bar);
     }
-
-    std::string name() const override { return "OrbFit EQ1 Parser (OEF2.0)"; }
 
     /**
      * Epoch of an "MJD <value> <scale>" line, in TDB. AstDyS writes TDT (= TT):
@@ -159,6 +159,31 @@ public:
         std::erase(text, '\'');
         return text;
     }
+};
+
+/**
+ * @brief Parser for OrbFit .eq1 files (OEF2.0 format)
+ */
+class OrbFitEQ1Parser : public IOrbitParser, public OrbFitEQ1Lines {
+public:
+    using OrbitalElements = IOrbitParser::OrbitalElements;
+    OrbitalElements parse(const std::string& filepath) override {
+        std::ifstream file(filepath);
+        if (!file.is_open())
+            throw std::runtime_error("Could not open EQ1 file: " + filepath);
+
+        OrbitalElements elem;
+        RecordState state;
+        std::string line;
+        while (std::getline(file, line))
+            read_line(eq1_text::trimmed(line), state, elem);
+        if (elem.object_name.empty()) elem.object_name = state.designation;
+        if (elem.object_name.empty())
+            elem.object_name = numeric_file_stem(filepath);
+        return elem;
+    }
+
+    std::string name() const override { return "OrbFit EQ1 Parser (OEF2.0)"; }
 
     /** "…/9091.eq1" -> "9091"; anything that is not a plain number -> "". */
     static std::string numeric_file_stem(const std::string& filepath) {

@@ -35,6 +35,17 @@
 
 namespace astdyn::astrometry {
 
+/// Correlations of the position in the Gaia solution.
+struct GaiaPositionCorrelations {
+    std::optional<double> ra_dec;        ///< ra_dec_corr
+    std::optional<double> ra_parallax;   ///< ra_parallax_corr
+    std::optional<double> ra_pmra;       ///< ra_pmra_corr
+    std::optional<double> ra_pmdec;      ///< ra_pmdec_corr
+    std::optional<double> dec_parallax;  ///< dec_parallax_corr
+    std::optional<double> dec_pmra;      ///< dec_pmra_corr
+    std::optional<double> dec_pmdec;     ///< dec_pmdec_corr
+};
+
 /**
  * @brief The ten Gaia correlation coefficients, in the parameter order
  *        (alpha*, delta, parallax, pmra*, pmdec).
@@ -43,14 +54,7 @@ namespace astdyn::astrometry {
  * "uncorrelated", which is a statement about the star, not a default to reach
  * for lightly: Gaia publishes all ten.
  */
-struct GaiaCorrelations {
-    std::optional<double> ra_dec;          ///< ra_dec_corr
-    std::optional<double> ra_parallax;     ///< ra_parallax_corr
-    std::optional<double> ra_pmra;         ///< ra_pmra_corr
-    std::optional<double> ra_pmdec;        ///< ra_pmdec_corr
-    std::optional<double> dec_parallax;    ///< dec_parallax_corr
-    std::optional<double> dec_pmra;        ///< dec_pmra_corr
-    std::optional<double> dec_pmdec;       ///< dec_pmdec_corr
+struct GaiaCorrelations : GaiaPositionCorrelations {
     std::optional<double> parallax_pmra;   ///< parallax_pmra_corr
     std::optional<double> parallax_pmdec;  ///< parallax_pmdec_corr
     std::optional<double> pmra_pmdec;      ///< pmra_pmdec_corr
@@ -87,7 +91,7 @@ struct ParallaxFactors {
 [[nodiscard]] Eigen::Matrix<double, ASTROMETRIC_PARAMETERS,
                             ASTROMETRIC_PARAMETERS>
 build_c5(const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, 1>& errors,
-         const GaiaCorrelations& corr = {});
+         const GaiaCorrelations& corr = GaiaCorrelations{});
 
 /// Years between the event epoch and the catalogue reference epoch.
 [[nodiscard]] inline double dt_from_epoch(double event_epoch_jyear,
@@ -97,7 +101,10 @@ build_c5(const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, 1>& errors,
 
 /// Star map Jacobian J_star (2x5) at the event epoch (App. C12).
 [[nodiscard]] Eigen::Matrix<double, 2, ASTROMETRIC_PARAMETERS> jacobian_star(
-    double dt_years, const ParallaxFactors& pf = {});
+    double dt_years, const ParallaxFactors& pf = ParallaxFactors{});
+
+/// Unit of the covariance that stellar_covariance() returns.
+enum class CovarianceUnit { MAS2, RAD2 };
 
 /**
  * @brief Plane-of-sky stellar covariance at the event epoch (Eq. 17).
@@ -105,14 +112,21 @@ build_c5(const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, 1>& errors,
  * @param c5         Gaia covariance in mixed mas units, from build_c5().
  * @param dt_years   t_event - ref_epoch.
  * @param pf         Parallax factors.
- * @param to_rad     If true (default) return rad^2, so it adds directly to the
- *                   dynamical C_xi; otherwise mas^2.
+ * @param unit       RAD2 (default) adds directly to the dynamical C_xi.
  * @return C_star (2x2), order (alpha*, delta).
  */
 [[nodiscard]] Eigen::Matrix2d stellar_covariance(
     const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, ASTROMETRIC_PARAMETERS>&
         c5,
-    double dt_years, const ParallaxFactors& pf = {}, bool to_rad = true);
+    double dt_years, const ParallaxFactors& pf = ParallaxFactors{},
+    CovarianceUnit unit = CovarianceUnit::RAD2);
+
+/// As above; @p to_rad: CovarianceUnit::RAD2.
+[[deprecated("use the CovarianceUnit overload; will be removed by 2027-03-01")]]
+Eigen::Matrix2d stellar_covariance(
+    const Eigen::Matrix<double, ASTROMETRIC_PARAMETERS, ASTROMETRIC_PARAMETERS>&
+        c5,
+    double dt_years, const ParallaxFactors& pf, bool to_rad);
 
 }  // namespace astdyn::astrometry
 
