@@ -38,9 +38,9 @@ static physics::CartesianStateTyped<core::ECLIPJ2000> make_circular_mba_state() 
 
     return physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
         time::EpochTDB::from_mjd(t0_mjd),
-        r_m, 0.0, 0.0,          // position [m]
-        0.0, v_ms, 0.0,          // velocity [m/s]
-        constants::GM_SUN * 1e9  // GM [m³/s²]
+        {r_m, 0.0, 0.0,     // position [m]
+         0.0, v_ms, 0.0},   // velocity [m/s]
+        physics::GravitationalParameter::from_km3_s2(constants::GM_SUN)
     );
 }
 

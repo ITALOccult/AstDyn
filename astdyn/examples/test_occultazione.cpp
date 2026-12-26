@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
 
     const double jd0 = time::EpochTDB::from_mjd(mjd0).jd();
     const auto centro = time::EpochTDB::from_jd(jd0 + giorni / 2.0);
-    auto seg = catalog::fit_chebyshev(orbita, centro, giorni, cfg, 12);
+    auto seg = catalog::fit_chebyshev(orbita, {centro, giorni, 12}, cfg);
 
     std::cout << std::fixed;
     std::cout << "=== geometria dell'occultazione ===\n\n";
@@ -162,6 +162,11 @@ int main(int argc, char** argv) {
     };
 
     stampa("A) campionamento ogni 2 minuti", best_a, t_a, N_FITTO + 1);
+    if (best_b.jd == 0.0) {
+        std::cout << "B) nessun minimo nella finestra: la stella e' lontana dalla traccia\n"
+                     "   o il massimo avvicinamento cade fuori dai giorni indicati\n";
+        return 0;
+    }
     stampa("B) bracketing orario + radice della derivata", best_b, t_b, N_RADO + 1 + 60);
 
     const double d_sec = std::abs(best_a.jd - best_b.jd) * 86400.0;
