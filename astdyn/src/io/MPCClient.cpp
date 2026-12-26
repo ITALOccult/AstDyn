@@ -7,6 +7,7 @@
 #include <memory>
 #include <mutex>
 
+#include "HttpTransfer.hpp"
 #include "MPCResponse.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/observations/MPCReader.hpp"
@@ -53,7 +54,7 @@ std::expected<std::string, MPCError> answer_to(const Request& request) {
     curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, append_to_string);
     curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &answer);
     curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, request.timeout_seconds);
-    if (curl_easy_perform(curl.get()) != CURLE_OK)
+    if (!is_transferred(curl.get(), "Minor Planet Center"))
         return std::unexpected(MPCError::NetworkError);
     return answer;
 }

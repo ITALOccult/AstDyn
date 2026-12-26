@@ -9,6 +9,7 @@
 
 #include "HorizonsClientConstants.hpp"
 #include "HorizonsText.hpp"
+#include "HttpTransfer.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
@@ -95,10 +96,10 @@ std::expected<std::string, HorizonsError> HorizonsRequests::fetch_url(
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &readBuffer);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, config_.timeout_seconds);
 
-    CURLcode res = curl_easy_perform(curl);
+    const bool is_answered = is_transferred(curl, "JPL Horizons");
     curl_easy_cleanup(curl);
 
-    if (res != CURLE_OK) return std::unexpected(HorizonsError::NetworkError);
+    if (!is_answered) return std::unexpected(HorizonsError::NetworkError);
     return readBuffer;
 }
 

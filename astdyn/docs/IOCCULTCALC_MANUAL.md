@@ -309,7 +309,14 @@ Exit codes: 0 done (also with no event found), 1 error in the input or the compu
 3 network access refused in off-line mode, 4 Gaia FPR required
 (`diffcorr.gaia_fpr_required`) and not available (§8.3bis), 5 a
 requested orbit fit failed for some asteroid (§8.1): the prediction is written
-with the given orbit, and `orbit_used.fit_failure` in the JSON says why.
+with the given orbit, and `orbit_used.fit_failure` in the JSON says why, 6 the
+run ended but a download failed (JPL Horizons, the Gaia archive, AstDyS, DAMIT):
+the outputs are written without those data. The lines `[rete] ERRORE` on the
+standard error name each service and the reason. With both a failed fit and a
+failed download the code is 5. The options `--download-observations` and
+`--update-observatories`, which only download, give 1 when the download fails.
+
+`ioccultcalc --version` prints the version and exits.
 
 ---
 
@@ -887,7 +894,9 @@ exists, else from the cache `~/.ioccultcalc/gaia_fpr/<id>_gaia_fpr.csv`
 first time. The FPR is a closed release: a cached file is never downloaded
 again, and an asteroid without FPR observations is cached as an empty table.
 In off-line mode, with nothing in the cache, the fit goes on without Gaia and
-says so on the standard output, and each event of that asteroid carries
+says so on the standard output. When the archive cannot be reached or refuses
+the query the fit goes on too, but the program ends with exit code 6. In both
+cases each event of that asteroid carries
 `"warnings": ["gaia_fpr_missing"]` in the JSON (the XML is unchanged). With
 `diffcorr.gaia_fpr_required: true` the program stops instead, with exit
 code 4. `companion` (profile `legacy`) reads only the file beside the `.rwo`,

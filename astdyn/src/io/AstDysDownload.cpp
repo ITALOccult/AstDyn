@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 #include "AstDysConstants.hpp"
+#include "HttpTransfer.hpp"
 
 namespace astdyn::io::astdys {
 namespace {
@@ -35,7 +36,7 @@ bool transfer(CURL* curl, const RemoteFile& file, FILE* output) {
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, output);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-    return curl_easy_perform(curl) == CURLE_OK;
+    return is_transferred(curl, "AstDyS");
 }
 
 bool download_file(const RemoteFile& file) {

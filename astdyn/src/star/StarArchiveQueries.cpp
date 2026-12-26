@@ -3,7 +3,9 @@
 #include "../catalog/gaia/GaiaTapConstants.hpp"
 #include "../catalog/gaia/GaiaTapHttp.hpp"
 #include "astdyn/catalog/StarCsvReader.hpp"
+#include "astdyn/catalog/gaia/types.h"
 #include "astdyn/io/CsvTable.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 #include "astdyn/star/StarAnalysisConstants.hpp"
 
 #include <sstream>
@@ -44,9 +46,14 @@ constexpr const char* TYCHO2_QUERY =
 std::string archive_csv(const std::string& adql) {
     const ioc::gaia::tap::HttpEndpoint endpoint{
         ioc::gaia::tap::SYNC_URL, ioc::gaia::tap::DEFAULT_TIMEOUT_SECONDS};
-    return ioc::gaia::tap::post_form(
-        endpoint,
-        ioc::gaia::tap::QUERY_FORM_PREFIX + ioc::gaia::tap::url_encoded(adql));
+    try {
+        return ioc::gaia::tap::post_form(endpoint,
+                                         ioc::gaia::tap::QUERY_FORM_PREFIX +
+                                             ioc::gaia::tap::url_encoded(adql));
+    } catch (const ioc::gaia::GaiaException& error) {
+        io::note_failed_download(ioc::gaia::tap::SERVICE_NAME, error.what());
+        throw;
+    }
 }
 
 /// The two axes' mean, the precision the comparison is reported with.

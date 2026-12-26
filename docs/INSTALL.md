@@ -103,6 +103,20 @@ The default data folder is `.ioccultcalc` in the home directory: `HOME`, or `USE
 give the files explicitly (`--ephemeris`, `ASTDYN_EOP_FILE` or `earth_orientation.file`, and so
 on) or set `HOME` to the profile.
 
+### HTTPS certificates
+
+The downloads of `ioccultcalc` (JPL Horizons, the Gaia archive, AstDyS, the MPC, DAMIT) check the
+certificate of the server. On Windows the libcurl of MSYS2 looks for the list of the authorities
+in `etc\ssl\certs\ca-bundle.crt`, beside the `bin` folder of the program, and that file exists only
+where MSYS2 is installed. From version 4.5.0 AstDyn also uses the certificates of Windows, so the
+file is not needed. If a download still fails with a certificate error, copy
+`C:\msys64\ucrt64\etc\ssl\certs\ca-bundle.crt` from an MSYS2 installation to
+`etc\ssl\certs\ca-bundle.crt` beside the `bin` folder.
+
+A failed download is written to the standard error as `[rete] ERRORE`, with the service and the
+reason, and the exit code of `ioccultcalc` is never 0 (`astdyn/docs/IOCCULTCALC_MANUAL.md`, exit
+codes).
+
 ## 4. Tests
 
 ```bash

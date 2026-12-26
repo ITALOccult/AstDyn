@@ -6,6 +6,7 @@ namespace {
 
 void add_search_options(po::options_description& desc) {
     desc.add_options()("help,h", "produce help message")(
+        "version", "print the version and exit")(
         "conf", po::value<std::string>(),
         "JSON configuration file for AstDynEngine")(
         "asteroid", po::value<std::string>(),

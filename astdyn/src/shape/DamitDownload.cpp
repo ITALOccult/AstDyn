@@ -1,6 +1,8 @@
 #include "DamitDownload.hpp"
 
+#include "../io/HttpTransfer.hpp"
 #include "ShapeConstants.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 
 #include <curl/curl.h>
@@ -9,7 +11,6 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <optional>
 #include <stdexcept>
 #include <thread>
 
@@ -35,21 +36,26 @@ std::optional<std::string> answer_at(const std::string& url) {
     curl_easy_setopt(curl.get(), CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl.get(), CURLOPT_FAILONERROR, 1L);
     curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, DOWNLOAD_TIMEOUT_S);
-    if (curl_easy_perform(curl.get()) != CURLE_OK || text.empty())
-        return std::nullopt;
+    if (io::transfer_failure(curl.get()) || text.empty()) return std::nullopt;
     return text;
 }
 
 }  // namespace
 
-std::string downloaded_text(const std::string& url) {
+std::optional<std::string> text_if_served(const std::string& url) {
     if (io::is_offline_mode())
         throw std::runtime_error("not in the local copy (off-line): " + url);
     for (int attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; ++attempt) {
         std::this_thread::sleep_for(
             std::chrono::milliseconds(attempt * REQUEST_PAUSE_MS));
-        if (auto text = answer_at(url)) return *text;
+        if (auto text = answer_at(url)) return text;
     }
+    return std::nullopt;
+}
+
+std::string downloaded_text(const std::string& url) {
+    if (auto text = text_if_served(url)) return *text;
+    io::note_failed_download("DAMIT", "no valid answer from " + url);
     throw std::runtime_error("no valid answer from " + url);
 }
 

@@ -83,20 +83,18 @@ void DamitFiles::complete_model(const std::string& model_id) const {
 void DamitFiles::complete_shape(const std::string& model_id) const {
     const std::string path = model_directory(model_id) + "/shape";
     if (exists(path + ".obj") || exists(path + ".txt")) return;
-    std::string obj_text;
-    try {
-        obj_text = downloaded_text(url_ +
-                                   "/generated_files/open/AsteroidModel/" +
-                                   model_id + "/shape.obj");
-    } catch (const std::runtime_error&) {
-        const std::string page =
-            downloaded_text(url_ + "/asteroid_models/view/" + model_id);
-        store_checked(path + ".txt",
-                      downloaded_text(url_ + "/" + shape_txt_location(page)),
-                      read_shape_txt);
+    const auto obj_text =
+        text_if_served(url_ + "/generated_files/open/AsteroidModel/" +
+                       model_id + "/shape.obj");
+    if (obj_text) {
+        store_checked(path + ".obj", *obj_text, read_shape_obj);
         return;
     }
-    store_checked(path + ".obj", obj_text, read_shape_obj);
+    const std::string page =
+        downloaded_text(url_ + "/asteroid_models/view/" + model_id);
+    store_checked(path + ".txt",
+                  downloaded_text(url_ + "/" + shape_txt_location(page)),
+                  read_shape_txt);
 }
 
 ShapeModel DamitArchive::read_model(const std::string& model_id) const {

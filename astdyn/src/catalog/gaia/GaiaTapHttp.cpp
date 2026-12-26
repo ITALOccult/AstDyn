@@ -1,6 +1,7 @@
 #include "GaiaTapHttp.hpp"
 
 #include "GaiaTapConstants.hpp"
+#include "../../io/HttpTransfer.hpp"
 
 #include <astdyn/catalog/gaia/types.h>
 #include <astdyn/io/NetworkPolicy.hpp>
@@ -67,11 +68,8 @@ std::string post_form(const HttpEndpoint& endpoint, const std::string& form) {
     astdyn::io::require_network_access("Gaia archive (" + endpoint.url + ")");
     std::string body;
     PreparedPost post = prepared_post(endpoint, form, body);
-    CURLcode result = curl_easy_perform(post.curl.get());
-    if (result != CURLE_OK) {
-        throw_network_error(std::string("CURL error: ") +
-                            curl_easy_strerror(result));
-    }
+    const auto failure = astdyn::io::transfer_failure(post.curl.get());
+    if (failure) throw_network_error("CURL error: " + *failure);
     long http_code = 0;
     curl_easy_getinfo(post.curl.get(), CURLINFO_RESPONSE_CODE, &http_code);
     if (http_code != HTTP_OK) {

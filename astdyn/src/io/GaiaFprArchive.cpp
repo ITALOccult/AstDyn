@@ -11,6 +11,8 @@
 #include <string>
 
 #include "GaiaFprArchiveConstants.hpp"
+#include "HttpTransfer.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/io/PathUtils.hpp"
 
@@ -47,7 +49,7 @@ std::string downloaded_csv(int asteroid_number) {
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, DOWNLOAD_TIMEOUT_S);
     curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
-    const bool is_ok = curl_easy_perform(curl) == CURLE_OK;
+    const bool is_ok = is_transferred(curl, SERVICE_NAME);
     curl_easy_cleanup(curl);
     return is_ok ? csv : std::string{};
 }
@@ -81,7 +83,12 @@ std::optional<std::string> cached_csv(int asteroid_number,
     if (std::filesystem::exists(path)) return path;
     if (is_offline_mode()) return std::nullopt;
     const std::string csv = downloaded_csv(asteroid_number);
-    if (!is_archive_csv(csv)) return std::nullopt;
+    if (!is_archive_csv(csv)) {
+        // An empty answer is a failed request, already noted.
+        if (!csv.empty())
+            note_failed_download(SERVICE_NAME, "risposta non valida");
+        return std::nullopt;
+    }
     store(csv, path);
     return path;
 }

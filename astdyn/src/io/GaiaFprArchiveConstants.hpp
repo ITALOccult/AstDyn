@@ -7,6 +7,9 @@ namespace astdyn::io::gaia_fpr {
 inline constexpr const char* TAP_SYNC_URL =
     "https://gea.esac.esa.int/tap-server/tap/sync";
 
+/// The archive in the messages to the user.
+inline constexpr const char* SERVICE_NAME = "Gaia archive (FPR)";
+
 /// The archive can take minutes for an asteroid with a thousand records.
 inline constexpr long DOWNLOAD_TIMEOUT_S = 300;
 

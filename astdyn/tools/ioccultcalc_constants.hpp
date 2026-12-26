@@ -32,6 +32,9 @@ inline constexpr int EXIT_OFFLINE_REFUSED = 3;
 inline constexpr int EXIT_GAIA_FPR_MISSING = 4;
 /// Off line, a requested orbit fit failed and the given orbit was used.
 inline constexpr int EXIT_FIT_FAILED = 5;
+/// Done, but some download failed and the result lacks its data: Gaia FPR
+/// astrometry of a fit, orbit or physical data from Horizons, stars.
+inline constexpr int EXIT_DOWNLOAD_FAILED = 6;
 
 /// Room for an ISO 8601 date and time.
 inline constexpr int TIME_TEXT_SIZE = 32;
