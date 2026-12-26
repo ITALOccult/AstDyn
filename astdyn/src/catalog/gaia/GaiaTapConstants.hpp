@@ -5,6 +5,8 @@ namespace ioc::gaia::tap {
 
 inline constexpr const char* SYNC_URL =
     "https://gea.esac.esa.int/tap-server/tap/sync";
+/// The archive in the messages to the user.
+inline constexpr const char* SERVICE_NAME = "Gaia archive";
 inline constexpr const char* FORM_CONTENT_TYPE =
     "Content-Type: application/x-www-form-urlencoded";
 inline constexpr const char* QUERY_FORM_PREFIX =

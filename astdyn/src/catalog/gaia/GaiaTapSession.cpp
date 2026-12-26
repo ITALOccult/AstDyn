@@ -3,6 +3,7 @@
 #include "GaiaTapConstants.hpp"
 #include "GaiaTapCsv.hpp"
 #include "GaiaTapHttp.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 
 #include <thread>
 
@@ -47,7 +48,11 @@ std::vector<GaiaStar> GaiaTapSession::stars_of_query(
         } catch (const GaiaException& error) {
             bool should_retry = error.code() == ErrorCode::NETWORK_ERROR &&
                                 retry < max_retries;
-            if (!should_retry) throw;
+            if (!should_retry) {
+                astdyn::io::note_failed_download(tap::SERVICE_NAME,
+                                                 error.what());
+                throw;
+            }
         }
         std::this_thread::sleep_for(
             std::chrono::seconds(tap::RETRY_BACKOFF_SECONDS * (retry + 1)));

@@ -11,6 +11,8 @@
 #include <optional>
 
 #include "astdyn/GaiaFprMerge.hpp"
+#include "astdyn/Version.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
 #include "astdyn/star/StarOptions.hpp"
 #include "ioccultcalc_constants.hpp"
@@ -167,6 +169,29 @@ int predicted_exit_code(const CommandLine& cli,
     return fit_failure_exit_code(bodies);
 }
 
+/// --help and --version: printed, and nothing else is done.
+bool has_information_request(const CommandLine& cli,
+                             const po::options_description& options) {
+    if (cli.vm.count("help"))
+        std::cout << options << "\n";
+    else if (cli.vm.count("version"))
+        std::cout << "ioccultcalc " << Version::string << " (AstDyn)\n";
+    else
+        return false;
+    return true;
+}
+
+/// A run that ended well but lacks data it tried to download is not a
+/// success: the outputs are there, and the exit code says so.
+int exit_code_with_downloads(int exit_code) {
+    if (exit_code != 0 || io::failed_download_count() == 0) return exit_code;
+    std::cerr << "[ioccultcalc] ATTENZIONE: scaricamenti non riusciti "
+                 "(vedi [rete] sopra): il risultato e' senza quei dati, "
+                 "codice di uscita "
+              << EXIT_DOWNLOAD_FAILED << "\n";
+    return EXIT_DOWNLOAD_FAILED;
+}
+
 int command_line_exit_code(int argc, char** argv) {
     const po::options_description options = cli_options();
     CommandLine cli;
@@ -177,10 +202,7 @@ int command_line_exit_code(int argc, char** argv) {
         std::cerr << "Error parsing options: " << e.what() << "\n";
         return EXIT_ERROR;
     }
-    if (cli.vm.count("help")) {
-        std::cout << options << "\n";
-        return 0;
-    }
+    if (has_information_request(cli, options)) return 0;
     if (cli.vm.count("conf")) cli.config.load(cli.vm["conf"].as<std::string>());
     if (has_mpc_request(cli)) return mpc_download_exit_code(cli);
     return predicted_exit_code(cli, options);
@@ -191,7 +213,8 @@ int command_line_exit_code(int argc, char** argv) {
 
 int main(int argc, char** argv) {
     try {
-        return ioccultcalc::command_line_exit_code(argc, argv);
+        return ioccultcalc::exit_code_with_downloads(
+            ioccultcalc::command_line_exit_code(argc, argv));
     } catch (const astdyn::io::OfflineModeError& e) {
         std::cerr << "[ioccultcalc] ERRORE: " << e.what() << "\n";
         return ioccultcalc::EXIT_OFFLINE_REFUSED;
