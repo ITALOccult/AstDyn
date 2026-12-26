@@ -79,8 +79,7 @@ std::optional<GaiaStar> checked(const GaiaStar& star) {
     return star;
 }
 
-// uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-bool GaiaStar::isValid() const { return checked(*this).has_value(); }
+std::optional<GaiaStar> GaiaStar::isValid() const { return checked(*this); }
 
 double GaiaStar::getBpRpColor() const {
     if (std::isnan(phot_bp_mean_mag) || std::isnan(phot_rp_mean_mag)) {
@@ -221,18 +220,26 @@ std::optional<OrbitQueryParams> checked(const OrbitQueryParams& params) {
     return std::nullopt;
 }
 
-// uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-bool isValidCoordinate(const EquatorialCoordinates& coord) {
-    return checked(coord).has_value();
+std::optional<EquatorialCoordinates> isValidCoordinate(
+    const EquatorialCoordinates& coord) {
+    return checked(coord);
 }
 
-// uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-bool isValidQueryParams(const QueryParams& params) {
-    return checked(params).has_value();
+std::optional<QueryParams> isValidQueryParams(const QueryParams& params) {
+    return checked(params);
 }
 
-// uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-bool isValidBoxRegion(const BoxRegion& box) { return checked(box).has_value(); }
+std::optional<BoxRegion> isValidBoxRegion(const BoxRegion& box) {
+    return checked(box);
+}
+
+std::optional<CorridorQueryParams> CorridorQueryParams::isValid() const {
+    return checked(*this);
+}
+
+std::optional<OrbitQueryParams> OrbitQueryParams::isValid() const {
+    return checked(*this);
+}
 
 }  // namespace gaia
 }  // namespace ioc

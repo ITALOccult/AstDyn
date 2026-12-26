@@ -108,7 +108,7 @@ struct GaiaStar : GaiaStarPosition,
 
     // Utility methods
     [[deprecated("use checked(); will be removed by 2027-03-01")]]
-    bool isValid() const;
+    std::optional<GaiaStar> isValid() const;
     double getBpRpColor() const;
     std::string getDesignation() const;
     std::string getAllDesignations() const;  ///< Get all available designations
@@ -263,10 +263,7 @@ struct CorridorQueryParams {
      * Validate parameters
      */
     [[deprecated("use checked(); will be removed by 2027-03-01")]]
-    // uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-    bool isValid() const {
-        return checked(*this).has_value();
-    }
+    std::optional<CorridorQueryParams> isValid() const;
 
     /**
      * Get total path length in degrees (approximate great circle)
@@ -313,10 +310,7 @@ struct OrbitQueryParams {
           step_size(0) {}
 
     [[deprecated("use checked(); will be removed by 2027-03-01")]]
-    // uses-cert: ignore[CTF-011] deprecated signature, removed by 2027-03-01
-    bool isValid() const {
-        return checked(*this).has_value();
-    }
+    std::optional<OrbitQueryParams> isValid() const;
 };
 
 /**
@@ -422,19 +416,20 @@ std::optional<BoxRegion> checked(const BoxRegion& box);
  * Validate coordinate ranges
  */
 [[deprecated("use checked(); will be removed by 2027-03-01")]]
-bool isValidCoordinate(const EquatorialCoordinates& coord);
+std::optional<EquatorialCoordinates> isValidCoordinate(
+    const EquatorialCoordinates& coord);
 
 /**
  * Validate query parameters
  */
 [[deprecated("use checked(); will be removed by 2027-03-01")]]
-bool isValidQueryParams(const QueryParams& params);
+std::optional<QueryParams> isValidQueryParams(const QueryParams& params);
 
 /**
  * Validate box region
  */
 [[deprecated("use checked(); will be removed by 2027-03-01")]]
-bool isValidBoxRegion(const BoxRegion& box);
+std::optional<BoxRegion> isValidBoxRegion(const BoxRegion& box);
 
 }  // namespace gaia
 }  // namespace ioc

@@ -16669,11 +16669,11 @@
       "language": "cpp",
       "lines": [
         1,
-        440
+        435
       ],
-      "sha256": "597d41ae82f133230766890993c70d21067f0abb9d5ec183bf3ef250bf0d60f3",
+      "sha256": "e7523bf32a83404e98b60a95e198e4fbef11851e6b6da912acf372ad2e9aecf5",
       "metrics": {
-        "length_lines": 440,
+        "length_lines": 435,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0,
@@ -16684,7 +16684,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "B54B-D91E-D91E-E2D0",
+      "stamp": "55BF-0442-F797-D551",
       "children": [
         {
           "kind": "class",
@@ -16887,7 +16887,7 @@
             93,
             122
           ],
-          "sha256": "57fe9409837917a127a08162a20c264ec8f7bcc700ccd57384f09e70d86eee1a",
+          "sha256": "662c18b351891f2741c92da5e38c76585a3b2afe15f32b7d5c810b1c8f67e241",
           "metrics": {
             "field_count": 5,
             "method_count": 6,
@@ -16913,7 +16913,7 @@
           "score": 98,
           "level": "gold",
           "certified": true,
-          "stamp": "8EB3-0D7D-6968-BF3E",
+          "stamp": "3503-68EB-AB90-659B",
           "children": []
         },
         {
@@ -17717,17 +17717,17 @@
           "language": "cpp",
           "lines": [
             223,
-            275
+            272
           ],
-          "sha256": "42c863d4d8cb0cc3e0ff8c093d696aca7d2e02b228886df2da3e2527e7b963eb",
+          "sha256": "a50bffa90d17af345557364dea590b16fd413212b732aa0e319efb58580481c2",
           "metrics": {
             "field_count": 6,
             "method_count": 5,
-            "length_lines": 53,
+            "length_lines": 50,
             "has_docstring": true,
             "is_public": true,
             "undocumented_public_members": 1,
-            "weighted_complexity": 2
+            "weighted_complexity": 1
           },
           "violations": [
             {
@@ -17745,7 +17745,7 @@
           "score": 98,
           "level": "gold",
           "certified": true,
-          "stamp": "C209-D7BE-CD68-707E",
+          "stamp": "21A5-2423-E077-8104",
           "children": [
             {
               "kind": "function",
@@ -17795,56 +17795,6 @@
               "certified": true,
               "stamp": "CA91-ABA1-E9BD-28BE",
               "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::CorridorQueryParams::isValid",
-              "path": "astdyn/include/astdyn/catalog/gaia/types.h",
-              "language": "cpp",
-              "lines": [
-                267,
-                269
-              ],
-              "sha256": "d15dd5833310e98c30b3932af0d79e038cf15169735ffdfee34a3181fb76ce20",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 42,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "max_nesting": 0,
-                "return_count": 1,
-                "boolean_parameters": 0,
-                "activated_objects": 0,
-                "global_statements": 0,
-                "mixes_command_and_query": false,
-                "has_docstring": true,
-                "is_public": true,
-                "nondeterministic_queries": 0,
-                "boolean_validator": true,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CTF-011",
-                  "severity": "warning",
-                  "title": "Validators return a parsed value, not a bool",
-                  "metric": "boolean_validator",
-                  "value": true,
-                  "threshold": false,
-                  "operator": "==",
-                  "line": 267,
-                  "suppressed": true,
-                  "deprecated_until": "2027-03-01"
-                }
-              ],
-              "score": 100,
-              "level": "gold",
-              "certified": true,
-              "stamp": "4F61-8333-F08E-9F9E",
-              "children": []
             }
           ]
         },
@@ -17854,8 +17804,8 @@
           "path": "astdyn/include/astdyn/catalog/gaia/types.h",
           "language": "cpp",
           "lines": [
-            281,
-            290
+            278,
+            287
           ],
           "sha256": "5dc06d752d63d092435275e212a6da6976a1fcb9716ce8b31b566915c6d65f38",
           "metrics": {
@@ -17876,7 +17826,7 @@
               "value": 1,
               "threshold": 0,
               "operator": "==",
-              "line": 281,
+              "line": 278,
               "suppressed": false
             }
           ],
@@ -17891,8 +17841,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                289,
-                289
+                286,
+                286
               ],
               "sha256": "11e74f9394dc5ea5614abe5fff31b5c01dbfee6f24e2de797502e396f7f027e8",
               "metrics": {
@@ -17924,7 +17874,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 289,
+                  "line": 286,
                   "suppressed": false
                 }
               ],
@@ -17942,18 +17892,18 @@
           "path": "astdyn/include/astdyn/catalog/gaia/types.h",
           "language": "cpp",
           "lines": [
-            296,
-            320
+            293,
+            314
           ],
-          "sha256": "c6fbb7d2fc0ff24e8dee4f840d9e33cb73ea047eb8a5c3f6b2dc432ae4577250",
+          "sha256": "f5d254e513d30c95733d5971047dcb9ddd5edbe373e38eacdd158cc9f4e1b28a",
           "metrics": {
             "field_count": 7,
             "method_count": 2,
-            "length_lines": 25,
+            "length_lines": 22,
             "has_docstring": true,
             "is_public": true,
             "undocumented_public_members": 2,
-            "weighted_complexity": 2
+            "weighted_complexity": 1
           },
           "violations": [
             {
@@ -17964,14 +17914,14 @@
               "value": 2,
               "threshold": 0,
               "operator": "==",
-              "line": 296,
+              "line": 293,
               "suppressed": false
             }
           ],
           "score": 98,
           "level": "gold",
           "certified": true,
-          "stamp": "0488-928F-5C99-093A",
+          "stamp": "F0CA-1BAC-ACD9-2B25",
           "children": [
             {
               "kind": "function",
@@ -17979,8 +17929,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                308,
-                313
+                305,
+                310
               ],
               "sha256": "98da5b7d4ece30db780b90f6648749e0b2be1734cf7280c7d3348081ec0b79a7",
               "metrics": {
@@ -18012,7 +17962,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 308,
+                  "line": 305,
                   "suppressed": false
                 }
               ],
@@ -18020,67 +17970,6 @@
               "level": "gold",
               "certified": true,
               "stamp": "EF97-FCA9-77DE-AB82",
-              "children": []
-            },
-            {
-              "kind": "function",
-              "name": "ioc::gaia::OrbitQueryParams::isValid",
-              "path": "astdyn/include/astdyn/catalog/gaia/types.h",
-              "language": "cpp",
-              "lines": [
-                317,
-                319
-              ],
-              "sha256": "d15dd5833310e98c30b3932af0d79e038cf15169735ffdfee34a3181fb76ce20",
-              "metrics": {
-                "cyclomatic_complexity": 1,
-                "parameter_count": 0,
-                "length_lines": 3,
-                "max_line_width": 42,
-                "generic_name": false,
-                "swallowed_errors": 0,
-                "magic_numbers": 0,
-                "max_nesting": 0,
-                "return_count": 1,
-                "boolean_parameters": 0,
-                "activated_objects": 0,
-                "global_statements": 0,
-                "mixes_command_and_query": false,
-                "has_docstring": false,
-                "is_public": true,
-                "nondeterministic_queries": 0,
-                "boolean_validator": true,
-                "duplicate_count": 0
-              },
-              "violations": [
-                {
-                  "rule_id": "CC-003",
-                  "severity": "info",
-                  "title": "Public functions have a docstring",
-                  "metric": "has_docstring",
-                  "value": false,
-                  "threshold": true,
-                  "operator": "==",
-                  "line": 317,
-                  "suppressed": false
-                },
-                {
-                  "rule_id": "CTF-011",
-                  "severity": "warning",
-                  "title": "Validators return a parsed value, not a bool",
-                  "metric": "boolean_validator",
-                  "value": true,
-                  "threshold": false,
-                  "operator": "==",
-                  "line": 317,
-                  "suppressed": true,
-                  "deprecated_until": "2027-03-01"
-                }
-              ],
-              "score": 98,
-              "level": "gold",
-              "certified": true,
-              "stamp": "1E0E-DDBD-9796-1285",
               "children": []
             }
           ]
@@ -18091,8 +17980,8 @@
           "path": "astdyn/include/astdyn/catalog/gaia/types.h",
           "language": "cpp",
           "lines": [
-            325,
-            340
+            319,
+            334
           ],
           "sha256": "ce84be8b36ef804b58b1a09459be4f2b18843b51f81a0061849b5b9684f6ce7b",
           "metrics": {
@@ -18113,7 +18002,7 @@
               "value": 3,
               "threshold": 0,
               "operator": "==",
-              "line": 325,
+              "line": 319,
               "suppressed": false
             }
           ],
@@ -18128,8 +18017,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                332,
-                333
+                326,
+                327
               ],
               "sha256": "4f41eb9c416dfe04027d61766156d4e5eb02c938c92fc85646364779f8454571",
               "metrics": {
@@ -18161,7 +18050,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 332,
+                  "line": 326,
                   "suppressed": false
                 }
               ],
@@ -18177,8 +18066,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                335,
-                339
+                329,
+                333
               ],
               "sha256": "5115f6e8f6475d446d05dc292c966ce908504d7b8e1e9c21d6ac47b4bb36fed0",
               "metrics": {
@@ -18210,7 +18099,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 335,
+                  "line": 329,
                   "suppressed": false
                 }
               ],
@@ -18228,8 +18117,8 @@
           "path": "astdyn/include/astdyn/catalog/gaia/types.h",
           "language": "cpp",
           "lines": [
-            365,
-            376
+            359,
+            370
           ],
           "sha256": "37b873b02a965080b7a33ccf24993c9103cd2c1a0977cf6ee0de703b9edfd1c4",
           "metrics": {
@@ -18250,7 +18139,7 @@
               "value": 3,
               "threshold": 0,
               "operator": "==",
-              "line": 365,
+              "line": 359,
               "suppressed": false
             }
           ],
@@ -18265,8 +18154,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                367,
-                368
+                361,
+                362
               ],
               "sha256": "2b46fbc73003debe0abc99fcc1b938ad222a62217a03f9f6c6b9e93af933fb91",
               "metrics": {
@@ -18298,7 +18187,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 367,
+                  "line": 361,
                   "suppressed": false
                 }
               ],
@@ -18314,8 +18203,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                370,
-                370
+                364,
+                364
               ],
               "sha256": "836fc51f8ffac9c773d0c8989a68955dee334c5a6a763b0ca048a6263fcc3914",
               "metrics": {
@@ -18347,7 +18236,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 370,
+                  "line": 364,
                   "suppressed": false
                 }
               ],
@@ -18363,8 +18252,8 @@
               "path": "astdyn/include/astdyn/catalog/gaia/types.h",
               "language": "cpp",
               "lines": [
-                371,
-                371
+                365,
+                365
               ],
               "sha256": "d3e5443cf30d57f43f12a38f1f35274a4abb798b3466a27d1ea393ad3719a2a1",
               "metrics": {
@@ -18396,7 +18285,7 @@
                   "value": false,
                   "threshold": true,
                   "operator": "==",
-                  "line": 371,
+                  "line": 365,
                   "suppressed": false
                 }
               ],
@@ -130781,11 +130670,11 @@
       "language": "cpp",
       "lines": [
         1,
-        238
+        245
       ],
-      "sha256": "87eda19aecbe465c891fe89826bf55a6238c8af8c1adbd43cc8da1ef53918717",
+      "sha256": "236a8c73b5f61450411db5de4f9130c701fa0e869cee9eff97d03173d687d3d0",
       "metrics": {
-        "length_lines": 238,
+        "length_lines": 245,
         "max_line_width": 80,
         "todo_count": 0,
         "magic_numbers": 0,
@@ -130796,7 +130685,7 @@
       "score": 100,
       "level": "gold",
       "certified": true,
-      "stamp": "6AC7-C3B4-D686-9A53",
+      "stamp": "5A9D-D8BE-0A98-8F4D",
       "children": [
         {
           "kind": "function",
@@ -131089,15 +130978,15 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            83,
-            83
+            82,
+            82
           ],
-          "sha256": "e06fb1364736b112776f37e269e85c5ae3edcc717c4958bc93a2e5fc71de60ed",
+          "sha256": "9283234ee905a0a8924e7ef0eb670476962c384988cb3c201e6bfe6a331d1781",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 0,
             "length_lines": 1,
-            "max_line_width": 69,
+            "max_line_width": 76,
             "generic_name": false,
             "swallowed_errors": 0,
             "magic_numbers": 0,
@@ -131110,27 +130999,14 @@
             "has_docstring": false,
             "is_public": false,
             "nondeterministic_queries": 0,
-            "boolean_validator": true,
+            "boolean_validator": false,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CTF-011",
-              "severity": "warning",
-              "title": "Validators return a parsed value, not a bool",
-              "metric": "boolean_validator",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 83,
-              "suppressed": true,
-              "deprecated_until": "2027-03-01"
-            }
-          ],
+          "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "CC8C-ECF5-A3D5-7FD4",
+          "stamp": "229C-3EB1-A2D8-374B",
           "children": []
         },
         {
@@ -131139,8 +131015,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            85,
-            90
+            84,
+            89
           ],
           "sha256": "90179679c4dad365934913213b7f6a43b6776e2bc3a61e3657c65be39e0e74be",
           "metrics": {
@@ -131176,8 +131052,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            92,
-            96
+            91,
+            95
           ],
           "sha256": "38181d8b6054e4175b56ae8c76a151147324cfbfd4ef9ffe2195ae77139bac54",
           "metrics": {
@@ -131213,8 +131089,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            98,
-            107
+            97,
+            106
           ],
           "sha256": "cf8b383b16aacacf2e79b2ce2bf68fee3a46c186f7058b8fbc7650a2610a1041",
           "metrics": {
@@ -131250,8 +131126,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            110,
-            121
+            109,
+            120
           ],
           "sha256": "1f40f1710cd25e3f87089728f489e784c9401c3f1535f43e7b7547096872622d",
           "metrics": {
@@ -131287,8 +131163,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            128,
-            138
+            127,
+            137
           ],
           "sha256": "8b027e747644a4d0d2304b6c36b69c9e28aedcf1ad530221ac990282f80fe616",
           "metrics": {
@@ -131320,7 +131196,7 @@
               "value": 4,
               "threshold": 3,
               "operator": "<=",
-              "line": 128,
+              "line": 127,
               "suppressed": false
             }
           ],
@@ -131336,8 +131212,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            140,
-            147
+            139,
+            146
           ],
           "sha256": "fb0bec23ddf08ec3a9308566e42d7594c84f8e6b7562cf3ab31cfa0d9b9db185",
           "metrics": {
@@ -131369,7 +131245,7 @@
               "value": 4,
               "threshold": 3,
               "operator": "<=",
-              "line": 140,
+              "line": 139,
               "suppressed": false
             }
           ],
@@ -131385,8 +131261,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            153,
-            159
+            152,
+            158
           ],
           "sha256": "1463720239f364c936dbe3d450e50842f063a24521b593ff4a89dab8cc2adb60",
           "metrics": {
@@ -131422,8 +131298,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            161,
-            172
+            160,
+            171
           ],
           "sha256": "e54773f155e998cf5c03b593ef6e71b1b5c63ae297e1a2e370db1ec2af99616e",
           "metrics": {
@@ -131459,8 +131335,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            175,
-            184
+            174,
+            183
           ],
           "sha256": "09f92b8371a34be6392098e26ab1db52d2bb67ccb6e81185476f920fa8f584a5",
           "metrics": {
@@ -131496,8 +131372,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            186,
-            190
+            185,
+            189
           ],
           "sha256": "49a24b4239adf43b436f481091a82fe8ebaa5d5f621ddaec6418fd40226e35ec",
           "metrics": {
@@ -131533,8 +131409,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            192,
-            199
+            191,
+            198
           ],
           "sha256": "8d1cca853dea40f1c9e84f40a7fe164a8e4e6b50931a7eaf61324e9238fec473",
           "metrics": {
@@ -131570,8 +131446,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            202,
-            209
+            201,
+            208
           ],
           "sha256": "8de965264b358d7f69524f9c542ccff43d36ef449d5859b638156e06a51662f4",
           "metrics": {
@@ -131607,8 +131483,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            211,
-            215
+            210,
+            214
           ],
           "sha256": "a1823a1a8cf23118696bcfb1faec907fb60006c18e186f7ad84dd8196f60178f",
           "metrics": {
@@ -131644,8 +131520,8 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            217,
-            222
+            216,
+            221
           ],
           "sha256": "7ad04abdb28e67c9fb38db3095338d6437e64197ae0700a90a7df2fac0587350",
           "metrics": {
@@ -131681,15 +131557,15 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            225,
-            227
+            223,
+            226
           ],
-          "sha256": "cb18a5cd0a2feba6e93347f76fb06be2f65a77dc6e0610185595dd369c496347",
+          "sha256": "229707ae36fe45f304b4aa15c0f2324975b8a002b9054ce7aff70309dec9f7ba",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
-            "length_lines": 3,
-            "max_line_width": 60,
+            "length_lines": 4,
+            "max_line_width": 55,
             "generic_name": false,
             "swallowed_errors": 0,
             "magic_numbers": 0,
@@ -131702,27 +131578,14 @@
             "has_docstring": false,
             "is_public": false,
             "nondeterministic_queries": 0,
-            "boolean_validator": true,
+            "boolean_validator": false,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CTF-011",
-              "severity": "warning",
-              "title": "Validators return a parsed value, not a bool",
-              "metric": "boolean_validator",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 225,
-              "suppressed": true,
-              "deprecated_until": "2027-03-01"
-            }
-          ],
+          "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "31AB-03D1-063B-BDBE",
+          "stamp": "FA6F-7CB3-9952-B3C2",
           "children": []
         },
         {
@@ -131731,15 +131594,15 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            230,
-            232
+            228,
+            230
           ],
-          "sha256": "e7c41e76a989a506abf8f85f3998873e03a218cf3a50ef79d1b47457c373ce86",
+          "sha256": "1fb853509e2cb1385d9cdc29e6c1a7f728b1980b055ce0c53a1b9a63a3bf8bf6",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
             "length_lines": 3,
-            "max_line_width": 52,
+            "max_line_width": 74,
             "generic_name": false,
             "swallowed_errors": 0,
             "magic_numbers": 0,
@@ -131752,27 +131615,14 @@
             "has_docstring": false,
             "is_public": false,
             "nondeterministic_queries": 0,
-            "boolean_validator": true,
+            "boolean_validator": false,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CTF-011",
-              "severity": "warning",
-              "title": "Validators return a parsed value, not a bool",
-              "metric": "boolean_validator",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 230,
-              "suppressed": true,
-              "deprecated_until": "2027-03-01"
-            }
-          ],
+          "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "0CC8-DA6A-B99F-8A8D",
+          "stamp": "B3DA-DE66-5201-9C9F",
           "children": []
         },
         {
@@ -131781,15 +131631,15 @@
           "path": "astdyn/src/catalog/gaia/types.cpp",
           "language": "cpp",
           "lines": [
-            235,
-            235
+            232,
+            234
           ],
-          "sha256": "2d641aeb03f7b67405e9f26b070e35891f158472912dc93251b77c6d74e8e9f5",
+          "sha256": "9ad23af2c1d31a7997a2f533ce382122c61a8fb295af1916125725e4fb8fd187",
           "metrics": {
             "cyclomatic_complexity": 1,
             "parameter_count": 1,
-            "length_lines": 1,
-            "max_line_width": 80,
+            "length_lines": 3,
+            "max_line_width": 65,
             "generic_name": false,
             "swallowed_errors": 0,
             "magic_numbers": 0,
@@ -131802,27 +131652,88 @@
             "has_docstring": false,
             "is_public": false,
             "nondeterministic_queries": 0,
-            "boolean_validator": true,
+            "boolean_validator": false,
             "duplicate_count": 0
           },
-          "violations": [
-            {
-              "rule_id": "CTF-011",
-              "severity": "warning",
-              "title": "Validators return a parsed value, not a bool",
-              "metric": "boolean_validator",
-              "value": true,
-              "threshold": false,
-              "operator": "==",
-              "line": 235,
-              "suppressed": true,
-              "deprecated_until": "2027-03-01"
-            }
-          ],
+          "violations": [],
           "score": 100,
           "level": "gold",
           "certified": true,
-          "stamp": "BAAD-FAA7-22D6-7546",
+          "stamp": "44E2-10B0-F2B6-C45E",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "ioc::gaia::CorridorQueryParams::isValid",
+          "path": "astdyn/src/catalog/gaia/types.cpp",
+          "language": "cpp",
+          "lines": [
+            236,
+            238
+          ],
+          "sha256": "cd00da287df7109b246a512056619482ee8c0c05967d0bb485b4e4e6450e92d7",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 0,
+            "length_lines": 3,
+            "max_line_width": 73,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "max_nesting": 0,
+            "return_count": 1,
+            "boolean_parameters": 0,
+            "activated_objects": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "has_docstring": false,
+            "is_public": false,
+            "nondeterministic_queries": 0,
+            "boolean_validator": false,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "9F50-2D65-5E5E-B3D9",
+          "children": []
+        },
+        {
+          "kind": "function",
+          "name": "ioc::gaia::OrbitQueryParams::isValid",
+          "path": "astdyn/src/catalog/gaia/types.cpp",
+          "language": "cpp",
+          "lines": [
+            240,
+            242
+          ],
+          "sha256": "12fcf3ef9b5fe533338c1fd4f330c96977b738d5dd2e7d80042043e37193250a",
+          "metrics": {
+            "cyclomatic_complexity": 1,
+            "parameter_count": 0,
+            "length_lines": 3,
+            "max_line_width": 67,
+            "generic_name": false,
+            "swallowed_errors": 0,
+            "magic_numbers": 0,
+            "max_nesting": 0,
+            "return_count": 1,
+            "boolean_parameters": 0,
+            "activated_objects": 0,
+            "global_statements": 0,
+            "mixes_command_and_query": false,
+            "has_docstring": false,
+            "is_public": false,
+            "nondeterministic_queries": 0,
+            "boolean_validator": false,
+            "duplicate_count": 0
+          },
+          "violations": [],
+          "score": 100,
+          "level": "gold",
+          "certified": true,
+          "stamp": "062B-00C9-4B5F-C5D8",
           "children": []
         }
       ]
@@ -237877,49 +237788,5 @@
       "children": []
     }
   ],
-  "deprecated": [
-    {
-      "path": "astdyn/include/astdyn/catalog/gaia/types.h",
-      "kind": "function",
-      "name": "ioc::gaia::CorridorQueryParams::isValid",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    },
-    {
-      "path": "astdyn/include/astdyn/catalog/gaia/types.h",
-      "kind": "function",
-      "name": "ioc::gaia::OrbitQueryParams::isValid",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    },
-    {
-      "path": "astdyn/src/catalog/gaia/types.cpp",
-      "kind": "function",
-      "name": "ioc::gaia::GaiaStar::isValid",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    },
-    {
-      "path": "astdyn/src/catalog/gaia/types.cpp",
-      "kind": "function",
-      "name": "ioc::gaia::isValidCoordinate",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    },
-    {
-      "path": "astdyn/src/catalog/gaia/types.cpp",
-      "kind": "function",
-      "name": "ioc::gaia::isValidQueryParams",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    },
-    {
-      "path": "astdyn/src/catalog/gaia/types.cpp",
-      "kind": "function",
-      "name": "ioc::gaia::isValidBoxRegion",
-      "rule": "CTF-011",
-      "until": "2027-03-01"
-    }
-  ],
-  "certificate_id": "2E70-84C9-BC06-E615"
+  "certificate_id": "D636-288B-F271-5111"
 }

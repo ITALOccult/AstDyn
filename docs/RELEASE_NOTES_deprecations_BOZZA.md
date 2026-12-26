@@ -33,6 +33,9 @@ A `bool` argument is replaced by a type that can be read at the call. `core::Swi
 
 ## What to check when updating
 
+- The deprecated `isValid*` functions of `ioc::gaia` now return the checked value in a `std::optional` instead of a
+  `bool`. `if (star.isValid())` and `!star.isValid()` compile as before. Where the result is stored or returned as a
+  `bool`, write `star.isValid().has_value()`, or better `checked(star).has_value()`.
 - Several large structures (for example `PropagatorSettings`, `AstDynConfig`, `GaiaStar`) now inherit groups of
   fields from base structures. Fields keep their names and order. **Designated initializers no longer compile for the
   inherited fields**: `PropagatorSettings{.include_planets = false}` becomes a variable and an assignment.
