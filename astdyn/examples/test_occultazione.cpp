@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
 
     const double jd0 = time::EpochTDB::from_mjd(mjd0).jd();
     const auto centro = time::EpochTDB::from_jd(jd0 + giorni / 2.0);
-    auto seg = catalog::fit_chebyshev(orbita, centro, giorni, cfg, 12);
+    auto seg = catalog::fit_chebyshev(orbita, {centro, giorni, 12}, cfg);
 
     std::cout << std::fixed;
     std::cout << "=== geometria dell'occultazione ===\n\n";

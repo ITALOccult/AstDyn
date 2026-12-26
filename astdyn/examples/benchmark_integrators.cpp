@@ -48,8 +48,7 @@ static constexpr double T_30D_D          = 30.0;
 static constexpr double DELTA_R_TARGET_AU = 1.67e-11; // 2.5 μm (marker)
 
 static const std::filesystem::path OUTPUT_DIR =
-    "/Users/michelebigi/Documents/Develop/ASTDYN/IOccultLibrary/astdyn"
-    "/examples/benchmark_results";
+    "benchmark_results";  // relative to the working directory
 
 // ─── Strutture dati ───────────────────────────────────────────────────────────
 
@@ -657,9 +656,9 @@ static physics::CartesianStateTyped<core::ECLIPJ2000> to_si_state(
     const auto& xv = ast.xv_au_d;
     return physics::CartesianStateTyped<core::ECLIPJ2000>::from_si(
         time::EpochTDB::from_mjd(t0_mjd),
-        xv[0]*au_m,   xv[1]*au_m,   xv[2]*au_m,
-        xv[3]*aud_ms, xv[4]*aud_ms, xv[5]*aud_ms,
-        GM_SUN * 1e9
+        {xv[0]*au_m,   xv[1]*au_m,   xv[2]*au_m,
+         xv[3]*aud_ms, xv[4]*aud_ms, xv[5]*aud_ms},
+        physics::GravitationalParameter::from_km3_s2(GM_SUN)
     );
 }
 
