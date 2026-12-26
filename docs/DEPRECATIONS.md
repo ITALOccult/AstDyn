@@ -1,7 +1,4 @@
-# AstDyn: signatures to be removed by 1 March 2027 (draft for the next release)
-
-The whole code base is certified Gold again with uses-certifier 0.10.0 and the current uses-rules. The
-numerical results do not change.
+# AstDyn 4.5.0: signatures to be removed by 1 March 2027
 
 ## Deprecated, to be removed by 2027-03-01
 

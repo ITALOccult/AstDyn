@@ -84,21 +84,24 @@ commands. In the MSYS2 shell `HOME` is `/home/<user>`, not the Windows profile w
 Then, on every platform: `python3 astdyn/tools/ioccultcalc_setup.py --essential` installs the
 external data and `ctest --test-dir build` runs the tests.
 
-### Checked after version 4.4.2 (not released yet)
+### Checked on version 4.5.0
 
-Shape models (`--shape-models`, off by default) and `station_planner`, on the same commit on both
-platforms. Not checked on Windows.
+Release build with tests and validation, then `ctest` with the external data installed and the
+frozen validation. The OWC events were run off line with the same input files as for 4.4.2.
+On Windows the downloads were also checked outside MSYS2, without `ca-bundle.crt`.
 
-| Platform | Compiler | Unit tests (`ctest`) | Validation | Outputs |
+| Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25, with the fit |
 |---|---|---|---|---|
-| macOS (arm64), MacBook Air | Apple Clang 21 (Xcode) | 624/624, none skipped | 166/166 PASS | (9091) and (420248) of 2026-12-25, with the fit and without `--shape-models`: XML, KML and SVG identical to 4.4.2, JSON identical but for the time of the prediction |
-| Linux (x86-64), Ubuntu 26.04 | GCC 15.2 | 624/624, none skipped | 166/166 PASS | not compared with 4.4.2 |
+| macOS 27.3 (arm64), MacBook Air | Apple Clang 21 (Xcode) | 641/641, none skipped | 166/166 PASS | (9091) and (420248): XML and JSON identical to 4.4.2, but for the time of the prediction |
+| Linux (x86-64), Ubuntu 26.04 | GCC 15.2 | 641/641, none skipped | 166/166 PASS | (9091) and (420248): XML and JSON identical to 4.4.2 built on the same machine, but for the time of the prediction |
+| Windows 11 (x86-64), MSYS2 UCRT64 | GCC 16.2 | 641/641, 2 POSIX socket tests skipped | 166/166 PASS | (9091) identical to macOS; (420248) differs in the last digit of `Elements` (about 4 m and 0.4 ms), as with 4.4.2 |
 
 ### Checked on version 4.4.2
 
 Release build from scratch with tests and validation, then `ctest` with the external data
 installed and the frozen validation. The OWC events were run off line with the same input files
-as for 4.4.1. Windows has not been checked for 4.4.2 yet.
+as for 4.4.1. On Windows: 596/596 and 166/166 PASS, (9091) identical to macOS, (420248) within 4 m
+and 0.4 ms.
 
 | Platform | Compiler | Unit tests (`ctest`) | Validation | OWC events of 2026-12-25, with the fit |
 |---|---|---|---|---|
@@ -178,7 +181,7 @@ Every method, class and source file of the library, of the distributed programs
 (`ioccultcalc`, `bsp_info`, `satellite_band`, `station_planner`, `astdyn_weight_table`, `ioccultcalc_setup.py`,
 `scarica_gaia_satelliti.py`), of the validation and of the basic examples is certified
 **Gold** with [uses-certifier](https://github.com/manvalan/uses-certifier) against the rules of
-[uses-rules](https://github.com/manvalan/uses-rules): 900 files out of 900. Gold means, among
+[uses-rules](https://github.com/manvalan/uses-rules): 914 files out of 914. Gold means, among
 other rules: methods of at most 24 lines, cyclomatic complexity at most 7, at most 4
 parameters, nesting at most 3; classes of at most 12 methods and 7 fields; lines of at most 80
 characters; no magic numbers outside constants files; documentation on public functions and
@@ -302,7 +305,8 @@ Since 4.4.0 the fit can also solve for the non-gravitational parameters A1, A2, 
 (`--publish-orbits <dir>`). An orbit with fitted A_k has 28 or more `COV` values: readers that
 expect exactly 21, 4.3.1 included, refuse it. A fit that was asked for and failed ends the
 program with exit code 5, after the predictions made with the given orbit; exit code 4 means that
-Gaia FPR was required (`diffcorr.gaia_fpr_required`) and not available.
+Gaia FPR was required (`diffcorr.gaia_fpr_required`) and not available, and exit code 6 that a
+download failed (the Gaia archive, JPL Horizons, ...) and the outputs were written without its data.
 
 ## Searching for occultations
 
@@ -358,6 +362,7 @@ parameter falls within 1σ of the OWC (JPL) prediction: +0.08σ for (9091) and �
 | [`docs/SHAPE_MODELS.md`](docs/SHAPE_MODELS.md) | Shadow bands and durations from the DAMIT shape models (`--shape-models`) |
 | [`docs/SATELLITE_BAND.md`](docs/SATELLITE_BAND.md) | Search band of the satellite of a Gaia DR4 binary candidate (`satellite_band`) |
 | [`docs/STATION_PLANNER.md`](docs/STATION_PLANNER.md) | Best positions for the observers of an event (`station_planner`) |
+| [`docs/DEPRECATIONS.md`](docs/DEPRECATIONS.md) | Signatures to be removed by 1 March 2027, and what replaces them |
 | [`astdyn/docs/manual/ScientificReferenceManual.pdf`](astdyn/docs/manual/ScientificReferenceManual.pdf) | Library manual: time scales, frames, force model, integrators, orbit fit, covariance, API |
 | [`docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf`](docs/report_validazione_astrometrica/report_validazione_astrometrica.pdf) | Astrometric validation report, 12 pages, in Italian |
 | [`astdyn/validation/README.md`](astdyn/validation/README.md) | Repeatable validation: data, tolerances, results |

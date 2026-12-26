@@ -27,8 +27,8 @@ for file in de440s.bsp sb441-n16.bsp; do
 done
 cp "$SOURCE_DIR/validation/data/astdys/420248.rwo" obs/ || exit 1
 printf 'number,name,diameter,diameter_error\n420248,,2.0,0.2\n' > info.csv
-printf '{"objects":{"observations_dir":"%s/obs"},"diffcorr":{"enabled":true,"gaia_fpr_cache":"%s/fpr"}}' \
-    "$WORK_DIR" "$WORK_DIR" > conf.json
+printf '{"objects":{"observations_dir":"%s/obs"},"observatories":{"file":"%s/tests/data/mpc/ObsCodes.txt"},"diffcorr":{"enabled":true,"gaia_fpr_cache":"%s/fpr"}}' \
+    "$WORK_DIR" "$SOURCE_DIR" "$WORK_DIR" > conf.json
 DATA_DIR="$SOURCE_DIR/tests/data/cli"
 export ASTDYN_EOP_FILE="$SOURCE_DIR/validation/data/iers/finals2000A_2025-2027.all"
 expect_exit $DOWNLOAD_FAILED --conf conf.json --asteroid 420248 --eq1 "$SOURCE_DIR/validation/data/astdys/420248.eq1" \
