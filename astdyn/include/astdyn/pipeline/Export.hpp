@@ -65,6 +65,10 @@ bool write_occelmnt_xml(const std::vector<OccultationEvent>& events,
  */
 std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates);
 
+/// As prefetch_star_photometry(), for the astrometric errors that
+/// OccultationLogic::apply_uncertainty() needs; call it before.
+std::size_t prefetch_star_errors(const std::vector<Candidate>& candidates);
+
 /// Writes @p events as the native JSON (with the SCOPE fields), creating the
 /// directory; false on failure.
 bool write_events_json(const std::vector<OccultationEvent>& events,

@@ -2,6 +2,7 @@
  * @file SearchUncertainty.cpp
  * @brief Phase 7: the orbit covariance propagated to each event.
  */
+#include "astdyn/pipeline/Export.hpp"
 #include "astdyn/pipeline/Search.hpp"
 
 #include <optional>
@@ -38,12 +39,25 @@ std::optional<OrbitUncertainty> uncertainty_for(
     return std::nullopt;
 }
 
+/// The archive answers about ten queries per minute: one for all the stars.
+void prefetch_needed_errors(const std::vector<Candidate>& candidates,
+                            const BodySet& bodies,
+                            const std::optional<FallbackCovariance>& fallback) {
+    std::vector<Candidate> needed;
+    for (const auto& candidate : candidates) {
+        if (uncertainty_for(bodies.find(candidate.asteroid_id), fallback))
+            needed.push_back(candidate);
+    }
+    prefetch_star_errors(needed);
+}
+
 }  // namespace
 
 void apply_uncertainty(std::vector<Candidate>& candidates,
                        const BodySet& bodies,
                        const std::optional<FallbackCovariance>& fallback,
                        AstDynEngine& engine) {
+    prefetch_needed_errors(candidates, bodies, fallback);
     for (auto& candidate : candidates) {
         const auto uncertainty =
             uncertainty_for(bodies.find(candidate.asteroid_id), fallback);

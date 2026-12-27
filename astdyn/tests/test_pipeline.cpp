@@ -269,5 +269,6 @@ TEST(PipelineExport, PrefetchNeverAsksTheArchiveForAStarList) {
     star.source_id = 3363101199707149440;
     use_star_list({star});
     EXPECT_EQ(prefetch_star_photometry({candidate_centred_at(0.0, 0.0, star.source_id)}), 0u);
+    EXPECT_EQ(prefetch_star_errors({candidate_centred_at(0.0, 0.0, star.source_id)}), 0u);
     shutdown_stars();
 }
