@@ -57,13 +57,20 @@ void put(std::vector<char>& bytes, std::size_t offset, T value) {
     std::memcpy(bytes.data() + offset, &value, sizeof(T));
 }
 
+/// A path of the running test: ctest runs the tests at the same time.
+std::string own_path() {
+    const std::string test =
+        testing::UnitTest::GetInstance()->current_test_info()->name();
+    return (std::filesystem::temp_directory_path() /
+            ("astdyn_record_blocks_" + test + ".bsp"))
+        .string();
+}
+
 /// A little DAF/SPK with one summary record.
 class KernelFile {
 public:
     explicit KernelFile(const std::vector<Segment>& segments)
-        : path_((std::filesystem::temp_directory_path() /
-                 "astdyn_test_record_blocks.bsp")
-                    .string()) {
+        : path_(own_path()) {
         std::vector<char> head(3 * RECORD_BYTES, 0);
         put<int>(head, 8, 2);
         put<int>(head, 12, 6);
