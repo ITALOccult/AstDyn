@@ -35,6 +35,7 @@ class SPKReader;
 }  // namespace astdyn
 
 #include <astdyn/core/physics_types.hpp>
+#include <astdyn/ephemeris/EpochPositions.hpp>
 #include <astdyn/astrometry/sky_types.hpp>
 #include <astdyn/time/epoch.hpp>
 #include "astdyn/core/Switch.hpp"
@@ -159,15 +160,12 @@ public:
     void loadSPK(const std::string& filename);
 
 protected:
-    /// Positions of the enabled bodies at mjd, kept until the epoch changes.
-    void refreshPositionCache(double mjd) const;
+    /// Ecliptic positions [AU] at mjd, in the order of getAsteroids().
+    EpochPositions::Positions positionsAt(double mjd) const;
 
     // Optional SPK Reader for precise positions
     std::unique_ptr<io::SPKReader> spk_reader_;
-
-    // Cache for same-time evaluations
-    mutable double last_mjd_cached_ = -1.0;
-    mutable std::vector<Eigen::Vector3d> pos_cache_ecl_au_;
+    mutable EpochPositions known_positions_;
 };
 
 /// Axes of the position given to AsteroidPerturbations and of its answer.

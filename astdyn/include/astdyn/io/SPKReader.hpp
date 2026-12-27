@@ -7,6 +7,9 @@
 #include <map>
 #include <Eigen/Dense>
 #include <mutex>
+#include <optional>
+#include <span>
+#include <unordered_map>
 
 namespace astdyn::io {
 
@@ -42,9 +45,12 @@ public:
     std::vector<SPKSegment> getSegments() const;
 
 protected:
-    struct Type2Cache {
+    /// Consecutive records of a body. One record at a time, the stages of an
+    /// integrator, which go back and forth over weeks, reread the file at
+    /// almost every step.
+    struct Type2Block {
         const SPKSegment* seg = nullptr;
-        int rec_idx = -1;
+        int first_index = 0;
         std::vector<double> coeffs;
     };
 
@@ -53,8 +59,10 @@ protected:
     mutable std::mutex file_mutex_;  // Mutex for thread-safety
     bool is_swapped_ = false;        ///< file numbers in the other byte order
     std::multimap<int, SPKSegment> segments_;
-    std::map<int, Type2Cache> type2_cache_;
-    const std::vector<double>& record_at(const SPKSegment& seg, double et);
+    std::unordered_map<int, Type2Block> type2_blocks_;
+    /// The type 2 record that covers @p et, valid until the next call.
+    std::span<const double> record_at(const SPKSegment& seg, double et);
+    void load_block(const SPKSegment& seg, int index, Type2Block& block);
 };
 
 /**
@@ -74,6 +82,11 @@ public:
      * @return 6D vector [km, km/s] in Ecliptic J2000 frame
      */
     Eigen::Matrix<double, 6, 1> getState(int target_id, double et);
+
+    /// As getState(), or nothing when no segment covers the body at @p et:
+    /// for callers that expect it, since an exception costs microseconds.
+    std::optional<Eigen::Matrix<double, 6, 1>> findState(int target_id,
+                                                         double et);
 
     // Type 21 handling
     Eigen::Matrix<double, 6, 1> evaluateType21(const SPKSegment& seg,

@@ -139,10 +139,8 @@ public:
 protected:
     PropagatorSettings settings_;
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephemeris_;
-    std::shared_ptr<ephemeris::AsteroidPerturbations> asteroids_;
+    std::shared_ptr<const ephemeris::AsteroidPerturbations> asteroids_;
 
-    void load_asteroid_perturbers();
-    void select_asteroid_set();
     void report_asteroid_perturbers() const;
 };
 

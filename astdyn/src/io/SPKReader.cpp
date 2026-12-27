@@ -5,6 +5,7 @@
 
 #include "astdyn/io/SPKReader.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <unordered_set>
@@ -53,6 +54,19 @@ void require_record_in_segment(const Segment& seg, int index, long long first) {
     }
 }
 
+/// Offset in doubles (from 0) of a record. long long throughout: no int
+/// overflow before the bounds check.
+long long record_address(const Segment& seg, int index) {
+    return static_cast<long long>(seg.start_addr) +
+           static_cast<long long>(index) * seg.rsize - 1;
+}
+
+/// Whole records that fit in the segment, by the same bound as
+/// require_record_in_segment().
+int record_count(const Segment& seg) {
+    return (seg.end_addr - seg.start_addr + 1) / seg.rsize;
+}
+
 }  // namespace
 
 SPKSegmentFile::SPKSegmentFile(const std::string& filename)
@@ -70,13 +84,20 @@ SPKSegmentFile::~SPKSegmentFile() {
     if (file_.is_open()) file_.close();
 }
 
-spk::StateVector SPKReader::getState(int target_id, double et) {
+std::optional<spk::StateVector> SPKReader::findState(int target_id,
+                                                     double et) {
     const SegmentRange range = segments_.equal_range(target_id);
     for (auto it = range.first; it != range.second; ++it) {
         if (et >= it->second.start_et && et <= it->second.end_et)
             return state_in(it->second, et);
     }
-    throw std::runtime_error(no_data_message(target_id, et, range));
+    return std::nullopt;
+}
+
+spk::StateVector SPKReader::getState(int target_id, double et) {
+    if (const auto state = findState(target_id, et)) return *state;
+    throw std::runtime_error(
+        no_data_message(target_id, et, segments_.equal_range(target_id)));
 }
 
 int SPKSegmentFile::getCenter(int target_id) const {
@@ -116,26 +137,37 @@ spk::StateVector SPKReader::state_in(const SPKSegment& seg, double et) {
     }
 }
 
-const std::vector<double>& SPKSegmentFile::record_at(const SPKSegment& seg,
-                                                     double et) {
+std::span<const double> SPKSegmentFile::record_at(const SPKSegment& seg,
+                                                  double et) {
     const int index =
         static_cast<int>(std::floor((et - seg.init_sec) / seg.intlen));
-    Type2Cache& cache = type2_cache_[seg.body_id];
-    if (cache.seg == &seg && cache.rec_idx == index) return cache.coeffs;
-    // long long throughout: no int overflow before the bounds check.
-    const long long first = static_cast<long long>(seg.start_addr) +
-                            static_cast<long long>(index) * seg.rsize - 1;
-    require_record_in_segment(seg, index, first);
-    cache.seg = &seg;
-    cache.rec_idx = index;
-    cache.coeffs.resize(seg.rsize);
-    daf::read_doubles(file_, first, cache.coeffs, {is_swapped_});
-    return cache.coeffs;
+    Type2Block& block = type2_blocks_[seg.body_id];
+    const std::size_t size = seg.rsize;
+    const bool is_loaded =
+        block.seg == &seg && index >= block.first_index &&
+        (index - block.first_index + 1) * size <= block.coeffs.size();
+    if (!is_loaded) load_block(seg, index, block);
+    return std::span<const double>(block.coeffs)
+        .subspan((index - block.first_index) * size, size);
+}
+
+void SPKSegmentFile::load_block(const SPKSegment& seg, int index,
+                                Type2Block& block) {
+    require_record_in_segment(seg, index, record_address(seg, index));
+    const int first_index = index - index % spk::TYPE2_BLOCK_RECORDS;
+    const int count =
+        std::min(spk::TYPE2_BLOCK_RECORDS, record_count(seg) - first_index);
+    block.seg = nullptr;  // not valid if the reading throws
+    block.first_index = first_index;
+    block.coeffs.resize(static_cast<std::size_t>(count) * seg.rsize);
+    daf::read_doubles(file_, record_address(seg, first_index), block.coeffs,
+                      {is_swapped_});
+    block.seg = &seg;
 }
 
 spk::StateVector SPKReader::evaluateType2(const SPKSegment& seg, double et) {
     std::lock_guard<std::mutex> lock(file_mutex_);
-    return spk::type2_state(record_at(seg, et), seg.rsize, et);
+    return spk::type2_state(record_at(seg, et), et);
 }
 
 spk::StateVector SPKReader::evaluateType13(const SPKSegment& seg, double et) {
