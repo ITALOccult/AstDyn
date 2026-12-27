@@ -15,7 +15,8 @@ std::vector<ioc::gaia::GaiaStar> archive_stars(
     const std::vector<int64_t>& source_ids);
 
 /// The archive row of one source; nothing when the archive does not answer
-/// or has no such source. Off-line mode still throws OfflineModeError.
+/// or has no such source, or has just failed (GaiaArchiveRest). Off-line
+/// mode still throws OfflineModeError.
 std::optional<ioc::gaia::GaiaStar> archive_star(int64_t source_id);
 
 }  // namespace astdyn::catalog::gaia_dr3

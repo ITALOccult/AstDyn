@@ -162,6 +162,7 @@ void OccultationLogic::apply_uncertainty(OccultationParameters& params,
         occultation::star_covariance(
             inputs.star, params.t_ca,
             engine.config().occultation_settings.star_options)};
+    params.is_star_error_missing = !covariances.star;
     set_plane_of_sky_errors(params, covariances, geometry, tr);
 }
 

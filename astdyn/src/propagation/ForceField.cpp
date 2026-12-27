@@ -5,6 +5,7 @@
 #include "astdyn/propagation/ForceField.hpp"
 
 #include "ForceFieldFrames.hpp"
+#include "SharedPerturbers.hpp"
 #include "astdyn/propagation/ForceFieldConstants.hpp"
 
 #include <cmath>
@@ -17,35 +18,9 @@ ForceFieldBodies::ForceFieldBodies(
     const PropagatorSettings& settings,
     std::shared_ptr<ephemeris::PlanetaryEphemeris> ephem)
     : settings_(settings), ephemeris_(std::move(ephem)) {
-    if (settings_.include_asteroids) load_asteroid_perturbers();
-}
-
-void ForceFieldBodies::load_asteroid_perturbers() {
-    asteroids_ = std::make_shared<ephemeris::AsteroidPerturbations>();
-    select_asteroid_set();
-    if (!settings_.asteroid_ephemeris_file.empty()) {
-        asteroids_->loadSPK(settings_.asteroid_ephemeris_file);
-    }
-    asteroids_->dropBodiesWithoutPositions();
-    // The body being propagated must never attract itself: propagating
-    // (1) Ceres with Ceres among the perturbers is a singular force.
-    for (int number : settings_.exclude_asteroids_list) {
-        asteroids_->setAsteroidEnabled(number, core::Switch::Off);
-    }
+    if (!settings_.include_asteroids) return;
+    asteroids_ = shared_perturbers(settings_);
     report_asteroid_perturbers();
-}
-
-void ForceFieldBodies::select_asteroid_set() {
-    const bool is_selection = !settings_.include_asteroids_list.empty() ||
-                              settings_.asteroid_count > 0;
-    if (is_selection) {
-        asteroids_->loadSelection(settings_.asteroid_count,
-                                  settings_.include_asteroids_list);
-    } else if (settings_.use_default_asteroid_set) {
-        asteroids_->loadAstDynDefaultSet();
-    } else if (settings_.use_default_30_set) {
-        asteroids_->loadDefault30Asteroids();
-    }
 }
 
 // A force model that declares perturbers and then loads none is worse than

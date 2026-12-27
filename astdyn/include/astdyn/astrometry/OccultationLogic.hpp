@@ -179,6 +179,9 @@ struct EventSkyError {
     /// linear theory predicts exactly zero, so this is a pure second-order
     /// term.
     physics::Distance bias_cross_track;
+    /// The star's own errors were not available: the ellipse and the
+    /// cross-track error are the orbit's alone.
+    bool is_star_error_missing = false;
 };
 
 struct OccultationParameters : ShadowAtClosestApproach,

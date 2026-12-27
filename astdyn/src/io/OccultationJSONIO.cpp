@@ -158,6 +158,7 @@ static json event_to_json(const OccultationEvent& ev) {
     j["id"] = id_json(ev);
     j["object"] = object_json(ev);
     j["star"] = star_json(ev);
+    if (ev.is_mag_v_from_g) j["star"]["mag_drop_approximate"] = true;
     j["event"] = event_json(ev);
     j["elements"] = elements_json(ev);
     j["earth"] = earth_json(ev);

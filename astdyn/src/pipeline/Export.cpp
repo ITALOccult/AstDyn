@@ -30,6 +30,13 @@ void create_parent_directory(const std::string& path) {
     if (!parent.empty()) std::filesystem::create_directories(parent, ignored);
 }
 
+std::vector<int64_t> source_ids_of(const std::vector<Candidate>& candidates) {
+    std::vector<int64_t> source_ids;
+    for (const auto& candidate : candidates)
+        source_ids.push_back(candidate.star.source_id);
+    return source_ids;
+}
+
 /// The physics with the catalogue name of @p asteroid_id when it has none.
 AsteroidPhysics named_physics(AsteroidPhysics physics,
                               const std::string& asteroid_id) {
@@ -42,6 +49,17 @@ export_sections::EventContext event_context(const Candidate& cand) {
     const auto [year, month, day, fraction] =
         time::mjd_to_calendar(t_utc.mjd());
     return {cand, time::to_tt(t_utc), year, month, day, fraction};
+}
+
+/// What the Gaia archive did not give about the star.
+std::vector<std::string> star_warnings(const OccultationEvent& ev,
+                                       const OccultationParameters& params) {
+    std::vector<std::string> warnings;
+    if (params.is_star_error_missing)
+        warnings.push_back(STAR_ERRORS_MISSING_WARNING);
+    if (ev.is_mag_v_from_g)
+        warnings.push_back(STAR_COLOURS_MISSING_WARNING);
+    return warnings;
 }
 
 }  // namespace
@@ -57,6 +75,7 @@ OccultationEvent to_occult_event(const Candidate& cand,
     export_sections::fill_object(ev, context, el, body);
     export_sections::fill_errors(ev, context, ev.diameter_km);
     export_sections::fill_identity(ev, context);
+    ev.warnings = star_warnings(ev, cand.params);
     return ev;
 }
 
@@ -67,10 +86,19 @@ bool write_occelmnt_xml(const std::vector<OccultationEvent>& events,
 }
 
 std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates) {
+    return catalog::GaiaDR3Catalog::instance().prefetch_photometry(
+        source_ids_of(candidates));
+}
+
+std::size_t prefetch_star_errors(const std::vector<Candidate>& candidates) {
     std::vector<int64_t> source_ids;
-    for (const auto& candidate : candidates)
-        source_ids.push_back(candidate.star.source_id);
-    return catalog::GaiaDR3Catalog::instance().prefetch_photometry(source_ids);
+    for (const auto& [asteroid_id, star, params] : candidates) {
+        if (star.ra_error_mas == 0.0 && star.pmra_error_mas_yr == 0.0)
+            source_ids.push_back(star.source_id);
+    }
+    if (source_ids.empty()) return 0;
+    return catalog::GaiaDR3Catalog::instance().prefetch_astrometric_errors(
+        source_ids);
 }
 
 bool write_events_json(const std::vector<OccultationEvent>& events,

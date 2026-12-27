@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <astdyn/coordinates/ReferenceFrame.hpp>
+#include <astdyn/core/Dimensions.hpp>
 #include <astdyn/io/SPKReader.hpp>
 #include <cmath>
 #include <iostream>
@@ -31,14 +32,15 @@ std::optional<EclipticPosition> spk_position(io::SPKReader& reader, int id,
     try {
         const double et =
             (t.mjd() - constants::MJD2000) * constants::SECONDS_PER_DAY;
-        Eigen::VectorXd state = reader.getState(id, et);
+        const auto state = reader.findState(id, et);
+        if (!state) return std::nullopt;
         // SPK states are EQUATORIAL (ICRF), km. Labelled ecliptic without
         // the rotation, every perturber sat 23.4 deg off its place: on
         // (3930) the backward propagation of JPL's own orbit missed JPL by
         // 2718 km in 1949 -- worse than with no perturbers at all.
         const Eigen::Vector3d pos_ecl_km =
             coordinates::ReferenceFrame::j2000_to_ecliptic() *
-            Eigen::Vector3d(state[0], state[1], state[2]);
+            Eigen::Vector3d(state->head<SPACE_DIMENSIONS>());
         return EclipticPosition::from_si(
             pos_ecl_km.x() * constants::METERS_PER_KM,
             pos_ecl_km.y() * constants::METERS_PER_KM,
@@ -118,6 +120,7 @@ int AsteroidPositions::dropBodiesWithoutPositions() {
 void AsteroidPositions::loadSPK(const std::string& filename) {
     try {
         spk_reader_ = std::make_unique<io::SPKReader>(filename);
+        known_positions_.clear();
     } catch (const std::exception& e) {
         throw std::runtime_error("Failed to load Asteroid SPK: " +
                                  std::string(e.what()));
@@ -136,30 +139,29 @@ AsteroidPositions::getPosition(const AsteroidData& asteroid,
     return two_body_position(asteroid, t);
 }
 
-void AsteroidPositions::refreshPositionCache(double mjd) const {
-    const bool is_stale =
-        std::abs(mjd - last_mjd_cached_) > SAME_EPOCH_TOLERANCE_DAYS ||
-        pos_cache_ecl_au_.size() != asteroids_.size();
-    if (!is_stale) return;
+EpochPositions::Positions AsteroidPositions::positionsAt(double mjd) const {
+    const auto known = known_positions_.find(mjd);
+    if (known && known->size() == asteroids_.size()) return known;
     const time::EpochTDB t = time::EpochTDB::from_mjd(mjd);
-    last_mjd_cached_ = mjd;
-    pos_cache_ecl_au_.resize(asteroids_.size());
-    for (size_t i = 0; i < asteroids_.size(); ++i) {
-        if (!enabled_flags_[i]) continue;
-        auto ast_pos_ecl_math = getPosition(asteroids_[i], t);
-        pos_cache_ecl_au_[i] = ast_pos_ecl_math.to_eigen_si() /
-                               (constants::AU * constants::METERS_PER_KM);
-    }
+    std::vector<Eigen::Vector3d> positions_au;
+    positions_au.reserve(asteroids_.size());
+    for (const AsteroidData& asteroid : asteroids_)
+        positions_au.push_back(getPosition(asteroid, t).to_eigen_si() /
+                               (constants::AU * constants::METERS_PER_KM));
+    const auto computed = std::make_shared<const std::vector<Eigen::Vector3d>>(
+        std::move(positions_au));
+    known_positions_.store(mjd, computed);
+    return computed;
 }
 
 Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
     const Eigen::Vector3d& pos_au, double mjd,
     const Eigen::Vector3d& /*sun_pos_bary_au*/, PerturbationFrame frame) const {
     Eigen::Vector3d total_acc_au_d2 = Eigen::Vector3d::Zero();
-    refreshPositionCache(mjd);
+    const auto positions_au = positionsAt(mjd);
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (!enabled_flags_[i]) continue;
-        Eigen::Vector3d ast_pos_frame_au = pos_cache_ecl_au_[i];
+        Eigen::Vector3d ast_pos_frame_au = (*positions_au)[i];
         if (frame == PerturbationFrame::EQUATORIAL) {
             ast_pos_frame_au =
                 coordinates::ReferenceFrame::ecliptic_to_j2000() *
@@ -174,10 +176,10 @@ Eigen::Vector3d AsteroidPerturbations::computePerturbationRaw(
 Eigen::Matrix3d AsteroidPerturbations::perturbationGradientRaw(
     const Eigen::Vector3d& pos_au, double mjd, PerturbationFrame frame) const {
     Eigen::Matrix3d gradient = Eigen::Matrix3d::Zero();
-    refreshPositionCache(mjd);
+    const auto positions_au = positionsAt(mjd);
     for (size_t i = 0; i < asteroids_.size(); ++i) {
         if (!enabled_flags_[i]) continue;
-        Eigen::Vector3d ast_pos_frame_au = pos_cache_ecl_au_[i];
+        Eigen::Vector3d ast_pos_frame_au = (*positions_au)[i];
         if (frame == PerturbationFrame::EQUATORIAL)
             ast_pos_frame_au =
                 coordinates::ReferenceFrame::ecliptic_to_j2000() *

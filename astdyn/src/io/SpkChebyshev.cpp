@@ -8,50 +8,64 @@
 namespace astdyn::io::spk {
 namespace {
 
-/// Chebyshev polynomials T_k(x) and their derivatives U_k = dT_k/dx.
-struct ChebyshevValues {
-    std::vector<double> value;
-    std::vector<double> derivative;
+/// Chebyshev polynomial T_k(x) and its derivative, for one k. Nothing is
+/// allocated: a fit evaluates millions of records.
+struct ChebyshevTerm {
+    double value;
+    double derivative;
 };
 
-ChebyshevValues chebyshev_values(double x, int n) {
-    ChebyshevValues chebyshev{std::vector<double>(n), std::vector<double>(n)};
-    auto& t = chebyshev.value;
-    auto& u = chebyshev.derivative;
-    t[0] = 1.0;
-    t[1] = x;
-    u[0] = 0.0;
-    u[1] = 1.0;
-    for (int k = 2; k < n; ++k) {
-        t[k] = 2.0 * x * t[k - 1] - t[k - 2];
-        u[k] = 2.0 * x * u[k - 1] - u[k - 2] + 2.0 * t[k - 1];
-    }
-    return chebyshev;
+/// T_k and T_k-1, enough to step up in k.
+struct ChebyshevPair {
+    ChebyshevTerm current;
+    ChebyshevTerm previous;
+};
+
+/// k = 0, with the T_-1 from which stepped_up() gives exactly T_1 = x.
+ChebyshevPair first_pair(double x) { return {{1.0, 0.0}, {x, 1.0}}; }
+
+ChebyshevPair stepped_up(const ChebyshevPair& pair, double x) {
+    const auto& [term, before] = pair;
+    return {{2.0 * x * term.value - before.value,
+             2.0 * x * term.derivative - before.derivative + 2.0 * term.value},
+            term};
 }
 
-/// Sum of n coefficients from @p first times @p basis.
-double series(const std::vector<double>& record, int first,
-              const std::vector<double>& basis) {
-    double sum = 0.0;
-    for (std::size_t k = 0; k < basis.size(); ++k)
-        sum += record[first + k] * basis[k];
+/// The k-th coefficient of each axis, @p stride apart.
+struct AxisCoefficients {
+    const double* first;
+    std::size_t stride;
+};
+
+void add_term(StateVector& state, const ChebyshevTerm& term,
+              const AxisCoefficients& coefficients) {
+    for (int axis = 0; axis < AXES; ++axis) {
+        const double coefficient =
+            coefficients.first[axis * coefficients.stride];
+        state[axis] += coefficient * term.value;
+        state[axis + AXES] += coefficient * term.derivative;
+    }
+}
+
+/// The series of the three axes at @p x, then their derivatives.
+StateVector series(std::span<const double> coefficients, double x) {
+    const std::size_t count = coefficients.size() / AXES;
+    ChebyshevPair pair = first_pair(x);
+    StateVector sum = StateVector::Zero();
+    for (std::size_t k = 0; k < count; ++k) {
+        add_term(sum, pair.current, {coefficients.data() + k, count});
+        pair = stepped_up(pair, x);
+    }
     return sum;
 }
 
 }  // namespace
 
-StateVector type2_state(const std::vector<double>& record, int rsize,
-                        double et) {
-    const int n = (rsize - TYPE2_RECORD_HEADER) / AXES;
-    const ChebyshevValues chebyshev =
-        chebyshev_values((et - record[0]) / record[1], n);
-    StateVector state = StateVector::Zero();
-    for (int i = 0; i < AXES; ++i) {
-        state[i] = series(record, TYPE2_RECORD_HEADER + i * n, chebyshev.value);
-        state[i + AXES] =
-            series(record, TYPE2_RECORD_HEADER + i * n, chebyshev.derivative) /
-            record[1];
-    }
+StateVector type2_state(std::span<const double> record, double et) {
+    const double radius = record[1];
+    StateVector state = series(record.subspan(TYPE2_RECORD_HEADER),
+                               (et - record[0]) / radius);
+    state.tail<AXES>() /= radius;
     return state;
 }
 

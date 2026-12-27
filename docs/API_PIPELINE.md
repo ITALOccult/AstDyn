@@ -25,7 +25,7 @@ Doxygen reference (`docs/Doxyfile`); this page shows how the phases fit together
 | 7 | `Search.hpp` | `apply_uncertainty()`, `read_covariance_file()` | 1σ ellipse, cross-track uncertainty, nonlinearity index |
 | 8 | `Search.hpp` | `filter_near_observer()`, `filter_observable()`, `keep_star()` | Filters on the events found |
 | 9 | `Search.hpp` | `compute_shadow_path()` | Centre line, shadow limits and 1σ limits on the Earth |
-| 10 | `Export.hpp` | `prefetch_star_photometry()`, `to_occult_event()`, `write_occelmnt_xml()`, `write_events_json()`, `write_map_svg()`, `write_paths_kml()` | Occult4 occelmnt XML, native JSON, SVG maps, KML |
+| 10 | `Export.hpp` | `prefetch_star_photometry()`, `prefetch_star_errors()`, `to_occult_event()`, `write_occelmnt_xml()`, `write_events_json()`, `write_map_svg()`, `write_paths_kml()` | Occult4 occelmnt XML, native JSON, SVG maps, KML |
 
 ## A complete off-line prediction
 
@@ -258,6 +258,9 @@ per DAMIT model and the report that goes in `OccultationEvent::shape_report`
 - `prefetch_star_photometry(candidates)`: optional, before `to_occult_event()`. One
   Gaia archive query for the colours of all the stars, instead of one per event. It
   does nothing with a local star list or off line.
+- `prefetch_star_errors(candidates)`: the same for the astrometric errors of the
+  stars; call it before `OccultationLogic::apply_uncertainty()`. The pipeline's own
+  `apply_uncertainty()` already does.
 - `to_occult_event(candidate, elements, physics)`: the occelmnt record that Occult4
   and OccultWatcher read. The star is named by its positional designation
   (`J175336.90-214720.9`), because Occult4 does not know Gaia source_ids. The

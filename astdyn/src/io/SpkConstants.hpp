@@ -41,6 +41,8 @@ inline constexpr int TYPE2_TRAILER = 4;
 inline constexpr int TYPE2_RECORD_HEADER = 2;
 inline constexpr double TYPE2_MIN_RSIZE = 2.0;
 inline constexpr double TYPE2_MAX_RSIZE = 1e6;
+/// Records read together: ~5.6 years of an asteroid of sb441, 13 kB.
+inline constexpr int TYPE2_BLOCK_RECORDS = 64;
 
 /// Types 13 and 21 store N epochs after the records, then every 100th
 /// epoch as a directory, then a trailer of two numbers ending with N.

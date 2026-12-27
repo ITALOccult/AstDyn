@@ -29,6 +29,14 @@ namespace astdyn::pipeline {
 
 using astrometry::OccultationEvent;
 
+/// OccultationEvent::warnings of an event whose star lacks some data, from
+/// the Gaia archive not answering or having none: the error of the path is
+/// the orbit's alone; V is G, and the magnitude drop approximate.
+inline constexpr const char* STAR_ERRORS_MISSING_WARNING =
+    "star_errors_missing";
+inline constexpr const char* STAR_COLOURS_MISSING_WARNING =
+    "star_colours_missing";
+
 /**
  * @brief occelmnt record of one event.
  *
@@ -59,11 +67,17 @@ bool write_occelmnt_xml(const std::vector<OccultationEvent>& events,
  *        stars of @p candidates that the local cache lacks.
  *
  * Optional: to_occult_event() asks star by star otherwise, which is the slow
- * part of a search with many events. Does nothing with a local star list
+ * part of a search with many events. When the archive does not answer, one
+ * more try is made; then the stars are not asked one by one, and the events
+ * carry STAR_COLOURS_MISSING_WARNING. Does nothing with a local star list
  * (use_star_list()) or off line: the archive is never asked then.
  * @return the number of stars newly cached.
  */
 std::size_t prefetch_star_photometry(const std::vector<Candidate>& candidates);
+
+/// As prefetch_star_photometry(), for the astrometric errors that
+/// OccultationLogic::apply_uncertainty() needs; call it before.
+std::size_t prefetch_star_errors(const std::vector<Candidate>& candidates);
 
 /// Writes @p events as the native JSON (with the SCOPE fields), creating the
 /// directory; false on failure.

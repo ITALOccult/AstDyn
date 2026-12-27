@@ -76,12 +76,14 @@ add_executable(astdyn_unit_tests
     test_mag18_catalog_v2.cpp
     test_multifile_catalog_v2.cpp
     test_gaia_tap_timeout.cpp
+    test_gaia_archive_failures.cpp
     test_chebyshev_ra_seam.cpp
     test_unified_corridor_seam.cpp
     test_unified_compressed_v1.cpp
     test_unified_statistics.cpp
     test_unified_online_settings.cpp
     test_spk_types_13_21.cpp
+    test_spk_record_blocks.cpp
     test_gaia_rate_limiter.cpp
     test_residual_deflection.cpp
     test_gaia_light_deflection.cpp

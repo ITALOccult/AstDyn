@@ -308,6 +308,13 @@ program with exit code 5, after the predictions made with the given orbit; exit 
 Gaia FPR was required (`diffcorr.gaia_fpr_required`) and not available, and exit code 6 that a
 download failed (the Gaia archive, JPL Horizons, ...) and the outputs were written without its data.
 
+The Gaia errors and colours of the stars found are asked in one query, with one more try when the
+archive does not answer within 15 s. After that the search ends without them, and says so for each
+event: in the JSON, `warnings` holds `star_errors_missing` (the uncertainty is the orbit's alone) or
+`star_colours_missing` (V is Gaia's G; `star.mag_drop_approximate` is `true`), and the command line
+prints a line. Nothing is cached for those stars: the next run asks again. The XML does not change.
+`ASTDYN_GAIA_TAP_URL` names another TAP server for this query.
+
 ## Searching for occultations
 
 ```bash

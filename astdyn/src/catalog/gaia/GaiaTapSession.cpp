@@ -64,7 +64,10 @@ std::vector<GaiaStar> GaiaTapSession::stars_of_one_attempt(
     rate_limiter.wait_for_turn();
     std::string form = tap::QUERY_FORM_PREFIX + tap::url_encoded(adql);
     tap::HttpEndpoint endpoint{tap_url, timeout_seconds};
-    return tap::stars_from_csv(tap::post_form(endpoint, form));
+    const std::string answer = tap::post_form(endpoint, form);
+    if (!tap::is_complete_csv(answer))
+        throw GaiaException(ErrorCode::NETWORK_ERROR, "incomplete answer");
+    return tap::stars_from_csv(answer);
 }
 
 }  // namespace ioc::gaia
