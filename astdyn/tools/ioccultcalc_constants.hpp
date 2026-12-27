@@ -1,6 +1,10 @@
 #pragma once
 /// Defaults and fixed choices of the ioccultcalc command line.
 
+#include <array>
+
+#include "astdyn/pipeline/Export.hpp"
+
 namespace ioccultcalc {
 
 /// Search window and star limits when neither option nor key gives one.
@@ -43,6 +47,18 @@ inline constexpr int TIME_TEXT_SIZE = 32;
 inline constexpr double UNIX_EPOCH_JD = 2440587.5;
 /// JSON warning of an orbit fitted without the Gaia FPR it wanted.
 inline constexpr const char* GAIA_FPR_MISSING_WARNING = "gaia_fpr_missing";
+
+/// A JSON warning about the star, and what it means for the prediction.
+struct StarWarningText {
+    const char* warning;
+    const char* consequence;
+};
+inline constexpr std::array<StarWarningText, 2> STAR_WARNING_TEXTS = {{
+    {astdyn::pipeline::STAR_ERRORS_MISSING_WARNING,
+     "senza errori Gaia, l'incertezza e' quella della sola orbita"},
+    {astdyn::pipeline::STAR_COLOURS_MISSING_WARNING,
+     "senza colori Gaia, V = G e il calo di luce e' approssimato"},
+}};
 
 /// Local copy of the DAMIT shape models, and their colours on the maps.
 inline constexpr const char* DEFAULT_SHAPE_CACHE = "~/.ioccultcalc/damit";

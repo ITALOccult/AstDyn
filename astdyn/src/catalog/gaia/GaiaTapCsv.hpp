@@ -13,4 +13,8 @@ namespace ioc::gaia::tap {
 /// skipped; a field that is missing or not a number keeps its default.
 std::vector<GaiaStar> stars_from_csv(const std::string& csv_text);
 
+/// Whether the whole table arrived: every line of the archive, the last one
+/// too, ends with a newline. A cut one would pass for shorter numbers.
+[[nodiscard]] bool is_complete_csv(const std::string& csv_text);
+
 }  // namespace ioc::gaia::tap

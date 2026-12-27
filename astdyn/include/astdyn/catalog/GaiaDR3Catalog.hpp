@@ -188,6 +188,12 @@ public:
     std::size_t prefetch_astrometric_errors(
         const std::vector<int64_t>& source_ids) const;
 
+    /// When the archive does not answer, after one more try, the data of the
+    /// stars are not asked again for two minutes: a search ends without them
+    /// instead of waiting star by star. A program that starts a new search
+    /// within that time calls this to have the archive asked again.
+    void retry_archive() const;
+
 protected:
     GaiaDR3StarData() = default;
     ~GaiaDR3StarData() override = default;

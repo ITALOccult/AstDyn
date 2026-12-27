@@ -51,6 +51,17 @@ export_sections::EventContext event_context(const Candidate& cand) {
     return {cand, time::to_tt(t_utc), year, month, day, fraction};
 }
 
+/// What the Gaia archive did not give about the star.
+std::vector<std::string> star_warnings(const OccultationEvent& ev,
+                                       const OccultationParameters& params) {
+    std::vector<std::string> warnings;
+    if (params.is_star_error_missing)
+        warnings.push_back(STAR_ERRORS_MISSING_WARNING);
+    if (ev.is_mag_v_from_g)
+        warnings.push_back(STAR_COLOURS_MISSING_WARNING);
+    return warnings;
+}
+
 }  // namespace
 
 OccultationEvent to_occult_event(const Candidate& cand,
@@ -64,6 +75,7 @@ OccultationEvent to_occult_event(const Candidate& cand,
     export_sections::fill_object(ev, context, el, body);
     export_sections::fill_errors(ev, context, ev.diameter_km);
     export_sections::fill_identity(ev, context);
+    ev.warnings = star_warnings(ev, cand.params);
     return ev;
 }
 

@@ -120,6 +120,8 @@ struct EventStarLight {
     int double_star_code =
         0;                ///< 0 none, 1 WDS, 2 other, 4 variable; cumulative.
     std::string k2_flag;  ///< "K" for a Kepler-2 target.
+    /// For want of colours V is Gaia's G, and the drop approximate (JSON).
+    bool is_mag_v_from_g = false;
 };
 
 /// <Star>: apparent place, magnitude drops and neighbours.
@@ -210,7 +212,8 @@ struct OccultationEvent : EventTime,
                           EventErrors,
                           EventStarChecks {
     // ---- JSON star.quality : AstDyn's verdict on the star (star::StarQuality)
-    /// Warnings of the prediction, in the JSON only (gaia_fpr_missing).
+    /// Warnings of the prediction, in the JSON only: gaia_fpr_missing,
+    /// star_errors_missing, star_colours_missing.
     std::vector<std::string> warnings;
     std::optional<OrbitUsed> orbit_used;  ///< set by ioccultcalc
     /// Shadow of the DAMIT shapes, when asked for (JSON "shape").

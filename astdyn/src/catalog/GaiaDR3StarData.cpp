@@ -6,12 +6,17 @@
 
 #include "astdyn/catalog/GaiaDR3Catalog.hpp"
 
+#include "GaiaArchiveRest.hpp"
 #include "GaiaArchiveStars.hpp"
 #include "GaiaDR3CatalogImpl.hpp"
 #include "GaiaDR3Upstream.hpp"
 #include "GaiaStarList.hpp"
 #include "StarErrorCache.hpp"
+#include "astdyn/io/FailedDownloads.hpp"
 #include "astdyn/io/NetworkPolicy.hpp"
+
+#include <set>
+#include <string>
 
 namespace astdyn::catalog {
 
@@ -34,57 +39,66 @@ std::optional<StarAstrometricErrors> listed_errors(
     return errors_of(*star);
 }
 
-/// What the local cache can hold about a star: how to look it up and store it.
-struct CachedQuantity {
-    bool (*is_cached)(const StarErrorCache&, int64_t source_id);
-    void (*store)(StarErrorCache&, const ioc::gaia::GaiaStar&);
-};
+/// What a query for many stars is made for.
+enum class StarQuantity { ERRORS, PHOTOMETRY };
 
-const CachedQuantity PHOTOMETRY{
-    [](const StarErrorCache& cache, int64_t source_id) {
-        return cache.photometry(source_id).has_value();
-    },
-    [](StarErrorCache& cache, const ioc::gaia::GaiaStar& star) {
-        cache.store_photometry(star.source_id, photometry_of(star));
-    }};
-
-const CachedQuantity ASTROMETRIC_ERRORS{
-    [](const StarErrorCache& cache, int64_t source_id) {
-        return cache.errors(source_id).has_value();
-    },
-    [](StarErrorCache& cache, const ioc::gaia::GaiaStar& star) {
-        cache.store_errors(star.source_id, errors_of(star_from_gaia(star)));
-    }};
+bool is_cached(const StarErrorCache& cache, int64_t source_id,
+               StarQuantity quantity) {
+    return quantity == StarQuantity::ERRORS
+               ? cache.errors(source_id).has_value()
+               : cache.photometry(source_id).has_value();
+}
 
 std::vector<int64_t> uncached_source_ids(
     const StarErrorCache& cache, const std::vector<int64_t>& source_ids,
-    const CachedQuantity& quantity) {
-    std::vector<int64_t> missing;
+    StarQuantity quantity) {
+    std::set<int64_t> missing;
     for (const auto source_id : source_ids) {
-        if (!quantity.is_cached(cache, source_id))
-            missing.push_back(source_id);
+        if (!is_cached(cache, source_id, quantity)) missing.insert(source_id);
     }
-    return missing;
+    return {missing.begin(), missing.end()};
 }
 
-/// Caches @p quantity for the stars that lack it with one archive query;
-/// the number of stars cached, zero when the archive does not answer: the
-/// caller then asks star by star.
+/// The archive's rows; none when it does not answer (already noted).
+std::vector<ioc::gaia::GaiaStar> answered_stars(
+    const std::vector<int64_t>& source_ids) {
+    try {
+        return archive_stars(source_ids);
+    } catch (const std::exception&) {
+        return {};
+    }
+}
+
+/// Every answer brings errors and photometry: one query serves both.
+void store(StarErrorCache& cache, const ioc::gaia::GaiaStar& star) {
+    cache.store_errors(star.source_id, errors_of(star_from_gaia(star)));
+    cache.store_photometry(star.source_id, photometry_of(star));
+}
+
+/// Remembers whether the archive answered about every star it was asked.
+void note_answers(std::size_t answered, std::size_t asked) {
+    if (answered >= asked) return archive_rest().end();
+    archive_rest().begin();
+    if (answered > 0)
+        io::note_failed_download("Gaia archive",
+                                 std::to_string(asked - answered) + " of " +
+                                     std::to_string(asked) +
+                                     " stars without an answer");
+}
+
+/// Caches the data of the stars that lack @p quantity with one archive
+/// query; the number of stars cached. A star without an answer stays out of
+/// the cache, and is asked again once the archive has rested.
 std::size_t prefetch(const std::vector<int64_t>& source_ids,
-                     const CachedQuantity& quantity) {
+                     StarQuantity quantity) {
     StarErrorCache cache;
     const auto missing = uncached_source_ids(cache, source_ids, quantity);
-    std::size_t cached_count = 0;
-    if (missing.empty()) return cached_count;
-    try {
-        for (const auto& star : archive_stars(missing)) {
-            quantity.store(cache, star);
-            ++cached_count;
-        }
-    } catch (const std::exception&) {
-        return cached_count;
-    }
-    return cached_count;
+    const auto now = GaiaArchiveRest::Clock::now();
+    if (missing.empty() || archive_rest().is_resting(now)) return 0;
+    const auto stars = answered_stars(missing);
+    for (const auto& star : stars) store(cache, star);
+    note_answers(stars.size(), missing.size());
+    return stars.size();
 }
 
 }  // namespace
@@ -129,14 +143,16 @@ std::size_t GaiaDR3StarData::prefetch_photometry(
     // A star list carries its own photometry and off line the archive is
     // refused: fetch_photometry never asks it then, so neither do we.
     if (impl_->star_list || io::is_offline_mode()) return 0;
-    return prefetch(source_ids, PHOTOMETRY);
+    return prefetch(source_ids, StarQuantity::PHOTOMETRY);
 }
 
 std::size_t GaiaDR3StarData::prefetch_astrometric_errors(
     const std::vector<int64_t>& source_ids) const {
     if (impl_->star_list || io::is_offline_mode()) return 0;
-    return prefetch(source_ids, ASTROMETRIC_ERRORS);
+    return prefetch(source_ids, StarQuantity::ERRORS);
 }
+
+void GaiaDR3StarData::retry_archive() const { archive_rest().end(); }
 
 std::optional<StarPhotometry> GaiaDR3StarData::fetch_photometry(
     int64_t source_id) const {

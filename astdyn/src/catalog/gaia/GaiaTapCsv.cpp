@@ -93,6 +93,10 @@ bool is_data_line(const std::string& line) {
 
 }  // namespace
 
+bool is_complete_csv(const std::string& csv_text) {
+    return csv_text.ends_with('\n') && !csv_text.starts_with('<');
+}
+
 std::vector<GaiaStar> stars_from_csv(const std::string& csv_text) {
     std::vector<GaiaStar> stars;
     std::istringstream lines(csv_text);

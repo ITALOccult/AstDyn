@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 
@@ -60,6 +61,18 @@ std::vector<OccultationEvent> occult_records(
             records.back().shape_report = event.shape_bands->report;
     }
     return records;
+}
+
+/// Says on the standard error which events lack data of their star.
+void report_missing_star_data(const std::vector<OccultationEvent>& records) {
+    for (const auto& record : records) {
+        for (const auto& [warning, consequence] : STAR_WARNING_TEXTS) {
+            if (std::ranges::count(record.warnings, warning) == 0) continue;
+            std::cerr << "[stelle] ATTENZIONE: (" << record.object_number
+                      << ") Gaia DR3 " << record.gaia_source_id << ": "
+                      << consequence << "\n";
+        }
+    }
 }
 
 /// What a writer did, and how to name it in the report.
@@ -190,8 +203,11 @@ void export_events(const Prediction& prediction,
         events.back().shape_bands =
             shapes.bands_of(candidate, events.back().physics.diameter_km);
     }
-    if (!outputs.xml.empty() || !outputs.json.empty())
-        write_event_files(occult_records(events), outputs, "");
+    if (!outputs.xml.empty() || !outputs.json.empty()) {
+        const auto records = occult_records(events);
+        report_missing_star_data(records);
+        write_event_files(records, outputs, "");
+    }
     write_maps(events, outputs, overview_view(prediction.cli.vm),
                prediction.session);
 }

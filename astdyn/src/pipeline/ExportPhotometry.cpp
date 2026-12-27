@@ -63,6 +63,7 @@ void assign_star_magnitudes(const catalog::Star& star, OccultationEvent& ev) {
     ev.mag_v =
         is_usable_magnitude(photometry.g_mag) ? photometry.g_mag : MAG_ABSENT;
     ev.mag_r = MAG_ABSENT;
+    ev.is_mag_v_from_g = !has_colour(photometry);
     if (!is_usable_magnitude(photometry.g_mag) || !has_colour(photometry))
         return;
     const double bp_rp_mag = photometry.bp_mag - photometry.rp_mag;
