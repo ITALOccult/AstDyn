@@ -208,6 +208,7 @@ EngineFitInputs::fit_settings() const {
     // The .rwo selection replaces our own outlier rejection, as in AstDyS.
     dc.reject_outliers = !config_.fit_use_rwo_selection;
     dc.jackknife_covariance = config_.fit_jackknife_covariance;
+    dc.cluster_covariance = config_.fit_cluster_covariance;
     dc.jackknife_min_groups = config_.fit_jackknife_min_groups;
     dc.carpino_rejection = config_.fit_carpino_rejection;
     dc.carpino_keeps_gaia_fpr = config_.fit_carpino_keeps_gaia_fpr;
@@ -288,7 +289,7 @@ std::vector<OpticalObservation> EngineFitInputs::group_base_observations(
     if (config_.fit_group_weighting == GroupWeightingMode::K) return fitted;
     std::vector<OpticalObservation> base = selected_observations();
     observations::raise_to_station_floors(base, floors);
-    if (config_.fit_jackknife_covariance)
+    if (config_.fit_jackknife_covariance || config_.fit_cluster_covariance)
         orbit_determination::assign_jackknife_groups(base);
     verify_fit_observations(base);
     return base;
@@ -306,7 +307,7 @@ std::vector<OpticalObservation> EngineFitInputs::fit_observations(
             std::cout << "Pesi per notte: " << inflated
                       << " osservazioni deweighted\n";
     }
-    if (config_.fit_jackknife_covariance)
+    if (config_.fit_jackknife_covariance || config_.fit_cluster_covariance)
         orbit_determination::assign_jackknife_groups(used);
     verify_fit_observations(used);
     return used;

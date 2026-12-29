@@ -11,6 +11,7 @@
 #include "astdyn/time/TimeScale.hpp"
 
 #include <iostream>
+#include <stdexcept>
 
 namespace astdyn {
 
@@ -48,6 +49,14 @@ void load_occultation_fit_options(const core::IOCConfig& ioc,
                       c.fit_occultations_replace_catalog);
 }
 
+void select_covariance(const std::string& name, AstDynConfig& c) {
+    c.fit_cluster_covariance =
+        orbit_determination::is_cluster_covariance_named(name);
+    c.fit_jackknife_covariance =
+        !c.fit_cluster_covariance &&
+        orbit_determination::is_jackknife_covariance_named(name);
+}
+
 /// Covariance and rejection of the fit (diffcorr.*).
 void load_covariance_and_rejection(const core::IOCConfig& ioc,
                                    AstDynConfig& c) {
@@ -58,9 +67,7 @@ void load_covariance_and_rejection(const core::IOCConfig& ioc,
     c.fit_carpino_keeps_gaia_fpr = ioc.get<bool>(
         "diffcorr.carpino_keeps_gaia", c.fit_carpino_keeps_gaia_fpr);
     if (ioc.has("diffcorr.covariance"))
-        c.fit_jackknife_covariance =
-            orbit_determination::is_jackknife_covariance_named(
-                ioc.get<std::string>("diffcorr.covariance", ""));
+        select_covariance(ioc.get<std::string>("diffcorr.covariance", ""), c);
     c.fit_jackknife_min_groups = ioc.get<int>("diffcorr.jackknife_min_groups",
                                               c.fit_jackknife_min_groups);
     if (ioc.has("diffcorr.nongrav_fit"))
@@ -227,12 +234,26 @@ void load_occultation_limits(const core::IOCConfig& ioc, AstDynConfig& config) {
     occ.star_options = star::star_options_from(ioc);
 }
 
+/// occultation.min_sun_alt: degrees, or none/off/false for no limit. An
+/// unreadable value is an error: falling back to the default would discard
+/// events without a word.
+double sun_limit_deg(const core::IOCConfig& ioc) {
+    const auto value =
+        ioc.get<nlohmann::json>("occultation.min_sun_alt", nullptr);
+    if (value.is_null()) return astrometry::DEFAULT_SUN_LIMIT_DEG;
+    if (value.is_number()) return value.get<double>();
+    if (value == "none" || value == "off" || value == false)
+        return astrometry::NO_SUN_LIMIT_DEG;
+    throw std::invalid_argument(
+        "occultation.min_sun_alt: expected degrees or none, found " +
+        value.dump());
+}
+
 /// Filters of the occultation search (occultation.*).
 void load_occultation_settings(const core::IOCConfig& ioc,
                                AstDynConfig& config) {
     auto& occ = config.occultation_settings;
-    occ.min_sun_altitude = ioc.get<double>("occultation.min_sun_alt",
-                                           defaults::MIN_SUN_ALTITUDE_DEG);
+    occ.min_sun_altitude = sun_limit_deg(ioc);
     occ.min_object_altitude = ioc.get<double>(
         "occultation.min_obj_alt", defaults::MIN_OBJECT_ALTITUDE_DEG);
     occ.min_moon_dist = ioc.get<double>("occultation.min_moon_dist",

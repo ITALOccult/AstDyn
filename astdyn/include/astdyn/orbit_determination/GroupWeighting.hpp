@@ -46,6 +46,11 @@ int assign_jackknife_groups(std::vector<observations::OpticalObservation>& obs);
 /// @throws std::invalid_argument for any other name.
 bool is_jackknife_covariance_named(const std::string& name);
 
+/// True for "cr2", the covariance over groups with the formal one as floor
+/// (diffcorr.covariance); every other name is left to
+/// is_jackknife_covariance_named.
+bool is_cluster_covariance_named(const std::string& name);
+
 /// true for "carpino", false for "ramp".
 /// @throws std::invalid_argument for any other name.
 bool is_carpino_rejection_named(const std::string& name);

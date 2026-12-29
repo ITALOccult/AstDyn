@@ -17,7 +17,6 @@ inline constexpr double TOLERANCE = 1e-14;
 inline constexpr double AAS_PRECISION = 1e-2;
 
 /// Occultation filters.
-inline constexpr double MIN_SUN_ALTITUDE_DEG = -12.0;
 inline constexpr double MIN_OBJECT_ALTITUDE_DEG = 10.0;
 inline constexpr double MIN_MOON_DISTANCE_DEG = 5.0;
 inline constexpr double MIN_MAG_DROP = 0.05;

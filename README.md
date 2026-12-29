@@ -283,7 +283,7 @@ across the track and 6-7 km along it, with sigmas that contain the errors (jackk
 | `diffcorr.station_floor` | `true` | `true` | `false` |
 | `diffcorr.station_weight_min` | `1` | `0.5` | any factor |
 | `diffcorr.catalog_debiasing` | `eggl2020` (`~/.ioccultcalc/debias/bias.dat`, `ioccultcalc_setup.py --debias`) | `fcct14` | `none`, path of a `bias.dat` |
-| `diffcorr.covariance` | `jackknife` | `formal` | — |
+| `diffcorr.covariance` | `jackknife`, never below the formal one | `formal` | `cr2` |
 | `diffcorr.jackknife_min_groups` | `10` | `10` | any integer |
 | `diffcorr.outlier_rejection` | `carpino` | `ramp` | — |
 | `diffcorr.carpino_keeps_gaia` | `true` | `false` | — |

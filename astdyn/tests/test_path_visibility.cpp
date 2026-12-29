@@ -7,6 +7,8 @@
 #include "astdyn/astrometry/OccultationMapper.hpp"
 #include "astdyn/time/TimeScale.hpp"
 
+#include "../src/astrometry/OccultationRejections.hpp"
+
 using namespace astdyn;
 using namespace astdyn::astrometry;
 
@@ -65,4 +67,19 @@ TEST(PathVisibility, DaylightPathIsNotObservable) {
     const auto v = visibility_of(DAYLIGHT_2026_12_09);
     EXPECT_FALSE(v.is_observable);
     EXPECT_GT(v.darkest_sun_altitude_deg, -12.0);
+}
+
+// The search filter on an event with the Sun next to the star: daylight along
+// the whole track. Only the limit on the Sun is removed, not the others.
+TEST(SunLimit, DaylightEventIsKeptOnlyWithoutTheLimit) {
+    auto p = parameters_of(DAYLIGHT_2026_12_09);
+    p.substar_lat = p.subsolar_lat = Angle::from_deg(-20.0);
+    p.substar_lon = p.subsolar_lon = Angle::from_deg(80.0);
+    p.moon_dist = Angle::from_deg(90.0);
+    OccultationConfig config;
+    EXPECT_TRUE(occultation::is_rejected(p, catalog::Star{}, config));
+    config.min_sun_altitude = NO_SUN_LIMIT_DEG;
+    EXPECT_FALSE(occultation::is_rejected(p, catalog::Star{}, config));
+    config.min_object_altitude = 90.0;
+    EXPECT_TRUE(occultation::is_rejected(p, catalog::Star{}, config));
 }

@@ -21,6 +21,7 @@ void apply_legacy(AstDynConfig& c) {
     c.fit_station_floor = true;
     c.fit_group_weighting = GroupWeightingMode::OFF;
     c.fit_jackknife_covariance = false;
+    c.fit_cluster_covariance = false;
     c.fit_carpino_rejection = false;
     c.fit_carpino_keeps_gaia_fpr = false;
     c.fit_catalog_debiasing = CatalogDebiasing::FCCT14;
@@ -37,6 +38,7 @@ void apply_italoccult(AstDynConfig& c) {
     c.fit_station_floor = defaults.fit_station_floor;
     c.fit_group_weighting = defaults.fit_group_weighting;
     c.fit_jackknife_covariance = defaults.fit_jackknife_covariance;
+    c.fit_cluster_covariance = defaults.fit_cluster_covariance;
     c.fit_carpino_rejection = defaults.fit_carpino_rejection;
     c.fit_carpino_keeps_gaia_fpr = defaults.fit_carpino_keeps_gaia_fpr;
     c.fit_catalog_debiasing = defaults.fit_catalog_debiasing;

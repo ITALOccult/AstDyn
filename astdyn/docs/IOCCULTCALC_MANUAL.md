@@ -613,7 +613,7 @@ diffcorr:
 | station floor | `diffcorr.station_floor` | `true` | `true` (no effect with `veres`) |
 | smallest factor of the station weights | `diffcorr.station_weight_min` | `1` (they only widen the sigmas, §8.3ter) | `0.5` |
 | catalogue debiasing | `diffcorr.catalog_debiasing` | `eggl2020` | `fcct14` |
-| covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
+| covariance | `diffcorr.covariance` | `jackknife`, never below the formal one (formal under `jackknife_min_groups` = 10 groups) | `formal` |
 | outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
 | Sun's deflection of the Gaia positions | `diffcorr.gaia_light_deflection` | `true` (§8.3bis) | `false` |
@@ -838,6 +838,30 @@ than 10 groups the spread cannot fill the six dimensions of the state and
 the covariance stays the formal one; `diffcorr.jackknife_min_groups` changes
 that threshold (default 10). `jackknife` is the default (§8.0); `formal`
 keeps the inverse of the normal matrix.
+
+The jackknife is never below the formal covariance, in any direction of the
+state. With 10-25 groups the spread of the solutions can be small by chance,
+and the formal covariance is what the stated sigmas alone allow. **Behaviour
+change:** up to 4.5.0 there was no such floor. The orbit and the track do not
+change; the ellipse can only grow.
+
+`cr2` uses the same groups in another way (Bell and McCaffrey 2002). The
+residuals of each group are scaled by the weight of the group in the fit and
+summed, without leaving any group out, and the result is never below the
+formal covariance in any direction. It avoids what the jackknife does when
+one group, usually Gaia, fixes the orbit almost alone: an ellipse far too
+large. It changes the ellipse only, not the orbit.
+
+It is an option, not the default. On 141 observed occultations (75 of
+them of Trojans; fits on the observations of before the event), the errors within 1 and 2 sigma, along the track, were:
+
+| | `jackknife` | without floor (4.5.0) | `cr2` | `formal` |
+|---|---|---|---|---|
+| with Gaia FPR | 74 / 92% | 72 / 91% | 61 / 85% | 47 / 73% |
+| without | 68 / 94% | 62 / 90% | 67 / 92% | 57 / 84% |
+
+(68 / 95% expected). With Gaia `cr2` and `formal` give ellipses that are too
+small.
 
 ### 8.3sexies TESS sector bias
 
@@ -1366,7 +1390,7 @@ Occultation-specific thresholds:
 
 ```yaml
 occultation:
-  min_sun_alt: -12.0        # Sun below this altitude
+  min_sun_alt: -6.0         # Sun below this altitude; none = no limit
   min_obj_alt: 10.0         # asteroid above this altitude
   min_moon_dist: 5.0        # degrees from the Moon
   min_mag_drop: 0.05        # detectable light drop
@@ -1382,6 +1406,11 @@ With `filter_daylight` an event is kept only if **somewhere on its track** the
 shadow is on the Earth, the star is at least `min_obj_alt` above the horizon and
 the Sun at most `min_sun_alt` — the track is sampled at 200 points, because a
 path often crosses the terminator and is observable only at one end.
+`min_sun_alt` is −6° (civil twilight) when the key or the whole file is missing;
+up to 4.5.0 a file without the key used −12°, so the same search could lose
+events only because `--conf` was given. `min_sun_alt: none` (or `off`) removes
+the limit on the Sun and keeps the others; `filter_daylight: false` removes the
+limits on the Sun and on the asteroid's altitude together.
 `max_shadow_dist` alone admits axes passing up to 1.57 Earth radii from the
 geocentre: before this test, 54 events of (3830) in December 2027, 2–5° from the
 Sun, survived the old daylight filter, which judged them at a "centre" that was
@@ -1751,7 +1780,7 @@ and a courtesy delay between requests.
 | `gaia_fpr_required` | bool | false | stop (exit code 4) when `archive` cannot have the Gaia FPR (§8.3bis) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
-| `covariance` | string | jackknife | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
+| `covariance` | string | jackknife | covariance of the fit: `formal`, `jackknife` or `cr2` over groups (§8.3quinquies) |
 | `jackknife_min_groups` | int | 10 | fewer groups: formal covariance (§8.3quinquies) |
 | `tess_sector_bias` | string | (empty) | CSV table of TESS sector biases removed before the fit (§8.3sexies) |
 | `catalog_debiasing` | string | eggl2020 | `eggl2020`, `fcct14`, `none`, or the path of a `bias.dat` (§8.3septies) |

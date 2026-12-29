@@ -26,6 +26,7 @@ void copy_weights_and_sources(const FitOptions& o, AstDynConfig& c) {
 void copy_covariance_and_rejection(const FitOptions& o, AstDynConfig& c) {
     c.fit_jackknife_covariance = o.covariance.is_jackknife;
     c.fit_jackknife_min_groups = o.covariance.jackknife_min_groups;
+    c.fit_cluster_covariance = o.covariance.is_cluster;
     c.fit_carpino_rejection = o.rejection.is_carpino;
     c.fit_carpino_keeps_gaia_fpr = o.rejection.keeps_gaia_fpr;
     c.fit_rkf78 = o.is_rkf78;
@@ -53,7 +54,8 @@ FitOptions fit_options_of(const AstDynConfig& c) {
     o.weights = {c.fit_night_weighting, c.fit_station_floor,
                  c.fit_group_weighting, c.fit_station_weight_min};
     o.debiasing = {c.fit_catalog_debiasing, c.fit_catalog_debiasing_file};
-    o.covariance = {c.fit_jackknife_covariance, c.fit_jackknife_min_groups};
+    o.covariance = {c.fit_jackknife_covariance, c.fit_jackknife_min_groups,
+                    c.fit_cluster_covariance};
     o.rejection = {c.fit_carpino_rejection, c.fit_carpino_keeps_gaia_fpr};
     o.is_rkf78 = c.fit_rkf78;
     return o;

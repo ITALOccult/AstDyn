@@ -48,9 +48,13 @@ struct DebiasingOptions {
 
 /// Covariance of the fitted orbit.
 struct CovarianceOptions {
+    /// Jackknife over groups of observations, never below the formal one.
     bool is_jackknife = true;
     int jackknife_min_groups =
         orbit_determination::group_weighting::MIN_JACKKNIFE_GROUPS;
+    /// CR2 over the same groups, never below the formal covariance; it comes
+    /// before the jackknife.
+    bool is_cluster = false;
 };
 
 /// Rejection of the outliers.

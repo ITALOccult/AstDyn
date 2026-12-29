@@ -85,9 +85,12 @@ struct DifferentialCorrectorSettings : CorrectionLimits,
     /// orbits that are otherwise fine.
     bool carpino_keeps_gaia_fpr = false;
     /// Covariance from the spread of the solutions without each
-    /// jackknife_group of the observations, in place of the inverse of
-    /// the normal matrix.
+    /// jackknife_group of the observations, never below the inverse of the
+    /// normal matrix, in place of that inverse.
     bool jackknife_covariance = false;
+    /// CR2 covariance over the same groups, never below the formal one; it
+    /// comes before the jackknife.
+    bool cluster_covariance = false;
     /// With fewer jackknife groups the covariance stays the formal one.
     int jackknife_min_groups = 10;
 
