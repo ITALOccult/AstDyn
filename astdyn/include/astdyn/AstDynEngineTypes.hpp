@@ -147,8 +147,9 @@ struct FitGroupConfig {
     /// (diffcorr.group_weighting: off, k, k_block, k_block_bias).
     orbit_determination::GroupWeightingMode fit_group_weighting =
         orbit_determination::GroupWeightingMode::OFF;
-    /// Covariance of the fit from the jackknife over groups of observations
-    /// instead of the formal one (diffcorr.covariance: formal, jackknife).
+    /// Covariance of the fit from the jackknife over groups of observations,
+    /// never below the formal one, instead of the formal one
+    /// (diffcorr.covariance: formal, jackknife).
     bool fit_jackknife_covariance = true;
     /// CR2 covariance over the same groups, never below the formal one, in
     /// place of the jackknife (diffcorr.covariance: cr2).

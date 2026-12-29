@@ -117,8 +117,8 @@ Eigen::MatrixXd parameter_covariance(const FitModel<Frame>& model,
     if (settings.cluster_covariance)
         return cluster_covariance(dm, normal_of, settings.jackknife_min_groups);
     if (settings.jackknife_covariance)
-        return jackknife_covariance(dm, normal_of,
-                                    settings.jackknife_min_groups);
+        return floored_jackknife_covariance(dm, normal_of,
+                                            settings.jackknife_min_groups);
     return normal_of(dm).matrix.inverse();
 }
 

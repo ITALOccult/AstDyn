@@ -613,7 +613,7 @@ diffcorr:
 | station floor | `diffcorr.station_floor` | `true` | `true` (no effect with `veres`) |
 | smallest factor of the station weights | `diffcorr.station_weight_min` | `1` (they only widen the sigmas, §8.3ter) | `0.5` |
 | catalogue debiasing | `diffcorr.catalog_debiasing` | `eggl2020` | `fcct14` |
-| covariance | `diffcorr.covariance` | `jackknife` (formal under `jackknife_min_groups` = 10 groups) | `formal` |
+| covariance | `diffcorr.covariance` | `jackknife`, never below the formal one (formal under `jackknife_min_groups` = 10 groups) | `formal` |
 | outlier rejection | `diffcorr.outlier_rejection` | `carpino` | `ramp` |
 | Gaia out of the Carpino rejection | `diffcorr.carpino_keeps_gaia` | `true` | — |
 | Sun's deflection of the Gaia positions | `diffcorr.gaia_light_deflection` | `true` (§8.3bis) | `false` |
@@ -839,24 +839,29 @@ the covariance stays the formal one; `diffcorr.jackknife_min_groups` changes
 that threshold (default 10). `jackknife` is the default (§8.0); `formal`
 keeps the inverse of the normal matrix.
 
+The jackknife is never below the formal covariance, in any direction of the
+state. With 10-25 groups the spread of the solutions can be small by chance,
+and the formal covariance is what the stated sigmas alone allow. **Behaviour
+change:** up to 4.5.0 there was no such floor. The orbit and the track do not
+change; the ellipse can only grow.
+
 `cr2` uses the same groups in another way (Bell and McCaffrey 2002). The
 residuals of each group are scaled by the weight of the group in the fit and
 summed, without leaving any group out, and the result is never below the
-formal covariance in any direction. It avoids the two failures of the
-jackknife: an ellipse far too large when one group, usually Gaia, fixes the
-orbit almost alone, and one far too small when there are only 10-25 groups.
-It changes the ellipse only, not the orbit.
+formal covariance in any direction. It avoids what the jackknife does when
+one group, usually Gaia, fixes the orbit almost alone: an ellipse far too
+large. It changes the ellipse only, not the orbit.
 
 It is an option, not the default. On 141 observed occultations (75 of
 them of Trojans; fits on the observations of before the event), the errors within 1 and 2 sigma, along the track, were:
 
-| | jackknife | `cr2` | formal |
-|---|---|---|---|
-| with Gaia FPR | 72 / 91% | 61 / 85% | 47 / 73% |
-| without | 62 / 90% | 67 / 92% | 57 / 84% |
+| | `jackknife` | without floor (4.5.0) | `cr2` | `formal` |
+|---|---|---|---|---|
+| with Gaia FPR | 74 / 92% | 72 / 91% | 61 / 85% | 47 / 73% |
+| without | 68 / 94% | 62 / 90% | 67 / 92% | 57 / 84% |
 
-(68 / 95% expected). With Gaia the jackknife describes the errors better;
-`cr2` is slightly better without.
+(68 / 95% expected). With Gaia `cr2` and `formal` give ellipses that are too
+small.
 
 ### 8.3sexies TESS sector bias
 

@@ -10,13 +10,16 @@
  * across the track where JPL has 29. The bias-reduced estimate of Bell and
  * McCaffrey (2002) weighs the residuals of a group by its leverage without
  * removing it, and the formal covariance is the floor in every direction.
+ *
+ * On observed occultations with Gaia its ellipses are too small: the default
+ * is the jackknife with the same floor (FormalFloor.hpp).
  */
 #ifndef ASTDYN_ORBIT_DETERMINATION_CLUSTER_COVARIANCE_HPP
 #define ASTDYN_ORBIT_DETERMINATION_CLUSTER_COVARIANCE_HPP
 
 #include <Eigen/Dense>
 
-#include "astdyn/orbit_determination/JackknifeCovariance.hpp"
+#include "astdyn/orbit_determination/FormalFloor.hpp"
 
 namespace astdyn::orbit_determination::differential_correction {
 
@@ -26,20 +29,6 @@ struct GroupShare {
     Eigen::MatrixXd leverage;  ///< its part of the normal matrix
     Eigen::VectorXd score;     ///< its part of the right-hand side
 };
-
-/// T with T T^T the inverse of @p normal. The parameters are scaled first:
-/// positions, velocities and A2 differ by many orders of magnitude.
-inline Eigen::MatrixXd whitening_of(const Eigen::MatrixXd& normal) {
-    const Eigen::VectorXd scale =
-        normal.diagonal().cwiseSqrt().cwiseInverse();
-    const Eigen::MatrixXd scaled =
-        scale.asDiagonal() * normal * scale.asDiagonal();
-    const Eigen::MatrixXd lower = scaled.llt().matrixL();
-    const Eigen::MatrixXd inverse =
-        lower.triangularView<Eigen::Lower>().solve(
-            Eigen::MatrixXd::Identity(normal.rows(), normal.cols()));
-    return scale.asDiagonal() * inverse.transpose();
-}
 
 /// @p dm with weight only on the rows of @p group.
 inline DesignMatrix only_group(const DesignMatrix& dm, int group) {
@@ -76,14 +65,6 @@ inline Eigen::VectorXd corrected_score(const GroupShare& share) {
            (free_part.rsqrt() *
             (modes.eigenvectors().transpose() * share.score).array())
                .matrix();
-}
-
-/// @p spread with no direction below the formal covariance (the identity).
-inline Eigen::MatrixXd raised_to_formal(const Eigen::MatrixXd& spread) {
-    const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> modes(spread);
-    return modes.eigenvectors() *
-           modes.eigenvalues().cwiseMax(1.0).asDiagonal() *
-           modes.eigenvectors().transpose();
 }
 
 /// Sum over the groups of the outer products of their corrected scores.

@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <astdyn/orbit_determination/ClusterCovariance.hpp>
+#include <astdyn/orbit_determination/FormalFloor.hpp>
 #include <astdyn/orbit_determination/GroupWeighting.hpp>
 #include <astdyn/orbit_determination/JackknifeCovariance.hpp>
 #include <random>
@@ -181,4 +182,59 @@ TEST(ClusterCovariance, FewGroupsKeepTheFormalCovariance) {
     const Eigen::MatrixXd formal = plain_normal(dm).matrix.inverse();
     EXPECT_LT((differential_correction::cluster_covariance(dm, plain_normal) - formal).norm(),
               1e-12 * formal.norm());
+}
+
+TEST(FlooredJackknife, IsTheJackknifeWhereTheSpreadIsLarger) {
+    const DesignMatrix dm = noisy_design(20.0);
+    const Eigen::MatrixXd jackknife =
+        differential_correction::jackknife_covariance(dm, plain_normal);
+    ASSERT_GT(smallest_ratio(jackknife, plain_normal(dm).matrix.inverse()), 1.0);
+    const Eigen::MatrixXd floored =
+        differential_correction::floored_jackknife_covariance(dm, plain_normal);
+    EXPECT_LT((floored - jackknife).norm(), 1e-9 * jackknife.norm());
+}
+
+// Some directions above the formal covariance and some below: never under
+// either of the two.
+TEST(FlooredJackknife, IsNeverBelowTheFormalNorTheJackknife) {
+    const DesignMatrix dm = noisy_design(1.5);
+    const Eigen::MatrixXd formal = plain_normal(dm).matrix.inverse();
+    const Eigen::MatrixXd jackknife =
+        differential_correction::jackknife_covariance(dm, plain_normal);
+    ASSERT_LT(smallest_ratio(jackknife, formal), 1.0);
+    ASSERT_LT(smallest_ratio(formal, jackknife), 1.0);
+    const Eigen::MatrixXd floored =
+        differential_correction::floored_jackknife_covariance(dm, plain_normal);
+    EXPECT_GT(smallest_ratio(floored, formal), 1.0 - 1e-9);
+    EXPECT_GT(smallest_ratio(floored, jackknife), 1.0 - 1e-9);
+}
+
+TEST(FlooredJackknife, FewGroupsKeepTheFormalCovariance) {
+    const DesignMatrix dm = synthetic_design(GROUPS / 2);
+    EXPECT_EQ(differential_correction::floored_jackknife_covariance(dm, plain_normal),
+              Eigen::MatrixXd(plain_normal(dm).matrix.inverse()));
+}
+
+// The state in au and au/day with A2 of 1e-14: the scales do not matter.
+TEST(FlooredJackknife, HoldsWithParametersOfVeryDifferentScale) {
+    DesignMatrix dm = noisy_design(1.5);
+    const Eigen::MatrixXd plain =
+        differential_correction::floored_jackknife_covariance(dm, plain_normal);
+    Eigen::VectorXd scale = Eigen::VectorXd::Ones(STATE_SIZE);
+    scale(0) = 1e8;
+    scale(5) = 1e-6;
+    dm.A = dm.A * scale.asDiagonal();
+    const Eigen::MatrixXd scaled =
+        differential_correction::floored_jackknife_covariance(dm, plain_normal);
+    const Eigen::MatrixXd back = scale.asDiagonal() * scaled * scale.asDiagonal();
+    EXPECT_LT((back - plain).norm(), 1e-8 * plain.norm());
+}
+
+TEST(FormalFloor, WithoutAnInverseTheCovarianceStaysAsItIs) {
+    Eigen::MatrixXd normal = Eigen::MatrixXd::Identity(STATE_SIZE, STATE_SIZE);
+    normal(2, 2) = 0.0;
+    const Eigen::MatrixXd covariance =
+        0.5 * Eigen::MatrixXd::Identity(STATE_SIZE, STATE_SIZE);
+    EXPECT_EQ(differential_correction::floored_at_formal(covariance, normal),
+              covariance);
 }
