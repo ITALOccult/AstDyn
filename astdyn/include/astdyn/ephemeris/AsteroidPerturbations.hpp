@@ -159,6 +159,11 @@ public:
      */
     void loadSPK(const std::string& filename);
 
+    /// Closes the SPK file until the next position that needs it.
+    void releaseSPKFile();
+    /// Opens it again now; throws when it is no longer there.
+    void reopenSPKFile();
+
 protected:
     /// Ecliptic positions [AU] at mjd, in the order of getAsteroids().
     EpochPositions::Positions positionsAt(double mjd) const;
