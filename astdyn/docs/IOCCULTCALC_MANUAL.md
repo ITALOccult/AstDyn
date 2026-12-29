@@ -1366,7 +1366,7 @@ Occultation-specific thresholds:
 
 ```yaml
 occultation:
-  min_sun_alt: -12.0        # Sun below this altitude
+  min_sun_alt: -6.0         # Sun below this altitude; none = no limit
   min_obj_alt: 10.0         # asteroid above this altitude
   min_moon_dist: 5.0        # degrees from the Moon
   min_mag_drop: 0.05        # detectable light drop
@@ -1382,6 +1382,11 @@ With `filter_daylight` an event is kept only if **somewhere on its track** the
 shadow is on the Earth, the star is at least `min_obj_alt` above the horizon and
 the Sun at most `min_sun_alt` — the track is sampled at 200 points, because a
 path often crosses the terminator and is observable only at one end.
+`min_sun_alt` is −6° (civil twilight) when the key or the whole file is missing;
+up to 4.5.0 a file without the key used −12°, so the same search could lose
+events only because `--conf` was given. `min_sun_alt: none` (or `off`) removes
+the limit on the Sun and keeps the others; `filter_daylight: false` removes the
+limits on the Sun and on the asteroid's altitude together.
 `max_shadow_dist` alone admits axes passing up to 1.57 Earth radii from the
 geocentre: before this test, 54 events of (3830) in December 2027, 2–5° from the
 Sun, survived the old daylight filter, which judged them at a "centre" that was

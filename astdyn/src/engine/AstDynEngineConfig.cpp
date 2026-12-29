@@ -11,6 +11,7 @@
 #include "astdyn/time/TimeScale.hpp"
 
 #include <iostream>
+#include <stdexcept>
 
 namespace astdyn {
 
@@ -227,12 +228,26 @@ void load_occultation_limits(const core::IOCConfig& ioc, AstDynConfig& config) {
     occ.star_options = star::star_options_from(ioc);
 }
 
+/// occultation.min_sun_alt: degrees, or none/off/false for no limit. An
+/// unreadable value is an error: falling back to the default would discard
+/// events without a word.
+double sun_limit_deg(const core::IOCConfig& ioc) {
+    const auto value =
+        ioc.get<nlohmann::json>("occultation.min_sun_alt", nullptr);
+    if (value.is_null()) return astrometry::DEFAULT_SUN_LIMIT_DEG;
+    if (value.is_number()) return value.get<double>();
+    if (value == "none" || value == "off" || value == false)
+        return astrometry::NO_SUN_LIMIT_DEG;
+    throw std::invalid_argument(
+        "occultation.min_sun_alt: expected degrees or none, found " +
+        value.dump());
+}
+
 /// Filters of the occultation search (occultation.*).
 void load_occultation_settings(const core::IOCConfig& ioc,
                                AstDynConfig& config) {
     auto& occ = config.occultation_settings;
-    occ.min_sun_altitude = ioc.get<double>("occultation.min_sun_alt",
-                                           defaults::MIN_SUN_ALTITUDE_DEG);
+    occ.min_sun_altitude = sun_limit_deg(ioc);
     occ.min_object_altitude = ioc.get<double>(
         "occultation.min_obj_alt", defaults::MIN_OBJECT_ALTITUDE_DEG);
     occ.min_moon_dist = ioc.get<double>("occultation.min_moon_dist",

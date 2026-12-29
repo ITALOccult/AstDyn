@@ -182,6 +182,34 @@ TEST(ConfigKeys, FitWindowDaysIsCanonicalObsYearsStillRead) {
     EXPECT_DOUBLE_EQ(fit_years_from("verbose: false\ndiffcorr:\n  obs_years: 3.0\n  window_days: 730.5\n"), 2.0);
 }
 
+// The limit on the Sun: the same with and without a file, and removable.
+namespace {
+double sun_limit_from(const std::string& yaml_text) {
+    const std::string path =
+        (std::filesystem::temp_directory_path() / "astdyn_sun_limit_test.yaml").string();
+    { std::ofstream(path) << yaml_text; }
+    AstDynEngine engine;
+    engine.load_config(path);
+    std::remove(path.c_str());
+    return engine.config().occultation_settings.min_sun_altitude;
+}
+} // namespace
+
+TEST(ConfigKeys, SunLimitIsTheSameWithAndWithoutAFile) {
+    EXPECT_DOUBLE_EQ(AstDynEngine().config().occultation_settings.min_sun_altitude, -6.0);
+    EXPECT_DOUBLE_EQ(sun_limit_from("verbose: false\n"), -6.0);
+    EXPECT_DOUBLE_EQ(sun_limit_from("verbose: false\noccultation:\n  min_sun_alt: -12\n"), -12.0);
+}
+
+TEST(ConfigKeys, SunLimitCanBeRemoved) {
+    for (const std::string word : {"none", "off", "false"})
+        EXPECT_DOUBLE_EQ(sun_limit_from("verbose: false\noccultation:\n  min_sun_alt: " + word + "\n"), 90.0) << word;
+}
+
+TEST(ConfigKeys, UnreadableSunLimitIsAnError) {
+    EXPECT_THROW(sun_limit_from("verbose: false\noccultation:\n  min_sun_alt: dark\n"), std::invalid_argument);
+}
+
 // ADES uncertainties of the newer MPC observations: off unless asked.
 TEST(ConfigKeys, ReportedUncertaintiesAreOffByDefault) {
     const auto path = (std::filesystem::temp_directory_path() /

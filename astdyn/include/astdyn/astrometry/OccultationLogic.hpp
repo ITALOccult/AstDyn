@@ -218,11 +218,17 @@ struct OccultationSystemCandidate {
 using star::LightDeflectionModel;
 using star::light_deflection_model_named;
 
+/// Highest Sun of an observable event, with and without a configuration file:
+/// two different values used to make the same search find different events.
+inline constexpr double DEFAULT_SUN_LIMIT_DEG = -6.0;
+/// The Sun never stands higher than this: the limit is removed.
+inline constexpr double NO_SUN_LIMIT_DEG = 90.0;
+
 /// Limits on the star and on the sky of an event.
 struct EventVisibilityLimits {
     double max_mag_star = 14.0;
     double min_mag_drop = 0.05;
-    double min_sun_altitude = -6.0;
+    double min_sun_altitude = DEFAULT_SUN_LIMIT_DEG;
     double min_moon_dist = 5.0;
     double min_object_altitude = 10.0;
 };
