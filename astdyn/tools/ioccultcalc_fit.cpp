@@ -30,7 +30,7 @@ void add_choice_options(po::options_description& desc) {
         "catalog-debiasing", po::value<std::string>(),
         "eggl2020, fcct14, none or a bias.dat (diffcorr.catalog_debiasing)")(
         "fit-covariance", po::value<std::string>(),
-        "fit covariance: jackknife, formal (diffcorr.covariance)")(
+        "fit covariance: jackknife, cr2, formal (diffcorr.covariance)")(
         "jackknife-min-groups", po::value<int>(),
         "fewer groups: formal covariance (diffcorr.jackknife_min_groups)");
 }

@@ -839,6 +839,25 @@ the covariance stays the formal one; `diffcorr.jackknife_min_groups` changes
 that threshold (default 10). `jackknife` is the default (§8.0); `formal`
 keeps the inverse of the normal matrix.
 
+`cr2` uses the same groups in another way (Bell and McCaffrey 2002). The
+residuals of each group are scaled by the weight of the group in the fit and
+summed, without leaving any group out, and the result is never below the
+formal covariance in any direction. It avoids the two failures of the
+jackknife: an ellipse far too large when one group, usually Gaia, fixes the
+orbit almost alone, and one far too small when there are only 10-25 groups.
+It changes the ellipse only, not the orbit.
+
+It is an option, not the default. On 141 observed occultations (75 of
+them of Trojans; fits on the observations of before the event), the errors within 1 and 2 sigma, along the track, were:
+
+| | jackknife | `cr2` | formal |
+|---|---|---|---|
+| with Gaia FPR | 72 / 91% | 61 / 85% | 47 / 73% |
+| without | 62 / 90% | 67 / 92% | 57 / 84% |
+
+(68 / 95% expected). With Gaia the jackknife describes the errors better;
+`cr2` is slightly better without.
+
 ### 8.3sexies TESS sector bias
 
 `diffcorr.tess_sector_bias` names a CSV table (sector, start and end MJD
@@ -1756,7 +1775,7 @@ and a courtesy delay between requests.
 | `gaia_fpr_required` | bool | false | stop (exit code 4) when `archive` cannot have the Gaia FPR (§8.3bis) |
 | `station_weights` | bool | true | second pass with per-observatory weights from the residuals (§8.3ter) |
 | `group_weighting` | string | off | pass with weights per group: `off`, `k`, `k_block`, `k_block_bias` (§8.3quater) |
-| `covariance` | string | jackknife | covariance of the fit: `formal` or `jackknife` over groups (§8.3quinquies) |
+| `covariance` | string | jackknife | covariance of the fit: `formal`, `jackknife` or `cr2` over groups (§8.3quinquies) |
 | `jackknife_min_groups` | int | 10 | fewer groups: formal covariance (§8.3quinquies) |
 | `tess_sector_bias` | string | (empty) | CSV table of TESS sector biases removed before the fit (§8.3sexies) |
 | `catalog_debiasing` | string | eggl2020 | `eggl2020`, `fcct14`, `none`, or the path of a `bias.dat` (§8.3septies) |

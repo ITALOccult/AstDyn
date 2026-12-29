@@ -49,6 +49,14 @@ void load_occultation_fit_options(const core::IOCConfig& ioc,
                       c.fit_occultations_replace_catalog);
 }
 
+void select_covariance(const std::string& name, AstDynConfig& c) {
+    c.fit_cluster_covariance =
+        orbit_determination::is_cluster_covariance_named(name);
+    c.fit_jackknife_covariance =
+        !c.fit_cluster_covariance &&
+        orbit_determination::is_jackknife_covariance_named(name);
+}
+
 /// Covariance and rejection of the fit (diffcorr.*).
 void load_covariance_and_rejection(const core::IOCConfig& ioc,
                                    AstDynConfig& c) {
@@ -59,9 +67,7 @@ void load_covariance_and_rejection(const core::IOCConfig& ioc,
     c.fit_carpino_keeps_gaia_fpr = ioc.get<bool>(
         "diffcorr.carpino_keeps_gaia", c.fit_carpino_keeps_gaia_fpr);
     if (ioc.has("diffcorr.covariance"))
-        c.fit_jackknife_covariance =
-            orbit_determination::is_jackknife_covariance_named(
-                ioc.get<std::string>("diffcorr.covariance", ""));
+        select_covariance(ioc.get<std::string>("diffcorr.covariance", ""), c);
     c.fit_jackknife_min_groups = ioc.get<int>("diffcorr.jackknife_min_groups",
                                               c.fit_jackknife_min_groups);
     if (ioc.has("diffcorr.nongrav_fit"))

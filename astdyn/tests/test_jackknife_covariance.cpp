@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <astdyn/orbit_determination/ClusterCovariance.hpp>
 #include <astdyn/orbit_determination/GroupWeighting.hpp>
 #include <astdyn/orbit_determination/JackknifeCovariance.hpp>
 #include <random>
@@ -97,6 +98,87 @@ TEST(JackknifeCovariance, SmallYearsJoinTheirStationAndTessGoesBySector) {
 TEST(JackknifeCovariance, CovarianceIsNamedInTheConfiguration) {
     EXPECT_FALSE(is_jackknife_covariance_named("formal"));
     EXPECT_TRUE(is_jackknife_covariance_named("jackknife"));
+    EXPECT_TRUE(is_cluster_covariance_named("cr2"));
+    EXPECT_FALSE(is_cluster_covariance_named("jackknife"));
     EXPECT_THROW(is_jackknife_covariance_named("bootstrap"),
                  std::invalid_argument);
+}
+
+namespace {
+
+/// CR2 from its textbook formula, with the full residual maker of each group:
+/// N^-1 sum_g A_g^T W_g^(1/2) (I - P_gg)^(-1/2) e_g e_g^T (...)^T N^-1.
+Eigen::MatrixXd textbook_cr2(const DesignMatrix& dm, int groups) {
+    const Eigen::VectorXd root = dm.weights.cwiseSqrt();
+    const Eigen::MatrixXd x = root.asDiagonal() * dm.A;
+    const Eigen::VectorXd y = root.asDiagonal() * dm.b;
+    const Eigen::MatrixXd inverse = (x.transpose() * x).inverse();
+    const Eigen::VectorXd residual = y - x * (inverse * (x.transpose() * y));
+    Eigen::MatrixXd meat = Eigen::MatrixXd::Zero(STATE_SIZE, STATE_SIZE);
+    for (int g = 0; g < groups; ++g) {
+        std::vector<int> rows;
+        for (int i = 0; i < OBSERVATIONS; ++i)
+            if (dm.groups[i] == g) rows.insert(rows.end(), {2 * i, 2 * i + 1});
+        const Eigen::MatrixXd xg = x(rows, Eigen::all);
+        const Eigen::MatrixXd maker =
+            Eigen::MatrixXd::Identity(rows.size(), rows.size()) -
+            xg * inverse * xg.transpose();
+        const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> modes(maker);
+        const Eigen::VectorXd score = xg.transpose() *
+            (modes.operatorInverseSqrt() * residual(rows));
+        meat += score * score.transpose();
+    }
+    return inverse * meat * inverse;
+}
+
+double smallest_ratio(const Eigen::MatrixXd& a, const Eigen::MatrixXd& b) {
+    return Eigen::GeneralizedSelfAdjointEigenSolver<Eigen::MatrixXd>(a, b)
+        .eigenvalues().minCoeff();
+}
+
+/// Errors far larger than the weights say: the floor is not reached.
+DesignMatrix noisy_design(double error_factor) {
+    DesignMatrix dm = synthetic_design(GROUPS);
+    dm.b *= error_factor;
+    return dm;
+}
+
+}  // namespace
+
+TEST(ClusterCovariance, MatchesTheTextbookFormulaAboveTheFloor) {
+    const DesignMatrix dm = noisy_design(20.0);
+    const Eigen::MatrixXd expected = textbook_cr2(dm, GROUPS);
+    ASSERT_GT(smallest_ratio(expected, plain_normal(dm).matrix.inverse()), 1.0);
+    const Eigen::MatrixXd covariance =
+        differential_correction::cluster_covariance(dm, plain_normal);
+    EXPECT_LT((covariance - expected).norm(), 1e-9 * expected.norm());
+}
+
+TEST(ClusterCovariance, NeverBelowTheFormalCovariance) {
+    const DesignMatrix dm = noisy_design(1e-3);
+    const Eigen::MatrixXd formal = plain_normal(dm).matrix.inverse();
+    EXPECT_LT(smallest_ratio(differential_correction::jackknife_covariance(
+                                 dm, plain_normal), formal), 1e-3);
+    const Eigen::MatrixXd covariance =
+        differential_correction::cluster_covariance(dm, plain_normal);
+    EXPECT_LT((covariance - formal).norm(), 1e-9 * formal.norm());
+}
+
+// One group with all but a trace of the weight on a direction: the jackknife
+// grows without bound, CR2 does not.
+TEST(ClusterCovariance, ADominantGroupDoesNotBlowItUp) {
+    DesignMatrix dm = synthetic_design(GROUPS);
+    for (int i = 0; i < OBSERVATIONS; ++i)
+        if (dm.groups[i] != 0) dm.A.block<2, 1>(2 * i, 0) *= 1e-3;
+    const auto sigma = [](const Eigen::MatrixXd& c) { return std::sqrt(c(0, 0)); };
+    const double formal = sigma(plain_normal(dm).matrix.inverse());
+    EXPECT_GT(sigma(differential_correction::jackknife_covariance(dm, plain_normal)), 30.0 * formal);
+    EXPECT_LT(sigma(differential_correction::cluster_covariance(dm, plain_normal)), 10.0 * formal);
+}
+
+TEST(ClusterCovariance, FewGroupsKeepTheFormalCovariance) {
+    const DesignMatrix dm = synthetic_design(GROUPS / 2);
+    const Eigen::MatrixXd formal = plain_normal(dm).matrix.inverse();
+    EXPECT_LT((differential_correction::cluster_covariance(dm, plain_normal) - formal).norm(),
+              1e-12 * formal.norm());
 }

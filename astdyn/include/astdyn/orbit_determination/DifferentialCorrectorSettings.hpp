@@ -88,6 +88,9 @@ struct DifferentialCorrectorSettings : CorrectionLimits,
     /// jackknife_group of the observations, in place of the inverse of
     /// the normal matrix.
     bool jackknife_covariance = false;
+    /// CR2 covariance over the same groups, never below the formal one; it
+    /// comes before the jackknife.
+    bool cluster_covariance = false;
     /// With fewer jackknife groups the covariance stays the formal one.
     int jackknife_min_groups = 10;
 

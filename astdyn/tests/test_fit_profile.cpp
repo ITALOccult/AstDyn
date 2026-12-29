@@ -195,6 +195,15 @@ TEST(FitKeys, Covariance) {
         config_from(R"(,"covariance":"formal")").fit_jackknife_covariance);
 }
 
+TEST(FitKeys, ClusterCovarianceIsAChoiceNotTheDefault) {
+    EXPECT_FALSE(AstDynConfig{}.fit_cluster_covariance);
+    const AstDynConfig config = config_from(R"(,"covariance":"cr2")");
+    EXPECT_TRUE(config.fit_cluster_covariance);
+    EXPECT_FALSE(config.fit_jackknife_covariance);
+    EXPECT_TRUE(pipeline::fit_options_of(config).covariance.is_cluster);
+    EXPECT_FALSE(config_from("").fit_cluster_covariance);
+}
+
 TEST(FitKeys, JackknifeMinGroups) {
     EXPECT_EQ(config_from(R"(,"jackknife_min_groups":25)")
                   .fit_jackknife_min_groups,

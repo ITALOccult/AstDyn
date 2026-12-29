@@ -72,7 +72,8 @@ void bind_fit_option_choices(py::module_& m) {
         .def(py::init<>())
         .def_readwrite("is_jackknife", &CovarianceOptions::is_jackknife)
         .def_readwrite("jackknife_min_groups",
-                       &CovarianceOptions::jackknife_min_groups);
+                       &CovarianceOptions::jackknife_min_groups)
+        .def_readwrite("is_cluster", &CovarianceOptions::is_cluster);
     py::class_<RejectionOptions>(m, "RejectionOptions")
         .def(py::init<>())
         .def_readwrite("is_carpino", &RejectionOptions::is_carpino)

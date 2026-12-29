@@ -119,6 +119,7 @@ the fit of release 4.2.1 (results unchanged). The same choices are the keys
 | `debiasing.eggl2020_table` | (path value of the same key) | `~/.ioccultcalc/debias/bias.dat` | same |
 | `covariance.is_jackknife` | `diffcorr.covariance` | `true` | `false` |
 | `covariance.jackknife_min_groups` | `diffcorr.jackknife_min_groups` | 10 | 10 |
+| `covariance.is_cluster` | `diffcorr.covariance: cr2` | `false` | `false` |
 | `rejection.is_carpino` | `diffcorr.outlier_rejection` | `true` | `false` |
 | `rejection.keeps_gaia_fpr` | `diffcorr.carpino_keeps_gaia` | `true` | `false` |
 

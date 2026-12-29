@@ -49,7 +49,11 @@ bool is_jackknife_covariance_named(const std::string& name) {
     if (name == "formal") return false;
     if (name == "jackknife") return true;
     throw std::invalid_argument("diffcorr.covariance: '" + name +
-                                "' sconosciuta (formal, jackknife)");
+                                "' sconosciuta (formal, jackknife, cr2)");
+}
+
+bool is_cluster_covariance_named(const std::string& name) {
+    return name == "cr2";
 }
 
 bool is_carpino_rejection_named(const std::string& name) {

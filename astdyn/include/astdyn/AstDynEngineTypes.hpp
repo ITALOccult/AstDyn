@@ -150,6 +150,9 @@ struct FitGroupConfig {
     /// Covariance of the fit from the jackknife over groups of observations
     /// instead of the formal one (diffcorr.covariance: formal, jackknife).
     bool fit_jackknife_covariance = true;
+    /// CR2 covariance over the same groups, never below the formal one, in
+    /// place of the jackknife (diffcorr.covariance: cr2).
+    bool fit_cluster_covariance = false;
     /// Fewer groups than this and the covariance stays the formal one
     /// (diffcorr.jackknife_min_groups).
     int fit_jackknife_min_groups =

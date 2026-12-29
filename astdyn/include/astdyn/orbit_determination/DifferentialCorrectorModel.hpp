@@ -12,6 +12,7 @@
 #include "astdyn/orbit_determination/BlockNormalEquations.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorSteps.hpp"
 #include "astdyn/orbit_determination/DifferentialCorrectorTrial.hpp"
+#include "astdyn/orbit_determination/ClusterCovariance.hpp"
 #include "astdyn/orbit_determination/JackknifeCovariance.hpp"
 #include "astdyn/orbit_determination/NongravColumns.hpp"
 #include "astdyn/orbit_determination/StateTransitionMatrix.hpp"
@@ -113,6 +114,8 @@ Eigen::MatrixXd parameter_covariance(const FitModel<Frame>& model,
     const auto normal_of = [&settings](const DesignMatrix& rows) {
         return normal_with_bias_prior(rows, settings);
     };
+    if (settings.cluster_covariance)
+        return cluster_covariance(dm, normal_of, settings.jackknife_min_groups);
     if (settings.jackknife_covariance)
         return jackknife_covariance(dm, normal_of,
                                     settings.jackknife_min_groups);

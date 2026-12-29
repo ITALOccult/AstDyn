@@ -34,6 +34,10 @@ inline constexpr int BIAS_PARAMETERS_PER_GROUP = 2;
 /// the six dimensions of the state: the covariance stays the formal one.
 inline constexpr int MIN_JACKKNIFE_GROUPS = 10;
 
+/// Least part of a direction left to the other groups in the CR2 covariance:
+/// a group that fixes a direction alone has no residual to scale there.
+inline constexpr double MIN_FREE_FRACTION = 1e-6;
+
 }  // namespace astdyn::orbit_determination::group_weighting
 
 #endif  // ASTDYN_ORBIT_DETERMINATION_GROUP_WEIGHTING_CONSTANTS_HPP
