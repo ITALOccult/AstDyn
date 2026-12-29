@@ -69,15 +69,35 @@ int record_count(const Segment& seg) {
 
 }  // namespace
 
-SPKSegmentFile::SPKSegmentFile(const std::string& filename)
+ReleasableFile::ReleasableFile(const std::string& filename)
     : filename_(expand_home(filename)) {
+    opened_file();
+}
+
+std::ifstream& ReleasableFile::opened_file() {
+    if (file_.is_open()) return file_;
     file_.open(filename_, std::ios::binary);
-    if (!file_) {
+    if (!file_)
         throw std::runtime_error("Could not open SPK file: " + filename_);
-    }
-    const daf::ByteOrder order = daf::byte_order_of(file_);
+    return file_;
+}
+
+void ReleasableFile::reopen_file() {
+    std::lock_guard<std::mutex> lock(file_mutex_);
+    opened_file();
+}
+
+void ReleasableFile::release_file() {
+    std::lock_guard<std::mutex> lock(file_mutex_);
+    if (file_.is_open()) file_.close();
+}
+
+SPKSegmentFile::SPKSegmentFile(const std::string& filename)
+    : ReleasableFile(filename) {
+    std::ifstream& file = opened_file();
+    const daf::ByteOrder order = daf::byte_order_of(file);
     is_swapped_ = order.is_swapped;
-    segments_ = spk::read_segment_index(file_, order);
+    segments_ = spk::read_segment_index(file, order);
 }
 
 SPKSegmentFile::~SPKSegmentFile() {
@@ -120,7 +140,7 @@ std::vector<SPKReader::SPKSegment> SPKSegmentFile::getSegments() const {
 
 spk::StateVector SPKReader::evaluateType21(const SPKSegment& seg, double et) {
     std::lock_guard<std::mutex> lock(file_mutex_);
-    return spk::type21_state(file_, seg, et, {is_swapped_});
+    return spk::type21_state(opened_file(), seg, et, {is_swapped_});
 }
 
 spk::StateVector SPKReader::state_in(const SPKSegment& seg, double et) {
@@ -160,8 +180,8 @@ void SPKSegmentFile::load_block(const SPKSegment& seg, int index,
     block.seg = nullptr;  // not valid if the reading throws
     block.first_index = first_index;
     block.coeffs.resize(static_cast<std::size_t>(count) * seg.rsize);
-    daf::read_doubles(file_, record_address(seg, first_index), block.coeffs,
-                      {is_swapped_});
+    daf::read_doubles(opened_file(), record_address(seg, first_index),
+                      block.coeffs, {is_swapped_});
     block.seg = &seg;
 }
 
@@ -172,7 +192,7 @@ spk::StateVector SPKReader::evaluateType2(const SPKSegment& seg, double et) {
 
 spk::StateVector SPKReader::evaluateType13(const SPKSegment& seg, double et) {
     std::lock_guard<std::mutex> lock(file_mutex_);
-    return spk::type13_state(file_, seg, et, {is_swapped_});
+    return spk::type13_state(opened_file(), seg, et, {is_swapped_});
 }
 
 }  // namespace astdyn::io

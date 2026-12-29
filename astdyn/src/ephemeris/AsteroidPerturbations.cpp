@@ -127,6 +127,14 @@ void AsteroidPositions::loadSPK(const std::string& filename) {
     }
 }
 
+void AsteroidPositions::releaseSPKFile() {
+    if (spk_reader_) spk_reader_->release_file();
+}
+
+void AsteroidPositions::reopenSPKFile() {
+    if (spk_reader_) spk_reader_->reopen_file();
+}
+
 math::Vector3<core::ECLIPJ2000, physics::Distance>
 AsteroidPositions::getPosition(const AsteroidData& asteroid,
                                time::EpochTDB t) const {

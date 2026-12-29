@@ -13,8 +13,28 @@
 
 namespace astdyn::io {
 
+/** @brief A file that can be closed between two uses. Windows does not let
+ *  anyone delete or replace a file that is open. */
+class ReleasableFile {
+public:
+    /// Opens @p filename ("~" is the home folder); throws when it cannot.
+    explicit ReleasableFile(const std::string& filename);
+    /// Closes the file; the next reading opens it again.
+    void release_file();
+    /// Opens a released file now, so that a missing one is an error here.
+    void reopen_file();
+
+protected:
+    /// The file, open: file_mutex_ must be held.
+    std::ifstream& opened_file();
+
+    std::string filename_;
+    std::ifstream file_;  ///< read it through opened_file()
+    mutable std::mutex file_mutex_;  // Mutex for thread-safety
+};
+
 /** @brief The kernel file: its segments and their records. */
-class SPKSegmentFile {
+class SPKSegmentFile : public ReleasableFile {
 public:
     /// Bodies, type and addresses of a segment.
     struct SPKSegmentSummary {
@@ -54,9 +74,6 @@ protected:
         std::vector<double> coeffs;
     };
 
-    std::string filename_;
-    std::ifstream file_;
-    mutable std::mutex file_mutex_;  // Mutex for thread-safety
     bool is_swapped_ = false;        ///< file numbers in the other byte order
     std::multimap<int, SPKSegment> segments_;
     std::unordered_map<int, Type2Block> type2_blocks_;

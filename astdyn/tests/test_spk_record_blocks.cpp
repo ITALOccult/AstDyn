@@ -19,8 +19,13 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <vector>
+
+#ifndef _WIN32
+#include <sys/stat.h>
+#endif
 
 namespace {
 
@@ -131,6 +136,27 @@ Eigen::Matrix<double, 6, 1> state_of_record(const Segment& segment, double et) {
     return state;
 }
 
+/// Whether this process has the file open. Windows would refuse to rename it.
+bool is_open_here(const std::string& path) {
+#ifdef _WIN32
+    std::error_code refused;
+    std::filesystem::rename(path, path + ".moved", refused);
+    if (!refused) std::filesystem::rename(path + ".moved", path);
+    return static_cast<bool>(refused);
+#else
+    struct stat wanted {};
+    if (stat(path.c_str(), &wanted) != 0) return false;
+    constexpr int DESCRIPTORS = 1024;
+    for (int descriptor = 0; descriptor < DESCRIPTORS; ++descriptor) {
+        struct stat found {};
+        if (fstat(descriptor, &found) == 0 && found.st_dev == wanted.st_dev &&
+            found.st_ino == wanted.st_ino)
+            return true;
+    }
+    return false;
+#endif
+}
+
 const Segment CERES_SEGMENT{CERES, 200, -1.0e9};  // 3 blocks and a bit
 const Segment VESTA_EARLY{VESTA, 70, -1.0e9};
 const Segment VESTA_LATE{VESTA, 70, -1.0e9 + 70 * RECORD_SECONDS};
@@ -207,6 +233,18 @@ TEST(SpkRecordBlocks, ThreadsShareAReader) {
     for (auto& thread : threads) thread.join();
 }
 
+TEST(SpkRecordBlocks, AReleasedFileIsOpenedAgainForAnotherBlock) {
+    const KernelFile kernel({CERES_SEGMENT});
+    astdyn::io::SPKReader reader(kernel.path());
+    EXPECT_TRUE(is_open_here(kernel.path()));
+    for (const double record : {10.5, 11.5, 190.5}) {
+        reader.release_file();
+        EXPECT_FALSE(is_open_here(kernel.path()));
+        expect_same_state(reader, CERES_SEGMENT,
+                          CERES_SEGMENT.start_et + record * RECORD_SECONDS);
+    }
+}
+
 // Pluto is in every perturber set and in no asteroid kernel: two failed
 // lookups per evaluation of the force, then its elements, as before.
 TEST(SpkRecordBlocks, ABodyOutsideTheKernelFollowsItsElements) {
@@ -275,6 +313,27 @@ TEST(SharedPerturbers, AFileWrittenAgainIsReadAgain) {
                                      written + std::chrono::seconds(5));
     const ForceField after(settings_with(kernel.path()));
     EXPECT_NE(before.asteroid_perturbations(), after.asteroid_perturbations());
+}
+
+// On Windows an open file cannot be deleted, nor replaced by a new download.
+TEST(SharedPerturbers, TheLastForceFieldClosesTheFile) {
+    const KernelFile kernel({CERES_SEGMENT});
+    const astdyn::ephemeris::AsteroidPerturbations* loaded = nullptr;
+    {
+        const ForceField first(settings_with(kernel.path()));
+        loaded = first.asteroid_perturbations();
+        { const ForceField second(settings_with(kernel.path())); }
+        EXPECT_TRUE(is_open_here(kernel.path()));
+    }
+    EXPECT_FALSE(is_open_here(kernel.path()));
+    const ForceField again(settings_with(kernel.path()));
+    EXPECT_EQ(again.asteroid_perturbations(), loaded);
+    astdyn::ephemeris::AsteroidPerturbations fresh;
+    fresh.loadAstDynDefaultSet();
+    fresh.loadSPK(kernel.path());
+    for (const double mjd : {41000.0, 45000.0, 46000.0})
+        EXPECT_EQ(pull(*again.asteroid_perturbations(), mjd),
+                  pull(fresh, mjd));
 }
 
 TEST(SharedPerturbers, ThreadsGetTheForcesOfFreshPerturbers) {

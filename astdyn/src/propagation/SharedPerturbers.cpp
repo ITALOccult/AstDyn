@@ -5,6 +5,7 @@
 #include <mutex>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "astdyn/core/ProcessWide.hpp"
@@ -41,7 +42,8 @@ struct PerturberRequest {
 struct PerturberCache {
     std::mutex mutex;
     PerturberRequest request;
-    std::shared_ptr<const AsteroidPerturbations> perturbers;
+    std::shared_ptr<AsteroidPerturbations> perturbers;
+    std::weak_ptr<const AsteroidPerturbations> in_use;
 };
 
 FileVersion file_version(const std::string& path) {
@@ -77,7 +79,7 @@ void select_set(AsteroidPerturbations& asteroids,
     }
 }
 
-std::shared_ptr<const AsteroidPerturbations> loaded_perturbers(
+std::shared_ptr<AsteroidPerturbations> loaded_perturbers(
     const PropagatorSettings& settings) {
     auto asteroids = std::make_shared<AsteroidPerturbations>();
     select_set(*asteroids, settings);
@@ -91,6 +93,26 @@ std::shared_ptr<const AsteroidPerturbations> loaded_perturbers(
     return asteroids;
 }
 
+/// @p perturbers for the force fields: the last one to go closes the file,
+/// which otherwise stays open, and on Windows locked, as long as the cache.
+std::shared_ptr<const AsteroidPerturbations> closing_the_file(
+    std::shared_ptr<AsteroidPerturbations> perturbers) {
+    const AsteroidPerturbations* bodies = perturbers.get();
+    return {bodies, [owner = std::move(perturbers)](const auto*) {
+                owner->releaseSPKFile();
+            }};
+}
+
+std::shared_ptr<const AsteroidPerturbations> handed_out(PerturberCache& cache) {
+    if (auto in_use = cache.in_use.lock()) return in_use;
+    // Now, while it is the file of the request: a file replaced during the
+    // use would be read with the index of the old one.
+    cache.perturbers->reopenSPKFile();
+    const auto perturbers = closing_the_file(cache.perturbers);
+    cache.in_use = perturbers;
+    return perturbers;
+}
+
 }  // namespace
 
 std::shared_ptr<const AsteroidPerturbations> shared_perturbers(
@@ -98,10 +120,12 @@ std::shared_ptr<const AsteroidPerturbations> shared_perturbers(
     const PerturberRequest request = request_of(settings);
     PerturberCache& cache = core::process_wide<PerturberCache>();
     std::lock_guard<std::mutex> lock(cache.mutex);
-    if (cache.perturbers && cache.request == request) return cache.perturbers;
-    cache.perturbers = loaded_perturbers(settings);
-    cache.request = request;
-    return cache.perturbers;
+    if (!cache.perturbers || cache.request != request) {
+        cache.perturbers = loaded_perturbers(settings);
+        cache.request = request;
+        cache.in_use.reset();
+    }
+    return handed_out(cache);
 }
 
 }  // namespace astdyn::propagation
